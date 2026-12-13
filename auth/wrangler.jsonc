@@ -1,0 +1,40 @@
+// Auth + tracking API for https://someuiux.ventrarocket.vn. The static site is served by the tunnel origin;
+// this Worker only takes /api/* on the same host, so session cookies stay first-party (HttpOnly, Secure, SameSite=Lax).
+// Secrets (wrangler secret put): BETTER_AUTH_SECRET, ADMIN_EMAILS (comma-separated), and optionally
+// GITHUB_CLIENT_ID/_SECRET, GOOGLE_CLIENT_ID/_SECRET, SMTP_HOST/_PORT/_USER/_PASS/_FROM.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "some-uiux-auth",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "someuiux.ventrarocket.vn/api/*", "zone_name": "ventrarocket.vn" }],
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "some-uiux-auth",
+      "database_id": "ac9cda16-b233-44ba-af57-a2d20b89b188",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["noreply@ventrarocket.vn"] }],
+  "ratelimits": [
+    { "name": "EVENTS_LIMITER", "namespace_id": "4101", "simple": { "limit": 60, "period": 60 } },
+    { "name": "AUTH_LIMITER", "namespace_id": "4103", "simple": { "limit": 120, "period": 60 } },
+    { "name": "EMAIL_LIMITER", "namespace_id": "4102", "simple": { "limit": 3, "period": 60 } }
+  ],
+  "triggers": { "crons": ["17 3 * * *"] },
+  "vars": {
+    "BETTER_AUTH_URL": "https://someuiux.ventrarocket.vn",
+    "EMAIL_FROM": "noreply@ventrarocket.vn",
+    "TRUSTED_ORIGINS": "",
+    "DEV_OUTBOX": "",
+    // "1" once Cloudflare Email Service may send to any address (Workers Paid). SMTP secrets do the same on any plan.
+    "EMAIL_ANY_RECIPIENT": "",
+    // Sign-in emails per UTC day for the whole service; empty = 400 with SMTP (Gmail allows 500), 200 otherwise.
+    "MAIL_DAILY_CAP": ""
+  }
+}

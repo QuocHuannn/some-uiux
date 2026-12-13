@@ -1,0 +1,62 @@
+name: Bug report
+description: Something in a component, block, template, flow or the docs site does not work as expected.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. For a security problem, do not open an issue: follow [SECURITY.md](https://github.com/QuocHuannn/some-uiux/blob/main/SECURITY.md).
+  - type: input
+    id: item
+    attributes:
+      label: Item or page
+      description: The registry item name or the docs page URL.
+      placeholder: "agent-plan, or https://someuiux.ventrarocket.vn/docs/agent-plan"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you expected, and what happened instead. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The smallest steps, code or repository that shows the problem.
+      placeholder: |
+        1. npx shadcn@latest add https://someuiux.ventrarocket.vn/r/agent-plan.json
+        2. Render <AgentPlan … />
+        3. …
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      options:
+        - In my project, after installing the item
+        - On the docs site
+        - While installing with the shadcn CLI
+        - In this repository (local development)
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser and OS, and for installs your framework, React, Tailwind CSS and shadcn CLI versions.
+      placeholder: |
+        Browser: Chrome 142 on macOS 15
+        Next.js 16, React 19, Tailwind CSS 4.1, shadcn 4.0
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched the existing issues and this is not a duplicate.
+          required: true

@@ -1,0 +1,6 @@
+/** Site-wide settings. */
+export const SITE_NAME = "some-uiux";
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://someuiux.ventrarocket.vn";
+export const REPO_URL = process.env.NEXT_PUBLIC_REPO_URL ?? "https://github.com/QuocHuannn/some-uiux";
+/** Questions, bugs and requests go to the repository's issues. */
+export const ISSUES_URL = `${REPO_URL}/issues`;

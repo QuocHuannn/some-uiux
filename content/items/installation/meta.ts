@@ -1,0 +1,160 @@
+import type { ItemMeta } from "@/content/types";
+
+const meta: ItemMeta = {
+  slug: "installation",
+  title: "Installation",
+  description: "Add some-uiux items to a shadcn/ui project with the shadcn CLI. Every item lands in your repo as source code you can change.",
+  section: "Docs",
+  category: "",
+  usedFor: ["Get started", "Install with the shadcn CLI", "Set up a project"],
+  examples: [],
+  registry: [
+    "agent-graph",
+    "button"
+  ],
+  props: [],
+  handles: [],
+  states: [],
+  worksWith: [],
+  notes: [
+    {
+      title: "Requirements",
+      paragraphs: [
+        "React 19 and Tailwind CSS v4. TypeScript is recommended. Next.js, Vite and React Router all work.",
+        "Every item is open source (MIT) on [GitHub](https://github.com/QuocHuannn/some-uiux)."
+      ]
+    },
+    {
+      title: "Quick start",
+      paragraphs: [
+        "The `some-uiux` command wraps the shadcn CLI. It sets up `components.json` when it is missing, sends each name to the registry, and passes shadcn flags such as `-y` and `--path` through.",
+        "1. 1",
+        "### Set up the project",
+        "Run this once. It runs shadcn init if you have no components.json, then adds the some-uiux registry.",
+        "Terminal Copy",
+        "npx shadcn@latest init",
+        "Terminal Copy",
+        "pnpm dlx some-uiux@latest init",
+        "Terminal Copy",
+        "yarn dlx some-uiux@latest init",
+        "Terminal Copy",
+        "bunx --bun some-uiux@latest init",
+        "2. 2",
+        "### Add components",
+        "Name as many as you like in one call. The items they build on come with them.",
+        "Terminal Copy",
+        "npx shadcn@latest add agent-graph button card",
+        "Terminal Copy",
+        "pnpm dlx some-uiux@latest add agent-graph button card",
+        "Terminal Copy",
+        "yarn dlx some-uiux@latest add agent-graph button card",
+        "Terminal Copy",
+        "bunx --bun some-uiux@latest add agent-graph button card",
+        "`some-uiux list` shows every item with its tier, `some-uiux search` finds one, and `--dry-run` prints the shadcn command without running it.",
+        "`some-uiux skill` teaches your coding agent how to find, install and compose some-uiux: it writes a skill to `.claude/skills/some-uiux` and a section in `AGENTS.md`, and `--client all` adds Cursor, Copilot, Windsurf and Codex."
+      ]
+    },
+    {
+      title: "Already using shadcn?",
+      paragraphs: [
+        "Run `npx shadcn@latest init`, then `add`. On a project with a `components.json`, init does not run shadcn again and does not touch your style, aliases or other registries. It only adds the two some-uiux registries, and running it twice changes nothing.",
+        "Files land in `components/ui/some-uiux` and `lib/some-uiux`, beside your own, so your `components/ui/button.tsx` is never replaced.",
+        "Your theme stays as it is. Items read your tokens (`--primary`, `--muted` and the rest) and add only `--su-*` variables and `su-*` keyframes.",
+        "A registry named `@some-uiux` that already points elsewhere is kept with a warning. `init --force` replaces it."
+      ]
+    },
+    {
+      title: "Framework guides",
+      paragraphs: [
+        "1. 1",
+        "### Next.js: create the project",
+        "Terminal Copy",
+        "npx create-next-app@latest my-app",
+        "2. 2",
+        "### Next.js: run init",
+        "Run it from the project root. It sets up shadcn when needed, then adds both some-uiux registries to `components.json`.",
+        "Terminal Copy",
+        "npx shadcn@latest init",
+        "Interactive items start with `\"use client\"`, so you can import them from server pages.",
+        "3. 3",
+        "### Next.js: load the stylesheet",
+        "shadcn writes your Tailwind setup to `app/globals.css`. Make sure the entry file imports it, once.",
+        "app/layout.tsx Copy",
+        "import \"./globals.css\";",
+        "export default function RootLayout({ children }: { children: React.ReactNode }) {",
+        "return (",
+        "<html lang=\"en\">",
+        "<body>{children}</body>",
+        "</html>",
+        ");",
+        "}",
+        "4. 4",
+        "### Next.js: add components",
+        "Terminal Copy",
+        "npx shadcn@latest add agent-graph button card",
+        "1) 1",
+        "### Vite: create the project",
+        "Terminal Copy",
+        "npm create vite@latest my-app -- --template react-ts",
+        "2) 2",
+        "### Vite: run init",
+        "Run it from the project root. It sets up shadcn when needed, then adds both some-uiux registries to `components.json`.",
+        "Terminal Copy",
+        "npx shadcn@latest init",
+        "shadcn sets the `@/` alias in `tsconfig` and `vite.config`. Keep the two in step.",
+        "3) 3",
+        "### Vite: load the stylesheet",
+        "shadcn writes your Tailwind setup to `src/index.css`. Make sure the entry file imports it, once.",
+        "src/main.tsx Copy",
+        "import { createRoot } from \"react-dom/client\";",
+        "import \"./index.css\";",
+        "import App from \"./App\";",
+        "createRoot(document.getElementById(\"root\")!).render(<App />);",
+        "4) 4",
+        "### Vite: add components",
+        "Terminal Copy",
+        "npx shadcn@latest add agent-graph button card",
+        "1. 1",
+        "### React Router: create the project",
+        "Terminal Copy",
+        "npx create-react-router@latest my-app",
+        "2. 2",
+        "### React Router: run init",
+        "Run it from the project root. It sets up shadcn when needed, then adds both some-uiux registries to `components.json`.",
+        "Terminal Copy",
+        "npx shadcn@latest init",
+        "Make sure Tailwind v4 scans `components/ui/some-uiux`.",
+        "3. 3",
+        "### React Router: load the stylesheet",
+        "shadcn writes your Tailwind setup to `app/app.css`. Make sure the entry file imports it, once.",
+        "app/root.tsx Copy",
+        "import \"./app.css\";",
+        "4. 4",
+        "### React Router: add components",
+        "Terminal Copy",
+        "npx shadcn@latest add agent-graph button card",
+        "Any React 19 and Tailwind v4 setup works, as long as `components.json` points at your stylesheet and your import alias."
+      ]
+    },
+    {
+      title: "Monorepos and custom aliases",
+      paragraphs: [
+        "The CLI follows your `components.json`, so nothing extra is needed. Run it against the package that renders the components, and let its `aliases` decide the import paths.",
+        "1. 1",
+        "### Run it from the package",
+        "Go to the app or package folder, or point the commands at it with `--cwd`. The flag goes to shadcn as it is.",
+        "Terminal Copy",
+        "npx shadcn@latest init --cwd apps/web",
+        "npx shadcn@latest add button --cwd apps/web",
+        "2. 2",
+        "### Check the aliases",
+        "Imports inside the items are rewritten to your aliases. Use `--path` to put the files somewhere else.",
+        "apps/web/components.json Copy"
+      ]
+    }
+  ],
+  whenToUse: [],
+  whenNotToUse: []
+};
+
+export default meta;

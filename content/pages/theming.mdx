@@ -1,0 +1,48 @@
+import { Note, ProseTable, SwatchStrip } from "@/components/docs/prose-blocks";
+
+## Theme tokens
+
+Every token with its Tailwind class and its light and dark value is on [Color](/docs/color). The type scale is on [Typography](/docs/typography).
+
+<ProseTable label="Theme tokens" keepCode>
+<thead><tr><th>Token</th><th>Falls back to</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td>`--background` / `--foreground`</td><td>–</td><td>Page and text colour. Most hairlines and quiet fills are mixed from `--foreground`, so they follow your theme.</td></tr>
+<tr><td>`--card` / `--popover`</td><td>–</td><td>Surfaces: cards, panels, dialogs and popovers.</td></tr>
+<tr><td>`--muted` / `--muted-foreground`</td><td>–</td><td>Quiet fills and secondary text.</td></tr>
+<tr><td>`--primary` / `--primary-foreground`</td><td>–</td><td>Primary buttons and checked controls.</td></tr>
+<tr><td>`--su-accent` / `--su-accent-foreground`</td><td>`--primary`</td><td>The single highlight of Button, Progress, Switch, Checkbox, Segmented Control and the `accent` tone. Set it on any element to recolour that region: see [Variants & colours](/docs/variants).</td></tr>
+<tr><td>`--chart-1` … `--chart-5`</td><td>built-in colours</td><td>Chart series. Set them on `:root` or a container to restyle every chart inside.</td></tr>
+<tr><td>`--ring`</td><td>–</td><td>Focus rings.</td></tr>
+</tbody>
+</ProseTable>
+
+## Dark mode
+
+Components use Tailwind’s `dark:` variant on a `.dark` class, as shadcn projects do, so whatever sets that class in your app switches them too. Your stylesheet needs the variant shadcn writes:
+
+```css
+@custom-variant dark (&:is(.dark *));
+```
+
+If you have no switch yet, [Theme Toggle](/docs/theme-toggle) is one: it keeps the choice in `localStorage` and sets `.dark` on `<html>`, and its `themeScript()` sets the class before the first paint so the page does not flash.
+
+## Agent colours
+
+Agents take their colours from one palette, `AGENT_PALETTE` in `lib/some-uiux/status.ts`, in this order and the same in every view. Data series use `--chart-1` to `--chart-5` instead. Give an actor a `color` to pin its own, or edit the palette to restyle all of them.
+
+<SwatchStrip label="Agent palette, in order" colors={["#6366f1", "#0ea5e9", "#8b5cf6", "#14b8a6", "#ec4899", "#06b6d4", "#3b82f6"]} />
+
+## Radius and fonts
+
+Most components round with Tailwind’s `rounded-md`, `rounded-lg` and `rounded-xl`, which follow your `--radius` through shadcn’s radius scale; small parts such as chips and dots use fixed pixel radii. Text uses your page font, and code and numbers use Tailwind’s `font-mono`, so setting `--font-sans` and `--font-mono` in your theme is enough.
+
+## Logos
+
+Agents show their provider’s logo, picked from `model` (“Opus 5.5” is Claude, “GPT-5” is OpenAI). Tools show a brand logo picked from their label, or a generic glyph. Pass `icon` to override either. See `lib/some-uiux/icons/LICENSES.md` for the logos’ sources and terms.
+
+## Reduced motion
+
+<Note title="Motion follows the reader’s setting">
+Animations respect `prefers-reduced-motion`: loops stop on a still frame and transitions become instant. Live views that animate every frame pause when they scroll out of sight.
+</Note>

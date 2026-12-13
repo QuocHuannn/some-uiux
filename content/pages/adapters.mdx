@@ -1,0 +1,118 @@
+import { AdapterFlow } from "@/components/docs/adapter-flow";
+import { Step, Steps } from "@/components/docs/prose-blocks";
+
+<AdapterFlow />
+
+## The event model
+
+Every view reads one [run store](/docs/run). To show a live agent, turn what your agent SDK streams into run events: `actor` for each agent and tool, `span.start` / `span.end` for each call, `task.start` / `task.end` for larger steps, and `approval.request` when the agent asks before it acts. Decisions made in the browser come back as `approval.resolve`.
+
+some-uiux ships the event model and the run store. It does not ship SDK adapters: the mapping is a short function you write and own, so it follows your SDK version and your naming. The guides show one for the [Claude Agent SDK](/docs/adapter-claude-agent-sdk), the [Vercel AI SDK](/docs/adapter-ai-sdk) and [OpenAI Agents](/docs/adapter-openai-agents).
+
+<Steps>
+<Step title="Stream to the browser">
+
+Agent SDKs run on the server and the components run in the browser. One way to connect them: the server writes one event per line (NDJSON), and the browser reads the lines into a run.
+
+```ts
+// lib/run-stream.ts: server side. `produce` runs your SDK and calls `send` for each run event.
+import type { AgentEvent } from "@/lib/some-uiux/types";
+
+export function eventStream(produce: (send: (event: AgentEvent) => void) => Promise<void>): Response {
+  const encoder = new TextEncoder();
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      const send = (event: AgentEvent) => controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
+      produce(send).then(
+        () => controller.close(),
+        (error) => controller.error(error),
+      );
+    },
+  });
+  return new Response(body, { headers: { "content-type": "application/x-ndjson", "cache-control": "no-store" } });
+}
+```
+
+```tsx
+// components/live-run.tsx: browser side
+"use client";
+import { useEffect } from "react";
+import { useAgentRun } from "@/lib/some-uiux/run";
+import { AgentGraph } from "@/components/ui/some-uiux/agent-graph/agent-graph";
+
+export function LiveRun({ url, prompt }: { url: string; prompt: string }) {
+  const run = useAgentRun();
+  useEffect(() => {
+    const ctrl = new AbortController();
+    (async () => {
+      const res = await fetch(url, { method: "POST", body: JSON.stringify({ prompt }), signal: ctrl.signal });
+      const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
+      let rest = "";
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        const lines = (rest + value).split("\n");
+        rest = lines.pop() ?? "";
+        run.emit(lines.filter(Boolean).map((line) => JSON.parse(line)));
+      }
+    })().catch(() => {});
+    return () => ctrl.abort();
+  }, [run, url, prompt]);
+  return <AgentGraph run={run} />;
+}
+```
+
+</Step>
+<Step title="Send decisions back">
+
+When someone clicks Allow or Deny in ApprovalPrompt (or any component with approvals), the run gets an `approval.resolve` event. Watch the run for new decisions and post them to your server.
+
+```ts
+import type { AgentRun } from "@/lib/some-uiux/run";
+
+export function forwardDecisions(run: AgentRun, url: string): () => void {
+  const sent = new Set<string>();
+  return run.subscribe(() => {
+    for (const a of run.getSnapshot().approvals) {
+      if (!a.decision || sent.has(a.id)) continue;
+      sent.add(a.id);
+      void fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: a.id, decision: a.decision }) });
+    }
+  });
+}
+```
+
+Call it in the same effect as the reader and call what it returns in the cleanup. On the server, keep each open approval until its decision arrives. This keeps them in memory, so it assumes one server process:
+
+```ts
+// lib/pending-approvals.ts
+import type { ApprovalDecision } from "@/lib/some-uiux/types";
+
+const pending = new Map<string, (decision: ApprovalDecision) => void>();
+
+/** Resolves when the browser decides approval `id`. */
+export function waitForDecision(id: string): Promise<ApprovalDecision> {
+  return new Promise((resolve) => pending.set(id, resolve));
+}
+
+export function decide(id: string, decision: ApprovalDecision): void {
+  pending.get(id)?.(decision);
+  pending.delete(id);
+}
+```
+
+```ts
+// app/api/decisions/route.ts: the URL you pass to forwardDecisions
+import { decide } from "@/lib/pending-approvals";
+
+export async function POST(req: Request) {
+  const { id, decision } = await req.json();
+  decide(id, decision);
+  return new Response(null, { status: 204 });
+}
+```
+
+</Step>
+</Steps>
+
+Each guide uses `eventStream` and `waitForDecision` from here.

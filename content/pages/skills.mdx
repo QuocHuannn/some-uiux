@@ -1,0 +1,104 @@
+import { Note, ProseTable, ShadcnAdd, SiteFile, SiteUrl, Step, Steps } from "@/components/docs/prose-blocks";
+
+export const registryConfig = `{
+  "registries": {
+    "@some-uiux": "{site}/r/{name}.json"
+  }
+}`;
+
+export const agentsMd = `## UI
+
+This project uses some-uiux. Before building UI, read the matching playbook in .agents/skills/some-uiux-*/SKILL.md
+(start with some-uiux-kit and some-uiux-choose-components). Item docs as Markdown: {site}/docs/md/<slug>.md`;
+
+Skills are playbooks for coding agents. Each one is a `SKILL.md` that tells the agent when it applies, the steps, code that compiles against the kit, and the mistakes to avoid. They are MIT-licensed and install like any other item: the shadcn CLI writes them into your project, no `components.json` needed.
+
+## Install the skills
+
+<Steps>
+<Step title="Add them">
+
+All of them at once:
+
+<ShadcnAdd items={["some-uiux-skills"]} />
+
+Or only the ones you need:
+
+<ShadcnAdd items={["skill-kit", "skill-agent-run-views"]} />
+
+Each skill lands twice: `.claude/skills/some-uiux-<name>/SKILL.md` for Claude Code, and `.agents/skills/some-uiux-<name>/SKILL.md` for Codex and other agents that read the agent-skills folder. Commit them with your code so the whole team's agents get them.
+
+</Step>
+<Step title="Load them">
+
+Restart the agent or open a new chat. The agent reads each skill's description and opens the full playbook when a task matches, for example "add an approval step to the agent run" or "make the landing page hero".
+
+</Step>
+<Step title="Update them">
+
+Run the same command with `--overwrite` to take a newer version. Without it, files you already have are skipped.
+
+</Step>
+</Steps>
+
+## The skills
+
+<ProseTable label="Skills" keepCode>
+<thead><tr><th>Skill</th><th>Teaches the agent to</th><th>Item</th></tr></thead>
+<tbody>
+<tr><td>some-uiux-kit</td><td>Find, read, install and wire items; where files land; the Markdown docs.</td><td>`skill-kit`</td></tr>
+<tr><td>some-uiux-choose-components</td><td>Map a job to the right item.</td><td>`skill-choose-components`</td></tr>
+<tr><td>some-uiux-agent-run-views</td><td>Feed the run store from an agent stream and show it in the graph, lanes, plan, waterfall and approvals.</td><td>`skill-agent-run-views`</td></tr>
+<tr><td>some-uiux-chat-ui</td><td>Compose a chat: scroller, streaming Markdown, composer, tool calls, thinking, approvals, message actions.</td><td>`skill-chat-ui`</td></tr>
+<tr><td>some-uiux-voice-ui</td><td>Build a call screen and recording UI from provider state, with microphone levels done right.</td><td>`skill-voice-ui`</td></tr>
+<tr><td>some-uiux-evals-dashboards</td><td>Show eval scores, outcome charts, a runs table and trace detail.</td><td>`skill-evals-dashboards`</td></tr>
+<tr><td>some-uiux-theming</td><td>Theme with the shadcn tokens, `--su-accent`, tones, presets and dark mode.</td><td>`skill-theming`</td></tr>
+<tr><td>some-uiux-motion</td><td>Animate with the kit's tokens and helpers, and follow its reduced-motion rules.</td><td>`skill-motion`</td></tr>
+<tr><td>some-uiux-shader-backgrounds</td><td>Choose a background, put content on it, and write a custom shader on `ShaderCanvas`.</td><td>`skill-shader-backgrounds`</td></tr>
+<tr><td>some-uiux-landing-pages</td><td>Assemble a landing page from blocks or a template, without shipping demo content.</td><td>`skill-landing-pages`</td></tr>
+<tr><td>some-uiux-accessibility</td><td>Check names, labels, focus, live updates, contrast, motion and touch on every screen.</td><td>`skill-accessibility`</td></tr>
+</tbody>
+</ProseTable>
+
+To read a skill before you install it, open its item: <SiteUrl path="/r/skill-kit.json" /> holds the full `SKILL.md`.
+
+## Other agents
+
+Agents that read neither folder (Cursor rules, Copilot instructions, Windsurf rules) can still use the files. Point them at the folder from the instructions file they read, for example in `AGENTS.md`:
+
+<SiteFile target="AGENTS.md" lang="markdown" code={agentsMd} />
+
+## MCP server
+
+The shadcn CLI has an MCP server that lets your agent list, search, read and install items from the registries in `components.json`. some-uiux needs no server of its own: add the registry, then set the server up for your client.
+
+<Steps>
+<Step title="Add the registry">
+
+<SiteFile target="components.json" lang="json" code={registryConfig} />
+
+</Step>
+<Step title="Connect your client">
+
+```bash
+npx shadcn@latest mcp init --client claude
+```
+
+`--client` also takes `cursor`, `vscode`, `codex` and `opencode`.
+
+</Step>
+<Step title="Ask">
+
+The server answers with these tools: `get_project_registries`, `list_items_in_registries`, `search_items_in_registries`, `view_items_in_registries`, `get_item_examples_from_registries`, `get_add_command_for_items` and `get_audit_checklist`. Prompts that work:
+
+- "Search @some-uiux for an approval component and show me how to install it."
+- "List the registry:item items in @some-uiux." Skills are the only items of that type, so this lists them with what each covers and its install command.
+
+The MCP tools show an item's description and files, not their text. To read a whole skill, run `npx shadcn@latest view @some-uiux/skill-kit` or open its JSON.
+
+</Step>
+</Steps>
+
+<Note title="Docs as text">
+For questions the registry cannot answer, point the agent at <SiteUrl path="/llms.txt" /> (every page, one line each) or <SiteUrl path="/docs/md/<slug>.md" /> (one page as Markdown). Both are static files, so they work without MCP.
+</Note>

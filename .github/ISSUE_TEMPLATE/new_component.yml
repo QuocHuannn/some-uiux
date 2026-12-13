@@ -1,0 +1,51 @@
+name: New component
+description: Ask for a new component, block, template or flow.
+title: "[Component]: "
+labels: ["new component"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tell us the job the item does in a real product. Requests with a clear use case and a reference picture are the easiest to build.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Component (a single control or display)
+        - Block (a composed section of a screen)
+        - Template (a whole page or app)
+        - Flow (a user journey across several screens)
+        - Background or effect
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Working name
+      placeholder: "Token usage meter"
+    validations:
+      required: true
+  - type: textarea
+    id: use-case
+    attributes:
+      label: What it is for
+      description: Who uses it, on which screen, and what they get done with it.
+    validations:
+      required: true
+  - type: textarea
+    id: states
+    attributes:
+      label: States and behaviour
+      description: Loading, empty, error, streaming, keyboard, phone layout… whatever matters for this item.
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: Screenshots, sketches or links to similar designs. Only attach material you have the right to share.
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contributing
+      options:
+        - label: I would like to build this myself (see CONTRIBUTING.md).

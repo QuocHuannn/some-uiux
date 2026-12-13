@@ -1,0 +1,116 @@
+"use client";
+
+import { useCallback, type MouseEvent, type ReactNode } from "react";
+import { track, type CopyKind } from "@/lib/auth/client";
+import { getAuthState, sessionReady, useAuth, type AuthStatus } from "@/lib/auth/store";
+import { useAuthUi, type AuthUi } from "./auth-provider";
+
+export type { CopyKind } from "@/lib/auth/client";
+
+/** What was copied, for the copy count: the item's slug and the kind of copy. */
+export interface CopyMeta {
+  item: string;
+  kind: CopyKind;
+}
+
+export interface CodeGate {
+  /**
+   * Runs a copy (or a code reveal) when the reader may: signed in, or the gate is off (no sign-in method open to
+   * everyone yet) or unreachable. Signed out, it
+   * opens the sign-in dialog instead and returns undefined. Before the session is known it waits for it. Call it
+   * straight from the click handler: when the session is known the action runs in the same task, as the clipboard
+   * needs. A signed-in action that succeeds is counted and may bring up the star prompt.
+   */
+  run: <T>(action: () => T | Promise<T>, meta?: CopyMeta) => Promise<T | undefined>;
+  /**
+   * The same decision, synchronously, for handlers that cannot wait (a link, a menu row, a getText callback): false
+   * means "stop, the sign-in dialog is open"; true means go ahead (counted when signed in). Before the session is
+   * known it answers true, uncounted, rather than swallow the click.
+   */
+  allow: (meta?: CopyMeta) => boolean;
+  /** Signed out with the gate on: a copy would ask to sign in (for a lock icon or a "Sign in to copy" label). */
+  locked: boolean;
+  status: AuthStatus;
+  /** Opens the sign-in dialog explaining that copying needs an account. */
+  signIn: () => void;
+}
+
+/** The synchronous gate decision shared by the hook and <CodeGate>. */
+function decide(ui: AuthUi | null, meta: CopyMeta | undefined): boolean {
+  if (!ui) return true;
+  const { status, gate } = getAuthState();
+  if (status === "signed-out" && gate) {
+    ui.openSignIn("copy");
+    return false;
+  }
+  if (status === "signed-in") {
+    if (meta) track({ type: "copy_code", item: meta.item, kind: meta.kind });
+    ui.afterCopy();
+  }
+  return true;
+}
+
+/**
+ * The sign-in gate for copy actions. `meta` names what is copied (override it per call), so a signed-in copy is
+ * counted (POST /api/events) and may bring up the star prompt. Without an <AuthProvider> above, or with
+ * NEXT_PUBLIC_AUTH_URL unset, every action runs as if there were no gate.
+ */
+export function useCodeGate(meta?: CopyMeta): CodeGate {
+  const ui = useAuthUi();
+  const { status, gate } = useAuth();
+  const item = meta?.item;
+  const kind = meta?.kind;
+
+  const run = useCallback(
+    async <T,>(action: () => T | Promise<T>, override?: CopyMeta): Promise<T | undefined> => {
+      if (!ui) return action();
+      let state = getAuthState();
+      if (state.status === "idle" || state.status === "loading") state = await sessionReady();
+      if (state.status === "signed-out" && state.gate) {
+        ui.openSignIn("copy");
+        return undefined;
+      }
+      const result = await action();
+      const m = override ?? (item && kind ? { item, kind } : undefined);
+      if (state.status === "signed-in") {
+        if (m) track({ type: "copy_code", item: m.item, kind: m.kind });
+        ui.afterCopy();
+      }
+      return result;
+    },
+    [ui, item, kind],
+  );
+
+  const allow = useCallback((override?: CopyMeta) => decide(ui, override ?? (item && kind ? { item, kind } : undefined)), [ui, item, kind]);
+  const signIn = useCallback(() => ui?.openSignIn("copy"), [ui]);
+
+  return { run, allow, locked: !!ui && gate && status === "signed-out", status, signIn };
+}
+
+/**
+ * Gates clicks inside it (buttons, links, keyboard activation) without touching the wrapped component's code, so it
+ * fits copy buttons whose handler lives inside them. Signed out: the click is stopped before it reaches the button (a
+ * link does not navigate) and the sign-in dialog opens. Signed in: the click goes through and is counted. `match`
+ * limits the gate to clicks on elements matching a selector (only the Copy button of a card with tabs, say).
+ * It renders a `display: contents` span, so layout is unchanged.
+ *
+ *   <CodeGate item="dot-ripple" kind="example" match="[data-copy]"><DocsPreview … /></CodeGate>
+ *   <CodeGate item="dot-ripple" kind="markdown"><a href="/docs/md/dot-ripple.md">View as Markdown</a></CodeGate>
+ */
+export function CodeGate({ item, kind, match, children }: CopyMeta & { match?: string; children: ReactNode }) {
+  const ui = useAuthUi();
+  return (
+    <span
+      className="contents"
+      onClickCapture={(e: MouseEvent) => {
+        if (match && !(e.target instanceof Element && e.target.closest(match) && e.currentTarget.contains(e.target.closest(match)))) return;
+        if (!decide(ui, { item, kind })) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
+    >
+      {children}
+    </span>
+  );
+}

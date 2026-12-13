@@ -1,0 +1,40 @@
+"use client";
+import { useEffect, useState } from "react";
+import { prefersReducedMotion } from "@/lib/some-uiux/motion";
+import { routeAudio } from "./audio-graph";
+import { foldLevels } from "./now-playing-mix-utils";
+
+/**
+ * The level of an audio element, one array of `bars` values (0 to 1) per frame while `active`. Undefined when idle, when the
+ * browser has no Web Audio, or with reduced motion: Now Playing then draws its calm static bars.
+ */
+export function useAudioLevels(audio: HTMLAudioElement | null | undefined, active: boolean, bars = 5): number[] | undefined {
+  const [levels, setLevels] = useState<number[] | undefined>(undefined);
+  useEffect(() => {
+    if (!audio || !active || prefersReducedMotion()) {
+      setLevels(undefined);
+      return;
+    }
+    let node;
+    try {
+      node = routeAudio(audio);
+    } catch {
+      node = null;
+    }
+    if (!node) return;
+    void node.ctx.resume().catch(() => {});
+    const bins = new Uint8Array(node.analyser.frequencyBinCount);
+    let raf = 0;
+    let last = 0;
+    const tick = (t: number) => {
+      raf = requestAnimationFrame(tick);
+      if (t - last < 33) return;
+      last = t;
+      node.analyser.getByteFrequencyData(bins);
+      setLevels(foldLevels(bins, bars));
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [audio, active, bars]);
+  return levels;
+}

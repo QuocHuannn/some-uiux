@@ -1,0 +1,77 @@
+import { Note } from "@/components/docs/prose-blocks";
+
+## How the stream maps
+
+`streamText()` from `ai` returns a `fullStream` of parts. Map them like this:
+
+- Before the first part, add You and the agent.
+- `start-step` and `finish-step` bracket one model call and the tools it runs: a task each.
+- `tool-call` is a call: add the tool as an actor the first time you see it, then `span.start` with the part’s `toolCallId`.
+- `tool-result` ends that call; `tool-error` ends it as a failure.
+- `finish` ends the run, and `error` fails it.
+
+Text parts (`text-delta` and the rest) are the answer itself: show them in your chat UI as you already do.
+
+## Server route
+
+This uses `eventStream` from [Adapters](/docs/adapters#stream-to-the-browser). `model` and `tools` are whatever you pass to `streamText` today.
+
+```ts
+// app/api/agent/route.ts
+import { stepCountIs, streamText } from "ai";
+import { eventStream } from "@/lib/run-stream";
+import { model, tools } from "@/lib/agent";
+
+export async function POST(req: Request) {
+  const { prompt } = await req.json();
+  return eventStream(async (send) => {
+    const agent = { id: "agent", type: "agent", label: "Assistant", root: true } as const;
+    const seen = new Set<string>();
+    let step = 0;
+    send({ type: "actor", actor: { id: "you", type: "human", label: "You" } });
+    send({ type: "actor", actor: { ...agent, state: "busy" } });
+
+    const result = streamText({ model, tools, prompt, stopWhen: stepCountIs(10) });
+    for await (const part of result.fullStream) {
+      switch (part.type) {
+        case "start-step":
+          step += 1;
+          send({ type: "task.start", id: `step-${step}`, actor: agent.id, title: `Step ${step}` });
+          break;
+        case "finish-step":
+          send({ type: "task.end", id: `step-${step}` });
+          break;
+        case "tool-call":
+          if (!seen.has(part.toolName)) {
+            seen.add(part.toolName);
+            send({ type: "actor", actor: { id: part.toolName, type: "tool", label: part.toolName } });
+          }
+          send({ type: "span.start", id: part.toolCallId, from: agent.id, to: part.toolName, input: part.input });
+          break;
+        case "tool-result":
+          send({ type: "span.end", id: part.toolCallId, output: part.output });
+          break;
+        case "tool-error":
+          send({ type: "span.end", id: part.toolCallId, outcome: "failure", error: String(part.error) });
+          break;
+        case "finish":
+          send({ type: "actor", actor: { ...agent, state: "finished" } });
+          break;
+        case "error":
+          send({ type: "actor", actor: { ...agent, state: "failed" } });
+          break;
+      }
+    }
+  });
+}
+```
+
+In the browser, render `<LiveRun url="/api/agent" prompt="…" />` from [Adapters](/docs/adapters#stream-to-the-browser).
+
+## Approvals
+
+When a tool needs a person’s go-ahead, send `approval.request` at the point the AI SDK reports it, and pass the decision back the way your AI SDK version expects (for example as a tool approval response in the next call’s messages). [Adapters](/docs/adapters#send-decisions-back) shows how the decision gets from the browser to your server.
+
+<Note tone="warning" title="Check your SDK version">
+The part names above follow the AI SDK’s TypeScript types; check them against the version you install.
+</Note>

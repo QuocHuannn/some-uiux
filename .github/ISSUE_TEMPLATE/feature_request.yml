@@ -1,0 +1,41 @@
+name: Feature request
+description: Suggest an improvement to an existing item, the docs site, the registry or the agent skills.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Asking for a whole new component, block, template or flow? Use the **New component** template instead.
+  - type: input
+    id: area
+    attributes:
+      label: Item or area
+      description: The item name, docs page, or part of the kit this is about.
+      placeholder: "chat-composer, theming, agent skills…"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like
+      description: The change you have in mind. API sketches, screenshots or links are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contributing
+      options:
+        - label: I would like to open a pull request for this.

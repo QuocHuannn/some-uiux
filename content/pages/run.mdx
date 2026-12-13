@@ -1,0 +1,52 @@
+import { ProseTable } from "@/components/docs/prose-blocks";
+
+## Create a run
+
+```tsx
+import { useAgentRun, useAgentSnapshot } from "@/lib/some-uiux/run";
+
+const run = useAgentRun({ maxSpans: 500 }); // or createAgentRun() outside React
+const snapshot = useAgentSnapshot(run);     // { actors, spans, links, tasks, approvals }
+```
+
+Pass the same `run` to as many components as you like: they read one snapshot, so they stay in step. `maxSpans` (default 500) drops the oldest spans and tasks past that many; `initial` seeds a snapshot and `now` replaces the clock used for events without `at`.
+
+## Events
+
+<ProseTable label="Events">
+<thead><tr><th>type</th><th>Fields</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>`actor`</td><td>`{ actor }`</td><td>Adds an actor (agent, tool or human), or merges fields into the one with the same id.</td></tr>
+<tr><td>`actor.remove`</td><td>`{ id }`</td><td>Removes an actor with its spans, links, tasks and approvals.</td></tr>
+<tr><td>`span.start`</td><td>`{ id, from, to, summary?, input?, at? }`</td><td>A call from one actor to another begins.</td></tr>
+<tr><td>`span.end`</td><td>`{ id, outcome?, summary?, output?, error?, at? }`</td><td>The call returns. `outcome` is `"success"` (the default) or `"failure"`.</td></tr>
+<tr><td>`task.start`</td><td>`{ id, actor, title, at? }`</td><td>An agent starts a larger piece of work, usually many calls.</td></tr>
+<tr><td>`task.end`</td><td>`{ id, outcome?, summary?, handoffTo?, handoffItems?, at? }`</td><td>The task ends, optionally handing its items to another agent.</td></tr>
+<tr><td>`task.item.restore`</td><td>`{ id, item }`</td><td>Marks a handoff item that was lost as delivered after all.</td></tr>
+<tr><td>`link`</td><td>`{ from, to }`</td><td>Draws a permanent link before any call uses it.</td></tr>
+<tr><td>`approval.request`</td><td>`{ id, actor, title, detail?, task?, at? }`</td><td>An actor needs a human decision.</td></tr>
+<tr><td>`approval.resolve`</td><td>`{ id, decision }`</td><td>`"approved"` or `"denied"`. ApprovalPrompt emits this for you when someone decides.</td></tr>
+<tr><td>`reset`</td><td>`{}`</td><td>Starts over with an empty run.</td></tr>
+</tbody>
+</ProseTable>
+
+Pass an array to `emit` to apply several events with a single re-render. Events without `at` use the current time.
+
+## Feeding it from a stream
+
+Map whatever your agent framework sends to these events. The [Adapters](/docs/adapters) page shows the pattern for three agent SDKs.
+
+```tsx
+for await (const chunk of agentStream) {
+  if (chunk.kind === "tool-call") {
+    run.emit({ type: "span.start", id: chunk.callId, from: chunk.agent, to: chunk.tool, input: chunk.args });
+  }
+  if (chunk.kind === "tool-result") {
+    run.emit({ type: "span.end", id: chunk.callId, outcome: chunk.error ? "failure" : "success", output: chunk.result, error: chunk.error });
+  }
+}
+```
+
+## Without a store
+
+Many components also take the same data as plain props (`actors`, `spans`, `links`, `approvals` and so on) if you already keep that state somewhere else. Each component’s page lists the props it takes.

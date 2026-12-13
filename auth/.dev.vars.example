@@ -1,0 +1,19 @@
+# Copy to .dev.vars for `wrangler dev`. Never commit .dev.vars.
+BETTER_AUTH_SECRET=replace-with-openssl-rand-base64-32
+BETTER_AUTH_URL=http://localhost:8787
+TRUSTED_ORIGINS=http://localhost:3200
+# Comma-separated; these addresses get the admin role once verified.
+ADMIN_EMAILS=admin@example.com
+# Local only: keep magic links in memory and expose GET /api/_dev/outbox instead of sending email.
+DEV_OUTBOX=1
+# Optional, enable the providers when set:
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+# Optional SMTP sender (e.g. Gmail with an app password); unset = Cloudflare Email Service.
+SMTP_HOST=
+SMTP_PORT=
+SMTP_USER=
+SMTP_PASS=
+SMTP_FROM=

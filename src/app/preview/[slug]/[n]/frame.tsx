@@ -1,0 +1,60 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, type CSSProperties, type ReactNode } from "react";
+import { HeroStage, isHeroStage } from "@/components/docs/hero-stage";
+
+function Frame({ flush, children }: { flush?: boolean; children: ReactNode }) {
+  // ?theme= when given (the docs card always passes it). Without it the layout's theme script already chose before
+  // paint (the saved site theme, else the system's), so the page opened on its own matches the visitor's setting.
+  const params = useSearchParams();
+  const asked = params.get("theme");
+  // ?stage= (behind / beside / page): the docs card's in-context view, shown full-bleed. Without it the page is unchanged.
+  const stage = params.get("stage");
+  useEffect(() => {
+    if (asked === "dark" || asked === "light") document.documentElement.classList.toggle("dark", asked === "dark");
+  }, [asked]);
+  useEffect(() => {
+    const framed = window.parent !== window;
+    const post = () => framed && parent.postMessage({ type: "su-frame-height", height: document.documentElement.scrollHeight }, location.origin);
+    const ro = new ResizeObserver(post);
+    ro.observe(document.body);
+    post();
+    // Keys pressed in here never reach the parent page: hand it the Escape the demo did not use, so a full-screen card
+    // around this frame closes even while focus is inside the frame.
+    const onKey = (e: KeyboardEvent) => {
+      if (framed && e.key === "Escape" && !e.defaultPrevented) parent.postMessage({ type: "su-frame-key", key: "Escape" }, location.origin);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
+  if (isHeroStage(stage))
+    return (
+      <HeroStage kind={stage} framed>
+        {children}
+      </HeroStage>
+    );
+  // A whole-page example (a template) sizes to --su-showcase-h: here that is this window, so it fills the frame it is
+  // shown in, or the browser tab when the page is opened on its own.
+  return (
+    <div className={flush ? undefined : "p-3 sm:p-4"} style={flush ? ({ "--su-showcase-h": "100dvh" } as CSSProperties) : undefined}>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Body of the /preview page, the iframe behind the docs card's Tablet / Phone / other-theme views: applies ?theme=
+ * (the visitor's theme without it), pads like the inline card, reports its height to the parent (the card sizes the
+ * iframe to it) and forwards Escape to it.
+ */
+export function PreviewFrame(props: { flush?: boolean; children: ReactNode }) {
+  return (
+    <Suspense>
+      <Frame {...props} />
+    </Suspense>
+  );
+}

@@ -1,0 +1,75 @@
+import { Note } from "@/components/docs/prose-blocks";
+
+## How the stream maps
+
+`query()` from `@anthropic-ai/claude-agent-sdk` yields messages. Map them like this:
+
+- The `system` message with subtype `init` starts the run: add You and the agent, with the model it reports.
+- Each `tool_use` block in an `assistant` message is a call: add the tool as an actor the first time you see it, then `span.start` with the block’s `id`.
+- Each `tool_result` block in a `user` message ends the call with the same `tool_use_id`, as a failure when `is_error` is set.
+- The `result` message ends the run. It carries `total_cost_usd`, which you can show as the agent’s spend.
+- `canUseTool` is the SDK’s permission prompt: send `approval.request`, wait for the decision from the browser, and answer allow or deny.
+
+Messages from a subagent carry `parent_tool_use_id`, the id of the call that started it. To draw subagents, give each one its own actor and start its spans from that actor.
+
+## Server route
+
+This uses `eventStream` and `waitForDecision` from [Adapters](/docs/adapters#stream-to-the-browser).
+
+```ts
+// app/api/agent/route.ts
+import { query } from "@anthropic-ai/claude-agent-sdk";
+import { eventStream } from "@/lib/run-stream";
+import { waitForDecision } from "@/lib/pending-approvals";
+
+export async function POST(req: Request) {
+  const { prompt } = await req.json();
+  return eventStream(async (send) => {
+    const agent = { id: "claude", type: "agent", label: "Claude", root: true } as const;
+    const tools = new Set<string>();
+    send({ type: "actor", actor: { id: "you", type: "human", label: "You" } });
+    send({ type: "actor", actor: { ...agent, state: "busy" } });
+
+    const messages = query({
+      prompt,
+      options: {
+        canUseTool: async (toolName, input) => {
+          const id = crypto.randomUUID();
+          send({ type: "approval.request", id, actor: agent.id, title: `Use ${toolName}?`, detail: JSON.stringify(input) });
+          return (await waitForDecision(id)) === "approved"
+            ? { behavior: "allow", updatedInput: input }
+            : { behavior: "deny", message: "Denied by the user." };
+        },
+      },
+    });
+
+    for await (const m of messages) {
+      if (m.type === "system" && m.subtype === "init") {
+        send({ type: "actor", actor: { ...agent, model: m.model, state: "busy" } });
+      } else if (m.type === "assistant") {
+        for (const block of m.message.content) {
+          if (block.type !== "tool_use") continue;
+          if (!tools.has(block.name)) {
+            tools.add(block.name);
+            send({ type: "actor", actor: { id: block.name, type: "tool", label: block.name } });
+          }
+          send({ type: "span.start", id: block.id, from: agent.id, to: block.name, input: block.input });
+        }
+      } else if (m.type === "user" && Array.isArray(m.message.content)) {
+        for (const block of m.message.content) {
+          if (block.type !== "tool_result") continue;
+          send({ type: "span.end", id: block.tool_use_id, outcome: block.is_error ? "failure" : "success", output: block.content });
+        }
+      } else if (m.type === "result") {
+        send({ type: "actor", actor: { ...agent, state: m.subtype === "success" ? "finished" : "failed", spend: m.total_cost_usd } });
+      }
+    }
+  });
+}
+```
+
+In the browser, render `<LiveRun url="/api/agent" prompt="…" />` from [Adapters](/docs/adapters#stream-to-the-browser), with `forwardDecisions(run, "/api/decisions")` so Allow and Deny reach `canUseTool`.
+
+<Note tone="warning" title="Check your SDK version">
+The message fields above follow the SDK’s TypeScript types; check them against the version you install.
+</Note>

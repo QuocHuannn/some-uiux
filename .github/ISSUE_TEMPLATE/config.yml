@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://someuiux.ventrarocket.vn/docs/installation
+    about: Installation, theming, adapters and every item's props and examples.
+  - name: Report a security vulnerability
+    url: https://github.com/QuocHuannn/some-uiux/security/advisories/new
+    about: Please report security issues privately, not in a public issue.

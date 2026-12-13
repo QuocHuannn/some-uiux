@@ -1,0 +1,13 @@
+/** @registry name="separator" type="ui" title="Separator" description="Thin divider." */
+import { cn } from "@/lib/some-uiux/utils";
+
+/** Thin divider. Decorative by default; pass `decorative={false}` for a semantic separator. */
+export function Separator({ orientation = "horizontal", decorative = true, className }: { orientation?: "horizontal" | "vertical"; decorative?: boolean; className?: string }) {
+  return (
+    <div
+      role={decorative ? "none" : "separator"}
+      aria-orientation={decorative ? undefined : orientation}
+      className={cn("flex-none bg-border", orientation === "horizontal" ? "h-px w-full" : "w-px self-stretch", className)}
+    />
+  );
+}

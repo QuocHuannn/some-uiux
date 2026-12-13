@@ -1,0 +1,130 @@
+import { ProseTable, Swatch } from "@/components/docs/prose-blocks";
+
+## How the tokens are layered
+
+some-uiux adds no colour system of its own on top of your theme. Components read the shadcn-style tokens you already have, and only reach past them for status colours and chart series. Four layers, from the ones you own to the ones we default.
+
+<ProseTable label="How the tokens are layered">
+<thead><tr><th>Layer</th><th>What it holds</th><th>Who sets it</th></tr></thead>
+<tbody>
+<tr><td>1. Theme tokens</td><td>Text, surfaces, borders and focus: `--background`, `--foreground`, `--card`, `--muted`, `--border`, `--ring` and `--primary`. Light on `:root`, dark on `.dark`.</td><td>Your theme. The site uses the shadcn neutral set.</td></tr>
+<tr><td>2. Accent hook</td><td>`--su-accent` and `--su-accent-foreground`. Buttons, progress, switches and the accent tone read them and fall back to `--primary`.</td><td>Unset. Set it on any element to recolour that region.</td></tr>
+<tr><td>3. Status tones</td><td>Info, success, warning and danger, taken from the Tailwind palette (sky, emerald, amber, red) with a lighter shade in dark mode.</td><td>The components. Not theme variables, so they stay legible on any background.</td></tr>
+<tr><td>4. Chart series</td><td>`--chart-1` to `--chart-5`, with a built-in default for each. One accent, quiet neutrals and two meaning colours.</td><td>Optional. Set them to restyle every chart.</td></tr>
+</tbody>
+</ProseTable>
+
+## Set an accent
+
+To give some-uiux components their own highlight and leave the rest of your theme alone, set `--su-accent` and `--su-accent-foreground`, on `:root` or on any container ([Variants & colours](/docs/variants#recolour-a-region) shows how). To recolour everything, your shadcn components included, change `--primary`, `--primary-foreground` and `--ring` in your theme instead:
+
+```css
+:root {
+  --primary: oklch(0.54 0.23 292);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.54 0.23 292);
+}
+.dark {
+  --primary: oklch(0.72 0.17 292);
+  --primary-foreground: oklch(0.145 0 0);
+  --ring: oklch(0.72 0.17 292);
+}
+```
+
+## Text and foreground
+
+Colour of text and icons. Quiet fills and hairlines in the blocks are mixed from `--foreground`, so they follow it.
+
+
+<ProseTable label="Text and foreground">
+<thead><tr><th><span className="sr-only">Swatch</span></th><th>CSS variable</th><th>Tailwind class</th><th>Light</th><th>Dark</th></tr></thead>
+<tbody>
+<tr><td><Swatch light="oklch(0.145 0 0)" dark="oklch(0.985 0 0)" /></td><td>`--foreground`</td><td>`text-foreground`</td><td>oklch(0.145 0 0)</td><td>oklch(0.985 0 0)</td></tr>
+<tr><td><Swatch light="oklch(0.52 0 0)" dark="oklch(0.708 0 0)" /></td><td>`--muted-foreground`</td><td>`text-muted-foreground`</td><td>oklch(0.52 0 0)</td><td>oklch(0.708 0 0)</td></tr>
+<tr><td><Swatch light="oklch(0.145 0 0)" dark="oklch(0.985 0 0)" /></td><td>`--card-foreground`</td><td>`text-card-foreground`</td><td>oklch(0.145 0 0)</td><td>oklch(0.985 0 0)</td></tr>
+<tr><td><Swatch light="oklch(0.145 0 0)" dark="oklch(0.985 0 0)" /></td><td>`--popover-foreground`</td><td>`text-popover-foreground`</td><td>oklch(0.145 0 0)</td><td>oklch(0.985 0 0)</td></tr>
+</tbody>
+</ProseTable>
+
+## Background and surface
+
+The page and the layers on it: cards, popovers and quiet fills.
+
+
+<ProseTable label="Background and surface">
+<thead><tr><th><span className="sr-only">Swatch</span></th><th>CSS variable</th><th>Tailwind class</th><th>Light</th><th>Dark</th></tr></thead>
+<tbody>
+<tr><td><Swatch light="oklch(1 0 0)" dark="oklch(0.145 0 0)" /></td><td>`--background`</td><td>`bg-background`</td><td>oklch(1 0 0)</td><td>oklch(0.145 0 0)</td></tr>
+<tr><td><Swatch light="oklch(1 0 0)" dark="oklch(0.187 0 0)" /></td><td>`--card`</td><td>`bg-card`</td><td>oklch(1 0 0)</td><td>oklch(0.187 0 0)</td></tr>
+<tr><td><Swatch light="oklch(1 0 0)" dark="oklch(0.187 0 0)" /></td><td>`--popover`</td><td>`bg-popover`</td><td>oklch(1 0 0)</td><td>oklch(0.187 0 0)</td></tr>
+<tr><td><Swatch light="oklch(0.97 0 0)" dark="oklch(0.269 0 0)" /></td><td>`--muted`</td><td>`bg-muted`</td><td>oklch(0.97 0 0)</td><td>oklch(0.269 0 0)</td></tr>
+</tbody>
+</ProseTable>
+
+## Border and focus
+
+Hairlines, field outlines and the focus ring.
+
+
+<ProseTable label="Border and focus">
+<thead><tr><th><span className="sr-only">Swatch</span></th><th>CSS variable</th><th>Tailwind class</th><th>Light</th><th>Dark</th></tr></thead>
+<tbody>
+<tr><td><Swatch light="oklch(0.922 0 0)" dark="oklch(1 0 0 / 10%)" /></td><td>`--border`</td><td>`border-border`</td><td>oklch(0.922 0 0)</td><td>oklch(1 0 0 / 10%)</td></tr>
+<tr><td><Swatch light="oklch(0.922 0 0)" dark="oklch(1 0 0 / 15%)" /></td><td>`--input`</td><td>`border-input`</td><td>oklch(0.922 0 0)</td><td>oklch(1 0 0 / 15%)</td></tr>
+<tr><td><Swatch light="oklch(0.708 0 0)" dark="oklch(0.556 0 0)" /></td><td>`--ring`</td><td>`ring-ring`</td><td>oklch(0.708 0 0)</td><td>oklch(0.556 0 0)</td></tr>
+</tbody>
+</ProseTable>
+
+## Accent
+
+The one highlight colour. Components read `--su-accent` and fall back to `--primary`.
+
+
+<ProseTable label="Accent">
+<thead><tr><th><span className="sr-only">Swatch</span></th><th>CSS variable</th><th>Tailwind class</th><th>Light</th><th>Dark</th></tr></thead>
+<tbody>
+<tr><td><Swatch light="oklch(0.205 0 0)" dark="oklch(0.922 0 0)" /></td><td>`--primary`</td><td>`bg-primary`</td><td>oklch(0.205 0 0)</td><td>oklch(0.922 0 0)</td></tr>
+<tr><td><Swatch light="oklch(0.985 0 0)" dark="oklch(0.205 0 0)" /></td><td>`--primary-foreground`</td><td>`text-primary-foreground`</td><td>oklch(0.985 0 0)</td><td>oklch(0.205 0 0)</td></tr>
+<tr><td><Swatch light="var(--primary)" dark="var(--primary)" /></td><td>`--su-accent`</td><td>`bg-[color:var(--su-accent,var(--primary))]`</td><td>var(--primary)</td><td>var(--primary)</td></tr>
+<tr><td><Swatch light="var(--primary-foreground)" dark="var(--primary-foreground)" /></td><td>`--su-accent-foreground`</td><td>`text-[color:var(--su-accent-foreground,var(--primary-foreground))]`</td><td>var(--primary-foreground)</td><td>var(--primary-foreground)</td></tr>
+</tbody>
+</ProseTable>
+
+## Status
+
+Meaning colours for info, success, warning and danger, as Badge uses them; other components pick nearby shades of the same hues. They come from the Tailwind palette, not from theme variables.
+
+
+<ProseTable label="Status">
+<thead><tr><th><span className="sr-only">Swatch</span></th><th>CSS variable</th><th>Tailwind class</th><th>Light</th><th>Dark</th></tr></thead>
+<tbody>
+<tr><td><Swatch light="oklch(50% 0.134 242.749)" dark="oklch(82.8% 0.111 230.318)" /></td><td>`--color-sky-700` · `--color-sky-300`</td><td>`text-sky-700 dark:text-sky-300`</td><td>oklch(50% 0.134 242.749)</td><td>oklch(82.8% 0.111 230.318)</td></tr>
+<tr><td><Swatch light="oklch(68.5% 0.169 237.323)" dark="oklch(68.5% 0.169 237.323)" /></td><td>`--color-sky-500`</td><td>`bg-sky-500`</td><td>oklch(68.5% 0.169 237.323)</td><td>oklch(68.5% 0.169 237.323)</td></tr>
+<tr><td><Swatch light="oklch(50.8% 0.118 165.612)" dark="oklch(84.5% 0.143 164.978)" /></td><td>`--color-emerald-700` · `--color-emerald-300`</td><td>`text-emerald-700 dark:text-emerald-300`</td><td>oklch(50.8% 0.118 165.612)</td><td>oklch(84.5% 0.143 164.978)</td></tr>
+<tr><td><Swatch light="oklch(69.6% 0.17 162.48)" dark="oklch(69.6% 0.17 162.48)" /></td><td>`--color-emerald-500`</td><td>`bg-emerald-500`</td><td>oklch(69.6% 0.17 162.48)</td><td>oklch(69.6% 0.17 162.48)</td></tr>
+<tr><td><Swatch light="oklch(47.3% 0.137 46.201)" dark="oklch(87.9% 0.169 91.605)" /></td><td>`--color-amber-800` · `--color-amber-300`</td><td>`text-amber-800 dark:text-amber-300`</td><td>oklch(47.3% 0.137 46.201)</td><td>oklch(87.9% 0.169 91.605)</td></tr>
+<tr><td><Swatch light="oklch(76.9% 0.188 70.08)" dark="oklch(76.9% 0.188 70.08)" /></td><td>`--color-amber-500`</td><td>`bg-amber-500`</td><td>oklch(76.9% 0.188 70.08)</td><td>oklch(76.9% 0.188 70.08)</td></tr>
+<tr><td><Swatch light="oklch(50.5% 0.213 27.518)" dark="oklch(80.8% 0.114 19.571)" /></td><td>`--color-red-700` · `--color-red-300`</td><td>`text-red-700 dark:text-red-300`</td><td>oklch(50.5% 0.213 27.518)</td><td>oklch(80.8% 0.114 19.571)</td></tr>
+<tr><td><Swatch light="oklch(63.7% 0.237 25.331)" dark="oklch(63.7% 0.237 25.331)" /></td><td>`--color-red-500`</td><td>`bg-red-500`</td><td>oklch(63.7% 0.237 25.331)</td><td>oklch(63.7% 0.237 25.331)</td></tr>
+</tbody>
+</ProseTable>
+
+## Chart
+
+Series colours in order. Unset, the chart uses the defaults shown; set `--chart-1` to `--chart-5` to restyle every chart.
+
+
+<ProseTable label="Chart">
+<thead><tr><th><span className="sr-only">Swatch</span></th><th>CSS variable</th><th>Tailwind class</th><th>Light</th><th>Dark</th></tr></thead>
+<tbody>
+<tr><td><Swatch light="oklch(0.585 0.2 277)" dark="oklch(0.585 0.2 277)" /></td><td>`--chart-1`</td><td>`bg-chart-1`</td><td>oklch(0.585 0.2 277)</td><td>oklch(0.585 0.2 277)</td></tr>
+<tr><td><Swatch light="oklch(0.62 0 0)" dark="oklch(0.62 0 0)" /></td><td>`--chart-2`</td><td>`bg-chart-2`</td><td>oklch(0.62 0 0)</td><td>oklch(0.62 0 0)</td></tr>
+<tr><td><Swatch light="oklch(0.66 0.14 160)" dark="oklch(0.66 0.14 160)" /></td><td>`--chart-3`</td><td>`bg-chart-3`</td><td>oklch(0.66 0.14 160)</td><td>oklch(0.66 0.14 160)</td></tr>
+<tr><td><Swatch light="oklch(0.74 0.15 75)" dark="oklch(0.74 0.15 75)" /></td><td>`--chart-4`</td><td>`bg-chart-4`</td><td>oklch(0.74 0.15 75)</td><td>oklch(0.74 0.15 75)</td></tr>
+<tr><td><Swatch light="oklch(0.62 0.19 20)" dark="oklch(0.62 0.19 20)" /></td><td>`--chart-5`</td><td>`bg-chart-5`</td><td>oklch(0.62 0.19 20)</td><td>oklch(0.62 0.19 20)</td></tr>
+</tbody>
+</ProseTable>
+
+## Related
+
+[Theming](/docs/theming) covers dark mode, radius and fonts. [Variants & colours](/docs/variants) shows recolouring a single region. [Typography](/docs/typography) documents the type scale.

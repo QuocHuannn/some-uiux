@@ -1,0 +1,135 @@
+import type { ItemMeta } from "@/content/types";
+
+const meta: ItemMeta = {
+  slug: "resizable",
+  title: "Resizable Panels",
+  description: "Split panels with a draggable divider you can also operate from the keyboard. Min and max sizes, panels that collapse, and sizes that come back on the next visit.",
+  section: "Components",
+  category: "Data display",
+  usedFor: [
+    "Chat and trace split",
+    "Editor and preview",
+    "Collapsible sidebar",
+    "Log panel"
+  ],
+  examples: [
+    {
+      title: "Resizable Panels",
+      controls: [],
+      registry: [
+        "resizable"
+      ],
+    }
+  ],
+  registry: [
+    "resizable"
+  ],
+  props: [
+    {
+      rows: [
+        {
+          name: "direction",
+          type: "\"horizontal\" | \"vertical\"",
+          default: "\"horizontal\"",
+          description: "Side by side, or stacked. Nest a group in a panel to split the other way."
+        },
+        {
+          name: "storageKey",
+          type: "string",
+          description: "Saves the sizes in localStorage and restores them right after mount, so a server render shows the defaults."
+        },
+        {
+          name: "onLayout",
+          type: "(sizes: number[]) => void",
+          description: "Sizes in %, after every change."
+        },
+        {
+          name: "panel: defaultSize / minSize / maxSize",
+          type: "number (%)",
+          default: "equal / 10 / 100",
+          description: "Panels without a defaultSize share what is left."
+        },
+        {
+          name: "panel: collapsible",
+          type: "boolean",
+          default: "false",
+          description: "Drag it below half its minSize to snap it shut, or press Enter on a neighbouring handle to collapse and reopen it."
+        },
+        {
+          name: "handle: withGrip / label",
+          type: "boolean / string",
+          default: "false / \"Resize panels\"",
+          description: "A grip in the middle of the line, and the accessible name of the divider."
+        },
+        {
+          name: "keyboard",
+          type: "role=separator",
+          description: "Arrows move 1% (Shift: 10%), Home and End go to the panel's limits, Enter collapses, double click resets. aria-valuenow is the size of the panel before the handle."
+        },
+        {
+          name: "layout",
+          type: "children",
+          description: "Give the group a height. Put panels and handles directly in the group (not inside a wrapper element), alternating."
+        }
+      ]
+    }
+  ],
+  handles: [
+    "Splits a ResizablePanelGroup into panels sized in percent, side by side or stacked with `direction`, each with `defaultSize`, `minSize` and `maxSize`.",
+    "Resizes by dragging a handle, or by focusing it and pressing the arrow keys for 1 percent and Shift with them for 10.",
+    "Jumps to a panel's limits with Home and End, and resets the pair to its starting sizes on a double click.",
+    "Collapses a `collapsible` panel to nothing when it is dragged past half its minimum, or with Enter on its handle, and reopens it the same way.",
+    "Exposes each handle as a separator with `aria-valuenow`, `aria-valuemin` and `aria-valuemax` for the panel before it, named by `label`.",
+    "Remembers the sizes in localStorage under `storageKey`, applied after mount, and reports every change through `onLayout`."
+  ],
+  states: [
+    {
+      state: "First render",
+      moves: "Nothing. The panels paint at their sizes",
+      timing: "none"
+    },
+    {
+      state: "Dragging a handle",
+      moves: "The panels follow the pointer with no easing",
+      timing: "none"
+    },
+    {
+      state: "Keyboard, Enter or double click",
+      moves: "The panels glide to the new sizes",
+      timing: "180ms, ease out"
+    },
+    {
+      state: "Handle hover or focus",
+      moves: "The handle line changes colour",
+      timing: "120ms, ease out"
+    },
+    {
+      state: "Reduced motion",
+      moves: "The sizes change at once",
+      timing: "0ms"
+    }
+  ],
+  worksWith: [
+    {
+      slug: "card",
+      title: "Card",
+      note: "Pairs with it: each panel usually holds a card or a scrolling list."
+    },
+    {
+      slug: "tabs",
+      title: "Tabs",
+      note: "Pairs with it: a side panel can hold tabs that change what it shows."
+    }
+  ],
+  notes: [],
+  whenToUse: [
+    "A workspace where people size the panes themselves: files beside an editor, an output panel under it.",
+    "Layouts that should remember the sizes between visits."
+  ],
+  whenNotToUse: [
+    "An app sidebar that folds to a rail: use [Sidebar](/docs/sidebar).",
+    "A fixed two-column layout with no resizing."
+  ]
+};
+
+export default meta;

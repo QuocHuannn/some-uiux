@@ -1,0 +1,74 @@
+import { Note } from "@/components/docs/prose-blocks";
+
+## How the stream maps
+
+`run(agent, input, { stream: true })` from `@openai/agents` returns a stream of events. Map them like this:
+
+- `agent_updated_stream_event` says which agent is working: add it as an actor the first time you see it.
+- A `run_item_stream_event` named `tool_called` is a call: add the tool as an actor, then `span.start` with the call’s `callId`.
+- `tool_output` ends the call with the same `callId`.
+- `handoff_occurred` moves the work from one agent to another: a `link` between the two draws the handoff.
+- When the run pauses for approval, `result.interruptions` lists the calls waiting: send `approval.request` for each, then approve or reject them on `result.state` and run again from that state.
+
+## Server route
+
+This uses `eventStream` and `waitForDecision` from [Adapters](/docs/adapters#stream-to-the-browser). `agent` is your `Agent`.
+
+```ts
+// app/api/agent/route.ts
+import { run } from "@openai/agents";
+import { eventStream } from "@/lib/run-stream";
+import { waitForDecision } from "@/lib/pending-approvals";
+import { agent } from "@/lib/agent";
+
+export async function POST(req: Request) {
+  const { prompt } = await req.json();
+  return eventStream(async (send) => {
+    const seen = new Set<string>();
+    const actor = (id: string, type: "agent" | "tool") => {
+      if (seen.has(id)) return;
+      seen.add(id);
+      send({ type: "actor", actor: { id, type, label: id } });
+    };
+    send({ type: "actor", actor: { id: "you", type: "human", label: "You" } });
+    let current = agent.name;
+    actor(current, "agent");
+
+    let result = await run(agent, prompt, { stream: true });
+    for (;;) {
+      for await (const event of result) {
+        if (event.type === "agent_updated_stream_event") {
+          current = event.agent.name;
+          actor(current, "agent");
+        } else if (event.type === "run_item_stream_event") {
+          const raw = event.item.rawItem;
+          if (event.name === "tool_called" && raw.type === "function_call") {
+            actor(raw.name, "tool");
+            send({ type: "span.start", id: raw.callId, from: current, to: raw.name, input: raw.arguments });
+          } else if (event.name === "tool_output" && raw.type === "function_call_result") {
+            send({ type: "span.end", id: raw.callId, output: raw.output });
+          } else if (event.name === "handoff_occurred" && event.item.type === "handoff_output_item") {
+            actor(event.item.targetAgent.name, "agent");
+            send({ type: "link", from: event.item.sourceAgent.name, to: event.item.targetAgent.name });
+          }
+        }
+      }
+      await result.completed;
+      if (!result.interruptions?.length) break;
+      for (const interruption of result.interruptions) {
+        const id = crypto.randomUUID();
+        send({ type: "approval.request", id, actor: current, title: `Use ${interruption.rawItem.name}?` });
+        if ((await waitForDecision(id)) === "approved") result.state.approve(interruption);
+        else result.state.reject(interruption);
+      }
+      result = await run(agent, result.state, { stream: true });
+    }
+  });
+}
+```
+
+In the browser, render `<LiveRun url="/api/agent" prompt="…" />` from [Adapters](/docs/adapters#stream-to-the-browser), with `forwardDecisions(run, "/api/decisions")` so Allow and Deny reach the paused run.
+
+<Note tone="warning" title="Check your SDK version">
+The event and item fields above follow the SDK’s TypeScript types; check them against the version you install.
+</Note>

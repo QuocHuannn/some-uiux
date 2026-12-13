@@ -1,0 +1,50 @@
+import { ProseTable } from "@/components/docs/prose-blocks";
+import { TypeNamedSizes, TypeSizes, TypeSpacing, TypeWeights } from "@/components/docs/type-usage";
+
+## Fonts
+
+some-uiux sets no font of its own. Text inherits your page font, and code and numbers use Tailwind’s `font-mono`, so setting `--font-sans` and `--font-mono` in your theme restyles every component. These are the stacks this site sets:
+
+<ProseTable label="Font stacks">
+<thead><tr><th>Role</th><th>Variable</th><th>Stack on this site</th><th>Specimen</th></tr></thead>
+<tbody>
+<tr><td>Text</td><td>`--font-sans`</td><td>ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif</td><td><span className="font-sans">Aa Bb Cc 0123</span></td></tr>
+<tr><td>Code and numbers</td><td>`--font-mono`</td><td>ui-monospace, SFMono-Regular, Menlo, Consolas, monospace</td><td><span className="font-mono">Aa Bb Cc 0123</span></td></tr>
+</tbody>
+</ProseTable>
+
+## The scale
+
+Components set sizes with arbitrary pixel values such as `text-[13px]`, not a named scale. The tables on this page are counted from the component files each time the docs are built, so they match the code. These sizes are used 10 or more times:
+
+<TypeSizes min={10} />
+
+## Rare sizes
+
+Sizes used fewer than 10 times, mostly display type in landing blocks and one-off labels:
+
+<TypeSizes max={10} />
+
+## Tailwind steps
+
+A few components use Tailwind’s named sizes. Each one lands on a size the pixel values already cover.
+
+<TypeNamedSizes />
+
+## Weights
+
+<TypeWeights />
+
+## Line height and tracking
+
+Line height is set with Tailwind’s numeric and named classes, tracking mostly with `tracking-tight` and em values. The most used:
+
+<TypeSpacing kind="leading" />
+
+<TypeSpacing kind="tracking" />
+
+## Where it is ad hoc
+
+Each size was picked for its component, so neighbours such as `text-[12px]` and `text-[12.5px]` both exist. If your product has a fixed type scale, map these to your own steps after you install: the files are yours.
+
+Related: [Color](/docs/color) for the colour tokens and [Theming](/docs/theming) for dark mode.

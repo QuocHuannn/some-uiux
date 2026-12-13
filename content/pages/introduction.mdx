@@ -1,0 +1,27 @@
+import { CatalogMap } from "@/components/docs/catalog-map";
+import { StartHere } from "@/components/docs/prose-blocks";
+
+At its core are the views people need to follow an agent at work: an agent graph, a monitor for each actor, lanes, handoffs, approvals and the tool calls behind them. Around them sit the rest of an AI product: chat, forms, data display, dashboards, app and marketing blocks, and full templates.
+
+Every item is a shadcn/ui registry item. It installs as plain source files in your project under `components/ui/some-uiux` and `lib/some-uiux`, so you own the code and can change it.
+
+## Start here
+
+<StartHere />
+
+## What’s in the kit
+
+<CatalogMap />
+
+## How it fits together
+
+- **Components** render a run. The agent views take a `run` and draw it.
+- **The run store** holds the events of one run: actors, calls, tasks and approvals.
+- **Your SDK mapping** turns what your agent SDK streams into run events, so the components show a live agent. [Adapters](/docs/adapters) shows how for three SDKs.
+
+## What you get
+
+- Agent views: graph, monitor, lanes and handoffs.
+- Approvals: Allow / Deny inside any view, written back to the run for your server to pick up.
+- Theming on top of your shadcn/ui tokens, with dark mode.
+- Blocks and templates for the screens around the agent.

@@ -1,0 +1,62 @@
+import { ShadcnAdd, SiteFile, SiteUrl } from "@/components/docs/prose-blocks";
+
+export const registryConfig = `{
+  "registries": {
+    "@some-uiux": "{site}/r/{name}.json"
+  }
+}`;
+
+Coding agents can install some-uiux items without a browser. Every item is a registry JSON file, and the shadcn CLI can read the registry directly.
+
+## Item addresses
+
+Every item is a JSON file at <SiteUrl path="/r/<name>.json" />, with its description, dependencies and source. It is the same file the CLI installs. Paste the address into an assistant, or let it run:
+
+<ShadcnAdd items={["approval-prompt"]} />
+
+## Docs as text
+
+Every docs page is also Markdown, which an agent reads faster and more reliably than HTML:
+
+- <SiteUrl path="/llms.txt" />: every page, one line each, with install commands.
+- <SiteUrl path="/llms-full.txt" />: all the docs in one file, without component source.
+- <SiteUrl path="/docs/md/<slug>.md" />: one page: what it is, when to use it, props and examples.
+- <SiteUrl path="/docs/md/<slug>.prompt.md" />: for item pages, a ready prompt that installs the item and wires it to your data.
+
+## Agent skills
+
+Skills teach Claude Code, Codex and other agents how to build with the kit: the run store, chat, voice, evals, theming, motion, backgrounds, landing pages and accessibility. Install all of them with one command:
+
+<ShadcnAdd items={["some-uiux-skills"]} />
+
+The list and what each one covers are on [Skills & MCP](/docs/skills).
+
+## MCP server
+
+The shadcn CLI ships an MCP server that lets an assistant browse, search, read and install items from the registries in your `components.json`. some-uiux runs no MCP server of its own; this one reads the same registry files the CLI installs.
+
+Add `@some-uiux` to `components.json`:
+
+<SiteFile target="components.json" lang="json" code={registryConfig} />
+
+Then set the server up for your client:
+
+```bash
+npx shadcn@latest mcp init --client claude
+```
+
+`--client` also takes `cursor`, `vscode`, `codex` and `opencode`.
+
+The server's tools: `get_project_registries`, `list_items_in_registries`, `search_items_in_registries`, `view_items_in_registries`, `get_item_examples_from_registries`, `get_add_command_for_items` and `get_audit_checklist`. Ask it, for example, "search @some-uiux for an approval component", or "list the registry:item items in @some-uiux" to see the skills.
+
+## Using an item
+
+After the install, import the component from its folder:
+
+```tsx
+import { ApprovalPrompt } from "@/components/ui/some-uiux/approval-prompt/approval-prompt";
+
+export function Review({ run }) {
+  return <ApprovalPrompt run={run} onDecision={(a, d) => console.log(a.id, d)} />;
+}
+```

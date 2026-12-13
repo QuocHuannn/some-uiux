@@ -1,0 +1,64 @@
+import { ProseTable } from "@/components/docs/prose-blocks";
+
+## Recolour a region
+
+Core components take their single highlight from `--su-accent` and, on top of it, `--su-accent-foreground`. Neither is set by default: the components fall back to `--primary` and `--primary-foreground`, so nothing changes until you set them. Set them on any element, a card, a section or `:root`, and everything inside follows. Until you do, the `accent` tone of Badge and Tag stays indigo, and Alert’s follows `--primary`.
+
+```tsx
+<section className="[--su-accent:oklch(0.54_0.23_292)] [--su-accent-foreground:oklch(0.985_0_0)]">
+  <Button>Deploy</Button>
+  <Progress label="Build" value={64} />
+  <Switch defaultChecked label="Notify me" />
+</section>
+
+/* or for the whole app, in your CSS */
+:root { --su-accent: oklch(0.54 0.23 292); --su-accent-foreground: oklch(0.985 0 0); }
+.dark { --su-accent: oklch(0.72 0.17 292); }
+```
+
+## Tone
+
+Components that show a status take `tone`: `neutral`, `accent`, `success`, `warning` or `danger`. Badge, Tag, Alert and Progress also have `info`. Each tone is correct in light and dark. `accent` follows `--su-accent`; the others are fixed signal colours.
+
+<ProseTable label="Tone">
+<thead><tr><th>Component</th><th>Prop</th><th>Values</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Badge, Tag</td><td>`tone`</td><td>neutral, accent, info, success, warning, danger</td><td>`accent` reads `--su-accent`.</td></tr>
+<tr><td>Alert</td><td>`tone`</td><td>neutral, accent, info, success, warning, danger</td><td>The icon takes the tone; the surface stays a plain card.</td></tr>
+<tr><td>Progress</td><td>`tone`</td><td>neutral, accent, info, success, warning, danger</td><td>`neutral` and `accent` both follow `--su-accent`.</td></tr>
+<tr><td>Status Dot</td><td>`tone`</td><td>neutral, accent, success, warning, danger</td><td>Wins over state for the colour; the pulse still follows state.</td></tr>
+<tr><td>Segmented Control</td><td>`tone`</td><td>neutral, accent</td><td>`accent` fills the chosen segment.</td></tr>
+<tr><td>Button, Switch, Checkbox</td><td>–</td><td>–</td><td>Follow `--su-accent` with no prop.</td></tr>
+</tbody>
+</ProseTable>
+
+## Add a variant of your own
+
+Each core component exports its look as a `class-variance-authority` map: `buttonVariants`, `progressVariants`, `alertVariants`, `statusDotVariants`, `switchVariants`, `checkboxVariants` and `segmentedThumbVariants`. The files are yours after install, so add an entry and use it.
+
+```tsx
+// components/ui/some-uiux/button.tsx
+const VARIANT: Record<ButtonVariant, string> = {
+  primary: "...",
+  // your own
+  brand: "bg-fuchsia-600 text-white not-disabled:hover:bg-fuchsia-600/90",
+};
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "destructive" | "quiet" | "brand";
+
+<Button variant="brand">Upgrade</Button>
+
+// on a link, without a Button
+<a className={buttonVariants({ variant: "brand", size: "lg" })} href="#">Upgrade</a>
+```
+
+## Override with className
+
+`cn` in `lib/some-uiux/utils.ts` is `clsx` plus `tailwind-merge`, so a class you pass always beats the component’s own `bg-*`, `text-*`, `rounded-*` and `p-*`. Variants such as `dark:` and `hover:` are kept apart.
+
+```tsx
+<Button className="rounded-full bg-emerald-600 px-5 text-white">Rounded and green</Button>
+```
+
+## Chart colours
+
+Chart series take `--chart-1` to `--chart-5` and fall back to the built-in palette, so setting them on `:root` or on a container restyles every chart inside. See [Theming](/docs/theming#theme-tokens) for the full token list.

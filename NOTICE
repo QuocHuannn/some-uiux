@@ -1,0 +1,24 @@
+some-uiux
+=========
+
+The registry in registry/some-uiux is derived from the MIT-licensed "Knowns UI"
+Free registry by Knowns Lab (https://github.com/knowns-dev/knowns-ui), renamed
+and modified. Its copyright and permission notice is kept in LICENSE.
+
+Changes from upstream, applied by scripts/codemod-upstream.mjs: paths, item
+names, CSS prefixes (kn- to su-) and display text renamed; third-party model
+and tool logos replaced by neutral monogram glyphs; "use client" added to
+blocks/marketing/frame.tsx; sidebar-docs reads its remembered folds after mount.
+
+The sign-in provider marks in registry/some-uiux/lib/some-uiux/icons/social-icons.data.ts
+are CC0 drawings of trademarks owned by their providers: see LICENSES.md next to it.
+
+Items added in December 2026 (markdown-stream, file-tree, tour, confetti, the voice, answer-card,
+coding-agent, gateway, evals, billing, account and admin template items and others) are adapted from MIT,
+Apache-2.0 and BSD-2-Clause projects: their copyright notices, licence texts (including the NOTICE of
+livekit/components-js) and the files each one covers are in THIRD_PARTY_NOTICES.md.
+
+The demo portraits in public/demo/avatars (illustrated avatars) and public/demo/team (photos and drawings
+of fictional people) are self-hosted copies of the demo files that the Knowns UI docs load
+(https://knowns-ui.com/demo/avatars/<name>.svg and https://knowns-ui.com/demo/team/<file>, fetched
+2026-11-27). They show no real people and are used only in the docs site's examples.
