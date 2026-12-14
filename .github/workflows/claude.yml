@@ -49,6 +49,10 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
+      # Claude Code reads CLAUDE.md; the repo keeps its agent rules in AGENTS.md (CLAUDE.md is gitignored).
+      - name: Point Claude at AGENTS.md
+        run: printf '@AGENTS.md\n' > CLAUDE.md
+
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
