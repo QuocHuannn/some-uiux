@@ -2,6 +2,22 @@
 
 Every release of some-uiux, newest first.
 
+## 1.1.0 (2026-12-14) - Items that build under Next.js 16 defaults, a fuller admin, link previews
+
+Items no longer read the clock or randomness while rendering, so they build in a fresh `create-next-app` project, which now turns on `cacheComponents`. The docs site gets a sitemap, robots.txt and link previews, and its admin console grows from three tabs to seven.
+
+### Fixed
+
+- **Render-pure items**: about 70 items, including Agent Plan, the Approve a tool call flow, Event Calendar, Calendar, Date Picker, Conversation List and Tool Call Card, read `Date.now()`, `new Date()` or `Math.random()` after mount instead of during render. Relative times and countdowns fill in right after the first paint; a `now` prop still sets them during render.
+- **Rich Editor** `rich-editor` and **Prompt Editor** `prompt-editor`: the editor is created in the browser only, so server rendering no longer calls the editor's own random ids.
+- **Docs install command**: copying the command by hand no longer carries invisible line-break characters into the URL.
+- **Email sign-in**: the button on the emailed confirm page works in every browser again.
+
+### Changed
+
+- **Docs site**: a sitemap, robots.txt and link-preview images for every page; the "Works with" cards show a picture for items without examples; two broken links fixed.
+- **Admin**: Overview with 7/30/90-day ranges, a funnel and copies by kind; a user drawer with sessions, activity and timed bans; Items with catalog coverage; Repo, Audit log and System tabs.
+
 ## 1.0.0 (2026-12-14) - Open source: every item free under MIT
 
 The whole kit is now open source under the MIT licence: every component, block, template and flow installs from the public registry, with no tiers and no licence keys.
