@@ -1,42 +1,56 @@
+<a href="https://someuiux.ventrarocket.vn"><img src=".github/assets/readme/hero.svg" width="1200" height="440" alt="some-uiux, the open-source UI kit for AI products: an agent plan ticks off its steps, a tool call card reports its results and a chat composer types a prompt, over a rippling dot field." /></a>
+
+<h1 align="center">some-uiux</h1>
+
 <p align="center">
-  <a href="https://someuiux.ventrarocket.vn">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="public/brand/logo-wordmark-dark.svg">
-      <img alt="some-uiux" src="public/brand/logo-wordmark-light.svg" height="56">
-    </picture>
-  </a>
+  <b>The open-source UI kit for AI products.</b><br />
+  Chat, agent runs, tool calls, approvals, evals and dashboards, copied into your repo with the shadcn CLI.
 </p>
 
 <p align="center">
-  <strong>The open-source UI kit for AI products.</strong><br>
-  React components, blocks, templates and flows for chat, agents, evals and dashboards,<br>
-  copied into your repo with the shadcn CLI.
-</p>
-
-<p align="center">
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
-  <a href="https://github.com/QuocHuannn/some-uiux/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/QuocHuannn/some-uiux?style=flat&logo=github"></a>
-  <a href="https://github.com/QuocHuannn/some-uiux/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/QuocHuannn/some-uiux/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://someuiux.ventrarocket.vn"><img alt="Live site" src="https://img.shields.io/badge/live-someuiux.ventrarocket.vn-7c6cff"></a>
-</p>
-
-<p align="center">
-  <a href="https://someuiux.ventrarocket.vn">Website</a> ·
+  <a href="#see-it-in-action">Demo</a> ·
+  <a href="#whats-inside">What's inside</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#why-some-uiux">Why</a> ·
+  <a href="#faq">FAQ</a> ·
   <a href="https://someuiux.ventrarocket.vn/docs/installation">Docs</a> ·
-  <a href="https://someuiux.ventrarocket.vn/docs/gallery">Gallery</a> ·
-  <a href="https://someuiux.ventrarocket.vn/flows">Flows</a> ·
-  <a href="#sponsor">Sponsor</a>
+  <a href="#support-the-project">Support</a>
 </p>
 
 <p align="center">
-  <a href="https://someuiux.ventrarocket.vn">
-    <img alt="The some-uiux homepage: a live agent run built from the kit's own chat composer, thinking state, tool call card and agent plan" src=".github/assets/homepage.webp" width="900">
-  </a>
+  <a href="https://github.com/QuocHuannn/some-uiux/actions/workflows/ci.yml"><img src="https://github.com/QuocHuannn/some-uiux/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="License: MIT" /></a>
+  <a href="https://github.com/QuocHuannn/some-uiux/releases"><img src="https://img.shields.io/github/v/release/QuocHuannn/some-uiux?color=7c6cff" alt="Latest release" /></a>
+  <a href="https://someuiux.ventrarocket.vn/docs/gallery"><img src="https://img.shields.io/badge/items-645-7c6cff" alt="645 documented items" /></a>
+  <a href="https://ui.shadcn.com/docs/registry"><img src="https://img.shields.io/badge/shadcn-registry-111111?logo=shadcnui&logoColor=white" alt="shadcn registry" /></a>
+  <a href="https://github.com/QuocHuannn/some-uiux/stargazers"><img src="https://img.shields.io/github/stars/QuocHuannn/some-uiux?style=flat&logo=github" alt="GitHub stars" /></a>
+</p>
+
+**some-uiux is a free UI kit for the screens AI products actually need.** Pick a component on the website, run one command, and its source lands in your project, ready to restyle. No package to upgrade, no paywall, no lock-in.
+
+- **AI and agent UI.** Chat composers, streaming answers, agent plans, run graphs and traces, tool calls, approval queues, coding-agent terminals, voice, evals and model gateways.
+- **Everything around it.** 174 components, landing and pricing sections, dashboards, charts and maps, WebGL backgrounds and 49 full templates.
+- **Whole journeys.** 15 flows such as sign up and set up, buy a plan or approve a tool call, with every state and a phone layout.
+- **Made to be owned.** React 19, Tailwind CSS v4 and your shadcn/ui theme tokens, light and dark, keyboard and screen-reader support, reduced motion respected.
+
+## See it in action
+
+Every page of the website runs the kit itself. The homepage is a live agent run built from the chat composer, thinking state, tool call card and agent plan:
+
+<a href="https://someuiux.ventrarocket.vn"><img src=".github/assets/homepage.webp" width="1200" alt="The some-uiux homepage: a live agent run built from the kit's own chat composer, thinking state, tool call card and agent plan" /></a>
+
+<p align="center">
+  <a href="https://someuiux.ventrarocket.vn/flows/approve-a-tool-call"><img src=".github/assets/flow.webp" width="49%" alt="The Approve a tool call flow: the steps from plan to approval to the run continuing, with the live screen below" /></a>
+  <a href="https://someuiux.ventrarocket.vn/docs/agent-cli"><img src=".github/assets/agent-cli.webp" width="49%" alt="The Agent CLI docs page: a coding agent's terminal session replayed with thinking, tool calls and inline diffs" /></a>
+</p>
+
+<p align="center">
+  <a href="https://someuiux.ventrarocket.vn/flows/approve-a-tool-call">Approve a tool call (flow)</a> · <a href="https://someuiux.ventrarocket.vn/docs/agent-cli">Agent CLI (block)</a> · <a href="https://someuiux.ventrarocket.vn/docs/gallery">Browse all 645 in the gallery</a>
 </p>
 
 ## What's inside
 
-Every item is free and MIT-licensed. Nothing is paywalled; the CLI registry and this repo are open.
+<a href="https://someuiux.ventrarocket.vn/docs/gallery"><img src=".github/assets/gallery.webp" width="1200" alt="The gallery filtered to Agents: context window, context treemap, AI whiteboard, agent comment threads, call overlay, agent policy and more, each pictured in the dark theme" /></a>
 
 | Section | Items | What you get |
 | --- | ---: | --- |
@@ -46,21 +60,27 @@ Every item is free and MIT-licensed. Nothing is paywalled; the CLI registry and 
 | ↳ Charts, analytics and maps | 31 | Chart cards, pivots, funnels, maps and dashboards. |
 | ↳ Backgrounds and shaders | 30 | WebGL shaders, dither fields, gradients and patterns that respect reduced motion. |
 | [Templates](https://someuiux.ventrarocket.vn/docs/gallery?section=templates) | 49 | Landing pages, dashboards and whole apps: admin, AI, mail, commerce, CRM, CMS, docs, chat, agent ops. |
-| [Flows](https://someuiux.ventrarocket.vn/flows) | 15 | Whole user journeys (sign up and set up, buy a plan, book a meeting, approve a tool call…) with every state and a phone layout. |
+| [Flows](https://someuiux.ventrarocket.vn/flows) | 15 | Whole user journeys with every state and a phone layout. |
 
 That is 645 documented items, served as 715 registry entries (shared libraries, styles and agent skills included).
 
-## Features
+<details>
+<summary><b>Features in detail</b></summary>
+<br />
 
 - **Copy-paste, not a dependency.** A [shadcn registry](https://ui.shadcn.com/docs/registry): the CLI copies the source into your project, so you own and edit every line.
 - **Tailwind CSS v4 and shadcn/ui tokens.** Items read your theme's CSS variables, so they match the rest of your app.
 - **Light and dark.** Every item, every example.
 - **Reduced motion.** Animations, shaders and canvases slow down or stop when the user asks for less motion.
 - **Accessible.** Keyboard support, focus management, screen-reader names and live regions; the docs site is checked with axe.
-- **Built for AI products.** Feed a run store from your agent stream and show it as a graph, lanes, a plan, a waterfall or an approval queue. Adapters for common agent SDKs are in the docs.
+- **Built for AI products.** Feed a run store from your agent stream and show it as a graph, lanes, a plan, a waterfall or an approval queue. The [adapters](https://someuiux.ventrarocket.vn/docs/adapters) page shows the pattern for the AI SDK, the Claude Agent SDK and the OpenAI Agents SDK.
 - **Agent-ready.** Agent skills for Claude Code, Codex and others, every page as Markdown (`/llms.txt`, `/docs/md/<slug>.md`), and the shadcn MCP server can browse and install items.
 
+</details>
+
 ## Quick start
+
+<img src=".github/assets/readme/install.svg" width="1200" height="300" alt="A terminal runs npx shadcn add @some-uiux/agent-plan: the CLI checks the registry, installs dependencies and writes the agent plan and the items it uses into components/ui/some-uiux." />
 
 You need a React project with shadcn/ui set up (`components.json` in the project root). If you have none:
 
@@ -75,11 +95,21 @@ npx shadcn@latest add https://someuiux.ventrarocket.vn/r/button.json
 npx shadcn@latest add https://someuiux.ventrarocket.vn/r/agent-plan.json
 ```
 
-Each item lands under `components/ui/some-uiux/<name>`, its shared code under `lib/some-uiux`, and any some-uiux items it depends on are installed with it.
+Each item lands under `components/ui/some-uiux/<name>`, its shared code under `lib/some-uiux`, and any some-uiux items it depends on are installed with it. Then use it:
 
-### Add by name
+```tsx
+import { ApprovalPrompt } from "@/components/ui/some-uiux/approval-prompt/approval-prompt";
 
-To write `@some-uiux/<name>` instead of the full URL, register the namespace in your `components.json`:
+export function Review({ run }) {
+  return <ApprovalPrompt run={run} onDecision={(action, decision) => console.log(action.id, decision)} />;
+}
+```
+
+<details>
+<summary><b>Add items by name</b> (<code>@some-uiux/&lt;name&gt;</code>)</summary>
+<br />
+
+Register the namespace in your `components.json`:
 
 ```json
 {
@@ -93,7 +123,11 @@ To write `@some-uiux/<name>` instead of the full URL, register the namespace in 
 npx shadcn@latest add @some-uiux/agent-graph @some-uiux/button @some-uiux/card
 ```
 
-### Agent skills and MCP
+</details>
+
+<details>
+<summary><b>Agent skills and MCP</b></summary>
+<br />
 
 ```bash
 # Playbooks for coding agents: .claude/skills/ and .agents/skills/
@@ -103,17 +137,74 @@ npx shadcn@latest add https://someuiux.ventrarocket.vn/r/some-uiux-skills.json
 npx shadcn@latest mcp init --client claude
 ```
 
-Then use the component:
+</details>
 
-```tsx
-import { ApprovalPrompt } from "@/components/ui/some-uiux/approval-prompt/approval-prompt";
+More in the docs: [Installation](https://someuiux.ventrarocket.vn/docs/installation) · [Theming](https://someuiux.ventrarocket.vn/docs/theming) · [Run](https://someuiux.ventrarocket.vn/docs/run) · [AI and MCP](https://someuiux.ventrarocket.vn/docs/ai-and-mcp)
 
-export function Review({ run }) {
-  return <ApprovalPrompt run={run} onDecision={(action, decision) => console.log(action.id, decision)} />;
-}
-```
+## Why some-uiux
 
-More in the docs: [Installation](https://someuiux.ventrarocket.vn/docs/installation), [Theming](https://someuiux.ventrarocket.vn/docs/theming), [Run](https://someuiux.ventrarocket.vn/docs/run), [AI and MCP](https://someuiux.ventrarocket.vn/docs/ai-and-mcp).
+General component libraries give you buttons and dialogs. AI products also need a plan that updates while the agent works, a tool call you can expand, an approval step and a trace you can read. That is where most of this kit's 645 items live.
+
+| | Build it yourself | General component library | Paid UI kit | **some-uiux** |
+|---|---|---|---|---|
+| **Agent, chat and tool-call screens** | Weeks of work | Few or none | Some | **194 AI and agent blocks** |
+| **You own the code** | Yes | Usually a dependency | Depends on the licence | **Yes, copied into your repo** |
+| **Cost** | Your time | Free | One-off or yearly fee | **Free, MIT** |
+| **Matches your theme** | Yes | Its own theme | Its own theme | **Reads your shadcn/ui tokens** |
+| **Light, dark and reduced motion** | If you build it | Usually | Varies | **Every item** |
+| **Works with coding agents** | n/a | Varies | Rarely | **Skills, MCP and Markdown docs** |
+
+> A general comparison, not a review of any product. Check what fits your project.
+
+## FAQ
+
+<details>
+<summary><b>Is it really free? Can I use it at work?</b></summary>
+<br />
+
+Yes. Everything is MIT licensed, including commercial and client work. There is no Pro tier, no licence key and no usage limit.
+
+</details>
+
+<details>
+<summary><b>Which stacks does it work with?</b></summary>
+<br />
+
+Any React 19 project with Tailwind CSS v4 and shadcn/ui set up: Next.js, Vite, React Router, TanStack Start and others. The shadcn CLI handles the install, so if `npx shadcn add` works in your project, these items do too.
+
+</details>
+
+<details>
+<summary><b>Why does the website ask me to sign in to copy code?</b></summary>
+<br />
+
+Signing in (Google, GitHub or email) on the website helps me see who uses the kit and keeps the project going. You never need an account for the real thing: the shadcn CLI, the registry and this repository are open to everyone.
+
+</details>
+
+<details>
+<summary><b>Does it plug into my agent framework?</b></summary>
+<br />
+
+The agent blocks read a small run store, so they do not care where events come from. The [adapters](https://someuiux.ventrarocket.vn/docs/adapters) page shows how to feed it from the AI SDK, the Claude Agent SDK and the OpenAI Agents SDK; any other stream works the same way.
+
+</details>
+
+<details>
+<summary><b>Can I change how an item looks?</b></summary>
+<br />
+
+Yes, that is the point. The source is in your repo: edit the markup, the classes or the behaviour. Items read your theme's CSS variables, so a theme change restyles them all at once.
+
+</details>
+
+<details>
+<summary><b>How do I ask for a component or report a bug?</b></summary>
+<br />
+
+Open an issue: there are templates for [a new component](https://github.com/QuocHuannn/some-uiux/issues/new?template=new_component.yml), [a feature](https://github.com/QuocHuannn/some-uiux/issues/new?template=feature_request.yml) and [a bug](https://github.com/QuocHuannn/some-uiux/issues/new?template=bug_report.yml). Security issues go through [SECURITY.md](SECURITY.md).
+
+</details>
 
 ## Run the docs site locally
 
@@ -123,6 +214,10 @@ Needs Node.js 22.18 or newer (the generators import `.ts` files directly) and pn
 pnpm install
 pnpm dev                 # http://localhost:3000 (regenerates the content index first)
 ```
+
+<details>
+<summary><b>Commands, environment and repository layout</b></summary>
+<br />
 
 | Command | What it does |
 | --- | --- |
@@ -135,8 +230,6 @@ pnpm dev                 # http://localhost:3000 (regenerates the content index 
 
 Optional environment variables: `NEXT_PUBLIC_SITE_URL` (the site and registry URL, used in install commands), `NEXT_PUBLIC_REPO_URL` (shows the GitHub links) and `NEXT_PUBLIC_AUTH_URL` (the sign-in service for the website's copy button; when unset, copying works without sign-in).
 
-## Repository layout
-
 | Path | What |
 | --- | --- |
 | `registry/some-uiux/` | The components, blocks, templates and flows: the source the CLI installs. The docs site imports the exact same files through the `@/components/ui/some-uiux/*` and `@/lib/some-uiux/*` aliases. |
@@ -145,32 +238,67 @@ Optional environment variables: `NEXT_PUBLIC_SITE_URL` (the site and registry UR
 | `content/pages/*.mdx` | Prose pages: getting started, foundations, integrations. |
 | `content/groups.ts`, `content/nav.ts` | Category pages and the sidebar. |
 | `skills/<name>/SKILL.md` | Agent skills, published as registry items by `scripts/gen-skills.mjs`. |
+| `auth/` | The sign-in service behind the website's copy button (a Cloudflare Worker). |
 | `src/app/`, `src/components/` | The docs site (Next.js 16, static export). |
 | `scripts/` | Generators (`gen-*.mjs`), an import codemod and the install check. |
 | `public/` | Brand assets, demo media, wallpapers and the sponsor QR code. |
 
+</details>
+
 ## Contributing
 
-Bug reports, component requests and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the setup, the conventions an item follows and the checks to run, and the [Code of Conduct](CODE_OF_CONDUCT.md). Security issues: see [SECURITY.md](SECURITY.md).
+Bug reports, component requests and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the setup, the conventions an item follows and the checks to run, and the [Code of Conduct](CODE_OF_CONDUCT.md). Questions: [someuiux@ventrarocket.vn](mailto:someuiux@ventrarocket.vn).
 
-## Sponsor
+## Star history
 
-some-uiux is built and maintained in my spare time. If this kit saves you time, you can buy me a coffee ☕
+<a href="https://github.com/QuocHuannn/some-uiux/stargazers">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/QuocHuannn/some-uiux/stats/stars-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/QuocHuannn/some-uiux/stats/stars-light.svg" />
+    <img alt="some-uiux GitHub stars over time" src="https://raw.githubusercontent.com/QuocHuannn/some-uiux/stats/stars-light.svg" width="720" />
+  </picture>
+</a>
 
-- **Anywhere:** [GitHub Sponsors](https://github.com/sponsors/QuocHuannn), monthly or once.
-- **In Vietnam:** scan the MoMo / VietQR code with MoMo or any banking app.
-- **For free:** star the repo. It helps other people find the kit.
+Redrawn every day and on every new star by the [star chart workflow](.github/workflows/star-chart.yml).
 
-<p>
-  <a href="https://github.com/sponsors/QuocHuannn"><img alt="Sponsor on GitHub" src="https://img.shields.io/badge/sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white"></a>
-</p>
+## Support the project
 
-<img alt="MoMo / VietQR payment QR code for Truong Quoc Huan" src="public/sponsor/momo-qr.webp" width="240">
+some-uiux is free and will stay free. I build it in my spare time, and every item is MIT for everyone, whether or not you chip in.
 
-Sponsoring buys no extra features: everything stays MIT and free for everyone. More on the [sponsor page](https://someuiux.ventrarocket.vn/sponsor).
+If it saved you an afternoon and you feel like saying thanks, you can send any amount you like, once or monthly. There are no tiers and nothing to unlock; every bit goes to hosting and to time for new components, fixes and docs.
+
+<table>
+  <tr>
+    <td width="58%" valign="top">
+      <b>From anywhere</b><br />
+      <a href="https://github.com/sponsors/QuocHuannn">GitHub Sponsors</a>: pick your own amount, one-time or monthly.<br />
+      <br />
+      <a href="https://github.com/sponsors/QuocHuannn"><img src="https://img.shields.io/badge/Sponsor-any%20amount-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor any amount on GitHub" /></a>
+      <br /><br />
+      <b>In Vietnam</b><br />
+      Scan the QR code with MoMo or any banking app (VietQR).<br />
+      <br />
+      <b>For free</b><br />
+      Star the repo or share it with a friend. It helps other people find the kit, and it means a lot.
+    </td>
+    <td width="42%" align="center">
+      <img src="public/sponsor/momo-qr.webp" width="220" alt="MoMo and VietQR payment code for Truong Quoc Huan" />
+    </td>
+  </tr>
+</table>
+
+Thank you to everyone who stars, shares, reports bugs or sends a coffee. More on the [sponsor page](https://someuiux.ventrarocket.vn/sponsor).
 
 ## License and acknowledgements
 
 [MIT](LICENSE) © 2026 Truong Quoc Huan.
 
 The kit was collected from around the web and rebuilt from designs we found, then refined and optimised: consistent tokens, accessibility, reduced motion, light and dark. Thanks to the open-source community whose work made it possible. Copyright notices and licence texts for third-party code are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [NOTICE](NOTICE).
+
+<p align="center">
+  <a href="https://someuiux.ventrarocket.vn"><img src="https://img.shields.io/badge/Website-someuiux.ventrarocket.vn-7c6cff?style=for-the-badge" alt="Website" /></a>
+  <a href="https://someuiux.ventrarocket.vn/docs/installation"><img src="https://img.shields.io/badge/Docs-Get%20started-111111?style=for-the-badge" alt="Docs" /></a>
+  <a href="https://github.com/sponsors/QuocHuannn"><img src="https://img.shields.io/badge/Sponsor-%E2%99%A5-ea4aaa?style=for-the-badge" alt="Sponsor" /></a>
+</p>
+
+<p align="center"><sub>Made with care in Ho Chi Minh City.</sub></p>

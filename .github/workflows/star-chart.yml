@@ -1,0 +1,51 @@
+name: Star chart
+
+# Redraws the README's star history chart on the `stats` branch: daily, on every new star and on demand.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  watch:
+    types: [started]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: star-chart
+  cancel-in-progress: false
+
+jobs:
+  chart:
+    name: Draw the star chart
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check out the stats branch
+        run: |
+          if git ls-remote --exit-code --heads origin stats >/dev/null; then
+            git fetch --depth 1 origin stats
+            git worktree add --detach stats-out FETCH_HEAD
+          else
+            git worktree add --orphan -b stats stats-out
+          fi
+
+      - name: Draw the chart
+        run: node .github/scripts/star-chart.mjs "$GITHUB_REPOSITORY" stats-out
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish
+        working-directory: stats-out
+        run: |
+          git add -A
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "chore: update star chart"
+          git push origin HEAD:refs/heads/stats

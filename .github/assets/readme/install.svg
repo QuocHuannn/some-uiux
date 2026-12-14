@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="t d">
+  <title id="t">Installing a some-uiux item with the shadcn CLI</title>
+  <desc id="d">A terminal runs npx shadcn add @some-uiux/agent-plan. The CLI checks the registry, installs dependencies and writes the agent plan, approval prompt, button, spinner and motion sources into components/ui/some-uiux.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#17151f"/>
+      <stop offset="1" stop-color="#0b0a10"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c4b5fd"/>
+      <stop offset="1" stop-color="#7c6cff"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="1200" height="300" rx="18"/></clipPath>
+    <clipPath id="type">
+      <rect x="64" y="80" width="0" height="30">
+        <animate attributeName="width" values="0;0;440;440;0" keyTimes="0;.04;.22;.96;1" dur="11s" repeatCount="indefinite"/>
+      </rect>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="300" fill="url(#bg)"/>
+    <rect width="1200" height="44" fill="#fff" fill-opacity=".035"/>
+    <line x1="0" y1="44" x2="1200" y2="44" stroke="#fff" stroke-opacity=".08"/>
+  </g>
+  <rect x=".5" y=".5" width="1199" height="299" rx="17.5" fill="none" stroke="#fff" stroke-opacity=".1"/>
+  <circle cx="28" cy="22" r="6" fill="#ff5f57"/>
+  <circle cx="48" cy="22" r="6" fill="#febc2e"/>
+  <circle cx="68" cy="22" r="6" fill="#28c840"/>
+  <text x="600" y="27" text-anchor="middle" fill="#8f8aa3" font-size="13" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">~/your-app</text>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="15">
+    <text x="40" y="99" fill="url(#accent)">❯</text>
+    <text x="64" y="99" fill="#f1effa" clip-path="url(#type)">npx shadcn@latest add <tspan fill="#c4b5fd">@some-uiux/agent-plan</tspan></text>
+
+    <g opacity="0">
+      <text x="40" y="133" fill="#34d399">✔ <tspan fill="#d9d5ea">Checking registry.</tspan></text>
+      <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.27;.28;.96;1" dur="11s" repeatCount="indefinite"/>
+    </g>
+    <g opacity="0">
+      <text x="40" y="161" fill="#34d399">✔ <tspan fill="#d9d5ea">Installing dependencies.</tspan></text>
+      <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.36;.37;.96;1" dur="11s" repeatCount="indefinite"/>
+    </g>
+    <g opacity="0">
+      <text x="40" y="189" fill="#34d399">✔ <tspan fill="#d9d5ea">Created files in </tspan><tspan fill="#c4b5fd">components/ui/some-uiux/</tspan></text>
+      <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.45;.46;.96;1" dur="11s" repeatCount="indefinite"/>
+    </g>
+    <g opacity="0" fill="#8f8aa3">
+      <text x="64" y="217">agent-plan · approval-prompt · button · spinner · motion</text>
+      <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.52;.53;.96;1" dur="11s" repeatCount="indefinite"/>
+    </g>
+    <g opacity="0">
+      <text x="40" y="257" fill="url(#accent)">❯</text>
+      <text x="64" y="257" fill="#6f6a84">// you own every line: open it, restyle it, ship it</text>
+      <rect x="532" y="242" width="9" height="19" fill="#c4b5fd">
+        <animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/>
+      </rect>
+      <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.62;.63;.96;1" dur="11s" repeatCount="indefinite"/>
+    </g>
+  </g>
+</svg>
