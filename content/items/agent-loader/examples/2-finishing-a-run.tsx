@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AgentLoader, type AgentPhase } from "@/components/ui/some-uiux/agent-loader/agent-loader";
 import { Button } from "@/components/ui/some-uiux/button";
 
@@ -10,7 +10,9 @@ export const flush = true;
 const LABEL: Partial<Record<AgentPhase, string>> = { tool: "Running create_invoice", done: "Invoice created", error: "Could not create the invoice" };
 
 export default function FinishingARunExample() {
-  const [startedAt] = useState(() => Date.now() - 12_000);
+  const [startedAt, setStartedAt] = useState<number>();
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setStartedAt(Date.now() - 12_000), []);
   const [phase, setPhase] = useState<AgentPhase>("tool");
   return (
     <div className="flex flex-wrap items-center gap-x-28 gap-y-4 px-9 py-12">

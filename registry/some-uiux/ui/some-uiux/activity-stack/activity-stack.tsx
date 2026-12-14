@@ -32,6 +32,7 @@ export interface OperationActivityProps extends Omit<LiveActivityProps, "title" 
   onCancel?: () => void;
 }
 
+const EPOCH = new Date(0);
 const OP_STATE: Record<OperationState, ActivityState> = { queued: "idle", running: "busy", cancelling: "busy", done: "finished", failed: "failed", cancelled: "idle" };
 const OP_ACCENT: Partial<Record<OperationState, string>> = { cancelling: "var(--color-amber-500)", failed: "var(--color-red-500)", done: "var(--color-emerald-500)", cancelled: "var(--muted-foreground)" };
 
@@ -44,9 +45,22 @@ const Spin = () => (
 
 /** A plain background operation: an import, a sync, an export. */
 export function OperationActivity({ title, message, state, progress, error, actions, onDismiss, onCancel, finished, startedAt, finishedAt, defaultExpanded, ...rest }: OperationActivityProps) {
-  const [fallbackStart] = useState(() => new Date());
+  // The fallback start and end are read after mount: new Date() while rendering would not match the server HTML.
   const over = state === "done" || state === "failed" || state === "cancelled";
-  const ms = useElapsed(startedAt ?? fallbackStart, state === "running" || state === "cancelling", over ? (finishedAt ?? new Date()) : undefined);
+  const [mountedAt, setMountedAt] = useState<Date | null>(null);
+  const [overAt, setOverAt] = useState<Date | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- new Date() is read after mount so the server render matches
+    setMountedAt(new Date());
+  }, []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- new Date() is read after mount so the server render matches
+    setOverAt(over ? new Date() : null);
+  }, [over]);
+  const start = startedAt ?? mountedAt;
+  const end = over ? (finishedAt ?? overAt) : undefined;
+  const timed = start !== null && end !== null;
+  const ms = useElapsed(start ?? EPOCH, state === "running" || state === "cancelling", over ? (end ?? EPOCH) : undefined);
   const known = progress ?? null;
   const done = state === "done" ? (known?.total ?? 0) : state === "queued" ? 0 : (known?.done ?? 0);
   const trailing =
@@ -93,7 +107,7 @@ export function OperationActivity({ title, message, state, progress, error, acti
     <LiveActivity {...rest} defaultExpanded={defaultExpanded} accent={rest.accent ?? OP_ACCENT[state]} dimmed={rest.dimmed ?? (state === "done" || state === "cancelled")} title={title} subtitle={message} trailing={trailing} state={OP_STATE[state]} actions={actions ?? defaults}>
       {known && <ActivityTicks value={known.total > 0 ? done / known.total : 0} color={OP_ACCENT[state] ?? "var(--su-accent, var(--primary))"} label="Progress" />}
       {error && state === "failed" && <p className="text-[13px] text-red-600 dark:text-red-400">{error}</p>}
-      <p className="text-[12px] text-muted-foreground tabular-nums">{formatClock(ms)}</p>
+      <p className="text-[12px] text-muted-foreground tabular-nums">{timed ? formatClock(ms) : ""}</p>
     </LiveActivity>
   );
 }

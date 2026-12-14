@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="expense-report" type="block" title="Expense report" description="A trip's expenses from both sides. The employee sees a policy check (over the meal limit, no receipt) with the fix on the row, a reason sheet and a sticky total with Submit. The manager sees the policy agent's suggestion, returns single items, reads comments and approves what is left through an approval prompt, then the reimburse status." */
 
-import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import type { Actor, Approval, ApprovalDecision } from "@/lib/some-uiux/types";
 import { ApprovalPrompt } from "@/components/ui/some-uiux/approval-prompt/approval-prompt";
@@ -117,13 +117,13 @@ export function ExpenseReport({
   const [draft, setDraft] = useState("");
   const [reasonFor, setReasonFor] = useState<string | null>(null);
   const [reasonText, setReasonText] = useState("");
-  const [now] = useState(() => Date.now());
-  // The approval card reads the clock, so it is drawn after hydration rather than on the server.
-  const hydrated = useSyncExternalStore(
-    () => () => undefined,
-    () => true,
-    () => false,
-  );
+  const [now, setNow] = useState<number | null>(null);
+  // The approval card reads the clock, so it is drawn after mount rather than on the server.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setNow(Date.now());
+  }, []);
+  const hydrated = now !== null;
 
   const shown = status ?? report.status;
   const decided = decision?.approval.decision;
@@ -145,7 +145,7 @@ export function ExpenseReport({
     actor: agent.id,
     title: approvalTitle,
     detail: approvalDetail,
-    requestedAt: now,
+    requestedAt: now ?? 0,
     ...(decision?.approval ?? {}),
   };
 

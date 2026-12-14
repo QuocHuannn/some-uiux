@@ -136,12 +136,13 @@ const clip = (text: string, max: number) => {
   return `${out}…`;
 };
 
-/** Re-renders on an interval while `active`, returning the clock. */
+/** Re-renders on an interval while `active`, returning the clock (null until mounted, so the server render matches). */
 function useNow(active: boolean, every = 500) {
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
-    if (!active) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
     setNow(Date.now());
+    if (!active) return;
     const t = setInterval(() => setNow(Date.now()), every);
     return () => clearInterval(t);
   }, [active, every]);
@@ -168,7 +169,7 @@ function Footer({ left, right }: { left: ReactNode; right?: ReactNode }) {
 }
 
 interface CardCtx {
-  now: number;
+  now: number | null;
   snap: ReturnType<typeof useAgentSnapshot>;
   expected: AgentBoardProps["expectedDuration"];
   personOf: (id?: string) => { name: string; icon?: ReactNode } | undefined;
@@ -187,9 +188,10 @@ function AgentCard({ item, cx }: { item: AgentItem; cx: CardCtx }) {
   const live = spans.find((s) => !s.endedAt);
   const liveTool = live ? cx.snap?.actors.find((a) => a.id === live.to)?.label : undefined;
   const started = task?.startedAt ?? approval?.requestedAt ?? cx.now;
-  const elapsed = formatElapsed((task?.endedAt ?? cx.now) - started);
+  const end = task?.endedAt ?? cx.now;
+  const elapsed = started === null || end === null ? "" : formatElapsed(end - started);
   const spend = actor?.spend;
-  const progress = status === "running" && task ? progressOf(task, cx.expected, cx.now) : undefined;
+  const progress = status === "running" && task && cx.now !== null ? progressOf(task, cx.expected, cx.now) : undefined;
   const handoff = task?.handoffTo ? cx.snap?.actors.find((a) => a.id === task.handoffTo) : undefined;
   const failText = task?.summary ?? [...spans].reverse().find((s) => s.error)?.error ?? "Failed";
   const pill =
@@ -764,7 +766,7 @@ export function AgentBoard(props: AgentBoardProps) {
         boardTitle={title}
         columns={allColumns}
         people={people}
-        now={now}
+        now={now ?? 0}
         onApprove={approve}
         onDeny={deny}
         onRetry={onRetry}

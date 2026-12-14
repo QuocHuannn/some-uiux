@@ -79,8 +79,12 @@ export function RevisionHistory({
   now: nowProp,
   className,
 }: RevisionHistoryProps) {
-  const [clockNow] = useState(() => Date.now());
+  const [clockNow, setClockNow] = useState<number | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setClockNow(Date.now()), []);
   const now = nowProp ?? clockNow;
+  // "Today 14:05" needs the clock; until it is known, only the time of day shows.
+  const when = (ts: number) => (now === null ? clock(ts) : stamp(ts, now));
   const sorted = useMemo(() => byNewest(revisions), [revisions]);
   const newest = sorted[0]?.id;
   const live = currentId ?? newest;
@@ -92,7 +96,7 @@ export function RevisionHistory({
   const current = sorted.find((r) => r.id === live);
   const visible = visibleRevisions(sorted, showAutosaves, [selected?.id, live]);
   const hiddenAutosaves = sorted.filter((r) => r.kind === "autosave" && r.id !== selected?.id && r.id !== live).length;
-  const groups = groupByDay(visible, now);
+  const groups = groupByDay(visible, now ?? 0).map((g) => (now === null ? { ...g, label: "" } : g));
 
   // The text the open version is compared with.
   const baseRevision = (() => {
@@ -180,7 +184,7 @@ export function RevisionHistory({
   const baseOptions = [
     { value: "previous", label: "Previous version" },
     { value: "current", label: "Current version" },
-    ...sorted.filter((r) => r.id !== selected?.id).map((r) => ({ value: r.id, label: `${revisionTitle(r)} by ${r.author}, ${stamp(r.createdAt, now)}` })),
+    ...sorted.filter((r) => r.id !== selected?.id).map((r) => ({ value: r.id, label: `${revisionTitle(r)} by ${r.author}, ${when(r.createdAt)}` })),
   ];
   const isCurrent = selected?.id === live;
 
@@ -203,8 +207,8 @@ export function RevisionHistory({
                 ))}
               </div>
             ) : (
-              groups.map((g) => (
-                <div key={g.label} className="mb-2 last:mb-0">
+              groups.map((g, i) => (
+                <div key={g.label || i} className="mb-2 last:mb-0">
                   <h3 className="px-2 pt-1 pb-1 text-[11.5px] font-medium text-muted-foreground">{g.label}</h3>
                   <ul className="flex flex-col gap-0.5">
                     {g.items.map((r) => {
@@ -254,7 +258,7 @@ export function RevisionHistory({
             <>
               <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
                 <div className="min-w-0">
-                  <h3 className="truncate text-[15px] font-semibold tracking-tight">{stamp(selected.createdAt, now)}</h3>
+                  <h3 className="truncate text-[15px] font-semibold tracking-tight">{when(selected.createdAt)}</h3>
                   <p className="text-[12.5px] text-muted-foreground">Saved by {selected.author}</p>
                 </div>
                 <div className="flex flex-none items-center gap-2">
@@ -361,7 +365,7 @@ export function RevisionHistory({
         onOpenChange={(v) => !pending && setConfirming(v)}
         size="sm"
         title="Restore this version?"
-        description={selected ? `${revisionTitle(selected)} by ${selected.author}, ${stamp(selected.createdAt, now)}. It becomes the current version. You can undo this right after.` : undefined}
+        description={selected ? `${revisionTitle(selected)} by ${selected.author}, ${when(selected.createdAt)}. It becomes the current version. You can undo this right after.` : undefined}
         footer={
           <>
             <Button variant="secondary" disabled={pending} onClick={() => setConfirming(false)}>

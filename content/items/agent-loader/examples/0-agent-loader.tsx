@@ -38,7 +38,9 @@ function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; c
 }
 
 export default function AgentLoaderExample() {
-  const [startedAt] = useState(() => Date.now() - 12_000);
+  const [startedAt, setStartedAt] = useState<number>();
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setStartedAt(Date.now() - 12_000), []);
   const [phase, setPhase] = useState<AgentPhase>("search");
   const [size, setSize] = useState<AgentLoaderSize>("sm");
   const [tone, setTone] = useState<AgentLoaderTone>("accent");

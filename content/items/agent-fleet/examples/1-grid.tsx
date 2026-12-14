@@ -8,6 +8,9 @@ export const title = "Grid";
 
 export default function AgentFleetGridExample() {
   const demo = useMemo(() => createFleetDemo(), []);
-  useEffect(() => demo.play(), [demo]);
+  useEffect(() => {
+    demo.start();
+    return demo.play();
+  }, [demo]);
   return <AgentFleet runs={demo.runs} layout="grid" />;
 }

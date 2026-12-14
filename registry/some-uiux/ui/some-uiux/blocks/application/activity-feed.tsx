@@ -155,7 +155,9 @@ export function ActivityFeed({
   className,
 }: ActivityFeedProps) {
   const H = `h${headingLevel}` as "h2" | "h3" | "h4";
-  const [fallbackNow] = useState(() => Date.now());
+  const [fallbackNow, setFallbackNow] = useState<number | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setFallbackNow(Date.now()), []);
   const now = nowProp ?? fallbackNow;
   const meta = useMemo(() => ({ ...ACTIVITY_TYPE_META, ...typeMeta }), [typeMeta]);
   const [whoOwn, setWhoOwn] = useState<ActivityWho>("all");
@@ -188,7 +190,8 @@ export function ActivityFeed({
   const byWho = useMemo(() => filterActivity(visible, who), [visible, who]);
   const counts = useMemo(() => typeCounts(byWho, tabKeys), [byWho, tabKeys]);
   const shown = useMemo(() => filterActivity(visible, who, types), [visible, who, types]);
-  const groups = useMemo(() => groupByDay(shown, now, timeZone), [shown, now, timeZone]);
+  // Day keys come from the items; only the labels need the clock, so they stay blank until it is known.
+  const groups = useMemo(() => groupByDay(shown, now ?? 0, timeZone).map((g) => (now === null ? { ...g, label: "" } : g)), [shown, now, timeZone]);
   const pending = waiting.length;
   const release = () => {
     setHeld(new Set());
@@ -408,7 +411,7 @@ function Event({
   sweepStep,
 }: {
   item: ActivityItem;
-  now: number;
+  now: number | null;
   timeZone: string;
   meta?: ActivityTypeMeta;
   open: boolean;
@@ -422,7 +425,7 @@ function Event({
   const agent = !!it.actor.agent;
   const sweeping = sweepStep !== undefined;
   const canOpen = !!(it.object || it.details || it.snippet);
-  const rel = relativeTime(it.at, now);
+  const rel = now === null ? "" : relativeTime(it.at, now);
   const metaLine = [it.project, it.snippet].filter(Boolean).join(" · ");
   const body = (
     <div className="grid grid-cols-[auto_1fr_auto] items-start gap-x-3">

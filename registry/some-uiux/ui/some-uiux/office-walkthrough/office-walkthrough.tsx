@@ -12,7 +12,7 @@
  * Still (phones, short screens, reduced motion, before JavaScript, or layout="still"): the floor in its final state and
  * every stop as a card with the same choices.
  */
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AgentOffice, type OfficeAgent, type OfficeEvent, type OfficeRoom } from "@/components/ui/some-uiux/agent-office/agent-office";
 import { buildOffice, placeAgents } from "@/components/ui/some-uiux/agent-office/office-layout";
 import { iso, screenRect } from "@/components/ui/some-uiux/agent-office/office-iso";
@@ -102,7 +102,12 @@ export function OfficeWalkthrough({ rooms, agents, stops, onChoice, onStop, even
   const live = layout === "auto" && fits && !reduced;
 
   const [picks, setPicks] = useState<Record<number, string>>({});
-  const [mountedAt] = useState(() => Date.now());
+  // Read after mount so the server render matches; the approval prompt's own clock starts in the same commit.
+  const [mountedAt, setMountedAt] = useState<number | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setMountedAt(Date.now());
+  }, []);
   const [decision, setDecision] = useState<{ at: number; value: "approved" | "denied" } | null>(null);
   const [index, setIndex] = useState(0);
   const at = live ? index : n - 1;
@@ -249,7 +254,7 @@ export function OfficeWalkthrough({ rooms, agents, stops, onChoice, onStop, even
     <ApprovalPrompt
       live={false}
       history={0}
-      approvals={[{ id: `${a.id}-${k}`, actor: a.id, title: a.approval?.title ?? a.say ?? a.name, detail: a.approval?.detail, requestedAt: a.approval?.requestedAt ?? mountedAt }]}
+      approvals={[{ id: `${a.id}-${k}`, actor: a.id, title: a.approval?.title ?? a.say ?? a.name, detail: a.approval?.detail, requestedAt: a.approval?.requestedAt ?? mountedAt ?? 0 }]}
       actors={[{ id: a.id, type: "agent", label: a.name }]}
       detailAs={a.approval?.detailAs}
       onDecision={(_, d) => decide(k, a, d)}

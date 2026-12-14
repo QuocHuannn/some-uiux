@@ -287,7 +287,8 @@ export function ScreenChat({
 
   const active = conversations.find((c) => c.id === activeId) ?? null;
   const fresh = messages.length === 0;
-  const sorted = useMemo(() => groupConversations(conversations).flatMap((g) => g.items), [conversations]);
+  // Only the order is used: pinned first, then newest first, which no clock changes, so a fixed one keeps render pure.
+  const sorted = useMemo(() => groupConversations(conversations, 0).flatMap((g) => g.items), [conversations]);
   const details = panel === undefined ? latestThinking(messages) : undefined;
   const hasPanel = panel !== false;
   const sidebarVisible = layout !== "narrow" && !collapsed;

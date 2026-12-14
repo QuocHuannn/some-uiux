@@ -90,7 +90,13 @@ export function ConversationList<T extends Conversation = Conversation>({
   const [focusId, setFocusId] = useState<string | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const shown = useMemo(() => filterConversations(conversations, query), [conversations, query]);
-  const groups = useMemo(() => groupConversations(shown, now), [shown, now]);
+  const [clock, setClock] = useState<number | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setClock(Date.now()), []);
+  const at = now ?? clock;
+  // Before the clock is known (0 is the epoch) every unpinned chat lands in one group in the same newest-first order;
+  // its header stays blank until the real day groups can be told apart.
+  const groups = useMemo(() => groupConversations(shown, at ?? 0), [shown, at]);
   const order = useMemo(() => groups.flatMap((g) => g.items), [groups]);
   // The one row in the tab order: the focused one, else the open one, else the first.
   const tabId = order.find((c) => c.id === focusId)?.id ?? order.find((c) => c.id === activeId)?.id ?? order[0]?.id;
@@ -187,9 +193,9 @@ export function ConversationList<T extends Conversation = Conversation>({
             <h3 id={`${id}-${group.label}`} className="flex items-center justify-between gap-1.5 px-2.5 pb-1 text-[11.5px] font-medium text-muted-foreground">
               <span className="inline-flex min-w-0 items-center gap-1.5 [&>svg]:size-3">
                 {group.label === "Pinned" && <PinGlyph />}
-                {group.label}
+                {at !== null || group.label === "Pinned" ? group.label : ""}
               </span>
-              <span className="text-[11px] font-normal tabular-nums text-muted-foreground/75">{group.items.length}</span>
+              <span className="text-[11px] font-normal tabular-nums text-muted-foreground/75">{at !== null || group.label === "Pinned" ? group.items.length : ""}</span>
             </h3>
             <ul className="flex flex-col gap-0.5">
               {group.items.map((c) => {

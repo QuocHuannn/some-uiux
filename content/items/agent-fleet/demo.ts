@@ -47,12 +47,15 @@ const TREES: { root: string; specs: Spec[] }[] = [
 const ALL = TREES.flatMap((t) => t.specs);
 const toolId = (label: string) => `tool-${label.toLowerCase()}`;
 
-/** Events that build one tree's run: actors, calls between parents and children, tool calls, tasks and the one open approval. */
-function setup(tree: (typeof TREES)[number], at: number): AgentEvent[] {
-  const ev: AgentEvent[] = [{ type: "reset" }];
+/** One tree's agents and the tools they call. */
+function actorsOf(tree: (typeof TREES)[number]): Actor[] {
   const tools = [...new Set(tree.specs.flatMap((s) => s.tools ?? []))];
-  for (const s of tree.specs) ev.push({ type: "actor", actor: s.actor });
-  for (const t of tools) ev.push({ type: "actor", actor: { id: toolId(t), type: "tool", label: t } });
+  return [...tree.specs.map((s) => s.actor), ...tools.map((t): Actor => ({ id: toolId(t), type: "tool", label: t }))];
+}
+
+/** Events that build one tree's run: actors, calls between parents and children, tool calls and tasks. */
+function setup(tree: (typeof TREES)[number], at: number): AgentEvent[] {
+  const ev: AgentEvent[] = [{ type: "reset" }, ...actorsOf(tree).map((actor): AgentEvent => ({ type: "actor", actor }))];
   for (const s of tree.specs) {
     if (s.parent) ev.push({ type: "span.start", id: `call-${s.actor.id}`, from: s.parent, to: s.actor.id, at }, { type: "span.end", id: `call-${s.actor.id}`, at: at + 1 });
     for (const t of s.tools ?? []) ev.push({ type: "span.start", id: `${s.actor.id}-${t}`, from: s.actor.id, to: toolId(t), at }, { type: "span.end", id: `${s.actor.id}-${t}`, at: at + 1 });
@@ -63,6 +66,8 @@ function setup(tree: (typeof TREES)[number], at: number): AgentEvent[] {
 
 export interface FleetDemo {
   runs: AgentRun[];
+  /** Puts the runs under way: calls, tasks and one open approval. Call it after mount; the events carry the time. */
+  start: () => void;
   /** Plays the simulation (spend ticks, an approval turns up now and then). Returns a stop function. */
   play: () => () => void;
   /** Asks for approval from the next agent that is not already waiting. */
@@ -73,13 +78,15 @@ export interface FleetDemo {
   resolve: (id: string, action: "retry" | "dismiss") => void;
 }
 
-/** Builds the four runs, already under way. */
+/** Builds the four runs with their agents; `start` puts them under way. */
 export function createFleetDemo(): FleetDemo {
-  const runs = TREES.map(() => createAgentRun());
-  const at = Date.now();
-  TREES.forEach((t, i) => runs[i].emit(setup(t, at)));
-  // Release captain starts with a sub-agent deep in the tree already waiting on someone.
-  runs[2].emit({ type: "approval.request", id: "visual-ok", actor: "visual", title: "Update 14 baseline screenshots", detail: "The checkout page changed in v2.8." });
+  const runs = TREES.map((t) => createAgentRun({ initial: { actors: actorsOf(t) } }));
+  const start = () => {
+    const at = Date.now();
+    TREES.forEach((t, i) => runs[i].emit(setup(t, at)));
+    // Release captain starts with a sub-agent deep in the tree already waiting on someone.
+    runs[2].emit({ type: "approval.request", id: "visual-ok", actor: "visual", title: "Update 14 baseline screenshots", detail: "The checkout page changed in v2.8.", at });
+  };
 
   const runOf = (id: string) => runs[TREES.findIndex((t) => t.specs.some((s) => s.actor.id === id))];
   const spend = new Map(ALL.map((s) => [s.actor.id, s.actor.spend ?? 0]));
@@ -144,5 +151,5 @@ export function createFleetDemo(): FleetDemo {
     };
   };
 
-  return { runs, play, ask, toggleFailure, resolve };
+  return { runs, start, play, ask, toggleFailure, resolve };
 }

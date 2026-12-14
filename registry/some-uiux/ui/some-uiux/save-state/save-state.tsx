@@ -137,8 +137,8 @@ function useLabelSwap(state: SaveStatus) {
 }
 
 /** A clock for "2m ago": every 30s while there is a time to show; a fixed `now` wins. */
-function useNow(on: boolean, fixed?: number) {
-  const [t, setT] = useState(() => fixed ?? Date.now());
+function useNow(on: boolean, fixed?: number): number | null {
+  const [t, setT] = useState<number | null>(null);
   useEffect(() => {
     if (!on || fixed !== undefined) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- resyncs the clock the moment it starts; Date.now cannot run during render
@@ -156,7 +156,9 @@ function useNow(on: boolean, fixed?: number) {
 export function SaveState({ state, lastSavedAt, now: fixedNow, queued, error, conflictBy, onRetry, onReview, onResolve, variant = "inline", size = "md", className }: SaveStateProps) {
   const at = toMs(lastSavedAt);
   const now = useNow(at !== undefined, fixedNow);
-  const copy = saveCopy(state, { lastSavedAt: at, now, queued, conflictBy });
+  const copy = saveCopy(state, { lastSavedAt: at, now: now ?? 0, queued, conflictBy });
+  // The relative time waits for the clock, read after mount.
+  if (now === null && at !== undefined && state === "saved") copy.detail = "";
   const btn = size === "sm" ? "xs" : "sm";
   const text = size === "sm" ? "text-[12px]" : "text-[12.5px]";
   const pill = variant === "pill";

@@ -555,12 +555,14 @@ function LabelsRow({ row }: { row: NonNullable<TaskDrawerRows["labels"]> }) {
   );
 }
 
-function DueRow({ row, now }: { row: NonNullable<TaskDrawerRows["due"]>; now: number }) {
+function DueRow({ row, now }: { row: NonNullable<TaskDrawerRows["due"]>; now: number | null }) {
   const [open, setOpen] = useState(false);
+  // "in 15 days" needs the clock, which is known after mount.
+  const rel = row.value && now !== null ? dueIn(row.value, now) : "";
   const body = row.value ? (
     <>
       <span>{formatDay(row.value)}</span>
-      <span className="text-[13.5px] text-muted-foreground">{dueIn(row.value, now)}</span>
+      <span className="text-[13.5px] text-muted-foreground">{rel}</span>
     </>
   ) : (
     <span className="text-muted-foreground">No due date</span>
@@ -574,7 +576,7 @@ function DueRow({ row, now }: { row: NonNullable<TaskDrawerRows["due"]>; now: nu
       aria-label="Due date"
       className="p-2"
       trigger={
-        <button type="button" aria-label={row.value ? `Due ${formatDay(row.value)}, ${dueIn(row.value, now)}. Change` : "No due date. Set"} className={VALUE}>
+        <button type="button" aria-label={row.value ? `Due ${formatDay(row.value)}${rel && `, ${rel}`}. Change` : "No due date. Set"} className={VALUE}>
           {body}
         </button>
       }
@@ -1107,7 +1109,7 @@ function CommentForm({ onComment }: { onComment: (text: string) => void }) {
   );
 }
 
-function Timeline({ items, now }: { items: DetailActivity[]; now: number }) {
+function Timeline({ items, now }: { items: DetailActivity[]; now: number | null }) {
   const sorted = [...items].sort(newestFirst);
   return (
     <ol aria-label="Activity" className="flex flex-col gap-4">
@@ -1126,7 +1128,7 @@ function Timeline({ items, now }: { items: DetailActivity[]; now: number }) {
             <span className="min-w-0 text-muted-foreground">
               <span className="font-semibold text-foreground">{a.who}</span> {a.text}
             </span>
-            <time className="flex-none text-[12.5px] text-muted-foreground tabular-nums">{relTime(a.at, now)}</time>
+            <time className="flex-none text-[12.5px] text-muted-foreground tabular-nums">{now === null ? "" : relTime(a.at, now)}</time>
           </div>
           {a.comment && (
             <div className="mt-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-[14px] leading-relaxed text-foreground [border-color:color-mix(in_srgb,var(--foreground)_10%,transparent)]">{a.comment}</div>
@@ -1174,7 +1176,9 @@ export function TaskDrawer({
 }: TaskDrawerProps) {
   const [editingTitle, setEditingTitle] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [mountNow] = useState(() => Date.now());
+  const [mountNow, setMountNow] = useState<number | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setMountNow(Date.now()), []);
   const now = nowProp ?? mountNow;
   const statusRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {

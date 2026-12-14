@@ -298,7 +298,12 @@ export function AgentOffice({ rooms: roomsProp = DEMO_ROOMS, agents: agentsProp 
   const dialogAgent = variant === "floor" ? blocked.find((a) => a.id === open) : undefined;
   const opener = useRef<HTMLElement | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const [mountedAt] = useState(() => Date.now());
+  // Read after mount so the server render matches; the approval prompt's own clock starts in the same commit.
+  const [mountedAt, setMountedAt] = useState<number | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setMountedAt(Date.now());
+  }, []);
   useEffect(() => {
     if (dialogAgent) dialogRef.current?.focus();
   }, [dialogAgent]);
@@ -328,7 +333,7 @@ export function AgentOffice({ rooms: roomsProp = DEMO_ROOMS, agents: agentsProp 
       <ApprovalPrompt
         live={false}
         history={0}
-        approvals={[{ id: a.id, actor: a.id, title: a.approval?.title ?? a.say ?? a.name, detail: a.approval?.detail, requestedAt: a.approval?.requestedAt ?? mountedAt }]}
+        approvals={[{ id: a.id, actor: a.id, title: a.approval?.title ?? a.say ?? a.name, detail: a.approval?.detail, requestedAt: a.approval?.requestedAt ?? mountedAt ?? 0 }]}
         actors={[{ id: a.id, type: "agent", label: a.name }]}
         detailAs={a.approval?.detailAs}
         onDecision={(_, d) => (d === "approved" ? c.approve() : c.decline())}

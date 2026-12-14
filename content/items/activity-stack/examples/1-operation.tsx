@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { ActivityStack, type OperationState } from "@/components/ui/some-uiux/activity-stack/activity-stack";
 import { ExamplePanel, PanelControls, PanelRow } from "@/components/docs/example-kit";
@@ -19,7 +19,9 @@ const STATES: { value: OperationState; label: string }[] = [
 export default function OperationExample() {
   const [state, setState] = useState<OperationState>("running");
   const [known, setKnown] = useState("known");
-  const [startedAt] = useState(() => new Date(Date.now() - 76_000));
+  const [startedAt, setStartedAt] = useState<Date>();
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setStartedAt(new Date(Date.now() - 76_000)), []);
   return (
     <>
       <div className="flex min-h-[18rem] items-start justify-center py-6">

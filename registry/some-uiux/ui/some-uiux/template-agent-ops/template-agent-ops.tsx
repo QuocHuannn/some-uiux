@@ -6,7 +6,7 @@ import { useAgentSnapshot } from "@/lib/some-uiux/run";
 import { cn } from "@/lib/some-uiux/utils";
 import { AgentGraph } from "@/components/ui/some-uiux/agent-graph/agent-graph";
 import { TraceWaterfall } from "@/components/ui/some-uiux/trace-waterfall/trace-waterfall";
-import { LazyMount, pickFocus, useNow } from "./ops-utils";
+import { LazyMount, pickFocus, runStart, useNow } from "./ops-utils";
 import { AgentRail, FocusCard, OpsSection, RunBudget } from "./panels";
 import { RunHeader, type Crumb, type RunControl } from "./run-header";
 import { TaskBoard } from "./task-board";
@@ -43,7 +43,8 @@ const CRUMBS: Crumb[] = [{ label: "Runs" }, { label: "Live" }];
  */
 export function TemplateAgentOps({ run, title = "Agent operations", breadcrumbs = CRUMBS, budget = 1, focusActor, lazy = true, paused, onPause, onResume, onStop, onShare, className }: TemplateAgentOpsProps) {
   const snap = useAgentSnapshot(run);
-  const now = useNow(paused);
+  // Until the clock mounts, the run reads as just started.
+  const now = useNow(paused) ?? (snap ? runStart(snap) : undefined) ?? 0;
   const [picked, setPicked] = useState<string | null>(null);
   // The graph reads the run without spend: the budget card owns the money.
   const graphActors = useMemo(() => snap?.actors.map(({ spend: _spend, ...a }) => a), [snap?.actors]);

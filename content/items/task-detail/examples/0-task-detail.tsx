@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/some-uiux/button";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { PersonGlyph } from "@/lib/some-uiux/icons/actor-icon";
@@ -259,16 +259,18 @@ export default function TaskDetailExample() {
   const [cardActivity, setCardActivity] = useState(CARD_ACTIVITY);
   const cardScroller = useRef<HTMLDivElement>(null);
 
-  // First paint: the settled run; then the story plays on a loop and the clock ticks.
-  const [{ run, start }] = useState(() => {
-    const r = createAgentRun();
-    const t = Date.now();
-    settled(r, t);
-    return { run: r, start: t };
-  });
+  // First paint: the settled run; then the story plays on a loop and the clock ticks. Its events carry times, so it
+  // is built after mount (before the browser paints) and the server render matches.
+  const [run] = useState(() => createAgentRun({ initial: { actors: [...AGENTS, ...TOOLS] } }));
   const [view, setView] = useState<CardView>("running");
   const [following, setFollowing] = useState(false);
-  const [now, setNow] = useState(start);
+  const [now, setNow] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const t = Date.now();
+    settled(run, t);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setNow(t);
+  }, [run]);
   const agentScroller = useRef<HTMLDivElement>(null);
   const snap = useAgentSnapshot(run) as AgentSnapshot;
 
@@ -308,7 +310,8 @@ export default function TaskDetailExample() {
     snap,
     task: pick.task,
     approval: pick.approval,
-    now,
+    // Until the clock is read the run has no tasks, so no time is shown.
+    now: now ?? 0,
     onApprove: (a) => decide(a, true),
     onDeny: (a) => decide(a, false),
     onRetry: (t) => {

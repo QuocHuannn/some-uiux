@@ -13,7 +13,7 @@
  *
  * 1. Copies registry.json with its https://someuiux.ventrarocket.vn/r/ URLs pointed at a local server, builds it
  *    with `shadcn build` into a temp dir and serves it (production URLs in registry.json are untouched).
- * 2. Creates (or reuses) a Next.js 15 + React 19 + Tailwind v4 app in os.tmpdir() and runs `shadcn init`.
+ * 2. Creates (or reuses) a Next.js (latest) + React 19 + Tailwind v4 app in os.tmpdir() and runs `shadcn init`.
  * 3. For each item: a clean git worktree of that app (node_modules shared), `shadcn add <url>`, then checks
  *    for leftover "@/registry/…" imports, su-* keyframes the files use but globals.css lacks, npm packages
  *    the files import but nobody installed, and `tsc --noEmit`.
@@ -148,10 +148,10 @@ fs.writeFileSync(localJson, JSON.stringify(registry).replaceAll(PROD, base));
 
 let app = appArg ? path.resolve(appArg) : path.join(tmp, "app");
 if (!appArg || !fs.existsSync(path.join(app, "components.json"))) {
-  log("creating a Next.js 15 app (this takes a minute)…");
+  log("creating a Next.js app with create-next-app@latest (this takes a minute)…");
   const created = await run(
     "npx",
-    ["-y", "create-next-app@15", path.basename(app), "--ts", "--tailwind", "--app", "--no-src-dir", "--no-eslint", "--no-turbopack", "--import-alias", "@/*", "--use-npm", "--yes", "--skip-install"],
+    ["-y", "create-next-app@latest", path.basename(app), "--ts", "--tailwind", "--app", "--no-src-dir", "--no-eslint", "--import-alias", "@/*", "--use-npm", "--yes", "--skip-install"],
     path.dirname(app),
   );
   if (created.code !== 0) {
@@ -253,6 +253,8 @@ async function checkItem(name, slot) {
   if (leftover.length) r.notes.push(`@/registry left in ${leftover.join(", ")}`);
   if (missingCss.length) r.notes.push(`missing keyframes ${missingCss.join(", ")}`);
   if (missingNpm.length) r.notes.push(`npm not installed: ${missingNpm.join(", ")}`);
+  // Next 16 declares LayoutProps/PageProps in generated route types; tsc needs them before it can check the app.
+  await run("npx", ["next", "typegen"], dir, { timeout: 120_000 });
   const tsc = await run("npx", ["tsc", "--noEmit", "-p", "."], dir, { timeout: 300_000 });
   r.tsc = tsc.code === 0;
   if (!r.tsc) {

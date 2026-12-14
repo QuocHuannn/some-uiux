@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="mcp-servers" type="ui" title="MCP servers" description="The MCP servers an agent can use and what each one may do: status in words with the full reason, tool counts, and Off, Ask or Auto for each tool. Add, test, reconnect and remove are callbacks." */
 
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { MotionStyle } from "@/lib/some-uiux/motion";
 import { toolIcon } from "@/lib/some-uiux/icons/tool-icons";
@@ -144,7 +144,7 @@ function ServerRow({
   server: McpServer;
   open: boolean;
   onToggle: () => void;
-  now: number;
+  now: number | null;
   props: McpServersProps;
 }) {
   const { onToolChange, onServerEnabledChange, onReconnect, onRemove, onTestServer } = props;
@@ -176,7 +176,7 @@ function ServerRow({
   const line2 =
     testing ? <span className="text-muted-foreground">Testing connection…</span>
     : result ? <span className={result.ok ? "text-emerald-700 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}>{testText(result)}</span>
-    : server.status === "connected" ? lastUsed(server.lastUsedAt, now)
+    : server.status === "connected" ? (now === null ? "" : lastUsed(server.lastUsedAt, now))
     : server.status === "disabled" ? (server.reason ?? "Turned off.")
     : server.status === "connecting" ? (server.reason ?? "Reaching the server…")
     : server.reason?.split(/(?<=\.)\s+/).map((part) => <span key={part}>{part}</span>);
@@ -272,9 +272,12 @@ export function McpServers(props: McpServersProps) {
   const { servers, defaultExpanded, now, title = "MCP servers", description = "Tools your agent can reach. Turn single tools off, or make them ask first.", onAdd, onTest = simulateTest, className } = props;
   const [expanded, setExpanded] = useState<string[]>(defaultExpanded ?? []);
   const [adding, setAdding] = useState(false);
-  const clock = useRef<number>(0);
-  if (!clock.current) clock.current = Date.now();
-  const at = now ?? clock.current;
+  const [clock, setClock] = useState<number | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    if (now === undefined) setClock(Date.now());
+  }, [now]);
+  const at = now ?? clock;
   const titleId = useId();
 
   const connected = servers.filter((s) => s.status === "connected").length;

@@ -237,10 +237,16 @@ export function ImportContactsFlow({
     setAttempt((n) => n + 1);
   };
 
-  const tag = useMemo(() => importTag(), []);
+  // The tag carries today's date, which follows the visitor's clock: it is read after mount so the server render
+  // matches, and the plan waits for it.
+  const [tag, setTag] = useState<string | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- new Date() is read after mount so the server render matches
+    setTag(importTag());
+  }, []);
   const planInput = useMemo(
     () =>
-      session && validated && grouped
+      session && validated && grouped && tag
         ? { validated, fields: allFields, clusters: grouped.clusters, possible: grouped.possible, decisions: session.decisions, existing: lookup?.existing, records: lookup?.records, policy: session.policy, picks: session.picks, overrides: session.overrides, tag }
         : null,
     [session, validated, grouped, allFields, lookup, tag],

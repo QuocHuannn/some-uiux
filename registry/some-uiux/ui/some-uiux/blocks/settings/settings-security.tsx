@@ -4,7 +4,7 @@
  * Security settings: connected logins (OAuth providers you can connect and disconnect) and active
  * sessions (this device marked, sign out one or all others). Callbacks only; works with any auth backend.
  */
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Badge } from "../../badge";
 import { Button } from "../../button";
 import { SettingsSection } from "./settings-layout";
@@ -74,7 +74,9 @@ export function SecuritySettings({
   locale = "en-US",
 }: SecuritySettingsProps) {
   // A snapshot taken on mount when no `now` is given (the clock is not read during render).
-  const [mountNow] = useState(() => Date.now());
+  const [mountNow, setMountNow] = useState<number | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setMountNow(Date.now()), []);
   const now = nowProp ?? mountNow;
   const [busy, setBusy] = useState<string | null>(null);
   const [loginResult, setLoginResult] = useState<SettingsResult | null>(null);
@@ -157,7 +159,7 @@ export function SecuritySettings({
                     )}
                   </div>
                   <div className="text-[12.5px] text-muted-foreground" suppressHydrationWarning>
-                    {[s.location, s.current ? "Active now" : activeText(lastUsed(s.lastActive, now, locale))].filter(Boolean).join(" · ")}
+                    {[s.location, s.current ? "Active now" : now === null ? "" : activeText(lastUsed(s.lastActive, now, locale))].filter(Boolean).join(" · ")}
                   </div>
                 </div>
                 {onSignOut && !s.current && (

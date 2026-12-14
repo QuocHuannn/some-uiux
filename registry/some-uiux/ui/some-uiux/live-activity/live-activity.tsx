@@ -171,20 +171,22 @@ export function ActivityTicks({ value, color = "var(--su-accent, var(--primary))
 
 /* ── Basic 1: status and elapsed time ── */
 
-const tickNow = (now?: Date) => (now ? now.getTime() : Date.now());
-
 /** The elapsed time since `startedAt`, once a second while `running`; fixed at `endedAt` when it has one. Pass `now` to pin the clock. */
 export function useElapsed(startedAt: Date, running: boolean, endedAt?: Date, now?: Date) {
-  const [tick, setTick] = useState(() => tickNow(now));
+  // Read after mount so the server render matches; until then the elapsed time reads zero.
+  const [tick, setTick] = useState<number | null>(null);
   // Keyed on the timestamps' values: a new Date of the same instant on every render must not restart the interval.
   const ended = endedAt?.getTime();
   const pinned = now?.getTime();
   useEffect(() => {
-    if (!running || ended !== undefined || pinned !== undefined) return;
+    if (ended !== undefined || pinned !== undefined) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setTick(Date.now());
+    if (!running) return;
     const t = setInterval(() => setTick(Date.now()), 1000);
     return () => clearInterval(t);
   }, [running, ended, pinned]);
-  const at = endedAt ? endedAt.getTime() : now ? now.getTime() : tick;
+  const at = endedAt ? endedAt.getTime() : now ? now.getTime() : (tick ?? startedAt.getTime());
   return Math.max(0, at - startedAt.getTime());
 }
 
@@ -281,12 +283,15 @@ export interface ActivityCountdownProps extends Omit<LiveActivityProps, "trailin
 
 /** The time left to `endsAt` as a clock, with a bar of ticks that drains. Once a second the text changes; nothing moves but the ticks. */
 export function ActivityCountdown({ endsAt, totalMs, now, onDone, children, actions, ...rest }: ActivityCountdownProps) {
-  const [tick, setTick] = useState(() => tickNow(now));
-  const left = Math.max(0, endsAt.getTime() - (now ? now.getTime() : tick));
+  // Read after mount so the server render matches; until then the full time shows.
+  const [tick, setTick] = useState<number | null>(null);
+  const left = Math.max(0, now ? endsAt.getTime() - now.getTime() : tick === null ? totalMs : endsAt.getTime() - tick);
   const pinned = now?.getTime();
   const done = left <= 0;
   useEffect(() => {
     if (pinned !== undefined || done) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setTick(Date.now());
     const t = setInterval(() => setTick(Date.now()), 1000);
     return () => clearInterval(t);
   }, [pinned, done]);

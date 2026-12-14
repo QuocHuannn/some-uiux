@@ -241,10 +241,17 @@ export function AgentHealth({ agent, periods, period: periodProp, defaultPeriod,
     return v;
   });
 
-  const now = useMemo(() => asOf ?? Date.now(), [asOf]);
+  // Without `asOf`, today is read after mount so the server render matches; the countdown waits for it.
+  const [mountedNow, setMountedNow] = useState<number | null>(null);
+  useEffect(() => {
+    if (asOf !== undefined) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setMountedNow(Date.now());
+  }, [asOf]);
+  const now = asOf ?? mountedNow;
   const ms = data.milestone;
-  const days = ms ? daysUntil(ms.date, now) : null;
-  const pct = ms ? stretchPercent(ms, now) : null;
+  const days = ms && now !== null ? daysUntil(ms.date, now) : null;
+  const pct = ms && now !== null ? stretchPercent(ms, now) : null;
 
   const input: HealthInput = useMemo(
     () => ({

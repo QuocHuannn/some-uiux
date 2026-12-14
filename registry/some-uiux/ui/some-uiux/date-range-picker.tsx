@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="date-range-picker" type="ui" title="Date range picker" description="Range or single date in a popover: one or two month calendar, presets, keyboard grid navigation, min/max and disabled days, Field label/hint/error. Intl only, no date library." */
 
-import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { Popover } from "./popover";
 import { SURFACE } from "./field-class";
@@ -18,20 +18,20 @@ export interface DatePreset {
   range: DateRange;
 }
 
-/** Common ranges ending today. */
+const PRESETS: { id: string; label: string; range: (t: Date) => DateRange }[] = [
+  { id: "today", label: "Today", range: (t) => ({ from: t, to: t }) },
+  { id: "yesterday", label: "Yesterday", range: (t) => ({ from: addDays(t, -1), to: addDays(t, -1) }) },
+  { id: "7d", label: "Last 7 days", range: (t) => ({ from: addDays(t, -6), to: t }) },
+  { id: "30d", label: "Last 30 days", range: (t) => ({ from: addDays(t, -29), to: t }) },
+  { id: "month", label: "This month", range: (t) => ({ from: startOfMonth(t), to: t }) },
+  { id: "last-month", label: "Last month", range: (t) => ({ from: addMonths(startOfMonth(t), -1), to: addDays(startOfMonth(t), -1) }) },
+  { id: "year", label: "This year", range: (t) => ({ from: new Date(t.getFullYear(), 0, 1), to: t }) },
+];
+
+/** Common ranges ending today. Pass `today` when calling while rendering. */
 export function defaultPresets(today = new Date()): DatePreset[] {
   const t = startOfDay(today);
-  const som = startOfMonth(t);
-  const lastMonthStart = addMonths(som, -1);
-  return [
-    { id: "today", label: "Today", range: { from: t, to: t } },
-    { id: "yesterday", label: "Yesterday", range: { from: addDays(t, -1), to: addDays(t, -1) } },
-    { id: "7d", label: "Last 7 days", range: { from: addDays(t, -6), to: t } },
-    { id: "30d", label: "Last 30 days", range: { from: addDays(t, -29), to: t } },
-    { id: "month", label: "This month", range: { from: som, to: t } },
-    { id: "last-month", label: "Last month", range: { from: lastMonthStart, to: addDays(som, -1) } },
-    { id: "year", label: "This year", range: { from: new Date(t.getFullYear(), 0, 1), to: t } },
-  ];
+  return PRESETS.map(({ id, label, range }) => ({ id, label, range: range(t) }));
 }
 
 
@@ -143,7 +143,15 @@ export function DateRangePicker({
   const [open, setOpen] = useState(false);
   const wide = useWide();
   const months = monthsProp ?? (wide && mode === "range" ? 2 : 1);
-  const list: DatePreset[] = presets === false || (presets === undefined && mode === "single") ? [] : Array.isArray(presets) ? presets : defaultPresets();
+  // Today follows the visitor's clock, which the server cannot know: it is read after mount, and the default presets
+  // wait for it (shown disabled until then).
+  const [today, setToday] = useState<Date | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- new Date() is read after mount so the server render matches
+    setToday(startOfDay(new Date()));
+  }, []);
+  const list: (Omit<DatePreset, "range"> & { range: DateRange | null })[] =
+    presets === false || (presets === undefined && mode === "single") ? [] : Array.isArray(presets) ? presets : today ? defaultPresets(today) : PRESETS.map(({ id, label }) => ({ id, label, range: null }));
   const bad = invalid || ariaInvalid;
   // In a Field, the <label for> names the trigger and hides its text, so describe it with the value.
   const valueId = useId();
@@ -163,7 +171,7 @@ export function DateRangePicker({
   const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const text = formatRange(committed, locale ?? (hydrated ? undefined : "en-US"));
   const placeholderText = placeholder ?? (mode === "single" ? "Pick a date" : "Pick a date range");
-  const activePreset = list.find((p) => sameRange(p.range, draft));
+  const activePreset = list.find((p) => p.range && sameRange(p.range, draft));
 
   const trigger = (
     // The trigger stands in for the field, so it carries the field's invalid and required state; screen readers announce both on a button.
@@ -204,7 +212,8 @@ export function DateRangePicker({
             className="flex gap-1 overflow-x-auto border-b p-2 [scrollbar-width:none] sm:w-36 sm:flex-col sm:overflow-visible sm:border-b-0 sm:border-r"
           >
             {list.map((p) => {
-              const off = outOfBounds(p.range.from, min, max) && outOfBounds(p.range.to ?? p.range.from, min, max);
+              const range = p.range;
+              const off = !range || (outOfBounds(range.from, min, max) && outOfBounds(range.to ?? range.from, min, max));
               const on = p === activePreset;
               return (
                 <li key={p.id} className="flex-none">
@@ -213,7 +222,8 @@ export function DateRangePicker({
                     disabled={off}
                     aria-pressed={on}
                     onClick={() => {
-                      const r = { from: clampDay(p.range.from, min, max), to: clampDay(p.range.to ?? p.range.from, min, max) };
+                      if (!range) return;
+                      const r = { from: clampDay(range.from, min, max), to: clampDay(range.to ?? range.from, min, max) };
                       setDraft(r);
                       commit(r);
                       setOpen(false);

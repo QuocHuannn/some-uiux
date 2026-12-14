@@ -246,13 +246,17 @@ export function AgentGraph(props: AgentGraphProps) {
   }, []);
   const narrow = width > 0 && width < NARROW;
 
-  const [tick, setTick] = useState(() => Date.now());
+  // The clock starts after mount: reading Date.now() while rendering would not match the server HTML.
+  const [tick, setTick] = useState<number | null>(null);
   useEffect(() => {
     if (clockProp !== undefined) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setTick(Date.now());
     const t = setInterval(() => setTick(Date.now()), 1000);
     return () => clearInterval(t);
   }, [clockProp]);
-  const clock = clockProp ?? tick;
+  // Before the clock starts, nothing counts as recent: no heat, no per-minute counts.
+  const clock = clockProp ?? tick ?? -Infinity;
 
   const byId = useMemo(() => new Map(actors.map((a) => [a.id, a])), [actors]);
   // Bipartite: nobody leads; every actor is drawn as itself.
@@ -584,7 +588,7 @@ export function AgentGraph(props: AgentGraphProps) {
   const perMinute = useMemo(() => {
     const m = new Map<string, number>();
     for (const s of spans) {
-      if (s.startedAt < clock - 60000) continue;
+      if (!Number.isFinite(clock) || s.startedAt < clock - 60000) continue;
       m.set(s.from, (m.get(s.from) ?? 0) + 1);
       m.set(s.to, (m.get(s.to) ?? 0) + 1);
     }
@@ -746,7 +750,7 @@ export function AgentGraph(props: AgentGraphProps) {
   const failed = actors.filter((a) => a.state === "failed");
   const hasSpend = actors.some((a) => a.spend !== undefined);
   const totalSpend = actors.reduce((n, a) => n + (a.spend ?? 0), 0);
-  const totalPerMin = spans.filter((s) => s.startedAt >= clock - 60000).length;
+  const totalPerMin = Number.isFinite(clock) ? spans.filter((s) => s.startedAt >= clock - 60000).length : 0;
 
   // DOM and tab order follow the tree: top to bottom, left to right.
   const ordered = useMemo(() => {

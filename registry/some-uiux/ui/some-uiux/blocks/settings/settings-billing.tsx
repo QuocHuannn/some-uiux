@@ -5,7 +5,7 @@
  * invoices. Changing plan, updating the card and opening invoices are links or callbacks into your billing
  * provider (Stripe, Polar, Paddle). Cancel asks for confirmation.
  */
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { Badge, type BadgeTone } from "../../badge";
 import { Button, buttonClass } from "../../button";
@@ -183,7 +183,9 @@ export function BillingSettings({
   invoicesEmpty,
 }: BillingSettingsProps) {
   // A snapshot taken on mount when no `now` is given (the clock is not read during render).
-  const [mountNow] = useState(() => Date.now());
+  const [mountNow, setMountNow] = useState<number | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setMountNow(Date.now()), []);
   const now = nowProp ?? mountNow;
   const [managing, setManaging] = useState(false);
   const manage = async () => {
@@ -388,8 +390,9 @@ export function BillingSettings({
             </span>
             <div className="min-w-0 text-[13.5px]">
               <div className="font-medium tabular-nums [overflow-wrap:anywhere]">{`${cardBrand(paymentMethod.brand)} ending in ${paymentMethod.last4}`}</div>
-              <div className={cn("text-[12.5px] tabular-nums", cardExpired(paymentMethod.expMonth, paymentMethod.expYear, now) ? "text-red-600 dark:text-red-400" : "text-muted-foreground")}>
-                {`${cardExpired(paymentMethod.expMonth, paymentMethod.expYear, now) ? "Expired" : "Expires"} ${String(paymentMethod.expMonth).padStart(2, "0")}/${paymentMethod.expYear}`}
+              {/* Expired or not needs the clock; until it is known only the date shows. */}
+              <div className={cn("text-[12.5px] tabular-nums", now !== null && cardExpired(paymentMethod.expMonth, paymentMethod.expYear, now) ? "text-red-600 dark:text-red-400" : "text-muted-foreground")}>
+                {`${now === null ? "" : cardExpired(paymentMethod.expMonth, paymentMethod.expYear, now) ? "Expired " : "Expires "}${String(paymentMethod.expMonth).padStart(2, "0")}/${paymentMethod.expYear}`}
               </div>
             </div>
           </div>

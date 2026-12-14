@@ -8,7 +8,7 @@
  * nextjs/saas-starter (MIT, © 2025 Vercel) app/(dashboard)/dashboard/activity/page.tsx @6e33e58. Upstream lists
  * actions with an icon and a relative time; the day runs, the diff, the filters and the export are new.
  */
-import { useId, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/some-uiux/avatar";
 import { Badge } from "@/components/ui/some-uiux/badge";
 import { Button } from "@/components/ui/some-uiux/button";
@@ -75,8 +75,6 @@ function download(name: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
-const noopSubscribe = () => () => {};
-
 export function AuditLog({
   events,
   now: nowProp,
@@ -92,10 +90,13 @@ export function AuditLog({
   const uid = useId();
   // Without `now` the clock is the browser's, read after hydration: the server cannot know it, so until then the block
   // shows its loading rows instead of day headings and periods that could disagree with the HTML.
-  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
-  const [clientNow] = useState(() => Date.now());
-  const now = nowProp ?? (hydrated ? clientNow : 0);
-  const loading = loadingProp || (nowProp === undefined && !hydrated);
+  const [clientNow, setClientNow] = useState<number | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    if (nowProp === undefined) setClientNow(Date.now());
+  }, [nowProp]);
+  const now = nowProp ?? clientNow ?? 0;
+  const loading = loadingProp || (nowProp === undefined && clientNow === null);
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<FilterValue>({});
   const [period, setPeriod] = useState<AuditPeriod>(defaultPeriod);

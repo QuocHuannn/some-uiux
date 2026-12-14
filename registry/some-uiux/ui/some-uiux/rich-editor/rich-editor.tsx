@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="rich-editor" type="ui" title="Rich Editor" description="A writing surface for any app: toolbar, / block menu, selection bubble with Ask AI, links that open on purpose, to-dos, tables, callouts, code with views, @mentions, [[refs]] and :emoji: shortcodes, with Markdown, HTML or JSON out." */
 
-import { EditorContent, Extension, useEditor, type AnyExtension, type Editor, type JSONContent } from "@tiptap/react";
+import { EditorContent, Extension, useEditor, type AnyExtension, type Editor, type JSONContent, type UseEditorOptions } from "@tiptap/react";
 import { Markdown } from "@tiptap/markdown";
 import { NodeSelection, Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
 import { Decoration, DecorationSet, type EditorView, type NodeView } from "@tiptap/pm/view";
@@ -9,7 +9,7 @@ import type { Node as PMNode } from "@tiptap/pm/model";
 import Placeholder from "@tiptap/extension-placeholder";
 import { Suggestion } from "@tiptap/suggestion";
 import StarterKit from "@tiptap/starter-kit";
-import { useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
+import { useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type DependencyList, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { Menu, type MenuItem, type MenuSection } from "@/components/ui/some-uiux/menu";
@@ -514,7 +514,9 @@ class CodeView implements NodeView {
     this.reg.instances.delete(this);
     const root = this.root;
     this.root = null;
-    if (root) queueMicrotask(() => root.unmount());
+    // A task, not a microtask: ProseMirror destroys node views inside React's commit (EditorContent mounting), and a
+    // microtask can run before that commit ends (a browser drains them inside DOMParser, which the sanitizer calls).
+    if (root) setTimeout(() => root.unmount());
   }
 }
 
@@ -590,6 +592,11 @@ const toEditorContent = (v: string | JSONContent | undefined, format: RichFormat
   if (format === "html") return { content: sanitizeHtml(typeof v === "string" ? v : ""), contentType: "html" as const };
   return { content: typeof v === "string" ? v : "", contentType: "markdown" as const };
 };
+
+// Tiptap's useEditor seeds its instance id with Math.random() while rendering, and with immediatelyRender off it has no
+// editor before mount anyway. On the server it is skipped (no editor, the same HTML), so nothing random is read there;
+// the choice is fixed per environment, so the hook order never changes within one.
+const useClientEditor: (options: UseEditorOptions, deps?: DependencyList) => Editor | null = typeof window === "undefined" ? () => null : useEditor;
 
 const NONE: never[] = [];
 const ASK_LANGUAGES = ["English", "Spanish", "French", "German", "Japanese", "Vietnamese"];
@@ -890,7 +897,7 @@ export function RichEditor({
   }, []);
 
   const initial = toEditorContent(value ?? defaultValue, format);
-  const editor = useEditor({
+  const editor = useClientEditor({
     extensions,
     content: initial.content,
     contentType: initial.contentType,
@@ -1594,7 +1601,8 @@ export function RichEditor({
         onScroll={() => setTick((t) => t + 1)}
         id={`${uid}-doc`}
       >
-        <EditorContent editor={editor} />
+        {/* EditorContent keys itself with Math.random() while rendering: before the editor exists, the same empty div. */}
+        {editor ? <EditorContent editor={editor} /> : <div />}
         {dragHandle && !readOnly && handlePos && (
           <div className="absolute left-2 max-sm:left-0.5" style={{ top: handlePos.top }}>
             <Menu

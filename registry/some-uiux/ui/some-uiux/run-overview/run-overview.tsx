@@ -149,8 +149,10 @@ function BudgetCard({ snap, budget }: { snap: AgentSnapshot; budget: number }) {
 export function RunOverview({ run, title = "Agent operations", breadcrumbs = [{ label: "Runs" }, { label: "Live" }], budget = 1, focusActor, lazy = true, paused = false, onPause, onResume, onStop, onShare, className }: RunOverviewProps) {
   const snap = useAgentSnapshot(run)!;
   const [announce, setAnnounce] = useState("");
-  const [tick, setTick] = useState(() => Date.now());
+  const [tick, setTick] = useState<number | null>(null);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setTick(Date.now());
     if (paused) return;
     const id = setInterval(() => setTick(Date.now()), 1000);
     return () => clearInterval(id);
@@ -161,7 +163,7 @@ export function RunOverview({ run, title = "Agent operations", breadcrumbs = [{ 
   const spend = snap.actors.reduce((s, a) => s + (a.spend ?? 0), 0);
   const waiting = snap.approvals.filter((a) => !a.decision).length;
   const starts = [...snap.spans.map((s) => s.startedAt), ...snap.tasks.map((t) => t.startedAt)];
-  const elapsed = starts.length ? tick - Math.min(...starts) : 0;
+  const elapsed = starts.length && tick !== null ? Math.max(0, tick - Math.min(...starts)) : 0;
   const focus = snap.actors.find((a) => a.id === focusActor) ?? pickFocus(snap);
   const pct = budget > 0 ? Math.round((spend / budget) * 100) : 0;
 

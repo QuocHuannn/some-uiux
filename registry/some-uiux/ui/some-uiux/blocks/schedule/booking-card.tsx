@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="booking-card" type="block" title="Booking card" description="Book a meeting in one card: a month calendar, the day's free times, a duration, a repeat rule and the time zone, then a confirm step with a summary and a note, and a booked state. Built on calendar and time-slots." */
 
-import { useId, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { MotionStyle } from "@/lib/some-uiux/motion";
 import { Button } from "../../button";
@@ -133,10 +133,19 @@ export function BookingCard({
   className,
 }: BookingCardProps) {
   const tz = timeZone ?? localZone();
-  const [day, setDay] = useState<Date>(() => {
-    const d = defaultDay ?? defaultTime ?? new Date();
-    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const [day, setDay] = useState<Date | null>(() => {
+    const d = defaultDay ?? defaultTime;
+    return d ? new Date(d.getFullYear(), d.getMonth(), d.getDate()) : null;
   });
+  // Without a default the card opens on today, which follows the visitor's clock: it is read after mount so the server
+  // render matches, and until then the day's times stay blank.
+  useEffect(() => {
+    if (day) return;
+    const d = new Date();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- new Date() is read after mount so the server render matches
+    setDay(new Date(d.getFullYear(), d.getMonth(), d.getDate()));
+  }, [day]);
+  const dayText = (short = false) => (day ? dayLabel(day, { locale, short }) : "");
   const [duration, setDuration] = useState(defaultDuration ?? durations[Math.min(1, durations.length - 1)] ?? 30);
   const [recurrence, setRecurrence] = useState<Recurrence>(defaultRecurrence);
   const [start, setStart] = useState<Date | null>(defaultTime ?? null);
@@ -150,7 +159,7 @@ export function BookingCard({
   const [busy, setBusy] = useState(false);
   const noteId = useId();
 
-  const slots = useMemo(() => getSlots(day, duration), [getSlots, day, duration]);
+  const slots = useMemo(() => (day ? getSlots(day, duration) : []), [getSlots, day, duration]);
   const slot = start ? slots.find((s) => s.start.getTime() === start.getTime() && !s.disabled) ?? null : null;
   const open = slots.filter((s) => !s.disabled).length;
   const opts = { timeZone: tz, locale, hourCycle };
@@ -199,7 +208,7 @@ export function BookingCard({
           <div className="grid gap-5 p-4 @[560px]/booking:grid-cols-[auto_minmax(0,1fr)] @[560px]/booking:p-5">
             <Calendar
               mode="single"
-              value={{ from: day }}
+              value={day ? { from: day } : null}
               onValueChange={(v) => {
                 setDay(v.from);
                 setStart(null);
@@ -212,8 +221,8 @@ export function BookingCard({
             />
             <div className="flex min-w-0 flex-col gap-2.5">
               <div className="flex h-8 items-center justify-between gap-3">
-                <h4 className="text-[13.5px] font-semibold">{dayLabel(day, { locale })}</h4>
-                <span className="text-[12.5px] text-muted-foreground tabular-nums">{open ? `${open} open` : "Full"}</span>
+                <h4 className="text-[13.5px] font-semibold">{dayText() || "\u00a0"}</h4>
+                <span className="text-[12.5px] text-muted-foreground tabular-nums">{day ? (open ? `${open} open` : "Full") : ""}</span>
               </div>
               <TimeSlots
                 slots={slots}
@@ -223,8 +232,8 @@ export function BookingCard({
                 locale={locale}
                 hourCycle={hourCycle}
                 showZone={false}
-                label={`Times on ${dayLabel(day, { locale })}`}
-                empty="No times left on this day. Try another day."
+                label={`Times on ${dayText()}`}
+                empty={day ? "No times left on this day. Try another day." : "\u00a0"}
                 listClassName="grid grid-cols-3 max-h-none @[560px]/booking:flex @[560px]/booking:max-h-[18.5rem] @max-[559px]/booking:[&_[role=option]>span]:hidden"
               />
             </div>
@@ -258,7 +267,7 @@ export function BookingCard({
             )}
             <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12.5px] text-muted-foreground [&_svg]:size-3.5">
               {Glyph.globe}
-              <span>Times in {zoneLabel(tz, slots[0]?.start ?? day, locale)}</span>
+              <span>Times in {day ? zoneLabel(tz, slots[0]?.start ?? day, locale) : ""}</span>
               {onChangeTimeZone && (
                 <button type="button" onClick={onChangeTimeZone} className="cursor-pointer rounded-[4px] font-medium text-foreground underline-offset-2 [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
                   Change
@@ -272,7 +281,7 @@ export function BookingCard({
               {slot ? (
                 <>
                   <span className="text-[13px] font-medium tabular-nums">
-                    {dayLabel(day, { locale, short: true })}, {range}
+                    {dayText(true)}, {range}
                   </span>
                   <span className="text-[12.5px] text-muted-foreground tabular-nums">
                     {formatDuration(duration)}
@@ -301,7 +310,7 @@ export function BookingCard({
         <>
           {header(`Confirm your ${typeof title === "string" && /call/i.test(title) ? "call" : "booking"}`, host ? `Check the details, then book. ${host.name} gets the invite.` : "Check the details, then book.")}
           <div className="px-4 py-1 @[560px]/booking:px-5">
-            <Row icon={Glyph.cal} label="When" value={dayLabel(day, { locale })} detail={`${range} (${formatDuration(duration)})`} />
+            <Row icon={Glyph.cal} label="When" value={dayText()} detail={`${range} (${formatDuration(duration)})`} />
             {recurrences.length > 0 && <Row icon={Glyph.repeat} label="Repeats" value={recurrenceLabel(recurrence)} detail={recurrence === "none" ? "Just this once" : "Until you cancel"} />}
             <Row icon={Glyph.globe} label="Time zone" value={zoneLabel(tz, slot.start, locale)} detail={hostLine} />
             {where && <Row icon={Glyph.where} label="Where" value={where.label} detail={where.detail} />}
@@ -330,7 +339,7 @@ export function BookingCard({
           <span data-su-m="draw" className="mb-1 grid size-9 place-items-center rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 [&_svg]:size-[18px]">{Glyph.check}</span>
           <h3 className="text-[15px] font-semibold">You&apos;re booked</h3>
           <p className="text-[13px] text-muted-foreground tabular-nums">
-            {dayLabel(day, { locale })}, {range}
+            {dayText()}, {range}
             {repeatText}
           </p>
           <Button

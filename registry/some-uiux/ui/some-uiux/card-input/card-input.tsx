@@ -11,7 +11,7 @@
  * fields; Backspace and Delete step over the spaces and the slash. Card data stays in your form: hand it to your
  * provider's tokeniser, never to your own server.
  */
-import { useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ChangeEvent, type MouseEvent, type ReactNode, type Ref } from "react";
+import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ChangeEvent, type MouseEvent, type ReactNode, type Ref } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { SURFACE } from "../field-class";
 import { Field, Input, type InputSize } from "../input";
@@ -120,8 +120,11 @@ export function CardInput({
   const id = idProp ?? autoId;
   const [own, setOwn] = useState<CardInputValue>(() => defaultValue ?? EMPTY_CARD_INPUT);
   const value = controlled ?? own;
-  const [clock] = useState(() => Date.now());
-  const opts = { now: now ?? clock, askName };
+  const [clock, setClock] = useState<number | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setClock(Date.now()), []);
+  // Before mount no card counts as expired (0 is the epoch); errors only show once a field is touched or forced.
+  const opts = { now: now ?? clock ?? 0, askName };
   const live = cardFieldErrors(value, opts);
   const [touched, setTouched] = useState<ReadonlySet<CardInputField>>(() => new Set());
   const [forced, setForced] = useState(false);

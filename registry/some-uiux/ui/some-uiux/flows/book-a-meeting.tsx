@@ -6,7 +6,7 @@
  * free one fits, then the Day Agenda with the new event on its day. Wire `getSlots` to your availability API,
  * `onConfirm` to book and `onRequestTime` to send a time request. Steps and states: https://someuiux.ventrarocket.vn/flows/book-a-meeting
  */
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { Button } from "../button";
 import { localZone, wallTime, zonedInstant } from "../calendar/calendar-zone";
@@ -62,11 +62,6 @@ export interface BookAMeetingFlowProps {
   className?: string;
 }
 
-const startOfToday = () => {
-  const d = new Date();
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-};
-
 const CARD_FRAME = "shadow-[0_1px_2px_rgb(0_0_0/0.04),inset_0_1px_0_color-mix(in_srgb,white_4%,transparent)]";
 const ACTION_MOTION = "transition-[background-color,color,box-shadow,transform] duration-(--su-dur-fast) ease-(--su-ease-out) active:scale-[.97] motion-reduce:transform-none";
 
@@ -83,9 +78,17 @@ export function BookAMeetingFlow({ getSlots, title, description, durations, defa
     onStageChange?.(s);
   };
   const [added, setAdded] = useState<AgendaEvent[]>([]);
-  const [day, setDay] = useState<Date>(() => defaultDay ?? startOfToday());
+  const [day, setDay] = useState<Date | null>(defaultDay ?? null);
+  // Without a default day the flow starts on today, which follows the visitor's clock: it is read after mount so the
+  // server render matches (the card and the agenda wait for it the same way).
+  useEffect(() => {
+    if (day) return;
+    const d = new Date();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- new Date() is read after mount so the server render matches
+    setDay(new Date(d.getFullYear(), d.getMonth(), d.getDate()));
+  }, [day]);
   // The day the card shows: it asks for that day's slots whenever the day changes.
-  const shownDay = useRef<Date>(day);
+  const shownDay = useRef<Date | null>(day);
   const slotsFor = useCallback(
     (d: Date, duration: number) => {
       shownDay.current = d;
@@ -98,7 +101,7 @@ export function BookAMeetingFlow({ getSlots, title, description, durations, defa
     return new Date(w.year, w.month - 1, w.day);
   };
   const at = (d: Date, minutes: number) => zonedInstant(tz, d.getFullYear(), d.getMonth() + 1, d.getDate(), Math.floor(minutes / 60), minutes % 60);
-  const dayText = new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric" }).format(day);
+  const dayText = day ? new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric" }).format(day) : "";
   const reqMin = Number.isFinite(requestHours.min) ? Math.max(0, Math.min(1410, requestHours.min)) : 7 * 60;
   const reqMax = Number.isFinite(requestHours.max) ? Math.max(reqMin + 30, Math.min(1440, requestHours.max)) : 21 * 60;
 
@@ -114,7 +117,7 @@ export function BookAMeetingFlow({ getSlots, title, description, durations, defa
             defaultDuration={defaultDuration}
             recurrences={recurrences}
             defaultRecurrence={defaultRecurrence}
-            defaultDay={day}
+            defaultDay={day ?? undefined}
             defaultTime={defaultTime}
             defaultStep={defaultConfirm && defaultTime ? "confirm" : "pick"}
             min={min}
@@ -141,7 +144,7 @@ export function BookAMeetingFlow({ getSlots, title, description, durations, defa
                 size="sm"
                 className={cn("min-w-[7.5rem]", ACTION_MOTION)}
                 onClick={() => {
-                  setDay(shownDay.current);
+                  if (shownDay.current) setDay(shownDay.current);
                   go("request");
                 }}
               >
@@ -168,7 +171,7 @@ export function BookAMeetingFlow({ getSlots, title, description, durations, defa
             className={cn(CARD_FRAME, "[&_h3]:[overflow-wrap:anywhere] [&_p]:[overflow-wrap:anywhere]")}
             onCancel={() => go("book")}
             onApply={async (r) => {
-              if (requesting) return;
+              if (requesting || !day) return;
               setRequesting(true);
               setRequestError(null);
               try {
@@ -193,9 +196,9 @@ export function BookAMeetingFlow({ getSlots, title, description, durations, defa
       {stage === "agenda" && (
         <>
           <DayAgenda
-            key={day.getTime()}
+            key={day?.getTime() ?? "today"}
             events={[...events, ...added]}
-            defaultValue={day}
+            defaultValue={day ?? undefined}
             onEventClick={onEventClick}
             timeZone={tz}
             locale={locale}

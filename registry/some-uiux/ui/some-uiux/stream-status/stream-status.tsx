@@ -98,14 +98,15 @@ const tokensText = (n?: number) => (n === undefined ? null : `${fmt(n)} ${n === 
 
 /** Seconds until `at`, ticking each second while there is one. */
 function useCountdown(at: number | undefined): number | null {
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     if (at === undefined) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
     setNow(Date.now());
     const id = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(id);
   }, [at]);
-  return at === undefined ? null : Math.max(0, Math.ceil((at - now) / 1000));
+  return at === undefined || now === null ? null : Math.max(0, Math.ceil((at - now) / 1000));
 }
 
 /** Three dots that breathe while the reply streams (still with reduced motion). */

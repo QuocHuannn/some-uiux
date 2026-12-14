@@ -65,7 +65,14 @@ export function Webhooks({
   headingLevel = 2,
   className,
 }: WebhooksProps) {
-  const asOf = toMs(asOfProp ?? Date.now());
+  // Without `asOf` the clock is read after mount so the server render matches; until then the latest delivery stands in
+  // and relative times stay blank.
+  const [clock, setClock] = useState<number | null>(null);
+  useEffect(() => {
+    if (asOfProp === undefined) setClock(Date.now());
+  }, [asOfProp]);
+  const timed = asOfProp !== undefined || clock !== null;
+  const asOf = asOfProp !== undefined ? toMs(asOfProp) : (clock ?? deliveries.reduce((m, d) => Math.max(m, toMs(d.at)), 0));
   const [own, setOwn] = useState<string | null>(defaultSelected === undefined ? (endpoints[0]?.id ?? null) : defaultSelected);
   const selectedId = selectedProp === undefined ? own : selectedProp;
   const endpoint = endpoints.find((e) => e.id === selectedId) ?? null;
@@ -376,7 +383,7 @@ export function Webhooks({
                         <span className="truncate font-mono text-[13px] leading-5 text-foreground">{d.event}</span>
                         <span className="col-start-2 text-[13px] leading-5 text-muted-foreground">
                           {formatDuration(d.durationMs)}
-                          {d.attempt && d.attempt > 1 ? ` · attempt ${d.attempt}` : ""} · {timeAgo(d.at, asOf)}
+                          {d.attempt && d.attempt > 1 ? ` · attempt ${d.attempt}` : ""}{timed ? ` · ${timeAgo(d.at, asOf)}` : ""}
                           {r?.status === "failed" ? ` · ${r.message}` : ""}
                         </span>
                       </button>

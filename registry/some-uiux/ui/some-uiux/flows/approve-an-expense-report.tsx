@@ -8,7 +8,7 @@
  * to save the fixes, `onSubmit` to send the report, and `onDecision` to approve the kept items for payroll.
  * Steps and states: https://someuiux.ventrarocket.vn/flows/approve-an-expense-report
  */
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import type { Actor, Approval, ApprovalDecision } from "@/lib/some-uiux/types";
 import { ApprovalPrompt } from "@/components/ui/some-uiux/approval-prompt/approval-prompt";
@@ -99,15 +99,15 @@ export function ApproveAnExpenseReportFlow({
   const [receipts, setReceipts] = useState<string[]>([]);
   const [comments, setComments] = useState<ReportComment[]>([]);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
-  const [opened] = useState(() => Date.now());
+  const [opened, setOpened] = useState<number | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
-  // The decision row reads the clock, so it is drawn after hydration rather than on the server.
-  const hydrated = useSyncExternalStore(
-    () => () => undefined,
-    () => true,
-    () => false,
-  );
+  // The decision row reads the clock, so it is drawn after mount rather than on the server.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setOpened(Date.now());
+  }, []);
+  const hydrated = opened !== null;
 
   const fixed: ReportItem[] = report.items.map((i) => ({
     ...i,
@@ -191,9 +191,9 @@ export function ApproveAnExpenseReportFlow({
     id: "report",
     actor: agent.id,
     title: `${amount} for ${report.employee}`,
-    requestedAt: outcome?.at ?? opened,
+    requestedAt: outcome?.at ?? opened ?? 0,
     decision: denied ? "denied" : "approved",
-    decidedAt: outcome?.at ?? opened,
+    decidedAt: outcome?.at ?? opened ?? 0,
   };
 
   return (

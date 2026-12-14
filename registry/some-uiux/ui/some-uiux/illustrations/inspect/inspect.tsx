@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="inspect" type="ui" title="Inspect" description="Real components seen like a selection in a design tool: tilted on a studio stage, a cursor measuring one part at a time live from the DOM, padding, gap, size and a guide." */
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import type { Actor, ActorState, Approval, Span } from "@/lib/some-uiux/types";
 import { actorIcon } from "@/lib/some-uiux/icons/actor-icon";
@@ -47,14 +47,6 @@ interface SubjectShell<P> extends OverlayProps {
 }
 
 /* ── State player shared by the three subjects ── */
-
-function useMounted() {
-  return useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
-}
 
 interface SubjectFrameProps<P> extends SubjectShell<P> {
   defaults: InspectState<P>[];
@@ -194,16 +186,19 @@ export interface InspectApprovalProps extends Partial<ApprovalPromptProps>, Subj
 
 /** The Approval Prompt, measured part by part. */
 export function InspectApproval({ states, value, defaultValue, onValueChange, autoplay, parts, label, className, mirror, delay, still, narrowBelow, link, ...promptProps }: InspectApprovalProps) {
-  const mounted = useMounted();
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setNow(Date.now());
     const t = window.setInterval(() => setNow(Date.now()), 2000);
     return () => window.clearInterval(t);
   }, []);
+  // Until the clock mounts nothing that shows a time renders (`ready`), so 0 is never on screen.
+  const t = now ?? 0;
   const defaults: InspectState<Partial<ApprovalPromptProps>>[] = [
-    { id: "pending", label: "Pending", props: { approvals: approvalDemo(now, "pending"), actors: DEPLOY } },
-    { id: "approved", label: "Approved", props: { approvals: approvalDemo(now, "approved"), actors: DEPLOY }, parts: RESOLVED_PARTS },
-    { id: "denied", label: "Denied", props: { approvals: approvalDemo(now, "denied"), actors: DEPLOY }, parts: RESOLVED_PARTS },
+    { id: "pending", label: "Pending", props: { approvals: approvalDemo(t, "pending"), actors: DEPLOY } },
+    { id: "approved", label: "Approved", props: { approvals: approvalDemo(t, "approved"), actors: DEPLOY }, parts: RESOLVED_PARTS },
+    { id: "denied", label: "Denied", props: { approvals: approvalDemo(t, "denied"), actors: DEPLOY }, parts: RESOLVED_PARTS },
   ];
   return (
     <SubjectFrame
@@ -212,10 +207,10 @@ export function InspectApproval({ states, value, defaultValue, onValueChange, au
       defaults={defaults}
       defaultParts={APPROVAL_PARTS}
       defaultLabel="Approval prompt, inspected"
-      ready={mounted}
+      ready={now !== null}
       around={{
-        before: <ApprovalNeighbour now={now} actor="security" title="Rotate the staging API key" detail={"1 key, 2 services\nOld key revoked after 10 minutes"} />,
-        after: <ApprovalNeighbour now={now} actor="billing" title="Send 18 invoice reminders" detail={"18 customers, 3 days overdue\nTemplate: gentle reminder"} />,
+        before: now === null ? null : <ApprovalNeighbour now={now} actor="security" title="Rotate the staging API key" detail={"1 key, 2 services\nOld key revoked after 10 minutes"} />,
+        after: now === null ? null : <ApprovalNeighbour now={now} actor="billing" title="Send 18 invoice reminders" detail={"18 customers, 3 days overdue\nTemplate: gentle reminder"} />,
       }}
       render={(s) => {
         const pending = (s.props?.approvals ?? promptProps.approvals ?? []).some((a) => !a.decision);
@@ -322,9 +317,8 @@ export const PEERS: Actor[] = [
 ];
 const HUES: Record<string, string> = { fetch: "#8b5cf6", search: "#0ea5e9", writer: "#14b8a6", researcher: "#6366f1" };
 
-const ago = (ms: number) => Date.now() - ms;
-function span(id: string, from: string, to: string, summary: string, ms?: number): Span {
-  const startedAt = ago(30_000);
+function span(now: number, id: string, from: string, to: string, summary: string, ms?: number): Span {
+  const startedAt = now - 30_000;
   return ms === undefined ? { id, from, to, startedAt, summary } : { id, from, to, startedAt, endedAt: startedAt + ms, outcome: "success", summary };
 }
 
@@ -361,13 +355,20 @@ export function InspectAgentCard({ states, value, defaultValue, onValueChange, a
     peers: PEERS,
     spansPerMinute: perMinute,
   });
-  const done = () => [span("s1", "researcher", "fetch", "pricing page", 412), span("s2", "researcher", "search", "3 results", 286), span("s3", "writer", "researcher", "brief", 1840)];
+  // The demo calls start 30s before a clock read after mount; until then nothing that shows them renders.
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setNow(Date.now());
+  }, []);
+  const t = now ?? 0;
+  const done = () => [span(t, "s1", "researcher", "fetch", "pricing page", 412), span(t, "s2", "researcher", "search", "3 results", 286), span(t, "s3", "writer", "researcher", "brief", 1840)];
   const defaults: InspectState<Partial<AgentCardProps>>[] = [
     { id: "working", label: "Working", props: make("busy", "reading 4 sources", 0.42, done(), 6) },
     {
       id: "waiting",
       label: "Waiting on you",
-      props: make("blocked", "asks to read a paid report", 0.42, [span("s0", "researcher", "fetch", "paid report"), span("s1", "researcher", "fetch", "pricing page", 412), span("s2", "researcher", "search", "3 results", 286)], 4),
+      props: make("blocked", "asks to read a paid report", 0.42, [span(t, "s0", "researcher", "fetch", "paid report"), span(t, "s1", "researcher", "fetch", "pricing page", 412), span(t, "s2", "researcher", "search", "3 results", 286)], 4),
     },
     { id: "done", label: "Done", props: make("finished", "brief sent to Writer", 0.61, done(), 0) },
   ];
@@ -379,9 +380,10 @@ export function InspectAgentCard({ states, value, defaultValue, onValueChange, a
       link={link}
       defaults={defaults}
       defaultParts={AGENT_CARD_PARTS}
+      ready={now !== null}
       around={{
-        before: <AgentCardSubject actor={{ id: "planner", type: "agent", label: "Planner", state: "finished", activity: "plan sent to Researcher", spend: 0.07 }} state="finished" recent={done().slice(0, 2)} peers={PEERS} spansPerMinute={2} />,
-        after: <AgentCardSubject actor={{ id: "writer", type: "agent", label: "Writer", state: "busy", activity: "drafting the brief", spend: 0.18 }} state="busy" recent={done().slice(1)} peers={PEERS} spansPerMinute={3} />,
+        before: now === null ? null : <AgentCardSubject actor={{ id: "planner", type: "agent", label: "Planner", state: "finished", activity: "plan sent to Researcher", spend: 0.07 }} state="finished" recent={done().slice(0, 2)} peers={PEERS} spansPerMinute={2} />,
+        after: now === null ? null : <AgentCardSubject actor={{ id: "writer", type: "agent", label: "Writer", state: "busy", activity: "drafting the brief", spend: 0.18 }} state="busy" recent={done().slice(1)} peers={PEERS} spansPerMinute={3} />,
       }}
       defaultLabel="Agent detail card, inspected"
       render={(s) => <AgentCardSubject {...s.props} {...clean} />}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { NotificationPanel, type NotificationItem } from "@/components/ui/some-uiux/blocks/application/notification-center";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Toggle } from "@/components/ui/some-uiux/toggle-group";
@@ -17,9 +17,18 @@ const NEW_ONES = [
 ];
 
 export default function NotificationCenterExample() {
-  const now = useMemo(() => demoNow(), []);
-  const tz = useMemo(() => LOCAL_TZ(), []);
-  const [items, setItems] = useState<NotificationItem[]>(() => seedItems(now));
+  const [now, setNow] = useState<number>();
+  const [tz, setTz] = useState<string>();
+  const [items, setItems] = useState<NotificationItem[]>([]);
+  // The clock and the time zone are the visitor's, so they are read after mount and the server render matches.
+  useEffect(() => {
+    const t = demoNow();
+    /* eslint-disable react-hooks/set-state-in-effect -- the clock is read after mount so the server render matches */
+    setNow(t);
+    setTz(LOCAL_TZ());
+    setItems(seedItems(t));
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
   const [empty, setEmpty] = useState(false);
   const [more, setMore] = useState(true);
   const [added, setAdded] = useState(0);
@@ -30,7 +39,7 @@ export default function NotificationCenterExample() {
     setAdded((a) => a + 1);
   };
   const reset = () => {
-    setItems(seedItems(now));
+    setItems(seedItems(demoNow()));
     setAdded(0);
     setEmpty(false);
     setMore(true);
@@ -45,7 +54,7 @@ export default function NotificationCenterExample() {
           items={empty ? [] : items}
           hasMore={more}
           onLoadMore={() => {
-            setItems((prev) => [...prev, ...OLDER(now)]);
+            setItems((prev) => [...prev, ...OLDER(demoNow())]);
             setMore(false);
           }}
           onRead={(id, read) => setItems((prev) => prev.map((n) => (n.id === id ? { ...n, read } : n)))}

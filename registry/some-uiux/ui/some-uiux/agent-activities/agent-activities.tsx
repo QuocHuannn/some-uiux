@@ -416,11 +416,14 @@ export interface HandoffActivityProps extends Omit<AgentActivityBase, "agent"> {
 
 /** A countdown to a handoff between two agents, with draining ticks, Hand off now and Keep. */
 export function HandoffActivity({ from, to, fromIcon, toIcon, endsAt, totalMs, onHandoff, onCancel, onDone, title, accent = INDIGO, defaultExpanded = true, ...rest }: HandoffActivityProps) {
-  const [now, setNow] = useState(() => Date.now());
-  const left = Math.max(0, endsAt.getTime() - now);
-  const done = left <= 0;
+  // The clock starts after mount: reading Date.now() while rendering would not match the server HTML. Until then the
+  // countdown shows the full time.
+  const [now, setNow] = useState<number | null>(null);
+  const left = now === null ? totalMs : Math.max(0, endsAt.getTime() - now);
+  const done = now !== null && left <= 0;
   const endMs = endsAt.getTime();
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
     setNow(Date.now());
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);

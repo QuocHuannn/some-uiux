@@ -84,13 +84,16 @@ export function RunReviewQueue({ runs, reviews: controlled, defaultReviews, onRe
   const [exporting, setExporting] = useState(false);
   const [note, setNote] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [sheet, setSheet] = useState(false);
-  const [tick, setTick] = useState(() => Date.now());
+  const [tick, setTick] = useState<number | null>(null);
   const clock = fixedNow ?? tick;
+  const agoText = (at: number) => (clock === null ? "" : ago(at, clock));
   const listRef = useRef<HTMLDivElement>(null);
   const ideaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (fixedNow !== undefined) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setTick(Date.now());
     const t = setInterval(() => setTick(Date.now()), 30_000);
     return () => clearInterval(t);
   }, [fixedNow]);
@@ -256,7 +259,7 @@ export function RunReviewQueue({ runs, reviews: controlled, defaultReviews, onRe
           <span className="min-w-0 flex-1">
             <span className={cn("block truncate text-[13.5px] leading-snug", g ? "text-muted-foreground" : "font-medium text-foreground")}>{r.title}</span>
             <span className="block truncate text-[12.5px] text-muted-foreground">
-              {r.agent} · {ago(r.createdAt, clock)}
+              {r.agent} · {agoText(r.createdAt)}
               {labelCount ? ` · ${plural(labelCount, "label", "labels")}` : ""}
             </span>
           </span>
@@ -270,7 +273,7 @@ export function RunReviewQueue({ runs, reviews: controlled, defaultReviews, onRe
     return [...seen.values()];
   }, [run]);
 
-  const meta = run ? [run.agent, run.model, ago(run.createdAt, clock), run.durationMs !== undefined ? duration(run.durationMs) : undefined, run.costUsd !== undefined ? `$${run.costUsd.toFixed(3)}` : undefined].filter(Boolean) : [];
+  const meta = run ? [run.agent, run.model, agoText(run.createdAt) || undefined, run.durationMs !== undefined ? duration(run.durationMs) : undefined, run.costUsd !== undefined ? `$${run.costUsd.toFixed(3)}` : undefined].filter(Boolean) : [];
 
   const gradeRow = (
     <div role="group" aria-label="Grade" className="flex flex-wrap items-center gap-2">
@@ -462,7 +465,7 @@ export function RunReviewQueue({ runs, reviews: controlled, defaultReviews, onRe
                           <p className="m-0 rounded-xl bg-muted/60 px-3 py-2 text-[13.5px] leading-relaxed whitespace-pre-wrap">{t.text}</p>
                         ) : (
                           <>
-                            {t.tools?.length ? <ToolCallGroup spans={t.tools} actors={actors} now={clock} /> : null}
+                            {t.tools?.length ? <ToolCallGroup spans={t.tools} actors={actors} now={clock ?? undefined} /> : null}
                             {t.text ? <p className="m-0 text-[13.5px] leading-relaxed whitespace-pre-wrap">{t.text}</p> : null}
                           </>
                         )}

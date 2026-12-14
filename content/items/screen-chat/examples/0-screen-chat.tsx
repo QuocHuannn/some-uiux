@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/some-uiux/button";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import type { ThinkingStep } from "@/components/ui/some-uiux/thinking-state/thinking-state";
 import type { AnswerSource } from "@/components/ui/some-uiux/ai-answer/ai-answer";
-import { ScreenChat, type ChatAssistantMessage, type ChatMessage, type ModelOption } from "@/components/ui/some-uiux/screen-chat/screen-chat";
+import { ScreenChat, type ChatAssistantMessage, type ChatConversationItem, type ChatMessage, type ModelOption } from "@/components/ui/some-uiux/screen-chat/screen-chat";
 import { ExamplePanel, PanelControls, PanelRow } from "@/components/docs/example-kit";
 
 export const title = "Chat App";
@@ -65,7 +65,7 @@ const finalAnswer = (id: string): ChatAssistantMessage => ({
 
 const H = 3_600_000;
 const D = 24 * H;
-const seedList = (now: number) => [
+const seedList = (now: number): ChatConversationItem[] => [
   { id: "c1", title: "Compare Tasklane and Ticketry for a...", updatedAt: now - H },
   { id: "c2", title: "Q4 OKR draft review", updatedAt: now - D - H },
   { id: "c3", title: "Standup notes for Monday", updatedAt: now - 3 * D },
@@ -83,7 +83,10 @@ type Frame = "desktop" | "phone";
 let uid = 0;
 
 function Demo({ frame }: { frame: Frame }) {
-  const [list, setList] = useState(() => seedList(Date.now()));
+  // The chats are dated back from now, so the list is filled after mount and the server render matches.
+  const [list, setList] = useState<ChatConversationItem[]>([]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setList(seedList(Date.now())), []);
   const [activeId, setActiveId] = useState<string | null>("c1");
   const [threads, setThreads] = useState<Record<string, ChatMessage[]>>(() => ({
     c1: [{ id: "u1", role: "user", text: FIRST }, finalAnswer("a1")],

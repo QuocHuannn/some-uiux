@@ -155,12 +155,12 @@ const WELL: Record<MonitorState, string> = {
 
 const NO_STEPS: MonitorStep[] = [];
 
-/** Ticks once a second while `on` (the strip's 1s linear transition fills the gaps). */
+/** Ticks once a second while `on` (the strip's 1s linear transition fills the gaps). Null until mounted unless `fixed`. */
 function useNow(on: boolean, fixed?: number) {
-  const [now, setNow] = useState(() => fixed ?? Date.now());
+  const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     if (fixed !== undefined) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- resyncs the clock when it starts or stops; Date.now cannot run during render
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
     setNow(Date.now());
     if (!on) return;
     const iv = window.setInterval(() => setNow(Date.now()), 1000);
@@ -396,9 +396,11 @@ export function AgentMonitor(props: AgentMonitorProps) {
   const tickNow = useNow(isLive(state), props.now);
   const [heldAt, setHeldAt] = useState<number | null>(null);
   const paused = state === "paused";
-  if (paused && heldAt === null) setHeldAt(tickNow);
+  if (paused && heldAt === null && tickNow !== null) setHeldAt(tickNow);
   if (!paused && heldAt !== null) setHeldAt(null);
-  const now = paused ? (heldAt ?? tickNow) : tickNow;
+  // Until the clock is read after mount, durations clamp to zero and the well's clock stays hidden.
+  const ready = tickNow !== null;
+  const now = (paused ? (heldAt ?? tickNow) : tickNow) ?? 0;
 
   /* Collapse. */
   const [ownCollapsed, setOwnCollapsed] = useState(props.defaultCollapsed ?? false);
@@ -605,7 +607,7 @@ export function AgentMonitor(props: AgentMonitorProps) {
                 {wellLabel}
               </span>
               {wellExtra}
-              {clock !== undefined && (
+              {clock !== undefined && ready && (
                 <span className="flex-none text-[12px] text-muted-foreground tabular-nums" aria-hidden>
                   {formatClock(clock)}
                 </span>

@@ -139,9 +139,9 @@ export function NowPlayingLevels({ levels, playing, className }: { levels?: read
 export function useShownPosition({ position, updatedAt, playing, duration, trackKey }: { position: number; updatedAt?: number; playing: boolean; duration: number; trackKey: string }): number {
   const remote = updatedAt !== undefined;
   const at = (now: number) => projectPosition({ position, updatedAt, playing, now, duration });
-  const [born] = useState(() => Date.now());
-  const [shown, setShown] = useState(() => at(born));
-  const last = useRef({ key: trackKey, shown, tick: born });
+  // The clock is read after mount so the server render matches: until then the pushed position shows as is.
+  const [shown, setShown] = useState(() => clampPosition(position, duration));
+  const last = useRef<{ key: string | null; shown: number; tick: number }>({ key: null, shown, tick: 0 });
   useEffect(() => {
     if (!remote) return;
     const now = Date.now();

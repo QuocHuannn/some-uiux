@@ -115,10 +115,15 @@ const URGENT_PILL = "rounded-full bg-red-500/10 px-2 text-[11.5px] font-medium t
 /** Wide enough for the list beside the detail (the @2xl container step). */
 const WIDE_PX = 42 * 16;
 
-/** Ages tick every 30 seconds unless the clock is fixed. `real` is the wall clock, for parts that keep their own. */
+/**
+ * Ages tick every 30 seconds unless the clock is fixed. `real` is the wall clock, for parts that keep their own. It is
+ * read after mount (null until then) so the server render matches.
+ */
 function useClock(fixed: number | undefined) {
-  const [real, setReal] = useState(() => Date.now());
+  const [real, setReal] = useState<number | null>(null);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setReal(Date.now());
     const t = setInterval(() => setReal(Date.now()), 30_000);
     return () => clearInterval(t);
   }, []);
@@ -454,7 +459,7 @@ export function AgentInbox({ items, onResolve, onRead, renderItem, defaultGroupB
             live={false}
             history={0}
             actors={[actor]}
-            approvals={[{ id: item.id, actor: item.agent, title: item.title, detail: item.detail, task: item.task, requestedAt: item.createdAt + (real - now) }]}
+            approvals={[{ id: item.id, actor: item.agent, title: item.title, detail: item.detail, task: item.task, requestedAt: real === null || now === null ? item.createdAt : item.createdAt + (real - now) }]}
             onDecision={(_, d) => resolve([item], d === "approved" ? "approve" : "deny")}
           />
         );
@@ -499,7 +504,7 @@ export function AgentInbox({ items, onResolve, onRead, renderItem, defaultGroupB
         return (
           <ToolCallCard
             variant="card"
-            now={now}
+            now={now ?? undefined}
             actors={actors}
             span={{ id: item.id, from: item.agent, to: `tool:${item.tool}`, startedAt: item.createdAt, endedAt: item.createdAt, outcome: "failure", summary: item.title, error: item.error, input: item.input }}
           />
@@ -550,7 +555,7 @@ export function AgentInbox({ items, onResolve, onRead, renderItem, defaultGroupB
                 <span aria-hidden="true">·</span>
                 <span>{item.agent}</span>
                 <span aria-hidden="true">·</span>
-                <span className="tabular-nums">{ago(now - item.createdAt)}</span>
+                <span className="tabular-nums">{now === null ? "" : ago(now - item.createdAt)}</span>
               </>
             )}
           </div>
@@ -687,7 +692,7 @@ export function AgentInbox({ items, onResolve, onRead, renderItem, defaultGroupB
                     role={r.exiting ? undefined : "option"}
                     aria-selected={r.exiting ? undefined : picked}
                     aria-hidden={r.exiting || undefined}
-                    aria-label={r.exiting ? undefined : rowLabel(item, unread, now, index, flat.length)}
+                    aria-label={r.exiting || now === null ? undefined : rowLabel(item, unread, now, index, flat.length)}
                     data-active={on || undefined}
                     data-unread={unread || undefined}
                     data-entering={r.entering && !r.exiting && arrived.has(item.id) ? "" : undefined}
@@ -727,7 +732,7 @@ export function AgentInbox({ items, onResolve, onRead, renderItem, defaultGroupB
                             <span className={cn("min-w-0 flex-1 truncate text-[13.5px] leading-snug", unread ? "font-semibold text-foreground" : "font-normal text-muted-foreground")}>{item.title}</span>
                             <span className="flex shrink-0 items-center gap-1.5 text-[12px] tabular-nums text-muted-foreground">
                               {item.urgency === "high" && <span aria-hidden="true" className="size-1.5 rounded-full bg-red-500" />}
-                              {age(now - item.createdAt)}
+                              {now === null ? "" : age(now - item.createdAt)}
                             </span>
                           </span>
                           <span className="block truncate text-[12.5px] text-muted-foreground">

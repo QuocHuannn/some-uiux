@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="ai-service-status" type="ui" title="AI Service Status" description="A status page for an AI product's own services: an overall state, one uptime bar per service, the response time of the one you select, and a timeline of incidents, including traffic failing over to a second model." */
 
-import { useId, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { Fold } from "@/lib/some-uiux/motion";
 import { LatencyChart } from "./latency-chart";
@@ -113,12 +113,12 @@ function DayBars({ service, label, onPick }: { service: StatusService; label: st
   );
 }
 
-function Incident({ incident, services, now, open, onToggle }: { incident: StatusIncident; services: StatusService[]; now: number; open: boolean; onToggle: () => void }) {
+function Incident({ incident, services, now, open, onToggle }: { incident: StatusIncident; services: StatusService[]; now: number | null; open: boolean; onToggle: () => void }) {
   const id = useId();
   const running = isOpen(incident);
   const names = incident.services.map((s) => services.find((x) => x.id === s)?.name ?? s).join(", ");
   const started = ms(incident.startedAt);
-  const length = running ? `Ongoing for ${formatDuration(Math.max(0, Math.round((now - started) / 60_000)))}` : incident.durationMinutes != null ? `Lasted ${formatDuration(incident.durationMinutes)}` : null;
+  const length = running ? now === null ? null : `Ongoing for ${formatDuration(Math.max(0, Math.round((now - started) / 60_000)))}` : incident.durationMinutes != null ? `Lasted ${formatDuration(incident.durationMinutes)}` : null;
   const updates = [...incident.updates].sort((a, b) => ms(b.at) - ms(a.at));
   const n = updates.length;
   return (
@@ -164,7 +164,13 @@ export function AiServiceStatus({ title, services, incidents, selected: selected
   const service = services.find((s) => s.id === selectedId) ?? services[0];
   const [opened, setOpened] = useState<Record<string, boolean>>({});
   const [all, setAll] = useState(false);
-  const now = ms(nowProp ?? Date.now());
+  // Without `now` the clock is read after mount so the server render matches; the times wait for it.
+  const [clock, setClock] = useState<number | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    if (nowProp === undefined) setClock(Date.now());
+  }, [nowProp]);
+  const now = nowProp !== undefined ? ms(nowProp) : clock;
 
   const overall = overallState(services, incidents);
   const running = incidents.filter(isOpen).length;
@@ -187,7 +193,7 @@ export function AiServiceStatus({ title, services, incidents, selected: selected
             {OVERALL_LABEL[overall]}
           </h3>
           <p role="status" className="mt-0.5 text-[13px] leading-[19.5px] text-muted-foreground">
-            Updated {formatClock(now)}
+            Updated {now === null ? "" : formatClock(now)}
             {running > 0 && ` · ${running} ${running === 1 ? "incident" : "incidents"} open`}
           </p>
         </div>

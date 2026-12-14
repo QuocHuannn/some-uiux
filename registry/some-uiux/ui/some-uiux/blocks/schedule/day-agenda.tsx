@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="day-agenda" type="block" title="Day agenda" description="A month calendar beside the chosen day's events: time, title, status tint, avatars, room or call link, with a filter, an Add button and an empty day. Built on calendar, badge and avatar." */
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { Avatar, AvatarGroup } from "../../avatar";
 import { Badge, type BadgeTone } from "../../badge";
@@ -162,17 +162,22 @@ export interface DayAgendaProps {
  */
 export function DayAgenda({ events, value, defaultValue, onValueChange, filter, defaultFilter = "all", onFilterChange, filters = true, onAdd, onEventClick, timeZone, locale = "en-US", hourCycle, empty, className }: DayAgendaProps) {
   const tz = timeZone ?? localZone();
-  const [ownDay, setOwnDay] = useState<Date>(() => {
-    const d = defaultValue ?? new Date();
-    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  });
+  const [ownDay, setOwnDay] = useState<Date | null>(() => (defaultValue ? new Date(defaultValue.getFullYear(), defaultValue.getMonth(), defaultValue.getDate()) : null));
+  // Without a value or default, the day starts as today, which follows the visitor's clock: it is read after mount so
+  // the server render matches, and until then the day pane stays blank.
+  useEffect(() => {
+    if (ownDay) return;
+    const d = new Date();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- new Date() is read after mount so the server render matches
+    setOwnDay(new Date(d.getFullYear(), d.getMonth(), d.getDate()));
+  }, [ownDay]);
   const day = value ?? ownDay;
   const [ownFilter, setOwnFilter] = useState<AgendaFilter>(defaultFilter);
   const current = filter ?? ownFilter;
   const busyDays = useMemo(() => eventDays(events, tz), [events, tz]);
-  const all = useMemo(() => eventsOnDay(events, day, tz), [events, day, tz]);
+  const all = useMemo(() => (day ? eventsOnDay(events, day, tz) : []), [events, day, tz]);
   const shown = filterEvents(all, current);
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: "long" }).format(day);
+  const weekday = day ? new Intl.DateTimeFormat(locale, { weekday: "long" }).format(day) : "";
 
   const pickDay = (d: Date) => {
     if (value === undefined) setOwnDay(d);
@@ -183,7 +188,9 @@ export function DayAgenda({ events, value, defaultValue, onValueChange, filter, 
     onFilterChange?.(f);
   };
 
-  const emptyState =
+  const emptyState = !day ? (
+    <div aria-hidden className="rounded-xl border border-border border-dashed px-4 py-10" />
+  ) : (
     empty ??
     (all.length ? (
       <p className="rounded-xl border border-border border-dashed px-4 py-8 text-center text-[13px] text-muted-foreground">No events match this filter.</p>
@@ -198,7 +205,8 @@ export function DayAgenda({ events, value, defaultValue, onValueChange, filter, 
           </Button>
         )}
       </div>
-    ));
+    ))
+  );
 
   return (
     <section aria-label="Agenda" className={cn("@container/agenda w-full overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-xs", className)}>
@@ -206,7 +214,7 @@ export function DayAgenda({ events, value, defaultValue, onValueChange, filter, 
         <div className="flex flex-col gap-3 border-b p-4 @[640px]/agenda:border-r @[640px]/agenda:border-b-0 @[640px]/agenda:p-5">
           <Calendar
             mode="single"
-            value={{ from: day }}
+            value={day ? { from: day } : null}
             onValueChange={(v) => pickDay(v.from)}
             locale={locale}
             className="mx-auto"
@@ -220,16 +228,16 @@ export function DayAgenda({ events, value, defaultValue, onValueChange, filter, 
         <div className="flex min-w-0 flex-1 flex-col gap-3.5 p-4 @[640px]/agenda:p-5">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5">
             <div className="flex min-w-0 flex-col gap-px whitespace-nowrap">
-              <h3 className="text-[15px] font-semibold tracking-[-0.01em]">{dayLabel(day, { locale })}</h3>
+              <h3 className="text-[15px] font-semibold tracking-[-0.01em]">{day ? dayLabel(day, { locale }) : "\u00a0"}</h3>
               <p aria-live="polite" className="text-[12.5px] text-muted-foreground">
-                {daySummary(all)}
+                {day ? daySummary(all) : "\u00a0"}
               </p>
             </div>
             {(filters || onAdd) && (
               <div className="flex grow items-center justify-end gap-2">
                 {filters && <SegmentedControl aria-label="Show" options={FILTERS} value={current} onValueChange={(v) => pickFilter(v as AgendaFilter)} className="grow @[520px]/agenda:grow-0" />}
                 {onAdd && (
-                  <Button icon={Glyph.plus} onClick={() => onAdd(day)}>
+                  <Button icon={Glyph.plus} disabled={!day} onClick={() => day && onAdd(day)}>
                     Add
                   </Button>
                 )}

@@ -88,7 +88,9 @@ export function ScheduleAssistant({
   const [ownValue, setOwnValue] = useState(defaultValue ?? proposals[0]?.id);
   const [ownState, setOwnState] = useState<"proposing" | "sent" | "denied">("proposing");
   const [collapsed, setCollapsed] = useState(planCollapsed);
-  const [requestedAt] = useState(() => Date.now());
+  const [requestedAt, setRequestedAt] = useState<number | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setRequestedAt(Date.now()), []);
   const group = useRef<HTMLDivElement>(null);
 
   const state = status ?? ownState;
@@ -127,7 +129,7 @@ export function ScheduleAssistant({
 
   const info = slot ? invite(slot) : undefined;
   const approvals: Approval[] = useMemo(
-    () => (slot && info && state === "proposing" ? [{ id: `invite-${slot.id}`, actor: "assistant", title: info.title, detail: info.detail, requestedAt }] : []),
+    () => (slot && info && state === "proposing" ? [{ id: `invite-${slot.id}`, actor: "assistant", title: info.title, detail: info.detail, requestedAt: requestedAt ?? 0 }] : []),
     [slot, info, state, requestedAt],
   );
 

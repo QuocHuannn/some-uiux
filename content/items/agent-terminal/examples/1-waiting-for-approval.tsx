@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AgentTerminal, type TerminalCommand } from "@/components/ui/some-uiux/agent-terminal/agent-terminal";
 import { Button } from "@/components/ui/some-uiux/button";
 
 export const title = "Waiting for approval";
 
+/** The commands as the demo starts. They carry times, so they are built after mount. */
 const initial = (): TerminalCommand[] => {
   const now = Date.now();
   return [
@@ -20,7 +21,9 @@ const initial = (): TerminalCommand[] => {
 };
 
 export default function WaitingForApprovalExample() {
-  const [commands, setCommands] = useState<TerminalCommand[]>(initial);
+  const [commands, setCommands] = useState<TerminalCommand[]>([]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setCommands(initial()), []);
   const patch = (id: string, p: Partial<TerminalCommand>) => setCommands((cs) => cs.map((c) => (c.id === id ? { ...c, ...p } : c)));
 
   return (

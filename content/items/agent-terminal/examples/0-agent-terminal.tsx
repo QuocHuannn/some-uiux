@@ -39,6 +39,7 @@ const TEST_OUT = [
 const INSTALL = ["bun install v1.3.12", "Resolving dependencies", "Resolved, downloaded and extracted [214]", "+ react@19.3.1", "+ react-dom@19.3.1", "+ @tailwindcss/vite@4.3.4", "+ typescript@5.6.3", "", "214 packages installed [1.84s]"];
 const BUILD = ["$ vite build", "vite v7.0.0 building for production...", "transforming (214) src/main.tsx", "✓ 214 modules transformed.", "dist/index.html          0.46 kB", "dist/assets/index.css   31.20 kB", "dist/assets/index.js   186.40 kB", "✓ built in 2.31s"];
 
+/** The commands as the demo starts. They carry times, so they are built after mount. */
 const initial = (): TerminalCommand[] => {
   const now = Date.now();
   return [
@@ -50,7 +51,7 @@ const initial = (): TerminalCommand[] => {
 };
 
 export default function AgentTerminalExample() {
-  const [commands, setCommands] = useState<TerminalCommand[]>(initial);
+  const [commands, setCommands] = useState<TerminalCommand[]>([]);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const clear = () => {
     timers.current.forEach(clearTimeout);

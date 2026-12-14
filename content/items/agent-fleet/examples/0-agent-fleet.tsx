@@ -21,6 +21,7 @@ export default function AgentFleetExample() {
   const [density, setDensity] = useState<"comfortable" | "compact">("compact");
   const [sim, setSim] = useState(true);
 
+  useEffect(() => demo.start(), [demo]);
   useEffect(() => (sim ? demo.play() : undefined), [demo, sim]);
 
   const onResolve = (agent: FleetAgent, action: FleetAction) => {

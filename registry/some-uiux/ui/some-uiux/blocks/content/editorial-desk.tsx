@@ -99,7 +99,9 @@ const Plus = () => (
 );
 
 export function EditorialDesk({ posts, onFix, previous, onChange, onBulk, onOpen, onCreate, view: viewProp, defaultView = "table", onViewChange, now: nowProp, className }: EditorialDeskProps) {
-  const [clock] = useState(() => Date.now());
+  const [clock, setClock] = useState<number | null>(null);
+  // Date.now() is read after mount so the server render matches.
+  useEffect(() => setClock(Date.now()), []);
   const now = nowProp ?? clock;
   const [ownView, setOwnView] = useState<DeskView>(defaultView);
   const view = viewProp ?? ownView;
@@ -128,8 +130,9 @@ export function EditorialDesk({ posts, onFix, previous, onChange, onBulk, onOpen
     }
   };
 
-  const stats = deskStats(shown, now);
-  const items = deskItems(shown, now);
+  // Until the clock is known (0 is the epoch), the week-based numbers stay blank and no draft counts as stale.
+  const stats = deskStats(shown, now ?? 0);
+  const items = deskItems(shown, now ?? 0);
   const [gone, setGone] = useState<Record<string, true>>({});
   useEffect(() => setGone({}), [posts]);
   const [pending, setPending] = useState<string | null>(null);
@@ -173,13 +176,14 @@ export function EditorialDesk({ posts, onFix, previous, onChange, onBulk, onOpen
       <section aria-label="This week" className="grid grid-cols-2 gap-2.5 @2xl:grid-cols-4">
         {STAT_META.map((m) => {
           const before = previous?.[m.key];
-          const delta = before === undefined ? "" : deltaText(stats[m.key], before);
+          const known = now !== null || (m.key !== "published" && m.key !== "staleDrafts");
+          const delta = before === undefined || !known ? "" : deltaText(stats[m.key], before);
           const better = before !== undefined && (m.goodWhen === "up" ? stats[m.key] > before : stats[m.key] < before);
           return (
             <div key={m.key} className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-border bg-card px-3.5 py-3">
               <span className="truncate text-[12.5px] text-muted-foreground">{m.label}</span>
               <span className="flex items-baseline gap-2">
-                <span className="text-[22px] leading-tight font-semibold tracking-tight tabular-nums">{stats[m.key]}</span>
+                <span className="text-[22px] leading-tight font-semibold tracking-tight tabular-nums">{known ? stats[m.key] : "\u00a0"}</span>
                 {delta && (
                   <span title="Compared with last week" className={cn("text-[12px] font-medium tabular-nums", better ? "text-emerald-700 dark:text-emerald-300" : "text-red-700 dark:text-red-300")}>
                     {delta}
@@ -244,9 +248,16 @@ export function EditorialDesk({ posts, onFix, previous, onChange, onBulk, onOpen
         )}
       </div>
 
-      {view === "table" && <ContentTable posts={shown} now={now} onBulk={onBulk} onOpen={(p) => onOpen?.(p as DeskPost)} onCreate={onCreate} />}
-      {view === "board" && <EditorialBoard posts={shown} now={now} onOpen={onOpen} onChange={(id, patch) => change(id, patch)} />}
-      {view === "calendar" && <EditorialCalendar posts={shown} now={now} onOpen={onOpen} onChange={(id, patch) => change(id, patch)} />}
+      {view === "table" && <ContentTable posts={shown} now={now ?? undefined} onBulk={onBulk} onOpen={(p) => onOpen?.(p as DeskPost)} onCreate={onCreate} />}
+      {/* The board reads the clock only when a post is moved, which is after mount. */}
+      {view === "board" && <EditorialBoard posts={shown} now={now ?? 0} onOpen={onOpen} onChange={(id, patch) => change(id, patch)} />}
+      {view === "calendar" &&
+        (now === null ? (
+          // The month to open needs today, known after mount; hold the space until then.
+          <div aria-hidden="true" className="min-h-[28rem] rounded-xl border border-border bg-card" />
+        ) : (
+          <EditorialCalendar posts={shown} now={now} onOpen={onOpen} onChange={(id, patch) => change(id, patch)} />
+        ))}
       {moveError && (
         <p role="alert" className="px-1 text-[12.5px] text-red-700 dark:text-red-300">
           {moveError}

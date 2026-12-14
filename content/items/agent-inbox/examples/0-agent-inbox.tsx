@@ -12,8 +12,9 @@ import { renderDigest } from "./digest";
 export const title = "Agent Inbox";
 
 export default function AgentInboxExample() {
-  const [base] = useState(() => Date.now());
-  const [items, setItems] = useState<InboxItem[]>(() => seedItems(base));
+  const [items, setItems] = useState<InboxItem[]>([]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setItems(seedItems(Date.now())), []);
   const [group, setGroup] = useState<InboxGroupBy>("none");
   const [fail, setFail] = useState(false);
   const failRef = useRef(false);

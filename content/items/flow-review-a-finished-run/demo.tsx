@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ReviewAFinishedRunFlow, type ReviewAFinishedRunStage } from "@/components/ui/some-uiux/flows/review-a-finished-run";
 import type { ReviewRun, Reviews } from "@/components/ui/some-uiux/run-review-queue/run-review-queue";
 import { createAgentRun } from "@/lib/some-uiux/run";
@@ -178,15 +178,19 @@ const STAGES: ReviewAFinishedRunStage[] = ["overview", "trace", "review"];
 /** The journey opened at `start` (0 overview, 1 trace, 2 review queue), then live from there. */
 export function ReviewAFinishedRunDemo({ start }: { start: number }) {
   const at = STAGES[Math.min(2, Math.max(0, start))]!;
-  // The run finished a few minutes before the page opened; set once on the client.
-  const [now] = useState(() => Date.now());
-  const t0 = now - 9 * MIN - 20 * S;
-  const [run] = useState(() => {
-    const r = createAgentRun();
-    r.emit(events(t0));
-    return r;
-  });
-  const [runs] = useState(() => replies(t0));
+  // The run finished a few minutes before the page opened. Its events carry times, so they are added after mount.
+  const [now, setNow] = useState<number>();
+  const [run] = useState(() => createAgentRun({ initial: { actors: ACTORS, links: LINKS } }));
+  const [runs, setRuns] = useState<ReviewRun[]>([]);
+  useEffect(() => {
+    const t = Date.now();
+    const t0 = t - 9 * MIN - 20 * S;
+    run.emit(events(t0));
+    /* eslint-disable react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches */
+    setNow(t);
+    setRuns(replies(t0));
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [run]);
   const [round, setRound] = useState(0);
   const [note, setNote] = useState("");
 

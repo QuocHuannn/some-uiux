@@ -201,7 +201,7 @@ function ChecklistList({ items }: { items: DetailChecklistItem[] }) {
   );
 }
 
-function ActivityList({ items, now }: { items: DetailActivity[]; now: number }) {
+function ActivityList({ items, now }: { items: DetailActivity[]; now: number | null }) {
   return (
     <ol aria-label="Activity" className="flex flex-col">
       {items.map((a) => (
@@ -210,7 +210,7 @@ function ActivityList({ items, now }: { items: DetailActivity[]; now: number }) 
           <span className="min-w-0 flex-1 text-[13.5px] leading-snug text-muted-foreground">
             <span className="font-medium text-foreground">{a.who}</span> {a.text}
           </span>
-          <time className="flex-none text-[12.5px] text-muted-foreground tabular-nums">{relTime(a.at, now)}</time>
+          <time className="flex-none text-[12.5px] text-muted-foreground tabular-nums">{now === null ? "" : relTime(a.at, now)}</time>
         </li>
       ))}
     </ol>
@@ -342,7 +342,9 @@ function PageLayout({
   defaultTab = "overview",
   className,
 }: TaskDetailProps) {
-  const [mountNow] = useState(() => Date.now());
+  const [mountNow, setMountNow] = useState<number | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setMountNow(Date.now()), []);
   const now = nowProp ?? mountNow;
   const [tab, setTab] = useState(defaultTab);
   const [said, setSaid] = useState("");

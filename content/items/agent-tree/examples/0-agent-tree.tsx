@@ -16,7 +16,8 @@ const Check = () => (
 
 export default function AgentTreeExample() {
   const [playing, setPlaying] = useState(true);
-  const [start, setStart] = useState(() => Date.now());
+  // The script's times count from 0: the cards show how long each agent ran, not the time of day.
+  const [run, setRun] = useState(0);
   const [t, setT] = useState(0);
   useEffect(() => {
     if (!playing) return;
@@ -24,7 +25,7 @@ export default function AgentTreeExample() {
     const id = setInterval(() => setT((Date.now() - from) / 1000), 500);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing, start]);
+  }, [playing, run]);
   // Steering from the cards: pause and resume, stop, approve or decline, retry.
   const [steered, setSteered] = useState<Record<string, Partial<AgentTreeNode>>>({});
   const onSteer = (node: AgentTreeNode, action: AgentSteerAction) => {
@@ -46,10 +47,10 @@ export default function AgentTreeExample() {
   };
   const nodes = useMemo(() => {
     const apply = (n: AgentTreeNode): AgentTreeNode => ({ ...n, ...steered[n.id], children: n.children?.map(apply) });
-    return [apply(scriptTree(t, start + 0))];
-  }, [t, start, steered]);
-  const handoffs = useMemo(() => scriptHandoffs(t, start), [t, start]);
-  const now = start + t * 1000;
+    return [apply(scriptTree(t, 0))];
+  }, [t, steered]);
+  const handoffs = useMemo(() => scriptHandoffs(t, 0), [t]);
+  const now = t * 1000;
   return (
     <>
       <AgentTree title="Pricing page" nodes={nodes} now={now} handoffs={handoffs} onSteer={onSteer} />
@@ -62,7 +63,7 @@ export default function AgentTreeExample() {
             variant="secondary"
             size="sm"
             onClick={() => {
-              setStart(Date.now());
+              setRun((r) => r + 1);
               setSteered({});
               setT(0);
               setPlaying(true);

@@ -121,11 +121,14 @@ export function NotificationPanel({
   className,
 }: NotificationPanelProps) {
   const H = `h${headingLevel}` as "h2" | "h3" | "h4";
-  const [fallbackNow] = useState(() => Date.now());
+  const [fallbackNow, setFallbackNow] = useState<number | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setFallbackNow(Date.now()), []);
   const now = nowProp ?? fallbackNow;
   const [tab, setTab] = useState<NotificationTab>("all");
   const shown = useMemo(() => forTab(items, tab), [items, tab]);
-  const groups = useMemo(() => groupByDay(shown, now, timeZone), [shown, now, timeZone]);
+  // Day keys come from the items; only the labels need the clock, so they stay blank until it is known.
+  const groups = useMemo(() => groupByDay(shown, now ?? 0, timeZone).map((g) => (now === null ? { ...g, label: "" } : g)), [shown, now, timeZone]);
   const unread = unreadCount(items);
   const unreadHere = unreadCount(items, tab);
   const listId = useId();
@@ -195,7 +198,7 @@ export function NotificationPanel({
         ) : (
           <div id={listId}>
             {groups.map((g) => (
-              <section key={g.key} aria-label={g.label}>
+              <section key={g.key} aria-label={g.label || undefined}>
                 <H className="sticky top-0 z-[1] border-b border-border bg-card px-4 py-1.5 text-[12px] font-medium text-muted-foreground">{g.label}</H>
                 <ul className="divide-y divide-border">
                   {g.items.map((n) => (
@@ -229,7 +232,7 @@ function Row({
   onOpen,
 }: {
   item: NotificationItem;
-  now: number;
+  now: number | null;
   timeZone: string;
   onRead?: (id: string, read: boolean) => void;
   onAction?: (item: NotificationItem, actionId: string) => void;
@@ -277,7 +280,7 @@ function Row({
       </div>
       <div className="flex flex-col items-end gap-1">
         <time dateTime={new Date(n.at).toISOString()} title={fullTime(n.at, timeZone)} className="text-[12px] tabular-nums text-muted-foreground">
-          {relativeTime(n.at, now)}
+          {now === null ? "" : relativeTime(n.at, now)}
         </time>
         <button
           type="button"

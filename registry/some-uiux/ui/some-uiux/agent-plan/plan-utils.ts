@@ -95,10 +95,11 @@ export function formatElapsed(ms: number): string {
   return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`;
 }
 
-/** How long a step ran (or has been running). Undefined before it started. */
-export function elapsedOf(step: PlanStep, now: number): number | undefined {
+/** How long a step ran (or has been running). Undefined before it started, or while running before the clock is known (`now` null). */
+export function elapsedOf(step: PlanStep, now: number | null): number | undefined {
   if (step.startedAt === undefined) return undefined;
-  return (step.endedAt ?? (statusOf(step) === "active" ? now : step.startedAt)) - step.startedAt;
+  const end = step.endedAt ?? (statusOf(step) === "active" ? now : step.startedAt);
+  return end === null ? undefined : end - step.startedAt;
 }
 
 export interface PlanDiff {

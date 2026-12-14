@@ -17,11 +17,6 @@ const Check = () => (
 );
 
 const DAY = 86_400_000;
-const startOfToday = () => {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  return d.getTime();
-};
 
 /** The first 22 days of a 30-day cycle (today is day 22), then eight days still to come. */
 const CYCLE = [412, 386, 449, 450, 217, 87, 271, 275, 500, 437, 351, 356, 0, 253, 395, 365, 501, 400, 222, 121, 219, 318];
@@ -50,10 +45,13 @@ export default function UsageMeterExample() {
   }, []);
   const [groupBy, setGroupBy] = useState<UsageGroupBy>("agent");
   const [sim, setSim] = useState(true);
-  const [dates] = useState(() => {
-    const today = startOfToday();
-    return { cycle: cycleDays(today), recent: recentDays(today), resetsAt: today + 9 * DAY - 12 * 3600_000 };
-  });
+  // Today is read after mount, so the server render matches; until then the meters show no dates.
+  const [dates, setDates] = useState<{ cycle: UsageDay[]; recent: UsageDay[]; resetsAt: number }>();
+  useEffect(() => {
+    const today = new Date().setHours(0, 0, 0, 0);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- new Date() is read after mount so the server render matches
+    setDates({ cycle: cycleDays(today), recent: recentDays(today), resetsAt: today + 9 * DAY - 12 * 3600_000 });
+  }, []);
 
   useEffect(() => {
     if (!sim) return;
@@ -87,14 +85,14 @@ export default function UsageMeterExample() {
               { id: "search", label: "Search", value: 860 },
               { id: "embed", label: "Embeddings", value: 370 },
             ]}
-            resetsAt={dates.resetsAt}
+            resetsAt={dates?.resetsAt}
             limits={[
               { id: "seats", label: "Seats", used: 4, total: 5, unit: "seats" },
               { id: "storage", label: "Storage", used: 3.2, total: 10, unit: "GB" },
               { id: "runs-day", label: "Runs per day", used: 312, unit: "runs" },
               { id: "keys", label: "API keys", used: 9, total: 10, unit: "keys" },
             ]}
-            daily={dates.cycle}
+            daily={dates?.cycle}
             defaultPeriod="cycle"
             onUpgrade={upgrade}
           />
@@ -110,8 +108,8 @@ export default function UsageMeterExample() {
               { id: "nova-ai", label: "Nova AI", value: 2600, icon: modelIcon("Nova 5") },
               { id: "lumen", label: "Lumen", value: 1200, icon: modelIcon("Lumen 2 Pro") },
             ]}
-            resetsAt={dates.resetsAt}
-            daily={dates.recent}
+            resetsAt={dates?.resetsAt}
+            daily={dates?.recent}
             onUpgrade={upgrade}
           />
           <div className="flex flex-col gap-3">

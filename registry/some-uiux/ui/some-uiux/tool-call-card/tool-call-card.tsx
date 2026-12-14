@@ -123,8 +123,8 @@ function StatusMark({ status }: { status: CallStatus }) {
 }
 
 /** Ticks once a second while `on` (the running time shows whole seconds); a fixed `now` wins (tests, screenshots). */
-function useClock(on: boolean, fixed?: number) {
-  const [t, setT] = useState(() => Date.now());
+function useClock(on: boolean, fixed?: number): number | null {
+  const [t, setT] = useState<number | null>(null);
   useEffect(() => {
     if (!on || fixed !== undefined) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- resyncs the clock the moment it starts; Date.now cannot run during render
@@ -242,9 +242,9 @@ export function ToolCallCard({
   const to = actors.find((a) => a.id === span.to);
   const toolName = name ?? to?.label ?? span.to;
   const mark = icon ?? (to ? actorIcon(to) : toolIcon(toolName)) ?? <Wrench />;
-  const elapsed = callMs(span, now);
-  // Running: whole seconds, so one render a second is enough. Finished: the exact time.
-  const time = span.endedAt === undefined && elapsed >= 1000 && elapsed < 60_000 ? `${Math.floor(elapsed / 1000)}s` : formatMs(elapsed);
+  const elapsed = callMs(span, now ?? span.startedAt);
+  // Running: whole seconds, so one render a second is enough. Finished: the exact time. Blank until the clock mounts.
+  const time = span.endedAt === undefined && now === null ? "" : span.endedAt === undefined && elapsed >= 1000 && elapsed < 60_000 ? `${Math.floor(elapsed / 1000)}s` : formatMs(elapsed);
 
   const detail = (
     <div className="flex flex-col gap-3">
@@ -384,7 +384,8 @@ export function ToolCallGroup({ spans: spansProp, run, spanIds, actors: actorsPr
   const actors = snap?.actors ?? actorsProp ?? [];
   const anyRunning = spans.some((s) => !s.outcome);
   const now = useClock(anyRunning, nowProp);
-  const sum = groupSummary(spans, now);
+  // Before the clock mounts only running spans lack an end, and the running summary does not show a duration.
+  const sum = groupSummary(spans, now ?? 0);
   const [own, setOwn] = useState<boolean | null>(defaultOpen ?? null);
   const open = openProp ?? own ?? sum.failed > 0;
   const setOpen = (v: boolean) => {

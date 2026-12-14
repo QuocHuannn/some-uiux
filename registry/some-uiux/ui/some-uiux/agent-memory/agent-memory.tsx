@@ -128,7 +128,7 @@ function Confidence({ value }: { value: number }) {
   );
 }
 
-function Uses({ item, now }: { item: MemoryItem; now: number }) {
+function Uses({ item, now }: { item: MemoryItem; now: number | null }) {
   const count = item.useCount ?? item.uses?.length ?? 0;
   if (!count) return <span>Not used yet</span>;
   const uses = item.uses ?? [];
@@ -153,7 +153,7 @@ function Uses({ item, now }: { item: MemoryItem; now: number }) {
                 const row = (
                   <>
                     <span className="min-w-0 truncate">{u.label}</span>
-                    <span className="flex-none text-[12px] text-muted-foreground">{relativeAgo(u.at, now)}</span>
+                    <span className="flex-none text-[12px] text-muted-foreground">{now === null ? "" : relativeAgo(u.at, now)}</span>
                   </>
                 );
                 return u.href ? (
@@ -219,7 +219,13 @@ function Editor({ item, compact, onSave, onCancel }: { item: MemoryItem; compact
 export function AgentMemory({ items, onEdit, onPin, onForget, variant = "default", query: queryProp, onQueryChange, scope: scopeProp, onScopeChange, forgetDelayMs = 6000, now: nowProp, title = "Memory", description, className }: AgentMemoryProps) {
   const compact = variant === "compact";
   const titleId = useId();
-  const [fixed] = useState(() => (nowProp === undefined ? Date.now() : new Date(nowProp).getTime()));
+  // Without `now`, the clock is read once after mount so the server render matches; relative times wait for it.
+  const [fixed, setFixed] = useState<number | null>(null);
+  useEffect(() => {
+    if (nowProp !== undefined) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setFixed((f) => f ?? Date.now());
+  }, [nowProp]);
   const now = nowProp === undefined ? fixed : new Date(nowProp).getTime();
   const [ownQuery, setOwnQuery] = useState("");
   const [ownScope, setOwnScope] = useState<ScopeFilter>("all");
@@ -382,7 +388,7 @@ export function AgentMemory({ items, onEdit, onPin, onForget, variant = "default
                           {SCOPE_LABEL[i.scope]}
                         </Badge>
                         {compact ? (
-                          <span>{relativeAgo(i.lastUsedAt ?? i.createdAt, now)}</span>
+                          <span>{now === null ? "" : relativeAgo(i.lastUsedAt ?? i.createdAt, now)}</span>
                         ) : (
                           <>
                             {i.source && (
@@ -397,7 +403,7 @@ export function AgentMemory({ items, onEdit, onPin, onForget, variant = "default
                                 )}
                               </span>
                             )}
-                            <span>{savedLabel(i.createdAt, now)}</span>
+                            <span>{now === null ? "" : savedLabel(i.createdAt, now)}</span>
                             {i.confidence !== undefined && <Confidence value={i.confidence} />}
                           </>
                         )}

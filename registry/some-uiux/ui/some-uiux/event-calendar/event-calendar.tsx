@@ -188,15 +188,19 @@ export function EventCalendar({
   const [width, setWidth] = useState(0);
   const narrow = agendaBelow > 0 && width > 0 && width < agendaBelow;
 
-  /* The clock: pinned, or the real one each 30 seconds. */
-  const [tick, setTick] = useState(() => Date.now());
+  /* The clock: pinned, or the real one each 30 seconds. The real one starts after mount, so the server render matches:
+     until then there is no today mark and no now line. */
+  const [tick, setTick] = useState<number | null>(null);
   useEffect(() => {
     if (nowProp) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setTick(Date.now());
     const t = setInterval(() => setTick(Date.now()), 30_000);
     return () => clearInterval(t);
   }, [nowProp]);
-  const now = nowProp ?? new Date(tick);
-  const today = ymdOf(now, tz);
+  const now = nowProp ?? (tick === null ? null : new Date(tick));
+  const today = now ? ymdOf(now, tz) : null;
+  const isTodayYmd = (d: Ymd) => !!today && sameDay(d, today);
 
   /* View and date: controlled or kept. */
   const [ownView, setOwnView] = useState<CalendarView>(defaultView ?? "week");
@@ -213,7 +217,13 @@ export function EventCalendar({
       if (narrow && viewProp === undefined && defaultView === undefined) setOwnView("day");
     }
   }, [width, narrow, viewProp, defaultView]);
-  const [ownDate, setOwnDate] = useState<Date>(() => defaultDate ?? nowProp ?? new Date());
+  // Without a date, default date or pinned clock the calendar opens on now, read after mount; until then the grid waits.
+  const [ownDate, setOwnDate] = useState<Date | null>(defaultDate ?? nowProp ?? null);
+  useEffect(() => {
+    if (ownDate) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- new Date() is read after mount so the server render matches
+    setOwnDate(new Date());
+  }, [ownDate]);
   const date = dateProp ?? ownDate;
   const setDate = (d: Date) => {
     if (dateProp === undefined) setOwnDate(d);
@@ -221,7 +231,7 @@ export function EventCalendar({
   };
   const eff: CalendarView = narrow && view === "week" ? "agenda" : view;
   const density = narrow ? "dots" : monthDensity;
-  const anchor = ymdOf(date, tz);
+  const anchor = date ? ymdOf(date, tz) : null;
 
   useLayoutEffect(() => {
     const el = root.current;
@@ -233,8 +243,8 @@ export function EventCalendar({
   }, []);
 
   /* What is on screen. */
-  const days: Ymd[] = useMemo(() => (eff === "day" ? [anchor] : Array.from({ length: 7 }, (_, i) => addDays(startOfWeek(anchor, weekStartsOn), i))), [eff, anchor.y, anchor.m, anchor.d, weekStartsOn]); // eslint-disable-line react-hooks/exhaustive-deps
-  const gridMinutes = Math.max(...days.map((d) => dayMinutes(tz, d)));
+  const days: Ymd[] = useMemo(() => (!anchor ? [] : eff === "day" ? [anchor] : Array.from({ length: 7 }, (_, i) => addDays(startOfWeek(anchor, weekStartsOn), i))), [eff, anchor?.y, anchor?.m, anchor?.d, weekStartsOn]); // eslint-disable-line react-hooks/exhaustive-deps
+  const gridMinutes = days.length ? Math.max(...days.map((d) => dayMinutes(tz, d))) : 24 * 60;
   const gridH = (gridMinutes * hourHeight) / 60;
 
   /* Drag state, and the changes waiting on your answer. */
@@ -473,7 +483,7 @@ export function EventCalendar({
     const arrows = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
     if (arrows.includes(e.key)) {
       e.preventDefault();
-      const cur = cursor ?? { col: Math.max(0, days.findIndex((d) => sameDay(d, today))), min: snapTo(scrollToHour * 60, snap) };
+      const cur = cursor ?? { col: Math.max(0, days.findIndex(isTodayYmd)), min: snapTo(scrollToHour * 60, snap) };
       const next = { ...cur };
       if (e.key === "ArrowUp") next.min = Math.max(0, cur.min - snap);
       if (e.key === "ArrowDown") next.min = Math.min(dayMinutes(tz, days[cur.col]!) - snap, cur.min + snap);
@@ -600,6 +610,7 @@ export function EventCalendar({
   /* ── Header ── */
   const unit = eff === "day" ? "day" : eff === "month" ? "month" : "week";
   const shiftDate = (dir: 1 | -1) => {
+    if (!anchor) return;
     if (eff === "month") {
       const t = { y: anchor.y, m: anchor.m + dir, d: 1 };
       const nd = addDays(t, 0);
@@ -611,13 +622,14 @@ export function EventCalendar({
     setDate(new Date(dayStart(tz, addDays(anchor, dir * n)).getTime() + 12 * 60 * MIN));
   };
   const title = (() => {
+    if (!anchor) return "\u00a0";
     if (eff === "day") return fmtLong(dayStart(tz, anchor), tz, locale);
     const first = dayStart(tz, eff === "month" ? { ...anchor, d: 1 } : days[0]!);
     const last = dayStart(tz, days[6] ?? anchor);
     if (eff !== "month" && days[0] && days[6] && days[0].m !== days[6].m) return `${fmtMonthShort(first, tz, locale)} – ${fmtMonth(last, tz, locale)}`;
     return fmtMonth(first, tz, locale);
   })();
-  const zoneText = zoneLabel(tz, now, locale);
+  const zoneText = now ? zoneLabel(tz, now, locale) : "";
   const offset = /\(([^)]+)\)/.exec(zoneText)?.[1] ?? tz;
 
   /* ── Events of a day ── */
@@ -640,14 +652,14 @@ export function EventCalendar({
     const hours = Array.from({ length: Math.ceil(gridMinutes / 60) + (gridMinutes % 60 ? 0 : 0) }, (_, i) => i);
     const first = dayStart(tz, days[0]!).getTime();
     const cols = `${LABEL_W}px repeat(${days.length}, minmax(0, 1fr))`;
-    const nowCol = days.findIndex((d) => sameDay(d, today));
+    const nowCol = days.findIndex(isTodayYmd);
     return (
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="grid border-b border-border" style={{ gridTemplateColumns: cols }}>
           <div />
           {days.map((d) => {
             const t = dayStart(tz, d);
-            const isToday = sameDay(d, today);
+            const isToday = isTodayYmd(d);
             return (
               <div key={dayKey(d)} className="flex flex-col items-center gap-0.5 border-l border-border py-1.5">
                 <span className="text-[11.5px] font-medium text-muted-foreground">{fmtWeekday(new Date(t.getTime() + 12 * 60 * MIN), tz, locale)}</span>
@@ -755,19 +767,19 @@ export function EventCalendar({
                       </div>
                     );
                   })}
-                  {select?.col === col && <Ghost from={select.from} to={select.to} hh={hourHeight} title="" color={colorOf({ id: "", title: "", start: now, end: now, calendarId: calendars[0]?.id }, calendars)} label={`${fmtTime(new Date(ds + select.from * MIN), tz, locale)} - ${fmtTime(new Date(ds + select.to * MIN), tz, locale)}`} />}
+                  {select?.col === col && <Ghost from={select.from} to={select.to} hh={hourHeight} title="" color={colorOf({ id: "", title: "", start: new Date(ds + select.from * MIN), end: new Date(ds + select.to * MIN), calendarId: calendars[0]?.id }, calendars)} label={`${fmtTime(new Date(ds + select.from * MIN), tz, locale)} - ${fmtTime(new Date(ds + select.to * MIN), tz, locale)}`} />}
                   {panel?.type === "create" && sameDay(ymdOf(panel.draft.start, tz), d) && !panel.editing && (
                     <Ghost
                       from={minutesOf(panel.draft.start, d)}
                       to={minutesOf(panel.draft.end, d)}
                       hh={hourHeight}
                       title={panel.draft.title || "New event"}
-                      color={colorOf({ id: "", title: "", start: now, end: now, calendarId: panel.draft.calendarId }, calendars)}
+                      color={colorOf({ id: "", title: "", start: panel.draft.start, end: panel.draft.end, calendarId: panel.draft.calendarId }, calendars)}
                       label={`${fmtTime(panel.draft.start, tz, locale)} - ${fmtTime(panel.draft.end, tz, locale)}`}
                     />
                   )}
                   {cursor?.col === col && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0.5 rounded-[5px] ring-2 ring-ring" style={{ top: (cursor.min * hourHeight) / 60, height: (snap * hourHeight) / 60 }} />}
-                  {nowCol === col && (
+                  {nowCol === col && now && (
                     <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 z-10 h-px bg-red-500" style={{ top: (((now.getTime() - ds) / MIN) * hourHeight) / 60 }}>
                       <span className="absolute -top-[2.5px] -left-1 size-1.5 rounded-full bg-red-500" />
                     </div>
@@ -783,6 +795,7 @@ export function EventCalendar({
 
   /* ── Month ── */
   const renderMonth = () => {
+    if (!anchor) return null;
     const weeks = monthWeeks(anchor, weekStartsOn);
     return (
       <div>
@@ -798,7 +811,7 @@ export function EventCalendar({
             {week.map((d) => {
               const evs = anyOf(d);
               const inMonth = d.m === anchor.m;
-              const isToday = sameDay(d, today);
+              const isToday = isTodayYmd(d);
               const limit = density === "dots" ? 99 : 3;
               const key = dayKey(d);
               return (
@@ -865,7 +878,7 @@ export function EventCalendar({
         return (
           <section key={dayKey(d)} aria-label={fmtAgenda(t, tz, locale)} className="border-b border-border last:border-b-0">
             <header className="flex items-center justify-between border-b border-border bg-muted/40 px-3 py-2">
-              <h3 className={cn("text-[13px] font-semibold", sameDay(d, today) && "text-primary")}>{fmtAgenda(t, tz, locale)}</h3>
+              <h3 className={cn("text-[13px] font-semibold", isTodayYmd(d) && "text-primary")}>{fmtAgenda(t, tz, locale)}</h3>
               <button type="button" aria-label={`Add an event on ${fmtLong(t, tz, locale)}`} onClick={(e) => bookDay(d, e.currentTarget)} className={cn("grid size-6 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground", focusRing)}>
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true" className="size-3.5">
                   <path d="M8 3.5v9M3.5 8h9" />
@@ -928,7 +941,7 @@ export function EventCalendar({
           <button type="button" aria-label={`Previous ${unit}`} onClick={() => shiftDate(-1)} className={cn("grid h-8 w-8 cursor-pointer place-items-center rounded-[8px] px-0 text-[13px] font-medium text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted hover:text-foreground", focusRing)}>
             <Chevron dir="left" />
           </button>
-          <button type="button" onClick={() => setDate(now)} className={cn("grid h-8 cursor-pointer place-items-center rounded-[8px] px-2.5 text-[13px] font-medium text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted hover:text-foreground", focusRing)}>
+          <button type="button" onClick={() => setDate(now ?? new Date())} className={cn("grid h-8 cursor-pointer place-items-center rounded-[8px] px-2.5 text-[13px] font-medium text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted hover:text-foreground", focusRing)}>
             Today
           </button>
           <button type="button" aria-label={`Next ${unit}`} onClick={() => shiftDate(1)} className={cn("grid h-8 w-8 cursor-pointer place-items-center rounded-[8px] px-0 text-[13px] font-medium text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted hover:text-foreground", focusRing)}>
@@ -958,7 +971,7 @@ export function EventCalendar({
         </div>
       </div>
 
-      {narrow && eff === "day" && (
+      {narrow && eff === "day" && anchor && (
         <div role="group" aria-label="Week" className="grid grid-cols-7 gap-1">
           {Array.from({ length: 7 }, (_, i) => addDays(startOfWeek(anchor, weekStartsOn), i)).map((d) => {
             const t = new Date(dayStart(tz, d).getTime() + 12 * 60 * MIN);
@@ -966,15 +979,15 @@ export function EventCalendar({
             return (
               <button key={dayKey(d)} type="button" aria-pressed={isSel} onClick={() => setDate(t)} className={cn("flex flex-col items-center gap-0.5 rounded-lg py-1 text-[11px] text-muted-foreground", isSel && "bg-muted text-foreground", focusRing)}>
                 <span>{fmtWeekday(t, tz, locale).slice(0, 1)}</span>
-                <span className={cn("grid size-6 place-items-center rounded-full text-[12.5px] font-semibold tabular-nums", sameDay(d, today) && "bg-primary text-primary-foreground")}>{d.d}</span>
+                <span className={cn("grid size-6 place-items-center rounded-full text-[12.5px] font-semibold tabular-nums", isTodayYmd(d) && "bg-primary text-primary-foreground")}>{d.d}</span>
               </button>
             );
           })}
         </div>
       )}
 
-      <div className={cn("flex flex-col overflow-hidden rounded-xl border border-border bg-background")} style={eff === "day" || eff === "week" ? { height } : undefined}>
-        {eff === "month" ? renderMonth() : eff === "agenda" ? renderAgenda() : renderTimeGrid()}
+      <div className={cn("flex flex-col overflow-hidden rounded-xl border border-border bg-background")} style={!anchor || eff === "day" || eff === "week" ? { height } : undefined} aria-busy={!anchor || undefined}>
+        {!anchor ? null : eff === "month" ? renderMonth() : eff === "agenda" ? renderAgenda() : renderTimeGrid()}
       </div>
 
       <p id={helpId} className="sr-only">

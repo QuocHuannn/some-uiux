@@ -52,14 +52,22 @@ interface Release {
   stopped?: MonitorStep;
 }
 
-const fresh = (cycle: number): Release => ({ phase: "run", i: 0, stepStart: Date.now(), since: Date.now(), pausedFor: 0, cycle });
+const fresh = (cycle: number, now: number): Release => ({ phase: "run", i: 0, stepStart: now, since: now, pausedFor: 0, cycle });
 
 function useRelease() {
-  const [s, setS] = useState<Release>(() => fresh(0));
+  // The run's clock starts after mount, so the server render matches; until then the release waits on its first step.
+  const [s, setS] = useState<Release>(() => fresh(0, 0));
+  const [started, setStarted] = useState(false);
+  useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches */
+    setS(fresh(0, Date.now()));
+    setStarted(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
   const paused = s.pausedAt !== undefined;
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || !started) return;
     let ms: number;
     let next: (cur: Release, now: number) => Release;
     if (s.phase === "run") {
@@ -70,11 +78,11 @@ function useRelease() {
       next = (cur, now) => ({ ...cur, phase: "run", stepStart: now });
     } else {
       ms = HOLD_MS;
-      next = (cur, now) => ({ ...fresh(cur.cycle + 1), since: now, stepStart: now });
+      next = (cur, now) => fresh(cur.cycle + 1, now);
     }
     const t = setTimeout(() => setS((cur) => next(cur, Date.now())), ms);
     return () => clearTimeout(t);
-  }, [s.phase, s.i, s.cycle, paused, s.stepStart, s.askSince]);
+  }, [s.phase, s.i, s.cycle, paused, started, s.stepStart, s.askSince]);
 
   const allow = () => setS((cur) => (cur.phase === "ask" ? { ...cur, phase: "run", stepStart: Date.now() } : cur));
   const decline = () => setS((cur) => (cur.phase === "ask" ? { ...cur, phase: "failed", until: Date.now(), error: "Declined by you." } : cur));
@@ -204,7 +212,8 @@ function Writer({ w }: { w: ReturnType<typeof useWriter> }) {
 
 /* ---------- Nova 5 failed, Lumen folded ---------- */
 
-const T0 = Date.now() - 120_000;
+// These two runs are over: the cards show how long they took, so the clock can start at 0.
+const T0 = 0;
 
 const MIGRATION: MonitorStep[] = [
   { id: "m1", label: "Read the schema", tool: "Main DB", state: "done", took: 3100, detail: "SELECT table_name FROM information_schema.tables", output: "42 tables" },

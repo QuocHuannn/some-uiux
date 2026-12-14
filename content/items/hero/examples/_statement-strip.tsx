@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ApprovalPrompt } from "@/components/ui/some-uiux/approval-prompt/approval-prompt";
 import { ContextWindow } from "@/components/ui/some-uiux/context-window/context-window";
 import { ThinkingState } from "@/components/ui/some-uiux/thinking-state/thinking-state";
@@ -33,11 +33,11 @@ function Working() {
   );
 }
 
+// A fixed clock: the request always reads as four minutes old, on the server and in the browser alike.
+const APPROVALS: Approval[] = [{ id: "refund", actor: "nova", title: "Refund $120.00 to order #4821", detail: "Customer: Mia Tran. Damaged on arrival, inside 30 days.", requestedAt: 0 }];
+
 function Approval1() {
-  const [approvals] = useState<Approval[]>(() => [
-    { id: "refund", actor: "nova", title: "Refund $120.00 to order #4821", detail: "Customer: Mia Tran. Damaged on arrival, inside 30 days.", requestedAt: Date.now() - 4 * 60_000 },
-  ]);
-  return <ApprovalPrompt approvals={approvals} actors={ACTORS} live={false} />;
+  return <ApprovalPrompt approvals={APPROVALS} actors={ACTORS} live={false} now={4 * 60_000} />;
 }
 
 function Context() {

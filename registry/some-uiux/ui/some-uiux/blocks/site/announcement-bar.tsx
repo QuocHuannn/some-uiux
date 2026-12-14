@@ -48,8 +48,6 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
 
 function Countdown({ end, label, onDone }: { end: number | Date | string; label?: string; onDone: () => void }) {
   const [now, setNow] = useState<number | null>(null);
-  // Until the clock ticks, the time this countdown first rendered.
-  const [firstNow] = useState(() => Date.now());
   // The ticking clock starts after mount, and a non-null now marks it as mounted.
   useEffect(() => {
     const tick = () => setNow(Date.now());
@@ -57,20 +55,22 @@ function Countdown({ end, label, onDone }: { end: number | Date | string; label?
     const t = setInterval(tick, 1000);
     return () => clearInterval(t);
   }, []);
-  const parts = countdownParts(end, now ?? firstNow);
+  // Null until the first tick: the server and first client render show placeholder digits.
+  const parts = now === null ? null : countdownParts(end, now);
+  const done = parts?.done ?? false;
   useEffect(() => {
-    if (now !== null && parts.done) onDone();
+    if (done) onDone();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- onDone may be inline; this fires on the tick that finishes the countdown
-  }, [parts.done, now]);
-  if (parts.done) return null;
+  }, [done]);
+  if (done) return null;
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
       {label && <span className="opacity-80">{label}</span>}
       {/* Ticking digits are hidden from screen readers; the minute-level text is read instead. */}
       <span aria-hidden="true" className="rounded-[6px] bg-current/10 px-1.5 py-px font-mono text-[12px] tabular-nums" suppressHydrationWarning>
-        {now === null ? "--:--" : countdownText(parts)}
+        {parts === null ? "--:--" : countdownText(parts)}
       </span>
-      <span className="sr-only">{countdownLabel(parts)}</span>
+      <span className="sr-only">{parts === null ? "" : countdownLabel(parts)}</span>
     </span>
   );
 }

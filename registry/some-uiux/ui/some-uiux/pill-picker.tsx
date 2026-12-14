@@ -252,12 +252,18 @@ function DatePicker(p: PillDateProps) {
     p.onOpenChange?.(v);
   };
   const trigger = useRef<HTMLButtonElement>(null);
-  // "Now" is read when the pill renders on the client; pass `now` for a fixed day (tests, SSR).
-  const [clientNow] = useState(() => new Date());
+  // "Now" is read after mount, so the server render matches; pass `now` for a fixed day (tests, SSR). Until then the
+  // pill shows the plain date, and the default presets wait for it.
+  const [clientNow, setClientNow] = useState<Date | null>(null);
+  useEffect(() => {
+    if (p.now !== undefined) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- new Date() is read after mount so the server render matches
+    setClientNow(new Date());
+  }, [p.now]);
   const now = p.now ?? clientNow;
-  const presets = p.presets ?? datePresets(now);
-  const summary = value ? dateSummary(value, now) : (emptyText ?? label);
-  const late = lateIsWarning && value !== null && isLate(value, now);
+  const presets = p.presets ?? (now ? datePresets(now) : []);
+  const summary = value ? (now ? dateSummary(value, now) : shortDate(value)) : (emptyText ?? label);
+  const late = lateIsWarning && value !== null && now !== null && isLate(value, now);
 
   const choose = (d: Date | null) => {
     onChange(d ? startOfDay(d) : null);
@@ -286,7 +292,7 @@ function DatePicker(p: PillDateProps) {
           <div className="mx-1 my-1 h-px bg-border" aria-hidden />
         </div>
       )}
-      <Calendar mode="single" value={value ? { from: value, to: value } : null} onComplete={(r) => r.from && choose(r.from)} min={min} max={max} autoFocus={presets.length === 0} className="px-1" />
+      <Calendar mode="single" value={value ? { from: value, to: value } : null} onComplete={(r) => r.from && choose(r.from)} min={min} max={max} autoFocus={p.presets ? p.presets.length === 0 : false} className="px-1" />
       {value && (
         <>
           <div className="mx-1 my-1 h-px bg-border" aria-hidden />

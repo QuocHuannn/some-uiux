@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="calendar" type="ui" title="Calendar" description="A month grid: single day, range or multiple days, one or two months, min/max and disabled days, controlled paging, a renderDay slot for dots and badges, full keyboard navigation. Intl only, no date library." */
 
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { EASE, MOTION } from "@/lib/some-uiux/motion-utils";
 import {
@@ -93,43 +93,47 @@ export function Calendar(props: CalendarProps) {
   // One shape to work with: a range for single and range, a day list for multiple.
   const value: DateRange | null | undefined = multiple ? undefined : props.value;
   const picked: readonly Date[] = multiple ? (props.value ?? []) : [];
-  // Today depends on the visitor's clock and time zone, which the server cannot know. It seeds the state below (the
-  // client's own value wins at hydration), but nothing that renders from it is drawn before hydration: no today mark,
-  // and a calendar that only knows its month from today shows an empty grid of the same size until then.
   const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
-  const startToday = useMemo(() => startOfDay(new Date()), []);
-  const today = hydrated ? startToday : null;
+  // Today depends on the visitor's clock and time zone, which the server cannot know, so it is read after mount. Until
+  // then nothing that renders from it is drawn: no today mark, and a calendar that only knows its month from today
+  // shows an empty grid of the same size.
+  const [today, setToday] = useState<Date | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- new Date() is read after mount so the server render matches
+    setToday(startOfDay(new Date()));
+  }, []);
   const first = multiple ? picked[0] : value?.from;
-  const initial = clampDay(first ?? defaultMonth ?? startToday, min, max);
-  const pending = !hydrated && !first && !defaultMonth && !month;
-  // The day that takes Tab. Seeded from today when nothing is selected, so before hydration it is the first of the
-  // shown month instead, the same on the server and in the browser.
-  const anchoredFocus = hydrated || Boolean(first || defaultMonth);
-  const [viewState, setViewState] = useState(() => {
+  const seed = first ?? defaultMonth ?? today;
+  const initial = seed ? clampDay(seed, min, max) : null;
+  const [viewState, setViewState] = useState<Date | null>(() => {
     if (defaultMonth && !first) return startOfMonth(defaultMonth);
     // Show the end month too when a range spans into the next month.
     const end = value?.to ?? value?.from;
     if (months === 2 && end && value && compareDay(startOfMonth(end), startOfMonth(value.from)) > 0) return startOfMonth(addMonths(end, -1));
-    return startOfMonth(initial);
+    return initial ? startOfMonth(initial) : null;
   });
-  const view = month ? startOfMonth(month) : viewState;
+  const view = month ? startOfMonth(month) : (viewState ?? (initial ? startOfMonth(initial) : null));
+  // Only a calendar that knows its month from today alone waits for the clock.
+  const pending = view === null;
   const setView = (v: Date) => {
     setViewState(v);
-    if (!month || compareDay(v, view) !== 0) onMonthChange?.(v);
+    if (!month || !view || compareDay(v, view) !== 0) onMonthChange?.(v);
   };
-  const [focus, setFocus] = useState(initial);
+  const [focus, setFocus] = useState<Date | null>(initial);
+  // The day that takes Tab: the selection, else today once known, else the first of the shown month.
+  const focusAt = focus ?? initial ?? view;
   const [hover, setHover] = useState<Date | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
   const id = useId();
 
   // A real month change nudges the new months 8px from the side you went to. Nothing plays on first render.
-  const shownKey = dayKey(view);
+  const shownKey = view ? dayKey(view) : "";
   const lastView = useRef(view);
   useEffect(() => {
     const prev = lastView.current;
     lastView.current = view;
-    if (compareDay(prev, view) === 0) return;
+    if (!prev || !view || compareDay(prev, view) === 0) return;
     const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return;
     const dir = compareDay(view, prev) > 0 ? 1 : -1;
@@ -138,7 +142,7 @@ export function Calendar(props: CalendarProps) {
   }, [shownKey]);
 
   const blocked = (d: Date) => outOfBounds(d, min, max) || !!isDateDisabled?.(d);
-  const shown = Array.from({ length: months }, (_, i) => addMonths(view, i));
+  const shown = view ? Array.from({ length: months }, (_, i) => addMonths(view, i)) : [];
   const lastShown = shown[shown.length - 1] ?? view;
 
   const focusDay = (d: Date) => root.current?.querySelector<HTMLButtonElement>(`[data-day="${dayKey(d)}"]`)?.focus();
@@ -147,26 +151,27 @@ export function Calendar(props: CalendarProps) {
   useEffect(() => {
     if (!moved.current) return;
     moved.current = false;
-    focusDay(focus);
+    if (focusAt) focusDay(focusAt);
   });
 
   // Inside a popover the panel is hidden until it is placed: wait for it, then focus the day.
   useEffect(() => {
-    if (!autoFocus) return;
+    if (!autoFocus || !focusAt) return;
     let frames = 0;
     let raf = 0;
     const tryFocus = () => {
-      const btn = root.current?.querySelector<HTMLButtonElement>(`[data-day="${dayKey(focus)}"]`);
+      const btn = root.current?.querySelector<HTMLButtonElement>(`[data-day="${dayKey(focusAt)}"]`);
       if (btn && getComputedStyle(btn).visibility !== "hidden") btn.focus({ preventScroll: true });
       else if (frames++ < 30) raf = requestAnimationFrame(tryFocus);
     };
     raf = requestAnimationFrame(tryFocus);
     return () => cancelAnimationFrame(raf);
+    // Once, as soon as there is a day to focus (a calendar that waits for today has none on the first render).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [pending]);
 
   const select = (d: Date) => {
-    if (blocked(d)) return;
+    if (blocked(d) || !view) return;
     if (props.mode === "multiple") {
       props.onValueChange?.(toggleDay(picked, d));
     } else {
@@ -182,13 +187,13 @@ export function Calendar(props: CalendarProps) {
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     // Only the day grid is keyboard-driven; the month buttons keep their own Enter / Space.
-    if (!(e.target as HTMLElement).dataset.day) return;
+    if (!(e.target as HTMLElement).dataset.day || !focusAt || !view || !lastShown) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      select(focus);
+      select(focusAt);
       return;
     }
-    const raw = moveFocus(focus, e.key, { weekStartsOn, shift: e.shiftKey });
+    const raw = moveFocus(focusAt, e.key, { weekStartsOn, shift: e.shiftKey });
     if (!raw) return;
     e.preventDefault();
     const next = clampDay(raw, min, max);
@@ -200,13 +205,14 @@ export function Calendar(props: CalendarProps) {
   };
 
   const page = (n: number) => {
+    if (!view) return;
     const v = addMonths(view, n);
     setView(v);
     // Keep the roving focus inside what is shown.
-    if (compareDay(focus, v) < 0 || compareDay(focus, addMonths(v, months)) >= 0) setFocus(clampDay(v, min, max));
+    if (!focusAt || compareDay(focusAt, v) < 0 || compareDay(focusAt, addMonths(v, months)) >= 0) setFocus(clampDay(v, min, max));
   };
-  const canPrev = !min || compareDay(view, startOfMonth(min)) > 0;
-  const canNext = !max || compareDay(startOfMonth(lastShown), startOfMonth(max)) < 0;
+  const canPrev = !!view && (!min || compareDay(view, startOfMonth(min)) > 0);
+  const canNext = !!lastShown && (!max || compareDay(startOfMonth(lastShown), startOfMonth(max)) < 0);
 
   // Without a locale the names follow the browser, which the server cannot know: the server and the hydrating render
   // both use en-US, so the HTML matches, then the browser's locale applies.
@@ -223,11 +229,12 @@ export function Calendar(props: CalendarProps) {
 
   return (
     <div ref={root} className={cn("flex flex-col gap-3 sm:flex-row sm:gap-6", className)} onKeyDown={onKeyDown} onMouseLeave={() => setHover(null)}>
-      {shown.map((m, mi) => {
+      {Array.from({ length: months }, (_, mi) => shown[mi] ?? null).map((m, mi) => {
         const headingId = `${id}-m${mi}`;
-        const days = monthGrid(m.getFullYear(), m.getMonth(), weekStartsOn, { outside: showOutsideDays && months === 1, fixed: fixedWeeks });
+        // Before today is known there is no month yet: the same six rows a fixed-weeks month takes, all empty.
+        const days = m ? monthGrid(m.getFullYear(), m.getMonth(), weekStartsOn, { outside: showOutsideDays && months === 1, fixed: fixedWeeks }) : Array.from<null>({ length: 42 }).fill(null);
         return (
-          <div key={dayKey(m)} className="flex w-[17.5rem] max-w-full flex-col gap-2">
+          <div key={m ? dayKey(m) : `pending-${mi}`} className="flex w-[17.5rem] max-w-full flex-col gap-2">
             <div className="flex h-7 items-center justify-between">
               {mi === 0 ? (
                 <button type="button" className={navBtn} onClick={() => page(-1)} disabled={pending || !canPrev} aria-label="Previous month">
@@ -237,9 +244,9 @@ export function Calendar(props: CalendarProps) {
                 <span className="size-7" />
               )}
               <div id={headingId} aria-live="polite" data-cal-nudge="" className="text-[13.5px] font-semibold tracking-tight">
-                {pending ? "\u00a0" : monthFmt.format(m)}
+                {m ? monthFmt.format(m) : "\u00a0"}
               </div>
-              {mi === shown.length - 1 ? (
+              {mi === months - 1 ? (
                 <button type="button" className={navBtn} onClick={() => page(1)} disabled={pending || !canNext} aria-label="Next month">
                   <Arrow dir="right" />
                 </button>
@@ -267,7 +274,7 @@ export function Calendar(props: CalendarProps) {
                     ))}
                   </tr>
                 ))}
-                {!pending && Array.from({ length: days.length / 7 }, (_, w) => (
+                {m && Array.from({ length: days.length / 7 }, (_, w) => (
                   <tr key={w}>
                     {days.slice(w * 7, w * 7 + 7).map((d, di) => {
                       if (!d) return <td key={di} className="h-9 pointer-coarse:h-10" />;
@@ -303,7 +310,7 @@ export function Calendar(props: CalendarProps) {
                             type="button"
                             data-day={dayKey(d)}
                             data-outside={outside || undefined}
-                            tabIndex={sameDay(d, anchoredFocus ? focus : shown[0]) ? 0 : -1}
+                            tabIndex={sameDay(d, focusAt) ? 0 : -1}
                             aria-label={`${dayFmt.format(d)}${isToday ? ", today" : ""}`}
                             aria-disabled={disabled || undefined}
                             onClick={() => select(d)}

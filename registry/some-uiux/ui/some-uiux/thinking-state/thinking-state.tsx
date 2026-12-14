@@ -142,20 +142,21 @@ const Chevron = ({ open }: { open: boolean }) => (
 
 /**
  * Times the run when the caller gives no timestamps (starts when status turns thinking, stops when it leaves), and
- * keeps `now`, refreshed every `ms` while `on`. A status change stamps both in the render that shows it.
+ * keeps `now`, refreshed every `ms` while `on`. Times are read after mount (empty until then, so the server render
+ * matches); a status change is stamped in a layout effect, before the frame that shows it is painted.
  */
 function useClock(status: ThinkingStatus, on: boolean, ms = 250) {
-  const [clock, setClock] = useState(() => {
+  const [clock, setClock] = useState<{ status?: ThinkingStatus; start?: number; end?: number; now?: number }>({});
+  useLayoutEffect(() => {
     const t = Date.now();
-    return { status, start: t, end: undefined as number | undefined, now: t };
-  });
-  let c = clock;
-  if (clock.status !== status) {
-    // eslint-disable-next-line react-hooks/purity -- the status change is stamped in the render that shows it, so the first frame has the right time
-    const t = Date.now();
-    c = { status, now: t, start: status === "thinking" ? t : clock.start, end: status === "thinking" ? undefined : clock.status === "thinking" ? t : clock.end };
-    setClock(c);
-  }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setClock((x) =>
+      x.status === undefined
+        ? { status, start: t, end: undefined, now: t }
+        : { status, now: t, start: status === "thinking" ? t : x.start, end: status === "thinking" ? undefined : x.status === "thinking" ? t : x.end },
+    );
+  }, [status]);
+  const c = clock;
   useEffect(() => {
     if (!on) return;
     const id = setInterval(() => setClock((x) => ({ ...x, now: Date.now() })), ms);
@@ -271,9 +272,13 @@ export function ThinkingState({
   /* Time */
   const own = useClock(status, running && elapsed === undefined);
   const timed = elapsed === undefined && startedAt === undefined;
-  const seconds = timed
-    ? elapsedSeconds({ startedAt: own.start, endedAt: own.end, now: own.now })
-    : elapsedSeconds({ elapsed, startedAt, endedAt: running ? undefined : endedAt ?? own.now, now: own.now });
+  // Until the clock mounts, only a given `elapsed` or a finished start/end pair has a time.
+  const seconds =
+    own.now === undefined && elapsed === undefined && (timed || running || endedAt === undefined)
+      ? null
+      : timed
+        ? elapsedSeconds({ startedAt: own.start, endedAt: own.end, now: own.now ?? 0 })
+        : elapsedSeconds({ elapsed, startedAt, endedAt: running ? undefined : endedAt ?? own.now, now: own.now ?? 0 });
 
   const endText = !running ? endedLabel(status as Exclude<ThinkingStatus, "thinking">, seconds) : "";
 

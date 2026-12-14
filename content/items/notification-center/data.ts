@@ -3,7 +3,7 @@ import type { NotificationItem } from "@/components/ui/some-uiux/blocks/applicat
 const MIN = 60_000;
 const HOUR = 60 * MIN;
 
-/** A fixed "now" for the demo: 13:00 local today, so "5h ago" is still today and "1d" is yesterday. */
+/** A fixed "now" for the demo: 13:00 local today, so "5h ago" is still today and "1d" is yesterday. Read it after mount. */
 export function demoNow() {
   const d = new Date();
   d.setHours(13, 0, 0, 0);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Countdown } from "@/components/ui/some-uiux/countdown/countdown";
 import { Button } from "@/components/ui/some-uiux/button";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
@@ -26,14 +26,17 @@ function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; c
 const LEFT = ((11 * 24 + 4) * 60 + 12) * 60_000 + 28_000;
 
 export default function CountdownExample() {
-  const [to] = useState(() => Date.now() + LEFT);
+  const [to, setTo] = useState<number | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setTo(Date.now() + LEFT), []);
   const [variant, setVariant] = useState<"roll" | "flip">("roll");
   const [separators, setSeparators] = useState(false);
   const [labels, setLabels] = useState(true);
   return (
     <>
       <div className="flex justify-center px-4 py-12">
-        <Countdown to={to} variant={variant} size="lg" separators={separators} labels={labels} />
+        {/* Until the browser's clock is read, a fixed clock shows the whole span. */}
+        <Countdown to={to ?? LEFT} now={to === null ? 0 : undefined} variant={variant} size="lg" separators={separators} labels={labels} />
       </div>
       <ExamplePanel>
         <PanelControls>

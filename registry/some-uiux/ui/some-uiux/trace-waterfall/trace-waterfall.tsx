@@ -71,9 +71,12 @@ const X = (t: string) => `calc((${t} - var(--su-v0)) / var(--su-vlen) * 100%)`;
 const LEN = (from: string, to: string) => `max(2px, (${to} - ${from}) / var(--su-vlen) * 100%)`;
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
-/** A once-a-second clock for useSyncExternalStore. It resyncs to the real time when something subscribes. */
-function makeClock() {
-  let now = Date.now();
+/**
+ * A once-a-second clock for useSyncExternalStore. It starts at `seed` (a time from the data, so the server render and
+ * hydration agree) and resyncs to the real time when something subscribes, after mount.
+ */
+function makeClock(seed: number) {
+  let now = seed;
   return {
     read: () => now,
     subscribe(onTick: () => void) {
@@ -175,7 +178,7 @@ export function TraceWaterfall({
   /* Clock for React (labels, filters, aria): once a second while something runs. The bars themselves move
      every frame through --su-now (see the loop below). */
   const live = spans.some(isRunning);
-  const [clock] = useState(makeClock);
+  const [clock] = useState(() => makeClock(spans.length ? Math.max(...spans.map((s) => s.endedAt ?? s.startedAt)) : 0));
   const ticking = fixedNow === undefined && live;
   // Subscribing resyncs the clock the moment a span starts running; Date.now cannot run during render.
   const subscribe = useCallback((onTick: () => void) => (ticking ? clock.subscribe(onTick) : noUnsubscribe), [clock, ticking]);
@@ -205,7 +208,10 @@ export function TraceWaterfall({
   const reduce = useReducedMotion();
   // With no spans yet the anchor is the same clock reading as `now`, so every time rendered relative to it
   // (ticks, --su-now) is identical on the server and in the browser, whatever their clocks say.
-  const [anchor] = useState(() => (spans.length ? Math.min(...spans.map((s) => s.startedAt)) : now));
+  const [anchor, setAnchor] = useState(() => (spans.length ? Math.min(...spans.map((s) => s.startedAt)) : now));
+  // Started empty without a fixed `now`, the anchor is 0 (no clock during render); the first spans move it next to
+  // their times so the CSS numbers stay small.
+  if (anchor === 0 && spans.length) setAnchor(Math.min(...spans.map((s) => s.startedAt)));
   // --su-now only places running bars. A settled run pins it to the view's end instead of the wall clock, so it hydrates;
   // with no spans yet it is now - anchor = 0 on both sides anyway.
   const [initialVars] = useState<Vars>(() => ({ "--su-v0": view[0] - anchor, "--su-vlen": Math.max(1, view[1] - view[0]), "--su-now": (spans.length && !live ? view[1] : now) - anchor }));

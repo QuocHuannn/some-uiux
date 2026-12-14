@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { McpServers, defaultToolMode, type McpDraft, type McpServer, type McpTestResult } from "@/components/ui/some-uiux/mcp-servers/mcp-servers";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { ExamplePanel, PanelControls, PanelRow } from "@/components/docs/example-kit";
@@ -9,14 +9,15 @@ export const title = "MCP Servers";
 
 type Data = "five" | "empty";
 
-const seed = (now: number): McpServer[] => [
+/** The servers; "last used" times count back from `now`, and stay empty until the clock is read. */
+const seed = (now?: number): McpServer[] => [
   {
     id: "forge",
     name: "Forge",
     transport: "http",
     target: "mcp.forge.example/v1",
     status: "connected",
-    lastUsedAt: now - 4 * 60_000,
+    lastUsedAt: now && now - 4 * 60_000,
     tools: [
       { name: "search_issues", description: "Find issues and pull requests by text, label or author.", access: "read", enabled: true, requiresApproval: false },
       { name: "read_file", description: "Read a file at a branch or commit.", access: "read", enabled: true, requiresApproval: false },
@@ -51,7 +52,7 @@ const seed = (now: number): McpServer[] => [
     transport: "http",
     target: "docs.example.com/mcp",
     status: "connected",
-    lastUsedAt: now - 26 * 60_000,
+    lastUsedAt: now && now - 26 * 60_000,
     tools: [
       { name: "search_docs", description: "Search the documentation.", access: "read", enabled: true, requiresApproval: false },
       { name: "get_component", description: "Fetch a component's props and source.", access: "read", enabled: true, requiresApproval: false },
@@ -71,9 +72,16 @@ const seed = (now: number): McpServer[] => [
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function McpServersExample() {
-  const [now] = useState(() => Date.now());
+  const [now, setNow] = useState<number>();
   const [data, setData] = useState<Data>("five");
-  const [servers, setServers] = useState<McpServer[]>(() => seed(now));
+  const [servers, setServers] = useState<McpServer[]>(() => seed());
+  useEffect(() => {
+    const t = Date.now();
+    /* eslint-disable react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches */
+    setNow(t);
+    setServers(seed(t));
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
   const patch = (id: string, fn: (s: McpServer) => McpServer) => setServers((all) => all.map((s) => (s.id === id ? fn(s) : s)));
 
   return (

@@ -100,7 +100,7 @@ const meta: ItemMeta = {
     "A starting point for a subscription page backed by a billing provider: swap the arrays for its API and keep the views.",
   ],
   whenNotToUse: [
-    "One billing section inside a settings page: use [Billing settings](/docs/settings-billing).",
+    "One billing section inside a settings page: use [Billing settings](/docs/settings-layout).",
     "Spend on AI credits and budgets across teams: use [Spend Overview](/docs/template-spend-overview).",
   ],
 };

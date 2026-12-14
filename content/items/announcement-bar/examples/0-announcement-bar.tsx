@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnnouncementBar } from "@/components/ui/some-uiux/blocks/site/announcement-bar";
 import { forgetDismissed } from "@/components/ui/some-uiux/blocks/site/site-utils";
 
@@ -12,11 +12,13 @@ const bar = "overflow-hidden rounded-xl";
 
 export default function AnnouncementBarExample() {
   const [round, setRound] = useState(0);
-  // Fixed offsets from mount: the countdowns tick from here.
-  const [ends] = useState(() => {
+  // Fixed offsets from mount: the countdowns tick from here. The clock is read after mount so the server render matches.
+  const [ends, setEnds] = useState<{ launch: number; maintenance: number }>();
+  useEffect(() => {
     const now = Date.now();
-    return { launch: now + ((26 * 60 + 17) * 60 + 7) * 1000, maintenance: now + 73 * 1000 };
-  });
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setEnds({ launch: now + ((26 * 60 + 17) * 60 + 7) * 1000, maintenance: now + 73 * 1000 });
+  }, []);
 
   const forget = () => {
     IDS.forEach((id) => forgetDismissed(id));
@@ -32,13 +34,13 @@ export default function AnnouncementBarExample() {
         id={IDS[1]}
         tone="accent"
         className={bar}
-        countdown={{ end: ends.launch, label: "Ends in" }}
+        countdown={ends && { end: ends.launch, label: "Ends in" }}
         action={{ label: "Get 30% off", href: "#pricing" }}
         onNavigate={(_, e) => e.preventDefault()}
       >
         Launch week: every plan 30% off.
       </AnnouncementBar>
-      <AnnouncementBar id={IDS[2]} tone="warning" className={bar} countdown={{ end: ends.maintenance, label: "Starts in" }}>
+      <AnnouncementBar id={IDS[2]} tone="warning" className={bar} countdown={ends && { end: ends.maintenance, label: "Starts in" }}>
         Scheduled maintenance on the EU region.
       </AnnouncementBar>
       <AnnouncementBar

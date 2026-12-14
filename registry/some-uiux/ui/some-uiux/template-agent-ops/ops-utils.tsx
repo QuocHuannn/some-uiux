@@ -48,10 +48,11 @@ export function formatClock(ms: number) {
 
 /** A clock that ticks every second; frozen while `paused`. */
 export function useNow(paused = false) {
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
-    if (paused) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
     setNow(Date.now());
+    if (paused) return;
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, [paused]);

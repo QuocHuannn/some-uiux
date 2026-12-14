@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="content-table" type="block" title="Content Table" description="The posts list of a CMS: search, filter chips with counts, and bulk Publish, Schedule and Archive through one async callback with a pending state and an error line." */
 
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { Badge } from "@/components/ui/some-uiux/badge";
 import { Button } from "@/components/ui/some-uiux/button";
@@ -62,7 +62,9 @@ function useWidth<T extends HTMLElement>() {
 
 export function ContentTable({ posts, onBulk, onOpen, onCreate, loading = false, now: nowProp, empty, "aria-label": ariaLabel = "Posts", className }: ContentTableProps) {
   const [ref, width] = useWidth<HTMLDivElement>();
-  const [clock] = useState(() => Date.now());
+  const [clock, setClock] = useState<number | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setClock(Date.now()), []);
   const now = nowProp ?? clock;
   const layout = layoutFor(width);
   const [selected, setSelected] = useState<string[]>([]);
@@ -102,7 +104,8 @@ export function ContentTable({ posts, onBulk, onOpen, onCreate, loading = false,
               </span>
               {layout.phone ? (
                 <span className="truncate text-[11.5px] text-muted-foreground">
-                  {p.author.name} · {age(p.updatedAt, now)}
+                  {p.author.name}
+                  {now !== null && ` · ${age(p.updatedAt, now)}`}
                 </span>
               ) : (
                 <span className="truncate font-mono text-[11.5px] text-muted-foreground">/{p.slug}</span>
@@ -176,7 +179,7 @@ export function ContentTable({ posts, onBulk, onOpen, onCreate, loading = false,
         sortable: true,
         align: "end",
         hideable: false,
-        cell: (p) => <span className="whitespace-nowrap text-muted-foreground tabular-nums">{age(p.updatedAt, now)}</span>,
+        cell: (p) => <span className="whitespace-nowrap text-muted-foreground tabular-nums">{now === null ? "" : age(p.updatedAt, now)}</span>,
       });
     return cols;
   }, [layout.phone, layout.author, layout.tags, titleWidth, now, onOpen]);
@@ -274,7 +277,7 @@ export function ContentTable({ posts, onBulk, onOpen, onCreate, loading = false,
               >
                 <div className="flex flex-col gap-2 p-3">
                   <p className="text-[13px] text-muted-foreground">Choose when the {plural(rows.length, "post")} go live.</p>
-                  <DatePicker variant="inline" time quickPicks={false} min={new Date(now)} value={at} onValueChange={setAt} className="w-full" />
+                  <DatePicker variant="inline" time quickPicks={false} min={now === null ? undefined : new Date(now)} value={at} onValueChange={setAt} className="w-full" />
                   <Button
                     size="sm"
                     variant="secondary"

@@ -210,7 +210,7 @@ function Spend({ node, fmt, className }: { node: AgentTreeNode; fmt: (n: number)
 
 interface Ctx {
   fmt: (n: number) => string;
-  now: number;
+  now: number | null;
   rootId: string;
   selectedId?: string;
   tabId: string;
@@ -265,7 +265,7 @@ function Actions({ node, ctx, icons = true }: { node: AgentTreeNode; ctx: Ctx; i
 function Card({ node, ctx, folded }: { node: AgentTreeNode; ctx: Ctx; folded: boolean }) {
   const s = stateOf(node);
   const kids = node.children?.length ?? 0;
-  const clock = clockOf(node, ctx.now);
+  const clock = ctx.now === null ? null : clockOf(node, ctx.now);
   const selected = ctx.selectedId === node.id;
   const detail = node.activity;
   const share = contextShare(node);
@@ -502,7 +502,7 @@ function ListItem({ row, ctx, density }: { row: ListRow; ctx: Ctx; density: "com
   const logo = density === "roomy" ? 30 : 26;
   const mid = h / 2;
   const kids = node.children?.length ?? 0;
-  const clock = clockOf(node, ctx.now);
+  const clock = ctx.now === null ? null : clockOf(node, ctx.now);
   const pad = (depth - 1) * INDENT;
   const selected = ctx.selectedId === node.id;
   const detail = s === "blocked" || s === "failed" ? node.activity : undefined;
@@ -692,7 +692,7 @@ function DetailsPanel({ node, ctx, handoff, names, onClose }: { node: AgentTreeN
   useEffect(() => {
     ref.current?.focus();
   }, [node.id]);
-  const clock = clockOf(node, ctx.now);
+  const clock = ctx.now === null ? null : clockOf(node, ctx.now);
   const s = stateOf(node);
   const canMessage = ctx.steering && steersOf(node).includes("message");
   const row = (label: string, value: ReactNode) =>
@@ -814,13 +814,16 @@ export function AgentTree({
   const snap = useAgentSnapshot(run);
   const root = useMemo(() => (snap ? treeFromRun(snap) : (nodes?.[0] ?? null)), [snap, nodes]);
 
-  // A live clock: once a second while anything is running, unless `now` fixes it.
-  const [tick, setTick] = useState(() => Date.now());
+  // A live clock: once a second while anything is running, unless `now` fixes it. It starts after mount (null until
+  // then) so the server render matches.
+  const [tick, setTick] = useState<number | null>(null);
   const all = useMemo(() => (root ? flatten(root) : []), [root]);
   const running = all.some((n) => ["busy", "blocked", "idle"].includes(stateOf(n)) && n.endedAt === undefined);
   useEffect(() => {
-    if (nowProp !== undefined || !running) return;
+    if (nowProp !== undefined) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
     setTick(Date.now());
+    if (!running) return;
     const id = setInterval(() => setTick(Date.now()), 1000);
     return () => clearInterval(id);
   }, [nowProp, running]);

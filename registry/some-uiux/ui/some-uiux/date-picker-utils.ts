@@ -148,15 +148,19 @@ export function dateProblem(d: Date, o: { min?: Date; max?: Date; isDateDisabled
   return null;
 }
 
-/** Today, Tomorrow, Next Monday, In a week, In a month. */
+const QUICK_PICKS: { id: string; label: string; at: (t: Date) => Date }[] = [
+  { id: "today", label: "Today", at: (t) => t },
+  { id: "tomorrow", label: "Tomorrow", at: (t) => addDays(t, 1) },
+  { id: "next-monday", label: "Next Monday", at: (t) => addDays(t, ((1 - t.getDay() + 7) % 7) || 7) },
+  { id: "week", label: "In a week", at: (t) => addDays(t, 7) },
+  { id: "month", label: "In a month", at: (t) => addMonths(t, 1) },
+];
+
+/** The default quick picks without their dates, for a render that does not know today yet. */
+export const defaultQuickPickLabels: { id: string; label: string }[] = QUICK_PICKS.map(({ id, label }) => ({ id, label }));
+
+/** Today, Tomorrow, Next Monday, In a week, In a month. Pass `today` when calling while rendering. */
 export function defaultQuickPicks(today = new Date()): DateQuickPick[] {
   const t = startOfDay(today);
-  const toMonday = ((1 - t.getDay() + 7) % 7) || 7;
-  return [
-    { id: "today", label: "Today", date: t },
-    { id: "tomorrow", label: "Tomorrow", date: addDays(t, 1) },
-    { id: "next-monday", label: "Next Monday", date: addDays(t, toMonday) },
-    { id: "week", label: "In a week", date: addDays(t, 7) },
-    { id: "month", label: "In a month", date: addMonths(t, 1) },
-  ];
+  return QUICK_PICKS.map(({ id, label, at }) => ({ id, label, date: at(t) }));
 }

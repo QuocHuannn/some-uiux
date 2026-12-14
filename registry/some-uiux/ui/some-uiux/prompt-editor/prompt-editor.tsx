@@ -1,14 +1,14 @@
 "use client";
 /** @registry name="prompt-editor" type="ui" title="Prompt Editor" description="A prompt field that knows what a prompt is made of: {{variables}} as chips with autocomplete, a suggestion as ghost text for Tab, and a token count against the context limit." */
 
-import { EditorContent, Extension, Node, nodeInputRule, useEditor } from "@tiptap/react";
+import { EditorContent, Extension, Node, nodeInputRule, useEditor, type Editor, type UseEditorOptions } from "@tiptap/react";
 import { Markdown } from "@tiptap/markdown";
 import { Plugin, PluginKey, Selection } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import Placeholder from "@tiptap/extension-placeholder";
 import { Suggestion } from "@tiptap/suggestion";
 import StarterKit from "@tiptap/starter-kit";
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type DependencyList } from "react";
 import { createPortal } from "react-dom";
 import { Kbd } from "@/components/ui/some-uiux/kbd";
 import { cn } from "@/lib/some-uiux/utils";
@@ -187,6 +187,11 @@ interface Popup {
   pick: (name: string) => void;
 }
 
+// Tiptap's useEditor seeds its instance id with Math.random() while rendering (EditorContent too, below), and with immediatelyRender off it has no
+// editor before mount anyway. On the server it is skipped (no editor, the same HTML), so nothing random is read there;
+// the choice is fixed per environment, so the hook order never changes within one.
+const useClientEditor: (options: UseEditorOptions, deps?: DependencyList) => Editor | null = typeof window === "undefined" ? () => null : useEditor;
+
 export function PromptEditor({
   value,
   defaultValue = "",
@@ -302,7 +307,7 @@ export function PromptEditor({
   );
 
   const currentText = useRef<() => string>(() => "");
-  const emit = useCallback((ed: NonNullable<ReturnType<typeof useEditor>>) => {
+  const emit = useCallback((ed: Editor) => {
     const markdown = ed.getMarkdown();
     const text = ed.getText({ blockSeparator: "\n\n" });
     lastMd.current = markdown;
@@ -312,7 +317,7 @@ export function PromptEditor({
     live.current.onChange?.(markdown, details);
   }, []);
 
-  const editor = useEditor({
+  const editor = useClientEditor({
     extensions,
     content: value ?? defaultValue,
     contentType: "markdown",
@@ -434,7 +439,8 @@ export function PromptEditor({
       )}
     >
       <div className={CHROME}>
-        <EditorContent editor={editor} />
+        {/* EditorContent keys itself with Math.random() while rendering: before the editor exists, the same empty div. */}
+        {editor ? <EditorContent editor={editor} /> : <div />}
       </div>
       {footer && (
         <div id={hintId} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border/60 px-3.5 py-2 text-[12px] text-muted-foreground">

@@ -10,14 +10,14 @@
  * - "inline": the panel itself, for a sidebar or a scheduling step.
  * Intl only, no date library. Reuses Calendar from Date Range Picker.
  */
-import { useId, useMemo, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useState, type KeyboardEvent } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { SURFACE } from "./field-class";
 import { Popover } from "./popover";
 import { Calendar } from "./calendar/calendar";
 import { clampDay, outOfBounds, sameDay, startOfDay } from "./calendar/calendar-utils";
 
-import { parseDateInput, withTime, formatDate, timeValue, dateProblem, defaultQuickPicks, type DateQuickPick } from "./date-picker-utils";
+import { parseDateInput, withTime, formatDate, timeValue, dateProblem, defaultQuickPicks, defaultQuickPickLabels, type DateQuickPick } from "./date-picker-utils";
 
 export { dateOrder, parseTime, parseDateInput, withTime, formatDate, timeValue, dateProblem, defaultQuickPicks } from "./date-picker-utils";
 export type { DateQuickPick } from "./date-picker-utils";
@@ -52,7 +52,8 @@ interface PanelProps {
   onClear?: () => void;
   /** Inline: fill the box (the calendar stretches, the footer spans the width at the bottom). */
   fill?: boolean;
-  picks: DateQuickPick[];
+  /** A pick without a date (the default picks before today is known) shows disabled. */
+  picks: (Omit<DateQuickPick, "date"> & { date: Date | null })[];
   time: boolean;
   minuteStep: number;
   min?: Date;
@@ -73,22 +74,22 @@ function Panel({ value, onPick, onClear, picks, time, minuteStep, min, max, isDa
     <div className={cn("flex flex-col sm:flex-row", fill && "flex-1")}>
       {picks.length > 0 && (
         <ul aria-label="Quick picks" className="flex gap-1 overflow-x-auto border-b p-2 [scrollbar-width:none] sm:w-36 sm:flex-col sm:overflow-visible sm:border-r sm:border-b-0">
-          {picks.map((p) => {
-            const on = !!value && sameDay(value, p.date);
+          {picks.map(({ id, label, date }) => {
+            const on = !!value && !!date && sameDay(value, date);
             return (
-              <li key={p.id} className="flex-none">
+              <li key={id} className="flex-none">
                 <button
                   type="button"
-                  disabled={blocked(p.date)}
+                  disabled={!date || blocked(date)}
                   aria-pressed={on}
-                  onClick={() => onPick(keepTime(p.date))}
+                  onClick={() => date && onPick(keepTime(date))}
                   className={cn(
                     "w-full cursor-pointer whitespace-nowrap rounded-lg px-3 py-2 text-left text-[13px] text-muted-foreground transition-colors ease-(--su-ease-out) duration-(--su-dur-fast) hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40",
                     on && "bg-muted font-medium text-foreground",
                     focusRing,
                   )}
                 >
-                  {p.label}
+                  {label}
                 </button>
               </li>
             );
@@ -209,7 +210,17 @@ export function DatePicker({
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
   const hintId = useId();
-  const picks = useMemo(() => (quickPicks === false ? [] : Array.isArray(quickPicks) ? quickPicks : defaultQuickPicks()), [quickPicks]);
+  // Today follows the visitor's clock, which the server cannot know: it is read after mount, and the default quick
+  // picks wait for it (shown disabled until then).
+  const [today, setToday] = useState<Date | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- new Date() is read after mount so the server render matches
+    setToday(startOfDay(new Date()));
+  }, []);
+  const picks = useMemo(
+    () => (quickPicks === false ? [] : Array.isArray(quickPicks) ? quickPicks : today ? defaultQuickPicks(today) : defaultQuickPickLabels.map((p) => ({ ...p, date: null }))),
+    [quickPicks, today],
+  );
   const rules = { min, max, isDateDisabled, locale };
 
   const commit = (d: Date | null) => {
@@ -223,7 +234,7 @@ export function DatePicker({
   const ph = placeholder ?? (time ? "Date and time, e.g. tomorrow 3pm" : "Pick or type a date");
 
   // What the field understood from the draft, and whether it can be used.
-  const parsed = draft !== null && draft.trim() ? parseDateInput(draft, { locale }) : null;
+  const parsed = draft !== null && draft.trim() ? parseDateInput(draft, { locale, today: today ?? undefined }) : null;
   const parsedDate = parsed ? withTime(parsed.date, time ? (parsed.time ?? (value ? { h: value.getHours(), m: value.getMinutes() } : null)) : null) : null;
   const problem = draft !== null && draft.trim() ? (parsedDate ? dateProblem(parsedDate, rules) : "Not a date I can read") : null;
   const bad = invalid || ariaInvalid || !!problem;

@@ -90,8 +90,11 @@ const opening = (start: number): Moment => ({ at: Math.min(3, Math.max(0, start)
 /** The journey opened at `start` (0 plan, 1 tool call, 2 approval, 3 run continues), then live from there. */
 export function ApproveAToolCallDemo({ start }: { start: number }) {
   const [m, setM] = useState<Moment>(() => opening(start));
-  // The run's clock: calls are placed relative to it so their durations read true. Set once on the client.
-  const [t] = useState(() => Date.now() - 4500);
+  // The run's clock: calls are placed relative to it so their durations read true. It is read after mount so the
+  // server render matches; until then the steps and calls count from 0 and no clock time shows.
+  const [t, setT] = useState(0);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setT(Date.now() - 4500), []);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const stop = () => {
     timers.current.forEach(clearTimeout);

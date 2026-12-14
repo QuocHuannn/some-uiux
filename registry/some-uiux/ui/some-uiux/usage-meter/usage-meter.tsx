@@ -204,6 +204,7 @@ export function UsageMeter({
   /* Clock for "Resets in" and the period range: fixed with `now`, else read after mount (the server and the first paint agree). */
   const [clock, setClock] = useState<number | null>(nowProp ?? null);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
     setClock(nowProp ?? Date.now());
   }, [nowProp]);
   const now = clock ?? 0;
@@ -229,7 +230,7 @@ export function UsageMeter({
   /* Daily range. */
   const [ownPeriod, setOwnPeriod] = useState<UsagePeriod>(defaultPeriod);
   const period = periodProp ?? ownPeriod;
-  const days = useMemo(() => (daily ? periodDays(daily, period, now || Date.now()) : []), [daily, period, now]);
+  const days = useMemo(() => (daily && now ? periodDays(daily, period, now) : []), [daily, period, now]);
   const chartData = days.map((d) => ({ day: dayLabel(d.date), value: d.value }));
 
   const pct = hasTotal ? Math.min(100, (used / (total as number)) * 100) : 100;

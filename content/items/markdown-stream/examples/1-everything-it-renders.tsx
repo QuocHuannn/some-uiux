@@ -6,7 +6,7 @@ export const title = "Everything it renders";
 
 const TEXT = `# Release notes, 4.2
 
-A **minor** release with *one* breaking change, ~~two~~ none of them in the public API. See <https://example.com/changelog> or the [migration guide](/docs/getting-started#upgrade).
+A **minor** release with *one* breaking change, ~~two~~ none of them in the public API. See <https://example.com/changelog> or the [migration guide](/docs/installation).
 
 ## What changed
 

@@ -145,7 +145,9 @@ export function ApiKeysSettings({
   locale = "en-US",
 }: ApiKeysSettingsProps) {
   // A snapshot taken on mount when no `now` is given (the clock is not read during render).
-  const [mountNow] = useState(() => Date.now());
+  const [mountNow, setMountNow] = useState<number | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setMountNow(Date.now()), []);
   const now = nowProp ?? mountNow;
   const uid = useId();
   const [creating, setCreating] = useState(false);
@@ -229,9 +231,12 @@ export function ApiKeysSettings({
       ) : (
         <ul className="@container -my-2 divide-y" aria-label="API keys">
           {shown.map((k) => {
-            const state = keyState(k, now);
+            // Until the clock is known: no expiry badge, no idle hint, and an absolute last-used date.
+            const state = now === null ? "active" : keyState(k, now);
             const env = keyEnv(k);
-            const idle = idleDays(k, now, idleAfterDays);
+            const idle = now === null ? null : idleDays(k, now, idleAfterDays);
+            const used = now !== null ? lastUsedInline(k.lastUsedAt, now, locale) : k.lastUsedAt ? shortDate(k.lastUsedAt, locale) : "never";
+            const expiry = now === null ? (k.expiresAt ? "" : " · Never expires") : state === "active" && k.expiresAt ? ` · Expires ${shortDate(k.expiresAt, locale)}` : state === "active" ? " · Never expires" : "";
             const isOpen = open === k.id;
             const detailId = `${uid}-${k.id}`;
             return (
@@ -290,7 +295,7 @@ export function ApiKeysSettings({
                       ))}
                     </div>
                     <p className="text-[12px] text-muted-foreground">
-                      {`Created ${shortDate(k.createdAt, locale)} · Last used ${lastUsedInline(k.lastUsedAt, now, locale)}${state === "active" && k.expiresAt ? ` · Expires ${shortDate(k.expiresAt, locale)}` : state === "active" ? " · Never expires" : ""}`}
+                      {`Created ${shortDate(k.createdAt, locale)} · Last used ${used}${expiry}`}
                     </p>
                     </div>
                     {idle !== null && (
@@ -366,7 +371,7 @@ export function ApiKeysSettings({
 
 const expiryLabel = (d: number | null) => (d === null ? "Never" : d % 365 === 0 ? `${d / 365} year${d === 365 ? "" : "s"}` : `${d} days`);
 
-function KeyDetails({ k, now, locale, usageLabel }: { k: ApiKey; now: number; locale: string; usageLabel: string }) {
+function KeyDetails({ k, now, locale, usageLabel }: { k: ApiKey; now: number | null; locale: string; usageLabel: string }) {
   const usage = k.usage ?? [];
   const W = 160;
   const H = 32;
@@ -379,7 +384,7 @@ function KeyDetails({ k, now, locale, usageLabel }: { k: ApiKey; now: number; lo
         <dt className="text-muted-foreground">Created on</dt>
         <dd>{shortDate(k.createdAt, locale)}</dd>
         <dt className="text-muted-foreground">Last used</dt>
-        <dd className="truncate">{k.lastUsedAt ? `${lastUsed(k.lastUsedAt, now, locale)}${k.lastUsedFrom ? ` from ${k.lastUsedFrom}` : ""}` : "Never"}</dd>
+        <dd className="truncate">{k.lastUsedAt ? `${now === null ? shortDate(k.lastUsedAt, locale) : lastUsed(k.lastUsedAt, now, locale)}${k.lastUsedFrom ? ` from ${k.lastUsedFrom}` : ""}` : "Never"}</dd>
       </dl>
       {usage.length > 1 && (
         <figure className="grid gap-1">

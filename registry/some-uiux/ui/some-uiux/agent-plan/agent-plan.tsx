@@ -154,21 +154,25 @@ function useReducedMotion() {
   return reduced;
 }
 
-/** Re-renders every second while `on`, for live elapsed times. */
+/**
+ * Re-renders every second while `on`, for live elapsed times. Only active steps read the clock, and it starts after
+ * mount: reading it while rendering would not match the server HTML (and fails a Cache Components prerender).
+ */
 function useTick(on: boolean, now: () => number) {
   // The clock goes through a ref, so an inline `now={() => …}` doesn't restart the interval each render.
   const clock = useRef(now);
   useLayoutEffect(() => {
     clock.current = now;
   });
-  const [t, setT] = useState(now);
+  const [t, setT] = useState<number | null>(null);
   useEffect(() => {
     if (!on) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock is read after mount so the server render matches
     setT(clock.current());
     const id = setInterval(() => setT(clock.current()), 1000);
     return () => clearInterval(id);
   }, [on]);
-  return on ? t : now();
+  return t;
 }
 
 /* ── Icons ── */
@@ -329,7 +333,7 @@ function useAnnouncement(steps: PlanStep[], on: boolean): string {
 }
 
 /** A sub-step line: one row, 20px high, so a long list does not jump as it ticks. */
-function SubRow({ sub, now, labels }: { sub: PlanStep; now: number; labels: Labels }) {
+function SubRow({ sub, now, labels }: { sub: PlanStep; now: number | null; labels: Labels }) {
   const s = statusOf(sub);
   const ms = elapsedOf(sub, now);
   const struck = Boolean(sub.replacedBy) || s === "declined";
@@ -362,7 +366,7 @@ function MoreButton({ text, onClick }: { text: string; onClick: () => void }) {
   );
 }
 
-function Substeps({ steps, now, labels, id }: { steps: PlanStep[]; now: number; labels: Labels; id: string }) {
+function Substeps({ steps, now, labels, id }: { steps: PlanStep[]; now: number | null; labels: Labels; id: string }) {
   const [all, setAll] = useState({ earlier: false, more: false });
   const w = foldSubsteps(steps);
   const start = all.earlier ? 0 : w.start;
@@ -392,7 +396,7 @@ function StepRow({
 }: {
   row: Row;
   n: number | undefined;
-  now: number;
+  now: number | null;
   fresh: boolean;
   open: boolean;
   onOpenChange: (id: string, open: boolean) => void;
@@ -512,8 +516,12 @@ function StepRow({
 
 /** The Approve / Decline card under a waiting step. It mounts when the step starts waiting (the Fold mounts on open), so that is when it was asked. */
 function StepGate({ step, gate, labels, onApprove, onDecline }: { step: PlanStep; gate: PlanGate; labels: Labels; onApprove?: (id: string) => void; onDecline?: (id: string) => void }) {
-  // On the visitor's clock: the card counts "just now", "2m ago" from it.
-  const [askedAt] = useState(() => Date.now());
+  // On the visitor's clock: the card counts "just now", "2m ago" from it. Read after mount, as the card's own clock is.
+  const [askedAt, setAskedAt] = useState(0);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setAskedAt(Date.now());
+  }, []);
   return (
     <ApprovalPrompt
       className="mt-2"
@@ -613,7 +621,7 @@ export function AgentPlan({
 
   const startedAt = Math.min(...steps.map((s) => s.startedAt ?? Infinity));
   const endedAt = state === "done" || state === "failed" ? Math.max(...steps.map((s) => s.endedAt ?? s.startedAt ?? 0)) : t;
-  const total = Number.isFinite(startedAt) ? formatElapsed(endedAt - startedAt) : undefined;
+  const total = Number.isFinite(startedAt) && endedAt !== null ? formatElapsed(endedAt - startedAt) : undefined;
 
   const bodyId = useId();
   const summary = planSummary(steps);

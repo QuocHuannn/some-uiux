@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { ShowcaseStage } from "@/components/ui/some-uiux/illustrations/showcase-stage/showcase-stage";
 import { DEPLOY, approvalDemo } from "@/components/ui/some-uiux/illustrations/inspect/inspect";
 import { ApprovalPrompt } from "@/components/ui/some-uiux/approval-prompt/approval-prompt";
@@ -11,7 +11,6 @@ import { ExamplePanel, PRESSED } from "@/components/docs/example-kit";
 
 export const title = "Showcase Stage";
 
-const noop = () => () => {};
 const TOGGLE = "px-2.5 text-muted-foreground shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_14%,transparent)]";
 const ACTORS: Actor[] = [...DEPLOY, { id: "security", type: "agent", label: "Security agent" }, { id: "billing", type: "agent", label: "Billing agent" }];
 
@@ -23,10 +22,11 @@ function Neighbour({ actor, title, detail, now }: { actor: string; title: string
 export default function ShowcaseStageExample() {
   const [still, setStill] = useState(false);
   const [run, setRun] = useState(0);
-  const [now] = useState(() => Date.now());
   // The requests carry times: render them on the client only, so they do not differ from the server's.
-  const mounted = useSyncExternalStore(noop, () => true, () => false);
-  if (!mounted) return <div className="min-h-[24rem]" />;
+  const [now, setNow] = useState<number | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setNow(Date.now()), []);
+  if (now === null) return <div className="min-h-[24rem]" />;
   return (
     <>
       <div className="w-full px-4 py-10 sm:px-8 sm:py-14">

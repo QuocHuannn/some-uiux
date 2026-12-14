@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { RunReviewQueue } from "@/components/ui/some-uiux/run-review-queue/run-review-queue";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Toggle } from "@/components/ui/some-uiux/toggle-group";
@@ -10,7 +10,9 @@ import { SESSION, makeRuns } from "../demo";
 export const title = "Run Review Queue";
 
 export default function RunReviewQueueExample() {
-  const [base] = useState(() => Date.now());
+  const [base, setBase] = useState<number>();
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setBase(Date.now()), []);
   const [run, setRun] = useState(0);
   const [session, setSession] = useState(true);
   const [fail, setFail] = useState(false);
@@ -18,7 +20,7 @@ export default function RunReviewQueueExample() {
   useEffect(() => {
     failRef.current = fail;
   }, [fail]);
-  const [runs] = useState(() => makeRuns(base));
+  const runs = useMemo(() => (base === undefined ? [] : makeRuns(base)), [base]);
 
   const onExport = async () => {
     await new Promise((r) => setTimeout(r, 700));

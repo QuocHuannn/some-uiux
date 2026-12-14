@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SaveState, type SaveStatus } from "@/components/ui/some-uiux/save-state/save-state";
 import { ExamplePanel, PanelControls, PanelRow, PRESSED, UNPRESSED } from "@/components/docs/example-kit"
 
@@ -12,7 +12,9 @@ export default function SaveStateExample() {
   const [state, setState] = useState<SaveStatus>("saved");
   const [variant, setVariant] = useState<"inline" | "pill">("inline");
   const [size, setSize] = useState<"md" | "sm">("md");
-  const [lastSavedAt] = useState(() => Date.now() - 120_000);
+  const [lastSavedAt, setLastSavedAt] = useState<number>();
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setLastSavedAt(Date.now() - 120_000), []);
   return (
     <>
       <div className="flex w-full max-w-[420px] items-center justify-between rounded-xl border bg-background px-4 py-3">

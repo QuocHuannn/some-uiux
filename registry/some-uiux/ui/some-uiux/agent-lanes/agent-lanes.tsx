@@ -40,9 +40,6 @@ const GAP = 6;
 const PAD = 7;
 const AXIS_H = 30;
 const END_PAD = 16;
-/** The wall clock. Blocks are laid out against it at each render on purpose; the strip moves per frame in between. */
-const wallClock = () => Date.now();
-
 type Status = "running" | "waiting" | "done" | "failed";
 
 function fmtDur(ms: number) {
@@ -122,12 +119,23 @@ export function AgentLanes({
    * are clipped there, so they grow smoothly. React re-renders on new data and once a second.
    * Time stands still while the pointer or focus is inside, or a popover is open.
    */
-  const [origin] = useState(() => Date.now());
+  // The origin and the wall clock are read after mount: Date.now() while rendering would not match the server HTML.
+  // Blocks are laid out against `wall`, refreshed on new data and once a second; the strip moves per frame in between.
+  const [originAt, setOriginAt] = useState<number | null>(null);
+  const origin = originAt ?? 0;
+  const [wall, setWall] = useState<number | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setOriginAt(Date.now());
+  }, []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setWall(Date.now());
+  }, [tasks, spans, approvals]);
   // The frozen time: state for render, mirrored in a ref for the frame loop.
   const [frozenAt, setFrozenAt] = useState<number | null>(null);
   const frozenRef = useRef<number | null>(null);
   const stripRef = useRef<HTMLDivElement>(null);
-  const [, setTick] = useState(0);
   const pxPerMs = trackW > 0 ? trackW / range : 0;
   const shiftAt = (t: number) => trackW - (t - origin) * pxPerMs;
   const hasLiveTasks = useMemo(() => tasks.some((t) => !t.outcome), [tasks]);
@@ -147,7 +155,7 @@ export function AgentLanes({
       raf = requestAnimationFrame(loop);
     }
     const iv = setInterval(() => {
-      if (frozenRef.current === null) setTick((x) => (x + 1) % 1e9);
+      if (frozenRef.current === null) setWall(Date.now());
     }, 1000);
     return () => {
       if (raf) cancelAnimationFrame(raf);
@@ -159,20 +167,23 @@ export function AgentLanes({
   const hovering = useRef(false);
   const freeze = () => {
     if (frozenRef.current !== null) return;
-    frozenRef.current = wallClock();
+    // eslint-disable-next-line react-hooks/purity -- runs from pointer and focus handlers, never during render
+    frozenRef.current = Date.now();
     setFrozenAt(frozenRef.current);
   };
   const unfreeze = () => {
     frozenRef.current = null;
     setFrozenAt(null);
-    setTick((x) => (x + 1) % 1e9);
+    setWall(Date.now());
   };
   const thaw = () => {
     if (open) return;
     unfreeze();
   };
 
-  const now = frozenAt ?? wallClock();
+  // Until the clock is read after mount, the lanes show no blocks rather than blocks placed against a made-up time.
+  const ready = frozenAt !== null || wall !== null;
+  const now = frozenAt ?? wall ?? 0;
   const t0 = now - range;
 
   const colors = useMemo(() => actorColors(actors), [actors]);
@@ -191,14 +202,14 @@ export function AgentLanes({
     const agents = [root, ...actors.filter((a) => a !== root)].filter((a): a is Actor => !!a && a.type === "agent");
     let top = 0;
     return agents.map((a) => {
-      const mine = tasks.filter((t) => t.actor === a.id && (t.endedAt ?? now) >= t0);
+      const mine = ready ? tasks.filter((t) => t.actor === a.id && (t.endedAt ?? now) >= t0) : [];
       const { at, rows } = pack(mine, now);
       const h = rows * (BLOCK_H + GAP) - GAP + PAD * 2;
       const lane = { actor: a, tasks: mine, at, top, h };
       top += h;
       return lane;
     });
-  }, [actors, tasks, root, now, t0]);
+  }, [actors, tasks, root, now, t0, ready]);
   const bodyH = lanes.reduce((n, l) => n + l.h, 0);
 
   const where = new Map<string, { y: number }>();

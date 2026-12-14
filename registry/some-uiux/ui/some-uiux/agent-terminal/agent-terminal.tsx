@@ -77,11 +77,13 @@ function StatusIcon({ status }: { status: TerminalStatus }) {
 const seconds = (ms: number) => `${(Math.max(0, ms) / 1000).toFixed(1)} s`;
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
+/** The clock, ticking while `active`; null until mounted so the server render matches. */
 function useNow(active: boolean) {
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
-    if (!active) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
     setNow(Date.now());
+    if (!active) return;
     const t = setInterval(() => setNow(Date.now()), 100);
     return () => clearInterval(t);
   }, [active]);
@@ -101,11 +103,11 @@ function Command({ text }: { text: string }) {
   );
 }
 
-function Row({ c, now, p }: { c: TerminalCommand; now: number; p: AgentTerminalProps }) {
+function Row({ c, now, p }: { c: TerminalCommand; now: number | null; p: AgentTerminalProps }) {
   const play = usePlay(c.status, (prev, next) => (prev === next ? undefined : next === "done" ? "draw" : next === "failed" ? "shake" : undefined));
   const finished = c.status === "done" || c.status === "failed" || c.status === "cancelled";
   const end = c.endedAt ?? now;
-  const dur = c.startedAt !== undefined && (finished || c.status === "running") ? seconds(end - c.startedAt) : undefined;
+  const dur = c.startedAt !== undefined && end !== null && (finished || c.status === "running") ? seconds(end - c.startedAt) : undefined;
   const hasOutput = c.status === "running" || (c.output !== undefined && c.output !== "") || (finished && c.output !== undefined);
   const out = c.output ?? "";
   const n = out === "" ? 0 : out.replace(/\n$/, "").split("\n").length;

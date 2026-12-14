@@ -157,15 +157,18 @@ export function ActivityGraph({
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
 
   // The clock: every 30 seconds, and again whenever a new event arrives.
-  const [clock, setClock] = useState(() => Date.now());
+  // It starts after mount: reading Date.now() while rendering would not match the server HTML.
+  const [clock, setClock] = useState<number | null>(null);
   const lastEventId = events[events.length - 1]?.id;
   useEffect(() => {
     if (nowProp !== undefined) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
     setClock(Date.now());
     const t = setInterval(() => setClock(Date.now()), CLOCK_MS);
     return () => clearInterval(t);
   }, [nowProp, lastEventId]);
-  const now = nowProp ?? clock;
+  // Before the clock starts, no event falls in the window, so the graph renders empty rather than wrong.
+  const now = nowProp ?? clock ?? 0;
 
   const snap = useMemo(
     () => deriveActivity({ actors, objects, events, now, range, currentWindow, currentOf, pairsOf, groupBy }),

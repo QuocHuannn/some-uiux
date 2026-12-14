@@ -106,7 +106,10 @@ interface View {
 }
 
 function useView(scene: SceneId, shape: NotchShape, run: number): [NotchState, (s: NotchState) => void, View] {
-  const t0 = useMemo(() => Date.now(), [scene, shape, run]);
+  // The scene's clock, read after mount and on every change of scene, so the server render matches. A scene starts
+  // once it is set, so no clock shows before then.
+  const [t0, setT0] = useState<number | null>(null);
+  useEffect(() => setT0(Date.now()), [scene, shape, run]);
   const [v, setV] = useState<View>({ state: "compact", phase: "write", left: "Drafting refund", message: "" });
   const [ago, setAgo] = useState(9);
   const [dropped, setDropped] = useState(false);
@@ -114,10 +117,11 @@ function useView(scene: SceneId, shape: NotchShape, run: number): [NotchState, (
   const [left, setLeft] = useState(19);
   const [words, setWords] = useState(0);
   const set = useCallback((patch: Partial<View>) => setV((p) => ({ ...p, ...patch })), []);
-  const startedAt = useMemo(() => new Date(t0 - 42_000), [t0]);
+  const startedAt = useMemo(() => new Date((t0 ?? 0) - 42_000), [t0]);
   const elapsed = (running = true, endedAt?: Date) => <NotchElapsed startedAt={startedAt} running={running} endedAt={endedAt} />;
 
   useEffect(() => {
+    if (t0 === null) return;
     setAgo(9);
     setDropped(false);
     setRaised(false);

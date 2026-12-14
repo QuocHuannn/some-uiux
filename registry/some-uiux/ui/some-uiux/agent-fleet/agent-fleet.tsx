@@ -228,12 +228,14 @@ function useRunSnapshots(runs: AgentRun[] | undefined): AgentSnapshot[] {
   return useSyncExternalStore(subscribe, get, get);
 }
 
+/** The clock: `fixed` when given, else null until mounted (Date.now() is read after mount so the server render matches). */
 function useNow(on: boolean, fixed?: number) {
-  const [t, setT] = useState(() => Date.now());
+  const [t, setT] = useState<number | null>(null);
   useEffect(() => {
-    if (!on || fixed !== undefined) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- resyncs the clock the moment it starts; Date.now cannot run during render
+    if (fixed !== undefined) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
     setT(Date.now());
+    if (!on) return;
     const id = setInterval(() => setT(Date.now()), 1000);
     return () => clearInterval(id);
   }, [on, fixed]);
@@ -1035,7 +1037,7 @@ export function AgentFleet({
     const kids = a.children ?? [];
     const collapsed = isCollapsed(a);
     const tasks = a.steps?.length ?? 0;
-    const time = formatDuration(elapsed(a, now));
+    const time = now === null ? "" : formatDuration(elapsed(a, now));
     const hidden = collapsed ? hiddenStats(a) : null;
     const selected = taskFor?.id === a.id;
     const chip = hidden && (
@@ -1388,7 +1390,7 @@ export function AgentFleet({
           {needs ? `${needs} ${needs === 1 ? "needs" : "need"} you` : ""}
         </span>
         <span className="col-start-3 row-start-2 text-right text-[13px] font-medium text-foreground tabular-nums @[520px]:col-start-5 @[520px]:row-start-1 @[820px]:col-start-6">{formatCost(treeSpend(a))}</span>
-        <span className="hidden text-right text-[12.5px] text-muted-foreground tabular-nums @[820px]:col-start-7 @[820px]:row-start-1 @[820px]:block">{formatDuration(elapsed(a, now))}</span>
+        <span className="hidden text-right text-[12.5px] text-muted-foreground tabular-nums @[820px]:col-start-7 @[820px]:row-start-1 @[820px]:block">{now === null ? "" : formatDuration(elapsed(a, now))}</span>
       </button>
     );
   };
@@ -1437,7 +1439,7 @@ export function AgentFleet({
               <span className="truncate">{sum.text}</span>
             </span>
           }
-          footerRight={<CostTime cost={formatCost(treeSpend(a))} time={formatDuration(elapsed(a, now))} />}
+          footerRight={<CostTime cost={formatCost(treeSpend(a))} time={now === null ? "" : formatDuration(elapsed(a, now))} />}
         />
       </button>
     );
@@ -1530,7 +1532,7 @@ export function AgentFleet({
       )}
 
       {tasksAgent && taskFor && taskFor.anchor.isConnected && (
-        <TasksPopover key={tasksAgent.id} agent={tasksAgent} anchor={taskFor.anchor} now={now} resolve={resolve} onClose={closeTasks} />
+        <TasksPopover key={tasksAgent.id} agent={tasksAgent} anchor={taskFor.anchor} now={now ?? 0} resolve={resolve} onClose={closeTasks} />
       )}
 
       {/* Small screens: tasks as a bottom sheet. */}
@@ -1549,7 +1551,8 @@ export function AgentFleet({
         <ol className="flex flex-col gap-1 py-1">
           {sheet?.steps?.map((s) => {
             const st: FleetState = s.state === "running" ? "running" : s.state === "failed" ? "failed" : "done";
-            const dur = s.startedAt !== undefined ? formatDuration((s.endedAt ?? now) - s.startedAt) : "";
+            const end = s.endedAt ?? now;
+            const dur = s.startedAt !== undefined && end !== null ? formatDuration(end - s.startedAt) : "";
             return (
               <li key={s.id} className="flex items-center gap-3 rounded-lg px-1 py-2">
                 <ToolTile tool={s.tool} />

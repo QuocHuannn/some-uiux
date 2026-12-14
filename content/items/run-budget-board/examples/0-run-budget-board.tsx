@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { RunBudgetBoard } from "@/components/ui/some-uiux/run-budget-board/run-budget-board";
 import { createAgentRun } from "@/lib/some-uiux/run";
 import type { Actor, AgentEvent } from "@/lib/some-uiux/types";
@@ -21,14 +21,12 @@ const ACTORS: Actor[] = [
   { id: "t-huddle", type: "tool", label: "Huddle" },
 ];
 
-function seed(): AgentEvent[] {
-  const now = Date.now();
+function seed(now: number): AgentEvent[] {
   const span = (id: string, from: string, to: string, at: number): AgentEvent[] => [
     { type: "span.start", id, from, to, at },
     { type: "span.end", id, at: at + 400 },
   ];
   return [
-    ...ACTORS.map((actor): AgentEvent => ({ type: "actor", actor })),
     { type: "task.start", id: "dispatch", actor: "dispatcher", title: "Split 48 tickets by topic", at: now - 120_000 },
     { type: "task.end", id: "dispatch", at: now - 108_000, summary: "31 billing and account, 12 shipping and 5 other.", handoffTo: "classifier" },
     { type: "task.start", id: "tone", actor: "tone", title: "Check the tone of 8 replies", at: now - 70_000 },
@@ -50,10 +48,8 @@ function seed(): AgentEvent[] {
 }
 
 export default function RunBudgetBoardExample() {
-  const run = useMemo(() => {
-    const r = createAgentRun();
-    r.emit(seed());
-    return r;
-  }, []);
+  const run = useMemo(() => createAgentRun({ initial: { actors: ACTORS } }), []);
+  // The events carry times, so they are added after mount, where the clock can be read.
+  useEffect(() => run.emit(seed(Date.now())), [run]);
   return <RunBudgetBoard run={run} lazy={false} />;
 }

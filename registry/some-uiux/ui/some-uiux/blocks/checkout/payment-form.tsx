@@ -80,8 +80,11 @@ export function PaymentForm({
   const card = useRef<CardInputHandle>(null);
   // The card fields sit in CardInput; the rest are this form's own inputs.
   const focus = (f: CardField) => (ON_CARD.has(f) ? card.current?.focus(f as CardInputField) : refs.current[f]?.focus());
-  const [clock] = useState(() => Date.now());
-  const errors = validateCard(value, { now: now ?? clock, askEmail, askPostal });
+  const [clock, setClock] = useState<number | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+  useEffect(() => setClock(Date.now()), []);
+  // Before mount no card counts as expired (0 is the epoch); errors only show once a field is touched anyway.
+  const errors = validateCard(value, { now: now ?? clock ?? 0, askEmail, askPostal });
   const shown = (f: CardField) => (touched.has(f) ? errors[f] : undefined);
   const busy = status === "processing";
   const decline = status === "failed" ? declineInfo(error) : null;
@@ -172,7 +175,7 @@ export function PaymentForm({
           onFieldBlur={(f) => leave(f)}
           errors={{ number: shown("number"), expiry: shown("expiry"), cvc: shown("cvc") }}
           disabled={busy}
-          now={now ?? clock}
+          now={now ?? clock ?? undefined}
         />
         <div className={cn("grid gap-3", askPostal && "grid-cols-[1fr_7.5rem]")}>
           <Field id={fid("name")} label="Name on card" error={shown("name")}>

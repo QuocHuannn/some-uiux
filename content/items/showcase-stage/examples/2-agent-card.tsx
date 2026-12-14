@@ -6,10 +6,8 @@ import type { Actor, Span } from "@/lib/some-uiux/types";
 
 export const title = "Agent card";
 
-const span = (id: string, from: string, to: string, summary: string, ms: number): Span => {
-  const startedAt = Date.now() - 30_000;
-  return { id, from, to, startedAt, endedAt: startedAt + ms, outcome: "success", summary };
-};
+// The card shows how long each call took, not when it ran, so the calls can start at a fixed time.
+const span = (id: string, from: string, to: string, summary: string, ms: number): Span => ({ id, from, to, startedAt: 0, endedAt: ms, outcome: "success", summary });
 
 export default function AgentCardExample() {
   const calls = [span("s1", "researcher", "fetch", "pricing page", 412), span("s2", "researcher", "search", "3 results", 286), span("s3", "writer", "researcher", "brief", 1840)];

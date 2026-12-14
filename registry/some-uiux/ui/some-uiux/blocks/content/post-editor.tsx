@@ -171,7 +171,9 @@ export function PostEditor({
   const update = (patch: Partial<PostDraft>) => onDraftChange({ ...draftRef.current, ...patch });
 
   // Clock for "Saved 2m ago".
-  const [tick, setTick] = useState(() => Date.now());
+  const [tick, setTick] = useState<number | null>(null);
+  // Date.now() is read after mount so the server render matches.
+  useEffect(() => setTick(Date.now()), []);
   useEffect(() => {
     if (nowProp !== undefined || saveState !== "saved") return;
     const t = setInterval(() => setTick(Date.now()), 30_000);
@@ -260,7 +262,7 @@ export function PostEditor({
     <p data-save={saveState} role="status" aria-live="polite" className={cn("flex items-center gap-1.5 text-[12.5px]", saveState === "error" ? "text-red-700 dark:text-red-300" : "text-muted-foreground")}>
       {saveState === "idle" && "No changes yet"}
       {saveState === "saving" && "Saving…"}
-      {saveState === "saved" && `Saved ${savedAt ? ago(savedAt, clock) : "just now"}`}
+      {saveState === "saved" && (!savedAt ? "Saved just now" : clock === null ? "Saved" : `Saved ${ago(savedAt, clock)}`)}
       {saveState === "error" && (
         <>
           Not saved

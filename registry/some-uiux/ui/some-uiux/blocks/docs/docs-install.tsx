@@ -6,7 +6,7 @@
  * file to copy with its target path. Also exports the pieces (DocsSteps, DocsStep, DocsCallout,
  * CommandBlock) for any step-by-step guide.
  */
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ClipboardEvent, type ReactNode } from "react";
 import { cn, writeClipboard } from "@/lib/some-uiux/utils";
 import { CodeBlock } from "../../code-block/code-block";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../tabs";
@@ -164,7 +164,14 @@ export function CommandBlock({
         )}
         <CopyBtn text={cmd} kind="command" />
       </div>
-      <div tabIndex={0} role="group" aria-label="Command" className={cn("flex items-baseline gap-2 overflow-x-auto px-4 py-3 font-mono text-[12.5px] leading-relaxed focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring", wrap && "[&_code]:min-w-0 [&_code]:whitespace-pre-wrap! [&_pre]:whitespace-pre-wrap! [&_code]:[overflow-wrap:anywhere] [&_pre]:[overflow-wrap:anywhere] [&_code]:[word-break:normal] [&_pre]:[word-break:normal]")}>
+      <div
+        tabIndex={0}
+        role="group"
+        aria-label="Command"
+        // The word joiners that keep wrapped lines off hyphens are invisible: a hand-selected copy must not carry them into the terminal.
+        onCopy={wrap ? stripJoiners : undefined}
+        className={cn("flex items-baseline gap-2 overflow-x-auto px-4 py-3 font-mono text-[12.5px] leading-relaxed focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring", wrap && "[&_code]:min-w-0 [&_code]:whitespace-pre-wrap! [&_pre]:whitespace-pre-wrap! [&_code]:[overflow-wrap:anywhere] [&_pre]:[overflow-wrap:anywhere] [&_code]:[word-break:normal] [&_pre]:[word-break:normal]")}
+      >
         <span aria-hidden="true" className="text-muted-foreground select-none">
           $
         </span>
@@ -172,6 +179,13 @@ export function CommandBlock({
       </div>
     </div>
   );
+}
+
+function stripJoiners(e: ClipboardEvent<HTMLDivElement>) {
+  const text = window.getSelection()?.toString();
+  if (!text) return;
+  e.preventDefault();
+  e.clipboardData.setData("text/plain", text.replace(/\u2060/g, ""));
 }
 
 /** A file to copy: its target path, a copy button and the code (folded past ~16 lines). */
