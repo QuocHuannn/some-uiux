@@ -43,6 +43,7 @@ export function siteFooterColumns(counts: { components: number; blocks: number; 
         { label: "FAQ", href: "/#faq" },
         { label: "Issues", href: ISSUES_URL, external: true },
         { label: "Contact", href: `mailto:${SUPPORT_EMAIL}` },
+        { label: "Privacy", href: "/privacy" },
         { label: "GitHub", href: REPO_URL, external: true },
       ],
     },

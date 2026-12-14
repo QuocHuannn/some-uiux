@@ -14,6 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/flows",
     "/wallpapers",
     "/sponsor",
+    "/privacy",
     ...visiblePages().map((p) => `/docs/${p.slug}`),
     ...visibleGroupSlugs().map((g) => `/docs/group/${g}`),
     ...(await listFlows()).map((f) => `/flows/${f.slug}`),
