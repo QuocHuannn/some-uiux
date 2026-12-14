@@ -11,7 +11,7 @@ import { Spinner } from "@/components/ui/some-uiux/spinner";
 import { AuthRequestError, sendMagicLink, signInSocial } from "@/lib/auth/client";
 import { loadProviders, useAuth } from "@/lib/auth/store";
 
-/** copy: copying code needs an account. admin: the email form for the admins' own addresses, even before email sign-in is public. */
+/** copy: seeing or copying code needs an account. admin: the email form for the admins' own addresses, even before email sign-in is public. */
 export type SignInReason = "default" | "copy" | "admin";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -105,10 +105,10 @@ export function SignInDialog({ open, onOpenChange, reason = "default" }: { open:
       onOpenChange={close}
       size="sm"
       sheet
-      title={reason === "copy" ? "Sign in to copy code" : reason === "admin" ? "Admin sign-in" : "Sign in to some-uiux"}
+      title={reason === "copy" ? "Sign in to get the code" : reason === "admin" ? "Admin sign-in" : "Sign in to some-uiux"}
       description={
         reason === "copy"
-          ? `Previews stay free to explore. Copying code takes a free account: ${how}.`
+          ? `Previews stay free to explore. Viewing and copying code takes a free account: ${how}.`
           : reason === "admin"
             ? `For the site's admins: ${how}. Email links only go to admin addresses for now.`
             : how

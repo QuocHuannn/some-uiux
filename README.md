@@ -175,7 +175,7 @@ Any React 19 project with Tailwind CSS v4 and shadcn/ui set up: Next.js, Vite, R
 </details>
 
 <details>
-<summary><b>Why does the website ask me to sign in to copy code?</b></summary>
+<summary><b>Why does the website ask me to sign in to see or copy code?</b></summary>
 <br />
 
 Signing in (Google, GitHub or email) on the website helps me see who uses the kit and keeps the project going. You never need an account for the real thing: the shadcn CLI, the registry and this repository are open to everyone.
@@ -228,7 +228,7 @@ pnpm dev                 # http://localhost:3000 (regenerates the content index 
 | `pnpm registry:check -- --only button,agent-graph` | Installs items into a fresh Next.js app and type-checks them. Slow without `--only`. |
 | `pnpm build` | `gen`, `registry:build`, then `next build`. |
 
-Optional environment variables: `NEXT_PUBLIC_SITE_URL` (the site and registry URL, used in install commands), `NEXT_PUBLIC_REPO_URL` (shows the GitHub links) and `NEXT_PUBLIC_AUTH_URL` (the sign-in service for the website's copy button; when unset, copying works without sign-in).
+Optional environment variables: `NEXT_PUBLIC_SITE_URL` (the site and registry URL, used in install commands), `NEXT_PUBLIC_REPO_URL` (shows the GitHub links) and `NEXT_PUBLIC_AUTH_URL` (the sign-in service for the website's Code tab and copy buttons; when unset, both work without sign-in).
 
 | Path | What |
 | --- | --- |

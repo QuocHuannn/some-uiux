@@ -6,7 +6,7 @@ Two switches:
 - **Build:** `NEXT_PUBLIC_AUTH_URL=/api/auth` (production deploy). Unset (dev, forks, previews): every piece below is inert, copies work directly, no account control renders and nothing is requested from `/api`.
 - **Runtime:** with the build switch on, the site reads `GET /api/auth/providers` on load and enforces the gate only while a sign-in method works for every reader (`social` non-empty or `magicLink: true`). The owner turns the gate on by adding OAuth or SMTP credentials to the Worker; no rebuild. If the endpoint fails, the gate stays open. `/admin` always offers email sign-in for the `ADMIN_EMAILS` addresses.
 
-What gets gated: copying an item's **code** (example code tab, manual-install files), its **agent prompt**, the page **as Markdown**, and the **hand-offs to Claude/ChatGPT**. What stays open: previews, the docs, every **install command** (the CLI registry `/r/*.json` is open anyway), "Copy link", the MCP setup, "View source on GitHub", the homepage theme playground's CSS, and code blocks in prose docs (setup instructions).
+What gets gated: opening an example's **Code tab** (and the "View code" button under the first example), copying an item's **code** (example code tab, manual-install files), its **agent prompt**, the page **as Markdown**, and the **hand-offs to Claude/ChatGPT**. What stays open: previews, the docs, reading the manual-install files, every **install command** (the CLI registry `/r/*.json` is open anyway), "Copy link", the MCP setup, "View source on GitHub", the homepage theme playground's CSS, and code blocks in prose docs (setup instructions).
 
 ## The API
 
@@ -17,9 +17,10 @@ import { CodeGate, useCodeGate } from "@/components/auth/code-gate";
 ```
 
 - `<AuthProvider>`: mount once around the site. Holds the sign-in dialog and the star prompt; reads the session after hydration (server HTML never depends on it). `/admin` and `/account` mount their own; a root-level one wins and the inner ones become pass-through.
-- `useCodeGate(meta?)` → `{ run, allow, locked, status, signIn }`
+- `useCodeGate(meta?)` → `{ run, view, allow, locked, status, signIn }`
   - `await gate.run(() => copy(text), meta?)`: runs the action when allowed (signed in, gate off, or the Worker unreachable: the gate fails open), else opens the sign-in dialog and returns `undefined`. Call it straight from the click handler: when the session is known the action runs synchronously, which the clipboard needs.
   - `gate.allow(meta?)`: the same decision synchronously, for a link, a menu row or a `getText` callback. `false` = stop, the dialog is open.
+  - `await gate.view(() => openCode())`: the same decision for revealing code instead of copying it. Never counted, no star prompt. `gate.locked` is true while a reveal would be refused.
   - A signed-in copy is counted (`POST /api/events`, `copy_code` with `item` + `kind`) and may bring up the star prompt (first gated copy per browser; never again after a click or two "Maybe later").
   - `meta = { item: "<docs slug>", kind: "source" | "example" | "file" | "prompt" | "markdown" | "ai_handoff" }`.
 - `<CodeGate item kind match?>`: gates clicks inside it without editing the wrapped component (capture phase, `display: contents`, no layout change). `match` is a CSS selector so only clicks on matching elements are gated (e.g. the Copy button of a card that also has tabs). Without `match` every click in its React subtree is gated, including rows of menus it renders through portals.
@@ -58,7 +59,7 @@ actions={
 
 `CopyBtn` (≈ line 36): add `data-copy={kind ?? "file"}` to its `<button>` (values: `command` for the CLI command, `prompt` for PromptBlock, `file` for a manual-install file).
 
-### 5. `src/components/docs/example-card.tsx`: gate the example code Copy
+### 5. `src/components/docs/example-card.tsx`: gate the example's Code tab and its Copy
 
 Wrap the `<DocsPreview …>` element built in `card`:
 
@@ -70,6 +71,15 @@ const card = (
   </CodeGate>
 );
 ```
+
+The card owns the open tab, so the Code tab and "View code" go through `gate.view`, and the tab it hands `DocsPreview` falls back to Preview while `gate.locked`:
+
+```tsx
+const { view, locked } = useCodeGate();
+<DocsPreview tab={locked ? "preview" : tab} onTabChange={(t) => (t === "code" ? void view(() => setTab("code")) : setTab("preview"))} … />
+```
+
+The code is still in the page's static HTML and in the open registry, so this is a prompt to sign in, not access control.
 
 `TemplateShowcase` renders an `ExampleCard`, so templates are covered by this edit.
 

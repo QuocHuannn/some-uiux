@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import { CodeGate } from "@/components/auth/code-gate";
+import { CodeGate, useCodeGate } from "@/components/auth/code-gate";
 import { DocsPreview, type DocsPreviewStage, type PreviewTheme } from "@/components/ui/some-uiux/blocks/docs/docs-preview";
 import type { PreviewViewport } from "@/components/ui/some-uiux/blocks/docs/docs-utils";
 import { TOKEN_CLASS, tokenize } from "@/components/ui/some-uiux/code-block/code-block-utils";
@@ -41,13 +41,17 @@ export function ExampleCard({ slug, n, title, code, flush, children, previewThem
   const [hasPanel, setHasPanel] = useState(false);
   const ctx = useMemo(() => ({ slot, request: () => setHasPanel(true) }), [slot]);
   const [tab, setTab] = useState<"preview" | "code">("preview");
+  // The code needs an account once the gate is on: opening it signed out brings up the sign-in dialog instead, and a
+  // reader who signs out on the Code tab is back on Preview.
+  const { view, locked } = useCodeGate();
+  const shown = locked ? "preview" : tab;
   const box = useRef<HTMLDivElement>(null);
   const stageProp = useMemo<DocsPreviewStage | undefined>(
     () => stage && { value: stage, label: HERO_STAGE_LABEL[stage], render: (preview) => <HeroStage kind={stage}>{preview}</HeroStage> },
     [stage],
   );
 
-  // Copying the code tab needs an account once the gate is on; the tabs, preview and its controls stay free.
+  // Copying is gated here as well, so a signed-in copy is counted; the preview and its controls stay free.
   const card = (
     <CodeGate item={slug} kind="example" match='[data-copy="code"]'>
     <DocsPreview
@@ -64,8 +68,8 @@ export function ExampleCard({ slug, n, title, code, flush, children, previewThem
       previewTheme={previewTheme}
       onPreviewThemeChange={onPreviewThemeChange}
       minHeight={minHeight}
-      tab={tab}
-      onTabChange={setTab}
+      tab={shown}
+      onTabChange={(t) => (t === "code" ? void view(() => setTab("code")) : setTab("preview"))}
       stage={stageProp}
       panel={hasPanel ? <div ref={setSlot} /> : undefined}
       frame={({ theme, stage: on }) => `/preview/${slug}/${n}?theme=${theme}${on ? `&stage=${on}` : ""}`}
@@ -80,14 +84,16 @@ export function ExampleCard({ slug, n, title, code, flush, children, previewThem
       {peek ? (
         <div ref={box} className="flex min-w-0 flex-col">
           {card}
-          {tab === "preview" && (
+          {shown === "preview" && (
             <CodePeek
               code={code}
-              onOpen={() => {
-                setTab("code");
-                // Keyboard focus follows to the tab that now shows the code, so the reader is where the code is.
-                requestAnimationFrame(() => box.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus());
-              }}
+              onOpen={() =>
+                void view(() => {
+                  setTab("code");
+                  // Keyboard focus follows to the tab that now shows the code, so the reader is where the code is.
+                  requestAnimationFrame(() => box.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus());
+                })
+              }
             />
           )}
         </div>

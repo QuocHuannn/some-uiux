@@ -75,7 +75,7 @@ export function AccountPanel() {
           <Empty
             bordered
             title="You're not signed in"
-            description="Sign in to copy code from the site. Previews and docs need no account."
+            description="Sign in to view and copy code on the site. Previews and docs need no account."
             actions={ui && <Button onClick={() => ui.openSignIn()}>Sign in</Button>}
           />
         ) : (

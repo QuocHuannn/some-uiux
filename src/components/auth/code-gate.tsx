@@ -15,7 +15,7 @@ export interface CopyMeta {
 
 export interface CodeGate {
   /**
-   * Runs a copy (or a code reveal) when the reader may: signed in, or the gate is off (no sign-in method open to
+   * Runs a copy when the reader may: signed in, or the gate is off (no sign-in method open to
    * everyone yet) or unreachable. Signed out, it
    * opens the sign-in dialog instead and returns undefined. Before the session is known it waits for it. Call it
    * straight from the click handler: when the session is known the action runs in the same task, as the clipboard
@@ -23,15 +23,20 @@ export interface CodeGate {
    */
   run: <T>(action: () => T | Promise<T>, meta?: CopyMeta) => Promise<T | undefined>;
   /**
+   * Reveals code (the Code tab, "View code") on the same terms as `run`: signed out with the gate on, the sign-in
+   * dialog opens instead. A reveal is not a copy: it is never counted and never brings up the star prompt.
+   */
+  view: (reveal: () => void) => Promise<void>;
+  /**
    * The same decision, synchronously, for handlers that cannot wait (a link, a menu row, a getText callback): false
    * means "stop, the sign-in dialog is open"; true means go ahead (counted when signed in). Before the session is
    * known it answers true, uncounted, rather than swallow the click.
    */
   allow: (meta?: CopyMeta) => boolean;
-  /** Signed out with the gate on: a copy would ask to sign in (for a lock icon or a "Sign in to copy" label). */
+  /** Signed out with the gate on: a copy or a reveal would ask to sign in (for a lock icon or a "Sign in" label). */
   locked: boolean;
   status: AuthStatus;
-  /** Opens the sign-in dialog explaining that copying needs an account. */
+  /** Opens the sign-in dialog explaining that the code needs an account. */
   signIn: () => void;
 }
 
@@ -51,7 +56,7 @@ function decide(ui: AuthUi | null, meta: CopyMeta | undefined): boolean {
 }
 
 /**
- * The sign-in gate for copy actions. `meta` names what is copied (override it per call), so a signed-in copy is
+ * The sign-in gate for code: copying it and revealing it. `meta` names what is copied (override it per call), so a signed-in copy is
  * counted (POST /api/events) and may bring up the star prompt. Without an <AuthProvider> above, or with
  * NEXT_PUBLIC_AUTH_URL unset, every action runs as if there were no gate.
  */
@@ -81,10 +86,25 @@ export function useCodeGate(meta?: CopyMeta): CodeGate {
     [ui, item, kind],
   );
 
+  const view = useCallback(
+    async (reveal: () => void): Promise<void> => {
+      if (ui) {
+        let state = getAuthState();
+        if (state.status === "idle" || state.status === "loading") state = await sessionReady();
+        if (state.status === "signed-out" && state.gate) {
+          ui.openSignIn("copy");
+          return;
+        }
+      }
+      reveal();
+    },
+    [ui],
+  );
+
   const allow = useCallback((override?: CopyMeta) => decide(ui, override ?? (item && kind ? { item, kind } : undefined)), [ui, item, kind]);
   const signIn = useCallback(() => ui?.openSignIn("copy"), [ui]);
 
-  return { run, allow, locked: !!ui && gate && status === "signed-out", status, signIn };
+  return { run, view, allow, locked: !!ui && gate && status === "signed-out", status, signIn };
 }
 
 /**
