@@ -397,7 +397,16 @@ export async function ItemPage({ slug }: { slug: string }) {
               {builtFrom.map((w) => {
                 const body = (
                   <>
-                    <Thumb slug={w.slug} n={0} small fallback={<PicFallback category={PAGES[w.slug]?.category ?? w.slug} />} className="aspect-[16/10] border-b" />
+                    {/* Pictures exist only for pages with examples: a prose page or a part of another page goes straight to the fallback. */}
+                    {EXAMPLES[w.slug]?.length ? (
+                      <Thumb slug={w.slug} n={0} small fallback={<PicFallback category={PAGES[w.slug]?.category ?? w.slug} />} className="aspect-[16/10] border-b" />
+                    ) : (
+                      <div aria-hidden="true" className="relative aspect-[16/10] overflow-hidden border-b bg-background">
+                        <div className="absolute inset-0">
+                          <PicFallback category={PAGES[w.slug]?.category ?? w.slug} />
+                        </div>
+                      </div>
+                    )}
                     <span className="flex flex-col gap-0.5 px-4 py-3">
                       <span className="text-[14px] font-medium">{w.title}</span>
                       <span className="text-[13px] leading-snug text-muted-foreground">{w.note}</span>

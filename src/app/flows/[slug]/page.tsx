@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { InstallCommand } from "@/components/landing/install-command";
 import { CONTAINER, FOCUS } from "@/components/landing/section";
+import { SITE_NAME, SOCIAL_IMAGE } from "@/lib/site";
 import { cn } from "@/lib/some-uiux/utils";
 import { FilmStripLinks } from "../_components/film-strip";
 import { FlowViewer } from "../_components/flow-viewer";
@@ -16,7 +17,14 @@ export const generateStaticParams = async () => (await listFlows()).map((f) => (
 export async function generateMetadata({ params }: PageProps<"/flows/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const flow = (await listFlows()).find((f) => f.slug === slug);
-  return flow ? { title: `${flow.title} flow`, description: flow.description, alternates: { canonical: `/flows/${slug}` } } : {};
+  if (!flow) return {};
+  const title = `${flow.title} flow`;
+  return {
+    title,
+    description: flow.description,
+    alternates: { canonical: `/flows/${slug}` },
+    openGraph: { type: "article", siteName: SITE_NAME, url: `/flows/${slug}`, title, description: flow.description, images: [SOCIAL_IMAGE] },
+  };
 }
 
 const EYEBROW = "font-mono text-[11px] tracking-[0.1em] uppercase";

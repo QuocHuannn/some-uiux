@@ -4,6 +4,7 @@ import { ItemPage } from "@/components/docs/item-page";
 import { ProsePage } from "@/components/docs/prose-page";
 import { loadProse } from "@/content/loaders.generated";
 import { getPage, visiblePages } from "@/lib/docs";
+import { SITE_NAME, SOCIAL_IMAGE } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -11,7 +12,10 @@ export const generateStaticParams = () => visiblePages().map((p) => ({ slug: p.s
 
 export async function generateMetadata({ params }: PageProps<"/docs/[slug]">): Promise<Metadata> {
   const page = getPage((await params).slug);
-  return page ? { title: page.title, description: page.description } : {};
+  if (!page) return {};
+  const { title, description } = page;
+  // openGraph replaces the layout's whole object, so it carries the site name and picture again.
+  return { title, description, openGraph: { type: "article", siteName: SITE_NAME, url: `/docs/${page.slug}`, title, description, images: [SOCIAL_IMAGE] } };
 }
 
 export default async function DocsPage({ params }: PageProps<"/docs/[slug]">) {

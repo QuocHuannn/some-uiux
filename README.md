@@ -95,7 +95,7 @@ npx shadcn@latest add https://someuiux.ventrarocket.vn/r/button.json
 npx shadcn@latest add https://someuiux.ventrarocket.vn/r/agent-plan.json
 ```
 
-Each item lands under `components/ui/some-uiux/<name>`, its shared code under `lib/some-uiux`, and any some-uiux items it depends on are installed with it. Then use it:
+Each item lands under `components/ui/some-uiux/` (most in their own folder, such as `components/ui/some-uiux/agent-plan/`), its shared code under `lib/some-uiux`, and any some-uiux items it depends on are installed with it. Then use it:
 
 ```tsx
 import { ApprovalPrompt } from "@/components/ui/some-uiux/approval-prompt/approval-prompt";
@@ -178,7 +178,7 @@ Any React 19 project with Tailwind CSS v4 and shadcn/ui set up: Next.js, Vite, R
 <summary><b>Why does the website ask me to sign in to copy code?</b></summary>
 <br />
 
-Signing in (Google, GitHub or email) on the website helps me see who uses the kit and keeps the project going. You never need an account for the real thing: the shadcn CLI, the registry and this repository are open to everyone.
+Signing in (GitHub or email) on the website helps me see who uses the kit and keeps the project going. You never need an account for the real thing: the shadcn CLI, the registry and this repository are open to everyone.
 
 </details>
 

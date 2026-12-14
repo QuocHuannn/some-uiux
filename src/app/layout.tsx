@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { AuthProvider } from "@/components/auth/auth-provider";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL, SOCIAL_IMAGE } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${SITE_NAME}: the UI kit for AI products`, template: `%s · ${SITE_NAME}` },
   description: "React and Tailwind components, blocks and templates for AI products, copied into your repo with the shadcn CLI.",
+  openGraph: { type: "website", siteName: SITE_NAME, url: "/", images: [SOCIAL_IMAGE] },
+  twitter: { card: "summary_large_image", images: [SOCIAL_IMAGE.url] },
 };
 
 // Sets the `dark` class before first paint from the saved choice (localStorage "theme"), else the system theme.
