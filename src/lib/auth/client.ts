@@ -120,7 +120,22 @@ export function adminExportUrl(table: "users" | "events", params: Record<string,
   return `${apiUrl()}/admin/export?${q}`;
 }
 
+/** DELETE on the role-checked admin API, e.g. `/sessions/<id>` to sign one session out. Resolves on 204. */
+export function adminDelete(path: string): Promise<void> {
+  return request<void>(`${apiUrl()}/admin${path}`, { method: "DELETE", headers: { Accept: "application/json" } });
+}
+
+export type AdminActionName = "ban-user" | "unban-user" | "revoke-user-sessions" | "remove-user" | "set-role";
+
+/** The body of a Better Auth admin action. Ban: `banReason` is optional and `banExpiresIn` is in seconds (left out: permanent). */
+export interface AdminActionBody {
+  userId: string;
+  role?: "admin" | "user";
+  banReason?: string;
+  banExpiresIn?: number;
+}
+
 /** Better Auth's admin actions: ban-user, unban-user, revoke-user-sessions, remove-user, set-role. */
-export function adminAction(action: "ban-user" | "unban-user" | "revoke-user-sessions" | "remove-user" | "set-role", body: Record<string, unknown>): Promise<unknown> {
+export function adminAction(action: AdminActionName, body: AdminActionBody): Promise<unknown> {
   return request(`${authUrl()}/admin/${action}`, { method: "POST", body: JSON.stringify(body) });
 }

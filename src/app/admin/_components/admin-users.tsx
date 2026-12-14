@@ -2,53 +2,34 @@
 
 import { useState } from "react";
 import { Download, MoreHorizontal } from "lucide-react";
-import { Alert } from "@/components/ui/some-uiux/alert";
 import { Avatar } from "@/components/ui/some-uiux/avatar";
 import { Badge } from "@/components/ui/some-uiux/badge";
 import { Button, buttonClass } from "@/components/ui/some-uiux/button";
 import { DataTable, type DataColumn } from "@/components/ui/some-uiux/data-table/data-table";
-import { Dialog } from "@/components/ui/some-uiux/dialog";
 import { Menu, type MenuItem } from "@/components/ui/some-uiux/menu";
-import { useToast } from "@/components/ui/some-uiux/toast";
-import { adminAction, adminExportUrl } from "@/lib/auth/client";
-import { formatDate, PROVIDER_LABEL, type AdminUser } from "./types";
+import { adminExportUrl } from "@/lib/auth/client";
+import { UserDrawer } from "./admin-user-drawer";
+import { LoadError } from "./shared";
+import { formatDate, PROVIDER_LABEL, type AdminUser, type UserDetail } from "./types";
 import { useAdminData } from "./use-admin-data";
+import { useUserActions, type QuickAction } from "./user-actions";
 
 const LIMIT = 1000;
 
-type Action = "events" | "promote" | "demote" | "ban" | "unban" | "revoke" | "delete";
-
-/** Every user (newest first, up to 1,000) with search, sort, and the admin actions per row. */
+/** Every user (newest first, up to 1,000) with search, sort, the admin actions per row, and a details drawer. */
 export function AdminUsers({ selfId, onViewEvents }: { selfId: string; onViewEvents: (user: { id: string; email: string }) => void }) {
-  const toast = useToast();
   const { data, error, reload } = useAdminData<{ total: number; users: AdminUser[] }>(`/users?limit=${LIMIT}&sort=created&dir=desc`);
   const users = data?.users ?? null;
   const total = data?.total ?? 0;
-  const [confirm, setConfirm] = useState<AdminUser | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const detail = useAdminData<UserDetail>(detailId ? `/users/${encodeURIComponent(detailId)}` : null);
 
-  const act = async (user: AdminUser, action: Exclude<Action, "events" | "delete"> | "delete-confirmed") => {
-    const done: Record<typeof action, [string, () => Promise<unknown>]> = {
-      promote: [`${user.email} is now an admin`, () => adminAction("set-role", { userId: user.id, role: "admin" })],
-      demote: [`${user.email} is no longer an admin`, () => adminAction("set-role", { userId: user.id, role: "user" })],
-      ban: [`${user.email} is banned and signed out`, () => adminAction("ban-user", { userId: user.id })],
-      unban: [`${user.email} is unbanned`, () => adminAction("unban-user", { userId: user.id })],
-      revoke: [`${user.email} is signed out everywhere`, () => adminAction("revoke-user-sessions", { userId: user.id })],
-      "delete-confirmed": [`${user.email} was deleted`, () => adminAction("remove-user", { userId: user.id })],
-    };
-    const [message, run] = done[action];
-    setBusy(true);
-    try {
-      await run();
-      toast({ title: message, tone: "success" });
-      reload();
-    } catch (e) {
-      toast({ title: "That didn't work", description: (e as Error).message, tone: "danger" });
-    } finally {
-      setBusy(false);
-      setConfirm(null);
-    }
-  };
+  const actions = useUserActions((action, user) => {
+    reload();
+    if (user.id !== detailId) return;
+    if (action === "remove-user") setDetailId(null);
+    else detail.reload();
+  });
 
   const columns: DataColumn<AdminUser>[] = [
     {
@@ -120,36 +101,45 @@ export function AdminUsers({ selfId, onViewEvents }: { selfId: string; onViewEve
       align: "end",
       searchable: false,
       hideable: false,
-      width: 56,
+      width: 120,
       cell: (u) => {
         const self = u.id === selfId;
         const admin = u.role.includes("admin");
         const items: MenuItem[] = [
+          { id: "details", label: "Details" },
           { id: "events", label: "View events" },
           admin ? { id: "demote", label: "Remove admin", disabled: self } : { id: "promote", label: "Make admin" },
-          u.banned ? { id: "unban", label: "Unban" } : { id: "ban", label: "Ban", disabled: self },
+          u.banned ? { id: "unban", label: "Unban" } : { id: "ban", label: "Ban…", disabled: self },
           { id: "revoke", label: "Sign out everywhere" },
           { id: "delete", label: "Delete user…", danger: true, disabled: self },
         ];
         return (
-          <Menu
-            aria-label={`Actions for ${u.email}`}
-            align="end"
-            items={items}
-            onSelect={(item) => {
-              const id = item.id as Action;
-              if (id === "events") onViewEvents({ id: u.id, email: u.email });
-              else if (id === "delete") setConfirm(u);
-              else void act(u, id);
-            }}
-            trigger={<Button variant="ghost" size="sm" aria-label={`Actions for ${u.email}`} icon={<MoreHorizontal aria-hidden="true" />} disabled={busy} />}
-          />
+          // The row opens the drawer on click; the buttons here do their own thing.
+          <span className="inline-flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+            <Button variant="ghost" size="sm" onClick={() => setDetailId(u.id)} aria-label={`Details for ${u.email}`}>
+              Details
+            </Button>
+            <Menu
+              aria-label={`Actions for ${u.email}`}
+              align="end"
+              items={items}
+              onSelect={(item) => {
+                const id = item.id;
+                if (id === "details") setDetailId(u.id);
+                else if (id === "events") onViewEvents({ id: u.id, email: u.email });
+                else if (id === "ban") actions.askBan(u);
+                else if (id === "delete") actions.askDelete(u);
+                else void actions.run(u, id as QuickAction);
+              }}
+              trigger={<Button variant="ghost" size="sm" aria-label={`Actions for ${u.email}`} icon={<MoreHorizontal aria-hidden="true" />} disabled={actions.busy} />}
+            />
+          </span>
         );
       },
     },
   ];
 
-  if (error) return <Alert tone="danger" title="Couldn't load users" action={{ label: "Retry", onClick: reload }}>{error}</Alert>;
+  if (error) return <LoadError what="users" error={error} retry={reload} />;
 
   return (
     <>
@@ -163,6 +153,7 @@ export function AdminUsers({ selfId, onViewEvents }: { selfId: string; onViewEve
         noun={["user", "users"]}
         defaultSort={[{ id: "createdAt", desc: true }]}
         pageSize={25}
+        onRowClick={(u) => setDetailId(u.id)}
         toolbar={
           <a href={adminExportUrl("users")} className={buttonClass("secondary", "sm")} download>
             <Download aria-hidden="true" />
@@ -171,23 +162,21 @@ export function AdminUsers({ selfId, onViewEvents }: { selfId: string; onViewEve
         }
         empty={<p className="py-10 text-center text-muted-foreground">No users yet.</p>}
       />
-      <Dialog
-        open={confirm !== null}
-        onOpenChange={(open) => !open && setConfirm(null)}
-        size="sm"
-        title="Delete this user?"
-        description={confirm ? `${confirm.email}, their sessions, linked sign-ins and events are removed for good.` : undefined}
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setConfirm(null)} data-autofocus="">
-              Cancel
-            </Button>
-            <Button variant="destructive" loading={busy} onClick={() => confirm && void act(confirm, "delete-confirmed")}>
-              Delete user
-            </Button>
-          </>
-        }
+      <UserDrawer
+        open={detailId !== null}
+        onClose={() => setDetailId(null)}
+        data={detail.data}
+        error={detail.error}
+        reload={detail.reload}
+        selfId={selfId}
+        actions={actions}
+        onChanged={reload}
+        onViewEvents={(u) => {
+          setDetailId(null);
+          onViewEvents(u);
+        }}
       />
+      {actions.dialogs}
     </>
   );
 }

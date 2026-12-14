@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { LockKeyhole, PlugZap, ShieldAlert, UserRound } from "lucide-react";
 import { useAuthUi } from "@/components/auth/auth-provider";
 import { Button } from "@/components/ui/some-uiux/button";
@@ -9,9 +9,14 @@ import { Skeleton } from "@/components/ui/some-uiux/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/some-uiux/tabs";
 import { ToastProvider } from "@/components/ui/some-uiux/toast";
 import { isAdmin, refreshSession, useAuth } from "@/lib/auth/store";
+import { AdminAudit } from "./admin-audit";
 import { AdminEvents } from "./admin-events";
+import { AdminItems } from "./admin-items";
 import { AdminOverview } from "./admin-overview";
+import { AdminRepo } from "./admin-repo";
+import { AdminSystem } from "./admin-system";
 import { AdminUsers } from "./admin-users";
+import type { Range } from "./types";
 
 /** Who may see what: the dashboard for admins, a clear state for everyone else. */
 export function AdminApp() {
@@ -21,7 +26,7 @@ export function AdminApp() {
   if (status === "idle" || status === "loading") {
     return (
       <div role="status" aria-label="Checking your session" className="flex flex-col gap-4">
-        <Skeleton className="h-9 w-72 rounded-xl" />
+        <Skeleton className="h-9 w-72 max-w-full rounded-xl" />
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           {Array.from({ length: 5 }, (_, i) => (
             <Skeleton key={i} className="h-24 rounded-2xl" />
@@ -80,31 +85,79 @@ export function AdminApp() {
   );
 }
 
+const TABS = [
+  { id: "overview", label: "Overview" },
+  { id: "users", label: "Users" },
+  { id: "items", label: "Items" },
+  { id: "repo", label: "Repo" },
+  { id: "events", label: "Events" },
+  { id: "audit", label: "Audit" },
+  { id: "system", label: "System" },
+] as const;
+type TabId = (typeof TABS)[number]["id"];
+
+// The open tab lives in the address (?tab=users), so a reload or a shared link lands on it. Read in the browser only:
+// the server snapshot is empty, so the static HTML and hydration always show the first tab.
+const TAB_EVENT = "su-admin-tab";
+function subscribeTab(onChange: () => void) {
+  window.addEventListener("popstate", onChange);
+  window.addEventListener(TAB_EVENT, onChange);
+  return () => {
+    window.removeEventListener("popstate", onChange);
+    window.removeEventListener(TAB_EVENT, onChange);
+  };
+}
+const readTab = () => new URLSearchParams(window.location.search).get("tab") ?? "";
+function writeTab(tab: TabId) {
+  const url = new URL(window.location.href);
+  if (tab === "overview") url.searchParams.delete("tab");
+  else url.searchParams.set("tab", tab);
+  window.history.replaceState(window.history.state, "", url);
+  window.dispatchEvent(new Event(TAB_EVENT));
+}
+function useTab(): TabId {
+  const raw = useSyncExternalStore(subscribeTab, readTab, () => "");
+  return TABS.some((t) => t.id === raw) ? (raw as TabId) : "overview";
+}
+
 function Dashboard({ selfId }: { selfId: string }) {
-  const [tab, setTab] = useState("overview");
+  const tab = useTab();
+  const [range, setRange] = useState<Range>(30);
   const [eventUser, setEventUser] = useState<{ id: string; email: string } | null>(null);
+  const viewEvents = (u: { id: string; email: string }) => {
+    setEventUser(u);
+    writeTab("events");
+  };
 
   return (
-    <Tabs value={tab} onValueChange={setTab}>
+    <Tabs value={tab} onValueChange={(v) => writeTab(v as TabId)}>
       <TabsList aria-label="Admin sections">
-        <TabsTrigger value="overview">Overview</TabsTrigger>
-        <TabsTrigger value="users">Users</TabsTrigger>
-        <TabsTrigger value="events">Events</TabsTrigger>
+        {TABS.map((t) => (
+          <TabsTrigger key={t.id} value={t.id}>
+            {t.label}
+          </TabsTrigger>
+        ))}
       </TabsList>
       <TabsContent value="overview" className="pt-6">
-        <AdminOverview />
+        <AdminOverview range={range} onRangeChange={setRange} />
       </TabsContent>
       <TabsContent value="users" className="pt-6">
-        <AdminUsers
-          selfId={selfId}
-          onViewEvents={(u) => {
-            setEventUser(u);
-            setTab("events");
-          }}
-        />
+        <AdminUsers selfId={selfId} onViewEvents={viewEvents} />
+      </TabsContent>
+      <TabsContent value="items" className="pt-6">
+        <AdminItems range={range} onRangeChange={setRange} />
+      </TabsContent>
+      <TabsContent value="repo" className="pt-6">
+        <AdminRepo />
       </TabsContent>
       <TabsContent value="events" className="pt-6">
         <AdminEvents user={eventUser} onUserChange={setEventUser} />
+      </TabsContent>
+      <TabsContent value="audit" className="pt-6">
+        <AdminAudit />
+      </TabsContent>
+      <TabsContent value="system" className="pt-6">
+        <AdminSystem />
       </TabsContent>
     </Tabs>
   );

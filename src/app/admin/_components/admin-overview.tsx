@@ -1,114 +1,145 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { Alert } from "@/components/ui/some-uiux/alert";
 import { Chart } from "@/components/ui/some-uiux/chart/chart";
-import { Skeleton } from "@/components/ui/some-uiux/skeleton";
-import { cn } from "@/lib/some-uiux/utils";
-import { PROVIDER_LABEL, type Overview } from "./types";
+import { BarList, Delta, formatDay, LoadError, LoadingBlocks, Nothing, Panel, RangeControl, Stat, whole } from "./shared";
+import { KIND_LABEL, numberFmt, percentFmt, PROVIDER_LABEL, type Overview, type Range } from "./types";
 import { useAdminData } from "./use-admin-data";
 
-const CARD = "rounded-2xl border bg-card p-4 text-card-foreground";
-const shortDay = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
-const formatDay = (d: string) => shortDay.format(new Date(`${d}T00:00:00Z`));
-const percent = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1 });
-const whole = (v: number) => (Number.isInteger(v) ? String(v) : "");
+/** The range at a glance: totals against the window before, the funnel, sign-ups and copies per day, sign-ins by method, copies by kind, the most copied items. */
+export function AdminOverview({ range, onRangeChange }: { range: Range; onRangeChange: (range: Range) => void }) {
+  const { data, error, reload } = useAdminData<Overview>(`/overview?days=${range}`);
 
-function Stat({ label, value, note }: { label: string; value: string | number; note?: string }) {
-  return (
-    <div className={CARD}>
-      <p className="text-[12.5px] text-muted-foreground">{label}</p>
-      <p className="mt-1.5 text-[26px] leading-none font-semibold tracking-[-0.03em] tabular-nums">{value}</p>
-      {note && <p className="mt-2 text-[12px] text-muted-foreground">{note}</p>}
+  const header = (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 className="text-[15px] font-medium">Last {range} days</h2>
+      <RangeControl value={range} onChange={onRangeChange} />
     </div>
   );
-}
 
-function Panel({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
-  return (
-    <section className={cn(CARD, "min-w-0", className)} aria-label={title}>
-      <h2 className="mb-3 text-[14px] font-medium">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-/** Thirty days at a glance: totals, sign-ups and copies per day, sign-ins by method, the most copied items, the star prompt. */
-export function AdminOverview() {
-  const { data, error, reload } = useAdminData<Overview>("/overview");
-
-  if (error) return <Alert tone="danger" title="Couldn't load the overview" action={{ label: "Retry", onClick: reload }}>{error}</Alert>;
-  if (!data) {
+  if (error)
     return (
-      <div role="status" aria-label="Loading the overview" className="flex flex-col gap-3">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-          {Array.from({ length: 5 }, (_, i) => (
-            <Skeleton key={i} className="h-[104px] rounded-2xl" />
-          ))}
-        </div>
-        <div className="grid gap-3 lg:grid-cols-2">
-          <Skeleton className="h-[300px] rounded-2xl" />
-          <Skeleton className="h-[300px] rounded-2xl" />
-        </div>
+      <div className="flex flex-col gap-3">
+        {header}
+        <LoadError what="the overview" error={error} retry={reload} />
       </div>
     );
-  }
+  if (!data)
+    return (
+      <div className="flex flex-col gap-3">
+        {header}
+        <LoadingBlocks label="Loading the overview" cards={5} />
+      </div>
+    );
 
   const t = data.totals;
+  const p = data.previous;
   const s = data.starPrompt;
-  const providerRows = data.signInsByProvider.map((p) => ({ provider: PROVIDER_LABEL[p.provider] ?? p.provider, count: p.count }));
-  const topMax = Math.max(1, ...data.topItems.map((i) => i.count));
+  const days = data.days;
+  const f = data.funnel;
+  const providerRows = data.signInsByProvider.map((r) => ({ provider: PROVIDER_LABEL[r.provider] ?? r.provider, count: r.count }));
+  const kindRows = data.copiesByKind.map((r) => ({ kind: KIND_LABEL[r.kind] ?? r.kind, count: r.count }));
+  const steps = [
+    { key: "signedIn", label: "Signed in", value: f.signedIn },
+    { key: "copied", label: "Copied code", value: f.copied },
+    { key: "starShown", label: "Saw the star prompt", value: f.starShown },
+    { key: "starClicked", label: "Clicked the star", value: f.starClicked },
+  ];
 
   return (
     <div className="flex flex-col gap-3">
+      {header}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Stat label="Users" value={t.users} note={`${t.newUsers} new in ${data.days} days`} />
-        <Stat label="Active, 30 days" value={t.activeUsers} note="signed in or copied" />
-        <Stat label="Copies, 30 days" value={t.copies} />
-        <Stat label="Star prompt" value={s.shown ? percent.format(s.conversion) : "–"} note={`${s.clicked} clicked of ${s.shown} shown`} />
-        <Stat label="Admins" value={t.admins} note={t.banned ? `${t.banned} banned` : "none banned"} />
+        <Stat label="New users" value={numberFmt.format(t.newUsers)} note={<Delta current={t.newUsers} previous={p.newUsers} days={days} />} />
+        <Stat label="Active users" value={numberFmt.format(t.activeUsers)} note={<Delta current={t.activeUsers} previous={p.activeUsers} days={days} />} />
+        <Stat label="Copies" value={numberFmt.format(t.copies)} note={<Delta current={t.copies} previous={p.copies} days={days} />} />
+        <Stat label="Returning users" value={numberFmt.format(t.returningUsers)} note="active, joined before the range" />
+        <Stat label="Star prompt" value={s.shown ? percentFmt.format(s.conversion) : "–"} note={`${s.clicked} clicked of ${s.shown} shown`} />
+      </div>
+      <p className="text-[12.5px] text-muted-foreground">
+        {numberFmt.format(t.users)} users in all · {numberFmt.format(t.admins)} {t.admins === 1 ? "admin" : "admins"} · {t.banned ? `${numberFmt.format(t.banned)} banned` : "none banned"}
+      </p>
+      <div className="grid gap-3 lg:grid-cols-2">
+        <Panel title="Funnel">
+          <BarList
+            label={`From sign-in to star, people in the last ${days} days`}
+            rows={steps.map((step, i) => {
+              const prev = i > 0 ? steps[i - 1].value : 0;
+              return {
+                key: step.key,
+                label: step.label,
+                value: step.value,
+                note:
+                  i > 0 ? (
+                    <span>
+                      {" "}
+                      · {prev ? percentFmt.format(step.value / prev) : "–"}
+                      <span className="sr-only"> of the step before</span>
+                    </span>
+                  ) : (
+                    <span className="sr-only"> people</span>
+                  ),
+              };
+            })}
+          />
+          <p className="mt-2 text-[12px] text-muted-foreground">Distinct people per step; the percent is the share of the step before.</p>
+        </Panel>
+        <Panel title="Copies by kind">
+          <Chart
+            type="donut"
+            data={kindRows}
+            x="kind"
+            series={[{ key: "count", label: "Copies" }]}
+            label={`Copies by kind, last ${days} days`}
+            height={200}
+            legend="values"
+            center="total"
+            centerLabel="Copies"
+            empty={<Nothing>Nothing copied in this range.</Nothing>}
+          />
+        </Panel>
       </div>
       <div className="grid gap-3 lg:grid-cols-2">
         <Panel title="New users per day">
-          <Chart type="bar" data={data.newUsersPerDay} x="day" series={[{ key: "count", label: "New users", color: "var(--su-accent, #7c6cff)" }]} label="New users per day, last 30 days" height={220} legend={false} formatX={formatDay} format={whole} />
+          <Chart type="bar" data={data.newUsersPerDay} x="day" series={[{ key: "count", label: "New users", color: "var(--su-accent, #7c6cff)" }]} label={`New users per day, last ${days} days`} height={220} legend={false} formatX={formatDay} format={whole} />
         </Panel>
         <Panel title="Copies per day">
-          <Chart type="area" data={data.copiesPerDay} x="day" series={[{ key: "count", label: "Copies" }]} label="Copies per day, last 30 days" height={220} legend={false} curve="linear" fadeArea formatX={formatDay} format={whole} />
+          <Chart type="area" data={data.copiesPerDay} x="day" series={[{ key: "count", label: "Copies" }]} label={`Copies per day, last ${days} days`} height={220} legend={false} curve="linear" fadeArea formatX={formatDay} format={whole} />
         </Panel>
       </div>
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-        <Panel title="Sign-ins by method, 30 days">
+        <Panel title="Sign-ins by method">
           <Chart
             type="donut"
             data={providerRows}
             x="provider"
             series={[{ key: "count", label: "Sign-ins" }]}
-            label="Sign-ins by method, last 30 days"
+            label={`Sign-ins by method, last ${days} days`}
             height={200}
             legend="values"
             center="total"
             centerLabel="Sign-ins"
-            empty={<p className="py-10 text-center text-muted-foreground">No sign-ins yet.</p>}
+            empty={<Nothing>No sign-ins in this range.</Nothing>}
           />
         </Panel>
-        <Panel title="Most copied, 30 days">
+        <Panel title="Most copied">
           {data.topItems.length === 0 ? (
-            <p className="py-10 text-center text-muted-foreground">Nothing copied yet.</p>
+            <Nothing>Nothing copied in this range.</Nothing>
           ) : (
-            <ol className="flex flex-col gap-1.5">
-              {data.topItems.map((i) => (
-                <li key={i.item} className="relative flex items-center gap-3 overflow-hidden rounded-lg px-2.5 py-1.5 text-[13px]">
-                  <span aria-hidden="true" className="absolute inset-y-0 left-0 rounded-lg bg-muted" style={{ width: `${(i.count / topMax) * 100}%` }} />
-                  <a href={`/docs/${i.item}`} className="relative min-w-0 flex-1 truncate font-medium hover:underline">
-                    {i.item}
-                  </a>
-                  <span className="relative text-muted-foreground tabular-nums">
-                    {i.count} <span className="sr-only">copies</span>
+            <BarList
+              label={`Most copied items, last ${days} days`}
+              rows={data.topItems.map((i) => ({
+                key: i.item,
+                label: i.item,
+                href: `/docs/${i.item}`,
+                value: i.count,
+                note: (
+                  <>
+                    <span className="sr-only"> copies</span>
                     <span aria-hidden="true">×</span> · {i.users} {i.users === 1 ? "person" : "people"}
-                  </span>
-                </li>
-              ))}
-            </ol>
+                  </>
+                ),
+              }))}
+            />
           )}
         </Panel>
       </div>
