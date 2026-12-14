@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CodeGate } from "@/components/auth/code-gate";
+import { CodeGate, useCodeGate } from "@/components/auth/code-gate";
 import { DocsInstall } from "@/components/ui/some-uiux/blocks/docs/docs-install";
 import { manualPlan, runWith, type PackageManager } from "@/components/ui/some-uiux/blocks/docs/docs-utils";
 import { Tooltip } from "@/components/ui/some-uiux/tooltip";
@@ -17,7 +17,10 @@ export function InstallBlock({ name, siteUrl }: { name: string; siteUrl: string 
     if (!res.ok) throw new Error(String(res.status));
     return manualPlan(await res.json());
   }, [name]);
-  // Manual-install files and the agent prompt need an account once the gate is on; the CLI commands stay free.
+  // The Manual tab (the item's files) and the agent prompt need an account once the gate is on; the CLI commands stay
+  // free. Opening Manual signed out brings up the sign-in dialog, and a reader who signs out there is back on CLI.
+  const [tab, setTab] = useState("cli");
+  const { view, locked } = useCodeGate();
   return (
     <CodeGate item={name} kind="file" match='[data-copy="file"]'>
       <CodeGate item={name} kind="prompt" match='[data-copy="prompt"]'>
@@ -26,6 +29,8 @@ export function InstallBlock({ name, siteUrl }: { name: string; siteUrl: string 
           commands={Object.fromEntries(PMS.map((pm) => [pm, runWith(pm, `shadcn@latest add ${url}`)]))}
           alt={{ label: "shadcn", command: `npx shadcn@latest add @some-uiux/${name}` }}
           manual={manual}
+          tab={locked ? "cli" : tab}
+          onTabChange={(t) => (t === "manual" ? void view(() => setTab(t)) : setTab(t))}
           // A phone column is narrower than the command: wrap it at its spaces rather than hide its end.
           wrapCommand
         />

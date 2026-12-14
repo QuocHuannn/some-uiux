@@ -278,6 +278,10 @@ export interface DocsInstallProps {
   commands?: Partial<Record<PackageManager, string>>;
   /** More tabs after CLI | Manual (e.g. "With AI"). Kept mounted, so the page's text includes them. */
   extraTabs?: { value: string; label: string; content: ReactNode }[];
+  /** The open tab ("cli", "manual" or an extra tab's value), controlled; pair it with onTabChange. Unset: the block keeps its own. */
+  tab?: string;
+  /** Called when the reader switches tabs, e.g. to ask for sign-in before the Manual tab opens. */
+  onTabChange?: (tab: string) => void;
   /**
    * Analytics event names for the Copy buttons, as `data-track` attributes (OpenPanel reads them on a click; so does
    * any tool that follows that convention). `command`: the CLI command's Copy. `prompt`: Copy prompt in the With AI
@@ -312,8 +316,13 @@ function Manual({ plan, pm, onPm, renderCode, notes }: { plan: ManualPlan; pm?: 
   );
 }
 
-export function DocsInstall({ targets, manual, packageManager, onPackageManagerChange, cliNotes, manualNotes, locked, footer, renderCode, extraTabs, wrapCommand, alt, commands, trackCopy, className }: DocsInstallProps) {
-  const [tab, setTab] = useState("cli");
+export function DocsInstall({ targets, manual, packageManager, onPackageManagerChange, cliNotes, manualNotes, locked, footer, renderCode, extraTabs, tab: tabProp, onTabChange, wrapCommand, alt, commands, trackCopy, className }: DocsInstallProps) {
+  const [ownTab, setOwnTab] = useState("cli");
+  const tab = tabProp ?? ownTab;
+  const setTab = (t: string) => {
+    setOwnTab(t);
+    onTabChange?.(t);
+  };
   const [plan, setPlan] = useState<ManualPlan | null>(typeof manual === "object" ? manual : null);
   const [error, setError] = useState(false);
   useEffect(() => {

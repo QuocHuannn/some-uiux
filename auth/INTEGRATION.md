@@ -6,7 +6,7 @@ Two switches:
 - **Build:** `NEXT_PUBLIC_AUTH_URL=/api/auth` (production deploy). Unset (dev, forks, previews): every piece below is inert, copies work directly, no account control renders and nothing is requested from `/api`.
 - **Runtime:** with the build switch on, the site reads `GET /api/auth/providers` on load and enforces the gate only while a sign-in method works for every reader (`social` non-empty or `magicLink: true`). The owner turns the gate on by adding OAuth or SMTP credentials to the Worker; no rebuild. If the endpoint fails, the gate stays open. `/admin` always offers email sign-in for the `ADMIN_EMAILS` addresses.
 
-What gets gated: opening an example's **Code tab** (and the "View code" button under the first example), copying an item's **code** (example code tab, manual-install files), its **agent prompt**, the page **as Markdown**, and the **hand-offs to Claude/ChatGPT**. What stays open: previews, the docs, reading the manual-install files, every **install command** (the CLI registry `/r/*.json` is open anyway), "Copy link", the MCP setup, "View source on GitHub", the homepage theme playground's CSS, and code blocks in prose docs (setup instructions).
+What gets gated: opening an example's **Code tab** (and the "View code" button under the first example), opening the Installation section's **Manual tab** (the item's files), copying an item's **code** (example code tab, manual-install files), its **agent prompt**, the page **as Markdown**, and the **hand-offs to Claude/ChatGPT**. What stays open: previews, the docs, every **install command** (the CLI registry `/r/*.json` is open anyway), "Copy link", the MCP setup, "View source on GitHub", the homepage theme playground's CSS, and code blocks in prose docs (setup instructions).
 
 ## The API
 
@@ -96,6 +96,14 @@ return (
     </CodeGate>
   </CodeGate>
 );
+```
+
+The Manual tab shows the item's files, so it opens through `gate.view`. `DocsInstall` takes the open tab for that (`tab` / `onTabChange`, optional; unset, it keeps its own):
+
+```tsx
+const [tab, setTab] = useState("cli");
+const { view, locked } = useCodeGate();
+<DocsInstall tab={locked ? "cli" : tab} onTabChange={(t) => (t === "manual" ? void view(() => setTab(t)) : setTab(t))} … />
 ```
 
 `InstallChip` (the install command) stays ungated.
