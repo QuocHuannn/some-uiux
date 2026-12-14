@@ -193,7 +193,7 @@ export function SignInDialog({ open, onOpenChange, reason = "default" }: { open:
           {error && <Alert tone="danger">{error}</Alert>}
           <p className="text-[12px] leading-relaxed text-muted-foreground">
             We keep your email, name and what you copy, nothing more.{" "}
-            <a href="/account#privacy" className="font-medium text-foreground underline decoration-foreground/25 underline-offset-[3px] hover:decoration-foreground">
+            <a href="/privacy" className="font-medium text-foreground underline decoration-foreground/25 underline-offset-[3px] hover:decoration-foreground">
               Privacy
             </a>
           </p>
