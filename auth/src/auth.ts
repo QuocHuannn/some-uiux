@@ -5,7 +5,7 @@ import { admin, magicLink } from "better-auth/plugins";
 import { magicLinkEmail } from "./email";
 import { dailyMailCap, publicEmail, sendMail } from "./mail";
 import { authRateLimitStorage, withinDailyCap } from "./rate-limit";
-import { hashKey } from "./util";
+import { deviceLabel, hashKey } from "./util";
 
 export const MAGIC_LINK_TTL_SECONDS = 10 * 60;
 /** Sign-in emails one address may get per UTC day. */
@@ -189,8 +189,9 @@ export function authOptions(env: Env) {
       },
       session: {
         create: {
-          // No raw IP addresses or user agents are kept with sessions.
-          before: async (session) => ({ data: { ...session, ipAddress: null, userAgent: null } }),
+          // No raw IP address or user agent is kept with a session: only a coarse label ("Chrome on macOS") so an
+          // admin can tell a person's sessions apart.
+          before: async (session) => ({ data: { ...session, ipAddress: null, userAgent: deviceLabel(session.userAgent) } }),
           after: async (session) => {
             // Promote an existing account whose verified email was added to ADMIN_EMAILS after it signed up.
             if (!admins.length) return;

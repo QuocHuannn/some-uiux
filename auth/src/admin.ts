@@ -1,6 +1,9 @@
 import { Hono } from "hono";
+import { adminEmails, socialProviders, trustedOrigins } from "./auth";
+import { auditStatement } from "./audit";
 import type { AppEnv } from "./index";
-import { csvCell } from "./util";
+import { dailyMailCap, publicEmail, smtpConfigured } from "./mail";
+import { csvCell, maskIp } from "./util";
 
 const DAY_MS = 86_400_000;
 const EVENT_TYPES = ["sign_in", "copy_code", "star_prompt_shown", "star_prompt_clicked"];
@@ -66,6 +69,19 @@ function fill(days: string[], rows: { day: string; count: number }[]) {
   return days.map((day) => ({ day, count: by.get(day) ?? 0 }));
 }
 
+/** The `days` query: 7, 30 or 90; anything else is 30. */
+function rangeDays(value: string | undefined): number {
+  const n = Number(value);
+  return n === 7 || n === 90 ? n : 30;
+}
+
+/** A stored date (ISO text or epoch ms) as ISO, or null. */
+function toIso(value: unknown): string | null {
+  if (value === null || value === undefined || value === "") return null;
+  const d = new Date(typeof value === "number" ? value : String(value));
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
+
 function clampInt(value: string | undefined, fallback: number, min: number, max: number): number {
   const n = Number.parseInt(value ?? "", 10);
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
@@ -83,19 +99,34 @@ adminRoutes.use("*", async (c, next) => {
 });
 
 adminRoutes.get("/overview", async (c) => {
-  const days = dayRange(30);
+  const span = rangeDays(c.req.query("days"));
+  const days = dayRange(span);
   const sinceIso = `${days[0]}T00:00:00.000Z`;
   const sinceMs = Date.parse(sinceIso);
+  // The preceding window of the same length, for the deltas.
+  const prevMs = sinceMs - span * DAY_MS;
+  const prevIso = new Date(prevMs).toISOString();
   const db = c.env.DB;
-  const [totals, newUsers, copies, providers, topItems, star, providerUsers] = await db.batch([
+  const [totals, newUsers, copies, providers, topItems, kinds, providerUsers] = await db.batch([
     db.prepare(
       `SELECT (SELECT count(*) FROM "user") AS users,
               (SELECT count(*) FROM "user" WHERE "createdAt" >= ?1) AS newUsers,
               (SELECT count(*) FROM "user" WHERE "role" LIKE '%admin%') AS admins,
               (SELECT count(*) FROM "user" WHERE "banned" = 1) AS banned,
               (SELECT count(*) FROM "events" WHERE "type" = 'copy_code' AND "createdAt" >= ?2) AS copies,
-              (SELECT count(DISTINCT "userId") FROM "events" WHERE "createdAt" >= ?2) AS activeUsers`,
-    ).bind(sinceIso, sinceMs),
+              (SELECT count(DISTINCT "userId") FROM "events" WHERE "createdAt" >= ?2) AS activeUsers,
+              (SELECT count(DISTINCT e."userId") FROM "events" e JOIN "user" u ON u."id" = e."userId"
+                WHERE e."createdAt" >= ?2 AND u."createdAt" < ?1) AS returningUsers,
+              (SELECT count(*) FROM "user" WHERE "createdAt" >= ?3 AND "createdAt" < ?1) AS prevNewUsers,
+              (SELECT count(*) FROM "events" WHERE "type" = 'copy_code' AND "createdAt" >= ?4 AND "createdAt" < ?2) AS prevCopies,
+              (SELECT count(DISTINCT "userId") FROM "events" WHERE "createdAt" >= ?4 AND "createdAt" < ?2) AS prevActiveUsers,
+              (SELECT count(DISTINCT "userId") FROM "events" WHERE "type" = 'sign_in' AND "createdAt" >= ?2) AS fSignedIn,
+              (SELECT count(DISTINCT "userId") FROM "events" WHERE "type" = 'copy_code' AND "createdAt" >= ?2) AS fCopied,
+              (SELECT count(DISTINCT "userId") FROM "events" WHERE "type" = 'star_prompt_shown' AND "createdAt" >= ?2) AS fStarShown,
+              (SELECT count(DISTINCT "userId") FROM "events" WHERE "type" = 'star_prompt_clicked' AND "createdAt" >= ?2) AS fStarClicked,
+              (SELECT count(*) FROM "events" WHERE "type" = 'star_prompt_shown' AND "createdAt" >= ?2) AS starShown,
+              (SELECT count(*) FROM "events" WHERE "type" = 'star_prompt_clicked' AND "createdAt" >= ?2) AS starClicked`,
+    ).bind(sinceIso, sinceMs, prevIso, prevMs),
     db.prepare(`SELECT substr("createdAt", 1, 10) AS day, count(*) AS count FROM "user" WHERE "createdAt" >= ?1 GROUP BY day`).bind(sinceIso),
     db.prepare(
       `SELECT date("createdAt" / 1000, 'unixepoch') AS day, count(*) AS count FROM "events"
@@ -110,25 +141,80 @@ adminRoutes.get("/overview", async (c) => {
        WHERE "type" = 'copy_code' AND "createdAt" >= ?1 GROUP BY "item" ORDER BY count DESC LIMIT 10`,
     ).bind(sinceMs),
     db.prepare(
-      `SELECT sum("type" = 'star_prompt_shown') AS shown, sum("type" = 'star_prompt_clicked') AS clicked FROM "events"
-       WHERE "type" IN ('star_prompt_shown', 'star_prompt_clicked')`,
-    ),
+      `SELECT coalesce("kind", 'unknown') AS kind, count(*) AS count FROM "events"
+       WHERE "type" = 'copy_code' AND "createdAt" >= ?1 GROUP BY 1 ORDER BY count DESC, kind`,
+    ).bind(sinceMs),
     db.prepare(`SELECT "providerId" AS provider, count(DISTINCT "userId") AS count FROM "account" GROUP BY "providerId"`),
   ]);
   const t = totals.results[0] as Record<string, number>;
-  const s = star.results[0] as { shown: number | null; clicked: number | null };
-  const shown = s.shown ?? 0;
-  const clicked = s.clicked ?? 0;
   return c.json({
-    days: 30,
-    totals: { users: t.users, newUsers: t.newUsers, admins: t.admins, banned: t.banned, copies: t.copies, activeUsers: t.activeUsers },
+    days: span,
+    totals: {
+      users: t.users,
+      newUsers: t.newUsers,
+      admins: t.admins,
+      banned: t.banned,
+      copies: t.copies,
+      activeUsers: t.activeUsers,
+      returningUsers: t.returningUsers,
+    },
+    previous: { newUsers: t.prevNewUsers, copies: t.prevCopies, activeUsers: t.prevActiveUsers },
+    copiesByKind: kinds.results,
+    funnel: { signedIn: t.fSignedIn, copied: t.fCopied, starShown: t.fStarShown, starClicked: t.fStarClicked },
     newUsersPerDay: fill(days, newUsers.results as { day: string; count: number }[]),
     copiesPerDay: fill(days, copies.results as { day: string; count: number }[]),
     signInsByProvider: providers.results,
     usersByProvider: providerUsers.results,
     topItems: topItems.results,
-    starPrompt: { shown, clicked, conversion: shown ? clicked / shown : 0 },
+    starPrompt: { shown: t.starShown, clicked: t.starClicked, conversion: t.starShown ? t.starClicked / t.starShown : 0 },
   });
+});
+
+/** Per-item copy analytics for the range: every copied item, most copied first, with a per-day series. */
+adminRoutes.get("/items", async (c) => {
+  const span = rangeDays(c.req.query("days"));
+  const days = dayRange(span);
+  const sinceMs = Date.parse(`${days[0]}T00:00:00.000Z`);
+  const db = c.env.DB;
+  const [items, kinds, perDay] = await db.batch([
+    db.prepare(
+      `SELECT "item", count(*) AS copies, count(DISTINCT "userId") AS users, max("createdAt") AS lastCopied FROM "events"
+       WHERE "type" = 'copy_code' AND "item" IS NOT NULL AND "createdAt" >= ?1 GROUP BY "item" ORDER BY copies DESC, "item"`,
+    ).bind(sinceMs),
+    db.prepare(
+      `SELECT "item", "kind", count(*) AS count FROM "events"
+       WHERE "type" = 'copy_code' AND "item" IS NOT NULL AND "kind" IS NOT NULL AND "createdAt" >= ?1 GROUP BY "item", "kind"`,
+    ).bind(sinceMs),
+    db.prepare(
+      `SELECT "item", date("createdAt" / 1000, 'unixepoch') AS day, count(*) AS count FROM "events"
+       WHERE "type" = 'copy_code' AND "item" IS NOT NULL AND "createdAt" >= ?1 GROUP BY "item", day`,
+    ).bind(sinceMs),
+  ]);
+  const dayIndex = new Map(days.map((d, i) => [d, i]));
+  const shaped = new Map(
+    (items.results as { item: string; copies: number; users: number; lastCopied: number }[]).map((r) => [
+      r.item,
+      {
+        item: r.item,
+        copies: r.copies,
+        users: r.users,
+        lastCopied: new Date(r.lastCopied).toISOString(),
+        kinds: {} as Record<string, number>,
+        perDay: new Array<number>(span).fill(0),
+      },
+    ]),
+  );
+  for (const k of kinds.results as { item: string; kind: string; count: number }[]) {
+    const it = shaped.get(k.item);
+    if (it) it.kinds[k.kind] = k.count;
+  }
+  for (const d of perDay.results as { item: string; day: string; count: number }[]) {
+    const it = shaped.get(d.item);
+    const i = dayIndex.get(d.day);
+    if (it && i !== undefined) it.perDay[i] = d.count;
+  }
+  const list = [...shaped.values()];
+  return c.json({ days: span, totalCopies: list.reduce((sum, it) => sum + it.copies, 0), items: list });
 });
 
 adminRoutes.get("/users", async (c) => {
@@ -168,13 +254,202 @@ function eventQuery(type: string | undefined, userId: string | undefined, before
   };
 }
 
+const shapeEvent = (e: EventRow) => ({ ...e, createdAt: new Date(e.createdAt).toISOString() });
+
 adminRoutes.get("/events", async (c) => {
   const limit = clampInt(c.req.query("limit"), 100, 1, 500);
   const before = clampInt(c.req.query("before"), Number.MAX_SAFE_INTEGER, 1, Number.MAX_SAFE_INTEGER);
   const { sql, params } = eventQuery(c.req.query("type"), c.req.query("user"), before, limit);
   const { results } = await c.env.DB.prepare(sql).bind(...params).all<EventRow>();
-  const events = results.map((e) => ({ ...e, createdAt: new Date(e.createdAt).toISOString() }));
-  return c.json({ events, nextBefore: results.length === limit ? results[results.length - 1].id : null });
+  return c.json({ events: results.map(shapeEvent), nextBefore: results.length === limit ? results[results.length - 1].id : null });
+});
+
+interface SessionRow {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  expiresAt: string;
+  userAgent: string | null;
+  ipAddress: string | null;
+}
+
+/** One user in full: profile, stats, live sessions (IPs masked), most copied items and the newest 50 events. */
+adminRoutes.get("/users/:id", async (c) => {
+  const id = c.req.param("id");
+  const db = c.env.DB;
+  const recent = eventQuery(undefined, id, Number.MAX_SAFE_INTEGER, 50);
+  const [userRows, sessions, topItems, events] = await db.batch([
+    db.prepare(
+      `SELECT ${USER_COLUMNS}, u."banExpires",
+              (SELECT count(*) FROM "events" e WHERE e."userId" = u."id" AND e."type" = 'sign_in') AS "signIns",
+              (SELECT min(e."createdAt") FROM "events" e WHERE e."userId" = u."id") AS "firstEvent"
+       FROM "user" u WHERE u."id" = ?1`,
+    ).bind(id),
+    db.prepare(
+      `SELECT "id", "createdAt", "updatedAt", "expiresAt", "userAgent", "ipAddress" FROM "session"
+       WHERE "userId" = ?1 AND "expiresAt" > ?2 ORDER BY "createdAt" DESC, "id"`,
+    ).bind(id, new Date().toISOString()),
+    db.prepare(
+      `SELECT "item", count(*) AS count FROM "events" WHERE "userId" = ?1 AND "type" = 'copy_code' AND "item" IS NOT NULL
+       GROUP BY "item" ORDER BY count DESC, "item" LIMIT 10`,
+    ).bind(id),
+    db.prepare(recent.sql).bind(...recent.params),
+  ]);
+  const row = userRows.results[0] as (UserRow & { banExpires: unknown; signIns: number; firstEvent: number | null }) | undefined;
+  if (!row) return c.json({ error: "not_found" }, 404);
+  const created = Date.parse(row.createdAt);
+  const firstMs = Math.min(...[created, row.firstEvent ?? Number.NaN].filter((n) => Number.isFinite(n)));
+  const user = shapeUser(row);
+  const current = c.get("sessionId");
+  return c.json({
+    user: { ...user, banExpires: toIso(row.banExpires) },
+    stats: {
+      copies: row.copies,
+      signIns: row.signIns,
+      firstSeen: Number.isFinite(firstMs) ? new Date(firstMs).toISOString() : null,
+      lastSeen: user.lastSeen,
+    },
+    sessions: (sessions.results as unknown as SessionRow[]).map((s) => ({
+      id: s.id,
+      createdAt: toIso(s.createdAt),
+      updatedAt: toIso(s.updatedAt),
+      expiresAt: toIso(s.expiresAt),
+      userAgent: s.userAgent,
+      ip: maskIp(s.ipAddress),
+      current: s.id === current,
+    })),
+    topItems: topItems.results,
+    recent: (events.results as unknown as EventRow[]).map(shapeEvent),
+  });
+});
+
+/** Signs one session out. Cookie-authenticated mutation: same-origin only, like POST /api/events. */
+adminRoutes.delete("/sessions/:id", async (c) => {
+  const origin = c.req.header("origin");
+  if (!origin || !trustedOrigins(c.env).includes(origin)) return c.json({ error: "forbidden" }, 403);
+  const id = c.req.param("id");
+  if (id === c.get("sessionId")) return c.json({ error: "own_session" }, 409);
+  const db = c.env.DB;
+  const target = await db
+    .prepare(`SELECT s."userId", u."email" FROM "session" s LEFT JOIN "user" u ON u."id" = s."userId" WHERE s."id" = ?1`)
+    .bind(id)
+    .first<{ userId: string; email: string | null }>();
+  if (!target) return c.json({ error: "not_found" }, 404);
+  const actor = c.get("user")!;
+  await db.batch([
+    db.prepare(`DELETE FROM "session" WHERE "id" = ?1`).bind(id),
+    auditStatement(db, {
+      action: "revoke-session",
+      actorId: actor.id,
+      actorEmail: actor.email,
+      targetId: target.userId,
+      targetEmail: target.email,
+      detail: { sessionId: id },
+    }),
+  ]);
+  return c.body(null, 204);
+});
+
+interface AuditRow {
+  id: number;
+  action: string;
+  actorId: string | null;
+  actorEmail: string | null;
+  targetId: string | null;
+  targetEmail: string | null;
+  detail: string | null;
+  createdAt: number;
+}
+
+function parseDetail(detail: string | null): Record<string, unknown> | null {
+  if (!detail) return null;
+  try {
+    const v: unknown = JSON.parse(detail);
+    return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The admin audit log, newest first (`nextBefore` pages back). */
+adminRoutes.get("/audit", async (c) => {
+  const limit = clampInt(c.req.query("limit"), 100, 1, 200);
+  const before = clampInt(c.req.query("before"), Number.MAX_SAFE_INTEGER, 1, Number.MAX_SAFE_INTEGER);
+  const { results } = await c.env.DB.prepare(`SELECT * FROM "admin_audit" WHERE "id" < ?1 ORDER BY "id" DESC LIMIT ?2`)
+    .bind(before, limit)
+    .all<AuditRow>();
+  const entries = results.map((r) => ({
+    id: r.id,
+    action: r.action,
+    actorId: r.actorId,
+    actorEmail: r.actorEmail,
+    targetId: r.targetId,
+    targetEmail: r.targetEmail,
+    detail: parseDetail(r.detail),
+    createdAt: new Date(r.createdAt).toISOString(),
+  }));
+  return c.json({ entries, nextBefore: results.length === limit ? results[results.length - 1].id : null });
+});
+
+/** Service health for admins: mail budget, sign-in methods, sessions, table sizes, admins and non-secret config. */
+adminRoutes.get("/system", async (c) => {
+  const env = c.env;
+  const db = env.DB;
+  const day = new Date().toISOString().slice(0, 10);
+  const configured = adminEmails(env);
+  const [mail, counts, roleAdmins] = await db.batch([
+    db.prepare(`SELECT "count" FROM "mail_quota" WHERE "key" = 'global' AND "day" = ?1`).bind(day),
+    db.prepare(
+      `SELECT (SELECT count(*) FROM "session" WHERE "expiresAt" > ?1) AS activeSessions,
+              (SELECT count(DISTINCT "userId") FROM "session" WHERE "expiresAt" > ?1) AS sessionUsers,
+              (SELECT count(*) FROM "user") AS users,
+              (SELECT count(*) FROM "session") AS sessions,
+              (SELECT count(*) FROM "account") AS accounts,
+              (SELECT count(*) FROM "events") AS events,
+              (SELECT count(*) FROM "verification") AS verifications,
+              (SELECT count(*) FROM "rate_limit") AS rateLimits,
+              (SELECT count(*) FROM "admin_audit") AS audit`,
+    ).bind(new Date().toISOString()),
+    // Accounts holding the admin role, plus the accounts of configured addresses (to tell which have signed up).
+    db.prepare(
+      `SELECT lower("email") AS email, (',' || replace(coalesce("role", ''), ' ', '') || ',') LIKE '%,admin,%' AS isAdmin
+       FROM "user" WHERE "role" LIKE '%admin%' OR lower("email") IN (SELECT value FROM json_each(?1))`,
+    ).bind(JSON.stringify(configured)),
+  ]);
+  const n = counts.results[0] as Record<string, number>;
+  const accounts = roleAdmins.results as { email: string; isAdmin: number }[];
+  const withAccount = new Set(accounts.map((a) => a.email));
+  const extra = accounts
+    .filter((a) => a.isAdmin && !configured.includes(a.email))
+    .map((a) => a.email)
+    .sort();
+  const smtp = smtpConfigured(env);
+  return c.json({
+    mail: { sentToday: (mail.results[0] as { count: number } | undefined)?.count ?? 0, cap: dailyMailCap(env), day },
+    providers: { social: Object.keys(socialProviders(env)), magicLink: publicEmail(env) },
+    sessions: { active: n.activeSessions, users: n.sessionUsers },
+    tables: {
+      users: n.users,
+      sessions: n.sessions,
+      accounts: n.accounts,
+      events: n.events,
+      verifications: n.verifications,
+      rateLimits: n.rateLimits,
+      audit: n.audit,
+    },
+    admins: [...new Set(configured)].concat(extra).map((email) => ({
+      email,
+      configured: configured.includes(email),
+      hasAccount: withAccount.has(email),
+    })),
+    config: {
+      siteUrl: new URL(env.BETTER_AUTH_URL).origin,
+      replyTo: env.REPLY_TO?.trim() || null,
+      // The route sendMail takes: SMTP once its credentials are stored, else the Cloudflare Email Service binding.
+      mailTransport: smtp ? "smtp" : env.EMAIL && env.EMAIL_FROM?.trim() ? "cloudflare" : "none",
+      smtpHost: smtp ? env.SMTP_HOST?.trim() || "smtp.gmail.com" : env.SMTP_HOST?.trim() || null,
+    },
+  });
 });
 
 /** CSV downloads: `table=users` (every user) or `table=events` (newest 50,000, optional type/user filters). */
@@ -200,6 +475,15 @@ adminRoutes.get("/export", async (c) => {
   } else {
     return c.json({ error: "table must be users or events" }, 400);
   }
+  const actor = c.get("user")!;
+  await auditStatement(c.env.DB, {
+    action: "export",
+    actorId: actor.id,
+    actorEmail: actor.email,
+    targetId: null,
+    targetEmail: null,
+    detail: { table },
+  }).run();
   return c.body(csv, 200, {
     "Content-Type": "text/csv; charset=utf-8",
     "Content-Disposition": `attachment; filename="some-uiux-${table}-${stamp}.csv"`,

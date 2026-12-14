@@ -7,7 +7,9 @@ export const CONFIRM_FIELDS = ["token", "callbackURL", "newUserCallbackURL", "er
 export const CONFIRM_HEADERS = {
   "Content-Type": "text/html; charset=utf-8",
   "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
-  "Referrer-Policy": "no-referrer",
+  // Not "no-referrer": with it, browsers send `Origin: null` on the button's POST and the origin check refuses it.
+  // "same-origin" still keeps the token-bearing URL from leaking to any other site.
+  "Referrer-Policy": "same-origin",
   "X-Frame-Options": "DENY",
 };
 

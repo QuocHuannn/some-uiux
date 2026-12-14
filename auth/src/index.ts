@@ -3,6 +3,7 @@ import { cors } from "hono/cors";
 import { AUTH_PATHS, getAuth, devOutbox, socialProviders, trustedOrigins } from "./auth";
 import { CONFIRM_FIELDS, CONFIRM_HEADERS, confirmPage } from "./confirm";
 import { adminRoutes } from "./admin";
+import { AUDITED_AUTH_PATHS, auditDetail, auditStatement, type AuditEntry } from "./audit";
 import { parseEvent } from "./events";
 import { publicEmail } from "./mail";
 
@@ -15,7 +16,8 @@ export interface SessionUser {
 }
 export interface AppEnv {
   Bindings: Env;
-  Variables: { user: SessionUser | null };
+  /** `sessionId`: the caller's own session row (admin routes mark it and refuse to revoke it). */
+  Variables: { user: SessionUser | null; sessionId: string | null };
 }
 
 const MAX_EVENT_BYTES = 1024;
@@ -51,11 +53,41 @@ app.get("/api/auth/providers", (c) =>
 );
 
 // Only the endpoints the site uses reach Better Auth: unknown paths cost nothing (no rate-limit row, no handler).
-app.all("/api/auth/*", (c) => {
+// Its user-changing admin endpoints are written to the audit log after a 2xx answer.
+app.all("/api/auth/*", async (c) => {
   const path = new URL(c.req.url).pathname.slice("/api/auth".length);
   if (!AUTH_PATHS.has(path)) return c.json({ error: "not_found" }, 404);
-  return getAuth(c.env).handler(c.req.raw);
+  const action = c.req.method === "POST" ? AUDITED_AUTH_PATHS[path] : undefined;
+  if (!action) return getAuth(c.env).handler(c.req.raw);
+  const entry = await pendingAudit(c.env, c.req.raw, action);
+  const res = await getAuth(c.env).handler(c.req.raw);
+  if (res.status >= 200 && res.status < 300) await auditStatement(c.env.DB, entry).run();
+  return res;
 });
+
+/**
+ * The audit entry for a Better Auth admin request, resolved before it runs: the actor's session (revoking one's own
+ * sessions or removing a user can end it) and the target's email (gone once `remove-user` has run).
+ */
+async function pendingAudit(env: Env, req: Request, action: AuditEntry["action"]): Promise<AuditEntry> {
+  const parsed: unknown = await req.clone().json().catch(() => null);
+  const body = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : null;
+  const targetId = typeof body?.userId === "string" ? body.userId : null;
+  const [session, target] = await Promise.all([
+    getAuth(env).api.getSession({ headers: req.headers, query: { disableCookieCache: true } }).catch(() => null),
+    targetId
+      ? env.DB.prepare(`SELECT "email" FROM "user" WHERE "id" = ?1`).bind(targetId).first<{ email: string }>()
+      : Promise.resolve(null),
+  ]);
+  return {
+    action,
+    actorId: session?.user.id ?? null,
+    actorEmail: session?.user.email ?? null,
+    targetId,
+    targetEmail: target?.email ?? null,
+    detail: auditDetail(action, body),
+  };
+}
 
 /** The emailed sign-in link lands here: a page with one button, so opening the link alone signs nobody in. */
 app.get("/api/sign-in/confirm", (c) => c.body(confirmPage(new URL(c.req.url).searchParams), 200, CONFIRM_HEADERS));
@@ -91,7 +123,9 @@ function withUser(fresh: boolean): MiddlewareHandler<AppEnv> {
       query: fresh ? { disableCookieCache: true } : undefined,
     });
     const user: SessionUser | undefined = session?.user;
-    c.set("user", user && !user.banned ? user : null);
+    const active = !!user && !user.banned;
+    c.set("user", active ? user : null);
+    c.set("sessionId", active ? session!.session.id : null);
     return next();
   };
 }
@@ -168,6 +202,7 @@ app.all("/api/*", (c) => c.json({ error: "not_found" }, 404));
 
 export default {
   fetch: app.fetch,
+  // Daily cleanup of expired rows only; the admin audit log is kept.
   async scheduled(_controller, env) {
     const now = new Date();
     await env.DB.batch([
