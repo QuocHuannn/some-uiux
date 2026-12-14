@@ -178,7 +178,7 @@ Any React 19 project with Tailwind CSS v4 and shadcn/ui set up: Next.js, Vite, R
 <summary><b>Why does the website ask me to sign in to copy code?</b></summary>
 <br />
 
-Signing in (GitHub or email) on the website helps me see who uses the kit and keeps the project going. You never need an account for the real thing: the shadcn CLI, the registry and this repository are open to everyone.
+Signing in (Google, GitHub or email) on the website helps me see who uses the kit and keeps the project going. You never need an account for the real thing: the shadcn CLI, the registry and this repository are open to everyone.
 
 </details>
 
