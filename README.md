@@ -35,9 +35,9 @@
 
 ## See it in action
 
-Every page of the website runs the kit itself. The homepage is a live agent run built from the chat composer, thinking state, tool call card and agent plan:
+Every page of the website runs the kit itself. The homepage is a live agent run built from the chat composer, thinking state, tool call card and agent plan, over a moving wall of kit items:
 
-<a href="https://someuiux.ventrarocket.vn"><img src=".github/assets/homepage.webp" width="1200" alt="The some-uiux homepage: a live agent run built from the kit's own chat composer, thinking state, tool call card and agent plan" /></a>
+<a href="https://someuiux.ventrarocket.vn"><img src=".github/assets/homepage.webp" width="1200" alt="The some-uiux homepage in the dark theme: a live agent run built from the kit's own chat composer, thinking state, tool call card and agent plan, above a wall of items such as live metrics, eval score, kanban board and JSON inspector" /></a>
 
 <p align="center">
   <a href="https://someuiux.ventrarocket.vn/flows/approve-a-tool-call"><img src=".github/assets/flow.webp" width="49%" alt="The Approve a tool call flow: the steps from plan to approval to the run continuing, with the live screen below" /></a>
