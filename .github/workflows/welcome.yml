@@ -19,3 +19,5 @@ jobs:
           issue_message: |
             Thanks for opening your first issue in some-uiux! 🙌 A label is added automatically, and I read every issue myself.
             If it is a bug, the item name, your steps and a screenshot help a lot.
+          # Required by the action even though this workflow only runs on issues.
+          pr_message: Thanks for your first pull request to some-uiux!
