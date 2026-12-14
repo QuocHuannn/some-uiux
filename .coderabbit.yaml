@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=https://www.coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit reviews every pull request (free for public repositories).
+language: en-US
+
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  in_progress_fortune: false
+  sequence_diagrams: false
+  auto_review:
+    enabled: true
+    drafts: false
+    ignore_usernames: ["dependabot[bot]"]
+  path_filters:
+    - "!public/r/**"
+    - "!**/*.generated.*"
+    - "!pnpm-lock.yaml"
+    - "!auth/package-lock.json"
+    - "!public/**/*.{png,jpg,webp,mp4,svg}"
+  path_instructions:
+    - path: "registry/**"
+      instructions: |
+        Kit source that users copy into their apps. Check: theme tokens instead of raw colours; the su- prefix on
+        CSS variables, keyframes and data attributes; "use client" where hooks or browser APIs are used; no
+        Date.now(), randomness or window reads during render; keyboard support and accessible names;
+        prefers-reduced-motion respected; no new runtime dependencies.
+    - path: "content/items/**"
+      instructions: Docs pages and examples for items. Examples must work in light and dark and on a 390 px wide screen.
+    - path: "auth/**"
+      instructions: Cloudflare Worker for website sign-in (Better Auth, D1). Look closely at auth, session, CORS and secret handling.
+    - path: "**/*.{md,mdx}"
+      instructions: Public prose is English and must not name the projects code was adapted from.
+
+chat:
+  auto_reply: true

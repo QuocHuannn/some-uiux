@@ -1,0 +1,26 @@
+name: Welcome
+
+# Thanks people the first time they open an issue or a pull request here.
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  welcome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/first-interaction@v3
+        with:
+          issue_message: |
+            Thanks for opening your first issue in some-uiux! 🙌 A label is added automatically, and I read every issue myself.
+            If it is a bug, the item name, your steps and a screenshot help a lot.
+          pr_message: |
+            Thanks for your first pull request to some-uiux! 🎉 CodeRabbit leaves an automatic review, and CI runs the typecheck, lint and registry build.
+            [CONTRIBUTING.md](https://github.com/QuocHuannn/some-uiux/blob/main/CONTRIBUTING.md) lists the checks an item needs. I will take a look soon.
