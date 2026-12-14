@@ -42,7 +42,7 @@ describe("auth service", () => {
     const ev = await env.DB.prepare(`SELECT "type", "provider" FROM "events" WHERE "userId" = ?1`).bind(session!.user.id).all();
     expect(ev.results).toEqual([{ type: "sign_in", provider: "email" }]);
 
-    // No raw IP or user agent is stored with the session (this request sent no user agent, so there is no label either).
+    // No raw IP or user agent is stored with the session.
     const row = await env.DB.prepare(`SELECT "ipAddress", "userAgent" FROM "session" WHERE "userId" = ?1`).bind(session!.user.id).first();
     expect(row).toEqual({ ipAddress: null, userAgent: null });
   });

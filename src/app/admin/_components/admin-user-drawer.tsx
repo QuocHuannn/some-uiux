@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Laptop, Smartphone } from "lucide-react";
+import { KeyRound } from "lucide-react";
 import { Alert } from "@/components/ui/some-uiux/alert";
 import { Avatar } from "@/components/ui/some-uiux/avatar";
 import { Badge } from "@/components/ui/some-uiux/badge";
@@ -13,44 +13,6 @@ import { adminDelete } from "@/lib/auth/client";
 import { Nothing } from "./shared";
 import { EVENT_LABEL, formatDate, formatTime, KIND_LABEL, numberFmt, PROVIDER_LABEL, type AdminEvent, type AdminSession, type UserDetail } from "./types";
 import type { UserActions } from "./user-actions";
-
-/**
- * The device in plain words. The Worker stores a coarse label ("Safari on iPhone") instead of the user agent; a raw
- * user agent (older rows) is reduced to the same kind of label. Good enough to recognise a device; not a full parser.
- */
-function describeDevice(ua: string | null): { label: string; mobile: boolean } {
-  if (!ua) return { label: "Unknown device", mobile: false };
-  if (!/Mozilla\/|AppleWebKit|Gecko\//.test(ua)) return { label: ua, mobile: /iPhone|Android/.test(ua) };
-  const browser = /Edg\//.test(ua)
-    ? "Edge"
-    : /OPR\/|Opera/.test(ua)
-      ? "Opera"
-      : /Firefox\/|FxiOS/.test(ua)
-        ? "Firefox"
-        : /Chrome\/|CriOS/.test(ua)
-          ? "Chrome"
-          : /Safari\//.test(ua)
-            ? "Safari"
-            : /curl|bot|spider/i.test(ua)
-              ? "A script"
-              : "A browser";
-  const os = /iPhone/.test(ua)
-    ? "iPhone"
-    : /iPad/.test(ua)
-      ? "iPad"
-      : /Android/.test(ua)
-        ? "Android"
-        : /CrOS/.test(ua)
-          ? "ChromeOS"
-          : /Mac OS X|Macintosh/.test(ua)
-            ? "macOS"
-            : /Windows/.test(ua)
-              ? "Windows"
-              : /Linux/.test(ua)
-                ? "Linux"
-                : "";
-  return { label: os ? `${browser} on ${os}` : browser, mobile: /iPhone|Android|Mobile/.test(ua) };
-}
 
 function eventText(e: AdminEvent): ReactNode {
   if (e.type === "copy_code")
@@ -102,7 +64,7 @@ export function UserDrawer({ open, onClose, data, error, reload, selfId, actions
     setRevoking(s.id);
     try {
       await adminDelete(`/sessions/${encodeURIComponent(s.id)}`);
-      toast({ title: `Signed out ${describeDevice(s.userAgent).label}`, tone: "success" });
+      toast({ title: `Signed out the session from ${formatDate(s.createdAt)}`, tone: "success" });
       reload();
       onChanged();
     } catch (e) {
@@ -217,14 +179,13 @@ export function UserDrawer({ open, onClose, data, error, reload, selfId, actions
           ) : (
             <ul className="flex flex-col gap-2">
               {data.sessions.map((s) => {
-                const device = describeDevice(s.userAgent);
-                const Icon = device.mobile ? Smartphone : Laptop;
+                // Sessions keep no device or IP details (the account page promises this), so a session is its dates.
                 return (
                   <li key={s.id} className="flex items-center gap-3 rounded-xl border px-3 py-2">
-                    <Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                    <KeyRound aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
                     <div className="flex min-w-0 flex-1 flex-col">
                       <span className="flex flex-wrap items-center gap-1.5 text-[13px] font-medium">
-                        {device.label}
+                        Signed in <time dateTime={s.createdAt}>{formatDate(s.createdAt)}</time>
                         {s.current && (
                           <Badge size="sm" tone="info">
                             This device
@@ -232,12 +193,12 @@ export function UserDrawer({ open, onClose, data, error, reload, selfId, actions
                         )}
                       </span>
                       <span className="truncate text-[12px] text-muted-foreground">
-                        {s.ip && `${s.ip} · `}signed in <time dateTime={s.createdAt}>{formatDate(s.createdAt)}</time> · active{" "}
-                        <time dateTime={s.updatedAt}>{formatTime(s.updatedAt)}</time>
+                        Last active <time dateTime={s.updatedAt}>{formatTime(s.updatedAt)}</time> · expires{" "}
+                        <time dateTime={s.expiresAt}>{formatDate(s.expiresAt)}</time>
                       </span>
                     </div>
                     {!s.current && (
-                      <Button size="sm" variant="ghost" loading={revoking === s.id} disabled={revoking !== null && revoking !== s.id} onClick={() => void revoke(s)} aria-label={`Sign out ${device.label}, last active ${formatTime(s.updatedAt)}`}>
+                      <Button size="sm" variant="ghost" loading={revoking === s.id} disabled={revoking !== null && revoking !== s.id} onClick={() => void revoke(s)} aria-label={`Sign out the session started ${formatDate(s.createdAt)}, last active ${formatTime(s.updatedAt)}`}>
                         Sign out
                       </Button>
                     )}
