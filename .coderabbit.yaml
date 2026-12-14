@@ -7,6 +7,26 @@ reviews:
   request_changes_workflow: false
   high_level_summary: true
   poem: false
+  # Labels pull requests (fork pull requests included, which a GitHub Actions labeler cannot do safely).
+  suggested_labels: true
+  auto_apply_labels: true
+  labeling_instructions:
+    - label: "area: registry"
+      instructions: Changes item source under registry/, registry.json or skills/.
+    - label: "area: docs site"
+      instructions: Changes the website under src/, content/, public/ or next.config.ts.
+    - label: "area: auth"
+      instructions: Changes the sign-in Worker under auth/.
+    - label: "area: ci"
+      instructions: Changes workflows or tooling under .github/ or scripts/.
+    - label: documentation
+      instructions: Changes Markdown docs or the prose pages in content/pages/.
+    - label: bug
+      instructions: Fixes broken behaviour.
+    - label: enhancement
+      instructions: Improves an existing item or page.
+    - label: new component
+      instructions: Adds a new registry item.
   in_progress_fortune: false
   sequence_diagrams: false
   auto_review:
