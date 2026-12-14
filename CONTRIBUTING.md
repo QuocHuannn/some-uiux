@@ -77,4 +77,12 @@ Then:
 - Use [Conventional Commits](https://www.conventionalcommits.org/) for commit messages, for example `feat(chat): add message reactions` or `fix(button): keep focus while loading`.
 - Call out user-visible changes in the description; the maintainer writes `CHANGELOG.md` when cutting a release.
 
+## What happens after you open it
+
+- **Labels** are added by CodeRabbit from the files you changed; new issues get type and area labels from Claude.
+- **CodeRabbit** posts a review with a summary and line comments. Reply to it like you would to a person, or comment `@coderabbitai review` to ask for a fresh pass. Drafts are not reviewed until you mark them ready, and generated files and lockfiles are skipped.
+- **CI** runs the typecheck, lint, registry build and the auth Worker tests. A pull request can merge once they pass; a maintainer reviews and merges it.
+- Maintainers can mention **@claude** on an issue or on a pull request from a branch in this repository to have Claude Code answer a question or push a fix. It does not run on pull requests from forks.
+- Issues and pull requests that wait on their author for 60 days are marked stale and close 14 days later. Issues labelled bug, new component or accessibility are never closed this way.
+
 By contributing you agree that your contribution is licensed under the [MIT License](LICENSE).
