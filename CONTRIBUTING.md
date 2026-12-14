@@ -79,9 +79,9 @@ Then:
 
 ## What happens after you open it
 
-- **Labels** are added from the files you changed, and new issues get type and area labels automatically.
+- **Labels** are added by CodeRabbit from the files you changed; new issues get type and area labels from Claude.
 - **CodeRabbit** posts a review with a summary and line comments. Reply to it like you would to a person, or comment `@coderabbitai review` to ask for a fresh pass.
-- **CI** runs the typecheck, lint, registry build and the auth Worker tests. A pull request merges once they pass and a maintainer approves.
+- **CI** runs the typecheck, lint, registry build and the auth Worker tests. A pull request can merge once they pass; a maintainer reviews and merges it.
 - Maintainers can mention **@claude** on an issue or pull request to have Claude Code answer a question or push a fix.
 - Issues and pull requests that wait on their author for 60 days are marked stale and close 14 days later. Bugs and component requests are never closed this way.
 
