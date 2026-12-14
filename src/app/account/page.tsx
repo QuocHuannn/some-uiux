@@ -1,5 +1,5 @@
 import { CONTAINER, TEXT_LINK } from "@/components/landing/section";
-import { ISSUES_URL } from "@/lib/site";
+import { ISSUES_URL, SUPPORT_EMAIL } from "@/lib/site";
 import { cn } from "@/lib/some-uiux/utils";
 import { AccountPanel } from "./_components/account-panel";
 
@@ -39,10 +39,14 @@ export default function AccountPage() {
         <h3 className="text-[15px] font-semibold">Cookies and email</h3>
         <ul className={LIST}>
           <li>One first-party session cookie (HttpOnly, Secure, SameSite=Lax), plus a signed copy of the session that expires after five minutes and saves a database read. No other cookies.</li>
-          <li>The only email we send is the sign-in link you ask for, from noreply@ventrarocket.vn.</li>
+          <li>The only email we send is the sign-in link you ask for; replies to it reach {SUPPORT_EMAIL}.</li>
         </ul>
         <p className="text-[14.5px] leading-6 text-muted-foreground">
-          You can delete your account above at any time: it removes your sessions, linked sign-ins and every recorded copy. Questions? Open an issue on the{" "}
+          You can delete your account above at any time: it removes your sessions, linked sign-ins and every recorded copy. Questions? Write to{" "}
+          <a href={`mailto:${SUPPORT_EMAIL}`} className={TEXT_LINK}>
+            {SUPPORT_EMAIL}
+          </a>{" "}
+          or open an issue on the{" "}
           <a href={ISSUES_URL} className={TEXT_LINK}>
             GitHub repository
           </a>

@@ -35,6 +35,7 @@ export function dailyMailCap(env: Env): number {
 
 /** Sends one email by SMTP when configured, else through the Cloudflare Email Service binding. Throws on failure. */
 export async function sendMail(env: Env, mail: Mail): Promise<void> {
+  const replyTo = env.REPLY_TO?.trim();
   if (smtpConfigured(env)) {
     const user = env.SMTP_USER.trim();
     const host = env.SMTP_HOST?.trim() || "smtp.gmail.com";
@@ -54,9 +55,9 @@ export async function sendMail(env: Env, mail: Mail): Promise<void> {
         socketTimeoutMs: 15_000,
         responseTimeoutMs: 15_000,
       },
-      { from: parseFrom(env.SMTP_FROM?.trim() || user, "some-uiux"), to: mail.to, subject: mail.subject, html: mail.html, text: mail.text },
+      { from: parseFrom(env.SMTP_FROM?.trim() || user, "some-uiux"), ...(replyTo ? { reply: replyTo } : {}), to: mail.to, subject: mail.subject, html: mail.html, text: mail.text },
     );
     return;
   }
-  await env.EMAIL.send({ to: mail.to, from: { email: env.EMAIL_FROM, name: "some-uiux" }, subject: mail.subject, html: mail.html, text: mail.text });
+  await env.EMAIL.send({ to: mail.to, from: { email: env.EMAIL_FROM, name: "some-uiux" }, ...(replyTo ? { replyTo } : {}), subject: mail.subject, html: mail.html, text: mail.text });
 }

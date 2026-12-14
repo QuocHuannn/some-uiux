@@ -30,11 +30,14 @@
   "vars": {
     "BETTER_AUTH_URL": "https://someuiux.ventrarocket.vn",
     "EMAIL_FROM": "noreply@ventrarocket.vn",
+    // Where replies to sign-in emails go (the site's support address); empty = no Reply-To.
+    "REPLY_TO": "someuiux@ventrarocket.vn",
     "TRUSTED_ORIGINS": "",
     "DEV_OUTBOX": "",
     // "1" once Cloudflare Email Service may send to any address (Workers Paid). SMTP secrets do the same on any plan.
     "EMAIL_ANY_RECIPIENT": "",
     // Sign-in emails per UTC day for the whole service; empty = 400 with SMTP (Gmail allows 500), 200 otherwise.
-    "MAIL_DAILY_CAP": ""
+    // The live deployment sends through Brevo's free plan (300 a day), so it stays below that.
+    "MAIL_DAILY_CAP": "250"
   }
 }

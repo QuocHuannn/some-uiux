@@ -1,5 +1,5 @@
 import type { FooterLinkColumn } from "@/components/ui/some-uiux/blocks/marketing/footer-parts";
-import { ISSUES_URL, REPO_URL } from "@/lib/site";
+import { ISSUES_URL, REPO_URL, SUPPORT_EMAIL } from "@/lib/site";
 
 /** Where "All templates" leads, from the header menu and the footer: the gallery, showing the Templates section only. */
 export const ALL_TEMPLATES_HREF = "/docs/gallery?section=templates";
@@ -42,6 +42,7 @@ export function siteFooterColumns(counts: { components: number; blocks: number; 
         { label: "Sponsor", href: "/sponsor" },
         { label: "FAQ", href: "/#faq" },
         { label: "Issues", href: ISSUES_URL, external: true },
+        { label: "Contact", href: `mailto:${SUPPORT_EMAIL}` },
         { label: "GitHub", href: REPO_URL, external: true },
       ],
     },

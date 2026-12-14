@@ -104,8 +104,7 @@ async function deliverMagicLink(env: Env, email: string, verifyUrl: string) {
   }
   // Fail closed above the service's daily budget, below the provider's own quota.
   if (!(await withinDailyCap(env, "global", dailyMailCap(env)))) throw SEND_FAILED();
-  const site = new URL(env.BETTER_AUTH_URL).host;
-  const { subject, html, text } = magicLinkEmail({ url, site, minutes: MAGIC_LINK_TTL_SECONDS / 60 });
+  const { subject, html, text } = magicLinkEmail({ url, site: new URL(env.BETTER_AUTH_URL).origin, minutes: MAGIC_LINK_TTL_SECONDS / 60, support: env.REPLY_TO?.trim() || undefined });
   try {
     await sendMail(env, { to: email, subject, html, text });
   } catch (err) {
