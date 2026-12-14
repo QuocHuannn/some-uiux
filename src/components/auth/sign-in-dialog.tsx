@@ -65,7 +65,8 @@ export function SignInDialog({ open, onOpenChange, reason = "default" }: { open:
 
   const social = providers?.social ?? [];
   const emailOn = reason === "admin" || !!providers?.magicLink;
-  const how = [social.length ? "one click with Google or GitHub" : "", emailOn ? "a one-time link by email" : ""].filter(Boolean).join(", or ");
+  const socialNames = social.map((p) => (p === "github" ? "GitHub" : "Google")).sort().join(" or ");
+  const how = [social.length ? `one click with ${socialNames}` : "", emailOn ? "a one-time link by email" : ""].filter(Boolean).join(", or ");
 
   const onSocial = async (provider: "github" | "google") => {
     setError(null);
