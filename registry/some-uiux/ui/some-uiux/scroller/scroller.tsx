@@ -30,6 +30,16 @@ export interface ScrollerProps {
   buttons?: boolean;
   /** Hide the scrollbar (the fade and the buttons still say there is more). Default false. */
   hideScrollbar?: boolean;
+  /**
+   * Thin scrollbars drawn over the content instead of the platform's: they show while scrolling or hovering and fade
+   * `hideDelay` ms after, or stay while the content overflows with "always". Drag a thumb, or press the track to page.
+   * Scrolling itself stays native. Default false.
+   */
+  overlayScrollbars?: boolean | "always";
+  /** How long overlay scrollbars linger after scrolling stops, in ms. Default 900. */
+  hideDelay?: number;
+  /** A vertical mouse wheel scrolls a horizontal scroller sideways while there is room, then the page. Default false. */
+  wheelToHorizontal?: boolean;
   /** Names the scroll region, e.g. "Release notes". Required for keyboard users when the content overflows. */
   label?: string;
   /** Called when an edge gains or loses hidden content, e.g. to load more at the bottom. */
@@ -45,13 +55,14 @@ export interface ScrollerProps {
 
 /* Each edge fades over its own length; the two gradients intersect, so a corner fades on both axes. */
 const MASK: CSSProperties = {
+  // Each edge can also hold a fully clear strip (--su-scroller-g*) before its fade: the gutter behind an arrow button.
   maskImage:
-    "linear-gradient(to bottom, transparent, #000 var(--su-scroller-t), #000 calc(100% - var(--su-scroller-b)), transparent), linear-gradient(to right, transparent, #000 var(--su-scroller-l), #000 calc(100% - var(--su-scroller-r)), transparent)",
+    "linear-gradient(to bottom, transparent var(--su-scroller-gt, 0px), #000 calc(var(--su-scroller-gt, 0px) + var(--su-scroller-t)), #000 calc(100% - var(--su-scroller-gb, 0px) - var(--su-scroller-b)), transparent calc(100% - var(--su-scroller-gb, 0px))), linear-gradient(to right, transparent var(--su-scroller-gl, 0px), #000 calc(var(--su-scroller-gl, 0px) + var(--su-scroller-l)), #000 calc(100% - var(--su-scroller-gr, 0px) - var(--su-scroller-r)), transparent calc(100% - var(--su-scroller-gr, 0px)))",
   maskComposite: "intersect",
 };
 
 const NONE: ScrollerEdges = { top: false, bottom: false, left: false, right: false };
-const VARS = ["--su-scroller-t", "--su-scroller-b", "--su-scroller-l", "--su-scroller-r"] as const;
+const VARS = ["--su-scroller-t", "--su-scroller-b", "--su-scroller-l", "--su-scroller-r", "--su-scroller-gt", "--su-scroller-gb", "--su-scroller-gl", "--su-scroller-gr"] as const;
 
 /* Registered so the fade lengths can transition. Done here, not with @property in the installed CSS, which the shadcn
  * CSS merge would append again on every install. A second registration throws and is ignored. */
@@ -108,6 +119,12 @@ const BUTTON_AT: Record<ScrollerEdge, string> = {
 };
 const LABEL: Record<ScrollerEdge, string> = { top: "Scroll up", bottom: "Scroll down", left: "Scroll left", right: "Scroll right" };
 
+/** The arrow button reaches 34px in from its edge (6px inset + 28px): the clear gutter under it. */
+const BUTTON_GUTTER = 34;
+/** Shortest overlay thumb, in px, so a very long scroll still has something to grab. */
+const MIN_THUMB = 28;
+type Axis = "x" | "y";
+
 /** A scroll area that fades its edges where there is more to see. */
 export function Scroller({
   children,
@@ -115,6 +132,9 @@ export function Scroller({
   fade = 32,
   buttons = false,
   hideScrollbar = false,
+  overlayScrollbars = false,
+  hideDelay = 900,
+  wheelToHorizontal = false,
   label,
   onEdgesChange,
   className,
@@ -123,6 +143,10 @@ export function Scroller({
   ref,
 }: ScrollerProps) {
   const view = useRef<HTMLDivElement | null>(null);
+  const frameEl = useRef<HTMLDivElement | null>(null);
+  const tracks = useRef<Record<Axis, HTMLDivElement | null>>({ x: null, y: null });
+  const thumbs = useRef<Record<Axis, HTMLDivElement | null>>({ x: null, y: null });
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [edges, setEdges] = useState<ScrollerEdges>(NONE);
   const edgesRef = useRef<ScrollerEdges>(NONE);
   const frame = useRef(0);
@@ -150,28 +174,66 @@ export function Scroller({
     frame.current = 0;
     const el = view.current;
     if (!el) return;
-    const next = measureEdges(el, orientation, getComputedStyle(el).direction === "rtl");
+    const rtl = getComputedStyle(el).direction === "rtl";
+    const next = measureEdges(el, orientation, rtl);
     el.style.setProperty("--su-scroller-t", next.top ? `${fade}px` : "0px");
     el.style.setProperty("--su-scroller-b", next.bottom ? `${fade}px` : "0px");
     el.style.setProperty("--su-scroller-l", next.left ? `${fade}px` : "0px");
     el.style.setProperty("--su-scroller-r", next.right ? `${fade}px` : "0px");
+    // An edge with an arrow button keeps a clear gutter under it before the fade starts, so the button never sits on
+    // a readable value.
+    el.style.setProperty("--su-scroller-gt", buttons && next.top ? `${BUTTON_GUTTER}px` : "0px");
+    el.style.setProperty("--su-scroller-gb", buttons && next.bottom ? `${BUTTON_GUTTER}px` : "0px");
+    el.style.setProperty("--su-scroller-gl", buttons && next.left ? `${BUTTON_GUTTER}px` : "0px");
+    el.style.setProperty("--su-scroller-gr", buttons && next.right ? `${BUTTON_GUTTER}px` : "0px");
+    // Overlay thumbs: size from the share of the content in view, place from the scroll position. Written to the DOM,
+    // so scrolling never re-renders. In a right-to-left box the horizontal position is measured from the left edge.
+    for (const axis of ["y", "x"] as const) {
+      const track = tracks.current[axis];
+      const thumb = thumbs.current[axis];
+      if (!track || !thumb) continue;
+      const max = axis === "y" ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth;
+      const over = max > 1;
+      track.toggleAttribute("data-hidden", !over);
+      if (!over) continue;
+      const length = axis === "y" ? track.clientHeight : track.clientWidth;
+      const size = Math.max(MIN_THUMB, (length * (axis === "y" ? el.clientHeight : el.clientWidth)) / (axis === "y" ? el.scrollHeight : el.scrollWidth));
+      const at = axis === "y" ? el.scrollTop : rtl ? max + el.scrollLeft : el.scrollLeft;
+      const offset = (length - size) * Math.min(1, Math.max(0, at / max));
+      thumb.style[axis === "y" ? "height" : "width"] = `${size}px`;
+      thumb.style.transform = axis === "y" ? `translateY(${offset}px)` : `translateX(${offset}px)`;
+    }
     // Nothing left to see on the edge a held button is gliding toward: stop there.
     if (hold.current && !next[hold.current.edge]) stopHold();
     if (same(next, edgesRef.current)) return;
     edgesRef.current = next;
     setEdges(next);
     onEdges.current?.(next);
-  }, [orientation, fade, stopHold]);
+  }, [orientation, fade, buttons, stopHold]);
 
   const schedule = useCallback(() => {
     if (!frame.current) frame.current = requestAnimationFrame(update);
   }, [update]);
 
+  // Overlay scrollbars show while scrolling and linger `hideDelay` ms after the last scroll.
+  const wake = useCallback(() => {
+    const frame = frameEl.current;
+    if (!frame || !overlayScrollbars) return;
+    frame.setAttribute("data-su-scrolling", "");
+    clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => frame.removeAttribute("data-su-scrolling"), hideDelay);
+  }, [overlayScrollbars, hideDelay]);
+  useEffect(() => () => clearTimeout(hideTimer.current), []);
+
   useEffect(() => {
     const el = view.current;
     if (!el) return;
     update();
-    el.addEventListener("scroll", schedule, { passive: true });
+    const onScroll = () => {
+      schedule();
+      wake();
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
     // Content that grows (a list that loads more, an image that decodes) changes the edges without a scroll.
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
     const watch = () => {
@@ -186,15 +248,116 @@ export function Scroller({
     });
     mo?.observe(el, { childList: true });
     return () => {
-      el.removeEventListener("scroll", schedule);
+      el.removeEventListener("scroll", onScroll);
       ro?.disconnect();
       mo?.disconnect();
       cancelAnimationFrame(frame.current);
       frame.current = 0;
     };
-  }, [update, schedule]);
+  }, [update, schedule, wake]);
+
+  // A vertical wheel over a horizontal strip moves it sideways, but only while there is room, so the page still
+  // scrolls at either end.
+  useEffect(() => {
+    const el = view.current;
+    if (!el || orientation !== "horizontal" || !wheelToHorizontal) return;
+    const wheel = (e: WheelEvent) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+      const max = el.scrollWidth - el.clientWidth;
+      const rtl = getComputedStyle(el).direction === "rtl";
+      // Distance travelled from the start edge, in both directions of writing.
+      const at = Math.abs(el.scrollLeft);
+      const forward = e.deltaY > 0;
+      if (max <= 0 || (!forward && at <= 0.5) || (forward && at >= max - 0.5)) return;
+      e.preventDefault();
+      el.scrollLeft += e.deltaY * (rtl ? -1 : 1);
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => el.removeEventListener("wheel", wheel);
+  }, [orientation, wheelToHorizontal]);
 
   useEffect(() => () => void stopHold(), [stopHold]);
+
+  /* ── Overlay thumbs: drag maps pointer travel to scroll distance; pressing the track pages toward the pointer ── */
+  const thumbDrag = useRef<{ axis: Axis; start: number; scroll: number; ratio: number } | null>(null);
+  const onThumbDown = (axis: Axis) => (e: ReactPointerEvent<HTMLDivElement>) => {
+    const el = view.current;
+    const track = tracks.current[axis];
+    if (!el || !track || e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    const length = axis === "y" ? track.clientHeight : track.clientWidth;
+    const size = axis === "y" ? e.currentTarget.offsetHeight : e.currentTarget.offsetWidth;
+    const max = axis === "y" ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth;
+    thumbDrag.current = { axis, start: axis === "y" ? e.clientY : e.clientX, scroll: axis === "y" ? el.scrollTop : el.scrollLeft, ratio: max / Math.max(1, length - size) };
+    frameEl.current?.setAttribute("data-su-dragging", axis);
+    // Snap points would fight the hand while dragging.
+    el.style.scrollSnapType = "none";
+  };
+  const onThumbMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = thumbDrag.current;
+    const el = view.current;
+    if (!d || !el) return;
+    const delta = ((d.axis === "y" ? e.clientY : e.clientX) - d.start) * d.ratio;
+    if (d.axis === "y") el.scrollTop = d.scroll + delta;
+    else el.scrollLeft = d.scroll + delta;
+  };
+  const onThumbUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!thumbDrag.current) return;
+    thumbDrag.current = null;
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    frameEl.current?.removeAttribute("data-su-dragging");
+    if (view.current) view.current.style.scrollSnapType = "";
+    wake();
+  };
+  const onTrackDown = (axis: Axis) => (e: ReactPointerEvent<HTMLDivElement>) => {
+    const el = view.current;
+    const thumb = thumbs.current[axis];
+    if (!el || !thumb || e.button !== 0 || e.target !== e.currentTarget) return;
+    const rect = thumb.getBoundingClientRect();
+    const before = axis === "y" ? e.clientY < rect.top : e.clientX < rect.left;
+    const amount = (axis === "y" ? el.clientHeight : el.clientWidth) * 0.9 * (before ? -1 : 1);
+    el.scrollBy({ [axis === "y" ? "top" : "left"]: amount, behavior: still() ? "auto" : "smooth" });
+  };
+  const bar = (axis: Axis) => (
+    <div
+      key={axis}
+      ref={(node) => {
+        tracks.current[axis] = node;
+      }}
+      aria-hidden="true"
+      data-hidden=""
+      data-axis={axis}
+      onPointerDown={onTrackDown(axis)}
+      className={cn(
+        // Hidden tracks let touches and clicks through to the content under the edge; a visible one is grabbable with a
+        // fine pointer only (a finger scrolls the content natively).
+        "group/track pointer-events-none absolute z-[1] flex touch-none opacity-0 transition-opacity duration-(--su-dur) ease-(--su-ease-out) data-hidden:hidden motion-reduce:transition-none",
+        "group-hover/scroller:opacity-100 group-data-su-scrolling/scroller:opacity-100 group-data-su-dragging/scroller:opacity-100",
+        "[@media(pointer:fine)]:group-hover/scroller:pointer-events-auto [@media(pointer:fine)]:group-data-su-scrolling/scroller:pointer-events-auto [@media(pointer:fine)]:group-data-su-dragging/scroller:pointer-events-auto",
+        overlayScrollbars === "always" && "opacity-100 [@media(pointer:fine)]:pointer-events-auto",
+        axis === "y" ? "inset-y-1 end-0.5 w-2.5 justify-center" : "inset-x-1 bottom-0.5 h-2.5 flex-col justify-center",
+        axis === "y" && orientation === "both" && "bottom-3.5",
+        axis === "x" && orientation === "both" && "end-3.5",
+      )}
+    >
+      <div
+        ref={(node) => {
+          thumbs.current[axis] = node;
+        }}
+        onPointerDown={onThumbDown(axis)}
+        onPointerMove={onThumbMove}
+        onPointerUp={onThumbUp}
+        onPointerCancel={onThumbUp}
+        className={cn(
+          "absolute rounded-full bg-foreground/30 transition-[scale,background-color] duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-foreground/45 motion-reduce:transition-none",
+          axis === "y" ? "inset-x-0 top-0 scale-x-[0.6] [@media(hover:hover)_and_(pointer:fine)]:group-hover/track:scale-x-100" : "inset-y-0 left-0 scale-y-[0.6] [@media(hover:hover)_and_(pointer:fine)]:group-hover/track:scale-y-100",
+          axis === "y" ? "group-data-[su-dragging=y]/scroller:scale-x-100" : "group-data-[su-dragging=x]/scroller:scale-y-100",
+        )}
+      />
+    </div>
+  );
 
   const still = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -264,10 +427,11 @@ export function Scroller({
 
   return (
     <div
+      ref={frameEl}
       style={style}
       className={cn(
         // A radius by default, so the focus ring drawn around the frame is not a hard box; yours wins.
-        "relative flex min-h-0 min-w-0 flex-col rounded-lg",
+        "group/scroller relative flex min-h-0 min-w-0 flex-col rounded-lg",
         "has-[>[data-su-scroller]:focus-visible]:outline-solid has-[>[data-su-scroller]:focus-visible]:outline-2 has-[>[data-su-scroller]:focus-visible]:outline-offset-2 has-[>[data-su-scroller]:focus-visible]:outline-ring",
         className,
       )}
@@ -288,13 +452,15 @@ export function Scroller({
           "min-h-0 min-w-0 flex-1 rounded-[inherit] outline-none",
           orientation === "vertical" ? "overflow-x-hidden overflow-y-auto" : orientation === "horizontal" ? "overflow-x-auto overflow-y-hidden" : "overflow-auto",
           "overscroll-contain",
-          "transition-[--su-scroller-t,--su-scroller-b,--su-scroller-l,--su-scroller-r] duration-(--su-dur-fast) ease-(--su-ease-out) motion-reduce:transition-none",
-          hideScrollbar ? "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden" : "su-scroll-auto",
+          "transition-[--su-scroller-t,--su-scroller-b,--su-scroller-l,--su-scroller-r,--su-scroller-gt,--su-scroller-gb,--su-scroller-gl,--su-scroller-gr] duration-(--su-dur-fast) ease-(--su-ease-out) motion-reduce:transition-none",
+          hideScrollbar || overlayScrollbars ? "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden" : "su-scroll-auto",
           viewportClassName,
         )}
       >
         {children}
       </div>
+      {overlayScrollbars && orientation !== "horizontal" && bar("y")}
+      {overlayScrollbars && orientation !== "vertical" && bar("x")}
       {shown.map((edge) => (
         <button
           key={edge}

@@ -3,6 +3,8 @@
 
 /**
  * Adapted from radix-ui/themes (MIT, © 2023 WorkOS) packages/radix-ui-themes/src/components/{radio-cards,checkbox-cards}.tsx @1faff10.
+ * The gliding selection ring and footer price layout are adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli)
+ * registry/components/radio-cards via https://uiarc.dev/r/radio-cards.json (fetched 2026-12-15).
  *
  * ChoiceCards: each card is a <label> around a visually hidden native radio (one choice) or checkbox (several), so
  * the whole card is the hit area, a form submits it, the arrow keys move between radios and Space toggles a
@@ -11,7 +13,7 @@
  * refused and announced, and a count shows beside the legend; `min` keeps the last ones from being unticked.
  */
 
-import { useId, useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 
 export interface ChoiceCardOption {
@@ -23,9 +25,11 @@ export interface ChoiceCardOption {
   icon?: ReactNode;
   /** A short tag after the title, e.g. "Recommended". */
   badge?: ReactNode;
-  /** A note on the right of the title row, e.g. a price. */
+  /** A note on the right of the title row, e.g. a price; under the text with `metaPosition="footer"`. */
   meta?: ReactNode;
   disabled?: boolean;
+  /** Shown in place of the description while the option is disabled, e.g. "Back in stock October 14". */
+  disabledReason?: ReactNode;
 }
 
 interface Common {
@@ -41,6 +45,10 @@ interface Common {
   layout?: "row" | "tile";
   /** The radio or check in the corner. Default true. */
   indicator?: boolean;
+  /** "inline" (default): meta on the right of the title row. "footer": meta large under the text, on one line across a row of cards (prices). */
+  metaPosition?: "inline" | "footer";
+  /** One choice only: a single selection ring glides from card to card on the glide spring instead of each card lighting its own. */
+  glide?: boolean;
   size?: "sm" | "md";
   /** Form field name. Default: generated, so radios still group. */
   name?: string;
@@ -113,8 +121,9 @@ function Indicator({ multiple, on, size }: { multiple: boolean; on: boolean; siz
  * the keyboard; `max` and `min` limit a multiple choice with an announced refusal.
  */
 export function ChoiceCards(props: ChoiceCardsProps) {
-  const { options, legend, description, columns = "auto", layout = "row", indicator = true, size = "md", disabled = false, required = false, error, className } = props;
+  const { options, legend, description, columns = "auto", layout = "row", indicator = true, metaPosition = "inline", glide = false, size = "md", disabled = false, required = false, error, className } = props;
   const multiple = props.type === "multiple";
+  const gliding = glide && !multiple;
   const max = multiple ? props.max : undefined;
   const min = multiple ? (props.min ?? 0) : 0;
   const toArr = (v: string | string[] | undefined) => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
@@ -151,6 +160,45 @@ export function ChoiceCards(props: ChoiceCardsProps) {
   const noteId = `${base}-note`;
   const describedBy = [description ? descId : undefined, error ? errId : undefined, multiple && max !== undefined ? noteId : undefined].filter(Boolean).join(" ") || undefined;
 
+  /* The gliding ring: one element over the checked card. A change glides it on the glide curve (retargeting mid-flight
+     from where it is drawn); the first placement and a resize put it there at once. */
+  const gridRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLSpanElement>(null);
+  const checked = gliding ? (selected[0] ?? null) : null;
+  useLayoutEffect(() => {
+    const grid = gridRef.current;
+    const ring = ringRef.current;
+    if (!gliding || !grid || !ring) return;
+    const place = (instant: boolean) => {
+      const card = checked === null ? null : grid.querySelector<HTMLElement>(`[data-su-choice="${CSS.escape(checked)}"]`);
+      if (!card) {
+        ring.style.opacity = "0";
+        return;
+      }
+      if (instant || ring.style.opacity !== "1") ring.style.transition = "none";
+      // Fractional boxes, so a 1.5px ring sits evenly on a card whose width is not a whole pixel; divided by any scale on an ancestor.
+      const g = grid.getBoundingClientRect();
+      const c = card.getBoundingClientRect();
+      const k = g.width / grid.offsetWidth || 1;
+      Object.assign(ring.style, { translate: `${(c.left - g.left) / k}px ${(c.top - g.top) / k}px`, width: `${c.width / k}px`, height: `${c.height / k}px`, opacity: "1" });
+      if (ring.style.transition === "none") {
+        ring.getBoundingClientRect();
+        ring.style.transition = "";
+      }
+    };
+    place(false);
+    if (typeof ResizeObserver === "undefined") return;
+    let box = `${grid.offsetWidth}x${grid.offsetHeight}`;
+    const ro = new ResizeObserver(() => {
+      const now = `${grid.offsetWidth}x${grid.offsetHeight}`;
+      if (now === box) return;
+      box = now;
+      place(true);
+    });
+    ro.observe(grid);
+    return () => ro.disconnect();
+  }, [gliding, checked, options, columns, layout]);
+
   return (
     <fieldset
       aria-label={legend ? undefined : props["aria-label"]}
@@ -178,23 +226,28 @@ export function ChoiceCards(props: ChoiceCardsProps) {
           {description}
         </p>
       )}
-      <div className={cn("grid", s.gap, (tile ? TILE_COLUMNS : COLUMNS)[columns])}>
+      <div ref={gridRef} className={cn("relative grid", s.gap, (tile ? TILE_COLUMNS : COLUMNS)[columns])}>
         {options.map((o, oi) => {
           const on = selected.includes(o.value);
           const off = disabled || !!o.disabled;
           const dim = !on && full && !off;
-          const optDesc = o.description ? `${base}-d${oi}` : undefined;
+          const desc = off && o.disabledReason ? o.disabledReason : o.description;
+          const optDesc = desc ? `${base}-d${oi}` : undefined;
+          const footer = metaPosition === "footer" && !!o.meta;
           return (
             <label
               key={o.value}
+              data-su-choice={o.value}
               data-state={on ? "checked" : "unchecked"}
               className={cn(
                 "relative flex min-w-0 select-none transition-[background-color,box-shadow,opacity] duration-(--su-dur-fast) ease-(--su-ease-out)",
                 s.card,
                 tile ? "flex-col items-start" : "items-start",
-                on
+                on && !gliding
                   ? "bg-[color-mix(in_srgb,var(--su-accent,var(--primary))_5%,var(--card))] shadow-[0_0_0_1.5px_var(--su-accent,var(--primary)),0_1px_2px_rgb(0_0_0/0.06)]"
-                  : "bg-card shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_12%,transparent),0_1px_2px_rgb(0_0_0/0.04)]",
+                  : on
+                    ? "bg-[color-mix(in_srgb,var(--su-accent,var(--primary))_5%,var(--card))] shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_12%,transparent),0_1px_2px_rgb(0_0_0/0.06)]"
+                    : "bg-card shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_12%,transparent),0_1px_2px_rgb(0_0_0/0.04)]",
                 off ? "cursor-not-allowed opacity-50" : "cursor-pointer",
                 !off && !on && "hover:bg-[color-mix(in_srgb,var(--muted)_45%,var(--card))]",
                 dim && "cursor-not-allowed",
@@ -224,19 +277,20 @@ export function ChoiceCards(props: ChoiceCardsProps) {
                   {o.icon}
                 </span>
               )}
-              <span className={cn("flex min-w-0 flex-1 flex-col gap-0.5", tile && "w-full", indicator && tile && "pr-6")}>
+              <span className={cn("flex min-w-0 flex-1 flex-col gap-0.5", tile && "w-full", indicator && tile && "pr-6", footer && "self-stretch")}>
                 <span className="flex min-w-0 items-baseline gap-2">
                   <span className={cn("min-w-0 font-medium leading-snug", s.title)}>{o.label}</span>
                   {o.badge && (
                     <span className="flex-none self-center rounded-full bg-muted px-1.5 text-[11px] leading-[18px] font-medium text-muted-foreground">{o.badge}</span>
                   )}
-                  {o.meta && <span className={cn("ml-auto flex-none text-muted-foreground tabular-nums", s.desc)}>{o.meta}</span>}
+                  {o.meta && !footer && <span className={cn("ml-auto flex-none text-muted-foreground tabular-nums", s.desc)}>{o.meta}</span>}
                 </span>
-                {o.description && (
+                {desc && (
                   <span id={optDesc} className={cn("text-muted-foreground", s.desc)}>
-                    {o.description}
+                    {desc}
                   </span>
                 )}
+                {footer && <span className={cn("mt-auto pt-2.5 leading-none font-medium tracking-tight tabular-nums", size === "sm" ? "text-[16px]" : "text-[18px]", off ? "text-muted-foreground" : "text-foreground")}>{o.meta}</span>}
               </span>
               {indicator && (
                 <span className={cn("flex-none", tile ? "absolute top-3 right-3" : size === "sm" ? "pt-[3px]" : "pt-0.5")}>
@@ -248,6 +302,18 @@ export function ChoiceCards(props: ChoiceCardsProps) {
             </label>
           );
         })}
+        {gliding && (
+          <span
+            ref={ringRef}
+            aria-hidden
+            style={{ opacity: 0 }}
+            className={cn(
+              "pointer-events-none absolute top-0 left-0 z-10 shadow-[0_0_0_1.5px_var(--su-accent,var(--primary))] will-change-[translate]",
+              size === "sm" ? "rounded-[9px]" : "rounded-[10px]",
+              "transition-[translate,width,height,opacity] duration-(--su-dur-glide) ease-(--su-ease-glide) motion-reduce:transition-none",
+            )}
+          />
+        )}
       </div>
       {error && (
         <p id={errId} className="text-xs text-red-600 dark:text-red-400">

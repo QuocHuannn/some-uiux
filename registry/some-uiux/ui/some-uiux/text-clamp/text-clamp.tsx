@@ -5,6 +5,12 @@
  * Adapted from joeseesun/qiaomu-ui-learn-agy (MIT, © 2026 向阳乔木) data/demos.json#truncation.html @3fe7293.
  * Rewritten for the kit: overflow is measured with a ResizeObserver, the clamp opens and closes from a real button,
  * and the middle cut keeps the full text for screen readers.
+ *
+ * The glide (`animate`) is adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/expandable-text/expandable-text.tsx
+ * via https://uiarc.dev/r/expandable-text.json (fetched 2026-12-15): the height opens and closes with WAAPI on a soft
+ * ease out that grows a little with the distance, the last line dissolves through a soft edge while it moves, a click
+ * mid-way turns around from the drawn height, a focused link below the clamp opens the text, and closing from far down
+ * brings the start of the text back into view.
  */
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type RefObject } from "react";
@@ -90,7 +96,13 @@ export interface TextClampProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
   lessLabel?: ReactNode;
   /** Classes on the text block (the part that is clamped), e.g. a text size. `className` goes on the outer wrapper. */
   textClassName?: string;
+  /** Glide open and closed instead of jumping (multi-line clamps; instant with reduced motion). Default true. */
+  animate?: boolean;
 }
+
+/** Soft ease out: answers at once, spends most of its time settling, never overshoots. */
+const GLIDE_EASE = "cubic-bezier(0.32, 0.5, 0.2, 1)";
+const SOFT_EDGE = "linear-gradient(to bottom, #000 calc(100% - 1.25lh), transparent)";
 
 /**
  * Long text cut to `lines` lines. It measures whether the text really overflows (on resize too) and only then offers
@@ -109,12 +121,19 @@ export function TextClamp({
   moreLabel = "Show more",
   lessLabel = "Show less",
   textClassName,
+  animate = true,
   className,
   title,
+  onFocusCapture,
   ...rest
 }: TextClampProps) {
   const [own, setOwn] = useState(defaultExpanded);
   const open = expandable && (expandedProp ?? own);
+  // What the reader asked for. It leads `open` while a close glides: the text stays unclamped until the glide lands.
+  const [closing, setClosing] = useState(false);
+  const intent = open && !closing;
+  const glide = useRef<{ anim: Animation; from: number } | null>(null);
+  const held = useRef<Animation | null>(null);
   const [truncated, setTruncated] = useState(false);
   const textRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -159,12 +178,110 @@ export function TextClamp({
     if (b && b.getBoundingClientRect().top < 0) b.scrollIntoView({ block: "nearest" });
   }, [open]);
 
-  const toggle = () => {
-    const next = !open;
-    if (!next) collapsing.current = true;
+  const reduced = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const canGlide = () => animate && !single && !reduced() && typeof textRef.current?.animate === "function";
+  // Where the box is drawn right now (mid-glide too), and stop any glide in flight there.
+  const drawnHeight = (el: HTMLElement) => {
+    const h = el.getBoundingClientRect().height;
+    glide.current?.anim.cancel();
+    glide.current = null;
+    held.current?.cancel();
+    held.current = null;
+    return h;
+  };
+  const clampHeight = (el: HTMLElement) => {
+    const cs = getComputedStyle(el);
+    const lh = cs.lineHeight === "normal" ? parseFloat(cs.fontSize) * 1.2 : parseFloat(cs.lineHeight);
+    return lh * lines;
+  };
+  const run = (el: HTMLElement, from: number, to: number, opening: boolean, done?: () => void) => {
+    const distance = Math.abs(to - from);
+    const ms = opening ? Math.min(600, 500 + distance * 0.25) : Math.min(450, 400 + distance * 0.15);
+    const anim = el.animate(
+      [
+        { height: `${from}px`, overflow: "hidden", maskImage: SOFT_EDGE, WebkitMaskImage: SOFT_EDGE },
+        { height: `${to}px`, overflow: "hidden", maskImage: SOFT_EDGE, WebkitMaskImage: SOFT_EDGE },
+      ],
+      // A finished close holds the clamped height until React has clamped the text, so no frame shows it whole.
+      { duration: ms, easing: GLIDE_EASE, fill: opening ? "none" : "forwards" },
+    );
+    glide.current = { anim, from };
+    anim.finished.then(
+      () => {
+        if (glide.current?.anim === anim) glide.current = null;
+        if (!opening) {
+          held.current = anim;
+          // A controlled parent that keeps it open: let go of the hold anyway.
+          setTimeout(() => {
+            if (held.current !== anim) return;
+            anim.cancel();
+            held.current = null;
+          }, 120);
+        }
+        done?.();
+      },
+      () => {},
+    );
+  };
+  const opening = useRef<number | null>(null);
+
+  const commit = (next: boolean) => {
     if (expandedProp === undefined) setOwn(next);
     onExpandedChange?.(next);
   };
+  const toggle = () => {
+    const next = !intent;
+    const el = textRef.current;
+    if (!next) collapsing.current = true;
+    if (!el || !canGlide()) {
+      glide.current?.anim.cancel();
+      glide.current = null;
+      held.current?.cancel();
+      held.current = null;
+      setClosing(false);
+      commit(next);
+      return;
+    }
+    const from = drawnHeight(el);
+    if (next) {
+      // Reversing a close that has not landed: the text is still unclamped, so glide back up from where it is.
+      if (closing) {
+        setClosing(false);
+        run(el, from, el.scrollHeight, true);
+        return;
+      }
+      opening.current = from;
+      commit(true);
+      return;
+    }
+    // Closing from far down the page brings the start of the text back into view with the collapse.
+    if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start", behavior: "smooth" });
+    setClosing(true);
+    run(el, from, clampHeight(el), false, () => {
+      setClosing(false);
+      commit(false);
+    });
+  };
+  // Opening: the clamp is gone once React commits; glide from the clamped height to the full one before paint.
+  // Closed: the text is clamped now, so the held height can go before paint.
+  useLayoutEffect(() => {
+    if (!open) {
+      held.current?.cancel();
+      held.current = null;
+    }
+    const el = textRef.current;
+    const from = opening.current;
+    opening.current = null;
+    if (!open || from === null || !el) return;
+    run(el, from, el.scrollHeight, true);
+  }, [open]);
+  useEffect(
+    () => () => {
+      glide.current?.anim.cancel();
+      held.current?.cancel();
+    },
+    [],
+  );
 
   // With a fade there is no "…": the box is cut at `lines` line heights and the mask ends it. Without, line-clamp.
   const clampStyle: CSSProperties | undefined = open || single ? undefined : fade ? { maxHeight: `${lines}lh` } : { WebkitLineClamp: lines };
@@ -180,7 +297,24 @@ export function TextClamp({
   const hint = title ?? (truncated && !expandable && typeof children === "string" ? children : undefined);
 
   return (
-    <div data-slot="text-clamp" data-truncated={truncated || undefined} className={cn("min-w-0", className)} title={hint} {...rest}>
+    <div
+      data-slot="text-clamp"
+      data-truncated={truncated || undefined}
+      className={cn("min-w-0", className)}
+      title={hint}
+      // A link or button below the clamp that takes keyboard focus opens the text, so focus is never hidden.
+      onFocusCapture={(e) => {
+        onFocusCapture?.(e);
+        const el = textRef.current;
+        if (!el || intent || !expandable || !truncated || !el.contains(e.target) || e.target === el) return;
+        // The browser may already have scrolled the clipped box to show the focused link; undo that and open instead.
+        const hidden = el.scrollTop > 0 || e.target.getBoundingClientRect().bottom > el.getBoundingClientRect().bottom + 1;
+        if (!hidden) return;
+        el.scrollTop = 0;
+        toggle();
+      }}
+      {...rest}
+    >
       <div
         id={id}
         ref={textRef}
@@ -191,8 +325,8 @@ export function TextClamp({
         {children}
       </div>
       {expandable && (truncated || open) && (
-        <Button ref={buttonRef} variant="quiet" size="sm" aria-expanded={open} aria-controls={id} onClick={toggle} className="-mx-1 mt-1 px-1 font-medium">
-          {open ? lessLabel : moreLabel}
+        <Button ref={buttonRef} variant="quiet" size="sm" aria-expanded={intent} aria-controls={id} onClick={toggle} className="-mx-1 mt-1 px-1 font-medium">
+          {intent ? lessLabel : moreLabel}
         </Button>
       )}
     </div>

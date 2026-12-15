@@ -14,7 +14,7 @@ const glyph = (d: string) => (
 const plans: ChoiceCardOption[] = [
   { value: "hobby", label: "Hobby", meta: "Free", description: "1 project, 100k tokens a month, community support." },
   { value: "pro", label: "Pro", badge: "Popular", meta: "$20 / mo", description: "Unlimited projects, 5M tokens, evals and traces." },
-  { value: "team", label: "Team", meta: "$40 / seat", description: "Shared workspaces, roles, audit log and SSO." },
+  { value: "team", label: "Team", meta: "$40 / seat / mo", description: "Shared workspaces, roles, audit log and SSO." },
 ];
 
 const uses: ChoiceCardOption[] = [

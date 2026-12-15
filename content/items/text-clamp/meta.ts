@@ -3,13 +3,14 @@ import type { ItemMeta } from "@/content/types";
 const meta: ItemMeta = {
   slug: "text-clamp",
   title: "Text Clamp",
-  description: "Cut long text to a few lines and offer Show more only when it really overflows. MiddleTruncate keeps the start and the end of a file name or an ID and drops the middle.",
+  description: "Cut long text to a few lines and offer Show more only when it really overflows; it glides open and closed through a soft last line. MiddleTruncate keeps the start and the end of a file name or an ID and drops the middle.",
   section: "Components",
   category: "Data display",
   usedFor: ["Run summaries and model output in a list", "System prompts and instructions in a settings card", "Long titles in a table row", "File names, IDs and URLs that differ only at the end"],
   examples: [
     { title: "Text clamp", controls: ["Summary lines", "2 3 4", "Width", "Full 70% 45%"], registry: ["text-clamp"] },
-    { title: "Middle truncation", controls: ["Width", "Full 70% 45%"], registry: ["text-clamp"] }
+    { title: "Middle truncation", controls: ["Width", "Full 70% 45%"], registry: ["text-clamp"] },
+    { title: "Glide open in a list", controls: ["Lines", "2 3 5"], registry: ["text-clamp"] }
   ],
   registry: ["text-clamp"],
   props: [
@@ -23,7 +24,8 @@ const meta: ItemMeta = {
         { name: "onTruncatedChange", type: "(truncated: boolean) => void", description: "The text started or stopped overflowing (resize, new text, new lines)." },
         { name: "fade", type: "boolean", default: "false", description: "Fade the last line out instead of ending on \"…\"." },
         { name: "moreLabel / lessLabel", type: "ReactNode", default: "\"Show more\" / \"Show less\"", description: "Button labels, e.g. \"Read the whole prompt\"." },
-        { name: "textClassName", type: "string", description: "Classes on the clamped text block (size, colour, font). className goes on the wrapper." }
+        { name: "textClassName", type: "string", description: "Classes on the clamped text block (size, colour, font). className goes on the wrapper." },
+        { name: "animate", type: "boolean", default: "true", description: "Glide open and closed (multi-line clamps). Opening takes 500 to 600ms and closing 400 to 450ms, a little longer for longer text, on a soft ease out; off, or with reduced motion, it jumps." }
       ]
     },
     {
@@ -40,6 +42,9 @@ const meta: ItemMeta = {
   handles: [
     "Measures whether the text overflows its lines with a ResizeObserver, again when the fonts load, the text changes or lines changes, and shows Show more only then.",
     "Opens and closes from a real button with aria-expanded and aria-controls; collapsing a long text keeps the button in view.",
+    "Glides open and closed: the height moves on a soft ease out, newly revealed lines rise through a soft last-line edge instead of a hard cut, and a click mid-way turns around from the drawn height.",
+    "Closing from far down a long text scrolls its start back into view together with the collapse.",
+    "A link inside the cut part that receives keyboard focus opens the text, so focus is never hidden.",
     "Cuts one line with an ellipsis (lines=1) without breaking words, and adds the full string as a tooltip when it cannot be opened.",
     "Re-measures when its text changes (a MutationObserver), not on every parent render.",
     "MiddleTruncate finds the longest start…end cut that fits by measuring the rendered font, on every resize, keeps a chosen number of characters at the end and starts the end on a whole token.",
@@ -48,14 +53,16 @@ const meta: ItemMeta = {
   states: [
     { state: "Fits", moves: "Plain text, no button", timing: "none" },
     { state: "Overflows", moves: "Cut after the last line with \"…\" (or a fade), Show more under it", timing: "none" },
-    { state: "Show more / Show less", moves: "The text opens or closes at once", timing: "none" },
+    { state: "Show more", moves: "The height glides to the full text; lines rise through a soft edge that clears at the end", timing: "500 to 600ms, cubic-bezier(0.32, 0.5, 0.2, 1)" },
+    { state: "Show less", moves: "The height glides back to the clamp, then the \"…\" or the fade returns", timing: "400 to 450ms, same curve" },
     { state: "Resize", moves: "The cut and the button follow the new width", timing: "next frame" },
-    { state: "Reduced motion", moves: "Same: nothing moves", timing: "none" }
+    { state: "Reduced motion (or animate off)", moves: "The text opens and closes at once", timing: "none" }
   ],
   worksWith: [
     { slug: "button", title: "Button", note: "Installed with it: Show more is a quiet Button." },
     { slug: "accordion", title: "Accordion", note: "Alternative: when each part has a heading and is hidden by default." },
-    { slug: "code-block", title: "Code Block", note: "For code and long JSON, which should scroll rather than clamp." }
+    { slug: "code-block", title: "Code Block", note: "For code and long JSON, which should scroll rather than clamp." },
+    { slug: "expandable-card", title: "Expandable Card", note: "When the hidden part is structured details under a summary, not running text." }
   ],
   notes: [
     {

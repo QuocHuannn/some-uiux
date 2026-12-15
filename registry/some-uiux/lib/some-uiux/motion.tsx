@@ -147,7 +147,7 @@ export interface MotionListRow<T> extends MotionRow<T> {
  * Rows for a list that animates: a row added after first render is `entering`, a row removed stays on screen as
  * `exiting` for `ms` and then drops. Render each with `<RowShell row>`. With reduced motion rows just appear and go.
  */
-export function useMotionList<T>(items: T[], keyOf: (item: T) => string, ms = MOTION.base): MotionListRow<T>[] {
+export function useMotionList<T>(items: T[], keyOf: (item: T) => string, ms: number = MOTION.base): MotionListRow<T>[] {
   // The rows of the last commit (with the items as they were then), so a removed row stays on screen with its last
   // content. A ref, not state: items are often rebuilt on every render, and state would re-render forever.
   const kept = useRef<MotionRow<T>[]>(null);
