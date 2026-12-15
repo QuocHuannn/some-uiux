@@ -17,7 +17,7 @@ export default function PickerDetailPane() {
 
   return (
     <>
-      <div className="grid w-full max-w-[640px] gap-3">
+      <div className="mx-auto grid w-full max-w-[640px] gap-3">
         <p className="text-[12.5px] text-muted-foreground" aria-live="polite">
           Default model: <span className="font-medium text-foreground">{MODELS.find((m) => m.id === chosen)?.name}</span>
         </p>

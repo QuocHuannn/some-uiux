@@ -28,6 +28,7 @@ export default function AiTranslateExample() {
     <>
       <AiTranslate
         key={mode}
+        className="mx-auto"
         text={ROUTE_UPDATE.es!}
         author={{ name: "Marisol Ortega", role: "Shift lead, Valencia" }}
         timestamp="Mon 07:45"

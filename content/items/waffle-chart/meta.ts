@@ -2,7 +2,7 @@ import type { ItemMeta } from "@/content/types";
 
 const meta: ItemMeta = {
   slug: "waffle-chart",
-  title: "Waffle chart",
+  title: "Waffle Chart",
   description: "A unit chart where every cell is one share of the whole: ten by ten, one cell per percent. When the data changes, cells lift out of the category that shrank and fly to the one that grew, and the legend shares roll to their new values. Shape is a second channel beside colour.",
   section: "Components",
   category: "Data display",
@@ -13,7 +13,7 @@ const meta: ItemMeta = {
     "Any part-of-a-whole people should be able to count",
   ],
   examples: [
-    { title: "Waffle chart", controls: ["Period"], registry: ["waffle-chart"] },
+    { title: "Waffle Chart", controls: ["Period"], registry: ["waffle-chart"] },
     { title: "Pinned category", controls: [], registry: ["waffle-chart"] },
     { title: "Edge cases", controls: ["Data"], registry: ["waffle-chart"] },
   ],

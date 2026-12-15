@@ -1,5 +1,5 @@
 "use client";
-/** @registry name="brush-chart" type="ui" title="Brush chart" description="A long, dense time series with an overview strip in plain SVG: drag a window over the strip to zoom, resize it by its handles, pan it, tap to recentre and double-click to reset. The value axis springs to the tallest point in view, a seven-day trend replaces the raw line when zoomed out, and events read in place. Every handle is a keyboard slider." */
+/** @registry name="brush-chart" type="ui" title="Brush Chart" description="A long, dense time series with an overview strip in plain SVG: drag a window over the strip to zoom, resize it by its handles, pan it, tap to recentre and double-click to reset. The value axis springs to the tallest point in view, a seven-day trend replaces the raw line when zoomed out, and events read in place. Every handle is a keyboard slider." */
 // Adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/brush-chart/brush-chart.tsx via https://uiarc.dev/r/brush-chart.json (fetched 2026-12-15).
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";

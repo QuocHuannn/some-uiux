@@ -2,6 +2,150 @@
 
 Every release of some-uiux, newest first.
 
+## 1.2.0 (2026-12-16) - Charts, special inputs, morphing actions, glass and AI cards
+
+Sixty-three new items: six charts, inputs for numbers, money and shortcuts, selects and sliders that move with springs, buttons that morph into confirmations, a glass set, docks and tab bars, playful prize and ticket pieces, and AI cards that translate, explain a metric, compare models and enrich a table. Toast, Scroller, Text Clamp and Choice Cards learn new tricks.
+
+### Added
+
+- **Streamgraph** `streamgraph`
+  Layers stacked on a flowing baseline, for how a mix of parts changes over time.
+- **Brush chart** `brush-chart`
+  A long, dense time series with an overview strip under it.
+- **Waffle chart** `waffle-chart`
+  A unit chart where every cell is one share of the whole: ten by ten, one cell per percent.
+- **Slope chart** `slope-chart`
+  Before and after on two axes: each item is a line from its first value to its second, so both the change and the new order read at a glance.
+- **Ridgeline** `ridgeline`
+  Overlapping distributions, one smoothed ridge per group on a shared axis, so many shapes compare at once.
+- **Treemap** `treemap`
+  A squarified treemap of a hierarchy, such as revenue by region, country and plan.
+- **Scrub Input** `scrub-input`
+  A compact number field for inspectors: drag the label sideways to scrub, or click in and type an exact value, arithmetic such as 12*2 or a value with a unit such as 50%.
+- **Money Input** `money-input`
+  A large field for an amount of money.
+- **Shortcut Recorder** `shortcut-recorder`
+  A settings field that records a keyboard shortcut.
+- **Inline Edit** `inline-edit`
+  Rename in place when the save goes to a server and can fail.
+- **Form Field** `form-field`
+  Wraps any control with a label, a required or optional marker, a hint and a character count.
+- **Expanding Search** `expanding-search`
+  A search that waits as an icon button in a header or toolbar.
+- **Morph Select** `morph-select`
+  A single-choice select whose trigger grows into the list in place.
+- **Chip Group** `chip-group`
+  Filter chips for facets people toggle often: topics, statuses, languages.
+- **Billing Toggle** `billing-toggle`
+  A monthly and yearly switch for a pricing page.
+- **Multi Select** `multi-select`
+  Pick several values while the field stays one readable line.
+- **Elastic Slider** `elastic-slider`
+  A single value slider made of something that gives.
+- **Ruler Slider** `ruler-slider`
+  A precise value input shaped like a tape measure.
+- **Range Histogram Slider** `range-histogram-slider`
+  A two thumb range over a histogram of the data it filters.
+- **Wave Text** `wave-text`
+  Letters that ride a springy travelling wave.
+- **Slot Text** `slot-text`
+  Text and numbers that spin into their new value like slot machine reels.
+- **In-View Title** `in-view-title`
+  A section title that reveals itself once it scrolls into view.
+- **Confirm Morph** `confirm-morph`
+  A destructive button that asks in place: it morphs into a one-line question with Cancel and Confirm, then a spinner, then the result with Undo, or the error with Retry.
+- **Icon Morph** `icon-morph`
+  Two-state icons that morph instead of swapping: menu to close, play to pause, plus to check, copy to check, sun to moon, a turning chevron, a bell that rings on and a heart that bursts when liked.
+- **Action Swap** `action-swap`
+  A button whose label is the state it is in, morphing to the next state on press: Follow to Following, Add to library to Saved, Send invite to Sent.
+- **Copy Button** `copy-button`
+  Copy a value with confirmation in place: the copy glyph gives way to a drawn check and the label to Copied, without the button changing width.
+- **Button Group** `button-group`
+  Related actions joined into one surface with hairline dividers: one soft highlight glides between segments, the pressed segment answers in place, a label can change (Share to Copied) without resizing, a chevron opens more actions, and labels fold into their icons when the row runs out of room.
+- **Floating Button Group** `floating-button-group`
+  A toolbar of separate soft buttons in a quiet or raised tray: one shared highlight morphs from button to button as the pointer or arrow keys move, sinks while pressed and fades when the pointer leaves.
+- **Expanding Button Group** `expanding-button-group`
+  A compact pill of icon buttons where one action always shows its label: the one you point at or focus takes the label over while its neighbours slide aside, and an action can confirm in place with a drawn check and a past-tense word.
+- **Swipe Actions** `swipe-actions`
+  A list whose rows reveal actions on a horizontal swipe, the way a mail inbox does: the row follows the finger with a rubber band past its last stop, a release or a flick opens or closes it, and a long swipe commits the outermost action.
+- **Tree Table** `tree-table`
+  A table whose rows nest.
+- **Expandable Card** `expandable-card`
+  One summary card that opens its details in place.
+- **Plan Comparison** `plan-comparison`
+  Your plans side by side in one table that people choose in.
+- **Comparison Table** `comparison-table`
+  An us-versus-them table for an alternatives page or the foot of pricing.
+- **Quantity Morph** `quantity-morph`
+  A pill that reads Add until the first tap, then opens into a − count + stepper while the + stays exactly where it was.
+- **Lens Range** `lens-range`
+  Pick a low and a high value on a comb of fine ticks.
+- **Window Range** `window-range`
+  A frame laid over an area chart for picking a stretch of time.
+- **Avatar Upload** `avatar-upload`
+  Swap a profile picture without leaving the page or opening a dialog.
+- **Confirm Popover** `confirm-popover`
+  Ask before something irreversible without leaving the spot: the pressed button swells into a small card that spells out what will be lost, can ask for the resource's name to be typed, and turns its Confirm button into a progress meter.
+- **Share Access** `share-access`
+  Decide who may open one file, board or project, and how much they may do.
+- **TOC Progress** `toc-progress`
+  Contents for long articles that double as a progress meter.
+- **Presence Stack** `presence-stack`
+  A row of overlapping faces for whoever has the page open.
+- **Undo Toast** `undo-toast`
+  A list where archiving or deleting is one click with a way back.
+- **Metric Ticker** `metric-ticker`
+  One row of live numbers above a dashboard.
+- **Split Bar** `split-bar`
+  One bar that always adds up to 100%, split into shares.
+- **Tool Dock** `tool-dock`
+  A floating bar of tools that stay chosen, like the pointer, pen and shapes of a canvas editor.
+- **Action Morph** `action-morph`
+  A floating create button that grows as one surface into a short menu of create actions, then into a small composer for the one you picked, and folds back into the button with a drawn check once your save lands.
+- **Orbit Menu** `orbit-menu`
+  A round button whose actions swing out along an arc.
+- **Liquid Tab Bar** `liquid-tab-bar`
+  An icon bar for switching between the few top-level areas of an app.
+- **Morph Nav** `morph-nav`
+  A site navigation bar drawn as one continuous surface.
+- **Glass Menu** `glass-menu`
+  An action menu for things that sit over a photo or a colourful canvas.
+- **Glass Segmented** `glass-segmented`
+  A segmented control made for photos, maps and charts.
+- **Glass Tab Bar** `glass-tabbar`
+  A floating glass tab bar for the top-level sections of a phone app, with an optional round action beside it.
+- **Glass Card** `glass-card`
+  A photo card for one featured person, place or product, with a glass panel along its foot.
+- **AI Translate** `ai-translate`
+  A message card that translates itself when the reader asks.
+- **Model Card** `model-card`
+  The detail card for one AI model: what it takes in, how much it holds, what it costs per million tokens and how it scores against close rivals.
+- **Enrich Column** `enrich-column`
+  An AI column for a table of accounts, leads or tickets.
+- **Prize Wheel** `prize-wheel`
+  A spinning prize wheel for loyalty perks, raffles and giveaways.
+- **Ticket Tear** `ticket-tear`
+  A portrait ticket with a perforated stub along its foot.
+- **Stretch Refresh** `stretch-refresh`
+  A scrolling list with pull-to-refresh.
+- **AI Insight Card** `ai-insight-card`
+  A metric card that answers "why did this move?" without leaving the dashboard.
+- **Domain Verify** `domain-verify`
+  The custom domain step of a settings page in one card.
+- **Feature Voting** `feature-voting`
+  A public ideas board for your product.
+
+### Changed
+
+- **Toast** `toast`
+  `toast()` returns an id, with `toast.update()` and `toast.dismiss()`; a loading tone; `position`, `limit` and an Alt+T `hotkey` on the provider; every timer pauses while the stack is hovered, focused or dragged, or the tab is hidden.
+- **Scroller** `scroller`
+  Optional thin overlay scrollbars you can drag (`overlayScrollbars`, `hideDelay`), wheel-to-horizontal, and arrow buttons that keep a clear strip under them.
+- **Text Clamp** `text-clamp`
+  Show more and Show less glide open and closed (`animate`, on by default), and a link focused inside the cut part opens the text.
+- **Choice Cards** `choice-cards`
+  `glide` moves one selection ring from card to card, `metaPosition="footer"` lines prices up under the text, and options take a `disabledReason`.
+
 ## 1.1.0 (2026-12-14) - Items that build under Next.js 16 defaults, a fuller admin, link previews
 
 Items no longer read the clock or randomness while rendering, so they build in a fresh `create-next-app` project, which now turns on `cacheComponents`. The docs site gets a sitemap, robots.txt and link previews, and its admin console grows from three tabs to seven.

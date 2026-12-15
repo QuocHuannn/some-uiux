@@ -47,7 +47,9 @@ export default function EdgeCasesExample() {
   const [kind, setKind] = useState("typical");
   return (
     <>
-      <WaffleChart data={CASES[kind]!} label="Tool calls by kind" format={kind === "huge" ? (v) => compact.format(v) : undefined} />
+      <div className="mx-auto w-full max-w-[640px]">
+        <WaffleChart data={CASES[kind]!} label="Tool calls by kind" format={kind === "huge" ? (v) => compact.format(v) : undefined} />
+      </div>
       <ExamplePanel>
         <PanelControls>
           <PanelRow label="Data">

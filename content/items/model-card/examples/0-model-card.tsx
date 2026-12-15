@@ -37,7 +37,7 @@ export default function ModelCardExample() {
 
   return (
     <>
-      <div className="grid w-full max-w-[640px] gap-3">
+      <div className="mx-auto grid w-full max-w-[640px] gap-3">
         <SegmentedControl aria-label="Model" value={id} onValueChange={setId} options={MODELS.map((m) => ({ value: m.id, label: m.name.replace(/ (Pro|Max)$/, "") }))} className="max-w-full justify-self-start overflow-x-auto" />
         <ModelCard model={model} rivals={MODELS} benchmarks={BENCHMARKS} loading={loading} error={error} onRetry={reload} />
       </div>

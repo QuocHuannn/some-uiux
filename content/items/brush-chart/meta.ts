@@ -2,7 +2,7 @@ import type { ItemMeta } from "@/content/types";
 
 const meta: ItemMeta = {
   slug: "brush-chart",
-  title: "Brush chart",
+  title: "Brush Chart",
   description: "A long, dense time series with an overview strip under it. Drag a window over the strip to zoom, resize it by its handles or pan it; the plot follows, its value axis springs to the tallest point in view, and releases and incidents read in place. Plain SVG, no chart library.",
   section: "Components",
   category: "Data display",
@@ -13,7 +13,7 @@ const meta: ItemMeta = {
     "Any history long enough that people need the whole picture and a close look",
   ],
   examples: [
-    { title: "Brush chart", controls: [], registry: ["brush-chart"] },
+    { title: "Brush Chart", controls: [], registry: ["brush-chart"] },
     { title: "Zoom from the strip", controls: [], registry: ["brush-chart"] },
     { title: "Edge cases", controls: ["Data"], registry: ["brush-chart"] },
     { title: "Data that arrives later", controls: [], registry: ["brush-chart", "button"] },

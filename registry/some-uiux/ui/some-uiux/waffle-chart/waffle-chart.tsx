@@ -1,5 +1,5 @@
 "use client";
-/** @registry name="waffle-chart" type="ui" title="Waffle chart" description="A unit chart where every cell is one share of the whole (ten by ten: one cell per percent). When the data changes, cells lift out of the category that shrank and fly to the one that grew, keeping their order so paths never cross; the legend shares roll to their new values. Shape is a second channel beside colour, arrow keys walk the cells and Page keys jump between categories." */
+/** @registry name="waffle-chart" type="ui" title="Waffle Chart" description="A unit chart where every cell is one share of the whole (ten by ten: one cell per percent). When the data changes, cells lift out of the category that shrank and fly to the one that grew, keeping their order so paths never cross; the legend shares roll to their new values. Shape is a second channel beside colour, arrow keys walk the cells and Page keys jump between categories." */
 // Adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/waffle-chart/waffle-chart.tsx via https://uiarc.dev/r/waffle-chart.json (fetched 2026-12-15).
 
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";

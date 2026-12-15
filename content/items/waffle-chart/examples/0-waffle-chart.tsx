@@ -5,7 +5,7 @@ import { WaffleChart, type WaffleCategory } from "@/components/ui/some-uiux/waff
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { ExamplePanel, PanelControls, PanelRow } from "@/components/docs/example-kit";
 
-export const title = "Waffle chart";
+export const title = "Waffle Chart";
 
 const PERIODS: Record<string, WaffleCategory[]> = {
   week: [
@@ -40,7 +40,9 @@ export default function WaffleChartExample() {
   const [period, setPeriod] = useState("week");
   return (
     <>
-      <WaffleChart data={PERIODS[period]!} label="Where agent time goes" unit="min" />
+      <div className="mx-auto w-full max-w-[640px]">
+        <WaffleChart data={PERIODS[period]!} label="Where agent time goes" unit="min" />
+      </div>
       <ExamplePanel>
         <PanelControls>
           <PanelRow label="Period">

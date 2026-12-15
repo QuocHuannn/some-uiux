@@ -5,7 +5,7 @@ import { SlopeChart, type SlopeItem } from "@/components/ui/some-uiux/slope-char
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { ExamplePanel, PanelControls, PanelRow } from "@/components/docs/example-kit";
 
-export const title = "Slope chart";
+export const title = "Slope Chart";
 
 const REGIONS: Record<string, SlopeItem[]> = {
   americas: [

@@ -17,6 +17,7 @@ export default function EnrichColumnExample() {
     <>
       <EnrichColumn
         key={`${concurrency}-${failures}`}
+        className="mx-auto"
         title="Target accounts"
         note="sample data"
         rowLabel="Company"

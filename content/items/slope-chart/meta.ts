@@ -2,7 +2,7 @@ import type { ItemMeta } from "@/content/types";
 
 const meta: ItemMeta = {
   slug: "slope-chart",
-  title: "Slope chart",
+  title: "Slope Chart",
   description: "Before and after on two axes: each item is a line from its first value to its second, so both the change and the new order read at a glance. Lines draw in on first view, labels spread so they never overlap, rank moves sit beside each end value, and switching datasets slides every line to its new slope.",
   section: "Components",
   category: "Data display",
@@ -13,7 +13,7 @@ const meta: ItemMeta = {
     "Any set of items measured at exactly two moments",
   ],
   examples: [
-    { title: "Slope chart", controls: ["Region"], registry: ["slope-chart"] },
+    { title: "Slope Chart", controls: ["Region"], registry: ["slope-chart"] },
     { title: "Focus from a list", controls: [], registry: ["slope-chart"] },
     { title: "Edge cases", controls: ["Data"], registry: ["slope-chart"] },
   ],

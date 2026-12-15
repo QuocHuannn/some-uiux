@@ -1,5 +1,5 @@
 "use client";
-/** @registry name="slope-chart" type="ui" title="Slope chart" description="Before and after on two axes in plain SVG: each item is a line from its first value to its second, lines draw in on first view, labels spread so they never overlap, rank moves sit beside each end value, and switching datasets slides every line to its new slope. Arrow keys walk the items in end order with a live region and a screen-reader table." */
+/** @registry name="slope-chart" type="ui" title="Slope Chart" description="Before and after on two axes in plain SVG: each item is a line from its first value to its second, lines draw in on first view, labels spread so they never overlap, rank moves sit beside each end value, and switching datasets slides every line to its new slope. Arrow keys walk the items in end order with a live region and a screen-reader table." */
 // Adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/slope-chart/slope-chart.tsx via https://uiarc.dev/r/slope-chart.json (fetched 2026-12-15).
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";

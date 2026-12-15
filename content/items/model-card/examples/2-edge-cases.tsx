@@ -13,10 +13,10 @@ export default function ModelCardEdgeCases() {
 
   return (
     <>
-      {kind === "sparse" && <ModelCard model={SPARSE} rivals={MODELS} benchmarks={BENCHMARKS} />}
-      {kind === "alone" && <ModelCard model={MODELS[2]} rivals={[]} benchmarks={[]} sample={false} />}
-      {kind === "loading" && <ModelCard model={MODELS[0]} rivals={MODELS} benchmarks={BENCHMARKS} loading />}
-      {kind === "error" && <ModelCard model={MODELS[0]} rivals={MODELS} benchmarks={BENCHMARKS} error="This model was retired from the catalog." />}
+      {kind === "sparse" && <ModelCard className="mx-auto" model={SPARSE} rivals={MODELS} benchmarks={BENCHMARKS} />}
+      {kind === "alone" && <ModelCard className="mx-auto" model={MODELS[2]} rivals={[]} benchmarks={[]} sample={false} />}
+      {kind === "loading" && <ModelCard className="mx-auto" model={MODELS[0]} rivals={MODELS} benchmarks={BENCHMARKS} loading />}
+      {kind === "error" && <ModelCard className="mx-auto" model={MODELS[0]} rivals={MODELS} benchmarks={BENCHMARKS} error="This model was retired from the catalog." />}
       <ExamplePanel>
         <PanelControls>
           <PanelRow label="Case">

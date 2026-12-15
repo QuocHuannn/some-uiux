@@ -5,7 +5,7 @@ import { BrushChart } from "@/components/ui/some-uiux/brush-chart/brush-chart";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { DAY, END, RELEASE_NOTES, USERS } from "./data";
 
-export const title = "Brush chart";
+export const title = "Brush Chart";
 
 const PRESETS = [
   { value: "30", label: "30D" },

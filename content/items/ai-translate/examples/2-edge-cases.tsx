@@ -22,6 +22,7 @@ export default function EdgeCasesExample() {
     <>
       {kind === "long" && (
         <AiTranslate
+          className="mx-auto"
           text={LONG_EN}
           author={{ name: "Bartholomew Achterberg-Nakashima", role: "Regional operations director, North Atlantic depots" }}
           timestamp="Fri 16:02"
@@ -29,7 +30,7 @@ export default function EdgeCasesExample() {
           model={{ name: "Lumen Swift 2, on device" }}
         />
       )}
-      {kind === "bare" && <AiTranslate text={SHORT_DE} author={null} languages={["en", "fr", "ja"]} translations={{ en: "Quick question: is the warehouse open on Saturday?" }} />}
+      {kind === "bare" && <AiTranslate className="mx-auto" text={SHORT_DE} author={null} languages={["en", "fr", "ja"]} translations={{ en: "Quick question: is the warehouse open on Saturday?" }} />}
       <ExamplePanel>
         <PanelControls>
           <PanelRow label="Case">

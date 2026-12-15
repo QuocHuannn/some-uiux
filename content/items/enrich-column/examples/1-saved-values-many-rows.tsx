@@ -21,7 +21,7 @@ export default function SavedManyRows() {
 
   return (
     <>
-      <div className="grid w-full max-w-[760px] gap-2">
+      <div className="mx-auto grid w-full max-w-[760px] gap-2">
         <EnrichColumn
           key={size}
           title="Pipeline"

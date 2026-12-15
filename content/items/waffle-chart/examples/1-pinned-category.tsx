@@ -18,7 +18,7 @@ export default function PinnedCategoryExample() {
   const [pinned, setPinned] = useState<string | null>("failed");
   const item = DATA.find((d) => d.key === pinned);
   return (
-    <div className="grid gap-3">
+    <div className="mx-auto grid w-full max-w-[880px] gap-3">
       <p className="m-0 text-[13px] text-muted-foreground" aria-live="polite">
         {item ? `${item.label}: ${item.value.toLocaleString("en-US")} of ${total.toLocaleString("en-US")} test runs` : `${total.toLocaleString("en-US")} test runs this week`}
       </p>

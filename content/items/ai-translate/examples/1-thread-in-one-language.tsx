@@ -22,7 +22,7 @@ export default function ThreadExample() {
 
   return (
     <>
-      <div className="grid w-full max-w-[620px] gap-3">
+      <div className="mx-auto grid w-full max-w-[620px] gap-3">
         {THREAD.map((m) => (
           <AiTranslate
             key={m.id}

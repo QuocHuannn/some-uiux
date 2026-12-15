@@ -2869,6 +2869,11 @@
           "path": "registry/some-uiux/ui/some-uiux/chart/chart-radial.tsx",
           "type": "registry:ui",
           "target": "components/ui/some-uiux/chart/chart-radial.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/chart/chart-parts.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/chart/chart-parts.tsx"
         }
       ]
     },
@@ -4461,7 +4466,7 @@
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",
-      "description": "Notifications with ToastProvider and useToast(): a stack that spreads out on hover or focus, and a swipe to dismiss.",
+      "description": "Notifications with ToastProvider and useToast(): a stack that spreads out on hover or focus, a swipe to dismiss, loading toasts you update in place by id, a limit, a position and a hotkey, with every timer paused while you read.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
         "https://someuiux.ventrarocket.vn/r/some-uiux-floating.json",
@@ -6355,7 +6360,7 @@
       "name": "scroller",
       "type": "registry:ui",
       "title": "Scroller",
-      "description": "A scroll area whose edges fade out where there is more to see, in every browser: vertical, horizontal or both. Optional arrow buttons that page on click and glide while held, a hidden scrollbar, and a focusable region for keyboard scrolling.",
+      "description": "A scroll area whose edges fade out where there is more to see, in every browser: vertical, horizontal or both. Optional arrow buttons that page on click and glide while held, thin overlay scrollbars you can drag, a hidden scrollbar, and a focusable region for keyboard scrolling.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
       ],
@@ -7622,7 +7627,7 @@
       "name": "text-clamp",
       "type": "registry:ui",
       "title": "Text clamp",
-      "description": "Long text cut to a set number of lines with Show more and Show less, shown only when the text really overflows. Plus MiddleTruncate, which keeps the start and the end of a file name or an ID and drops the middle.",
+      "description": "Long text cut to a set number of lines with Show more and Show less that glide open and closed, shown only when the text really overflows. Plus MiddleTruncate, which keeps the start and the end of a file name or an ID and drops the middle.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
         "https://someuiux.ventrarocket.vn/r/button.json"
@@ -17868,6 +17873,1624 @@
       ],
       "type": "registry:block",
       "dependencies": []
+    },
+    {
+      "name": "streamgraph",
+      "type": "registry:ui",
+      "title": "Streamgraph",
+      "description": "Layers stacked on a wiggle baseline that flow over time, in plain SVG: a new range morphs every layer, a hidden layer thins away while the rest close over it, and hovering a layer isolates it and reads every layer at that point.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/streamgraph/streamgraph.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/streamgraph/streamgraph.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/streamgraph/streamgraph-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/streamgraph/streamgraph-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "brush-chart",
+      "type": "registry:ui",
+      "title": "Brush Chart",
+      "description": "A long time series with an overview strip in plain SVG: drag a window to zoom, resize it by its handles, and read events in place; the value axis springs to the tallest point in view.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/brush-chart/brush-chart.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/brush-chart/brush-chart.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/brush-chart/brush-chart-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/brush-chart/brush-chart-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "waffle-chart",
+      "type": "registry:ui",
+      "title": "Waffle Chart",
+      "description": "A ten by ten unit chart where every cell is one percent; cells fly to their new category when the data changes and the legend shares roll.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json",
+        "https://someuiux.ventrarocket.vn/r/animated-number.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/waffle-chart/waffle-chart.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/waffle-chart/waffle-chart.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/waffle-chart/waffle-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/waffle-chart/waffle-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "slope-chart",
+      "type": "registry:ui",
+      "title": "Slope Chart",
+      "description": "Before and after on two axes: lines draw in, labels spread so they never overlap, rank moves sit beside each value, and switching datasets slides every line to its new slope.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/slope-chart/slope-chart.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/slope-chart/slope-chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ridgeline",
+      "type": "registry:ui",
+      "title": "Ridgeline",
+      "description": "Overlapping distributions, one smoothed ridge per group: point at a ridge to lift it and read its quartiles; switch datasets and every curve morphs.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ridgeline/ridgeline.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ridgeline/ridgeline.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ridgeline/ridgeline-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ridgeline/ridgeline-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "treemap",
+      "type": "registry:ui",
+      "title": "Treemap",
+      "description": "A squarified treemap: click a branch and its tiles grow to fill the view, with a breadcrumb back; a new measure morphs every tile.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json",
+        "https://someuiux.ventrarocket.vn/r/animated-number.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/treemap/treemap.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/treemap/treemap.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/treemap/treemap-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/treemap/treemap-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "scrub-input",
+      "type": "registry:ui",
+      "title": "Scrub Input",
+      "description": "A compact number field for inspectors: drag the label to scrub (pointer lock, Shift coarse, Alt fine, rubber band at the limits), or type exact values with arithmetic and units such as 12*2 or 50%.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/scrub-input/scrub-input.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/scrub-input/scrub-input.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/scrub-input/scrub-input-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/scrub-input/scrub-input-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "money-input",
+      "type": "registry:ui",
+      "title": "Money Input",
+      "description": "A large currency amount field: digits group as you type without moving the caret, missing cents wait as faint ghosts, long amounts scale to fit, quick-add chips and arrow keys roll the digits, and a currency menu converts the amount. The value is in minor units.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-field.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-floating.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/money-input/money-input.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/money-input/money-input.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/money-input/money-input-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/money-input/money-input-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "shortcut-recorder",
+      "type": "registry:ui",
+      "title": "Shortcut Recorder",
+      "description": "A field that records a keyboard shortcut: held modifiers light up as keys while you build the chord, a combination already in use asks before it is taken, Escape cancels, Backspace clears and reset restores the default. Records in the format Keyboard Shortcuts reads.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-field.json",
+        "https://someuiux.ventrarocket.vn/r/kbd.json",
+        "https://someuiux.ventrarocket.vn/r/keyboard-shortcuts.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/shortcut-recorder/shortcut-recorder.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/shortcut-recorder/shortcut-recorder.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/shortcut-recorder/shortcut-recorder-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/shortcut-recorder/shortcut-recorder-utils.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-shortcut-rec": {
+          "0%, 100%": {
+            "opacity": "1"
+          },
+          "50%": {
+            "opacity": "0.3"
+          }
+        }
+      }
+    },
+    {
+      "name": "inline-edit",
+      "type": "registry:ui",
+      "title": "Inline Edit",
+      "description": "Rename in place with a save that can fail: the text becomes a field without moving, Enter saves optimistically, a spinner then a drawn check follow the save, and a rejected save rolls the text back with the reason and Try again.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/inline-edit/inline-edit.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/inline-edit/inline-edit.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-inline-edit-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(var(--su-ie-from, 0.3em))",
+            "filter": "blur(4px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "form-field",
+      "type": "registry:ui",
+      "title": "Form Field",
+      "description": "Wraps any control with a label, a required or optional marker, a hint and a character count. Errors and confirmations swap in on a reserved line, so the form never shifts; custom controls get the wiring through useFormField.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/form-field/form-field.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/form-field/form-field.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-form-field-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(-4px)",
+            "filter": "blur(2px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "expanding-search",
+      "type": "registry:ui",
+      "title": "Expanding Search",
+      "description": "A search that waits as an icon button: it morphs into a field, results unfold under it grouped and highlighted, arrow keys move through them, and Escape, a choice or an empty blur folds it back into the icon.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-field.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-floating.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/expanding-search/expanding-search.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/expanding-search/expanding-search.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/expanding-search/expanding-search-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/expanding-search/expanding-search-utils.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-expanding-search-view": {
+          "from": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "morph-select",
+      "type": "registry:ui",
+      "title": "Morph Select",
+      "description": "A single-choice select whose trigger grows into the list in place: one surface springs from the pill to the list, a highlight glides between options, and the picked label flies into the trigger. Type-ahead, groups, search for long lists and a hidden input for forms.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/morph-select/morph-select.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/morph-select/morph-select.tsx"
+        }
+      ]
+    },
+    {
+      "name": "chip-group",
+      "type": "registry:ui",
+      "title": "Chip Group",
+      "description": "Filter chips you toggle often. A picked chip morphs: a check draws in, the label slides over and the edge follows while its neighbours glide to their new places, across lines too. Single or multiple, a +N more chip that keeps picked chips in view, roving arrow keys and hidden inputs for forms.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/chip-group/chip-group.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/chip-group/chip-group.tsx"
+        }
+      ]
+    },
+    {
+      "name": "billing-toggle",
+      "type": "registry:ui",
+      "title": "Billing Toggle",
+      "description": "A monthly and yearly switch with a gliding thumb and a savings badge that rewrites itself once its period is chosen, plus BillingPrice: digits that roll to the new price while the old price folds in beside it.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/billing-toggle/billing-toggle.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/billing-toggle/billing-toggle.tsx"
+        }
+      ]
+    },
+    {
+      "name": "multi-select",
+      "type": "registry:ui",
+      "title": "Multi Select",
+      "description": "Pick several values while the field stays one line: chips that open their slot on a spring, a rolling +N count, Select all, clear, an optional limit, search for long lists, groups and hidden inputs for forms. Works inside Form Field.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-field.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-floating.json",
+        "https://someuiux.ventrarocket.vn/r/form-field.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/multi-select/multi-select.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/multi-select/multi-select.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-multi-select-slot": {
+          "from": {
+            "grid-template-columns": "0fr",
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "elastic-slider",
+      "type": "registry:ui",
+      "title": "Elastic Slider",
+      "description": "A single value slider made of something that gives: the thumb swells under the finger, the track stretches like rubber past either end and springs back with the release speed, a value tag sways off the thumb and marks act as detents the thumb clicks into.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/elastic-slider/elastic-slider.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/elastic-slider/elastic-slider.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ruler-slider",
+      "type": "registry:ui",
+      "title": "Ruler Slider",
+      "description": "A precise value input shaped like a tape measure: a ruler of ticks slides under a fixed needle. Drag it 1:1, flick it and it coasts onto a tick, pull it past an end and it rubber-bands back, or tap a tick to glide it over. The readout rolls each digit as the tape passes.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ruler-slider/ruler-slider.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ruler-slider/ruler-slider.tsx"
+        }
+      ]
+    },
+    {
+      "name": "range-histogram-slider",
+      "type": "registry:ui",
+      "title": "Range Histogram Slider",
+      "description": "A two thumb range over a histogram of the data it filters: bars inside the range light up, cut exactly at each thumb on the frame it moves; thumbs follow the pointer, never cross, rubber-band at the ends and settle on bar edges with the release speed.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/range-histogram-slider/range-histogram-slider.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/range-histogram-slider/range-histogram-slider.tsx"
+        }
+      ]
+    },
+    {
+      "name": "wave-text",
+      "type": "registry:ui",
+      "title": "Wave Text",
+      "description": "Letters that ride a springy travelling wave: hovering sends a ripple out from the letter under the pointer and a sweep runs when the text scrolls into view. Wave, bounce and scatter variants; every letter is its own small spring, so motion overlaps and follows through.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/text-animation-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/wave-text/wave-text.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/wave-text/wave-text.tsx"
+        }
+      ]
+    },
+    {
+      "name": "slot-text",
+      "type": "registry:ui",
+      "title": "Slot Text",
+      "description": "Text and numbers that spin into their new value like slot machine reels: digits count through the wheel in the direction the number moved, letters shuffle through the alphabet, and reels stop one after another from left to right on a soft, overshoot-free landing.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/text-animation-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/slot-text/slot-text.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/slot-text/slot-text.tsx"
+        }
+      ]
+    },
+    {
+      "name": "in-view-title",
+      "type": "registry:ui",
+      "title": "In-View Title",
+      "description": "A section title that reveals itself once it scrolls into view: words sharpen out of a blur, rise out of a clip word by word or line by line, open from tight letter spacing, or are uncovered by a soft-edged wipe. Titles already scrolled past show at once.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/in-view-title/in-view-title.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/in-view-title/in-view-title.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-ivt-settle": {
+          "to": {
+            "opacity": "1",
+            "transform": "none",
+            "filter": "none",
+            "mask-position": "0% 0"
+          }
+        }
+      }
+    },
+    {
+      "name": "confirm-morph",
+      "type": "registry:ui",
+      "title": "Confirm Morph",
+      "description": "A destructive button that asks in place: pressing it morphs the same control into a one-line question with Cancel and Confirm, then a spinner, then the result with Undo (or the error with Retry). Optional countdown grace period. Focus moves with each step; Escape, an outside press or the timeout put it back.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/confirm-morph/confirm-morph.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/confirm-morph/confirm-morph.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-confirm-morph-in": {
+          "from": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-confirm-morph-out": {
+          "to": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-confirm-morph-drain": {
+          "from": {
+            "stroke-dashoffset": "0"
+          },
+          "to": {
+            "stroke-dashoffset": "1"
+          }
+        }
+      }
+    },
+    {
+      "name": "icon-morph",
+      "type": "registry:ui",
+      "title": "Icon Morph",
+      "description": "Two-state icons that morph instead of swapping: menu to close, play to pause, plus to check, copy to check, sun to moon, a turning chevron, a bell that rings on and a heart that bursts when liked. One interruptible spring per icon; reduced motion lands on the still end state.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/icon-morph/icon-morph.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/icon-morph/icon-morph.tsx"
+        }
+      ]
+    },
+    {
+      "name": "action-swap",
+      "type": "registry:ui",
+      "title": "Action Swap",
+      "description": "A button whose label is the state it is in, morphing to the next state on press: Follow to Following, Add to library to Saved, Send invite to Sent. Shared letters stay put while the rest rolls, the width springs, and an async step shows a spinner (folding to a circle without a pending label) or a failure that falls back.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/action-swap/action-swap.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/action-swap/action-swap.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-action-swap-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(4px)"
+          }
+        },
+        "@keyframes su-action-swap-out": {
+          "to": {
+            "opacity": "0",
+            "transform": "translateY(-3px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "Copy Button",
+      "description": "Copy a value with confirmation in place: the copy glyph gives way to a drawn check and the label to Copied, without the button changing width. A blocked clipboard or a value that fails to load shakes an alert and reads Failed; it is announced either way, and pressing again retries.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json",
+        "https://someuiux.ventrarocket.vn/r/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/copy-button/copy-button.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/copy-button/copy-button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "button-group",
+      "type": "registry:ui",
+      "title": "Button Group",
+      "description": "Related actions joined into one surface with hairline dividers: one soft highlight glides between segments under the pointer, the pressed segment answers in place, a label can change (Share to Copied) without resizing, an attached chevron opens more actions, and labels fold into their icons when the row runs out of room.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/dropdown.json",
+        "https://someuiux.ventrarocket.vn/r/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/button-group/button-group.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/button-group/button-group.tsx"
+        }
+      ]
+    },
+    {
+      "name": "floating-button-group",
+      "type": "registry:ui",
+      "title": "Floating Button Group",
+      "description": "A toolbar of separate soft buttons in a quiet or raised tray: one shared highlight morphs from button to button as the pointer or arrow keys move, settles darker while pressed, and fades when the pointer leaves. Separators, mode buttons (aria-pressed), labels that change without resizing, and tooltips with shortcut hints for icon-only buttons.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/floating-button-group/floating-button-group.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/floating-button-group/floating-button-group.tsx"
+        }
+      ]
+    },
+    {
+      "name": "expanding-button-group",
+      "type": "registry:ui",
+      "title": "Expanding Button Group",
+      "description": "A compact pill of icon buttons where one action always shows its label: the one you point at or focus takes the label over while its neighbours slide aside, and an action can confirm in place with a drawn check and a past-tense word. On touch the first tap reveals the label and the second runs it.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/expanding-button-group/expanding-button-group.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/expanding-button-group/expanding-button-group.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-expanding-button-group-busy": {
+          "50%": {
+            "opacity": "0.45"
+          }
+        }
+      }
+    },
+    {
+      "name": "swipe-actions",
+      "type": "registry:ui",
+      "title": "Swipe Actions",
+      "description": "A list whose rows reveal actions on a horizontal swipe, the way a mail inbox does: the row follows the finger or pointer with a rubber band past its last stop, a release or flick opens or closes it, and a long swipe commits the outermost action. Every row also has a More actions menu with the same actions, so keyboard and screen reader users never need the gesture.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/dropdown.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/swipe-actions/swipe-actions.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/swipe-actions/swipe-actions.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tree-table",
+      "type": "registry:ui",
+      "title": "Tree Table",
+      "description": "A table whose rows nest: branches open and close with indent guides, parents carry tri-state checkboxes, sorting reorders siblings without breaking the hierarchy, children can load on first open with loading and retry rows, and the keyboard follows the treegrid pattern.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/checkbox.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/tree-table/tree-table.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/tree-table/tree-table.tsx"
+        }
+      ]
+    },
+    {
+      "name": "expandable-card",
+      "type": "registry:ui",
+      "title": "Expandable Card",
+      "description": "A summary card whose header opens a details panel in place: width and height grow together on one curve, the details fade in once there is room and out before it shrinks, a second click reverses mid-way, and changed words in the summary line rise in.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/expandable-card/expandable-card.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/expandable-card/expandable-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "plan-comparison",
+      "type": "registry:block",
+      "title": "Plan comparison",
+      "description": "Your plans side by side in one table people decide in: a billing switch that rolls every price, a select button per plan with a rail that glides to the chosen column, grouped rows that fold, a switch that keeps only the rows that differ, and a sticky header and first column. Too many plans for the width scroll inside the block, never the page.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json",
+        "https://someuiux.ventrarocket.vn/r/billing-toggle.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/marketing/plan-comparison.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/marketing/plan-comparison.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/marketing/comparison-parts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/marketing/comparison-parts.tsx"
+        }
+      ]
+    },
+    {
+      "name": "comparison-table",
+      "type": "registry:block",
+      "title": "Comparison table",
+      "description": "An us-versus-them table for an alternatives page: your column on a tinted band, a frosted sticky header, sections that fold, a switch that keeps only the rows that differ, checks that draw in down your column, and on phones your column beside one alternative picked above. Columns are fractions, so it never scrolls sideways.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/marketing/comparison-table.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/marketing/comparison-table.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/marketing/comparison-parts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/marketing/comparison-parts.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ai-translate",
+      "type": "registry:ui",
+      "title": "AI Translate",
+      "description": "A message card that translates itself on demand. Pick a language and the translation streams in over the faded original, one sentence replacing the next. A chip names the source language, a toggle flips back to the original, and the footer says which model did the work. Right-to-left languages, cached results, cancel on switch and retry after a failure.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/menu.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ai-translate/ai-translate.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ai-translate/ai-translate.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-ai-translate-chunk": {
+          "from": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-ai-translate-dim": {
+          "from": {
+            "opacity": "1"
+          },
+          "to": {
+            "opacity": "0.45"
+          }
+        },
+        "@keyframes su-ai-translate-swap": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(2px)"
+          }
+        },
+        "@keyframes su-ai-translate-mark": {
+          "0%, 100%": {
+            "transform": "scale(1)",
+            "opacity": "1"
+          },
+          "50%": {
+            "transform": "scale(0.82)",
+            "opacity": "0.6"
+          }
+        }
+      }
+    },
+    {
+      "name": "model-card",
+      "type": "registry:ui",
+      "title": "Model Card",
+      "description": "The detail card for one AI model: modalities, limits, per-token prices, a monthly volume slider with a live cost estimate and benchmark bars that show each model's rank on hover or focus. Switching models rolls every number in place, and Compare flips the card into a two-column table where the stronger figure on each row gets a check. The card never changes size.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/menu.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/slider.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/model-card/model-card.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/model-card/model-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "enrich-column",
+      "type": "registry:ui",
+      "title": "Enrich Column",
+      "description": "An AI column for a table: one prompt is run for every row, a few rows at a time. Each cell queues, shimmers with what the model is doing, then lands on an answer with a link to where it came from, or on a failure you can retry. Stop cancels the run, editing the prompt runs the column again, and a footer counts what is filled and what failed.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json",
+        "https://someuiux.ventrarocket.vn/r/shimmer-text.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/enrich-column/enrich-column.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/enrich-column/enrich-column.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-enrich-column-swap": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(2px)"
+          }
+        },
+        "@keyframes su-enrich-column-tick": {
+          "from": {
+            "stroke-dashoffset": "1"
+          },
+          "to": {
+            "stroke-dashoffset": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "ai-insight-card",
+      "type": "registry:ui",
+      "title": "AI Insight Card",
+      "description": "A metric card that can tell you why its number moved. Ask and a short explanation types itself out, the causes line up as ranked rows with bars that grow left for losses and right for gains, and a numbered marker lights on the trend line as each cause is mentioned. Rate the answer, stop it, regenerate it or retry after a failure.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/shimmer-text.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ai-insight-card/ai-insight-card.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ai-insight-card/ai-insight-card.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-ai-insight-word": {
+          "from": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "domain-verify",
+      "type": "registry:ui",
+      "title": "Domain Verify",
+      "description": "Connect a custom domain in one card: type it, copy the DNS records it needs, and watch a checker ask several resolvers in turn. Each record lands on valid, not found or wrong value with a one-line fix, a meter shows how many resolvers agree, and the card ends on verified. Check again, retry after a failed lookup, or remove the domain.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/domain-verify/domain-verify.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/domain-verify/domain-verify.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-domain-verify-swap": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(2px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "feature-voting",
+      "type": "registry:ui",
+      "title": "Feature Voting",
+      "description": "A public ideas board: people vote on requests and the counts roll in place, Top, New and Trending glide the rows into their new order, and the box for a new idea lists close matches while you type so people vote instead of posting the same thing twice. Status chips, optimistic votes and posts that roll back on failure, a signed-out mode.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/badge.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/feature-voting/feature-voting.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/feature-voting/feature-voting.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-feature-voting-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(-4px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "prize-wheel",
+      "type": "registry:ui",
+      "title": "Prize Wheel",
+      "description": "A spinning prize wheel for loyalty perks and giveaways. Flick the face or press the hub: the wheel keeps the speed of the throw, slows on friction, and a springy pointer clicks over every peg before it settles on a weighted, seeded result. The prize then opens in a card with its code, and the chance of every prize stays listed.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/prize-wheel/prize-wheel.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/prize-wheel/prize-wheel.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-prize-wheel-card": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(8px) scale(0.98)"
+          }
+        }
+      }
+    },
+    {
+      "name": "ticket-tear",
+      "type": "registry:ui",
+      "title": "Ticket Tear",
+      "description": "A portrait ticket with a perforated stub along its foot. Drag the stub sideways along the dotted line and it rips hole by hole while the loose end sags; finish the tear or throw it and the stub drops away. Enter or Space tears it for you, Arrow Right tears one hole, and Put it back restores a fresh stub.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ticket-tear/ticket-tear.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ticket-tear/ticket-tear.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-ticket-tear-rest": {
+          "from": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "stretch-refresh",
+      "type": "registry:ui",
+      "title": "Stretch Refresh",
+      "description": "A scrolling list with pull-to-refresh. Drag it down from the top with a finger or the mouse and a line in the opening gap grows from the centre; at full width it turns to the primary colour, which means letting go will refresh. The line then runs while the work happens and gives way to the result, and new rows slide in at the top. A footer button does the same from the keyboard.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/stretch-refresh/stretch-refresh.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/stretch-refresh/stretch-refresh.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-stretch-refresh-run": {
+          "from": {
+            "transform": "translateX(-100%)"
+          },
+          "to": {
+            "transform": "translateX(300%)"
+          }
+        },
+        "@keyframes su-stretch-refresh-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(4px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "quantity-morph",
+      "type": "registry:ui",
+      "title": "Quantity Morph",
+      "description": "An Add button that turns into a quantity stepper without moving the plus: the pill springs wider, minus slides out from under the plus, digits roll, minus becomes remove at the minimum, it folds back to Add at zero, and presses past a limit are refused with a lean and a short note.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-field.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/quantity-morph/quantity-morph.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/quantity-morph/quantity-morph.tsx"
+        }
+      ]
+    },
+    {
+      "name": "confirm-popover",
+      "type": "registry:ui",
+      "title": "Confirm Popover",
+      "description": "A destructive button that grows into a small confirmation card anchored to it: the consequence, an optional phrase to type, Confirm as a progress bar, then a check or the error with Try again before it folds back into the button.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-floating.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/confirm-popover/confirm-popover.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/confirm-popover/confirm-popover.tsx"
+        }
+      ]
+    },
+    {
+      "name": "share-access",
+      "type": "registry:ui",
+      "title": "Share Access",
+      "description": "An inline share panel for one document or project: invite people as validated email chips with suggestions, give each person a role from a compact menu, remove with undo, switch general link access and copy the link, every change landing in place.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/menu.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-floating.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/share-access/share-access.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/share-access/share-access.tsx"
+        }
+      ]
+    },
+    {
+      "name": "lens-range",
+      "type": "registry:ui",
+      "title": "Lens Range",
+      "description": "Two-thumb range over a comb of ticks with a fisheye under each thumb, magnetic named stops, and value pills that merge into one when the thumbs get close.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/lens-range/lens-range.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/lens-range/lens-range.tsx"
+        }
+      ]
+    },
+    {
+      "name": "window-range",
+      "type": "registry:ui",
+      "title": "Window Range",
+      "description": "A framed selection laid over an area chart for picking a stretch of time: handles resize it inside span limits, the frame can be dragged or thrown and coasts to a stop with an elastic edge, a tap elsewhere moves it, unselected data fades, and the date labels tick over as it moves.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/window-range/window-range.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/window-range/window-range.tsx"
+        }
+      ]
+    },
+    {
+      "name": "avatar-upload",
+      "type": "registry:ui",
+      "title": "Avatar Upload",
+      "description": "Change a profile picture where it is shown: the circle opens into a framing stage for dragging and pinch-zoom, then shrinks back to upload under a progress ring, with inline errors, retry and an initials fallback.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/avatar-upload/avatar-upload.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/avatar-upload/avatar-upload.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/avatar-upload/avatar-upload-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/avatar-upload/avatar-upload-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "toc-progress",
+      "type": "registry:ui",
+      "title": "TOC Progress",
+      "description": "Article contents that track reading: a hairline steps sideways with the heading hierarchy, an accent stroke and dot advance with the scroll, a header counts down the minutes remaining, and entries glide the article to their section.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/toc-progress/toc-progress.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/toc-progress/toc-progress.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/toc-progress/toc-progress-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/toc-progress/toc-progress-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "presence-stack",
+      "type": "registry:ui",
+      "title": "Presence Stack",
+      "description": "A row of overlapping faces for whoever has the page open. Arrivals pop in and push their neighbours along, departures shrink out and the row closes up, and anyone past the limit is counted in a rolling +N chip. Small marks show who is active, idle or typing; pointing or arrowing along the row slides one name tag between faces, and a click lists everybody with their current activity.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/popover.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/presence-stack/presence-stack.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/presence-stack/presence-stack.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-presence-stack-in": {
+          "from": {
+            "transform": "scale(0.4)",
+            "opacity": "0"
+          },
+          "30%": {
+            "opacity": "1"
+          }
+        },
+        "@keyframes su-presence-stack-out": {
+          "to": {
+            "transform": "scale(0.6)",
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-presence-stack-typing": {
+          "0%, 60%, 100%": {
+            "transform": "translateY(0)",
+            "opacity": "0.65"
+          },
+          "30%": {
+            "transform": "translateY(-2px)",
+            "opacity": "1"
+          }
+        }
+      }
+    },
+    {
+      "name": "split-bar",
+      "type": "registry:ui",
+      "title": "Split Bar",
+      "description": "A single bar that always sums to 100%, divided into parts such as channels, spending lines or disk usage. Pointing at a part (or arrowing to it) makes it wider and prints its exact percentage and value while its neighbours make room; legend buttons hide and show parts and the bar springs to the new split. Labels go inside a part when there is room and drop below the bar on a curved leader when there is not.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/split-bar/split-bar.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/split-bar/split-bar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "metric-ticker",
+      "type": "registry:ui",
+      "title": "Metric Ticker",
+      "description": "One row of live numbers to sit above a dashboard. Fresh readings turn over like a counter and a signed delta lights up beside them, tinted for good or bad news per metric. Hovering, focusing or tapping a number opens a small trend chart with its range. Too many numbers for the row? It slides past as a pausable, draggable band, or becomes a scroller.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/metric-ticker/metric-ticker.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/metric-ticker/metric-ticker.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-metric-ticker-flash": {
+          "from": {
+            "background-color": "color-mix(in srgb, currentColor 24%, transparent)"
+          },
+          "to": {
+            "background-color": "color-mix(in srgb, currentColor 9%, transparent)"
+          }
+        },
+        "@keyframes su-metric-ticker-ring": {
+          "from": {
+            "transform": "scale(1)",
+            "opacity": "0.55"
+          },
+          "to": {
+            "transform": "scale(1.35, 1.6)",
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-metric-ticker-up": {
+          "from": {
+            "transform": "translateY(5px)",
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-metric-ticker-down": {
+          "from": {
+            "transform": "translateY(-5px)",
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-metric-ticker-open": {
+          "from": {
+            "transform": "scale(0.94)",
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-metric-ticker-fade": {
+          "from": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-metric-ticker-swap": {
+          "from": {
+            "transform": "translateY(3px)",
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-metric-ticker-draw": {
+          "from": {
+            "stroke-dashoffset": "1"
+          },
+          "to": {
+            "stroke-dashoffset": "0"
+          }
+        },
+        "@keyframes su-metric-ticker-area": {
+          "from": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-metric-ticker-dot": {
+          "from": {
+            "transform": "scale(0)"
+          },
+          "60%": {
+            "transform": "scale(1.25)"
+          },
+          "to": {
+            "transform": "scale(1)"
+          }
+        }
+      }
+    },
+    {
+      "name": "undo-toast",
+      "type": "registry:ui",
+      "title": "Undo Toast",
+      "description": "Remove rows from a list in one click and take it back: the row slides out and the list closes up, a toast counts down on a ring, further removals pile into that same toast, and Undo or Cmd/Ctrl+Z reopens each row at its old index. Nothing is final until the timer ends; if saving then fails, the rows reappear with a message.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-floating.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json",
+        "https://someuiux.ventrarocket.vn/r/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/undo-toast/undo-toast.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/undo-toast/undo-toast.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-undo-toast-in": {
+          "from": {
+            "transform": "translateY(18px) scale(0.96)",
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-undo-toast-out": {
+          "to": {
+            "transform": "translateY(10px)",
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-undo-toast-fade": {
+          "from": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-undo-toast-nudge": {
+          "0%, 100%": {
+            "transform": "scale(1)"
+          },
+          "35%": {
+            "transform": "scale(1.025)"
+          }
+        },
+        "@keyframes su-undo-toast-swap": {
+          "from": {
+            "transform": "translateY(4px)",
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-undo-toast-check": {
+          "from": {
+            "transform": "scale(0.5) rotate(-30deg)",
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-undo-toast-glow": {
+          "0%": {
+            "opacity": "0"
+          },
+          "25%": {
+            "opacity": "0.12"
+          },
+          "100%": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "morph-nav",
+      "type": "registry:ui",
+      "title": "Morph Nav",
+      "description": "A site navigation bar drawn as one continuous surface: a highlight glides between the sections, a section with links grows the bar into its panel and springs to each panel's size as neighbours slide in from the side, and search grows out of the bar as a combobox. A compact state for scrolled pages, one menu when the container is narrow, a brand button and one primary action. Full keyboard, mouse hover intent, tap on touch, reduced motion keeps still states.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/morph-nav/morph-nav.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/morph-nav/morph-nav.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tool-dock",
+      "type": "registry:ui",
+      "title": "Tool Dock",
+      "description": "A floating bar of tools that stay chosen, like the pointer, pen and shapes of a canvas editor: one tint glides to the chosen tool, a label with its shortcut glides above the hovered or focused slot, related tools share a slot that grows a tray out of the dock, and slots can be dragged or moved with Alt and the arrows. Counts roll; reduced motion keeps still states.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/tool-dock/tool-dock.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/tool-dock/tool-dock.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-tool-dock-swap": {
+          "from": {
+            "opacity": "0",
+            "filter": "blur(2px)",
+            "transform": "scale(0.8)"
+          }
+        },
+        "@keyframes su-tool-dock-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(6px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "liquid-tab-bar",
+      "type": "registry:ui",
+      "title": "Liquid Tab Bar",
+      "description": "An icon bar for switching between the few top-level areas of an app: a dark pill springs to the chosen tab and redraws what it covers in inverted colours, so outline icons fill in. The chosen label opens as the pill arrives, counts roll, and the pill can be grabbed and thrown. Tablist with roving focus; reduced motion jumps.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/liquid-tab-bar/liquid-tab-bar.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/liquid-tab-bar/liquid-tab-bar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "action-morph",
+      "type": "registry:ui",
+      "title": "Action Morph",
+      "description": "A floating create button that grows as one surface into a quick-action menu, then into a short inline composer for the picked action (one line or multiline, optional choices, async save), and folds back into the button with a drawn check once the save lands. Failed saves keep the draft; drafts are kept per action.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-field.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/kbd.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/action-morph/action-morph.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/action-morph/action-morph.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-action-morph-in": {
+          "from": {
+            "opacity": "0",
+            "translate": "calc(var(--su-am-x, 0px) * var(--su-am-flip, 1)) 0"
+          }
+        },
+        "@keyframes su-action-morph-out": {
+          "to": {
+            "opacity": "0",
+            "translate": "calc(var(--su-am-x, 0px) * var(--su-am-flip, 1)) 0"
+          }
+        },
+        "@keyframes su-action-morph-row": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(4px)"
+          }
+        },
+        "@keyframes su-action-morph-turn": {
+          "from": {
+            "opacity": "0",
+            "transform": "rotate(-90deg) scale(0.6)"
+          }
+        }
+      }
+    },
+    {
+      "name": "orbit-menu",
+      "type": "registry:ui",
+      "title": "Orbit Menu",
+      "description": "A round button whose actions swing out along an arc: press, slide toward an action and let go to run it in one gesture (aimed by angle like a pie menu), or tap to keep the arc open and pick. A pill names the aimed action, offers Release to cancel and confirms what ran. Full keyboard; reduced motion fades in place.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/orbit-menu/orbit-menu.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/orbit-menu/orbit-menu.tsx"
+        }
+      ]
+    },
+    {
+      "name": "glass-menu",
+      "type": "registry:ui",
+      "title": "Glass Menu",
+      "description": "An action menu for things over a photo or a colourful canvas: a glass trigger pill grows into the panel as one surface, a soft pill glides between rows, one submenu level slides in place with a back row, and closing folds the panel back into the trigger. Full menu keyboard (roving focus, typeahead, arrows into and out of the submenu, Escape and Tab return focus); solid for reduced transparency; reduced motion keeps still states.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/glass-surface.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/glass-menu/glass-menu.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/glass-menu/glass-menu.tsx"
+        }
+      ]
+    },
+    {
+      "name": "glass-segmented",
+      "type": "registry:ui",
+      "title": "Glass Segmented",
+      "description": "A segmented control for photos, maps and charts: a glass track and a liquid drop whose leading edge races ahead while the trailing edge catches up, so it stretches and thins between segments. Drag and fling the chosen segment; its speed picks where it lands. Radiogroup with roving focus, solid for reduced transparency, reduced motion jumps.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/glass-surface.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/glass-segmented/glass-segmented.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/glass-segmented/glass-segmented.tsx"
+        }
+      ]
+    },
+    {
+      "name": "glass-tabbar",
+      "type": "registry:ui",
+      "title": "Glass Tab Bar",
+      "description": "A floating glass tab bar for the top-level sections of a phone app, with an optional round action bubble. The chosen tab sits under a lens that glides on a critically damped spring, lifts, stretches and magnifies the icons it passes while moving, and can be dragged between tabs. Shrinks to a compact pill on scroll down and grows on scroll up. Tablist with roving focus; solid for reduced transparency; reduced motion jumps.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/glass-surface.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/glass-tabbar/glass-tabbar.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/glass-tabbar/glass-tabbar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "glass-card",
+      "type": "registry:ui",
+      "title": "Glass Card",
+      "description": "A photo card for one featured person, place or product with a glass panel along its foot: under a mouse the card leans toward the pointer and the panel's rim catches a highlight that follows it; a press on the header or the photo grows the panel upward into a short detail sheet. Escape closes and returns focus; solid for reduced transparency; reduced motion keeps still states.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/glass-surface.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/glass-card/glass-card.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/glass-card/glass-card.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-glass-card-in": {
+          "from": {
+            "opacity": "0",
+            "filter": "blur(3px)",
+            "transform": "translateY(6px)"
+          }
+        }
+      }
     }
   ]
 }

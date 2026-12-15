@@ -5,7 +5,7 @@ const meta: ItemMeta = {
   title: "Expanding Search",
   description: "A search that waits as an icon button in a header or toolbar. It morphs into a field, results unfold under it grouped and highlighted, arrow keys move through them, and Escape, a choice or leaving it empty folds it back into the icon.",
   section: "Components",
-  category: "Navigation",
+  category: "Forms",
   usedFor: ["Search in an app header that has little room", "Find a file in a toolbar", "Jump to an agent, a doc or a run", "Recent searches before anything is typed"],
   examples: [
     { title: "Expanding Search", controls: ["Anchor", "End Center Start"], registry: ["expanding-search"] },
