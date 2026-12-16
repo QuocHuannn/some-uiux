@@ -33,7 +33,9 @@ const CSS = `
 [data-su-m="confirm"] { animation: su-m-confirm var(--su-dur-travel, ${MOTION.travel}ms) var(--su-ease-out, ${EASE.out}) backwards; }
 [data-su-m="arrive"] { animation: su-m-arrive var(--su-dur, ${MOTION.base}ms) var(--su-ease-out, ${EASE.out}) backwards; }
 .su-m-flash { animation: su-m-flash 600ms ease-out both; border-radius: 4px; }
-.su-m-text { display: inline-block; animation: su-m-text var(--su-dur, ${MOTION.base}ms) var(--su-ease-out, ${EASE.out}) backwards; }
+.su-m-text { animation: su-m-text var(--su-dur, ${MOTION.base}ms) var(--su-ease-out, ${EASE.out}) backwards; }
+/* Layered so a layout class on the same element (flex, grid, hidden) still wins over this default. */
+@layer components { .su-m-text { display: inline-block; } }
 .su-m-fold { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--su-dur-fast, ${MOTION.fast}ms) var(--su-ease-out, ${EASE.out}), opacity var(--su-dur-fast, ${MOTION.fast}ms) var(--su-ease-out, ${EASE.out}); }
 .su-m-fold[data-open="true"] { transition: grid-template-rows var(--su-dur-glide, ${MOTION.glide}ms) var(--su-ease-glide, ${EASE.glide}), opacity var(--su-dur, ${MOTION.base}ms) var(--su-ease-out, ${EASE.out}); }
 .su-m-fold[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }

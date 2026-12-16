@@ -61,6 +61,7 @@ Every release of some-uiux, newest first.
 ### Fixed
 
 - **Radar Chart** and **Sankey Chart** no longer stay blank after showing their empty state.
+- `SwapText` (motion helpers in `some-uiux-core`): layout classes such as `flex`, `grid` or `hidden` on the element now win over its default `inline-block` after the text changes.
 
 ## 1.2.0 (2026-12-16) - Charts, special inputs, morphing actions, glass and AI cards
 
