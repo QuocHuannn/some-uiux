@@ -204,6 +204,7 @@ export const GROUPS: GroupMeta[] = [
       "question-flow",
       "recommendation-card",
       "research-report",
+      "research-run",
       "schedule-card"
     ]
   },
@@ -361,11 +362,14 @@ export const GROUPS: GroupMeta[] = [
       "prompt-templates",
       "prompt-editor",
       "writing-assistant",
+      "ai-inline-edit",
+      "ai-side-panel",
       "ghost-text",
       "magnet-chips",
       "thinking-state",
       "heat-trail",
       "model-picker",
+      "model-switcher",
       "model-arena",
       "photo-finish",
       "artifact-canvas",
@@ -438,6 +442,7 @@ export const GROUPS: GroupMeta[] = [
       "recommendation-card",
       "regenerate-menu",
       "research-report",
+      "research-run",
       "retrieval-chunks",
       "ripple",
       "roles-permissions",
@@ -500,6 +505,7 @@ export const GROUPS: GroupMeta[] = [
       "oauth-consent",
       "passkeys",
       "prompt-registry",
+      "prompt-studio",
       "provider-keys",
       "pull-request-bar",
       "queue-monitor",
@@ -600,7 +606,8 @@ export const GROUPS: GroupMeta[] = [
       "mixture-of-experts",
       "speculative-decoding",
       "prompt-cache",
-      "ai-search-bar"
+      "ai-search-bar",
+      "catch-up"
     ],
   },
   {
@@ -620,11 +627,14 @@ export const GROUPS: GroupMeta[] = [
       "prompt-templates",
       "prompt-editor",
       "writing-assistant",
+      "ai-inline-edit",
+      "ai-side-panel",
       "ghost-text",
       "magnet-chips",
       "thinking-state",
       "heat-trail",
       "model-picker",
+      "model-switcher",
       "model-arena",
       "photo-finish",
       "artifact-canvas",
@@ -1116,7 +1126,8 @@ export const GROUPS: GroupMeta[] = [
       "dataset-manager",
       "experiment-compare",
       "fine-tune-job",
-      "prompt-registry"
+      "prompt-registry",
+      "prompt-studio"
     ]
   },
   {
@@ -1649,6 +1660,7 @@ export const GROUPS: GroupMeta[] = [
       "spend-insights",
       "subscriptions",
       "activity-feed",
+      "catch-up",
       "editorial-desk",
       "content-table",
       "post-editor",

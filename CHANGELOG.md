@@ -60,6 +60,18 @@ Every release of some-uiux, newest first.
   Everything a seller or their manager needs from a recorded call, on one card.
 - **Lead Scoring** `lead-scoring`
   A short queue of new leads with the best fits on top.
+- **Catch Up** `catch-up`
+  The card someone sees after a few days off.
+- **Model Switcher** `model-switcher`
+  A small pill that says which model will answer and how hard it thinks.
+- **AI Inline Edit** `ai-inline-edit`
+  A plain writing surface where AI edits happen inside the text instead of in a chat.
+- **AI Side Panel** `ai-side-panel`
+  An assistant that sits beside a document and can both read it and change it.
+- **Research Run** `research-run`
+  A research thread you can watch work.
+- **Prompt Studio** `prompt-studio`
+  A single card for the person who owns the prompt behind one AI feature.
 
 ### Changed
 

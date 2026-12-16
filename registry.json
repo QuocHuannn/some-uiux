@@ -19764,6 +19764,292 @@
       }
     },
     {
+      "name": "catch-up",
+      "type": "registry:ui",
+      "title": "Catch Up",
+      "description": "A card for the first visit after time away: unread totals per connected tool, then one button that condenses them into a few one-sentence lines grouped as waiting on you, decided, released and worth knowing. Lines write in a few words at a time into reserved space, each with its source, people and a jump link, and clearing a line folds it away until the card reports nothing left to read.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json",
+        "https://someuiux.ventrarocket.vn/r/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/catch-up/catch-up.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/catch-up/catch-up.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/catch-up/catch-up-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/catch-up/catch-up-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-catch-up-in": {
+          "from": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "model-switcher",
+      "type": "registry:ui",
+      "title": "Model Switcher",
+      "description": "A compact pill naming the model and its thinking level that opens a drill-in menu: featured models with a short note each, a Thinking page for the levels the current model accepts and an Other models page grouped by provider. The pill eases to the new name's width, levels snap to what the new model takes, and an optional summary shows the description, context window and prices.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-floating.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/model-switcher/model-switcher.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/model-switcher/model-switcher.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/model-switcher/model-switcher-data.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/model-switcher/model-switcher-data.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-model-switcher-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(2px)"
+          }
+        },
+        "@keyframes su-model-switcher-next": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateX(6px)"
+          }
+        },
+        "@keyframes su-model-switcher-prev": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateX(-6px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "research-run",
+      "type": "registry:ui",
+      "title": "Research Run",
+      "description": "A research thread that shows its work: each question fans out into parallel searches that tick off with result counts, found pages are read with a filling ring, and the steps fold into one line when writing starts. The answer streams in whole words with numbered chips that tint the sentence they back and its source, plus stop, run again, copy with sources, follow-ups and a source rail on wide containers.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/research-run/research-run.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/research-run/research-run.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/research-run/research-run-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/research-run/research-run-data.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/research-run/research-run-markdown.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/research-run/research-run-markdown.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-research-run-develop": {
+          "from": {
+            "opacity": "0",
+            "filter": "blur(1.5px)"
+          }
+        },
+        "@keyframes su-research-run-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(-3px)"
+          }
+        },
+        "@keyframes su-research-run-pop": {
+          "from": {
+            "opacity": "0",
+            "transform": "scale(0.6)"
+          }
+        },
+        "@keyframes su-research-run-pill": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(6px) scale(0.96)"
+          }
+        }
+      }
+    },
+    {
+      "name": "ai-side-panel",
+      "type": "registry:ui",
+      "title": "AI Side Panel",
+      "description": "An assistant docked beside a document that reads it and edits it: ask about the page or a selected passage, get streamed answers, and review each proposed edit as a word or table diff before applying it. Apply washes the block with a tint while the new text fades in and leaves an Undo pill; the dock slides shut beside the page and becomes a bottom sheet in narrow containers.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ai-side-panel/ai-side-panel.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ai-side-panel/ai-side-panel.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ai-side-panel/ai-side-panel-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ai-side-panel/ai-side-panel-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-ai-side-panel-in": {
+          "from": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-ai-side-panel-out": {
+          "to": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-ai-side-panel-sweep": {
+          "0%": {
+            "opacity": "1",
+            "background-position": "100% 0"
+          },
+          "70%": {
+            "opacity": "1"
+          },
+          "100%": {
+            "opacity": "0",
+            "background-position": "0% 0"
+          }
+        },
+        "@keyframes su-ai-side-panel-tint": {
+          "0%": {
+            "opacity": "1"
+          },
+          "100%": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "prompt-studio",
+      "type": "registry:ui",
+      "title": "Prompt Studio",
+      "description": "One card to edit, test and ship a prompt template: system and user text with each {{variable}} as a colored chip, fields filled from saved test cases, and Run streaming a reply with time, tokens and cost. A version chip opens the history, compares the draft with production as a word diff and promotes a version with undo; a model chip picks the model and thinking level.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/kbd.json",
+        "https://someuiux.ventrarocket.vn/r/popover.json",
+        "https://someuiux.ventrarocket.vn/r/prompt-editor.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/prompt-studio/prompt-studio.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/prompt-studio/prompt-studio.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/prompt-studio/prompt-studio-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/prompt-studio/prompt-studio-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-prompt-studio-in": {
+          "from": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "ai-inline-edit",
+      "type": "registry:ui",
+      "title": "AI Inline Edit",
+      "description": "Plain paragraphs with AI edits made in place: Cmd or Ctrl+K on a selection opens a small prompt with quick actions and a free instruction, the rewrite streams in as a word diff with the unreached words dimmed, and each change is kept or dropped on its own or all at once, with undo. A paragraph that trails off gets a ghost-text ending that Tab accepts.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/kbd.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ai-inline-edit/ai-inline-edit.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ai-inline-edit/ai-inline-edit.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ai-inline-edit/ai-inline-edit-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ai-inline-edit/ai-inline-edit-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-ai-inline-edit-in": {
+          "from": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-ai-inline-edit-develop": {
+          "from": {
+            "opacity": "0",
+            "filter": "blur(1.5px)"
+          }
+        },
+        "@keyframes su-ai-inline-edit-settle": {
+          "from": {
+            "background-color": "var(--su-settle)"
+          }
+        }
+      }
+    },
+    {
       "name": "ai-feature-launch",
       "type": "registry:block",
       "title": "AI Feature Launch",
