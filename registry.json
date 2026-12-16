@@ -22030,6 +22030,174 @@
       }
     },
     {
+      "name": "sheet-stack",
+      "type": "registry:ui",
+      "title": "Sheet Stack",
+      "description": "Drill-down sheets that pile up instead of replacing each other. Each level opens on top of the last while the ones below shrink back, dim and peek out above it, so the way back stays in sight. On narrow screens they rise from the bottom and close with a pull or a flick; on wide ones they are centred dialogs. Back names the level it returns to, and focus always lands where it should.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/sheet-stack/sheet-stack.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/sheet-stack/sheet-stack.tsx"
+        }
+      ]
+    },
+    {
+      "name": "link-unfurl",
+      "type": "registry:ui",
+      "title": "Link Unfurl",
+      "description": "A message composer that gives the links you paste a preview. Each finished address gets a chip under the field with a light sweep while its details load, then the chip grows into a full preview card with the site, title, description and picture. Fold a card back to its chip, remove the preview and keep the link, or delete the address and its preview goes with it.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/link-preview.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/link-unfurl/link-unfurl.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/link-unfurl/link-unfurl.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-link-unfurl-sweep": {
+          "from": {
+            "transform": "translateX(-100%)"
+          },
+          "to": {
+            "transform": "translateX(200%)"
+          }
+        }
+      }
+    },
+    {
+      "name": "control-center",
+      "type": "registry:block",
+      "title": "Control Center",
+      "description": "Quick settings for a meeting room in one rounded panel: tiles that toggle with a press and grow into a detail sheet from their chevron, a dial you turn to set how long to hold the room (it counts on past the hour and warns when the hold runs into the next booking), and level bars for the speaker and the blinds that follow the hand from where you grab them and stretch past their ends.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/control-center/control-center.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/control-center/control-center.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-control-center-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(6px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "wallet-stack",
+      "type": "registry:block",
+      "title": "Wallet Stack",
+      "description": "A handful of payment cards held as a stack, their tops showing above the front one. Pointing at the stack fans it out, a vertical drag or the arrow keys send the front card down into a pocket and bring the next one forward, and pressing a card raises it above the others while its balance counts up and its latest activity slides in. Drag the open card down, press Escape or Stack to put it back.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/wallet-stack/wallet-stack.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/wallet-stack/wallet-stack.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/wallet-stack/wallet-stack-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/wallet-stack/wallet-stack-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-wallet-stack-row": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(8px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "card-mirror-form",
+      "type": "registry:ui",
+      "title": "Card Mirror Form",
+      "description": "A card payment form with a drawn card beside it that copies what you type as you type it. Digits drop into their printed places and regroup for the brand, the card stock and ink change with the brand, four corner marks glide to the printed field you are filling, and the card turns over while you enter a three-digit code. Submit runs your async payment with paying, paid and refused states.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/card-input.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/card-mirror-form/card-mirror-form.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/card-mirror-form/card-mirror-form.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-card-mirror-drop": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(-55%) scale(0.9)"
+          }
+        },
+        "@keyframes su-card-mirror-logo": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(30%) scale(0.6)"
+          }
+        },
+        "@keyframes su-card-mirror-sweep": {
+          "from": {
+            "transform": "translateX(-120%) skewX(-18deg)"
+          },
+          "to": {
+            "transform": "translateX(260%) skewX(-18deg)"
+          }
+        }
+      }
+    },
+    {
+      "name": "holo-card",
+      "type": "registry:ui",
+      "title": "Holo Card",
+      "description": "A single collectible card that leans toward the pointer in 3D while a band of foil colours, a glare and a patch of sparkle follow the angle and its shadow slides the opposite way. Press it, or focus it and hit Enter, and it turns over on a springy half turn to show its back. Phones lean it by finger drag or by the device's own tilt.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/holo-card/holo-card.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/holo-card/holo-card.tsx"
+        }
+      ]
+    },
+    {
       "name": "agent-loop",
       "type": "registry:ui",
       "title": "Agent Loop",

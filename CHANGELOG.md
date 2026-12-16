@@ -152,6 +152,18 @@ Every release of some-uiux, newest first.
   Your whole customer base on one canvas, sized by spend and coloured by its trend.
 - **Semantic Zoom** `semantic-zoom`
   A plan of a place that you explore by flying into it, showing more detail the closer you get.
+- **Holo Card** `holo-card`
+  A member card that tilts toward the pointer under a foil and flips to its back.
+- **Card Mirror Form** `card-mirror-form`
+  A payment form with a drawn card that copies what you type and turns over for the security code.
+- **Wallet Stack** `wallet-stack`
+  A stack of cards you fan, cycle by drag or keys, and open into a balance and recent activity.
+- **Control Center** `control-center`
+  Quick settings in tiles that open into sheets, with a dial and level bars.
+- **Link Unfurl** `link-unfurl`
+  A message composer that turns a pasted address into a link preview you can fold or remove.
+- **Sheet Stack** `sheet-stack`
+  Nested sheets that stack with depth, close by dragging down and hand focus back level by level.
 
 ### Changed
 
