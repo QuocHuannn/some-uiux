@@ -16,8 +16,31 @@ export { PROVIDER_NAME, SOCIAL_PROVIDERS, type SocialProvider } from "../../soci
 /** sign-in: email first. sign-up: also asks for a name (optional) and shows the terms line. */
 export type AuthMode = "sign-in" | "sign-up";
 
-/** What the email carries: a code to type, a link to click, or both. */
-export type AuthDelivery = "code" | "link" | "both";
+/** What the email carries: a code to type, a link to click, or both. "password": no email, an email-first password step. */
+export type AuthDelivery = "code" | "link" | "both" | "password";
+
+/** The account an email belongs to, shown on the password step so people see who they are signing in as. */
+export interface AuthAccount {
+  name?: string;
+  /** A photo URL. Without it the chip shows the initials of the name, or of the email. */
+  avatar?: string;
+}
+
+/** What `onLookup` resolves to: the account (or nothing to show), or an error such as "No account uses this email". */
+export type AuthLookupResult = { ok: true; account?: AuthAccount } | Extract<AuthResult, { ok: false }>;
+
+/** Up to two initials for the account chip: from the name, else from the part of the email before the @. */
+export function accountInitials(account: AuthAccount | null | undefined, email: string): string {
+  const source = account?.name?.trim() || email.trim().split("@")[0] || "?";
+  const words = source.split(/[\s._-]+/).filter(Boolean);
+  const letters = words.length > 1 ? words[0][0] + words[words.length - 1][0] : source.slice(0, 1);
+  return letters.toUpperCase();
+}
+
+/** The first word of a name, for "Hello again, Ines". Empty when there is no name. */
+export function firstName(account: AuthAccount | null | undefined): string {
+  return account?.name?.trim().split(/\s+/)[0] ?? "";
+}
 
 /** Sign-up names: trimmed, inner spaces collapsed, at most 80 characters. Empty is allowed (the field is optional). */
 export function cleanName(s: string): string {
@@ -52,7 +75,7 @@ export function cleanCode(s: string, length = 6): string {
 }
 
 /** A thrown error (offline, CORS, 500 HTML) as an AuthResult, so the card never gets stuck loading. */
-export async function settle(p: Promise<AuthResult>): Promise<AuthResult> {
+export async function settle<R extends AuthResult | AuthLookupResult = AuthResult>(p: Promise<R>): Promise<R | Extract<AuthResult, { ok: false }>> {
   try {
     return await p;
   } catch (e) {

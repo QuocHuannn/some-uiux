@@ -7,10 +7,11 @@ const meta: ItemMeta = {
     "A sign-in or sign-up screen split in two: the Auth card on one half, a photo, a customer quote or both on the other. Full page or a single card, panel on either side; below the split the panel steps aside and the form stays.",
   section: "Blocks",
   category: "Account & Settings",
-  usedFor: ["Sign-in page with a brand photo", "Sign-up page with a customer quote", "Modal-like sign-in card", "Marketing-site login"],
+  usedFor: ["Sign-in page with a brand photo", "Sign-up page with a customer quote", "Modal-like sign-in card", "Marketing-site login", "Email-first password sign-in beside a photo"],
   examples: [
     { title: "Auth split", controls: ["Panel", "Photo + quote Photo Quote", "Side", "Right Left", "Mode", "Sign in Sign up"], registry: ["auth-split"] },
     { title: "In a card", controls: ["Side", "Right Left"], registry: ["auth-split"] },
+    { title: "Email first, then password", controls: ["Lookup", "Account found No account"], registry: ["auth-split", "auth-card"] },
   ],
   registry: ["auth-split"],
   props: [
@@ -51,7 +52,11 @@ const meta: ItemMeta = {
       ],
     },
   ],
-  whenToUse: ["A sign-in or sign-up page that should carry the brand: a photo, a testimonial or a product shot beside the form.", "A modal-like sign-in card with a picture, on a marketing site."],
+  whenToUse: [
+    "A sign-in or sign-up page that should carry the brand: a photo, a testimonial or a product shot beside the form.",
+    "A modal-like sign-in card with a picture, on a marketing site.",
+    "Password sign-in that confirms the account first: put an Auth card with delivery=\"password\" in the form half.",
+  ],
   whenNotToUse: ["Inside an app that is already signed in: use a Dialog with the Auth card's hideHeading.", "A plain centred page with points about the product: use [Auth page](/docs/auth-card)."],
 };
 

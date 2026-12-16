@@ -930,6 +930,7 @@
       "description": "Sign in or sign up by email code, magic link or both, with OAuth buttons (GitHub, Google, Microsoft, Apple or your own), resend and rate-limit countdowns. Callbacks only, any auth backend.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
         "https://someuiux.ventrarocket.vn/r/button.json",
         "https://someuiux.ventrarocket.vn/r/input.json",
         "https://someuiux.ventrarocket.vn/r/otp-input.json",
@@ -20513,6 +20514,178 @@
           }
         }
       }
+    },
+    {
+      "name": "onboarding-illustration",
+      "type": "registry:block",
+      "title": "Onboarding Illustration",
+      "description": "A small welcome card whose line drawing reshapes itself from step to step: nine rounded shapes glide on springs from a week grid into people and an app window, above a step count, a title and a sentence, with dots, Back and Next, arrow keys anywhere in the card and a finish button that can wait on your request.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/onboarding-illustration/onboarding-illustration.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/onboarding-illustration/onboarding-illustration.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/onboarding-illustration/onboarding-illustration-scenes.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/onboarding-illustration/onboarding-illustration-scenes.ts"
+        }
+      ]
+    },
+    {
+      "name": "onboarding-survey",
+      "type": "registry:block",
+      "title": "Onboarding Survey",
+      "description": "A few questions right after sign-up, one per step: wide tiles picked with the number keys and confirmed with Enter, a segmented progress line, Skip and Back, then a checklist that ticks off while your setup request runs, with Try again, and a summary where any answer can be reopened. A demo run plays until someone touches the card.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/kbd.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/onboarding-survey/onboarding-survey.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/onboarding-survey/onboarding-survey.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/onboarding-survey/onboarding-survey-data.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/onboarding-survey/onboarding-survey-data.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-onboarding-survey-pop": {
+          "from": {
+            "opacity": "0",
+            "transform": "scale(0.6)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "scale(1)"
+          }
+        }
+      }
+    },
+    {
+      "name": "spend-alert",
+      "type": "registry:block",
+      "title": "Spend Alert",
+      "description": "One budget alert for metered spend in a single card: a bar of this month's spend and pace with the alert line as a draggable thumb that sticks to marks, the monthly budget, a status that dates the alert, email, team chat and pager switches, run on or pause at the budget, a live message preview, and Save and Try the alert with loading and error states.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/spend-alert/spend-alert.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/spend-alert/spend-alert.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/spend-alert/spend-alert-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/spend-alert/spend-alert-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "usage-billing",
+      "type": "registry:block",
+      "title": "Usage Billing",
+      "description": "A billing page for usage-priced products: the month to date and where it is heading over a running-total chart with a dashed estimate, budget and alert lines and a keyboard cursor; meters against plan limits with near, heading-over and over warnings; spend alerts edited in place; a plan card whose upgrade sheet grows out of it with new limits and a prorated charge; invoices with downloads.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/usage-billing/usage-billing.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/usage-billing/usage-billing.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/usage-billing/usage-billing-chart.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/usage-billing/usage-billing-chart.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/usage-billing/usage-billing-sheet.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/usage-billing/usage-billing-sheet.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/usage-billing/usage-billing-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/usage-billing/usage-billing-data.ts"
+        }
+      ]
+    },
+    {
+      "name": "settings-command",
+      "type": "registry:block",
+      "title": "Settings Command",
+      "description": "A settings screen for many options: every group on one scrolling page beside a nav whose highlight follows the scroll, a search field that opens out into a palette and takes you to a setting (the row washes twice), dots on edited rows and a save bar that grows from a dot, rolls its count, blocks invalid values and shrinks away once everything is saved.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/kbd.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/settings-command/settings-command.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/settings-command/settings-command.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/settings-command/settings-command-palette.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/settings-command/settings-command-palette.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/settings-command/settings-command-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/settings-command/settings-command-data.ts"
+        }
+      ]
     },
     {
       "name": "morph-nav",

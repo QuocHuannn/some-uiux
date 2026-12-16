@@ -84,9 +84,21 @@ Every release of some-uiux, newest first.
   The admin card behind a retrieval assistant.
 - **Agent Gallery** `agent-gallery`
   A catalog of ready-made AI agents that people can install right from the card.
+- **Onboarding Illustration** `onboarding-illustration`
+  A small welcome card for someone's first minutes in a product: a line drawing on top, then a step count, a title and one sentence.
+- **Onboarding Survey** `onboarding-survey`
+  A few questions asked right after sign-up, one per step.
+- **Settings Command** `settings-command`
+  A settings screen for a product with many options, where nobody has to remember which page a setting lives on.
+- **Usage Billing** `usage-billing`
+  The billing page of a product priced by usage.
+- **Spend Alert** `spend-alert`
+  One budget alert for metered spend, set up in a single card.
 
 ### Changed
 
+- **Auth card** `auth-card` has a `password` mode (email first, then a password step headed by the account's name), and the magic-link step folds its envelope shut once sent (needs `motion`). Its page layout adds an immersive variant: a frosted card over a full-bleed backdrop.
+- **Auth split** `auth-split` has an email-first password example.
 - **Agent Health** `agent-health` takes an optional `mark` (a logo or glyph before the name) and a 90-day period, and has a new Customer account example.
 - **Radar Chart** `radar-chart`: shapes unfold on first view and morph when a profile, its values or the scale change; `activeAxis` / `onActiveAxisChange` sync the axis being read with another view.
 - **Sankey Chart** `sankey-chart`: `trace="share"` fills each ribbon with the part that passed through the focused node, optional drifting particles with a Flow toggle, and new data morphs every node and ribbon.

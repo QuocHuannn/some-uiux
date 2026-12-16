@@ -1,19 +1,37 @@
 "use client";
-/** @registry name="auth-card" type="block" title="Auth card" description="Sign in or sign up by email code, magic link or both, with OAuth buttons (GitHub, Google, Microsoft, Apple or your own), resend and rate-limit countdowns. Callbacks only, any auth backend." */
+/** @registry name="auth-card" type="block" title="Auth card" description="Sign in or sign up by email code, magic link, both, or an email-first password step, with OAuth buttons (GitHub, Google, Microsoft, Apple or your own), resend and rate-limit countdowns. Callbacks only, any auth backend." */
 /**
  * AuthCard: one sign-in or sign-up card. Email first, then a one-time code (OtpInput), a "check your inbox"
- * step for magic links, or both. Resend with a countdown, OAuth buttons, and error, rate-limit and loading states.
+ * step for magic links (an envelope that seals itself), both, or a password step that shows the account the email
+ * belongs to. Resend with a countdown, OAuth buttons, and error, rate-limit and loading states. Steps slide in the
+ * direction of travel.
  *
  * It holds no auth logic: the app passes callbacks (send, verify, start OAuth) that resolve to an AuthResult.
  * Works with any backend (Better Auth, Auth.js, Supabase, your own API).
  */
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { cn } from "@/lib/some-uiux/utils";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { EASE, MOTION } from "@/lib/some-uiux/motion-utils";
 import { Button, buttonClass } from "../../button";
 import { Field, Input } from "../../input";
 import { OtpInput } from "../../otp-input";
 import { SocialButtons, providerId, type CustomProvider, type ProviderOption } from "./social-buttons";
-import { cleanCode, cleanName, formatCountdown, inboxFor, isEmail, settle, type AuthDelivery, type AuthMode, type AuthResult, type SocialProvider } from "./auth-utils";
+import {
+  accountInitials,
+  cleanCode,
+  cleanName,
+  firstName,
+  formatCountdown,
+  inboxFor,
+  isEmail,
+  settle,
+  type AuthAccount,
+  type AuthDelivery,
+  type AuthLookupResult,
+  type AuthMode,
+  type AuthResult,
+  type SocialProvider,
+} from "./auth-utils";
 
 export interface AuthCardProps {
   /** Default: "Sign in" or "Create your account", by mode. */
@@ -23,12 +41,23 @@ export interface AuthCardProps {
   mode?: AuthMode;
   /** Shows the "New here? / Already have an account?" switch under the card. */
   onModeChange?: (mode: AuthMode) => void;
-  /** What the email carries. "code": type a code. "link": click a link (no code step). "both": either. Default "code". */
+  /**
+   * What the email carries. "code": type a code. "link": click a link (no code step). "both": either. "password": no
+   * email; Continue looks the account up and a password step follows. Default "code".
+   */
   delivery?: AuthDelivery;
   /** OAuth buttons above the email form: built-in names, or { id, label, icon } for your own. Empty: email only. */
   providers?: ProviderOption[];
-  /** Sends the code or link. `name` is set in sign-up mode when the user typed one. */
-  onSendCode: (email: string, extra: { mode: AuthMode; name?: string }) => Promise<AuthResult>;
+  /** Sends the code or link (every delivery but "password"). `name` is set in sign-up mode when the user typed one. */
+  onSendCode?: (email: string, extra: { mode: AuthMode; name?: string }) => Promise<AuthResult>;
+  /** delivery "password": finds the account behind the email on Continue. Left out, the password step shows the email only. */
+  onLookup?: (email: string) => Promise<AuthLookupResult>;
+  /** delivery "password": checks the password. On ok the app usually navigates away; the card keeps its loading state. */
+  onPassword?: (email: string, password: string) => Promise<AuthResult>;
+  /** delivery "password": sends a reset link. Shows "Forgot password?" next to the label; resend waits `resendAfterS`. */
+  onForgotPassword?: (email: string) => Promise<AuthResult>;
+  /** delivery "password": a line under the password field while there is no error, e.g. the password rules. */
+  passwordHint?: ReactNode;
   /** Checks the code (delivery "code" or "both"). On ok the app usually navigates away; the card keeps its loading state. */
   onVerify?: (email: string, code: string) => Promise<AuthResult>;
   /** Starts a built-in OAuth redirect. Resolve with an error to show it; on success the page navigates away. */
@@ -56,7 +85,47 @@ export interface AuthCardProps {
   className?: string;
 }
 
-type Step = "email" | "code" | "link";
+type Step = "email" | "code" | "link" | "password";
+
+/** Steps further from the email step slide in from the end, steps back toward it from the start. */
+const DEPTH: Record<Step, number> = { email: 0, code: 1, link: 1, password: 1 };
+
+const reduceMotion = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * The link step's picture: a letter drops into an open envelope and the flap folds shut. Plays once when the step
+ * appears; with reduced motion it is drawn sealed.
+ */
+function SealingEnvelope() {
+  const letter = useRef<SVGGElement>(null);
+  const flapBack = useRef<SVGPathElement>(null);
+  const flapFront = useRef<SVGPathElement>(null);
+  useLayoutEffect(() => {
+    const l = letter.current;
+    const back = flapBack.current;
+    const front = flapFront.current;
+    if (!l || !back || !front || typeof l.animate !== "function" || reduceMotion()) return;
+    // The open flap stands behind the letter; once it lies flat the front copy takes over and folds down over it.
+    const half = MOTION.travel / 2;
+    const drop = l.animate([{ transform: "translateY(-18px)", opacity: 0 }, { transform: "translateY(-12px)", opacity: 1, offset: 0.3 }, { transform: "translateY(0)", opacity: 1 }], { duration: MOTION.slow, easing: EASE.out, fill: "backwards" });
+    const rise = back.animate([{ transform: "scaleY(-1)" }, { transform: "scaleY(0)" }], { duration: half, delay: MOTION.slow - 40, easing: "cubic-bezier(0.55, 0, 1, 0.45)", fill: "backwards" });
+    const fold = front.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], { duration: half, delay: MOTION.slow - 40 + half, easing: EASE.out, fill: "backwards" });
+    return () => (drop.cancel(), rise.cancel(), fold.cancel());
+  }, []);
+  const flapStyle = { transformBox: "view-box", transformOrigin: "28px 10px" } as const;
+  return (
+    <svg viewBox="0 8 56 32" width="56" height="32" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden="true" className="mx-auto overflow-visible text-foreground">
+      <rect x="2" y="10" width="52" height="28" rx="4" className="fill-muted" />
+      <path ref={flapBack} d="M5 10h46l3 2-26 16.5L2 12Z" className="fill-muted" style={{ ...flapStyle, transform: "scaleY(0)" }} />
+      <g ref={letter}>
+        <rect x="13" y="13" width="30" height="21" rx="2" className="fill-card" />
+        <path d="M18 18.5h16M18 23h20" strokeLinecap="round" className="text-muted-foreground" stroke="currentColor" />
+      </g>
+      <path d="M2 12 28 28.5 54 12V34a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4Z" className="fill-card" />
+      <path ref={flapFront} d="M5 10h46l3 2-26 16.5L2 12Z" className="fill-card" style={flapStyle} />
+    </svg>
+  );
+}
 
 export function AuthCard({
   title,
@@ -66,6 +135,10 @@ export function AuthCard({
   delivery: deliveryProp,
   providers = [],
   onSendCode,
+  onLookup,
+  onPassword,
+  onForgotPassword,
+  passwordHint,
   onVerify,
   onSocial,
   onProvider,
@@ -82,8 +155,13 @@ export function AuthCard({
   className,
 }: AuthCardProps) {
   const delivery: AuthDelivery = deliveryProp ?? (linkSent ? "both" : "code");
-  const ids = { name: useId(), email: useId(), code: useId(), status: useId(), heading: useId() };
+  // Password delivery signs existing accounts in; it has no sign-up path, so mode is ignored there.
+  const signUp = mode === "sign-up" && delivery !== "password";
+  const ids = { name: useId(), email: useId(), code: useId(), status: useId(), heading: useId(), password: useId() };
   const [step, setStep] = useState<Step>("email");
+  const [account, setAccount] = useState<AuthAccount | null>(null);
+  const [password, setPassword] = useState("");
+  const [forgot, setForgot] = useState<"idle" | "sending" | "sent">("idle");
   const [name, setName] = useState("");
   const [email, setEmail] = useState(defaultEmail);
   const [code, setCode] = useState("");
@@ -94,6 +172,29 @@ export function AuthCard({
   const [blockedFor, setBlockedFor] = useState(0); // rate-limit countdown
   const verifying = useRef(false);
   const linkHeading = useRef<HTMLHeadingElement>(null);
+  const emailInput = useRef<HTMLInputElement>(null);
+  const passwordInput = useRef<HTMLInputElement>(null);
+  const stepBox = useRef<HTMLDivElement>(null);
+  const shownStep = useRef<Step>(step);
+  const returning = useRef(false);
+
+  // The new step slides in from the side it lies on (a fade only with reduced motion), and nothing on the old step
+  // keeps focus: back on the email step the field takes it, so keyboard users never land on the page.
+  useLayoutEffect(() => {
+    const from = shownStep.current;
+    shownStep.current = step;
+    if (from === step) return;
+    if (step === "email" && returning.current) {
+      returning.current = false;
+      emailInput.current?.focus();
+    }
+    const el = stepBox.current;
+    if (!el || typeof el.animate !== "function") return;
+    const dir = Math.sign(DEPTH[step] - DEPTH[from]) || 1;
+    const frames = reduceMotion() ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: `translateX(${dir * 12}px)` }, { opacity: 1, transform: "none" }];
+    const a = el.animate(frames, { duration: reduceMotion() ? MOTION.fast : MOTION.base, easing: EASE.out });
+    return () => a.cancel();
+  }, [step]);
 
   // One ticking clock for both countdowns.
   useEffect(() => {
@@ -118,6 +219,8 @@ export function AuthCard({
   const send = async (e?: FormEvent) => {
     e?.preventDefault();
     if (!isEmail(email)) return setError({ text: "Enter a valid email address.", kind: "invalid" });
+    if (delivery === "password") return lookup();
+    if (!onSendCode) return;
     setBusy(true);
     setError(null);
     const typed = cleanName(name);
@@ -128,6 +231,63 @@ export function AuthCard({
     setCode("");
     setCooldown(resendAfterS);
     onSent?.(email.trim());
+  };
+
+  // Password delivery: find the account, then ask for its password.
+  const lookup = async () => {
+    setError(null);
+    setPassword("");
+    setForgot("idle");
+    setCooldown(0);
+    if (!onLookup) {
+      setAccount(null);
+      return setStep("password");
+    }
+    setBusy(true);
+    const r = await settle(onLookup(email.trim()));
+    setBusy(false);
+    if (!r.ok) {
+      fail(r);
+      // The field was read-only while busy, so it still has focus; put the caret back at the end for the fix.
+      emailInput.current?.focus();
+      return;
+    }
+    setAccount(r.account ?? null);
+    setStep("password");
+  };
+
+  const signIn = async (e?: FormEvent) => {
+    e?.preventDefault();
+    if (!onPassword || verifying.current) return;
+    if (!password) {
+      setError({ text: "Enter your password.", kind: "invalid" });
+      return passwordInput.current?.focus();
+    }
+    verifying.current = true;
+    setBusy(true);
+    setError(null);
+    const r = await settle(onPassword(email.trim(), password));
+    verifying.current = false;
+    if (!r.ok) {
+      setBusy(false);
+      fail(r);
+      passwordInput.current?.focus();
+      passwordInput.current?.select();
+    }
+    // Success: keep the loading state while the app navigates.
+  };
+
+  const sendReset = async () => {
+    if (!onForgotPassword || forgot === "sending" || cooldown > 0 || blockedFor > 0) return;
+    setForgot("sending");
+    setError(null);
+    const r = await settle(onForgotPassword(email.trim()));
+    if (!r.ok) {
+      setForgot("idle");
+      return fail(r);
+    }
+    setForgot("sent");
+    setCooldown(resendAfterS);
   };
 
   const verify = async (value = code) => {
@@ -157,12 +317,21 @@ export function AuthCard({
     }
   };
 
-  const back = () => (setStep("email"), setError(null), setCode(""));
+  const back = () => {
+    returning.current = true;
+    setStep("email");
+    setError(null);
+    setCode("");
+    setPassword("");
+    setForgot("idle");
+    setCooldown(0);
+  };
   const blocked = blockedFor > 0;
   const errorText = error ? (blocked ? `${error.text} Try again in ${formatCountdown(blockedFor)}.` : error.text) : null;
   const shownProviders = providers.filter((p) => (typeof p === "string" ? Boolean(onSocial) : Boolean(onProvider)));
   const who = <span className="font-medium break-all">{email.trim()}</span>;
   const inbox = step === "link" ? inboxFor(email) : null;
+  const greeting = firstName(account);
 
   const resend = (
     <button
@@ -184,126 +353,218 @@ export function AuthCard({
     </button>
   );
 
+  const status =
+    step === "code" && !busy
+      ? `Code sent to ${email.trim()}.`
+      : step === "link"
+        ? `Link sent to ${email.trim()}.`
+        : step === "password" && forgot === "sent"
+          ? `Reset link sent to ${email.trim()}.`
+          : step === "password"
+            ? `Enter the password for ${email.trim()}.`
+            : "";
+
   return (
     <div className={cn("w-full max-w-[400px] rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-sm sm:p-8", className)}>
-      {step === "link" ? (
-        <div className="grid gap-4 text-center">
-          <span aria-hidden="true" className="mx-auto grid size-11 place-items-center rounded-full bg-muted text-foreground">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="5" width="18" height="14" rx="2.5" />
-              <path d="m4 7 8 6 8-6" />
-            </svg>
-          </span>
-          <div>
-            <h1 ref={linkHeading} tabIndex={-1} className="text-[19px] font-semibold tracking-[-0.01em] outline-none">
-              Check your inbox
-            </h1>
-            <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted-foreground">
-              We sent a {mode === "sign-up" ? "link to finish creating your account" : "sign-in link"} to {who}. It expires in {codeTtlMinutes} minutes. You can close this tab.
-            </p>
-          </div>
-          {inbox && (
-            <a href={inbox.href} target="_blank" rel="noreferrer" className={buttonClass("secondary", "md", false, "w-full")}>
-              {inbox.label}
-            </a>
-          )}
-          {errorText && (
-            <p role="alert" className="text-[13px] text-red-600 dark:text-red-400">
-              {errorText}
-            </p>
-          )}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
-            {another}
-            {resend}
-          </div>
-        </div>
-      ) : hideHeading ? null : (
-        <div className="text-center">
-          <h1 className="text-[19px] font-semibold tracking-[-0.01em]">{title ?? (mode === "sign-up" ? "Create your account" : "Sign in")}</h1>
-          {description && <p className="mt-1.5 text-[13.5px] text-muted-foreground">{description}</p>}
-        </div>
-      )}
-
-      {step === "email" && (
-        <div className={cn("grid gap-5", !hideHeading && "mt-6")}>
-          {shownProviders.length > 0 && (
-            <>
-              <SocialButtons providers={shownProviders} onSelect={(p) => void startProvider(p)} pending={social} disabled={busy} verb={mode === "sign-up" ? "Sign up with" : "Continue with"} />
-              <div className="flex items-center gap-3 text-[12px] text-muted-foreground" aria-hidden="true">
-                <span className="h-px flex-1 bg-border" />
-                or
-                <span className="h-px flex-1 bg-border" />
-              </div>
-            </>
-          )}
-          <form onSubmit={send} className="grid gap-4" noValidate>
-            {mode === "sign-up" && (
-              <Field label="Name" id={ids.name} optional>
-                <Input id={ids.name} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Noor Haddad" maxLength={80} disabled={busy || social !== null} />
-              </Field>
+      <div ref={stepBox}>
+        {step === "link" ? (
+          <div className="grid gap-4 text-center">
+            <SealingEnvelope />
+            <div>
+              <h1 ref={linkHeading} tabIndex={-1} className="text-[19px] font-semibold tracking-[-0.01em] outline-none">
+                Check your inbox
+              </h1>
+              <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted-foreground">
+                We sent a {mode === "sign-up" ? "link to finish creating your account" : "sign-in link"} to {who}. It expires in {codeTtlMinutes} minutes. You can close this tab.
+              </p>
+            </div>
+            {inbox && (
+              <a href={inbox.href} target="_blank" rel="noreferrer" className={buttonClass("secondary", "md", false, "w-full")}>
+                {inbox.label}
+              </a>
             )}
-            <Field label="Email address" id={ids.email} error={errorText ?? undefined}>
-              <Input
-                id={ids.email}
-                type="email"
-                autoComplete="email"
-                inputMode="email"
-                autoFocus={mode === "sign-in"}
-                value={email}
-                onChange={(e) => (setEmail(e.target.value), error?.kind === "invalid" && setError(null))}
-                placeholder="you@company.com"
+            {errorText && (
+              <p role="alert" className="text-[13px] text-red-600 dark:text-red-400">
+                {errorText}
+              </p>
+            )}
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+              {another}
+              {resend}
+            </div>
+          </div>
+        ) : step === "password" ? (
+          <div className="grid justify-items-center gap-3 text-center">
+            <h1 className="text-[19px] font-semibold tracking-[-0.01em]">{greeting ? `Hello again, ${greeting}` : "Sign in with your password"}</h1>
+            <button
+              type="button"
+              onClick={() => !busy && back()}
+              aria-disabled={busy || undefined}
+              className={cn(
+                "flex max-w-full items-center gap-2 rounded-full border border-border bg-background py-1 pr-3 pl-1 text-[13px] transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted aria-disabled:cursor-default aria-disabled:opacity-60",
+                focusRing,
+              )}
+            >
+              {account?.avatar ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={account.avatar} alt="" className="size-6 flex-none rounded-full bg-muted object-cover" />
+              ) : (
+                <span aria-hidden="true" className="grid size-6 flex-none place-items-center rounded-full bg-muted text-[10.5px] font-semibold text-muted-foreground">
+                  {accountInitials(account, email)}
+                </span>
+              )}
+              <span className="min-w-0 truncate font-medium">{email.trim()}</span>
+              {/* The visible words are the name (email, then "Change"), so speech control can say what it sees. */}
+              <span className="flex-none text-muted-foreground">
+                Change<span className="sr-only"> email</span>
+              </span>
+            </button>
+          </div>
+        ) : hideHeading ? null : (
+          <div className="text-center">
+            <h1 className="text-[19px] font-semibold tracking-[-0.01em]">{title ?? (signUp ? "Create your account" : "Sign in")}</h1>
+            {description && <p className="mt-1.5 text-[13.5px] text-muted-foreground">{description}</p>}
+          </div>
+        )}
+
+        {step === "email" && (
+          <div className={cn("grid gap-5", !hideHeading && "mt-6")}>
+            {shownProviders.length > 0 && (
+              <>
+                <SocialButtons providers={shownProviders} onSelect={(p) => void startProvider(p)} pending={social} disabled={busy} verb={signUp ? "Sign up with" : "Continue with"} />
+                <div className="flex items-center gap-3 text-[12px] text-muted-foreground" aria-hidden="true">
+                  <span className="h-px flex-1 bg-border" />
+                  or
+                  <span className="h-px flex-1 bg-border" />
+                </div>
+              </>
+            )}
+            <form onSubmit={send} className="grid gap-4" noValidate>
+              {signUp && (
+                <Field label="Name" id={ids.name} optional>
+                  <Input id={ids.name} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Noor Haddad" maxLength={80} disabled={busy || social !== null} />
+                </Field>
+              )}
+              <Field label="Email address" id={ids.email} error={errorText ?? undefined}>
+                <Input
+                  ref={emailInput}
+                  id={ids.email}
+                  type="email"
+                  autoComplete={delivery === "password" ? "username" : "email"}
+                  inputMode="email"
+                  autoFocus={mode === "sign-in"}
+                  value={email}
+                  onChange={(e) => (setEmail(e.target.value), error?.kind === "invalid" && setError(null))}
+                  placeholder="you@company.com"
+                  invalid={Boolean(errorText)}
+                  // Password lookups keep the field focusable while they run, so a failure can hand focus straight back.
+                  readOnly={delivery === "password" && busy}
+                  disabled={(delivery !== "password" && busy) || social !== null}
+                />
+              </Field>
+              <Button type="submit" loading={busy} disabled={blocked || social !== null} className="w-full">
+                {signUp ? "Create account" : "Continue"}
+              </Button>
+              {signUp && terms && <p className="text-center text-[12px] leading-relaxed text-muted-foreground">{terms}</p>}
+            </form>
+          </div>
+        )}
+
+        {step === "code" && (
+          <form onSubmit={(e) => (e.preventDefault(), verify())} className={cn("grid gap-4", !hideHeading && "mt-6")} noValidate>
+            <p className="text-[13.5px] leading-relaxed">
+              {delivery === "both" ? (
+                <>
+                  We emailed a sign-in link and a {codeLength}-digit code to {who}. Click the link, or enter the code here. Both expire in {codeTtlMinutes} minutes.
+                </>
+              ) : (
+                <>
+                  We sent a {codeLength}-digit code to {who}. It expires in {codeTtlMinutes} minutes.
+                </>
+              )}
+            </p>
+            <Field label="Code" id={ids.code} error={errorText ?? undefined}>
+              <OtpInput
+                id={ids.code}
+                length={codeLength}
+                value={code}
+                onValueChange={(v) => setCode(cleanCode(v, codeLength))}
+                onComplete={(v) => void verify(v)}
+                groups={codeLength === 6 ? [3] : undefined}
                 invalid={Boolean(errorText)}
-                disabled={busy || social !== null}
+                disabled={busy || blocked}
+                autoFocus
+                aria-label={`${codeLength}-digit code`}
               />
             </Field>
-            <Button type="submit" loading={busy} disabled={blocked || social !== null} className="w-full">
-              {mode === "sign-up" ? "Create account" : "Continue"}
+            <Button type="submit" loading={busy} disabled={code.length !== codeLength || blocked} className="w-full">
+              Verify
             </Button>
-            {mode === "sign-up" && terms && <p className="text-center text-[12px] leading-relaxed text-muted-foreground">{terms}</p>}
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+              {another}
+              {resend}
+            </div>
           </form>
-        </div>
-      )}
+        )}
 
-      {step === "code" && (
-        <form onSubmit={(e) => (e.preventDefault(), verify())} className={cn("grid gap-4", !hideHeading && "mt-6")} noValidate>
-          <p className="text-[13.5px] leading-relaxed">
-            {delivery === "both" ? (
-              <>
-                We emailed a sign-in link and a {codeLength}-digit code to {who}. Click the link, or enter the code here. Both expire in {codeTtlMinutes} minutes.
-              </>
-            ) : (
-              <>
-                We sent a {codeLength}-digit code to {who}. It expires in {codeTtlMinutes} minutes.
-              </>
-            )}
-          </p>
-          <Field label="Code" id={ids.code} error={errorText ?? undefined}>
-            <OtpInput
-              id={ids.code}
-              length={codeLength}
-              value={code}
-              onValueChange={(v) => setCode(cleanCode(v, codeLength))}
-              onComplete={(v) => void verify(v)}
-              groups={codeLength === 6 ? [3] : undefined}
-              invalid={Boolean(errorText)}
-              disabled={busy || blocked}
-              autoFocus
-              aria-label={`${codeLength}-digit code`}
-            />
-          </Field>
-          <Button type="submit" loading={busy} disabled={code.length !== codeLength || blocked} className="w-full">
-            Verify
-          </Button>
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
-            {another}
-            {resend}
-          </div>
-        </form>
-      )}
+        {step === "password" && (
+          <form onSubmit={signIn} className="mt-6 grid gap-4" noValidate>
+            {/* The account name for password managers, which pair it with the password field below. */}
+            <input type="email" autoComplete="username" value={email.trim()} readOnly hidden />
+            <div className="grid gap-1.5">
+              <div className="flex items-center justify-between gap-3">
+                <label htmlFor={ids.password} className="text-[13px] font-medium">
+                  Password
+                </label>
+                {onForgotPassword && (
+                  <button
+                    type="button"
+                    onClick={() => void sendReset()}
+                    aria-disabled={forgot === "sending" || cooldown > 0 || blocked || undefined}
+                    className="rounded-[4px] text-[12.5px] text-muted-foreground tabular-nums underline-offset-[3px] hover:text-foreground hover:underline aria-disabled:cursor-default aria-disabled:no-underline aria-disabled:hover:text-muted-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    {forgot === "sending" ? "Sending link…" : cooldown > 0 ? `Send again in ${formatCountdown(cooldown)}` : forgot === "sent" ? "Send the link again" : "Forgot password?"}
+                  </button>
+                )}
+              </div>
+              <Input
+                ref={passwordInput}
+                id={ids.password}
+                type="password"
+                autoComplete="current-password"
+                autoFocus
+                value={password}
+                onChange={(e) => (setPassword(e.target.value), error?.kind === "invalid" && setError(null))}
+                invalid={Boolean(errorText)}
+                readOnly={busy}
+                aria-describedby={errorText ? `${ids.password}-error` : forgot === "sent" ? `${ids.password}-notice` : passwordHint ? `${ids.password}-hint` : undefined}
+              />
+              {errorText ? (
+                <p id={`${ids.password}-error`} className="text-xs text-red-600 dark:text-red-400">
+                  {errorText}
+                </p>
+              ) : forgot === "sent" ? (
+                <p id={`${ids.password}-notice`} className="text-xs text-emerald-700 dark:text-emerald-400">
+                  We sent a reset link to <span className="font-medium break-all">{email.trim()}</span>.
+                </p>
+              ) : (
+                passwordHint && (
+                  <p id={`${ids.password}-hint`} className="text-xs text-muted-foreground">
+                    {passwordHint}
+                  </p>
+                )
+              )}
+            </div>
+            <Button type="submit" loading={busy} disabled={blocked} className="w-full">
+              Sign in
+            </Button>
+          </form>
+        )}
+      </div>
 
       {/* Announces step changes and sends to screen readers. */}
       <p id={ids.status} role="status" aria-live="polite" className="sr-only">
-        {step === "code" && !busy ? `Code sent to ${email.trim()}.` : step === "link" ? `Link sent to ${email.trim()}.` : ""}
+        {status}
       </p>
       {footer && <div className="mt-6 text-center text-[12px] text-muted-foreground">{footer}</div>}
       {onModeChange && step === "email" && (

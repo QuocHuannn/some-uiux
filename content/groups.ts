@@ -15,6 +15,9 @@ export const GROUPS: GroupMeta[] = [
     items: [
       "auth-card",
       "settings-layout",
+      "settings-command",
+      "usage-billing",
+      "spend-alert",
       "domain-verify",
       "notification-center",
       "onboarding-checklist",
@@ -36,6 +39,8 @@ export const GROUPS: GroupMeta[] = [
       "two-factor-setup",
       "member-roles-table",
       "onboarding-steps",
+      "onboarding-illustration",
+      "onboarding-survey",
       "ai-feature-launch",
       "ai-setup-wizard",
       "permission-matrix"
@@ -584,6 +589,8 @@ export const GROUPS: GroupMeta[] = [
       "milestone-track",
       "office-walkthrough",
       "onboarding-steps",
+      "onboarding-illustration",
+      "onboarding-survey",
       "ai-feature-launch",
       "ai-setup-wizard",
       "payment-form",
@@ -615,7 +622,10 @@ export const GROUPS: GroupMeta[] = [
       "speculative-decoding",
       "prompt-cache",
       "ai-search-bar",
-      "catch-up"
+      "catch-up",
+      "settings-command",
+      "usage-billing",
+      "spend-alert"
     ],
   },
   {
