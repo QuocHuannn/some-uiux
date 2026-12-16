@@ -53,6 +53,10 @@ interface GhRun {
   event: string;
   created_at: string;
 }
+interface GhWorkflow {
+  id: number;
+  state: string;
+}
 
 /** GitHub's anonymous hourly limit is spent. `reset` is when it refills. */
 class RateLimited extends Error {
@@ -90,6 +94,7 @@ interface RepoData {
   pulls: Part<GhIssue[] | null>;
   release: Part<GhRelease | null>;
   runs: Part<{ workflow_runs: GhRun[] } | null>;
+  workflows: Part<{ workflows: GhWorkflow[] } | null>;
   stars: Part<Record<string, number> | null>;
 }
 
@@ -102,8 +107,9 @@ function loadRepo(): Promise<RepoData> {
     settle(gh<GhIssue[]>(`${API}/pulls?state=open&per_page=100`)),
     settle(gh<GhRelease>(`${API}/releases/latest`)),
     settle(gh<{ workflow_runs: GhRun[] }>(`${API}/actions/runs?per_page=60`)),
+    settle(gh<{ workflows: GhWorkflow[] }>(`${API}/actions/workflows?per_page=100`)),
     settle(gh<Record<string, number>>(STARS_URL)),
-  ]).then(([repo, issues, pulls, release, runs, stars]) => ({ repo, issues, pulls, release, runs, stars }));
+  ]).then(([repo, issues, pulls, release, runs, workflows, stars]) => ({ repo, issues, pulls, release, runs, workflows, stars }));
 }
 
 const resetFmt = new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit" });
@@ -212,9 +218,12 @@ export function AdminRepo() {
   const starRows = d.stars.ok && d.stars.value ? Object.entries(d.stars.value).sort(([a], [b]) => a.localeCompare(b)).map(([day, stars]) => ({ day, stars })) : [];
   const latestRuns: GhRun[] = [];
   if (d.runs.ok && d.runs.value) {
+    // Runs outlive their workflow: a deleted or disabled workflow keeps its last run, so keep only active ones.
+    // Without the workflow list (rate limit, error) every workflow shows.
+    const active = d.workflows.ok && d.workflows.value ? new Set(d.workflows.value.workflows.filter((w) => w.state === "active").map((w) => w.id)) : null;
     const seen = new Set<number>();
     for (const r of d.runs.value.workflow_runs) {
-      if (seen.has(r.workflow_id)) continue;
+      if (seen.has(r.workflow_id) || (active && !active.has(r.workflow_id))) continue;
       seen.add(r.workflow_id);
       latestRuns.push(r);
     }
