@@ -79,6 +79,8 @@ export interface HealthAgent {
   name: string;
   environment?: string;
   owner?: string;
+  /** A small logo or glyph before the name (decorative, about 16px), such as a customer's mark on an account card. */
+  mark?: ReactNode;
 }
 
 /** What `summarize` and `onAction` get: plain data. */
@@ -343,16 +345,23 @@ export function AgentHealth({ agent, periods, period: periodProp, defaultPeriod,
     <section aria-label={`Health of ${agent.name}`} className={cn("@container mx-auto w-full max-w-[640px] rounded-2xl border border-border bg-card text-card-foreground", className)}>
       <div className="px-5 pt-5 pb-1 @xl:px-6">
         <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-          <div className="min-w-0">
-            <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] leading-6 font-medium tracking-[-0.01em]">
-              <span className="truncate">{agent.name}</span>
-              {agent.environment && (
-                <Badge variant="outline" size="sm">
-                  {agent.environment}
-                </Badge>
-              )}
-            </h3>
-            {agent.owner && <p className="text-[13px] text-muted-foreground">{agent.owner.includes(":") ? agent.owner : `Owner: ${agent.owner}`}</p>}
+          <div className="flex min-w-0 items-start gap-3">
+            {agent.mark && (
+              <span aria-hidden="true" className="mt-0.5 grid size-9 flex-none place-items-center overflow-hidden rounded-[10px] border border-border bg-muted text-foreground [&_img]:size-full [&_img]:object-contain [&_svg]:size-4">
+                {agent.mark}
+              </span>
+            )}
+            <div className="min-w-0">
+              <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] leading-6 font-medium tracking-[-0.01em]">
+                <span className="truncate">{agent.name}</span>
+                {agent.environment && (
+                  <Badge variant="outline" size="sm">
+                    {agent.environment}
+                  </Badge>
+                )}
+              </h3>
+              {agent.owner && <p className="text-[13px] text-muted-foreground">{agent.owner.includes(":") ? agent.owner : `Owner: ${agent.owner}`}</p>}
+            </div>
           </div>
           {keys.length > 1 && (
             <SegmentedControl

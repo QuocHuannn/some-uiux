@@ -19282,6 +19282,193 @@
       }
     },
     {
+      "name": "budget-variance",
+      "type": "registry:block",
+      "title": "Budget Variance",
+      "description": "Planned against actual spend by department as bullet charts on one shared scale: a tolerance band, the budget tick in the same place on every row, overspend past the tick in the destructive colour and signed variance. A month, quarter and year switch springs every bar and counts every figure, a department opens in place to its budget lines, and a total row reconciles the table.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/budget-variance/budget-variance.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/budget-variance/budget-variance.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/budget-variance/budget-variance-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/budget-variance/budget-variance-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "small-multiples",
+      "type": "registry:block",
+      "title": "Small Multiples",
+      "description": "A trellis of small line charts read as one chart: a crosshair synced across every panel, a shared or own-range y scale that springs every axis and line, sorting by latest value, growth or name with a FLIP glide, a dashed ghost of the combined total behind each line, and dimmed flat trends. One tab stop with arrow keys, a live region and a screen-reader table.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/small-multiples/small-multiples.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/small-multiples/small-multiples.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/small-multiples/small-multiples-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/small-multiples/small-multiples-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "horizon-chart",
+      "type": "registry:block",
+      "title": "Horizon Chart",
+      "description": "Many daily series as compact folded rows, one hue above the baseline and one below: a crosshair synced across every row, sorting by name, largest swing or latest value with a FLIP glide, a band count that folds every row on one spring, and a colour scale that explains the bands. One tab stop with arrow keys, a live region and a screen-reader table.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/horizon-chart/horizon-chart.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/horizon-chart/horizon-chart.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/horizon-chart/horizon-chart-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/horizon-chart/horizon-chart-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "line-replay",
+      "type": "registry:block",
+      "title": "Line Replay",
+      "description": "A line chart played like a recording: the line draws behind a playhead with the value on the tip and a clock on the axis, key moments are marked as it passes them with a callout and a list row that reveals what followed, plus a scrubber with moment ticks, a speed switch and a live readout of time, value, ratio to a comparison line and the peak so far.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/line-replay/line-replay.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/line-replay/line-replay.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/line-replay/line-replay-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/line-replay/line-replay-utils.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-line-replay-in": {
+          "from": {
+            "opacity": "0",
+            "translate": "0 8px"
+          }
+        },
+        "@keyframes su-line-replay-out": {
+          "to": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-line-replay-fade": {
+          "from": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "connected-scatter",
+      "type": "registry:block",
+      "title": "Connected Scatter",
+      "description": "Two measures over time on one plot: months joined by a smooth path with direction arrows, a dashed target ratio line with the healthy side shaded, a path that draws itself in, a head that rides the curve as you scrub or play, and a series switch that morphs every point. Keyboard slider, hover readings, a live readout and a screen-reader table.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/connected-scatter/connected-scatter.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/connected-scatter/connected-scatter.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/connected-scatter/connected-scatter-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/connected-scatter/connected-scatter-utils.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-connected-scatter-fade": {
+          "from": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "choropleth-explorer",
+      "type": "registry:block",
+      "title": "Choropleth Explorer",
+      "description": "A filled-region map shaded by a metric on stepped bins (one hue, or two split at zero), with an area switch, a metric switch whose fills sweep west to east, legend steps that light their regions, a ranked list synced with the map both ways and a camera that glides into a region to shade its subregions. Ships United States sample geography with counties for eight states.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/choropleth-explorer/choropleth-explorer.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/choropleth-explorer/choropleth-explorer.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/choropleth-explorer/choropleth-explorer-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/choropleth-explorer/choropleth-explorer-utils.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/choropleth-explorer/choropleth-us-states.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/choropleth-explorer/choropleth-us-states.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-choropleth-in": {
+          "from": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
       "name": "morph-nav",
       "type": "registry:ui",
       "title": "Morph Nav",
@@ -19488,6 +19675,261 @@
             "opacity": "0",
             "filter": "blur(3px)",
             "transform": "translateY(6px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "agent-loop",
+      "type": "registry:ui",
+      "title": "Agent Loop",
+      "description": "A diagram of what a tool-using agent does between request and answer: a glowing marker laps three stops (read, act, check), memory blocks fill a column while the token total ticks, tool calls and verdicts hang from short threads, and a failed verdict buys another lap until the circle seals with a check. Pause, single-step, restart and pace controls; sleeps offscreen; reduced motion starts on the final frame.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json",
+        "https://someuiux.ventrarocket.vn/r/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/agent-loop/agent-loop.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/agent-loop/agent-loop.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-agent-loop-shimmer": {
+          "0%": {
+            "background-position": "100% 0"
+          },
+          "70%, 100%": {
+            "background-position": "0% 0"
+          }
+        },
+        "@keyframes su-agent-loop-fade": {
+          "from": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-agent-loop-out": {
+          "to": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-agent-loop-drop": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(-6px) scale(0.97)"
+          }
+        },
+        "@keyframes su-agent-loop-block": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(-4px)"
+          }
+        },
+        "@keyframes su-agent-loop-pop": {
+          "from": {
+            "opacity": "0",
+            "transform": "scale(0.6)"
+          }
+        }
+      }
+    },
+    {
+      "name": "mixture-of-experts",
+      "type": "registry:ui",
+      "title": "Mixture of Experts",
+      "description": "A close-up of one sparse layer: for each word a gate rates every specialist, the word goes to the one or two best, and their results combine at the output. Counters, a per-specialist capacity that can turn words away, a one-or-two switch that changes the active size, and a balance bar show the cost of each choice. Point at, focus or pin any word or specialist to freeze on it; reduced motion places results without travel.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/mixture-of-experts/mixture-of-experts.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/mixture-of-experts/mixture-of-experts.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/mixture-of-experts/mixture-of-experts-plan.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/mixture-of-experts/mixture-of-experts-plan.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-moe-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(-4px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "prompt-cache",
+      "type": "registry:ui",
+      "title": "Prompt Cache",
+      "description": "A worked example of prompt caching: calls that start with the same blocks store them once, later calls read them back and only their own question is processed, an edit button cuts the match short at the changed block, a timer ring drains between calls until the store expires, and running totals show the money and time saved. Pause, send the next call, reset; reduced motion starts on a completed round.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/prompt-cache/prompt-cache.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/prompt-cache/prompt-cache.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/prompt-cache/prompt-cache-plan.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/prompt-cache/prompt-cache-plan.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-prompt-cache-fill": {
+          "from": {
+            "transform": "scaleX(0)"
+          }
+        },
+        "@keyframes su-prompt-cache-fade": {
+          "from": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-prompt-cache-band": {
+          "0%": {
+            "opacity": "0",
+            "transform": "translateX(-100%)"
+          },
+          "30%": {
+            "opacity": "1"
+          },
+          "100%": {
+            "opacity": "0",
+            "transform": "translateX(100%)"
+          }
+        },
+        "@keyframes su-prompt-cache-land": {
+          "from": {
+            "opacity": "0",
+            "transform": "scale(0.92)"
+          }
+        },
+        "@keyframes su-prompt-cache-break": {
+          "from": {
+            "opacity": "0",
+            "transform": "scaleY(0)"
+          }
+        }
+      }
+    },
+    {
+      "name": "reasoning-tree",
+      "type": "registry:ui",
+      "title": "Reasoning Tree",
+      "description": "Shows a model exploring several lines of thought: ideas branch from a question, each gets a rating bar, poor ones grey out and their links shrink back, the best grow children up to three levels, and the route to the strongest final idea lights up. A beam control from 1 to 3 compares a greedy search with wider ones. Columns on wide cards, an indented list on phones; the tree is one Tab stop; reduced motion shows the result.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/tooltip.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/reasoning-tree/reasoning-tree.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/reasoning-tree/reasoning-tree.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/reasoning-tree/reasoning-tree-search.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/reasoning-tree/reasoning-tree-search.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-reasoning-tree-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateX(-4px)"
+          }
+        },
+        "@keyframes su-reasoning-tree-draw": {
+          "from": {
+            "stroke-dashoffset": "1"
+          }
+        },
+        "@keyframes su-reasoning-tree-press": {
+          "40%": {
+            "transform": "scale(0.97)"
+          }
+        }
+      }
+    },
+    {
+      "name": "speculative-decoding",
+      "type": "registry:ui",
+      "title": "Speculative Decoding",
+      "description": "Explains how a small model speeds up a large one: the small one writes a handful of guesses, the large one checks them in a single sweep, correct guesses glide into the sentence and the first wrong one is crossed out and replaced. A comparison switch adds the large model working alone, three figures keep score, and a guess-length slider shows the trade-off. Can replay rounds recorded on your server.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/tooltip.json",
+        "https://someuiux.ventrarocket.vn/r/slider.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/speculative-decoding/speculative-decoding.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/speculative-decoding/speculative-decoding.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/speculative-decoding/speculative-decoding-plan.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/speculative-decoding/speculative-decoding-plan.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-sd-chip": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateX(-4px)"
+          }
+        },
+        "@keyframes su-sd-fade": {
+          "from": {
+            "opacity": "0"
           }
         }
       }

@@ -53,7 +53,7 @@ export const PERIODS: Record<string, HealthPeriod> = {
   },
 };
 
-const sleep = (ms: number, signal: AbortSignal) =>
+export const sleep = (ms: number, signal: AbortSignal) =>
   new Promise<void>((resolve, reject) => {
     const t = setTimeout(resolve, ms);
     signal.addEventListener("abort", () => {

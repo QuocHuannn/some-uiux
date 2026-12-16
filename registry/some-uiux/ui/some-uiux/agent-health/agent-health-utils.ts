@@ -44,9 +44,9 @@ export function signalStatus(s: { status?: HealthStatus; current?: number; thres
   return c <= good ? "good" : c < risk ? "watch" : "risk";
 }
 
-/** 24h, 7d and 30d get their own labels; any other key is shown as it is. */
+/** 24h, 7d, 30d and 90d get their own labels; any other key is shown as it is. */
 export function periodLabel(key: string): string {
-  return ({ "24h": "24 hours", "7d": "7 days", "30d": "30 days" } as Record<string, string>)[key] ?? key;
+  return ({ "24h": "24 hours", "7d": "7 days", "30d": "30 days", "90d": "90 days" } as Record<string, string>)[key] ?? key;
 }
 
 /** Whole calendar days from `asOf` to `date` (0 today, 1 tomorrow), in local time. */

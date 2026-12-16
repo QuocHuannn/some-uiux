@@ -2,6 +2,37 @@
 
 Every release of some-uiux, newest first.
 
+## Unreleased
+
+### Added
+
+- **Budget Variance** `budget-variance`
+  Planned against actual operating spend, department by department, as bullet charts on one shared scale with a tolerance band.
+- **Small Multiples** `small-multiples`
+  A grid of small line charts, one per product, region or plan, built to be read as one chart.
+- **Horizon Chart** `horizon-chart`
+  Many daily series stacked as thin rows, each folded into bands of rising strength: one hue for above its baseline, another for below.
+- **Line Replay** `line-replay`
+  A line chart you watch like a recording.
+- **Connected Scatter** `connected-scatter`
+  Two measures that move together over time, such as acquisition cost against lifetime value, as one path of months on a single plot.
+- **Choropleth Explorer** `choropleth-explorer`
+  A map of areas coloured by a figure in clear steps, with zoom into regions and a ranked list beside it.
+- **Agent Loop** `agent-loop`
+  A diagram of what a tool-using agent actually does between your request and its answer.
+- **Reasoning Tree** `reasoning-tree`
+  Shows a model exploring several lines of thought before settling on one.
+- **Mixture of Experts** `mixture-of-experts`
+  A close-up of one sparse layer deciding who works on each word.
+- **Speculative Decoding** `speculative-decoding`
+  Explains the trick that lets a large model reply faster by borrowing a small one.
+- **Prompt Cache** `prompt-cache`
+  A worked example of why keeping the start of a prompt identical pays off.
+
+### Changed
+
+- **Agent Health** `agent-health` takes an optional `mark` (a logo or glyph before the name) and a 90-day period, and has a new Customer account example.
+
 ## 1.2.0 (2026-12-16) - Charts, special inputs, morphing actions, glass and AI cards
 
 Sixty-three new items: six charts, inputs for numbers, money and shortcuts, selects and sliders that move with springs, buttons that morph into confirmations, a glass set, docks and tab bars, playful prize and ticket pieces, and AI cards that translate, explain a metric, compare models and enrich a table. Toast, Scroller, Text Clamp and Choice Cards learn new tricks.
