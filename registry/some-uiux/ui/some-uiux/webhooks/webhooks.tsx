@@ -233,14 +233,14 @@ export function Webhooks({
       {endpoints.length === 0 ? (
         <p className="border-t border-border px-5 py-8 text-[14px] text-muted-foreground">No endpoints yet. Add one to start receiving events.</p>
       ) : (
-        <div className="border-t border-border">
-          <div aria-hidden="true" className="grid grid-cols-[minmax(0,179fr)_minmax(0,191fr)_88px_minmax(0,136px)] gap-x-4 px-4 py-2 text-[13px] leading-5 text-muted-foreground">
+        <div className="@container border-t border-border">
+          <div aria-hidden="true" className="hidden grid-cols-[minmax(0,179fr)_minmax(0,191fr)_88px_minmax(0,136px)] gap-x-4 px-4 py-2 text-[13px] leading-5 text-muted-foreground @[40rem]:grid">
             <span>Endpoint</span>
             <span>Events</span>
             <span className="text-right">Delivered</span>
             <span>Health</span>
           </div>
-          <ul role="listbox" aria-label="Endpoints" onKeyDown={(e) => onListKey(e, '[role="option"]')} className="border-t border-border">
+          <ul role="listbox" aria-label="Endpoints" onKeyDown={(e) => onListKey(e, '[role="option"]')} className="@[40rem]:border-t @[40rem]:border-border">
             {endpoints.map((ep) => {
               const st = stats.get(ep.id)!;
               const on = ep.id === endpoint?.id;
@@ -254,13 +254,13 @@ export function Webhooks({
                     aria-selected={on}
                     aria-label={`${ep.name}, ${ep.url}. ${formatRate(st.rate)} delivered. ${word}.`}
                     onClick={() => select(ep.id)}
-                    className={cn("grid w-full cursor-pointer grid-cols-[minmax(0,179fr)_minmax(0,191fr)_88px_minmax(0,136px)] items-center gap-x-4 px-4 py-3 text-left transition-colors duration-(--su-dur-fast) hover:bg-muted/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid", on && "bg-muted/60")}
+                    className={cn("grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-3 text-left transition-colors @[40rem]:grid-cols-[minmax(0,179fr)_minmax(0,191fr)_88px_minmax(0,136px)] @[40rem]:gap-y-0 duration-(--su-dur-fast) hover:bg-muted/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid", on && "bg-muted/60")}
                   >
-                    <span className="min-w-0">
+                    <span className="col-start-1 row-start-1 min-w-0 @[40rem]:col-start-auto @[40rem]:row-start-auto">
                       <span className="block truncate text-[14px] leading-5 font-medium text-foreground">{ep.name}</span>
                       <span className="block truncate font-mono text-[12.5px] leading-5 text-muted-foreground">{ep.url.replace(/^https:\/\//, "")}</span>
                     </span>
-                    <span className="flex flex-wrap items-center gap-1">
+                    <span className="col-start-1 row-start-2 flex min-w-0 flex-wrap items-center gap-1 @[40rem]:col-start-auto @[40rem]:row-start-auto">
                       {first.map((ev) => (
                         <span key={ev} className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[12px] leading-4 text-muted-foreground">
                           {ev}
@@ -268,11 +268,11 @@ export function Webhooks({
                       ))}
                       {ep.events.length > 2 && <span className="text-[13px] leading-5 text-muted-foreground">+{ep.events.length - 2}</span>}
                     </span>
-                    <span className="text-right">
+                    <span className="col-start-2 row-start-1 text-right @[40rem]:col-start-auto @[40rem]:row-start-auto">
                       <span className="block text-[14px] leading-5 text-foreground tabular-nums">{formatRate(st.rate)}</span>
                       <span className="block text-[13px] leading-4 text-muted-foreground">delivered</span>
                     </span>
-                    <span className="flex items-center justify-end gap-1.5 text-[13px] leading-5 text-muted-foreground">
+                    <span className="col-start-2 row-start-2 flex items-center justify-end gap-1.5 text-[13px] leading-5 whitespace-nowrap text-muted-foreground @[40rem]:col-start-auto @[40rem]:row-start-auto">
                       <HealthMark health={st.health} />
                       {word}
                     </span>
