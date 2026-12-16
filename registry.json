@@ -11923,7 +11923,7 @@
       "name": "sankey-chart",
       "type": "registry:ui",
       "title": "Sankey Chart",
-      "description": "Flows between stages as ribbons whose width is the amount: nodes in columns by longest path, ordered so ribbons cross less, a label and value beside each node, hover or arrow keys on a node to trace every path through it, a tooltip with its inflows and outflows, and every flow in a screen-reader table.",
+      "description": "Flows between stages as ribbons whose width is the amount: nodes in columns by longest path, ordered so ribbons cross less, a label and value beside each node, hover or arrow keys on a node to trace every path through it (or fill each ribbon with the portion of it that went through that node), a tooltip with its inflows and outflows, new data that morphs every node and ribbon, optional drifting particles with a Flow toggle, and every flow in a screen-reader table.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
       ],
@@ -11955,7 +11955,7 @@
       "name": "radar-chart",
       "type": "registry:ui",
       "title": "Radar Chart",
-      "description": "Several profiles over the same axes as polygons on a shared scale: ring gridlines with their values, axis labels that wrap and anchor by side, a dot per value, legend buttons to hide or emphasise a series, arrow keys or hover to read one axis across every series, and a screen-reader table.",
+      "description": "Several profiles over the same axes as polygons on a shared scale: ring gridlines with their values, axis labels that wrap and anchor by side, a dot per value, legend buttons to hide or emphasise a series, arrow keys or hover to read one axis across every series (controllable, to sync another view), and a screen-reader table. Shapes unfold from the centre on first view and morph on a gently bouncing spring when a profile is swapped, its values change or the scale moves.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
         "https://someuiux.ventrarocket.vn/r/chart.json"
@@ -19280,6 +19280,301 @@
           }
         }
       }
+    },
+    {
+      "name": "race-bar-chart",
+      "type": "registry:ui",
+      "title": "Race Bar Chart",
+      "description": "A ranking played through time: values glide between periods so bars grow and numbers count, rows overtake each other on their own springs, the period rolls in above a running total, and a timeline plays, pauses, steps and scrubs. Bars under the cut slide out of view and one item can be highlighted.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/race-bar-chart/race-bar-chart.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/race-bar-chart/race-bar-chart.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/race-bar-chart/race-bar-chart-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/race-bar-chart/race-bar-chart-utils.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-race-period-in": {
+          "from": {
+            "translate": "0 70%",
+            "filter": "blur(3px)"
+          }
+        },
+        "@keyframes su-race-tick-in": {
+          "from": {
+            "translate": "0 -100%"
+          }
+        },
+        "@keyframes su-race-tick-out": {
+          "to": {
+            "translate": "0 100%"
+          }
+        }
+      }
+    },
+    {
+      "name": "sunburst",
+      "type": "registry:ui",
+      "title": "Sunburst",
+      "description": "A hierarchy in rings around a centre: selecting a segment makes it the middle while every arc rotates and stretches into place, ring widths adapt to the levels that remain, the breadcrumb follows and the middle total rolls. A legend of the middle node's parts, labels that follow the ring where they fit, and keyboard walking of siblings, children and parents.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json",
+        "https://someuiux.ventrarocket.vn/r/animated-number.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/sunburst/sunburst.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/sunburst/sunburst.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/sunburst/sunburst-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/sunburst/sunburst-utils.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-sunburst-label-in": {
+          "from": {
+            "filter": "blur(3px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "chord-diagram",
+      "type": "registry:ui",
+      "title": "Chord Diagram",
+      "description": "Two-way flows between groups as ribbons inside a ring, arcs sized by what each group sends and ribbon ends by the flow each way: isolate a group on hover or focus, pin it from the ring or the legend, read both directions of a ribbon, and morph every arc and ribbon when the matrix changes.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/chord-diagram/chord-diagram.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/chord-diagram/chord-diagram.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/chord-diagram/chord-diagram-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/chord-diagram/chord-diagram-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "beeswarm",
+      "type": "registry:ui",
+      "title": "Beeswarm",
+      "description": "Every item as a dot on one axis, packed without overlap and optionally split into lanes: a new measure, split or filter moves every dot along its own spring path in one left-to-right ripple, a horizontal drag brushes a range with a live summary, and a counted legend toggles categories.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/beeswarm/beeswarm.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/beeswarm/beeswarm.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/beeswarm/beeswarm-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/beeswarm/beeswarm-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "realtime-stream",
+      "type": "registry:ui",
+      "title": "Realtime Stream",
+      "description": "A live line on a canvas that scrolls at the display rate, trailing the newest reading so points slide in, with an easing value axis, popping anomaly markers, a view that holds still to read and glides back to live, a rolling current value and a live or paused toggle.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json",
+        "https://someuiux.ventrarocket.vn/r/animated-number.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/realtime-stream/realtime-stream.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/realtime-stream/realtime-stream.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/realtime-stream/realtime-stream-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/realtime-stream/realtime-stream-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "kpi-drilldown",
+      "type": "registry:block",
+      "title": "KPI Drilldown",
+      "description": "Headline metric cards (figure, change against the span before, sparkline) where pressing one expands it over the grid: its box widens to fill the block while the label and figure slide up to the corner, and a daily chart with an optional prior-period line plus a split-by table fade in. Close or Escape shrinks it back to where it came from. Switching between 7, 30 and 90 days reshapes every sparkline and counts every figure, and optional tabs flip between metrics without closing.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kpi-drilldown/kpi-drilldown.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/kpi-drilldown/kpi-drilldown.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kpi-drilldown/kpi-drilldown-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/kpi-drilldown/kpi-drilldown-utils.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-kpi-drilldown-fill": {
+          "from": {
+            "transform": "scaleX(0)"
+          }
+        }
+      }
+    },
+    {
+      "name": "mrr-waterfall",
+      "type": "registry:block",
+      "title": "MRR Waterfall",
+      "description": "Recurring revenue walked from the opening figure to the closing one: new customers, upgrades and win-backs step it up, downgrades and cancellations step it down, on an axis fitted to the levels with break marks on the totals. Switching month or quarter springs every bar and the axis; an indexed view sets the opening to 100; choosing a bar fills a side list with its biggest customers. Closing MRR, net retention, quick ratio and accounts lost sit above the chart.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/mrr-waterfall/mrr-waterfall.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/mrr-waterfall/mrr-waterfall.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/mrr-waterfall/mrr-waterfall-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/mrr-waterfall/mrr-waterfall-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "revenue-explorer",
+      "type": "registry:block",
+      "title": "Revenue Explorer",
+      "description": "Each month of recurring revenue broken into what new customers added, what existing ones added and what was lost, the gains stacked over zero and the losses under it. A strip beneath holds the whole history; brushing it (moving the window, stretching an edge, or choosing 3, 6, 12 months or the lot) zooms the chart, and the curves, both scales and the figures on top move there on a spring. Includes series toggles, an overlay of the span just before, a monthly readout by pointer or arrow keys, and closing MRR, average monthly net add and monthly churn.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/revenue-explorer/revenue-explorer.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/revenue-explorer/revenue-explorer.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/revenue-explorer/revenue-explorer-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/revenue-explorer/revenue-explorer-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "usage-forecast",
+      "type": "registry:block",
+      "title": "Usage Forecast",
+      "description": "A billing cycle's metered use so far, carried to the close at its recent daily rate inside an 80% band. The cap is a line you drag, or step with the arrow keys on its handle; the chart then dates the day it is crossed and prices the overage, and notification thresholds at 50, 80 and 100% show the day each fired or is due. Switching metrics morphs the whole chart, and hovering or arrowing along the plot reads any day.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/usage-forecast/usage-forecast.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/usage-forecast/usage-forecast.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/usage-forecast/usage-forecast-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/usage-forecast/usage-forecast-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "retention-explorer",
+      "type": "registry:block",
+      "title": "Retention Explorer",
+      "description": "Signup cohorts by months since joining, readable two ways from one dataset: a shaded grid with a row per cohort, or a line per cohort with a bold size-weighted mean. Switching views is a single motion in which every cell slides to its point on its cohort's line as the lines appear. Choosing another segment repaints the grid in a diagonal wave (or moves the points), two headline months set the newest cohorts against the oldest, and one keyboard cursor reads any cohort and month.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/retention-explorer/retention-explorer.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/retention-explorer/retention-explorer.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/retention-explorer/retention-explorer-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/retention-explorer/retention-explorer-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "journey-flow",
+      "type": "registry:block",
+      "title": "Journey Flow",
+      "description": "A Sankey of user journeys from first visit to an outcome, step by step: ribbons as wide as the people who took each path, steps that grow and shrink with them, drop-offs and the goal in their own colours. A segment switch springs every ribbon to the new channel; hovering or focusing a step traces every path through it, hovering a ribbon reads it, and pinning a step lists its sources and onward steps in a side panel, with every path available as a table.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/journey-flow/journey-flow.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/journey-flow/journey-flow.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/journey-flow/journey-flow-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/journey-flow/journey-flow-utils.ts"
+        }
+      ]
     },
     {
       "name": "budget-variance",

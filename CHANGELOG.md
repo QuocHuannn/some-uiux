@@ -28,10 +28,38 @@ Every release of some-uiux, newest first.
   Explains the trick that lets a large model reply faster by borrowing a small one.
 - **Prompt Cache** `prompt-cache`
   A worked example of why keeping the start of a prompt identical pays off.
+- **Race Bar Chart** `race-bar-chart`
+  A ranking played through time.
+- **Sunburst** `sunburst`
+  A hierarchy drawn as rings around a centre.
+- **Chord Diagram** `chord-diagram`
+  Two-way flows between a handful of groups as ribbons inside a ring.
+- **Beeswarm** `beeswarm`
+  Every item as its own dot on one axis, packed so no two overlap, optionally split into rows by an attribute.
+- **Realtime Stream** `realtime-stream`
+  One live measure as a line that scrolls continuously on a canvas.
+- **KPI Drilldown** `kpi-drilldown`
+  Headline metrics as cards that open in place into a chart, a comparison with the span before and a breakdown table.
+- **MRR Waterfall** `mrr-waterfall`
+  Recurring revenue walked from the opening figure of a period to the closing one, with the accounts behind each step.
+- **Revenue Explorer** `revenue-explorer`
+  Monthly recurring revenue taken apart: new and expansion stacked above zero, what was lost below it.
+- **Usage Forecast** `usage-forecast`
+  How much of a metered allowance this cycle has used, and where the current rate takes it by the close.
+- **Retention Explorer** `retention-explorer`
+  Signup cohorts read two ways from one dataset: a shaded grid and retention curves with a size-weighted mean.
+- **Journey Flow** `journey-flow`
+  Where people go between the steps of a funnel, as a Sankey from the first visit to an outcome.
 
 ### Changed
 
 - **Agent Health** `agent-health` takes an optional `mark` (a logo or glyph before the name) and a 90-day period, and has a new Customer account example.
+- **Radar Chart** `radar-chart`: shapes unfold on first view and morph when a profile, its values or the scale change; `activeAxis` / `onActiveAxisChange` sync the axis being read with another view.
+- **Sankey Chart** `sankey-chart`: `trace="share"` fills each ribbon with the part that passed through the focused node, optional drifting particles with a Flow toggle, and new data morphs every node and ribbon.
+
+### Fixed
+
+- **Radar Chart** and **Sankey Chart** no longer stay blank after showing their empty state.
 
 ## 1.2.0 (2026-12-16) - Charts, special inputs, morphing actions, glass and AI cards
 

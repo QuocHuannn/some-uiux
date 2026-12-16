@@ -1,10 +1,11 @@
 "use client";
-/** @registry name="radar-chart" type="ui" title="Radar Chart" description="Several profiles over the same axes as polygons on a shared scale: ring gridlines with their values, axis labels that wrap and anchor by side, a dot per value, legend buttons to hide or emphasise a series, arrow keys or hover to read one axis across every series, and a screen-reader table." */
+/** @registry name="radar-chart" type="ui" title="Radar Chart" description="Several profiles over the same axes as polygons on a shared scale: ring gridlines with their values, axis labels that wrap and anchor by side, a dot per value, legend buttons to hide or emphasise a series, arrow keys or hover to read one axis across every series (controllable, to sync another view), and a screen-reader table. Shapes unfold from the centre on first view and morph on a gently bouncing spring when a profile is swapped, its values change or the scale moves." */
 /* Adapted from assistant-ui/assistant-ui (MIT, © 2026 AgentbaseAI Inc.) packages/diagrammatic/src/react/charts/radar.tsx @ec26e44. */
 
-import { useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { cn, focusRing, layoutScale } from "@/lib/some-uiux/utils";
 import { niceTicks, SERIES_COLORS } from "@/components/ui/some-uiux/chart/chart-utils";
+import { REVEAL_SPRING, playSpring } from "@/components/ui/some-uiux/chart/chart-parts";
 
 export interface RadarAxis {
   key: string;
@@ -45,8 +46,26 @@ export interface RadarChartProps {
   height?: number;
   /** Shown when there is no axis or no series. Default "No data". */
   empty?: string;
+  /** Controlled axis being read (its key), or null for none. Hover and arrow keys report through onActiveAxisChange. */
+  activeAxis?: string | null;
+  /** The axis being read changed: hover, arrow keys, Escape or leaving the chart. */
+  onActiveAxisChange?: (key: string | null) => void;
   className?: string;
 }
+
+/** Text width in px for a CSS font, on one shared canvas made on first use; null before there is a document. */
+let measureCanvas: CanvasRenderingContext2D | null = null;
+function textWidth(text: string, cssFont: string): number | null {
+  if (typeof document === "undefined") return null;
+  measureCanvas ??= document.createElement("canvas").getContext("2d");
+  if (!measureCanvas) return null;
+  measureCanvas.font = cssFont;
+  return measureCanvas.measureText(text).width;
+}
+
+/** A profile swap: a gentle bounce, so the new shape settles into place. */
+const SWAP = { stiffness: 190, damping: 17, rest: 0.001 };
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
 const defaultFormat = (n: number) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(n);
 const FONT = 12;
@@ -68,12 +87,27 @@ export function RadarChart({
   legend,
   height = 320,
   empty = "No data",
+  activeAxis,
+  onActiveAxisChange,
   className,
 }: RadarChartProps) {
   const uid = useId();
   const root = useRef<HTMLDivElement>(null);
+  // First view: watched from when the chart has something to draw (the empty state has no figure to observe).
+  const [seen, setSeen] = useState(false);
+  const drawable = axes.length > 0 && series.length > 0;
+  useEffect(() => {
+    const el = root.current;
+    if (!el || seen || !drawable) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const f = requestAnimationFrame(() => setSeen(true));
+      return () => cancelAnimationFrame(f);
+    }
+    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setSeen(true), { threshold: 0.3 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [seen, drawable]);
   const tipRef = useRef<HTMLDivElement>(null);
-  const ctx = useRef<CanvasRenderingContext2D | null>(null);
   const [width, setWidth] = useState(0);
   const [font, setFont] = useState("");
   const [hiddenKeys, setHiddenKeys] = useState<Set<string>>(() => new Set());
@@ -92,15 +126,9 @@ export function RadarChart({
     const ro = new ResizeObserver(read);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [drawable]); // The empty state has no figure: measure again when the chart comes back.
 
-  const measure = (text: string) => {
-    if (typeof document === "undefined" || !font) return text.length * FONT * 0.56;
-    ctx.current ??= document.createElement("canvas").getContext("2d");
-    if (!ctx.current) return text.length * FONT * 0.56;
-    ctx.current.font = `400 ${FONT}px ${font}`;
-    return ctx.current.measureText(text).width;
-  };
+  const measure = (text: string) => (font ? textWidth(text, `400 ${FONT}px ${font}`) : null) ?? text.length * FONT * 0.56;
 
   const n = axes.length;
   const colorOf = (s: RadarSeries, i: number) => s.color ?? SERIES_COLORS[i % SERIES_COLORS.length]!;
@@ -121,6 +149,41 @@ export function RadarChart({
   }, [series, maxProp, min, levels]);
   const lo = ticks[0] ?? min;
   const hi = ticks[ticks.length - 1] ?? 1;
+
+  // Every shape is drawn from per-axis shares of the radius, keyed by its position in `series`: replacing the series at
+  // a position, changing its values or the scale morphs the shape from where it is drawn on a gently bouncing spring.
+  // The first time the chart is seen, every shape unfolds from the centre. Reduced motion: shapes land at once.
+  const shares = useMemo(
+    () => series.map((s) => axes.map((_, i) => {
+      const v = s.values[i];
+      return typeof v === "number" && Number.isFinite(v) ? clamp01((v - lo) / (hi - lo || 1)) : 0;
+    })),
+    [series, axes, lo, hi],
+  );
+  // A morph starts when the drawn values change, not when the parent passes a new array with the same values.
+  const shareKey = shares.map((row) => row.join()).join("|");
+  const [morph, setMorph] = useState<{ from: number[][]; to: number[][]; t: number }>(() => ({ from: [], to: [], t: 1 }));
+  const drawnShares = useRef<number[][]>([]);
+  const unfolded = useRef(false);
+  useEffect(() => {
+    if (!seen) return;
+    const first = !unfolded.current;
+    unfolded.current = true;
+    const from = shares.map((row, si) => row.map((_, i) => (first ? 0 : (drawnShares.current[si]?.[i] ?? 0))));
+    return playSpring(
+      (t) => {
+        drawnShares.current = shares.map((row, si) => row.map((b, i) => from[si]![i]! + (b - from[si]![i]!) * t));
+        setMorph({ from, to: shares, t });
+      },
+      first ? REVEAL_SPRING : SWAP,
+    );
+  }, [shareKey, seen]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shareAt = (si: number, i: number) => {
+    const a = morph.from[si]?.[i] ?? 0;
+    const b = morph.to[si]?.[i] ?? 0;
+    // The bounce may overshoot past the target, never through the centre.
+    return Math.max(0, a + (b - a) * morph.t);
+  };
 
   /** Each axis label in up to two lines that fit the room beside the chart. */
   const geometry = useMemo(() => {
@@ -165,12 +228,35 @@ export function RadarChart({
       return `${i ? "L" : "M"}${geometry.cx + Math.cos(a) * t * geometry.r},${geometry.cy + Math.sin(a) * t * geometry.r}`;
     }).join("")}Z`;
   };
-  const shape = (s: RadarSeries) => `${axes.map((_, i) => {
-    const p = point(i, s.values[i] ?? null);
-    return `${i ? "L" : "M"}${p.x},${p.y}`;
+  /** The point at a share of the radius on axis i. */
+  const at = (i: number, t: number) => {
+    if (!geometry) return { x: 0, y: 0 };
+    const a = geometry.angle(i);
+    return { x: geometry.cx + Math.cos(a) * t * geometry.r, y: geometry.cy + Math.sin(a) * t * geometry.r };
+  };
+  const shape = (si: number) => `${axes.map((_, i) => {
+    const p = at(i, shareAt(si, i));
+    return `${i ? "L" : "M"}${p.x.toFixed(2)},${p.y.toFixed(2)}`;
   }).join("")}Z`;
 
-  const active = hidden ? null : hover ?? keyed;
+  // Indexes kept from before the axes changed are dropped, so a shorter axis list never reads past its end.
+  const hoverAxis = hover !== null && hover < n ? hover : null;
+  const keyedAxis = keyed !== null && keyed < n ? keyed : null;
+  const ownActive = hidden ? null : hoverAxis ?? keyedAxis;
+  const controlledIndex = activeAxis === undefined ? undefined : activeAxis === null ? null : axes.findIndex((a) => a.key === activeAxis);
+  const active = controlledIndex === undefined ? ownActive : controlledIndex !== null && controlledIndex >= 0 ? controlledIndex : null;
+  // Report the axis being read when hover or keys change it (not when the parent sets it).
+  const reported = useRef<string | null>(null);
+  const ownKey = ownActive !== null ? (axes[ownActive]?.key ?? null) : null;
+  useEffect(() => {
+    if (ownKey === reported.current) return;
+    reported.current = ownKey;
+    onActiveAxisChange?.(ownKey);
+  }, [ownKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The tooltip glides between axes once it is showing; it appears in place.
+  const [wasActive, setWasActive] = useState<number | null>(null);
+  if (active !== wasActive) setWasActive(active);
+  const glide = active !== null && wasActive !== null;
   const [tipAxis, setTipAxis] = useState<number | null>(null);
   if (active !== null && active !== tipAxis) setTipAxis(active);
   const shownTip = tipAxis !== null && tipAxis < n ? tipAxis : null;
@@ -234,7 +320,7 @@ export function RadarChart({
   }
 
   const valueText = (v: number | null | undefined) => (typeof v === "number" && Number.isFinite(v) ? format(v) : "no value");
-  const live = keyed !== null && !hidden ? `${axes[keyed]!.label}: ${shown.map((s) => `${s.label} ${valueText(s.values[keyed])}`).join(", ")}` : "";
+  const live = keyedAxis !== null && !hidden ? `${axes[keyedAxis]!.label}: ${shown.map((s) => `${s.label} ${valueText(s.values[keyedAxis])}`).join(", ")}` : "";
   const strongest = (s: RadarSeries) => {
     let best = -1;
     s.values.forEach((v, i) => {
@@ -277,21 +363,21 @@ export function RadarChart({
             {axes.map((a, i) => {
               const p = point(i, hi);
               const on = active === i;
-              return <line key={a.key} x1={geometry.cx} y1={geometry.cy} x2={p.x} y2={p.y} stroke="currentColor" strokeOpacity={on ? 0.6 : 0.16} strokeWidth={on ? 1.5 : 1} />;
+              return <line key={a.key} x1={geometry.cx} y1={geometry.cy} x2={p.x} y2={p.y} stroke="currentColor" strokeOpacity={on ? 0.6 : 0.16} strokeWidth={on ? 1.5 : 1} className="transition-[stroke-opacity] duration-(--su-dur-fast) ease-(--su-ease-out) motion-reduce:transition-none" />;
             })}
             {series.map((s, si) => {
               if (off.has(s.key)) return null;
               const c = colorOf(s, si);
               const dim = emph !== null && emph !== s.key;
               return (
-                <g key={s.key} opacity={dim ? 0.25 : 1} className="transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) motion-reduce:transition-none">
-                  <path d={shape(s)} fill={fill && !s.dashed ? c : "none"} fillOpacity={shown.length > 1 ? 0.08 : 0.16} stroke={c} strokeWidth={2} strokeLinejoin="round" strokeDasharray={s.dashed ? "5 4" : undefined} />
+                <g key={s.key} opacity={!seen ? 0 : dim ? 0.25 : 1} className="transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) motion-reduce:transition-none">
+                  <path d={shape(si)} fill={fill && !s.dashed ? c : "none"} fillOpacity={shown.length > 1 ? 0.08 : 0.16} stroke={c} strokeWidth={2} strokeLinejoin="round" strokeDasharray={s.dashed ? "5 4" : undefined} />
                   {axes.map((a, i) => {
                     const v = s.values[i];
                     if (typeof v !== "number" || !Number.isFinite(v)) return null;
-                    const p = point(i, v);
+                    const p = at(i, shareAt(si, i));
                     const on = active === i;
-                    return <circle key={a.key} cx={p.x} cy={p.y} r={on ? 4.5 : 3} fill={on ? c : "var(--su-chart-bg, var(--card))"} stroke={c} strokeWidth={2} />;
+                    return <circle key={a.key} cx={p.x} cy={p.y} r={on ? 4.5 : 3} fill={on ? c : "var(--su-chart-bg, var(--card))"} stroke={c} strokeWidth={2} className="transition-[r,fill] duration-(--su-dur-fast) ease-(--su-ease-out) motion-reduce:transition-none" />;
                   })}
                 </g>
               );
@@ -329,7 +415,7 @@ export function RadarChart({
           </svg>
         )}
 
-        <div ref={tipRef} aria-hidden="true" className={cn(TIP, active !== null && pos ? "opacity-100" : "opacity-0")} style={{ transform: pos ? `translate(${pos.x}px, ${pos.y}px)` : undefined }}>
+        <div ref={tipRef} aria-hidden="true" className={cn(TIP, active !== null && pos ? "opacity-100" : "opacity-0", glide && "transition-[opacity,transform] duration-(--su-dur) ease-(--su-ease-out)")} style={{ transform: pos ? `translate(${pos.x}px, ${pos.y}px)` : undefined }}>
           {shownTip !== null && (
             <>
               <div className="mb-1 font-medium">{axes[shownTip]!.label}</div>

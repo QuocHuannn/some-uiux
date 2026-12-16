@@ -1,8 +1,8 @@
 "use client";
-/** @registry name="sankey-chart" type="ui" title="Sankey Chart" description="Flows between stages as ribbons whose width is the amount: nodes in columns by longest path, ordered so ribbons cross less, a label and value beside each node, hover or arrow keys on a node to trace every path through it, a tooltip with its inflows and outflows, and every flow in a screen-reader table." */
+/** @registry name="sankey-chart" type="ui" title="Sankey Chart" description="Flows between stages as ribbons whose width is the amount: nodes in columns by longest path, ordered so ribbons cross less, a label and value beside each node, hover or arrow keys on a node to trace every path through it (or fill each ribbon with the portion of it that went through that node), a tooltip with its inflows and outflows, new data that morphs every node and ribbon, optional drifting particles with a Flow toggle, and every flow in a screen-reader table." */
 /* Adapted from assistant-ui/assistant-ui (MIT, © 2026 AgentbaseAI Inc.) packages/diagrammatic/src/react/charts/sankey.tsx @ec26e44, with the column layout and path tracing of klar-run/klar (MIT, © 2026 The Klar authors) src/components/charts/tech/Sankey.tsx @dff08d8. */
 
-import { useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { cn, focusRing, layoutScale } from "@/lib/some-uiux/utils";
 
 export interface SankeyNode {
@@ -43,6 +43,14 @@ export interface SankeyChartProps {
   columns?: string[];
   /** Shown when there is no flow. Default "No data". */
   empty?: string;
+  /** Fine dots drifting along every ribbon at one speed, with a Flow toggle under the plot to stop them. Never with reduced motion. Default false. */
+  particles?: boolean;
+  /**
+   * What hovering or focusing a node shows. "paths" keeps every ribbon upstream and downstream of it. "share" pours into
+   * every ribbon the part of its flow that passes through the node, assuming each node mixes what reaches it (right for
+   * aggregates, not for tracking individuals). Default "paths".
+   */
+  trace?: "paths" | "share";
   className?: string;
 }
 
@@ -61,6 +69,16 @@ const LABEL_GAP = 6;
 const FONT = 12;
 const TIP =
   "pointer-events-none absolute left-0 top-0 z-20 w-max min-w-44 max-w-72 rounded-xl border border-border bg-popover px-3 py-2 text-[12.5px] text-popover-foreground shadow-md transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) motion-reduce:transition-none";
+
+/** Text width in px for a CSS font, on one shared canvas made on first use; null before there is a document. */
+let measureCanvas: CanvasRenderingContext2D | null = null;
+function textWidth(text: string, cssFont: string): number | null {
+  if (typeof document === "undefined") return null;
+  measureCanvas ??= document.createElement("canvas").getContext("2d");
+  if (!measureCanvas) return null;
+  measureCanvas.font = cssFont;
+  return measureCanvas.measureText(text).width;
+}
 
 interface LaidNode {
   i: number;
@@ -235,6 +253,106 @@ function tracePaths(n: LaidNode) {
 type Active = { kind: "node"; id: string } | { kind: "link"; i: number };
 const keyOf = (a: Active | null) => (a === null ? "" : a.kind === "node" ? `n:${a.id}` : `l:${a.i}`);
 
+/** Every node and ribbon end where it is drawn, keyed by node id and by "source>target". */
+interface Geo {
+  nodes: Map<string, { x: number; y0: number; y1: number }>;
+  links: Map<string, { sx: number; tx: number; sy: number; ty: number; w: number }>;
+}
+const linkKey = (l: LaidLink) => `${l.s.id}>${l.t.id}`;
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+/** The geometry `t` of the way from `from` to `to`. A node that is new grows from its centre, a new ribbon from zero width. */
+function mixGeo(from: Geo | null, to: Geo, t: number): Geo {
+  if (!from || t >= 1) return to;
+  const nodes: Geo["nodes"] = new Map();
+  for (const [id, b] of to.nodes) {
+    const m = (b.y0 + b.y1) / 2;
+    const a = from.nodes.get(id) ?? { x: b.x, y0: m, y1: m };
+    nodes.set(id, { x: lerp(a.x, b.x, t), y0: lerp(a.y0, b.y0, t), y1: lerp(a.y1, b.y1, t) });
+  }
+  const links: Geo["links"] = new Map();
+  for (const [k, b] of to.links) {
+    const a = from.links.get(k) ?? { ...b, w: 0 };
+    links.set(k, { sx: lerp(a.sx, b.sx, t), tx: lerp(a.tx, b.tx, t), sy: lerp(a.sy, b.sy, t), ty: lerp(a.ty, b.ty, t), w: lerp(a.w, b.w, t) });
+  }
+  return { nodes, links };
+}
+
+/** True when two geometries draw the same picture (to a tenth of a pixel). */
+function sameGeo(a: Geo, b: Geo): boolean {
+  if (a.nodes.size !== b.nodes.size || a.links.size !== b.links.size) return false;
+  const near = (x: number, y: number) => Math.abs(x - y) < 0.1;
+  for (const [id, n] of b.nodes) {
+    const m = a.nodes.get(id);
+    if (!m || !near(m.x, n.x) || !near(m.y0, n.y0) || !near(m.y1, n.y1)) return false;
+  }
+  for (const [k, l] of b.links) {
+    const m = a.links.get(k);
+    if (!m || !near(m.sx, l.sx) || !near(m.tx, l.tx) || !near(m.sy, l.sy) || !near(m.ty, l.ty) || !near(m.w, l.w)) return false;
+  }
+  return true;
+}
+
+const REDUCED = "(prefers-reduced-motion: reduce)";
+const subscribeReduced = (onChange: () => void) => {
+  if (typeof window === "undefined" || !window.matchMedia) return () => {};
+  const mq = window.matchMedia(REDUCED);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+};
+const readReduced = () => typeof window !== "undefined" && !!window.matchMedia && window.matchMedia(REDUCED).matches;
+
+/** Eased progress 0 to 1 over `ms` on animation frames (a strong ease-out, no overshoot). Reduced motion lands at once. Returns a stop function. */
+function tween(ms: number, onUpdate: (t: number) => void): () => void {
+  if (readReduced()) {
+    onUpdate(1);
+    return () => {};
+  }
+  let raf = 0;
+  const t0 = performance.now();
+  const step = (now: number) => {
+    const x = Math.min(1, (now - t0) / ms);
+    onUpdate(1 - (1 - x) ** 3);
+    if (x < 1) raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+  return () => cancelAnimationFrame(raf);
+}
+
+/**
+ * The share of every ribbon that passes through the traced node or ribbon, assuming each node mixes what reaches it:
+ * downstream, a node passes on the traced part of its inflow in proportion; upstream, the same for its outflow.
+ */
+function traceShares(cols: LaidNode[][], focus: { node?: LaidNode; link?: LaidLink }): Map<number, number> {
+  const share = new Map<number, number>();
+  const into = new Map<string, number>();
+  const outOf = new Map<string, number>();
+  const bump = (m: Map<string, number>, k: string, v: number) => m.set(k, (m.get(k) ?? 0) + v);
+  if (focus.link) {
+    share.set(focus.link.i, 1);
+    bump(into, focus.link.t.id, focus.link.value);
+    bump(outOf, focus.link.s.id, focus.link.value);
+  }
+  for (const col of cols)
+    for (const n of col) {
+      const f = n === focus.node ? 1 : Math.min(1, (into.get(n.id) ?? 0) / (n.inflow || 1));
+      if (f <= 0) continue;
+      for (const l of n.outs) {
+        share.set(l.i, Math.max(share.get(l.i) ?? 0, f));
+        bump(into, l.t.id, l.value * f);
+      }
+    }
+  for (let c = cols.length - 1; c >= 0; c--)
+    for (const n of cols[c]!) {
+      const g = n === focus.node ? 1 : Math.min(1, (outOf.get(n.id) ?? 0) / (n.outflow || 1));
+      if (g <= 0) continue;
+      for (const l of n.ins) {
+        share.set(l.i, Math.max(share.get(l.i) ?? 0, g));
+        bump(outOf, l.s.id, l.value * g);
+      }
+    }
+  return share;
+}
+
 /** A sankey diagram. One tab stop: arrow keys walk the nodes (Left and Right between columns, Up and Down within one). */
 export function SankeyChart({
   nodes: nodesIn,
@@ -248,12 +366,13 @@ export function SankeyChart({
   linkColor = "source",
   columns,
   empty = "No data",
+  particles = false,
+  trace = "paths",
   className,
 }: SankeyChartProps) {
   const uid = useId();
   const root = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
-  const ctx = useRef<CanvasRenderingContext2D | null>(null);
   const [width, setWidth] = useState(0);
   const [font, setFont] = useState("");
   const [hover, setHover] = useState<Active | null>(null);
@@ -262,6 +381,7 @@ export function SankeyChart({
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
 
+  const hasFlow = linksIn.some((l) => l.value > 0);
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -271,17 +391,10 @@ export function SankeyChart({
     const ro = new ResizeObserver(read);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [hasFlow]); // The empty state has no figure: measure again when the chart comes back.
 
   /** Text width in px at the label size, measured with the page font (falls back to an average glyph width before mount). */
-  const measure = (text: string, weight = 400) => {
-    if (typeof document === "undefined" || !font) return text.length * FONT * 0.56;
-    ctx.current ??= document.createElement("canvas").getContext("2d");
-    const c = ctx.current;
-    if (!c) return text.length * FONT * 0.56;
-    c.font = `${weight} ${FONT}px ${font}`;
-    return c.measureText(text).width;
-  };
+  const measure = (text: string, weight = 400) => (font ? textWidth(text, `${weight} ${FONT}px ${font}`) : null) ?? text.length * FONT * 0.56;
   const fit = (text: string, max: number, weight = 400) => {
     if (max <= 12) return "";
     if (measure(text, weight) <= max) return text;
@@ -302,6 +415,29 @@ export function SankeyChart({
   const step = lastCol ? (width - nodeWidth) / lastCol : 0;
   const xOf = (col: number) => (lastCol ? col * step : 0);
   const byId = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes]);
+  const reduced = useSyncExternalStore(subscribeReduced, readReduced, () => false);
+
+  // New data morphs from what is drawn: the geometry at the moment the layout changed eases to the new one, while the
+  // end of the morph always follows the current width, so a resize never animates.
+  const geoOf = (lay: typeof layout): Geo => {
+    const g: Geo = { nodes: new Map(), links: new Map() };
+    for (const n of lay.nodes) g.nodes.set(n.id, { x: xOf(n.col), y0: n.y0, y1: n.y1 });
+    for (const l of lay.links) g.links.set(linkKey(l), { sx: xOf(l.s.col) + nodeWidth, tx: xOf(l.t.col), sy: l.sy, ty: l.ty, w: l.w });
+    return g;
+  };
+  const target = useMemo(() => geoOf(layout), [layout, width, nodeWidth]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The geometry on screen when the layout changed: the old layout at today's width, part way through any morph.
+  const [morph, setMorph] = useState(() => ({ layout, from: null as Geo | null, t: 1 }));
+  if (morph.layout !== layout) {
+    // New arrays with the same flows (an inline prop on every parent render) land at once instead of tweening in place.
+    const before = width ? mixGeo(morph.from, geoOf(morph.layout), morph.t) : null;
+    setMorph({ layout, from: before, t: before && !sameGeo(before, target) ? 0 : 1 });
+  }
+  useEffect(() => {
+    if (morph.t >= 1) return;
+    return tween(460, (t) => setMorph((m) => (m.layout === layout ? { ...m, t } : m)));
+  }, [morph.layout]); // eslint-disable-line react-hooks/exhaustive-deps
+  const geo = morph.layout === layout ? mixGeo(morph.from, target, morph.t) : target;
 
   const active = hidden ? null : hover ?? (keyed ? ({ kind: "node", id: keyed } as Active) : null);
   const activeNode = active?.kind === "node" ? byId.get(active.id) : undefined;
@@ -311,6 +447,23 @@ export function SankeyChart({
     if (activeLink) return { links: new Set([activeLink.i]), nodes: new Set([activeLink.s.id, activeLink.t.id]) };
     return null;
   }, [activeNode, activeLink]);
+
+  // Share tracing: the traced share pours into each ribbon, and drains back out (with the last trace held) when it ends.
+  const shareMode = trace === "share";
+  const activeKey = shareMode ? keyOf(active) : "";
+  const [poured, setPoured] = useState({ key: "", t: 0 });
+  useEffect(() => {
+    if (!shareMode) return;
+    if (activeKey) return tween(320, (t) => setPoured({ key: activeKey, t }));
+    return tween(220, (x) => setPoured((p) => ({ key: p.key, t: Math.min(p.t, 1 - x) })));
+  }, [activeKey, shareMode]);
+  const shares = useMemo(() => {
+    if (!shareMode || !poured.key) return null;
+    const node = poured.key.startsWith("n:") ? byId.get(poured.key.slice(2)) : undefined;
+    const link = poured.key.startsWith("l:") ? links[Number(poured.key.slice(2))] : undefined;
+    return node || link ? traceShares(cols, { node, link }) : null;
+  }, [shareMode, poured.key, byId, links, cols]);
+  const tracing = shareMode && (activeKey !== "" || poured.t > 0.02);
 
   // The tooltip keeps its last content while it fades out.
   const [tip, setTip] = useState<Active | null>(null);
@@ -351,13 +504,14 @@ export function SankeyChart({
     setPos((p) => (p && p.x === x && p.y === y ? p : { x, y }));
   }, [anchor, tip]);
 
-  const ribbon = (l: LaidLink) => {
-    const sx = xOf(l.s.col) + nodeWidth;
-    const tx = xOf(l.t.col);
+  const ribbon = (l: LaidLink, part = 1) => {
+    const g = geo.links.get(linkKey(l));
+    if (!g) return "";
+    const { sx, tx } = g;
     const mx = (sx + tx) / 2;
-    const a = l.sy + top;
-    const b = l.ty + top;
-    const w = Math.max(1, l.w);
+    const a = g.sy + top;
+    const b = g.ty + top;
+    const w = part < 1 ? g.w * part : Math.max(1, g.w);
     return `M${sx},${a}C${mx},${a} ${mx},${b} ${tx},${b}L${tx},${b + w}C${mx},${b + w} ${mx},${a + w} ${sx},${a + w}Z`;
   };
 
@@ -444,6 +598,96 @@ export function SankeyChart({
     setHover(a);
   };
 
+  // Particles: one canvas over the ribbons, dots at one speed along each ribbon (more on bigger flows, at most 34), in
+  // the ribbon's colour; they fade on ribbons a trace leaves out. Paused off screen and in hidden tabs.
+  const flowCanvas = useRef<HTMLCanvasElement>(null);
+  const [flowOn, setFlowOn] = useState(true);
+  const geoRef = useRef(geo);
+  const keepRef = useRef<Set<number> | null>(null);
+  useLayoutEffect(() => {
+    geoRef.current = geo;
+    keepRef.current = tracing ? (shares ? new Set(shares.keys()) : null) : (lit?.links ?? null);
+  });
+  const runFlow = particles && flowOn && !reduced && width > 0 && links.length > 0;
+  useEffect(() => {
+    const el = flowCanvas.current;
+    const ctx = el?.getContext("2d");
+    if (!el || !ctx || !runFlow) return;
+    const probe = document.createElement("span");
+    probe.style.display = "none";
+    el.after(probe);
+    const colors = new Map<string, string>();
+    const resolve = (c: string) => {
+      let v = colors.get(c);
+      if (!v) {
+        probe.style.color = c;
+        v = getComputedStyle(probe).color;
+        colors.set(c, v);
+      }
+      return v;
+    };
+    const most = Math.max(...links.map((l) => l.value));
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const dots = links.flatMap((l) => Array.from({ length: Math.max(2, Math.min(34, Math.round((l.value / most) * 34))) }, () => ({ l, u: rnd(), o: 0.12 + rnd() * 0.76, v: 0.8 + rnd() * 0.4 })));
+    const H = height + top;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    el.width = Math.round(width * dpr);
+    el.height = Math.round(H * dpr);
+    const bez = (p0: number, p1: number, p2: number, p3: number, u: number) => (1 - u) ** 3 * p0 + 3 * (1 - u) ** 2 * u * p1 + 3 * (1 - u) * u * u * p2 + u ** 3 * p3;
+    let raf = 0;
+    let last = 0;
+    let inView = true;
+    let colorsAt = 0;
+    const frame = (now: number) => {
+      const dt = last ? Math.min(64, now - last) : 16;
+      last = now;
+      // Colours are read again a few times a second, so a theme switch reaches the particles too.
+      if (now - colorsAt > 500) {
+        colors.clear();
+        colorsAt = now;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, H);
+      const keep = keepRef.current;
+      for (const d of dots) {
+        const g = geoRef.current.links.get(linkKey(d.l));
+        if (!g || g.w < 0.5) continue;
+        d.u = (d.u + ((dt / 1000) * 56 * d.v) / Math.max(1, g.tx - g.sx)) % 1;
+        const mx = (g.sx + g.tx) / 2;
+        const x = bez(g.sx, mx, mx, g.tx, d.u);
+        const y = bez(g.sy, g.sy, g.ty, g.ty, d.u) + top + d.o * g.w;
+        ctx.globalAlpha = keep ? (keep.has(d.l.i) ? 0.75 : 0.1) : 0.5;
+        ctx.fillStyle = resolve(linkColor === "target" ? d.l.t.color : d.l.s.color);
+        ctx.beginPath();
+        ctx.arc(x, y, 1.25, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      raf = requestAnimationFrame(frame);
+    };
+    const sync = () => {
+      const on = inView && !document.hidden;
+      if (on && !raf) {
+        last = 0;
+        raf = requestAnimationFrame(frame);
+      } else if (!on && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+    const io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver((e) => ((inView = e[e.length - 1]?.isIntersecting ?? true), sync())) : null;
+    io?.observe(el);
+    document.addEventListener("visibilitychange", sync);
+    sync();
+    return () => {
+      cancelAnimationFrame(raf);
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      probe.remove();
+      ctx.clearRect(0, 0, el.width, el.height);
+    };
+  }, [runFlow, layout, width, height, top, linkColor]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!links.length) {
     return (
       <div role="img" aria-label={`${label}: no data`} className={cn("grid place-items-center rounded-xl border border-dashed border-border text-[13px] text-muted-foreground", className)} style={{ height: Math.min(height, 200) }}>
@@ -453,7 +697,7 @@ export function SankeyChart({
   }
 
   const live = activeNode
-    ? `${activeNode.label}: ${format(activeNode.value)}.${activeNode.ins.length ? ` In from ${activeNode.ins.map((l) => `${l.s.label} ${format(l.value)}`).join(", ")}.` : ""}${activeNode.outs.length ? ` Out to ${activeNode.outs.map((l) => `${l.t.label} ${format(l.value)}`).join(", ")}.` : ""}`
+    ? `${activeNode.label}: ${format(activeNode.value)}${shareMode && total ? `, ${pctText(activeNode.value / total)} of the total` : ""}.${activeNode.ins.length ? ` In from ${activeNode.ins.map((l) => `${l.s.label} ${format(l.value)}`).join(", ")}.` : ""}${activeNode.outs.length ? ` Out to ${activeNode.outs.map((l) => `${l.t.label} ${format(l.value)}`).join(", ")}.` : ""}`
     : "";
   const flowRows = (list: LaidLink[], dir: "in" | "out", of: number) =>
     [...list]
@@ -515,7 +759,7 @@ export function SankeyChart({
                   key={l.i}
                   d={ribbon(l)}
                   fill={linkColor === "target" ? l.t.color : l.s.color}
-                  fillOpacity={lit ? (on ? 0.5 : 0.08) : 0.3}
+                  fillOpacity={tracing ? 0.1 : lit ? (on ? 0.5 : 0.08) : 0.3}
                   className="transition-[fill-opacity] duration-(--su-dur-fast) ease-(--su-ease-out) motion-reduce:transition-none"
                   onPointerEnter={(e) => fromPointer(e, { kind: "link", i: l.i })}
                   onPointerMove={(e) => fromPointer(e, { kind: "link", i: l.i })}
@@ -524,29 +768,38 @@ export function SankeyChart({
               );
             })}
           </g>
+          {shares && (
+            <g pointerEvents="none" opacity={poured.t}>
+              {links.map((l) => {
+                const part = shares.get(l.i) ?? 0;
+                return part > 0 ? <path key={l.i} d={ribbon(l, part * poured.t)} fill={linkColor === "target" ? l.t.color : l.s.color} fillOpacity={0.62} /> : null;
+              })}
+            </g>
+          )}
           {nodes.map((n) => {
-            const x = xOf(n.col);
+            const g = geo.nodes.get(n.id) ?? { x: xOf(n.col), y0: n.y0, y1: n.y1 };
+            const x = g.x;
             const lab = labels.get(n.id);
-            const dim = lit && !lit.nodes.has(n.id);
+            const dim = tracing ? !!shares && !n.ins.some((l) => shares.has(l.i)) && !n.outs.some((l) => shares.has(l.i)) && keyOf(active) !== `n:${n.id}` : lit && !lit.nodes.has(n.id);
             const on = activeNode?.id === n.id;
             return (
               <g key={n.id} opacity={dim ? 0.4 : 1} className="transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) motion-reduce:transition-none">
                 <rect
                   x={x}
-                  y={n.y0 + top}
+                  y={g.y0 + top}
                   width={nodeWidth}
-                  height={Math.max(1, n.y1 - n.y0)}
+                  height={Math.max(1, g.y1 - g.y0)}
                   rx={2}
                   fill={n.color}
                   onPointerEnter={(e) => fromPointer(e, { kind: "node", id: n.id })}
                   onPointerDown={(e) => fromPointer(e, { kind: "node", id: n.id })}
                 />
-                {on && keyed === n.id && <rect x={x - 3} y={n.y0 + top - 3} width={nodeWidth + 6} height={Math.max(1, n.y1 - n.y0) + 6} rx={4} fill="none" stroke="var(--foreground)" strokeWidth={1.5} pointerEvents="none" />}
+                {on && keyed === n.id && <rect x={x - 3} y={g.y0 + top - 3} width={nodeWidth + 6} height={Math.max(1, g.y1 - g.y0) + 6} rx={4} fill="none" stroke="var(--foreground)" strokeWidth={1.5} pointerEvents="none" />}
                 {lab && (lab.name || lab.value) && (
                   // A halo in the card colour keeps the label readable over the ribbons it crosses.
                   <text
                     x={lab.x}
-                    y={(n.y0 + n.y1) / 2 + top}
+                    y={(g.y0 + g.y1) / 2 + top}
                     dy={lab.two ? "-0.25em" : "0.35em"}
                     textAnchor={lab.anchor}
                     fontSize={FONT}
@@ -574,6 +827,30 @@ export function SankeyChart({
         </svg>
       )}
       {!width && <div style={{ height: height + top }} />}
+      {particles && !reduced && (
+        <>
+          <canvas ref={flowCanvas} aria-hidden="true" className="pointer-events-none absolute top-0 left-0" style={{ width, height: height + top }} />
+          <div className="mt-2 flex justify-end">
+            <button
+              type="button"
+              aria-pressed={flowOn}
+              onClick={() => setFlowOn((v) => !v)}
+              className={cn(
+                "inline-flex h-8 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-3 text-[13px] transition-[background-color,color,scale] duration-(--su-dur-fast) ease-(--su-ease-out) active:scale-[.96] pointer-coarse:h-10 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted",
+                flowOn ? "text-foreground" : "text-muted-foreground",
+                focusRing,
+              )}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4" fill="currentColor">
+                <circle cx="3.5" cy="8" r="1.4" opacity={flowOn ? 1 : 0.45} />
+                <circle cx="8" cy="8" r="1.4" opacity={flowOn ? 0.75 : 0.45} />
+                <circle cx="12.5" cy="8" r="1.4" opacity={flowOn ? 0.5 : 0.45} />
+              </svg>
+              Flow
+            </button>
+          </div>
+        </>
+      )}
 
       <div id={`${uid}-live`} className="sr-only" aria-live="polite">
         {keyed ? live : ""}
