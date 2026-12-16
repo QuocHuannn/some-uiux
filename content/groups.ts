@@ -139,6 +139,7 @@ export const GROUPS: GroupMeta[] = [
     items: [
       "template-llm-playground",
       "template-support-ops",
+      "template-support-inbox",
       "template-agent-home",
       "template-ai-workspace"
     ]
@@ -777,7 +778,8 @@ export const GROUPS: GroupMeta[] = [
     description: "A storefront with an agent that shops beside the customer: product grid, product page, cart and orders.",
     items: [
       "template-storefront",
-      "template-commerce-app"
+      "template-commerce-app",
+      "template-product-catalog"
     ]
   },
   {
@@ -1089,8 +1091,10 @@ export const GROUPS: GroupMeta[] = [
       "template-expense-app",
       "template-project-work-items",
       "template-finance-overview",
+      "template-trading-desk",
       "template-growth-activation",
       "template-invoices",
+      "template-invoice-editor",
       "template-revenue-dashboard",
       "template-site-analytics",
       "template-workspace-overview"
@@ -1182,7 +1186,8 @@ export const GROUPS: GroupMeta[] = [
     title: "Docs sites",
     description: "A docs site like this one, built from the layout and content blocks.",
     items: [
-      "template-docs-site"
+      "template-docs-site",
+      "template-help-articles"
     ]
   },
   {

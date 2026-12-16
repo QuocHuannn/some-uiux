@@ -140,6 +140,16 @@ Every release of some-uiux, newest first.
   A whole calendar app: Day, Week, Agenda and Month views, teammates' calendars, invitations answered on the grid, RSVPs and booking pages.
 - **Team Directory** `template-team-directory`
   An internal people directory for a company spread over time zones: hub clocks, who is on shift, profiles, reporting lines and leave.
+- **Support Inbox** `template-support-inbox`
+  A shared inbox for a customer care team: views, triage, a conversation with replies and notes, and a live chat.
+- **Invoice Editor** `template-invoice-editor`
+  Invoicing for a small business: invoices grouped by where they stand, and an editor with line items, tax and sending.
+- **Product Catalog** `template-product-catalog`
+  The products area of a small shop's admin: collections, status filters, bulk actions and a product page.
+- **Help Articles** `template-help-articles`
+  Where a support team writes and looks after its help center: collections, statuses and an article editor.
+- **Trading Desk** `template-trading-desk`
+  A paper-trading screen with prices that tick while it is on screen: watchlist, chart, order ticket and holdings.
 - **Site Analytics** `template-site-analytics`
   A web analytics screen for a small shop with two sites: KPI tabs over one zoomable chart, live visitors, pages and sources.
 - **Revenue Globe** `revenue-globe`

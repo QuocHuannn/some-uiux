@@ -21819,6 +21819,225 @@
       ]
     },
     {
+      "name": "template-support-inbox",
+      "type": "registry:block",
+      "title": "Support Inbox",
+      "description": "A shared support inbox on the App Shell: views and teammates with their load in the sidebar, a conversation list with search, channel and sort menus and bulk selection, the open conversation as email cards or chat bubbles with team notes and shared photos, a composer for replies, notes, quick replies and dropped files, and the customer's bike, plan, priority, tags and workshop repair beside it. Assign, snooze and mark done from buttons or J, K, E, H, A and X, and undo any move from the toast.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/app-shell.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/badge.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/dialog.json",
+        "https://someuiux.ventrarocket.vn/r/menu.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/sheet.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json",
+        "https://someuiux.ventrarocket.vn/r/toast.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/support-inbox/support-inbox.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/support-inbox/support-inbox.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/support-inbox/support-inbox-parts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/support-inbox/support-inbox-parts.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/support-inbox/support-inbox-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/support-inbox/support-inbox-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-support-inbox-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(6px)"
+          }
+        },
+        "@keyframes su-support-inbox-fade": {
+          "from": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-support-inbox-dot": {
+          "0%, 100%": {
+            "opacity": "0.35",
+            "transform": "translateY(0)"
+          },
+          "50%": {
+            "opacity": "1",
+            "transform": "translateY(-2px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "template-invoice-editor",
+      "type": "registry:block",
+      "title": "Invoice Editor",
+      "description": "An invoicing screen on the App Shell: invoices grouped into drafts, late, waiting and paid beside the invoice itself, which you edit in place as a draft with totals that roll as you type, lines you drag or move with Alt and the arrows, and an autosave status; client, time to pay, VAT, ways to pay and late nudges in a details panel; a send dialog, payments you record, and Undo on every change.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/app-shell.json",
+        "https://someuiux.ventrarocket.vn/r/badge.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/checkbox.json",
+        "https://someuiux.ventrarocket.vn/r/dialog.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/sheet.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json",
+        "https://someuiux.ventrarocket.vn/r/toast.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/invoice-editor/invoice-editor.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/invoice-editor/invoice-editor.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/invoice-editor/invoice-editor-parts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/invoice-editor/invoice-editor-parts.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/invoice-editor/invoice-editor-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/invoice-editor/invoice-editor-data.ts"
+        }
+      ]
+    },
+    {
+      "name": "template-product-catalog",
+      "type": "registry:block",
+      "title": "Product Catalog",
+      "description": "A shop's products on the App Shell: collections and sales channels scope the catalog, status filters with counts, search, sort and a picture grid or a list you reorder by dragging; select products for bulk status changes with Undo, and a details panel edits name, status, prices, shelf stock and channels. Each product also opens as a full page with tabs for the overview, stock by place and fourteen days of sales, a panel per variant for price, cost and stock, and a draft you save or discard.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/app-shell.json",
+        "https://someuiux.ventrarocket.vn/r/badge.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/menu.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/sheet.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json",
+        "https://someuiux.ventrarocket.vn/r/toast.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/product-catalog/product-catalog.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/product-catalog/product-catalog.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/product-catalog/product-catalog-parts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/product-catalog/product-catalog-parts.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/product-catalog/product-catalog-art.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/product-catalog/product-catalog-art.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/product-catalog/product-catalog-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/product-catalog/product-catalog-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-product-catalog-fade": {
+          "from": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "template-help-articles",
+      "type": "registry:block",
+      "title": "Help Articles",
+      "description": "The back office of a help center on the App Shell: articles grouped by collection with status filters and search, reordered by dragging or Alt and the arrows; an editor that writes the title, summary and sections in place, with autosave, publish and review; an insights panel with 30 days of views, votes, the searches that land on the article, who can read it and when to check it again; searches that found nothing, each a click from a new draft; and reader comments to resolve, with Undo throughout.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/app-shell.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/sheet.json",
+        "https://someuiux.ventrarocket.vn/r/toast.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/help-articles/help-articles.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/help-articles/help-articles.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/help-articles/help-articles-parts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/help-articles/help-articles-parts.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/help-articles/help-articles-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/help-articles/help-articles-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-help-articles-fade": {
+          "from": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "template-trading-desk",
+      "type": "registry:block",
+      "title": "Trading Desk",
+      "description": "A brokerage screen on the App Shell with simulated live prices: a watchlist you reorder, a candle chart with volume, two moving averages, five ranges, a crosshair you move by pointer or keys and keyboard zoom, an order ticket for market and limit orders that checks cash and shares, working orders that fill when the price crosses or can be canceled, and holdings, orders and history pages with a position sheet. Pause the feed from the header.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/app-shell.json",
+        "https://someuiux.ventrarocket.vn/r/badge.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/sheet.json",
+        "https://someuiux.ventrarocket.vn/r/toast.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/trading-desk/trading-desk.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/trading-desk/trading-desk.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/trading-desk/trading-desk-chart.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/trading-desk/trading-desk-chart.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/trading-desk/trading-desk-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/trading-desk/trading-desk-data.ts"
+        }
+      ]
+    },
+    {
       "name": "morph-nav",
       "type": "registry:ui",
       "title": "Morph Nav",
