@@ -118,6 +118,16 @@ Every release of some-uiux, newest first.
   Turn one sentence of goal into a plan you can file.
 - **Smart Scheduler** `smart-scheduler`
   Choosing a meeting time, in one card.
+- **Logo Field** `logo-field`
+  Customer marks on a wall that reacts to the hand.
+- **Hero Aurora** `hero-aurora`
+  An opening screen that lets the product show off: climbing light behind the heading and a frosted app window.
+- **Spotlight Grid** `spotlight-grid`
+  Feature cards that invite a try, each with a live preview that opens into the working version.
+- **Scroll Story** `scroll-story`
+  A features section that reads like a short walkthrough, its product card scrubbed by the scroll.
+- **Zoom Into UI** `zoom-into-ui`
+  Scrolling pushes a camera deeper into a product screen in steps.
 
 ### Changed
 

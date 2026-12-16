@@ -21202,6 +21202,216 @@
       }
     },
     {
+      "name": "logo-field",
+      "type": "registry:ui",
+      "title": "Logo Field",
+      "description": "A customer wall where every mark is a small spring that the pointer pushes aside and that settles back with a slight overshoot; marks with a story are buttons that fly into a panel over the dimmed wall with the result, a quote and the person, with Previous and Next through the other stories.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/logo-field/logo-field.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/logo-field/logo-field.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/logo-field/logo-field-data.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/logo-field/logo-field-data.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-logo-field-next": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateX(12px)"
+          }
+        },
+        "@keyframes su-logo-field-prev": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateX(-12px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "zoom-into-ui",
+      "type": "registry:ui",
+      "title": "Zoom Into UI",
+      "description": "A scroll section that flies a camera into a product screen level by level, from the whole screen down to one detail, with everything outside the framed part dimmed, a caption per level and numbered level buttons; bring your own screen and mark the parts to frame with data-zone.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/zoom-into-ui/zoom-into-ui.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/zoom-into-ui/zoom-into-ui.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/zoom-into-ui/zoom-into-ui-screen.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/zoom-into-ui/zoom-into-ui-screen.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-zoom-into-ui-up": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(10px)"
+          }
+        },
+        "@keyframes su-zoom-into-ui-down": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(-10px)"
+          }
+        },
+        "@keyframes su-zoom-into-ui-fade": {
+          "from": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "hero-aurora",
+      "type": "registry:ui",
+      "title": "Hero Aurora",
+      "description": "A full-screen hero where slow aurora curtains rise behind the headline and light the rim of a glass product window; inside, a live invoice inbox reads each new bill with a progress line, then books it to a budget with its purchase order, approver and reasons, and visitors send more from the secondary action or a single key.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/kbd.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/hero-aurora/hero-aurora.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/hero-aurora/hero-aurora.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/hero-aurora/hero-aurora-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/hero-aurora/hero-aurora-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-hero-aurora-word": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(0.45em)"
+          }
+        },
+        "@keyframes su-hero-aurora-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(4px)"
+          }
+        },
+        "@keyframes su-hero-aurora-tilt": {
+          "from": {
+            "opacity": "0",
+            "transform": "rotateX(16deg) translateY(48px) scale(0.96)"
+          }
+        },
+        "@keyframes su-hero-aurora-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(14%) scaleY(0.6)"
+          }
+        },
+        "@keyframes su-hero-aurora-sway": {
+          "from": {
+            "transform": "rotate(calc(var(--su-tilt) - 5deg)) translateX(-4%) scaleY(0.92)"
+          },
+          "to": {
+            "transform": "rotate(calc(var(--su-tilt) + 5deg)) translateX(4%) scaleY(1.05)"
+          }
+        },
+        "@keyframes su-hero-aurora-rim": {
+          "to": {
+            "transform": "rotate(360deg)"
+          }
+        },
+        "@keyframes su-hero-aurora-read": {
+          "from": {
+            "transform": "scaleX(0)"
+          },
+          "to": {
+            "transform": "scaleX(1)"
+          }
+        },
+        "@keyframes su-hero-aurora-drop": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(-10px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "spotlight-grid",
+      "type": "registry:ui",
+      "title": "Spotlight Grid",
+      "description": "A feature section of cards: a soft light follows the mouse along the borders, each card plays a small live preview while pointed at or focused, and opening one grows it on a spring into a working detail view in place of the grid, shrinking back into its card on close.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/spotlight-grid/spotlight-grid.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/spotlight-grid/spotlight-grid.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/spotlight-grid/spotlight-grid-cards.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/spotlight-grid/spotlight-grid-cards.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-spotlight-grid-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(4px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "scroll-story",
+      "type": "registry:ui",
+      "title": "Scroll Story",
+      "description": "A features walkthrough where each step's text scrolls past a product card that stays put, and the card is scrubbed by the scroll through per-step CSS custom properties: in the sample editor the waveform grows during upload, the transcript fills behind a playhead, and filler words are struck out while the running time counts down.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/scroll-story/scroll-story.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/scroll-story/scroll-story.tsx"
+        }
+      ]
+    },
+    {
       "name": "morph-nav",
       "type": "registry:ui",
       "title": "Morph Nav",
