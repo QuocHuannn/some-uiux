@@ -20767,6 +20767,60 @@
       }
     },
     {
+      "name": "profile-page",
+      "type": "registry:ui",
+      "title": "Profile Page",
+      "description": "A single person's page for an app: a token-drawn cover, a big avatar, name, role and details, an About column with the bio and counts, and tabs for a grouped field log and cards that visitors can follow. Edit details opens a validated form in a side sheet; a finished save updates the header in place and tints each new value briefly. Share copies the public link.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/sheet.json",
+        "https://someuiux.ventrarocket.vn/r/tabs.json",
+        "https://someuiux.ventrarocket.vn/r/textarea.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/profile-page/profile-page.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/profile-page/profile-page.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/profile-page/profile-page-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/profile-page/profile-page-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-profile-page-glow": {
+          "0%": {
+            "opacity": "1"
+          },
+          "100%": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-profile-page-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(6px)"
+          }
+        },
+        "@keyframes su-profile-page-pop": {
+          "0%": {
+            "transform": "scale(1)"
+          },
+          "45%": {
+            "transform": "scale(1.3)"
+          },
+          "100%": {
+            "transform": "scale(1)"
+          }
+        }
+      }
+    },
+    {
       "name": "morph-nav",
       "type": "registry:ui",
       "title": "Morph Nav",

@@ -98,6 +98,8 @@ Every release of some-uiux, newest first.
   A bench for one webhook endpoint.
 - **Seat Manager** `seat-manager`
   The seats section of a per-seat billing page in one card.
+- **Profile Page** `profile-page`
+  One person's page inside your product.
 
 ### Changed
 

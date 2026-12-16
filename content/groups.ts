@@ -16,6 +16,7 @@ export const GROUPS: GroupMeta[] = [
       "auth-card",
       "settings-layout",
       "settings-command",
+      "profile-page",
       "usage-billing",
       "spend-alert",
       "domain-verify",
@@ -627,6 +628,7 @@ export const GROUPS: GroupMeta[] = [
       "ai-search-bar",
       "catch-up",
       "settings-command",
+      "profile-page",
       "usage-billing",
       "spend-alert"
     ],
