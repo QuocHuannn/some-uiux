@@ -110,6 +110,14 @@ Every release of some-uiux, newest first.
   One help entry point in the corner of an app: guides, search and a chat with your team.
 - **Wallet Card** `wallet-card`
   An account split into pots, in one compact card.
+- **Goal Tracker** `goal-tracker`
+  One team's goals for a cycle in a card, with check-ins made in place.
+- **Release Readiness** `release-readiness`
+  The gate in front of a staged rollout: machine checks and people's sign-offs.
+- **Task Breakdown** `task-breakdown`
+  Turn one sentence of goal into a plan you can file.
+- **Smart Scheduler** `smart-scheduler`
+  Choosing a meeting time, in one card.
 
 ### Changed
 
@@ -118,11 +126,13 @@ Every release of some-uiux, newest first.
 - **Agent Health** `agent-health` takes an optional `mark` (a logo or glyph before the name) and a 90-day period, and has a new Customer account example.
 - **Radar Chart** `radar-chart`: shapes unfold on first view and morph when a profile, its values or the scale change; `activeAxis` / `onActiveAxisChange` sync the axis being read with another view.
 - **Sankey Chart** `sankey-chart`: `trace="share"` fills each ribbon with the part that passed through the focused node, optional drifting particles with a Flow toggle, and new data morphs every node and ribbon.
+- **Feature Voting** `feature-voting` takes optional `statusFilter` (status tabs with counts), `areas` (an area picker for new ideas) and `thread` with `onReply` and `currentUser` (comment threads opened in place), with a new filters-and-threads example. Without them it behaves as before.
 - New default labels and demo data in Model Card, Enrich Column, AI Translate, Avatar Upload, Morph Nav and Prize Wheel (for example Model Card's "Copy id", Enrich Column's "Refresh column", Avatar Upload's "5 MB max · PNG, JPG or WebP" hint, Morph Nav's "Book a demo"). Pass your own strings to keep the old wording.
 
 ### Fixed
 
 - **Radar Chart** and **Sankey Chart** no longer stay blank after showing their empty state.
+- **Feature Voting**: the idea field no longer collapses to a thin bar on phones.
 - `SwapText` (motion helpers in `some-uiux-core`): layout classes such as `flex`, `grid` or `hidden` on the element now win over its default `inline-block` after the text changes.
 
 ## 1.2.0 (2026-12-16) - Charts, special inputs, morphing actions, glass and AI cards

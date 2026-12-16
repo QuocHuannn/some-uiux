@@ -21053,6 +21053,155 @@
       }
     },
     {
+      "name": "goal-tracker",
+      "type": "registry:ui",
+      "title": "Goal Tracker",
+      "description": "One team's goals for a cycle: objectives open into key results with owners, confidence and bars that run from start to target in either direction. A key result opens a check-in in place with a live progress preview, a confidence and a note; saving slides the bar, shows the change and lets the objective follow. A switcher steps between a closed cycle's final scores, the current cycle and next cycle's drafts.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/textarea.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/goal-tracker/goal-tracker.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/goal-tracker/goal-tracker.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/goal-tracker/goal-tracker-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/goal-tracker/goal-tracker-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-goal-tracker-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateX(var(--su-goal-shift, 8px))"
+          }
+        },
+        "@keyframes su-goal-tracker-delta": {
+          "0%": {
+            "opacity": "0",
+            "transform": "translateY(3px)"
+          },
+          "12%": {
+            "opacity": "1",
+            "transform": "none"
+          },
+          "82%": {
+            "opacity": "1"
+          },
+          "100%": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "release-readiness",
+      "type": "registry:ui",
+      "title": "Release Readiness",
+      "description": "The gate in front of a staged rollout: machine checks report their status and can be run again, people tick sign-offs, a segmented meter shows every required check, and the rollout button names what is in the way until all clear. Each press widens the rollout one stage, and the gate applies again if a check slips.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/checkbox.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/release-readiness/release-readiness.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/release-readiness/release-readiness.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/release-readiness/release-readiness-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/release-readiness/release-readiness-data.ts"
+        }
+      ]
+    },
+    {
+      "name": "task-breakdown",
+      "type": "registry:ui",
+      "title": "Task Breakdown",
+      "description": "One sentence of goal becomes a plan: drafted tasks land one by one with working-day estimates, owners and dependencies, each with a bar on a shared timeline that shows overlap, the critical chain and the deadline. The summary says when it ships and how many days are spare or late, and updates as rows are dragged, edited or rewritten; Create issues files them in your tracker with a key per row and Retry for failures.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json",
+        "https://someuiux.ventrarocket.vn/r/shimmer-text.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/task-breakdown/task-breakdown.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/task-breakdown/task-breakdown.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/task-breakdown/task-breakdown-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/task-breakdown/task-breakdown-data.ts"
+        }
+      ]
+    },
+    {
+      "name": "smart-scheduler",
+      "type": "registry:ui",
+      "title": "Smart Scheduler",
+      "description": "The find-a-time step in one card: a plain sentence is read into chips (length, people, days, part of the day), up to three times are ranked with a reason and each guest's local time, and choosing one slides a band across everyone's day between their busy blocks, with tentative holds dashed. Draft the invite, copy the call link and send.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/textarea.json",
+        "https://someuiux.ventrarocket.vn/r/shimmer-text.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/smart-scheduler/smart-scheduler.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/smart-scheduler/smart-scheduler.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/smart-scheduler/smart-scheduler-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/smart-scheduler/smart-scheduler-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-smart-scheduler-chip": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(2px)"
+          }
+        },
+        "@keyframes su-smart-scheduler-fade": {
+          "from": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
       "name": "morph-nav",
       "type": "registry:ui",
       "title": "Morph Nav",
