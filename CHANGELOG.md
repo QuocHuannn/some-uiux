@@ -140,6 +140,18 @@ Every release of some-uiux, newest first.
   A whole calendar app: Day, Week, Agenda and Month views, teammates' calendars, invitations answered on the grid, RSVPs and booking pages.
 - **Team Directory** `template-team-directory`
   An internal people directory for a company spread over time zones: hub clocks, who is on shift, profiles, reporting lines and leave.
+- **Site Analytics** `template-site-analytics`
+  A web analytics screen for a small shop with two sites: KPI tabs over one zoomable chart, live visitors, pages and sources.
+- **Revenue Globe** `revenue-globe`
+  Orders fly home across a dotted globe, with a timeline of the day you can scrub or play back.
+- **Exploded View** `exploded-view`
+  A product screen taken apart by scrolling into labelled layers in depth.
+- **Layout Morph** `layout-morph`
+  The same cards, six ways to lay them out, with every card flying to its new place.
+- **Customer Galaxy** `customer-galaxy`
+  Your whole customer base on one canvas, sized by spend and coloured by its trend.
+- **Semantic Zoom** `semantic-zoom`
+  A plan of a place that you explore by flying into it, showing more detail the closer you get.
 
 ### Changed
 

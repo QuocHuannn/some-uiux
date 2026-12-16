@@ -21564,6 +21564,180 @@
       }
     },
     {
+      "name": "revenue-globe",
+      "type": "registry:ui",
+      "title": "Revenue Globe",
+      "description": "Orders fly from the cities that place them to one home city on a dotted globe, above a timeline of the day you can scrub or play back at fifteen minutes a second; sales, orders, the regional split and the busiest cities follow the moment on screen.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/agent-globe.json",
+        "https://someuiux.ventrarocket.vn/r/animated-number.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/revenue-globe/revenue-globe.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/revenue-globe/revenue-globe.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/revenue-globe/revenue-globe-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/revenue-globe/revenue-globe-data.ts"
+        }
+      ]
+    },
+    {
+      "name": "exploded-view",
+      "type": "registry:ui",
+      "title": "Exploded View",
+      "description": "A scroll section that takes a product screen apart: the screen tips back, its layers part in depth with upright labels on leader lines, each layer rises out in turn beside a caption, and the stack closes into one screen again; bring any markup as layers.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/exploded-view/exploded-view.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/exploded-view/exploded-view.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/exploded-view/exploded-view-art.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/exploded-view/exploded-view-art.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-exploded-view-up": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(8px)"
+          }
+        },
+        "@keyframes su-exploded-view-down": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(-8px)"
+          }
+        },
+        "@keyframes su-exploded-view-fade": {
+          "from": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "layout-morph",
+      "type": "registry:ui",
+      "title": "Layout Morph",
+      "description": "One set of cards that flies on a spring between grid, scatter, fan, deck, carousel and a 3D ring, staggered out from the card in focus; deck, carousel and ring turn by drag or arrow keys, and any card grows into an open view with a favourite toggle.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/layout-morph/layout-morph.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/layout-morph/layout-morph.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/layout-morph/layout-morph-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/layout-morph/layout-morph-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-layout-morph-fade": {
+          "from": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-layout-morph-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(6px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "customer-galaxy",
+      "type": "registry:ui",
+      "title": "Customer Galaxy",
+      "description": "Every customer as a dot sized by monthly spend and coloured by its trend, drifting in a two-arm spiral that springs into one cluster per tier, market or trend; pan, pinch or Ctrl-scroll zoom, double-click a cluster to go in, and a panel totals what is in view down to single customers.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/customer-galaxy/customer-galaxy.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/customer-galaxy/customer-galaxy.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/customer-galaxy/customer-galaxy-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/customer-galaxy/customer-galaxy-data.ts"
+        }
+      ]
+    },
+    {
+      "name": "semantic-zoom",
+      "type": "registry:ui",
+      "title": "Semantic Zoom",
+      "description": "A floor plan you fly into level by level, from zones with their fill to aisles of coloured bins to each bin's stock card, with detail that appears only once it is readable; click or Enter goes in, Escape comes out, and breadcrumbs, a panel of totals and children and a guided tour keep your place.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/semantic-zoom/semantic-zoom.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/semantic-zoom/semantic-zoom.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/semantic-zoom/semantic-zoom-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/semantic-zoom/semantic-zoom-data.ts"
+        }
+      ]
+    },
+    {
+      "name": "template-site-analytics",
+      "type": "registry:block",
+      "title": "Site analytics",
+      "description": "A web analytics screen on the App Shell: sites in the switcher, saved views, a range menu and CSV export; four KPI tabs over one chart you inspect day by day and drag to zoom, with the previous period on demand; pages, channels and regions that filter everything when clicked; and a sortable table per dimension. Demo data, replace it with yours.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/app-shell.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/menu.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json",
+        "https://someuiux.ventrarocket.vn/r/user-menu.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/site-analytics.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/site-analytics.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/site-analytics-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/site-analytics-data.ts"
+        }
+      ]
+    },
+    {
       "name": "template-calendar-app",
       "type": "registry:block",
       "title": "Calendar App",
