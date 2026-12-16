@@ -94,6 +94,10 @@ Every release of some-uiux, newest first.
   The billing page of a product priced by usage.
 - **Spend Alert** `spend-alert`
   One budget alert for metered spend, set up in a single card.
+- **Webhook Tester** `webhook-tester`
+  A bench for one webhook endpoint.
+- **Seat Manager** `seat-manager`
+  The seats section of a per-seat billing page in one card.
 
 ### Changed
 

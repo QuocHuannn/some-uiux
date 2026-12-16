@@ -20688,6 +20688,85 @@
       ]
     },
     {
+      "name": "webhook-tester",
+      "type": "registry:ui",
+      "title": "Webhook Tester",
+      "description": "Check one webhook endpoint before it goes live: pick an event type, edit its JSON in a tinted editor with line numbers, and deliver it with a Standard Webhooks signature computed in the browser. A three-step track follows the signature, the request and the reply, tabs show the response body, its headers and the raw request, and a test log keeps recent attempts with a retry for failures.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/kbd.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/webhook-tester/webhook-tester.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/webhook-tester/webhook-tester.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/webhook-tester/webhook-tester-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/webhook-tester/webhook-tester-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-webhook-tester-travel": {
+          "from": {
+            "transform": "translateX(0%)"
+          },
+          "to": {
+            "transform": "translateX(100%)"
+          }
+        },
+        "@keyframes su-webhook-tester-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(2px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "seat-manager",
+      "type": "registry:ui",
+      "title": "Seat Manager",
+      "description": "The seats section of a per-seat billing page: avatars and a meter of seat cells show people and pending invites against the seats paid for, a stepper sets the new count while the prorated charge for today and the next invoice roll, and a confirm step names the amount before anything is charged. Invites can be sent again or withdrawn with undo, and a full workspace offers one-press Add a seat.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json",
+        "https://someuiux.ventrarocket.vn/r/shimmer-text.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/seat-manager/seat-manager.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/seat-manager/seat-manager.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/seat-manager/seat-manager-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/seat-manager/seat-manager-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-seat-manager-grow": {
+          "from": {
+            "opacity": "0",
+            "transform": "scaleX(0)"
+          }
+        }
+      }
+    },
+    {
       "name": "morph-nav",
       "type": "registry:ui",
       "title": "Morph Nav",
