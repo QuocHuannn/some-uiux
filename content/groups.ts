@@ -261,12 +261,14 @@ export const GROUPS: GroupMeta[] = [
       "cancel-flow",
       "checkout",
       "credits-wallet",
+      "wallet-card",
       "seat-manager",
       "model-pricing-table",
       "order-summary",
       "upgrade-gate",
       "payment-form",
       "receipt-card",
+      "delivery-tracker",
       "billing-toggle"
     ]
   },
@@ -316,6 +318,7 @@ export const GROUPS: GroupMeta[] = [
       "run-trace",
       "autonomy",
       "diff",
+      "code-review",
       "tool-call-card",
       "approval-prompt",
       "agent-terminal",
@@ -407,6 +410,7 @@ export const GROUPS: GroupMeta[] = [
       "agent-event-log",
       "agent-shopping-panel",
       "assistant-launcher",
+      "support-widget",
       "audit-log",
       "auth-split",
       "bar-list",
@@ -433,6 +437,7 @@ export const GROUPS: GroupMeta[] = [
       "item-carousel",
       "light-rays",
       "live-waveform",
+      "media-player",
       "memory-chips",
       "message-branches",
       "message-edit",
@@ -491,6 +496,7 @@ export const GROUPS: GroupMeta[] = [
       "confusion-matrix",
       "connection-state",
       "credits-wallet",
+      "wallet-card",
       "seat-manager",
       "dataset-manager",
       "delete-account",
@@ -602,6 +608,7 @@ export const GROUPS: GroupMeta[] = [
       "permission-request",
       "phone-scroll-story",
       "receipt-card",
+      "delivery-tracker",
       "redacted-text",
       "release-path",
       "reply-wall",
@@ -663,6 +670,7 @@ export const GROUPS: GroupMeta[] = [
       "artifact-canvas",
       "agent-shopping-panel",
       "assistant-launcher",
+      "support-widget",
       "chat-thread",
       "conversation-map",
       "message-branches",
@@ -1418,7 +1426,8 @@ export const GROUPS: GroupMeta[] = [
       "image-cropper",
       "lightbox",
       "upload-queue",
-      "video-player"
+      "video-player",
+      "media-player"
     ]
   },
   {
@@ -1568,6 +1577,7 @@ export const GROUPS: GroupMeta[] = [
     items: [
       "autonomy",
       "diff",
+      "code-review",
       "tool-call-card",
       "approval-prompt",
       "agent-terminal",

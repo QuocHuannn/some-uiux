@@ -100,6 +100,16 @@ Every release of some-uiux, newest first.
   The seats section of a per-seat billing page in one card.
 - **Profile Page** `profile-page`
   One person's page inside your product.
+- **Code Review** `code-review`
+  The reviewer's side of a pull request, built for your own developer tool.
+- **Delivery Tracker** `delivery-tracker`
+  One order on its way, in a card for the order status page.
+- **Media Player** `media-player`
+  A card that plays a short list of audio tracks itself.
+- **Support Widget** `support-widget`
+  One help entry point in the corner of an app: guides, search and a chat with your team.
+- **Wallet Card** `wallet-card`
+  An account split into pots, in one compact card.
 
 ### Changed
 

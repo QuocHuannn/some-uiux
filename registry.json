@@ -20821,6 +20821,238 @@
       }
     },
     {
+      "name": "code-review",
+      "type": "registry:ui",
+      "title": "Code Review",
+      "description": "A pull request review in one card: a file list with counts, open conversations, viewed checks and a segmented progress bar; a language-tinted unified diff whose line numbers open comment boxes with optional suggested changes; threads with Apply suggestion, Reply and Resolve that fold when resolved; and Request changes or Approve with the pending comments.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/code-block.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/code-review/code-review.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/code-review/code-review.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/code-review/code-review-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/code-review/code-review-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-code-review-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(3px)"
+          }
+        },
+        "@keyframes su-code-review-next": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateX(12px)"
+          }
+        },
+        "@keyframes su-code-review-prev": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateX(-12px)"
+          }
+        },
+        "@keyframes su-code-review-flash": {
+          "from": {
+            "backgroundColor": "color-mix(in oklab, var(--chart-3) 32%, transparent)"
+          }
+        }
+      }
+    },
+    {
+      "name": "delivery-tracker",
+      "type": "registry:ui",
+      "title": "Delivery Tracker",
+      "description": "One order on its way: a drawn route map with the courier marker gliding between updates, minutes left rolling beside the arrival time, a segmented stage bar, a courier row with a quick-reply message thread and a masked call with a timer, updates folding in newest first, and the items and address behind a disclosure.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/input.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/delivery-tracker/delivery-tracker.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/delivery-tracker/delivery-tracker.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/delivery-tracker/delivery-tracker-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/delivery-tracker/delivery-tracker-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-delivery-tracker-ping": {
+          "0%": {
+            "transform": "scale(1)",
+            "opacity": "0.6"
+          },
+          "100%": {
+            "transform": "scale(2.4)",
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-delivery-tracker-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(4px)"
+          }
+        },
+        "@keyframes su-delivery-tracker-dot": {
+          "0%, 100%": {
+            "opacity": "0.35",
+            "transform": "translateY(0)"
+          },
+          "50%": {
+            "opacity": "1",
+            "transform": "translateY(-2px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "media-player",
+      "type": "registry:ui",
+      "title": "Media Player",
+      "description": "A card that plays a short list of audio tracks on one native audio element: a drawn or image cover, a scrubber with times, back five seconds, previous, play, next, repeat this track, volume with mute, a speed button, and an Up next list whose rail glides to the playing track. Sources are URLs or loaders that run on first play.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/media-player/media-player.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/media-player/media-player.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/media-player/media-player-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/media-player/media-player-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-media-player-in": {
+          "from": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-media-player-bar": {
+          "0%, 100%": {
+            "transform": "scaleY(0.35)"
+          },
+          "50%": {
+            "transform": "scaleY(1)"
+          }
+        }
+      }
+    },
+    {
+      "name": "support-widget",
+      "type": "registry:ui",
+      "title": "Support Widget",
+      "description": "A Help pill in the corner that opens a panel with three sliding views: live guide search with marked matches, suggested guides and topics; a guide reader with a did-this-help question; and a chat with the team with starters, a typing indicator, Retry, and an unread count on the pill for replies that land while it is closed.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-floating.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/support-widget/support-widget.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/support-widget/support-widget.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/support-widget/support-widget-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/support-widget/support-widget-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-support-widget-fwd": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateX(16px)"
+          }
+        },
+        "@keyframes su-support-widget-back": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateX(-16px)"
+          }
+        },
+        "@keyframes su-support-widget-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(4px)"
+          }
+        },
+        "@keyframes su-support-widget-dot": {
+          "0%, 100%": {
+            "opacity": "0.35",
+            "transform": "translateY(0)"
+          },
+          "50%": {
+            "opacity": "1",
+            "transform": "translateY(-2px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "wallet-card",
+      "type": "registry:ui",
+      "title": "Wallet Card",
+      "description": "An account split into pots in one card: tabs per pot with a rolling balance, goal progress and a note on incoming money, eight weeks of money in and out in a scrubbable two-sided bar chart, inline Pay out, Move and Add money forms with checked amounts, activity that folds new rows in, and a hide-amounts toggle.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/money-input.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/select.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/wallet-card/wallet-card.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/wallet-card/wallet-card.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/wallet-card/wallet-card-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/wallet-card/wallet-card-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-wallet-card-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(4px)"
+          }
+        }
+      }
+    },
+    {
       "name": "morph-nav",
       "type": "registry:ui",
       "title": "Morph Nav",
