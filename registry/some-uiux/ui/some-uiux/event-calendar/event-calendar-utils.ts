@@ -23,6 +23,8 @@ export interface CalendarEvent {
   editable?: boolean;
   /** A cron expression, shown in words in the detail card. */
   cron?: string;
+  /** Not settled yet, like an invitation nobody has answered: drawn with a dashed outline and read as "not answered yet". */
+  tentative?: boolean;
   /** How long a finished run took, in ms. */
   durationMs?: number;
   /** What a finished run cost, in dollars. */

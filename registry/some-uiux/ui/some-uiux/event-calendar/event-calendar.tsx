@@ -86,6 +86,9 @@ const CARD_W = 304;
 const HOLD_MS = 250;
 const MOVE_PX = 4;
 
+/** How a tentative event (an invitation not answered yet) reads to a screen reader and in the agenda. */
+const TENTATIVE = "not answered yet";
+
 /** A dot or colour: the event's own, its calendar's, red when a run failed. */
 function colorOf(e: CalendarEvent, sources: CalendarSource[]) {
   if (e.status === "failed") return "var(--color-red-500, #ef4444)";
@@ -527,7 +530,8 @@ export function EventCalendar({
     if (e.key === "Enter") {
       e.preventDefault();
       setLifted(null);
-      return commit(ev, { start: cur.start, end: cur.end }, cur.kind);
+      // The block on screen already carries the lifted times: compare with, and report, the event as it was.
+      return commit(byId(ev.id) ?? ev, { start: cur.start, end: cur.end }, cur.kind);
     }
     const sign = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0;
     const side = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
@@ -673,7 +677,7 @@ export function EventCalendar({
           {days.map((d) => (
             <div key={dayKey(d)} className="flex min-h-7 flex-col gap-0.5 border-l border-border p-0.5">
               {allDayOf(d).map((ev) => (
-                <button key={ev.id} type="button" data-ev={ev.id} onClick={(e) => openDetail(ev, e.currentTarget)} className={cn("truncate rounded-[5px] px-1.5 py-0.5 text-left text-[11.5px] font-medium", focusRing)} style={{ background: tint(colorOf(ev, calendars), 16), color: "var(--foreground)" }}>
+                <button key={ev.id} type="button" data-ev={ev.id} aria-label={ev.tentative ? `${ev.title}, ${TENTATIVE}` : undefined} onClick={(e) => openDetail(ev, e.currentTarget)} className={cn("truncate rounded-[5px] px-1.5 py-0.5 text-left text-[11.5px] font-medium", ev.tentative && "border border-dashed", focusRing)} style={{ background: tint(colorOf(ev, calendars), ev.tentative ? 6 : 16), borderColor: ev.tentative ? colorOf(ev, calendars) : undefined, color: "var(--foreground)" }}>
                   {ev.title}
                 </button>
               ))}
@@ -729,7 +733,7 @@ export function EventCalendar({
                         data-ev={ev.id}
                         role="button"
                         tabIndex={0}
-                        aria-label={`${ev.title}, ${[ev.kind, ev.status].filter(Boolean).join(", ")}${ev.kind || ev.status ? ", " : ""}${fmtLong(ev.start, tz, locale)}, ${fmtTime(ev.start, tz, locale)} to ${fmtTime(ev.end, tz, locale)}`}
+                        aria-label={`${ev.title}, ${[ev.kind, ev.status, ev.tentative && TENTATIVE].filter(Boolean).join(", ")}${ev.kind || ev.status || ev.tentative ? ", " : ""}${fmtLong(ev.start, tz, locale)}, ${fmtTime(ev.start, tz, locale)} to ${fmtTime(ev.end, tz, locale)}`}
                         aria-roledescription="event"
                         aria-pressed={lifted?.id === ev.id ? true : undefined}
                         data-status={ev.status}
@@ -749,8 +753,9 @@ export function EventCalendar({
                             left: `calc(${(c / n) * 100}% + 2px)`,
                             width: `calc(${100 / n}% - 4px)`,
                             "--ec": color,
-                            background: isSel || active ? color : tint(color, 15),
-                            boxShadow: `inset 0 0 0 1px ${tint(color, isSel || active ? 100 : 40)}`,
+                            background: isSel || active ? color : tint(color, ev.tentative ? 6 : 15),
+                            boxShadow: ev.tentative && !(isSel || active) ? undefined : `inset 0 0 0 1px ${tint(color, isSel || active ? 100 : 40)}`,
+                            border: ev.tentative && !(isSel || active) ? `1px dashed ${color}` : undefined,
                             color: isSel || active ? "white" : undefined,
                             touchAction: "none",
                           } as CSSProperties
@@ -829,7 +834,7 @@ export function EventCalendar({
                   {density === "dots" ? (
                     <div className="flex flex-wrap gap-1 px-1">
                       {evs.map((ev) => (
-                        <button key={ev.id} type="button" data-ev={ev.id} aria-label={`${ev.title}, ${fmtTime(ev.start, tz, locale)}`} onPointerDown={(e) => onChipPointerDown(e, ev)} onKeyDown={(e) => onChipKeyDown(e, ev)} className={cn("size-2 rounded-full", focusRing)} style={{ background: colorOf(ev, calendars) }} />
+                        <button key={ev.id} type="button" data-ev={ev.id} aria-label={`${ev.title}, ${ev.tentative ? `${TENTATIVE}, ` : ""}${fmtTime(ev.start, tz, locale)}`} onPointerDown={(e) => onChipPointerDown(e, ev)} onKeyDown={(e) => onChipKeyDown(e, ev)} className={cn("size-2 rounded-full", focusRing)} style={{ background: colorOf(ev, calendars) }} />
                       ))}
                     </div>
                   ) : (
@@ -841,11 +846,11 @@ export function EventCalendar({
                             key={ev.id}
                             type="button"
                             data-ev={ev.id}
-                            aria-label={`${ev.title}, ${ev.allDay ? "all day" : fmtTime(ev.start, tz, locale)}, ${fmtLong(ev.start, tz, locale)}`}
+                            aria-label={`${ev.title}, ${ev.tentative ? `${TENTATIVE}, ` : ""}${ev.allDay ? "all day" : fmtTime(ev.start, tz, locale)}, ${fmtLong(ev.start, tz, locale)}`}
                             onPointerDown={(e) => onChipPointerDown(e, ev)}
                             onKeyDown={(e) => onChipKeyDown(e, ev)}
-                            className={cn("flex min-w-0 items-center gap-1 rounded-[5px] px-1.5 py-0.5 text-left text-[11.5px] font-medium", isLocked(ev) ? "cursor-pointer" : "cursor-grab", focusRing)}
-                            style={{ background: tint(color, 16), boxShadow: `inset 0 0 0 1px ${tint(color, 40)}`, touchAction: "none" }}
+                            className={cn("flex min-w-0 items-center gap-1 rounded-[5px] px-1.5 py-0.5 text-left text-[11.5px] font-medium", ev.tentative && "border border-dashed", isLocked(ev) ? "cursor-pointer" : "cursor-grab", focusRing)}
+                            style={{ background: tint(color, ev.tentative ? 6 : 16), boxShadow: ev.tentative ? undefined : `inset 0 0 0 1px ${tint(color, 40)}`, borderColor: ev.tentative ? color : undefined, touchAction: "none" }}
                           >
                             {ev.status && <StatusMark status={ev.status} />}
                             <span className="min-w-0 flex-1 truncate">{ev.title}</span>
@@ -898,6 +903,7 @@ export function EventCalendar({
                         <span className="flex flex-wrap items-center gap-x-1 text-[12.5px] text-muted-foreground tabular-nums">
                           {ev.allDay ? "All day" : `${fmtTime(ev.start, tz, locale)} - ${fmtTime(ev.end, tz, locale)}`}
                           {ev.agent ? ` · ${ev.agent}` : ""}
+                          {ev.tentative ? ` · ${TENTATIVE}` : ""}
                           {ev.status === "failed" || ev.status === "running" ? (
                             <>
                               {" · "}

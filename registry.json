@@ -21564,6 +21564,87 @@
       }
     },
     {
+      "name": "template-calendar-app",
+      "type": "registry:block",
+      "title": "Calendar App",
+      "description": "A whole calendar on the App Shell for one person on a small team: Day, Week and Agenda on the Event Calendar, a Month view whose docked day panel offers the free stretches between meetings as focus time, invitations answered from their popover, the day panel or a page of their own, teammates' calendars laid over yours, and booking pages you switch on and off.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/app-shell.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/calendar.json",
+        "https://someuiux.ventrarocket.vn/r/checkbox.json",
+        "https://someuiux.ventrarocket.vn/r/event-calendar.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json",
+        "https://someuiux.ventrarocket.vn/r/toast.json",
+        "https://someuiux.ventrarocket.vn/r/user-menu.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/templates/calendar-app/calendar-app.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/templates/calendar-app/calendar-app.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/templates/calendar-app/calendar-app-month.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/templates/calendar-app/calendar-app-month.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/templates/calendar-app/calendar-app-parts.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/templates/calendar-app/calendar-app-parts.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/templates/calendar-app/calendar-app-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/templates/calendar-app/calendar-app-data.ts"
+        }
+      ]
+    },
+    {
+      "name": "template-team-directory",
+      "type": "registry:block",
+      "title": "Team Directory",
+      "description": "An internal people directory on the App Shell for a company spread over time zones: each hub's local clock and who is on shift, cards by hub or a sortable table, a profile that shows how much your shifts overlap, reporting lines where dropping a card on someone makes them the lead, and leave requests to approve.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/app-shell.json",
+        "https://someuiux.ventrarocket.vn/r/sidebar.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/sheet.json",
+        "https://someuiux.ventrarocket.vn/r/toast.json",
+        "https://someuiux.ventrarocket.vn/r/user-menu.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/templates/team-directory/team-directory.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/templates/team-directory/team-directory.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/templates/team-directory/team-directory-views.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/templates/team-directory/team-directory-views.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/templates/team-directory/team-directory-parts.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/templates/team-directory/team-directory-parts.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/templates/team-directory/team-directory-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/templates/team-directory/team-directory-data.ts"
+        }
+      ]
+    },
+    {
       "name": "morph-nav",
       "type": "registry:ui",
       "title": "Morph Nav",

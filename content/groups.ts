@@ -84,7 +84,8 @@ export const GROUPS: GroupMeta[] = [
       "template-billing",
       "template-ecommerce-admin",
       "template-file-manager",
-      "template-users-admin"
+      "template-users-admin",
+      "template-team-directory"
     ]
   },
   {
@@ -770,7 +771,8 @@ export const GROUPS: GroupMeta[] = [
     title: "Project apps",
     description: "A project tracker as a whole app: projects, a board, issues, milestones, a timeline and the team.",
     items: [
-      "template-projects-app"
+      "template-projects-app",
+      "template-calendar-app"
     ]
   },
   {

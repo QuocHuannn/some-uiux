@@ -136,6 +136,10 @@ Every release of some-uiux, newest first.
   A team's offices on a dotted world, lit where it is daytime now and dim where it is night.
 - **Seat Map** `seat-map`
   Pick exact seats for a show from a plan drawn out of seat coordinates, then hold them while you pay.
+- **Calendar App** `template-calendar-app`
+  A whole calendar app: Day, Week, Agenda and Month views, teammates' calendars, invitations answered on the grid, RSVPs and booking pages.
+- **Team Directory** `template-team-directory`
+  An internal people directory for a company spread over time zones: hub clocks, who is on shift, profiles, reporting lines and leave.
 
 ### Changed
 
@@ -144,6 +148,7 @@ Every release of some-uiux, newest first.
 - **Agent Health** `agent-health` takes an optional `mark` (a logo or glyph before the name) and a 90-day period, and has a new Customer account example.
 - **Radar Chart** `radar-chart`: shapes unfold on first view and morph when a profile, its values or the scale change; `activeAxis` / `onActiveAxisChange` sync the axis being read with another view.
 - **Sankey Chart** `sankey-chart`: `trace="share"` fills each ribbon with the part that passed through the focused node, optional drifting particles with a Flow toggle, and new data morphs every node and ribbon.
+- **Event Calendar** `event-calendar` takes an optional `tentative` flag per event: a dashed outline, and screen readers hear "not answered yet".
 - **Feature Voting** `feature-voting` takes optional `statusFilter` (status tabs with counts), `areas` (an area picker for new ideas) and `thread` with `onReply` and `currentUser` (comment threads opened in place), with a new filters-and-threads example. Without them it behaves as before.
 - New default labels and demo data in Model Card, Enrich Column, AI Translate, Avatar Upload, Morph Nav and Prize Wheel (for example Model Card's "Copy id", Enrich Column's "Refresh column", Avatar Upload's "5 MB max · PNG, JPG or WebP" hint, Morph Nav's "Book a demo"). Pass your own strings to keep the old wording.
 
@@ -151,6 +156,7 @@ Every release of some-uiux, newest first.
 
 - **Radar Chart** and **Sankey Chart** no longer stay blank after showing their empty state.
 - **Feature Voting**: the idea field no longer collapses to a thin bar on phones.
+- **Event Calendar**: moving an event with the keyboard (Space, arrow keys, Enter) is no longer thrown away when you press Enter.
 - `SwapText` (motion helpers in `some-uiux-core`): layout classes such as `flex`, `grid` or `hidden` on the element now win over its default `inline-block` after the text changes.
 
 ## 1.2.0 (2026-12-16) - Charts, special inputs, morphing actions, glass and AI cards

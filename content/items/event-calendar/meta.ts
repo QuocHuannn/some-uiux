@@ -32,7 +32,7 @@ const meta: ItemMeta = {
         {
           name: "events",
           type: "CalendarEvent[]",
-          description: "{ id, title, start, end, allDay?, kind?, status?, agent?, calendarId?, color?, editable? }. The component never edits it: you do, in the callbacks."
+          description: "{ id, title, start, end, allDay?, kind?, status?, agent?, calendarId?, color?, editable?, tentative? }. tentative draws a dashed outline and reads as not answered yet, for an invitation nobody has answered. The component never edits it: you do, in the callbacks."
         },
         {
           name: "view / defaultView / onViewChange",
