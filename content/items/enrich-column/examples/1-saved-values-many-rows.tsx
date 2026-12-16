@@ -24,12 +24,12 @@ export default function SavedManyRows() {
       <div className="mx-auto grid w-full max-w-[760px] gap-2">
         <EnrichColumn
           key={size}
-          title="Pipeline"
+          title="Shortlist"
           note="4 saved"
-          rowLabel="Account"
+          rowLabel="Supplier"
           rows={rows}
           initialCells={SAVED}
-          defaultColumn={{ name: "Team size and funding", prompt: "Find the headcount and the most recent funding round" }}
+          defaultColumn={{ name: "Certificates and lead time", prompt: "List the environmental certificates they hold and the lead time they quote" }}
           enrich={enrich}
           concurrency={3}
           simulated

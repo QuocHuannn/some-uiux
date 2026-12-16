@@ -58,9 +58,9 @@ const INK = SERIES_COLORS[0]!;
 const pctText = (g: number) => `${g < 0 ? MINUS : "+"}${Math.abs(g * 100).toFixed(1)}%`;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const SORTS: { value: SmallMultiplesSort; label: string }[] = [
-  { value: "latest", label: "Latest" },
-  { value: "growth", label: "Growth" },
-  { value: "name", label: "Name" },
+  { value: "latest", label: "Largest" },
+  { value: "growth", label: "Change" },
+  { value: "name", label: "A\u2013Z" },
 ];
 const SCALES: { value: SmallMultiplesScale; label: string }[] = [
   { value: "independent", label: "Own range" },
@@ -216,13 +216,13 @@ export function SmallMultiples({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <SegmentedControl aria-label="Sort panels" size="sm" value={sort} onValueChange={pickSort} options={SORTS} className="w-full @lg:w-auto [&_button]:pointer-coarse:min-h-10" />
           <SegmentedControl aria-label="Y scale" size="sm" value={scale} onValueChange={pickScale} options={SCALES} className="w-full @lg:w-auto [&_button]:pointer-coarse:min-h-10" />
-          <Switch checked={dim} onCheckedChange={flipDim} label="Dim flat trends" className="text-[13px]" />
+          <Switch checked={dim} onCheckedChange={flipDim} label="Fade steady panels" className="text-[13px]" />
         </div>
         {!empty && (
           <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 pt-1">
             <p className="flex items-baseline gap-2 text-[14px]">
               <span className="font-medium">{periods[shownIndex]?.long}</span>
-              <span className="text-[12.5px] text-muted-foreground">{index === null ? "Latest" : "Selected"}</span>
+              <span className="text-[12.5px] text-muted-foreground">{index === null ? "Most recent" : "Picked"}</span>
               <span className="ml-2 text-[12.5px] text-muted-foreground">Total</span>
               <span className="font-medium tabular-nums">{formatValue(totals[shownIndex] ?? 0)}</span>
             </p>
@@ -233,7 +233,7 @@ export function SmallMultiples({
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-3.5 border-t border-dashed border-muted-foreground" />
-                All combined, scaled to fit
+                Sum of all, rescaled
               </span>
             </p>
           </div>
@@ -280,9 +280,9 @@ export function SmallMultiples({
                       <p aria-hidden="true" className="flex min-w-0 items-center gap-1 text-[12px] leading-5 text-muted-foreground">
                         <TrendIcon dir={dir} />
                         <span className="truncate">
-                          {flat ? "Flat " : ""}
+                          {flat ? "Steady, " : ""}
                           <span className="tabular-nums">{pctText(growth)}</span>
-                          {flat ? "" : ` vs ${periods[from]?.short}`}
+                          {flat ? "" : ` on ${periods[from]?.short}`}
                         </span>
                       </p>
                       <div className="mt-2 flex h-19 gap-1.5 @min-[420px]:h-23 @min-[880px]:h-26">

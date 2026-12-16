@@ -27,7 +27,7 @@ const meta: ItemMeta = {
         { name: "speed", type: "number", default: "1", description: "Scales the pretend clock, the fills and the flight; 0 freezes everything." },
         { name: "firstToken", type: "({ processed, cached }) => number", default: "0.38 + processed / 36000 + cached / 450000", description: "Wait, in seconds, until the first word of the answer. The default is a made-up formula; pass measured numbers if you have them." },
         { name: "onRequest / onExpire", type: "(result) => void / () => void", description: "onRequest gets a result per settled request: its outcome (kind: write, hit or partial), timing (time, firstToken, uncachedFirstToken), token counts (cachedTokens, writtenTokens, processedTokens), costs (cost, uncachedCost), where matching stopped (breakAt), the flags changed and cold, plus index and message. onExpire fires when the cache runs out." },
-        { name: "messageLabel / title", type: "string", default: '"New message" / "Prompt cache"', description: "Legend name of the per-call question, and the heading (part of the group name too)." },
+        { name: "messageLabel / title", type: "string", default: '"Latest turn" / "Prompt cache"', description: "Legend name of the per-call question, and the heading (part of the group name too)." },
         { name: "className / style", type: "string / CSSProperties", description: "Applied to the outer card." },
       ],
     },

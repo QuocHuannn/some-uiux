@@ -23,8 +23,8 @@ const meta: ItemMeta = {
       rows: [
         { name: "data", type: "{ time, value, baseline? }[]", default: "required", description: "Points oldest first, with time counted in minutes from the clock's zero. Gaps between points may differ. Give every point a baseline to draw the dashed comparison and the ratio; leave it out of all of them to hide both." },
         { name: "moments", type: "{ id, time, title, detail?, kind }[]", default: "[]", description: "Key moments on the same clock; a moment between points sits on the interpolated line. kind (launch, press, email, incident, milestone) picks the glyph. Incidents use the warning colour and report the deepest dip within 20 minutes; the rest report the change over the next hour." },
-        { name: "title / description", type: "ReactNode", default: "\"Launch day\"", description: "Heading and the line under it." },
-        { name: "seriesLabel / baselineLabel / valueLabel", type: "string", default: "\"Today\" / \"Typical day\" / \"Visitors\"", description: "Names in the legend, the ratio readout and the slider's value text." },
+        { name: "title / description", type: "ReactNode", default: "\"Day replay\"", description: "Heading and the line under it." },
+        { name: "seriesLabel / baselineLabel / valueLabel", type: "string", default: "\"Today\" / \"Typical day\" / \"Visitors\"", description: "Names in the legend, the value readout and the slider's value text." },
         { name: "formatTime / formatTick / formatValue", type: "(n) => string", default: "9:40 am / 6 am / 1,234", description: "The clock in the readout, the playhead, callouts and the list; the axis labels; values everywhere. Axis labels pick a round step that keeps about eight on the axis (four on narrow plots)." },
         { name: "duration", type: "number", default: "16", description: "Seconds a full replay takes at 1x." },
         { name: "defaultSpeed", type: "0.5 | 1 | 2 | 4", default: "1", description: "The starting speed." },

@@ -66,7 +66,7 @@ export function ChoroplethExplorer({
   region: regionProp,
   defaultRegion = null,
   onRegionChange,
-  title = "Revenue by region",
+  title = "Figures by area",
   description,
   className,
 }: ChoroplethExplorerProps) {

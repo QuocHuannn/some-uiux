@@ -6,7 +6,7 @@ const meta: ItemMeta = {
   description: "One card that answers whether an agent is OK and what to do next. A 0-100 gauge with its change since the last period and a countdown to the next milestone, five signals with sparklines, a summary written from them by your model, and a single recommended action.",
   section: "Blocks",
   category: "Analytics & Maps",
-  usedFor: ["An agent or deployment page: is it OK and what to do next", "A customer account or renewal page: health score, renewal countdown, the signals behind the score and one next step, such as booking a business review"],
+  usedFor: ["An agent or deployment page: is it OK and what to do next", "A customer account or renewal page: health score, renewal countdown, the signals behind the score and one next step, such as fixing a broken integration"],
   examples: [
     {
       title: "Agent Health",
@@ -119,7 +119,7 @@ const meta: ItemMeta = {
   whenToUse: [
     "A page for one agent or deployment where someone needs to know at a glance if it is fine and what to do about it.",
     "A review of an agent after a change, with the signals that moved and one recommended step such as a rollback.",
-    "Customer success and renewal prep for one account: the score, the renewal countdown and the risk drivers matter more than raw metrics."
+    "Preparing a renewal call for one customer account: what counts is the overall score, the days left on the contract and which signals pull it down, not a wall of numbers."
   ],
   whenNotToUse: [
     "Many agents over time in one view: use [Agent Fleet](/docs/agent-fleet).",

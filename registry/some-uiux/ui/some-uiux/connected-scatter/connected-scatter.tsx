@@ -66,7 +66,7 @@ export function ConnectedScatter({
   formatValue = usd,
   formatTick,
   periodLabel = "Month",
-  title = "CAC and LTV by channel",
+  title = "Two measures over time",
   description,
   onMonthChange,
   className,
@@ -351,7 +351,7 @@ export function ConnectedScatter({
           <h3 id={`${uid}-title`} className="text-[15px] leading-6 font-medium tracking-[-0.01em]">
             {title}
           </h3>
-          <p className="text-[13px] text-muted-foreground">{description ?? (current ? `${yAxis.title} against ${xAxis.title.toLowerCase()}, ${current.points[0]?.label} to ${current.points[last]?.label}` : "")}</p>
+          <p className="text-[13px] text-muted-foreground">{description ?? (current ? `${current.points[0]?.label} to ${current.points[last]?.label}, ${yAxis.title.toLowerCase()} (up) by ${xAxis.title.toLowerCase()} (across)` : "")}</p>
         </div>
         {series.length > 1 && <SegmentedControl aria-label="Series" size="sm" value={current?.id} onValueChange={pickSeries} options={series.map((s) => ({ value: s.id, label: s.name }))} className="w-full flex-none @2xl:w-auto [&_button]:pointer-coarse:min-h-10" />}
       </div>
@@ -375,13 +375,13 @@ export function ConnectedScatter({
             </div>
             <div>
               <dt className="text-[12px] text-muted-foreground">
-                {yAxis.name} to {xAxis.name}
+                {yAxis.name} ÷ {xAxis.name}
               </dt>
               <dd className="flex flex-wrap items-center gap-x-2 text-[15px] leading-6 font-medium tabular-nums">
                 {ratioText(shown.y, shown.x)}
                 <span className={cn("inline-flex items-center gap-1.5 text-[12.5px] font-normal whitespace-nowrap", above ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400")}>
                   <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
-                  {above ? "Above" : "Below"} {targetRatio}× target
+                  {above ? "Clears" : "Misses"} the {targetRatio}× goal
                 </span>
               </dd>
             </div>
@@ -438,10 +438,10 @@ export function ConnectedScatter({
                 {lineOk && !narrow && (
                   <>
                     <text transform={`translate(${(sx(tx0) + sx(tx1)) / 2},${(sy(targetRatio * tx0) + sy(targetRatio * tx1)) / 2 + 14}) rotate(${angle})`} textAnchor="middle" className="text-[11px]" fill={ZONE}>
-                      {yAxis.name} = {targetRatio}× {xAxis.name}
+                      {targetRatio}× goal
                     </text>
                     <text x={L + 10} y={T + 18} className="text-[11px]" fill={ZONE}>
-                      Healthy: above {targetRatio}×
+                      Past the goal
                     </text>
                   </>
                 )}

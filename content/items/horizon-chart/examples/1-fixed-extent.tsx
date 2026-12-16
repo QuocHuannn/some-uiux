@@ -23,7 +23,7 @@ export default function HorizonFixedExtent() {
   const [day, setDay] = useState<number | null>(null);
   return (
     <div className="mx-auto grid w-full max-w-[760px] gap-3 p-4 sm:p-6">
-      <HorizonChart title="p95 latency against target" description="Hourly, December 1 to 14" series={SERVICES} days={HOURS} ticks={TICKS} baselineLabel="target" extent={40} defaultBands={4} defaultSort="name" onDayChange={setDay} />
+      <HorizonChart title="API latency by service" description="Hourly p95 as the gap to each service's target, 1 to 14 December" series={SERVICES} days={HOURS} ticks={TICKS} baselineLabel="target" extent={40} defaultBands={4} defaultSort="name" onDayChange={setDay} />
       <p className="text-[12.5px] text-muted-foreground" aria-hidden="true">
         onDayChange: {day === null ? "null" : `${day} (${HOURS[day]?.long})`}
       </p>

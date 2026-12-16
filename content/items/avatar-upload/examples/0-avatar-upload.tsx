@@ -8,7 +8,7 @@ import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { Switch } from "@/components/ui/some-uiux/switch";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { ExamplePanel, PanelControls, PanelRow } from "@/components/docs/example-kit";
-import { SAMPLES, bigFile, fakeUpload, pdfFile, sampleFile } from "../demo";
+import { SAMPLES, bigFile, docFile, fakeUpload, sampleFile } from "../demo";
 
 export const title = "Avatar Upload";
 
@@ -48,7 +48,7 @@ export default function AvatarUploadExample() {
           </div>
           <div className="mt-6 grid gap-5 border-t border-border pt-5 sm:grid-cols-[auto_minmax(0,1fr)]">
             <div>
-              <p className="text-[12.5px] text-muted-foreground">Example pictures</p>
+              <p className="text-[12.5px] text-muted-foreground">Demo portraits</p>
               <div className="mt-2 flex gap-2">
                 {SAMPLES.map((s) => (
                   <button
@@ -65,16 +65,16 @@ export default function AvatarUploadExample() {
               </div>
             </div>
             <div className="min-w-0">
-              <p className="text-[12.5px] text-muted-foreground">Break it on purpose</p>
+              <p className="text-[12.5px] text-muted-foreground">Error cases</p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <Button variant="secondary" size="sm" disabled={disabled} onClick={() => upload.current?.selectFile(bigFile())}>
                   Oversized file
                 </Button>
-                <Button variant="secondary" size="sm" disabled={disabled} onClick={() => upload.current?.selectFile(pdfFile())}>
+                <Button variant="secondary" size="sm" disabled={disabled} onClick={() => upload.current?.selectFile(docFile())}>
                   Not an image
                 </Button>
                 <Switch
-                  label="Next upload fails"
+                  label="Drop the connection mid-upload"
                   checked={failArmed}
                   disabled={disabled}
                   onCheckedChange={(v) => {

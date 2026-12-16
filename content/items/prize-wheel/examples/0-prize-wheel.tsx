@@ -21,7 +21,7 @@ export default function PrizeWheelExample() {
           key={spins}
           segments={CAFE_PERKS}
           title="Your tenth stamp earned a spin"
-          description="Every slice is a perk. Show the code at the till."
+          description="Eight treats on the wheel, from a pastry to the house mug. Read your code out to the barista."
           singleSpin={spins === "once"}
           hideChances={!chances}
           seed={42}

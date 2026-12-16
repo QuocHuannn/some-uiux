@@ -9,13 +9,13 @@ export default function LineReplayExample() {
   return (
     <div className="mx-auto w-full max-w-[1120px] p-4 sm:p-6">
       <LineReplay
-        title="Launch day"
-        description="People on the site every five minutes on Tuesday 3 November 2026, local time. Illustrative data."
+        title="Tour presale"
+        description="Shoppers in the ticket queue, sampled every five minutes on Friday 6 November 2026. Illustrative data."
         data={POINTS}
         moments={MOMENTS}
-        seriesLabel="Launch day"
-        baselineLabel="Typical Tuesday"
-        valueLabel="On site"
+        seriesLabel="Presale"
+        baselineLabel="Average Friday"
+        valueLabel="Shoppers"
       />
     </div>
   );

@@ -24,7 +24,7 @@ const meta: ItemMeta = {
         { name: "series", type: "{ id, name, values }[]", default: "required", description: "One row per series. values are signed distances from that row's baseline, one per day (12 is 12% above, -8 is 8% below). Convert raw levels first: value / baseline - 1." },
         { name: "days", type: "{ short, long }[]", default: "required", description: "The shared x axis, oldest first. long goes into the readout, the table and announcements." },
         { name: "ticks", type: "{ index, label }[]", default: "[]", description: "Labels under the plot, each at a day index." },
-        { name: "title / description", type: "ReactNode", default: "\"Orders against forecast\"", description: "Heading and the line under it." },
+        { name: "title / description", type: "ReactNode", default: "\"Gap to forecast\"", description: "Heading and the line under it." },
         { name: "baselineLabel", type: "string", default: "\"forecast\"", description: "What the rows are measured against, used in the caption, the scale's label and the table caption." },
         { name: "sort / defaultSort / onSortChange", type: "\"name\" | \"peak\" | \"latest\"", default: "\"peak\"", description: "Row order: alphabetical, largest swing in either direction, or latest value." },
         { name: "bands / defaultBands / onBandsChange", type: "1 | 2 | 3 | 4", default: "3", description: "How many bands each row folds into. One band is a plain area." },

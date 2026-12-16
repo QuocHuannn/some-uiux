@@ -4,7 +4,7 @@ const meta: ItemMeta = {
   slug: "choropleth-explorer",
   title: "Choropleth Explorer",
   description:
-    "A map of areas coloured by a figure in clear steps: one hue from low to high, or two split at zero for a change. Switch the area (eight countries in the demo) and the metric, and the new colours sweep across the map from west to east. Legend steps light their regions on hover and stay lit when pressed, a ranked list beside the map follows the map both ways, and picking a region glides the camera into it to shade its subregions, such as counties.",
+    "A map of areas coloured by a figure in clear steps: one hue from low to high, or two split at zero for a change. Switch the area (six countries in the demo) and the metric, and the new colours sweep across the map from west to east. Legend steps light their regions on hover and stay lit when pressed, a ranked list beside the map follows the map both ways, and picking a region glides the camera into it to shade its subregions, such as counties.",
   section: "Blocks",
   category: "Analytics & Maps",
   usedFor: [
@@ -27,7 +27,7 @@ const meta: ItemMeta = {
         { name: "metrics", type: "{ id, label, headline, format, scale, total? }[]", default: "required", description: "The metric switch. scale \"sequential\" or \"diverging\" (split at zero); total \"sum\" or \"mean\" for the headline over what is in view." },
         { name: "metric / defaultMetric / onMetricChange", type: "string", default: "first metric", description: "The metric shown, controlled or not." },
         { name: "region / defaultRegion / onRegionChange", type: "string | null", default: "null", description: "The region the camera is zoomed into, or null for the whole area. Sync it with the URL to link straight to a region." },
-        { name: "title / description", type: "ReactNode", default: "\"Revenue by region\"", description: "Heading and the line under it." },
+        { name: "title / description", type: "ReactNode", default: "\"Figures by area\"", description: "Heading and the line under it." },
         { name: "className", type: "string", description: "On the root section." },
       ],
     },

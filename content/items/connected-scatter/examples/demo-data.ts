@@ -1,8 +1,8 @@
 import type { ScatterAxis, ScatterSeries } from "@/components/ui/some-uiux/connected-scatter/connected-scatter";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-/** January 2025 to June 2026. */
-const LABELS = Array.from({ length: 18 }, (_, i) => `${MONTHS[i % 12]} ${2025 + Math.floor(i / 12)}`);
+/** June 2025 to November 2026. */
+const LABELS = Array.from({ length: 18 }, (_, i) => `${MONTHS[(i + 5) % 12]} ${2025 + Math.floor((i + 5) / 12)}`);
 
 /** A path between two points with a sideways sweep, so each channel bends its own way. */
 function channel(id: string, name: string, from: [number, number], to: [number, number], sweep: [number, number], notes: ScatterSeries["notes"] = []): ScatterSeries {
@@ -19,14 +19,14 @@ function channel(id: string, name: string, from: [number, number], to: [number, 
   return { id, name, points, notes };
 }
 
-/** Invented unit economics for a subscription product's three acquisition channels. */
+/** Invented monthly ad spend and the revenue it brought in for an online shop's three regional stores. */
 export const CHANNELS: ScatterSeries[] = [
-  channel("search", "Search ads", [520, 2650], [1090, 3250], [140, -220], [{ index: 9, text: "Bid prices up", side: "left" }]),
-  channel("referrals", "Referrals", [430, 2050], [330, 3950], [-120, 300], [{ index: 6, text: "Two-sided reward", side: "left" }]),
-  channel("events", "Field events", [1240, 2800], [760, 3700], [260, 500], [{ index: 12, text: "Annual plans", side: "right" }]),
+  channel("de", "Germany", [40_000, 172_000], [66_000, 224_000], [6_000, 18_000], [{ index: 8, text: "Price test", side: "left" }]),
+  channel("es", "Spain", [26_000, 70_000], [38_000, 182_000], [-6_000, 30_000], [{ index: 5, text: "New creatives", side: "left" }]),
+  channel("nordics", "Nordics", [61_000, 190_000], [48_000, 232_000], [12_000, 40_000], [{ index: 11, text: "Free returns", side: "right" }]),
 ];
 
-export const X_AXIS: ScatterAxis = { name: "CAC", title: "Customer acquisition cost", min: 200, max: 1600, step: 200 };
-export const Y_AXIS: ScatterAxis = { name: "LTV", title: "12-month lifetime value", min: 1500, max: 4500, step: 500 };
+export const X_AXIS: ScatterAxis = { name: "Spend", title: "Monthly ad spend", min: 10_000, max: 90_000, step: 10_000 };
+export const Y_AXIS: ScatterAxis = { name: "Revenue", title: "Revenue from ads", min: 50_000, max: 300_000, step: 50_000 };
 
 export const formatTick = (v: number) => (v >= 1000 ? `$${Number((v / 1000).toFixed(1))}k` : `$${v}`);

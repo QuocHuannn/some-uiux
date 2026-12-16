@@ -19,7 +19,7 @@ export default function HorizonEdgeCases() {
   return (
     <>
       <div className="mx-auto w-full max-w-[760px] p-4 sm:p-6">
-        <HorizonChart key={data} title="Trial conversion against plan" series={data === "few" ? ROWS : []} days={DAYS} baselineLabel="plan" defaultBands={2} />
+        <HorizonChart key={data} title="Trial conversion by cohort" series={data === "few" ? ROWS : []} days={DAYS} baselineLabel="plan" defaultBands={2} />
       </div>
       <ExamplePanel>
         <PanelControls>

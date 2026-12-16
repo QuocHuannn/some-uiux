@@ -27,7 +27,7 @@ const meta: ItemMeta = {
         { name: "seriesLabel", type: "string", default: "\"Series\"", description: "What one panel's line is, in the key." },
         { name: "sort / defaultSort / onSortChange", type: "\"latest\" | \"growth\" | \"name\"", default: "\"latest\"", description: "Panel order: largest latest value, fastest growth, or alphabetical." },
         { name: "scale / defaultScale / onScaleChange", type: "\"independent\" | \"shared\"", default: "\"independent\"", description: "Each panel fitted to its own range (compare shape) or every panel from zero on one range (compare size)." },
-        { name: "dimFlat / defaultDimFlat / onDimFlatChange", type: "boolean", default: "true", description: "Fade panels whose growth is under flatThreshold. They are labelled Flat as well." },
+        { name: "dimFlat / defaultDimFlat / onDimFlatChange", type: "boolean", default: "true", description: "Fade panels whose growth is under flatThreshold. They are labelled Steady as well." },
         { name: "flatThreshold", type: "number", default: "0.05", description: "Growth under this absolute share counts as flat." },
         { name: "growthLag", type: "number", default: "12", description: "Periods between the latest value and the one growth compares with; 12 on monthly data is year over year." },
         { name: "formatValue / formatTick", type: "(v) => string", default: "compact numbers", description: "Values in headings, the readout and read aloud; tick labels in each panel's gutter (defaults to formatValue)." },
@@ -47,7 +47,7 @@ const meta: ItemMeta = {
     { state: "Scale switch", moves: "Axes slide, lines reshape, ticks cross-fade", timing: "spring, about 450ms, no overshoot" },
     { state: "Sort", moves: "Panels glide to their new cells", timing: "glide, about 410ms" },
     { state: "Crosshair", moves: "Appears in place, then glides between periods in every panel", timing: "180ms ease-out" },
-    { state: "Dim flat", moves: "Flat panels fade to 45%; borders stay crisp", timing: "180ms" },
+    { state: "Fade steady", moves: "Steady panels fade to 45%; borders stay crisp", timing: "180ms" },
     { state: "Empty", moves: "A dashed note instead of the grid", timing: "instant" },
     { state: "Reduced motion", moves: "Rescale, reorder and crosshair are instant", timing: "0ms" },
   ],
@@ -62,7 +62,7 @@ const meta: ItemMeta = {
       paragraphs: [
         "The grid is one tab stop. Focusing it with the keyboard puts the crosshair on the latest period; Left and Right move it one period in every panel, Page Up and Page Down twelve, Home and End go to the first and latest, Escape clears it.",
         "Each keyboard step says the period, the combined total and which series leads. Sort, scale and dim changes are spoken too. For screen readers there is also a hidden table, kept in the panel order, with each series' value at the chosen period, its growth and whether it is rising, falling or flat.",
-        "Each panel shows its direction twice, as an arrow and as a percentage with a real minus sign, and stalled panels carry the word Flat, so fading them is never the only cue.",
+        "Each panel shows its direction twice, as an arrow and as a percentage with a real minus sign, and stalled panels carry the word Steady, so fading them is never the only cue.",
       ],
     },
     {

@@ -64,21 +64,20 @@ const DEFAULT_EXPERTS: MoeExpert[] = [
 ];
 
 const DEFAULT_TOKENS: MoeTokenInput[] = [
-  { text: "Priya", scores: [2, 1, 12, 62, 3, 6, 10, 4] },
-  { text: " shipped", scores: [18, 2, 3, 5, 6, 58, 6, 2] },
-  { text: " build", scores: [52, 10, 2, 3, 4, 20, 6, 3] },
-  { text: " 4", scores: [25, 55, 1, 1, 8, 2, 3, 5] },
-  { text: ".2", scores: [20, 48, 1, 1, 4, 2, 2, 22] },
-  { text: " to", scores: [3, 2, 20, 4, 5, 8, 55, 3] },
-  { text: " Lisbon", scores: [2, 2, 66, 18, 4, 3, 3, 2] },
-  { text: " at", scores: [2, 3, 12, 2, 28, 3, 48, 2] },
-  { text: " 09", scores: [3, 38, 2, 1, 50, 2, 2, 2] },
-  { text: ":30", scores: [3, 20, 1, 1, 46, 2, 1, 26] },
-  { text: ",", scores: [4, 2, 1, 1, 2, 2, 30, 58] },
-  { text: " then", scores: [3, 2, 2, 2, 30, 8, 50, 3] },
-  { text: " paged", scores: [10, 2, 2, 14, 4, 60, 6, 2] },
-  { text: " ops", scores: [30, 2, 4, 40, 2, 15, 5, 2] },
-  { text: ".", scores: [3, 3, 1, 1, 2, 2, 26, 62] },
+  { text: "Before", scores: [2, 3, 4, 2, 50, 6, 30, 3] },
+  { text: " 22", scores: [3, 40, 1, 1, 48, 2, 2, 3] },
+  { text: ":40", scores: [3, 18, 1, 1, 46, 2, 1, 28] },
+  { text: ",", scores: [3, 2, 1, 1, 3, 2, 28, 60] },
+  { text: " can", scores: [4, 2, 2, 4, 3, 30, 52, 3] },
+  { text: " Jonas", scores: [2, 1, 12, 64, 3, 6, 10, 2] },
+  { text: " move", scores: [14, 2, 6, 4, 5, 60, 7, 2] },
+  { text: " the", scores: [5, 2, 3, 3, 3, 6, 58, 4] },
+  { text: " v", scores: [55, 20, 1, 2, 3, 4, 6, 9] },
+  { text: "2", scores: [30, 50, 1, 1, 6, 2, 3, 7] },
+  { text: " release", scores: [50, 3, 2, 4, 6, 28, 5, 2] },
+  { text: " to", scores: [3, 2, 20, 3, 6, 8, 55, 3] },
+  { text: " Oslo", scores: [2, 2, 66, 16, 4, 3, 3, 4] },
+  { text: "?", scores: [3, 2, 1, 1, 2, 3, 26, 62] },
 ];
 
 const DEFAULT_PARAMS = { total: 480, shared: 6, perExpert: 14 };
@@ -409,13 +408,13 @@ export function MixtureOfExperts({
   const playLabel = finished || (ended && reduced) ? "Replay" : paused ? "Play" : "Pause";
   const header = (
     <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3">
-      <SegmentedControl className="col-start-1 row-start-1 justify-self-start" aria-label="Experts per token" size="sm" value={String(k)} onValueChange={changeK} options={[{ value: "1", label: "Top 1" }, { value: "2", label: "Top 2" }]} />
+      <SegmentedControl className="col-start-1 row-start-1 justify-self-start" aria-label="Experts per token" size="sm" value={String(k)} onValueChange={changeK} options={[{ value: "1", label: "1 expert" }, { value: "2", label: "2 experts" }]} />
       <span className="col-span-full col-start-1 row-start-2 flex items-baseline gap-1.5 text-[13px] text-muted-foreground @min-[520px]:col-span-1 @min-[520px]:col-start-2 @min-[520px]:row-start-1">
-        Active parameters
+        Per token
         <span aria-hidden="true" className="inline-flex font-semibold text-foreground">
           <Odometer value={active} />B
         </span>
-        <span aria-hidden="true">of {parameters.total}B</span>
+        <span aria-hidden="true">of {parameters.total}B weights</span>
         <span className="sr-only">
           {active}B of {parameters.total}B parameters active per token
         </span>
@@ -570,8 +569,8 @@ export function MixtureOfExperts({
               : route.dropped.length
                 ? `${experts[route.dropped[0]!]!.name} is at capacity, so only ${experts[kept[0]!]!.name} processes ${quoted(route.token)}.`
                 : kept.length === 1
-                  ? `${experts[kept[0]!]!.name} alone processes ${quoted(route.token)}.`
-                  : `${experts[kept[0]!]!.name} and ${experts[kept[1]!]!.name} process ${quoted(route.token)}; their outputs blend ${Math.round(route.weights[0]! * 100)} to ${Math.round(route.weights[1]! * 100)}.`}
+                  ? `Only ${experts[kept[0]!]!.name} handles ${quoted(route.token)}.`
+                  : `${quoted(route.token)} goes to ${experts[kept[0]!]!.name} (${Math.round(route.weights[0]! * 100)}%) and ${experts[kept[1]!]!.name} (${Math.round(route.weights[1]! * 100)}%), mixed by those weights.`}
           </SwapText>
         </p>
       </>
@@ -675,16 +674,16 @@ export function MixtureOfExperts({
         </div>
       </div>
 
-      {/* Load balance */}
+      {/* Load evenness */}
       <div className="mt-4">
         <div className="flex items-baseline justify-between gap-2 text-[13px]">
-          <span className="text-muted-foreground">Load balance</span>
+          <span className="text-muted-foreground">Load evenness</span>
           <span className="font-semibold tabular-nums">
             <span aria-hidden="true" className="inline-flex">
               <Odometer value={Math.round(balance * 100)} />%
             </span>
             <span className="sr-only">
-              Load balance {Math.round(balance * 100)} percent, capacity {Number.isFinite(plan.capacity) ? `${plan.capacity} tokens per expert` : "unlimited"}
+              Load evenness {Math.round(balance * 100)} percent, capacity {Number.isFinite(plan.capacity) ? `${plan.capacity} tokens per expert` : "unlimited"}
             </span>
           </span>
         </div>

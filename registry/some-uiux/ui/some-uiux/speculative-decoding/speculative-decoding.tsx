@@ -100,10 +100,10 @@ export function SpeculativeDecoding({
   draftCost = 0.1,
   passDuration = 640,
   title = "Speculative decoding",
-  draftLabel = "Draft model",
-  draftDetail = "Small, fast",
-  targetLabel = "Target model",
-  targetDetail = "Large",
+  draftLabel = "Drafter",
+  draftDetail = "Cheap guesses",
+  targetLabel = "Verifier",
+  targetDetail = "Final say",
   status = "ready",
   error,
   onRetry,
@@ -213,7 +213,7 @@ export function SpeculativeDecoding({
     if (beat.k === "draft") return k ? `${draftLabel} guesses ${k} ${k === 1 ? "token" : "tokens"}` : "Last token: the target writes it";
     if (beat.k === "sweep") return k ? `${targetLabel} checks all ${k} in one pass` : `${targetLabel} writes the last token`;
     if (!k) return `${targetLabel} wrote "${shown(round.target)}"`;
-    if (round.accepted === k) return `All ${k} accepted, plus a bonus token`;
+    if (round.accepted === k) return `${targetLabel} keeps all ${k} and adds one of its own`;
     return `${round.accepted} accepted; the target writes "${shown(round.target)}" instead`;
   })();
 
@@ -322,7 +322,7 @@ export function SpeculativeDecoding({
     if (lengthProp === undefined) setInnerLength(v);
     onDraftLengthChange?.(v);
     const s = decodeStats(simulateRounds(tokens, v, seed), tokens.length, draftCost);
-    setAnnounce(`Draft length ${v}: about ${Math.round(s.acceptance * 100)} percent of drafts accepted, ${s.speedup.toFixed(1)} times faster. Replaying.`);
+    setAnnounce(`Guessing ${v} ahead: about ${Math.round(s.acceptance * 100)} percent of drafts accepted, ${s.speedup.toFixed(1)} times faster. Replaying.`);
     elapsed.current = 0;
     if (!reduced) setPlaying(true);
   };
@@ -462,7 +462,7 @@ export function SpeculativeDecoding({
           {/* Output */}
           <div className="mt-4 border-t border-border pt-4">
             <div className="flex items-baseline justify-between gap-2 text-[13px]">
-              <span className="font-medium">{compare ? "With speculation" : "Output"}</span>
+              <span className="font-medium">{compare ? "Speculative" : "Output"}</span>
               <span className="text-[12px] text-muted-foreground tabular-nums">
                 {stats.passes} {stats.passes === 1 ? "pass" : "passes"}
               </span>
@@ -488,7 +488,7 @@ export function SpeculativeDecoding({
                   </span>
                 </div>
                 <p className="mt-1.5 text-[14px] leading-7">
-                  <span className="sr-only">Without speculation: {baseCount ? words(plan.answer.slice(0, baseCount)) : "nothing yet"}</span>
+                  <span className="sr-only">Plain decoding: {baseCount ? words(plan.answer.slice(0, baseCount)) : "nothing yet"}</span>
                   {plan.answer.map((t, i) => (
                     <Fragment key={i}>
                       {t.startsWith(" ") && <span aria-hidden="true"> </span>}
@@ -505,9 +505,9 @@ export function SpeculativeDecoding({
           {/* Stats */}
           <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-border pt-4">
             {[
-              { label: "Faster", value: Math.round(stats.speedup * 10), format: (v: number) => `${(v / 10).toFixed(1)}×`, spoken: `${stats.speedup.toFixed(1)} times` },
-              { label: "Drafts accepted", value: Math.round(stats.acceptance * 100), format: (v: number) => `${v}%`, spoken: `${Math.round(stats.acceptance * 100)} percent` },
-              { label: "Tokens per pass", value: Math.round(stats.tokensPerPass * 10), format: (v: number) => (v / 10).toFixed(1), spoken: stats.tokensPerPass.toFixed(1) },
+              { label: "Speed-up", value: Math.round(stats.speedup * 10), format: (v: number) => `${(v / 10).toFixed(1)}×`, spoken: `${stats.speedup.toFixed(1)} times` },
+              { label: "Guesses kept", value: Math.round(stats.acceptance * 100), format: (v: number) => `${v}%`, spoken: `${Math.round(stats.acceptance * 100)} percent` },
+              { label: "Tokens per check", value: Math.round(stats.tokensPerPass * 10), format: (v: number) => (v / 10).toFixed(1), spoken: stats.tokensPerPass.toFixed(1) },
             ].map((s) => (
               <div key={s.label} className="flex min-w-0 flex-col-reverse">
                 <dt className="text-[12px] text-muted-foreground">{s.label}</dt>
@@ -525,9 +525,9 @@ export function SpeculativeDecoding({
 
       <div className="mt-4 grid gap-4">
         {!recorded && (
-          <Slider label="Draft length" min={2} max={8} step={1} value={length} onValueChange={(v) => changeLength(v)} formatValue={(v) => `${v} tokens`} disabled={disabled} />
+          <Slider label="Guess ahead" min={2} max={8} step={1} value={length} onValueChange={(v) => changeLength(v)} formatValue={(v) => `${v} tokens`} disabled={disabled} />
         )}
-        <Switch checked={compare} onCheckedChange={changeCompare} label="Compare without speculation" disabled={disabled} />
+        <Switch checked={compare} onCheckedChange={changeCompare} label="Show plain decoding alongside" disabled={disabled} />
       </div>
       <p className="sr-only" role="status" aria-live="polite">
         {announce}

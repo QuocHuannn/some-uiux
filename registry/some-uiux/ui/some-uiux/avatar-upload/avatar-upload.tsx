@@ -571,7 +571,7 @@ export function AvatarUpload({
 
   const photoUrl = phase === "uploading" || phase === "failed" ? (pending?.url ?? null) : shown && shown !== broken ? shown : null;
   const busy = phase === "uploading";
-  const hintText = hint ?? `${typeList(accept)}, up to ${formatBytes(maxSize)}`;
+  const hintText = hint ?? `${formatBytes(maxSize)} max · ${typeList(accept)}`;
   const zoomText = `${Math.round(zoom * 100)}%`;
   const R = 50 - 1.5;
   const C = 2 * Math.PI * R;

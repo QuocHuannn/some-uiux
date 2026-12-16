@@ -33,7 +33,7 @@ export interface LineReplayProps {
   description?: ReactNode;
   /** Legend name of the replayed line. */
   seriesLabel?: string;
-  /** Legend name of the comparison line, also in the ratio readout ("vs Typical day"). */
+  /** Legend name of the comparison line, shown next to the ratio readout. */
   baselineLabel?: string;
   /** What the value is called, in the readout and in the slider's spoken value: "Visitors". */
   valueLabel?: string;
@@ -96,7 +96,7 @@ const KIND_ICON: Record<ReplayMomentKind, ReactNode> = {
 export function LineReplay({
   data,
   moments = [],
-  title = "Launch day",
+  title = "Day replay",
   description,
   seriesLabel = "Today",
   baselineLabel = "Typical day",
@@ -473,12 +473,12 @@ export function LineReplay({
               </div>
               {hasBaseline && (
                 <div>
-                  <dt className="text-[12px] text-muted-foreground">vs {baselineLabel}</dt>
+                  <dt className="text-[12px] text-muted-foreground">To baseline</dt>
                   <dd ref={readRatio} className="text-[15px] leading-6 font-medium tabular-nums" />
                 </div>
               )}
               <div className={cn(hasBaseline && "col-span-3 @min-[560px]:col-span-1")}>
-                <dt className="text-[12px] text-muted-foreground">Peak so far</dt>
+                <dt className="text-[12px] text-muted-foreground">Highest yet</dt>
                 <dd ref={readPeak} className="text-[15px] leading-6 font-medium tabular-nums" />
               </div>
             </dl>
@@ -597,13 +597,13 @@ export function LineReplay({
 
           {sorted.length > 0 && (
             <div className="border-t border-border px-2 py-2 @min-[1000px]:border-t-0 @min-[1000px]:border-l">
-              <h4 className="px-2 pt-1 pb-1.5 text-[12px] font-medium text-muted-foreground">Key moments</h4>
+              <h4 className="px-2 pt-1 pb-1.5 text-[12px] font-medium text-muted-foreground">Timeline</h4>
               <ol className="grid gap-0.5 @min-[560px]:grid-cols-2 @min-[1000px]:grid-cols-1">
                 {sorted.map((m, i) => {
                   const state = reachedKey[i] ?? "0";
                   const fx = effects.get(m.id)!;
                   const current = latest?.id === m.id;
-                  const effectText = fx.type === "dip" ? `${fx.amount < 0 ? "\u2212" : "+"}${Math.abs(Math.round(fx.amount * 100))}% within 20 minutes` : `${fx.amount < 0 ? "\u2212" : "+"}${formatValue(Math.abs(fx.amount))} over the next hour`;
+                  const effectText = fx.type === "dip" ? `20 min after: ${fx.amount < 0 ? "\u2212" : "+"}${Math.abs(Math.round(fx.amount * 100))}%` : `Hour after: ${fx.amount < 0 ? "\u2212" : "+"}${formatValue(Math.abs(fx.amount))}`;
                   return (
                     <li key={m.id}>
                       <button

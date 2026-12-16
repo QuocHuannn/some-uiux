@@ -18,11 +18,11 @@ export default function EnrichColumnExample() {
       <EnrichColumn
         key={`${concurrency}-${failures}`}
         className="mx-auto"
-        title="Target accounts"
-        note="sample data"
-        rowLabel="Company"
+        title="Packaging"
+        note="demo data"
+        rowLabel="Supplier"
         rows={ACCOUNTS}
-        defaultColumn={{ name: "Team size and funding", prompt: "Find the headcount and the most recent funding round" }}
+        defaultColumn={{ name: "Certificates and lead time", prompt: "List the environmental certificates they hold and the lead time they quote" }}
         enrich={enrich}
         concurrency={Number(concurrency)}
         autoRun

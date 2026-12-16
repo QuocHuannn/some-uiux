@@ -19,9 +19,9 @@ const share = (v: number) => `${v.toFixed(1)}%`;
 
 export function metricsFor(symbol: string): ChoroplethMetric[] {
   return [
-    { id: "revenue", label: "Revenue", headline: "Total revenue", format: money(symbol), scale: "sequential", total: "sum" },
-    { id: "growth", label: "Growth", headline: "Average growth", format: change, scale: "diverging", total: "mean" },
-    { id: "penetration", label: "Penetration", headline: "Average penetration", format: share, scale: "sequential", total: "mean" },
+    { id: "revenue", label: "Sales", headline: "Total sales", format: money(symbol), scale: "sequential", total: "sum" },
+    { id: "growth", label: "Year on year", headline: "Average change", format: change, scale: "diverging", total: "mean" },
+    { id: "penetration", label: "Repeat buyers", headline: "Average repeat rate", format: share, scale: "sequential", total: "mean" },
   ];
 }
 export const METRICS = metricsFor("$");
@@ -30,8 +30,8 @@ export const METRICS = metricsFor("$");
 const WEIGHT: Record<string, number> = { "us:ca": 4.2, "us:tx": 3.4, "us:ny": 3, "us:fl": 2.6, "us:il": 1.9, "us:wa": 1.8, "us:pa": 1.7, "us:ga": 1.5, "us:ma": 1.5, "us:nj": 1.4, "us:co": 1.3, "us:oh": 1.3, "us:nc": 1.3, "us:va": 1.2, "us:az": 1.1 };
 
 /**
- * Invented figures for a software company's sales by region: revenue skewed so a few regions lead, growth on both
- * sides of zero, penetration between 2% and 34%, and a couple of regions without penetration data.
+ * Invented figures for a coffee subscription by region: sales skewed so a few regions lead, change on both sides of
+ * zero, a repeat-buyer share between 2% and 34%, and a couple of regions without repeat data.
  */
 export function valuesFor(geo: ChoroplethGeography, scale: number): ChoroplethValues {
   const out: ChoroplethValues = {};

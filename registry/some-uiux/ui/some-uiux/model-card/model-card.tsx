@@ -93,14 +93,16 @@ export const MODEL_CARD_VOLUMES = [1e6, 2e6, 5e6, 1e7, 2e7, 5e7, 1e8, 2e8, 5e8, 
 const MODALITIES: { id: ModelCardModality; label: string }[] = [
   { id: "text", label: "Text" },
   { id: "image", label: "Image" },
-  { id: "pdf", label: "PDF" },
   { id: "audio", label: "Audio" },
   { id: "video", label: "Video" },
-  { id: "tools", label: "Tools" },
-  { id: "reasoning", label: "Reasoning" },
+  { id: "pdf", label: "PDF" },
+  { id: "reasoning", label: "Thinking" },
+  { id: "tools", label: "Tool use" },
 ];
-/** Tokens per printed page, so 1M tokens reads as about 1,500 pages. */
-const TOKENS_PER_PAGE = 667;
+/** Rough English words per token, for the plain-language size under the context bar. */
+const WORDS_PER_TOKEN = 0.75;
+/** 900_000 → "900K", 1_500_000 → "1.5M". */
+const compactWords = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(/\.0$/, "")}M` : `${Math.round(n / 1e3)}K`);
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** 1_000_000 → { value: 1, suffix: "M" }; 128_000 → { value: 128, suffix: "K" }. */
@@ -162,7 +164,7 @@ export function ModelCard({
   onCompareWithChange,
   defaultBenchmark,
   onBenchmarkChange,
-  defaultMonthlyTokens = 1e8,
+  defaultMonthlyTokens = 5e7,
   onMonthlyTokensChange,
   inputShare = 0.75,
   currency = "USD",
@@ -321,7 +323,7 @@ export function ModelCard({
             <p className="shrink-0 text-[12px] text-muted-foreground tabular-nums">
               {model.contextWindow ? (
                 <>
-                  Fits about <Odometer value={Math.round(model.contextWindow / TOKENS_PER_PAGE / 10) * 10} format={(n) => n.toLocaleString("en-US")} /> pages
+                  Roughly <Odometer value={Math.round((model.contextWindow * WORDS_PER_TOKEN) / 1e4) * 1e4} format={compactWords} /> words
                 </>
               ) : (
                 "Context not listed"
@@ -330,14 +332,14 @@ export function ModelCard({
           </div>
 
           <dl className="border-t border-border">
-            <Spec label="Input per 1M">{model.pricing ? <Odometer value={model.pricing.input} format={(n) => money(n)} /> : <NotListed />}</Spec>
-            <Spec label="Output per 1M">{model.pricing ? <Odometer value={model.pricing.output} format={(n) => money(n)} /> : <NotListed />}</Spec>
-            <Spec label="Cached per 1M">{model.pricing?.cachedInput !== undefined ? <Odometer value={model.pricing.cachedInput} format={(n) => money(n)} /> : <NotListed />}</Spec>
+            <Spec label="Input price">{model.pricing ? <PerMillion><Odometer value={model.pricing.input} format={(n) => money(n)} /></PerMillion> : <NotListed />}</Spec>
+            <Spec label="Output price">{model.pricing ? <PerMillion><Odometer value={model.pricing.output} format={(n) => money(n)} /></PerMillion> : <NotListed />}</Spec>
+            <Spec label="Cache read price">{model.pricing?.cachedInput !== undefined ? <PerMillion><Odometer value={model.pricing.cachedInput} format={(n) => money(n)} /></PerMillion> : <NotListed />}</Spec>
           </dl>
 
           <div className="pt-3">
             <Slider
-              label="Monthly volume"
+              label="Tokens a month"
               min={0}
               max={MODEL_CARD_VOLUMES.length - 1}
               step={1}
@@ -353,7 +355,7 @@ export function ModelCard({
               }}
             />
             <div className="mt-3 flex items-baseline justify-between gap-3">
-              <span className="text-[12.5px] text-muted-foreground">Estimated cost</span>
+              <span className="text-[12.5px] text-muted-foreground">Projected bill</span>
               <span className="text-[20px] font-medium leading-7 tracking-[-0.01em] tabular-nums">
                 {cost !== undefined ? <Odometer value={Math.round(cost)} format={(n) => money(n, 0)} /> : <NotListed />}
                 <span className="ml-0.5 text-[12.5px] font-normal text-muted-foreground">/mo</span>
@@ -408,7 +410,7 @@ export function ModelCard({
                 {offered.map((b) => (
                   <span key={b.id} aria-hidden={b.id !== bench.id || undefined} className={cn("[grid-area:1/1]", b.id !== bench.id && "invisible")}>
                     {b.name}
-                    {b.description ? `, ${b.description}` : ""}.{sample ? " Prices and scores are samples, not official figures." : ""}
+                    {b.description ? `, ${b.description}` : ""}.{sample ? " Sample prices and scores, for illustration only." : ""}
                   </span>
                 ))}
               </p>
@@ -455,9 +457,9 @@ export function ModelCard({
         <Button variant="secondary" size="sm" onClick={copy} icon={copied ? <CheckGlyph /> : <CopyGlyph />}>
           <span className="inline-grid">
             <span aria-hidden="true" className="invisible [grid-area:1/1]">
-              Copy model id
+              Copy id
             </span>
-            <span className="[grid-area:1/1]">{copied ? "Copied" : "Copy model id"}</span>
+            <span className="[grid-area:1/1]">{copied ? "Copied" : "Copy id"}</span>
           </span>
         </Button>
         {onSelect && (
@@ -473,6 +475,16 @@ export function ModelCard({
         {copyLive}
       </p>
     </article>
+  );
+}
+
+/** A price with its unit: dollars for a million tokens. */
+function PerMillion({ children }: { children: ReactNode }) {
+  return (
+    <>
+      {children}
+      <span className="ml-0.5 text-[12px] font-normal text-muted-foreground">/M tokens</span>
+    </>
   );
 }
 
@@ -521,8 +533,8 @@ function CompareTable({ model, rival, pool, onPick, benchmarks, tokens, inputSha
     { label: "Context window", a: model.contextWindow, b: rival.contextWindow, show: tokenCell, better: "higher" },
     { label: "Max output", a: model.maxOutput, b: rival.maxOutput, show: tokenCell, better: "higher" },
     { label: "Knowledge cutoff", a: cutoffNum(model.knowledgeCutoff), b: cutoffNum(rival.knowledgeCutoff), show: () => "", better: "higher", text: [model.knowledgeCutoff && formatCutoff(model.knowledgeCutoff), rival.knowledgeCutoff && formatCutoff(rival.knowledgeCutoff)] },
-    { label: "Input per 1M", a: model.pricing?.input, b: rival.pricing?.input, show: (n) => money(n), better: "lower" },
-    { label: "Output per 1M", a: model.pricing?.output, b: rival.pricing?.output, show: (n) => money(n), better: "lower" },
+    { label: "Input price", a: model.pricing?.input, b: rival.pricing?.input, show: (n) => `${money(n)}/M`, better: "lower" },
+    { label: "Output price", a: model.pricing?.output, b: rival.pricing?.output, show: (n) => `${money(n)}/M`, better: "lower" },
     { label: `Cost at ${vol.value}${vol.suffix}/mo`, a: monthlyCost(model.pricing, tokens, inputShare), b: monthlyCost(rival.pricing, tokens, inputShare), show: (n) => money(Math.round(n), 0), better: "lower" },
     ...benchmarks.map((bm) => ({ label: bm.shortName ?? bm.name, a: model.scores?.[bm.id], b: rival.scores?.[bm.id], show: (n: number) => `${n.toFixed(1)}${bm.unit ?? "%"}`, better: "higher" as const, score: true })),
   ];

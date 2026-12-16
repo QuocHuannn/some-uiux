@@ -85,7 +85,7 @@ export const varianceShare = (f: Figure) => (f.budget > 0 ? (f.actual - f.budget
 
 const MINUS = "\u2212";
 
-/** $820, $93.1k, $1.37M. Negative amounts take a true minus. */
+/** $640, $58.2k, $2.05M. Negative amounts take a true minus. */
 export function money(v: number, currency = "$"): string {
   const a = Math.abs(v);
   const sign = v < 0 ? MINUS : "";
@@ -94,14 +94,14 @@ export function money(v: number, currency = "$"): string {
   return `${sign}${currency}${Math.round(a)}`;
 }
 
-/** The variance with its sign: +$34.6k, −$2.9k. Rounds to what is drawn, so a tiny variance never reads −$0. */
+/** The variance with its sign: +$12.3k, −$7.1k. Rounds to what is drawn, so a tiny variance never reads −$0. */
 export function signedMoney(v: number, currency = "$"): string {
   const text = money(Math.abs(v), currency);
   if (text === money(0, currency)) return text;
   return `${v < 0 ? MINUS : "+"}${text}`;
 }
 
-/** +19.0% over, −4.0% under, +0.2% on plan. */
+/** +11.4% over, −2.6% under, +0.3% on plan. */
 export function shareText(share: number, status: VarianceStatus): string {
   const pct = `${share < 0 ? MINUS : "+"}${Math.abs(share * 100).toFixed(1)}%`;
   return `${pct} ${status === "over" ? "over" : status === "under" ? "under" : "on plan"}`;

@@ -33,9 +33,9 @@ export async function sampleFile(sample: Sample, width = 1200): Promise<File> {
 }
 
 /** A file over the default 5 MB limit; rejected before it is read. */
-export const bigFile = () => new File([new Uint8Array(12 * 1024 * 1024 + 400 * 1024)], "holiday-panorama.jpg", { type: "image/jpeg" });
+export const bigFile = () => new File([new Uint8Array(23 * 1024 * 1024 + 100 * 1024)], "raw-export-full-res.jpg", { type: "image/jpeg" });
 /** A document, not an image. */
-export const pdfFile = () => new File(["%PDF-1.7\n"], "lease-agreement.pdf", { type: "application/pdf" });
+export const docFile = () => new File(["PK"], "cover-letter.docx", { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
 
 export interface FakeUpload {
   /** Total time in ms. */

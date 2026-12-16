@@ -101,10 +101,10 @@ const SAMPLE: AgentLoopIteration[] = [
     verify: { passed: true, note: "Warehouse matches the source" },
   },
 ];
-const SAMPLE_TASK = "Work out why last night's warehouse export came back empty, then tell the data team.";
+const SAMPLE_TASK = "The nightly warehouse export landed with zero rows. Get the data back and leave a note for data-eng.";
 const SAMPLE_SUMMARY = "A typo in the date filter, then a stale lock. Both fixed: 41,920 rows landed and the team has the note.";
 
-const LABELS: Record<AgentLoopStation, string> = { gather: "Gather context", act: "Take action", verify: "Verify" };
+const LABELS: Record<AgentLoopStation, string> = { gather: "Read up", act: "Use tools", verify: "Check work" };
 const STATION_ICON: Record<AgentLoopStation, ReactNode> = { gather: <Layers />, act: <Wrench />, verify: <ListChecks /> };
 const SPEEDS = [0.5, 1, 2];
 
@@ -284,7 +284,7 @@ function CheckChip({ check, active }: { check: AgentLoopIteration["verify"]; act
         {check.passed ? <CircleCheck /> : <RotateCcw />}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] font-medium">{check.passed ? "Check passed" : "Retry"}</span>
+        <span className="block truncate text-[13px] font-medium">{check.passed ? "Check passed" : "Check failed"}</span>
         <span className="block truncate text-[12px] text-muted-foreground">{check.note}</span>
       </span>
     </div>
@@ -347,7 +347,7 @@ export function AgentLoop({
   task,
   summary,
   model = { name: "Lumen 4 Pro" },
-  title = "Agent loop",
+  title = "Agent run",
   labels,
   autoPlay = true,
   loop = false,

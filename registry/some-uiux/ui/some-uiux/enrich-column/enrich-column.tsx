@@ -320,7 +320,7 @@ export function EnrichColumn({
           </Button>
         ) : (
           <Button variant="primary" size="sm" onClick={() => runAll()} disabled={rows.length === 0} icon={anyValue ? <RetryGlyph /> : <SparkGlyph />}>
-            {anyValue ? "Re-run column" : "Run column"}
+            {anyValue ? "Refresh column" : "Run column"}
           </Button>
         )}
       </header>

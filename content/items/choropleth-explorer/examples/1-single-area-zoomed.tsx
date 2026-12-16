@@ -16,7 +16,7 @@ export default function ChoroplethControlled() {
   return (
     <>
       <div className="mx-auto w-full max-w-[1120px] p-4 sm:p-6">
-        <ChoroplethExplorer title="Penetration by state" maps={MAPS} metrics={METRICS} defaultMetric="penetration" region={region} onRegionChange={setRegion} />
+        <ChoroplethExplorer title="Repeat buyers by state" maps={MAPS} metrics={METRICS} defaultMetric="penetration" region={region} onRegionChange={setRegion} />
       </div>
       <ExamplePanel>
         <PanelControls>

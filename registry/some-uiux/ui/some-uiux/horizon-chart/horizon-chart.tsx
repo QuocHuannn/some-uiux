@@ -56,9 +56,9 @@ const signedPct = (v: number) => {
   return `${r < 0 ? "\u2212" : r > 0 ? "+" : ""}${Math.abs(r)}%`;
 };
 const SORTS: { value: HorizonSort; label: string }[] = [
-  { value: "name", label: "Name" },
   { value: "peak", label: "Swing" },
-  { value: "latest", label: "Latest" },
+  { value: "latest", label: "Last day" },
+  { value: "name", label: "A\u2013Z" },
 ];
 const BAND_OPTIONS = [1, 2, 3, 4].map((b) => ({ value: String(b), label: String(b) }));
 
@@ -73,7 +73,7 @@ export function HorizonChart({
   series,
   days,
   ticks = [],
-  title = "Orders against forecast",
+  title = "Gap to forecast",
   description,
   baselineLabel = "forecast",
   sort: sortProp,
@@ -205,7 +205,7 @@ export function HorizonChart({
           <div className="grid gap-x-6 gap-y-3 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] @2xl:items-end">
             <div>
               <p className="text-[14px] leading-5 font-medium">{days[day]?.long}</p>
-              <p className="text-[12.5px] text-muted-foreground">{index === null ? "Latest day" : "Selected day"}</p>
+              <p className="text-[12.5px] text-muted-foreground">{index === null ? "Most recent" : "Picked day"}</p>
             </div>
             <div>
               <div role="img" aria-label={`Colour scale: ${bands} ${bands === 1 ? "band" : "bands"} below and above the ${baselineLabel}, ${stepText} each, from ${formatValue(-extent)} to ${formatValue(extent)}.`} className="flex h-2.5 gap-0.5">
@@ -226,7 +226,7 @@ export function HorizonChart({
               </div>
             </div>
             <p className="text-[12.5px] text-muted-foreground @2xl:col-span-2">
-              {bands === 1 ? `Each row is a plain area against the ${baselineLabel}.` : `Each row folds into ${bands} bands of ${stepText}.`} Stronger colour means further from the {baselineLabel}.
+              {bands === 1 ? `Plain areas: one shade above the ${baselineLabel}, another below it.` : `Every ${stepText} away from the ${baselineLabel} adds a darker layer, up to ${bands}.`}
             </p>
           </div>
         )}

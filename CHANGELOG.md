@@ -56,6 +56,7 @@ Every release of some-uiux, newest first.
 - **Agent Health** `agent-health` takes an optional `mark` (a logo or glyph before the name) and a 90-day period, and has a new Customer account example.
 - **Radar Chart** `radar-chart`: shapes unfold on first view and morph when a profile, its values or the scale change; `activeAxis` / `onActiveAxisChange` sync the axis being read with another view.
 - **Sankey Chart** `sankey-chart`: `trace="share"` fills each ribbon with the part that passed through the focused node, optional drifting particles with a Flow toggle, and new data morphs every node and ribbon.
+- New default labels and demo data in Model Card, Enrich Column, AI Translate, Avatar Upload, Morph Nav and Prize Wheel (for example Model Card's "Copy id", Enrich Column's "Refresh column", Avatar Upload's "5 MB max · PNG, JPG or WebP" hint, Morph Nav's "Book a demo"). Pass your own strings to keep the old wording.
 
 ### Fixed
 

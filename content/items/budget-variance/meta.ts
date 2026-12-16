@@ -27,7 +27,7 @@ const meta: ItemMeta = {
         { name: "tolerance", type: "[number, number]", default: "[0.9, 1.1]", description: "Edges of the tolerance band as shares of budget. Past the upper edge the track steps darker." },
         { name: "onPlan", type: "number", default: "0.005", description: "Below this share of budget, a variance counts as on plan and is drawn in a neutral colour." },
         { name: "currency", type: "string", default: "\"$\"", description: "The currency symbol in front of each figure; large figures are written with k and M." },
-        { name: "title / description", type: "ReactNode", default: "\"Budget vs actual\" / the window's caption", description: "Heading and the line under it." },
+        { name: "title / description", type: "ReactNode", default: "\"Spending by department\" / the window's caption", description: "Heading and the line under it." },
         { name: "className", type: "string", description: "On the root section." },
       ],
     },

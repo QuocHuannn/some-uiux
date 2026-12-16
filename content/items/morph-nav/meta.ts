@@ -13,7 +13,7 @@ const meta: ItemMeta = {
     "A header that has to fit both a wide hero and a phone",
   ],
   examples: [
-    { title: "Morph nav", controls: ["Bar", "Full · Compact", "Sections", "Auto · One menu", "Search", "On · Off"], registry: ["morph-nav"] },
+    { title: "Morph nav", controls: ["Bar", "Regular · Slim", "Sections", "Auto · One menu", "Search", "On · Off"], registry: ["morph-nav"] },
     { title: "Crowded and narrow", controls: ["Width", "Full · 560px · 340px", "Sections", "Three · Seven"], registry: ["morph-nav"] },
   ],
   registry: ["morph-nav"],
@@ -22,7 +22,7 @@ const meta: ItemMeta = {
       rows: [
         { name: "items", type: "MorphNavItem[]", description: "{ value, label, href?, links?, columns?, aside?, footer? }. An item with links (or an aside) opens a panel; any other item is a plain link, or a button that only calls onNavigate. links are { label, description?, icon?, href? }. columns defaults to 2 with more than three links. aside is a card beside the links and footer a quiet row under them; a click on a link or button inside either closes the panel." },
         { name: "brand", type: "{ name, mark, href? }", description: "The brand button at the start: a link with href, a button without. The name hides when compact or folded and stays the accessible name." },
-        { name: "action", type: "{ label, onClick?, href?, icon? }", description: "A single call to action pinned after search, such as Start free. On a very tight bar its label is the first thing to truncate." },
+        { name: "action", type: "{ label, onClick?, href?, icon? }", description: "A single call to action pinned after search, such as Book a demo. On a very tight bar its label is the first thing to truncate." },
         { name: "search", type: "{ items, placeholder?, label? }", description: "Search entries { label, description?, group?, icon?, href?, keywords? }. Leave it out to hide search. Ranks label matches first and shows at most six; an empty query lists the first five as Suggested." },
         { name: "current", type: "string", description: "The section the visitor is in now, by its value: a dot under it and aria-current." },
         { name: "compact", type: "boolean", default: "false", description: "A tighter bar (44px instead of 56px, the brand name hidden), e.g. from a scroll listener. The surface springs to the new size." },
@@ -78,7 +78,7 @@ const meta: ItemMeta = {
   whenToUse: [
     "A landing or product site header with a handful of sections, each leading to a few pages.",
     "A header where search should open in place instead of a separate dialog.",
-    "A landing page that wants one primary action, such as Start free, pinned to the end of the bar.",
+    "A landing page that wants one primary action, such as Book a demo, pinned to the end of the bar.",
   ],
   whenNotToUse: [
     "Docs or app layouts that need an account menu, a theme toggle and a drawer: use [Site Header](/docs/site-header).",

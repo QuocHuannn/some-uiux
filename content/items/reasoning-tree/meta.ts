@@ -26,7 +26,7 @@ const meta: ItemMeta = {
         { name: "speed", type: "number", default: "1", description: "Pace multiplier; a three-level search lasts roughly seven seconds at 1, and 0 freezes it." },
         { name: "controls", type: "boolean", default: "true", description: "Hides the footer (playback buttons and beam control) when false." },
         { name: "model", type: "{ name; mark? } | null", default: '{ name: "Lumen 4 Pro" }', description: "Named in the header ahead of the title; null drops it." },
-        { name: "title", type: "string", default: '"Tree of thoughts"', description: "Header text, also used in the group name." },
+        { name: "title", type: "string", default: '"Branch search"', description: "Header text, also used in the group name." },
         { name: "onAnswer", type: "({ answer, path, beamWidth }) => void", description: "Runs when a search finishes, receiving the winning thought, the route to it starting at depth 1, and the beam width used." },
         { name: "className / style", type: "string / CSSProperties", description: "On the outer card. --su-reasoning-tree-accent recolours surviving ideas and the winning route; the final idea is always green with a check." },
       ],

@@ -32,7 +32,7 @@ const meta: ItemMeta = {
         { name: "size", type: "number", default: "88", description: "Avatar diameter at rest, in px. The crop circle is 184px." },
         { name: "outputSize", type: "number", default: "512", description: "Side of the square passed to onUpload. PNG stays PNG; anything else is encoded as JPEG at 92%." },
         { name: "label", type: "string", default: "\"Profile photo\"", description: "Heading beside the avatar; it names the group and wraps when long." },
-        { name: "hint", type: "ReactNode", default: "types and limit", description: "Helper text under the label, e.g. \"Square photos work best\"." },
+        { name: "hint", type: "ReactNode", default: "limit and types", description: "Helper text under the label, e.g. \"Square photos work best\"." },
         { name: "disabled", type: "boolean", description: "Blocks picking, dropping and removing; the avatar dims." },
         { name: "ref", type: "Ref<AvatarUploadHandle>", description: "Two methods for your own triggers. open() brings up the system picker. selectFile(file) treats a File you already have (pasted, captured from a camera) exactly like a dropped one: validated, then cropped." },
         { name: "className / style", type: "string / CSSProperties", description: "On the root." },

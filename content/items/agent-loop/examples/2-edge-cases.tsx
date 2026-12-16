@@ -11,7 +11,7 @@ const STOPPED: AgentLoopIteration[] = [
   {
     gather: { label: "Flaky test report", detail: "checkout.spec failed 3 of 10", tokens: 2100 },
     calls: [{ tool: "Shell", action: "Run the spec 20 times", result: "Failed 6 of 20", status: "error" }],
-    verify: { passed: false, note: "Still flaky, no root cause" },
+    verify: { passed: false, note: "Passes 14 of 20; cause unknown" },
   },
 ];
 
@@ -27,7 +27,7 @@ export default function AgentLoopEdgeCases() {
   const [kind, setKind] = useState("stopped");
   return (
     <>
-      {kind === "stopped" && <AgentLoop key="stopped" className="mx-auto" iterations={STOPPED} task="Find out why the checkout test fails on some runs." model={null} />}
+      {kind === "stopped" && <AgentLoop key="stopped" className="mx-auto" iterations={STOPPED} task="The checkout spec fails about one run in three. Make it reliable." model={null} />}
       {kind === "long" && (
         <AgentLoop key="long" className="mx-auto" iterations={LONG} task="A long task caption that wraps onto a second line on narrow cards, to check the spacing holds." labels={{ gather: "Gather all of the context", act: "Take every action" }} />
       )}

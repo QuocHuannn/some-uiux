@@ -120,7 +120,7 @@ export function BudgetVariance({
   tolerance = [0.9, 1.1],
   onPlan = 0.005,
   currency = "$",
-  title = "Budget vs actual",
+  title = "Spending by department",
   description,
   className,
 }: BudgetVarianceProps) {
@@ -161,7 +161,7 @@ export function BudgetVariance({
     const w = windows.find((x) => x.id === id);
     if (!w) return;
     const total = figuresFor(departments, id).get("total")!;
-    setAnnounce(`${w.label}, ${w.phrase ?? `for ${w.caption}`}. ${figureSentence("Total operating spend", total, varianceStatus(total, onPlan), currency)}`);
+    setAnnounce(`${w.label}, ${w.phrase ?? `for ${w.caption}`}. ${figureSentence("All departments", total, varianceStatus(total, onPlan), currency)}`);
   };
   const toggle = (id: string) => {
     const next = open === id ? null : id;
@@ -219,9 +219,9 @@ export function BudgetVariance({
               </div>
             </div>
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2 border-b border-border py-3 @3xl:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_7rem_1.5rem] @3xl:items-center">
-              <span className="sr-only">{figureSentence("Total operating spend", target.get("total")!, totalStatus, currency)}</span>
+              <span className="sr-only">{figureSentence("All departments", target.get("total")!, totalStatus, currency)}</span>
               <span aria-hidden="true" className="min-w-0">
-                <span className="block text-[14px] leading-5 font-medium">Total operating spend</span>
+                <span className="block text-[14px] leading-5 font-medium">All departments</span>
                 <span className="block text-[12.5px] leading-5 text-muted-foreground tabular-nums">
                   {money(total.actual, currency)} of {money(total.budget, currency)}
                 </span>
@@ -326,11 +326,11 @@ export function BudgetVariance({
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-1.5 w-3.5 bg-destructive" />
-              Over budget
+              Overspend
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-3 w-3.5 rounded-[3px] bg-[color-mix(in_oklab,var(--foreground)_13%,transparent)]" />
-              Within {Math.round(tolerance[0] * 100)} to {Math.round(tolerance[1] * 100)}% of budget
+              Tolerance band, {Math.round(tolerance[0] * 100)}–{Math.round(tolerance[1] * 100)}%
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-3 w-3.5 rounded-[3px] bg-[color-mix(in_oklab,var(--foreground)_19%,transparent)]" />

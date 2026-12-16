@@ -26,7 +26,7 @@ const meta: ItemMeta = {
         { name: "targetRatio", type: "number", default: "3", description: "Slope of the dashed line y = ratio times x through the origin. The side above it is shaded healthy, and the readout says whether the month is above or below." },
         { name: "formatValue / formatTick", type: "(v) => string", default: "whole dollars", description: "Values in the readout, tooltip and table; tick labels (default formatValue)." },
         { name: "periodLabel", type: "string", default: "\"Month\"", description: "What one point is, in the readout, the scrubber's name, the Play button and the table: Week, Quarter." },
-        { name: "title / description", type: "ReactNode", default: "\"CAC and LTV by channel\" / names the axes and dates", description: "Heading and the line under it." },
+        { name: "title / description", type: "ReactNode", default: "\"Two measures over time\" / names the dates and axes", description: "Heading and the line under it." },
         { name: "onMonthChange", type: "(index) => void", description: "Reports the index once the head comes to rest, after a drag ends, an arrow key, a tap, a pause or the last month of playback; never mid-glide." },
         { name: "className", type: "string", description: "On the root section." },
       ],

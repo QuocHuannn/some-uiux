@@ -9,8 +9,8 @@ export default function SmallMultiplesExample() {
   return (
     <div className="mx-auto w-full max-w-[920px] p-4 sm:p-6">
       <SmallMultiples
-        title="Revenue by product line"
-        description="Monthly revenue, December 2024 to November 2026"
+        title="Cloud platform, product by product"
+        description="What each product billed per month over the last two years (invented figures)"
         seriesLabel="Product line"
         series={SERIES}
         periods={PERIODS}

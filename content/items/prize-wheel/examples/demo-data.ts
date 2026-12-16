@@ -4,7 +4,7 @@ import type { PrizeWheelSegment } from "@/components/ui/some-uiux/prize-wheel/pr
 export const CAFE_PERKS: PrizeWheelSegment[] = [
   { id: "pastry", name: "Free pastry", note: "Any bake from the counter", code: "LOAF-7Q2", odds: 22 },
   { id: "size", name: "Size upgrade", note: "Next three drinks, one size up", code: "TALL-3K9", odds: 24 },
-  { id: "stamps", name: "2× stamps", note: "Double stamps for a week", code: "DUO-81M", odds: 18 },
+  { id: "stamps", name: "Stamp week", note: "Two stamps per drink for seven days", code: "DUO-81M", odds: 18 },
   { id: "mug", name: "House mug", note: "The glazed stoneware one", code: "MUG-0X4", odds: 2, highlight: true },
   { id: "oat", name: "Oat swap", note: "Plant milk at no charge for a month", code: "OATS-5D1", odds: 16 },
   { id: "drink", name: "Free drink", note: "Any drink on the board", code: "CUP-22H", odds: 6 },

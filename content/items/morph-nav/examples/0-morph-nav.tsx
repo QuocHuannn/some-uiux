@@ -166,7 +166,7 @@ export default function MorphNavExample() {
           compact={bar === "compact"}
           collapseBelow={layout === "folded" ? 100000 : 520}
           search={search === "on" ? { items: SEARCH, placeholder: "Search Velloquin", label: "Search Velloquin" } : undefined}
-          action={{ label: "Start free", onClick: () => setWent("Start free") }}
+          action={{ label: "Book a demo", onClick: () => setWent("Book a demo") }}
           onNavigate={(d, e) => {
             e.preventDefault();
             setWent(d.label);
@@ -174,7 +174,7 @@ export default function MorphNavExample() {
         />
         <div className="flex w-full max-w-xl flex-col items-center gap-3 text-center">
           <h3 className="text-balance text-[22px] font-semibold tracking-tight sm:text-[26px]">Agents your team can review</h3>
-          <p className="max-w-md text-pretty text-[14px] text-muted-foreground">Hover or tap a section, use the arrow keys, or open search. Every link reports here instead of leaving the page.</p>
+          <p className="max-w-md text-pretty text-[14px] text-muted-foreground">Links report their destination below instead of leaving the page. The keyboard works too: arrows step between sections.</p>
           <p aria-live="polite" className="min-h-5 text-[13px] text-muted-foreground">
             {went ? (
               <>
@@ -189,7 +189,7 @@ export default function MorphNavExample() {
       <ExamplePanel>
         <PanelControls>
           <PanelRow label="Bar">
-            <SegmentedControl aria-label="Bar" size="sm" value={bar} onValueChange={setBar} options={[{ value: "full", label: "Full" }, { value: "compact", label: "Compact" }]} />
+            <SegmentedControl aria-label="Bar" size="sm" value={bar} onValueChange={setBar} options={[{ value: "full", label: "Regular" }, { value: "compact", label: "Slim" }]} />
           </PanelRow>
           <PanelRow label="Sections">
             <SegmentedControl aria-label="Sections" size="sm" value={layout} onValueChange={setLayout} options={[{ value: "auto", label: "Auto" }, { value: "folded", label: "One menu" }]} />

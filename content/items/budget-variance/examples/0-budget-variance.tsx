@@ -15,7 +15,7 @@ export default function BudgetVarianceExample() {
   return (
     <>
       <div className="mx-auto w-full max-w-[880px] p-4 sm:p-6">
-        <BudgetVariance departments={DEPARTMENTS} windows={WINDOWS} defaultExpanded="rnd" tolerance={BANDS[band]} />
+        <BudgetVariance departments={DEPARTMENTS} windows={WINDOWS} defaultExpanded="cafes" tolerance={BANDS[band]} />
       </div>
       <ExamplePanel>
         <PanelControls>
@@ -26,8 +26,8 @@ export default function BudgetVarianceExample() {
               value={band}
               onValueChange={setBand}
               options={[
-                { value: "wide", label: "90 to 110%" },
-                { value: "tight", label: "95 to 105%" },
+                { value: "wide", label: "\u00b110%" },
+                { value: "tight", label: "\u00b15%" },
               ]}
             />
           </PanelRow>

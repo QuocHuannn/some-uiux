@@ -42,7 +42,7 @@ export interface PromptCacheProps {
   firstToken?: FirstTokenModel;
   onRequest?: (result: PromptCacheResult) => void;
   onExpire?: () => void;
-  /** Legend label for the uncached suffix. Default "New message". */
+  /** Legend label for the uncached suffix. Default "Latest turn". */
   messageLabel?: string;
   title?: string;
   className?: string;
@@ -86,8 +86,6 @@ function beatsFor(results: PromptCacheResult[], times: number[]): { beat: Beat; 
 const tokensLabel = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n));
 const money = (n: number) => `$${n.toFixed(4)}`;
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-/** "5 minute", "1 minute", "40 second": the unit before a noun ("5 minute cache"). */
-const unitDuration = (s: number) => (s % 60 === 0 ? `${s / 60} minute` : `${s} second`);
 /** "5 minutes", "1 minute", "1 second": a duration on its own. */
 const spokenDuration = (s: number) => (s % 60 === 0 ? `${s / 60} ${s === 60 ? "minute" : "minutes"}` : `${s} ${s === 1 ? "second" : "seconds"}`);
 
@@ -106,9 +104,9 @@ function RollFrom({ from, to, format }: { from: number | null; to: number; forma
 const ICON_BTN = "[&_svg]:size-3.5 aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
 
 const KIND: Record<PromptCacheKind, { label: string; icon: ReactNode }> = {
-  write: { label: "Cache write", icon: <PenLine /> },
-  hit: { label: "Cache hit", icon: <Zap /> },
-  partial: { label: "Partial hit", icon: <ScissorsIcon /> },
+  write: { label: "Stored", icon: <PenLine /> },
+  hit: { label: "Reused", icon: <Zap /> },
+  partial: { label: "Partly reused", icon: <ScissorsIcon /> },
 };
 
 export function PromptCache({
@@ -123,7 +121,7 @@ export function PromptCache({
   firstToken = defaultFirstToken,
   onRequest,
   onExpire,
-  messageLabel = "New message",
+  messageLabel = "Latest turn",
   title = "Prompt cache",
   className,
   style,
@@ -213,7 +211,7 @@ export function PromptCache({
     if (reduced || snap) ringState.current = { x: target, v: 0 };
     else if (dt > 0) ringState.current = stepSpring(ringState.current, target, dt, SPRING.glide);
     ring.current?.setAttribute("stroke-dashoffset", (1 - Math.max(0, Math.min(1, ringState.current.x))).toFixed(4));
-    if (countdown.current) countdown.current.textContent = cacheStatus === "warm" ? `Expires in ${clock(remaining)}` : cacheStatus;
+    if (countdown.current) countdown.current.textContent = cacheStatus === "warm" ? `${clock(remaining)} left` : cacheStatus;
   };
 
   const latest = useRef({ paintClock, results, onRequest, onExpire, loop, b });
@@ -363,7 +361,7 @@ export function PromptCache({
     if (!r) return "";
     const writeCost = model.cacheWritePrice === model.inputPrice ? "at no extra cost" : `at ${(model.cacheWritePrice / model.inputPrice).toFixed(2)}x the input price`;
     if (r.kind === "write") return r.cold && j > 0 ? `The cache had expired: ${tokensLabel(r.writtenTokens)} tokens written again ${writeCost}.` : j > 0 ? `The first segment changed, so nothing matches: ${tokensLabel(r.writtenTokens)} tokens written again ${writeCost}.` : `First request: the whole prefix is processed and written to the cache ${writeCost}.`;
-    if (r.kind === "hit") return `Cache hit. ${tokensLabel(r.cachedTokens)} tokens read at ${(model.cacheReadPrice / model.inputPrice).toFixed(1)}x the price; only ${tokensLabel(r.processedTokens)} new tokens processed.`;
+    if (r.kind === "hit") return `Reused ${tokensLabel(r.cachedTokens)} tokens from the cache, billed at ${(model.cacheReadPrice / model.inputPrice).toFixed(1)}x input. ${tokensLabel(r.processedTokens)} fresh tokens went through the model.`;
     return `The ${segments[r.breakAt]!.label.toLowerCase()} changed, so the match stops there: ${tokensLabel(r.cachedTokens)} read, ${tokensLabel(r.writtenTokens)} written again.`;
   })();
 
@@ -448,7 +446,7 @@ export function PromptCache({
             )}
             <span className="truncate">{model.name}</span>
             <span aria-hidden="true">·</span>
-            <span className="whitespace-nowrap">{unitDuration(ttl)} cache</span>
+            <span className="whitespace-nowrap tabular-nums">TTL {clock(ttl)}</span>
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -489,7 +487,7 @@ export function PromptCache({
             <div className="min-w-0">
               <div className="text-[13.5px] font-medium">Cache</div>
               <div className="text-[12.5px] text-muted-foreground tabular-nums">
-                <span ref={countdown}>{cacheStatus === "warm" ? `Expires in ${clock(ttl)}` : cacheStatus}</span>
+                <span ref={countdown}>{cacheStatus === "warm" ? `${clock(ttl)} left` : cacheStatus}</span>
               </div>
             </div>
           </div>
@@ -510,13 +508,13 @@ export function PromptCache({
             <span aria-hidden="true" className="inline-flex text-foreground">
               <Odometer value={cachedTokens} format={tokensLabel} />
             </span>
-            <span className="sr-only">{cachedTokens}</span> tokens cached
+            <span className="sr-only">{cachedTokens}</span> tokens stored
           </p>
           <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-3 text-[12px] text-muted-foreground">
             {[
-              ["Input", model.inputPrice],
-              ["Cache write", model.cacheWritePrice],
-              ["Cache read", model.cacheReadPrice],
+              ["Base input", model.inputPrice],
+              ["Write", model.cacheWritePrice],
+              ["Read", model.cacheReadPrice],
             ].map(([k, v]) => (
               <div key={k} className="flex gap-1.5">
                 <dt>{k}</dt>
@@ -524,7 +522,7 @@ export function PromptCache({
               </div>
             ))}
           </dl>
-          <p className="mt-1 text-[12px] text-muted-foreground">Per million input tokens</p>
+          <p className="mt-1 text-[12px] text-muted-foreground">Dollars for each million tokens</p>
         </div>
 
         {/* Requests */}
@@ -532,17 +530,17 @@ export function PromptCache({
           <div aria-hidden="true" className="flex gap-4 text-[12px] text-muted-foreground">
             <span className="flex items-center gap-1.5">
               <span className="size-2.5 rounded-[3px] bg-foreground" />
-              Processed now
+              Fresh
             </span>
             <span className="flex items-center gap-1.5">
               <span className="size-2.5 rounded-[3px] bg-[color-mix(in_oklab,var(--foreground)_14%,var(--card))] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_40%,transparent)]" />
-              Read from cache
+              Reused
             </span>
           </div>
           <div aria-hidden="true" className="mt-3 grid grid-cols-3 gap-3 border-b border-border pb-2 text-[12px] text-muted-foreground">
-            <span>Processed</span>
-            <span>Input cost</span>
-            <span>First token</span>
+            <span>Fresh tokens</span>
+            <span>Billed</span>
+            <span>Latency</span>
           </div>
           <ol className="divide-y divide-transparent">
             {reqs.map((r, j) => {
@@ -589,8 +587,8 @@ export function PromptCache({
               {summary.hits ? <Odometer value={Math.round(summary.saved * 100)} format={(n) => `${n}%`} /> : "–"}
             </span>
             <span className="sr-only">{summary.hits ? `${Math.round(summary.saved * 100)} percent` : "none yet"}</span>
-            <span className="block text-[13px]">{summary.saved < 0 && summary.hits ? "higher input cost" : "lower input cost"}</span>
-            <span className="block text-[12px] text-muted-foreground tabular-nums">{done.length ? `${money(summary.cost)} vs ${money(summary.uncached)} uncached` : "After the first cache hit"}</span>
+            <span className="block text-[13px]">{summary.saved < 0 && summary.hits ? "extra on input" : "saved on input"}</span>
+            <span className="block text-[12px] text-muted-foreground tabular-nums">{done.length ? `${money(summary.cost)} paid, ${money(summary.uncached)} without the cache` : "Shown after the first reuse"}</span>
           </dd>
         </div>
         <div>
@@ -600,15 +598,15 @@ export function PromptCache({
               {summary.hits ? <Odometer value={Math.round(summary.speedup * 10)} format={(n) => `${(n / 10).toFixed(1)}×`} /> : "–"}
             </span>
             <span className="sr-only">{summary.hits ? `${summary.speedup.toFixed(1)} times` : "none yet"}</span>
-            <span className="block text-[13px]">faster first token</span>
-            <span className="block text-[12px] text-muted-foreground tabular-nums">{summary.hits ? `${summary.firstToken.toFixed(2)}s vs ${summary.uncachedFirstToken.toFixed(2)}s on cache hits` : "Measured on cache hits"}</span>
+            <span className="block text-[13px]">quicker to start replying</span>
+            <span className="block text-[12px] text-muted-foreground tabular-nums">{summary.hits ? `${summary.firstToken.toFixed(2)}s cached, ${summary.uncachedFirstToken.toFixed(2)}s cold` : "Shown after the first reuse"}</span>
           </dd>
         </div>
       </dl>
 
       {changeIndex >= 0 && (
         <Button variant="secondary" size="md" className={cn("mt-4 w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-50", armed && "shadow-[0_0_0_1.5px_color-mix(in_oklab,var(--foreground)_55%,transparent)]")} aria-pressed={armed} icon={<PenLine />} onClick={toggleEdit} aria-disabled={!canEdit || undefined}>
-          Change the {segments[changeIndex]!.label.toLowerCase()}
+          Edit the {segments[changeIndex]!.label.toLowerCase()}
           {armed && <span aria-hidden="true" className="font-normal text-muted-foreground">· request {nextJ + 1}</span>}
         </Button>
       )}

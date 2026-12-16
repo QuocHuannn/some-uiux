@@ -22,7 +22,7 @@ const meta: ItemMeta = {
         { name: "view / defaultView / onViewChange", type: '"details" | "compare"', default: '"details"', description: "Which panel shows. Both stay mounted; the hidden one is inert." },
         { name: "compareWith / defaultCompareWith / onCompareWithChange", type: "string", default: "first rival", description: "The rival id in the compare table." },
         { name: "defaultBenchmark / onBenchmarkChange", type: "string", default: "first scored benchmark", description: "The benchmark shown first and the switch callback." },
-        { name: "defaultMonthlyTokens / onMonthlyTokensChange", type: "number", default: "100_000_000", description: "The cost estimator's volume, snapped to the nearest of ten stops on a 1-2-5 ladder from 1M up to 1B." },
+        { name: "defaultMonthlyTokens / onMonthlyTokensChange", type: "number", default: "50_000_000", description: "The cost estimator's volume, snapped to the nearest of ten stops on a 1-2-5 ladder from 1M up to 1B." },
         { name: "inputShare", type: "number", default: "0.75", description: "What fraction of the tokens counts as prompt; the remainder is priced as completion." },
         { name: "currency", type: "string", default: '"USD"', description: "ISO 4217 currency for every price." },
         { name: "sample", type: "boolean", default: "true", description: "Labels prices and scores as samples in the captions. Turn it off once the figures are real." },
@@ -36,7 +36,7 @@ const meta: ItemMeta = {
   handles: [
     "All four bodies overlap in a single CSS grid area, so the height comes from the biggest one and switching never resizes the card",
     "Room is kept for everything up front: a two-line summary, the full chip row, each spec and price, three bar rows and a two-line readout",
-    "Prices, limits, page counts, scores and the monthly estimate roll with the kit Odometer; names and the cutoff settle with a 4px rise",
+    "Prices, limits, word counts, scores and the monthly estimate roll with the kit Odometer; names and the cutoff settle with a 4px rise",
     "Bars and the context gauge move by scaleX on the glide curve, growing from zero the first time the card is in view, 40ms apart",
     "Pointing at or tabbing to a bar row highlights it, dims its neighbours to 50% and rewrites the readout with that model's score, place and distance from first",
     "Compare marks the better value with a check, the word better for screen readers and the margin (+2.3, −58%, 2x), and counts who is ahead",

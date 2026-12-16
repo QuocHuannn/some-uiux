@@ -15,51 +15,51 @@ const glyph = (d: string): ReactNode => (
     <path d={d} />
   </svg>
 );
-/** Neutral glyphs for where each signal comes from: product analytics, the identity provider, the help desk, surveys, billing. */
+/** Neutral glyphs for where each signal comes from: the API gateway, the admin console, integrations, the escalation queue, support surveys. */
 const SOURCE = {
-  usage: glyph("M2.5 13.5h11M4.5 11V8M8 11V4.5M11.5 11V7"),
-  seats: glyph("M6 7.5a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5ZM2 13c.5-2.3 2-3.5 4-3.5s3.5 1.2 4 3.5M11 7.5a2 2 0 1 0 0-4M12 9.6c1.2.4 1.9 1.6 2 3.4"),
-  tickets: glyph("M2.5 4.5h11v2a1.5 1.5 0 0 0 0 3v2h-11v-2a1.5 1.5 0 0 0 0-3zM9.5 4.5v7"),
-  survey: glyph("M3 3.5h10v7H7l-3 2.5v-2.5H3zM6 7h4"),
-  billing: glyph("M2.5 4.5h11v7h-11zM2.5 7h11M5 9.5h2"),
+  api: glyph("M5 4.5 2 8l3 3.5M11 4.5 14 8l-3 3.5M9.25 3.5l-2.5 9"),
+  admins: glyph("M8 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM3 13.5c.6-2.6 2.5-4 5-4s4.4 1.4 5 4"),
+  sync: glyph("M13 6.5A5 5 0 0 0 3.6 5M3 9.5A5 5 0 0 0 12.4 11M3.5 2.5V5H6M12.5 13.5V11H10"),
+  escalations: glyph("M3.5 14V2.5M3.5 3h8l-1.75 3 1.75 3h-8"),
+  csat: glyph("M8 13.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11ZM5.75 9.25c.5.75 1.3 1.25 2.25 1.25s1.75-.5 2.25-1.25M6 6.5h.01M10 6.5h.01"),
 };
-const MARK = glyph("M3 12.5 8 3l5 9.5M5.2 8.5h5.6");
+const MARK = glyph("M2.5 11.5h11M4 11.5V7l4-3 4 3v4.5M7 11.5V9h2v2.5");
 
-const ACCOUNT = { name: "Quillmark Studios", environment: "Enterprise", owner: "Renewal: $184,000 ARR, managed by Ana Lima", mark: MARK };
-const QBR = { label: "Schedule business review", secondaryLabel: "Open usage report" };
+const ACCOUNT = { name: "Harborline Freight", environment: "Scale plan", owner: "Tomás Reyes", mark: MARK };
+const FIX = { label: "Open sync incident", secondaryLabel: "Email the admins" };
 
 const PERIODS: Record<string, HealthPeriod> = {
   "30d": {
-    score: 58,
-    previousScore: 71,
-    milestone: { label: "Renewal", date: at(68), startedAt: at(-297) },
+    score: 54,
+    previousScore: 69,
+    milestone: { label: "Contract end", date: at(41), startedAt: at(-324) },
     signals: [
-      { id: "usage", icon: SOURCE.usage, label: "Product usage", description: "Weekly active editors, down 18% in Reports.", value: "412", status: "risk", values: [70, 68, 69, 66, 64, 61, 60, 57, 55, 52, 50, 48] },
-      { id: "seats", icon: SOURCE.seats, label: "Seat utilization", description: "Assigned seats used at least once this month.", value: "64%", status: "watch", values: [78, 77, 77, 75, 74, 72, 71, 70, 68, 66, 65, 64] },
-      { id: "tickets", icon: SOURCE.tickets, label: "Support tickets", description: "Open tickets, two about export speed.", value: "7", status: "watch", values: [2, 2, 3, 3, 3, 4, 4, 5, 5, 6, 6, 7] },
-      { id: "nps", icon: SOURCE.survey, label: "NPS", description: "Last survey, 14 responses.", value: "31", status: "good", values: [28, 29, 30, 30, 31, 31, 30, 31, 31, 32, 31, 31] },
-      { id: "billing", icon: SOURCE.billing, label: "Invoice status", description: "October invoice paid on time.", value: "Paid", status: "good", values: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+      { id: "api", icon: SOURCE.api, label: "API volume", description: "Shipment calls per day, steady since the v2 cutover.", value: "38k", status: "good", values: [36, 37, 36, 38, 37, 38, 39, 38, 37, 38, 38, 38] },
+      { id: "sync", icon: SOURCE.sync, label: "Carrier sync", description: "One of three carrier feeds has failed for 9 days.", value: "2 of 3", status: "risk", values: [3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2] },
+      { id: "admins", icon: SOURCE.admins, label: "Active admins", description: "Dispatch admins who signed in this month.", value: "6 of 11", status: "watch", values: [10, 10, 9, 9, 9, 8, 8, 7, 7, 7, 6, 6] },
+      { id: "escalations", icon: SOURCE.escalations, label: "Escalations", description: "Open with engineering, both about duplicate labels.", value: "2", status: "watch", values: [0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2] },
+      { id: "csat", icon: SOURCE.csat, label: "Support CSAT", description: "Average of 23 rated conversations.", value: "4.6", status: "good", values: [4.4, 4.5, 4.5, 4.6, 4.5, 4.6, 4.7, 4.6, 4.6, 4.5, 4.6, 4.6] },
     ],
-    action: { text: "Book a business review before usage slips further: Reports usage fell 18% this month.", ...QBR },
+    action: { text: "No labels have gone through the Coastal Haul feed for 9 days. Get it fixed before contract talks start.", ...FIX },
   },
   "90d": {
-    score: 66,
-    previousScore: 74,
-    milestone: { label: "Renewal", date: at(68), startedAt: at(-297) },
+    score: 63,
+    previousScore: 70,
+    milestone: { label: "Contract end", date: at(41), startedAt: at(-324) },
     signals: [
-      { id: "usage", icon: SOURCE.usage, label: "Product usage", description: "Weekly active editors over the quarter.", value: "455", status: "watch", values: [80, 79, 78, 77, 75, 73, 72, 70, 66, 62, 58, 55] },
-      { id: "seats", icon: SOURCE.seats, label: "Seat utilization", description: "Assigned seats used at least once.", value: "71%", status: "watch", values: [82, 82, 81, 80, 79, 78, 77, 76, 74, 73, 72, 71] },
-      { id: "tickets", icon: SOURCE.tickets, label: "Support tickets", description: "Tickets opened this quarter.", value: "16", status: "good", values: [4, 3, 4, 4, 5, 4, 5, 5, 6, 6, 7, 7] },
-      { id: "nps", icon: SOURCE.survey, label: "NPS", description: "Two surveys this quarter.", value: "33", status: "good", values: [35, 35, 34, 34, 34, 33, 33, 33, 32, 32, 33, 33] },
-      { id: "billing", icon: SOURCE.billing, label: "Invoice status", description: "Three invoices, all paid on time.", value: "Paid", status: "good", values: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+      { id: "api", icon: SOURCE.api, label: "API volume", description: "Shipment calls per day over the quarter.", value: "37k", status: "good", values: [31, 32, 33, 34, 35, 35, 36, 36, 37, 37, 38, 38] },
+      { id: "sync", icon: SOURCE.sync, label: "Carrier sync", description: "Feed uptime across the quarter.", value: "91%", status: "watch", values: [100, 100, 99, 100, 100, 99, 100, 98, 95, 90, 84, 80] },
+      { id: "admins", icon: SOURCE.admins, label: "Active admins", description: "Admins who signed in at least once.", value: "8 of 11", status: "watch", values: [11, 11, 11, 10, 10, 10, 9, 9, 9, 8, 8, 8] },
+      { id: "escalations", icon: SOURCE.escalations, label: "Escalations", description: "Raised to engineering this quarter.", value: "3", status: "good", values: [0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3] },
+      { id: "csat", icon: SOURCE.csat, label: "Support CSAT", description: "Average of 61 rated conversations.", value: "4.5", status: "good", values: [4.3, 4.4, 4.4, 4.5, 4.5, 4.4, 4.5, 4.6, 4.5, 4.5, 4.6, 4.6] },
     ],
-    action: { text: "Usage has drifted down all quarter while tickets climbed; a review now leaves two months before renewal.", ...QBR },
+    action: { text: "Fewer admins sign in each month, and the failing feed makes it worse. Fix the sync, then retrain the dispatch team.", ...FIX },
   },
 };
 
 const SUMMARY: Record<string, string> = {
-  "30d": "Score is 58 over the last 30 days, down 13. Product usage is at risk: Reports lost 18% of its weekly editors after the export slowdown, and two of seven open tickets are about it. Seat utilization (64%) is on watch. NPS (31) and billing are fine. With renewal in 68 days, a business review that walks through the export fix is the best next step.",
-  "90d": "Score is 66 over the quarter, down 8. Usage and seat utilization drifted down every month while tickets climbed. NPS held at 33 and every invoice was paid on time, so the relationship is sound; the risk is adoption. Book a review before the renewal window opens.",
+  "30d": "Score is 54 over the last 30 days, down 15. The weak spot is integrations: the Coastal Haul carrier feed has been failing for 9 days, so dispatchers print those labels by hand, and both open escalations trace back to it. Only 6 of 11 admins signed in. API traffic and support ratings look normal, so the platform itself is trusted. Contract end is 41 days out; an incident owner for the feed matters more than a sales call.",
+  "90d": "Score is 63 over the quarter, down 7. Traffic grew every month and support ratings stayed above 4.3. Admin sign-ins slid from 11 to 8, and feed uptime dropped late in the quarter. The account is using the product more but trusting the integration less. Fix the feed first, then run a refresher for the dispatch admins.",
 };
 
 async function* summarize(input: HealthInput, signal: AbortSignal): AsyncGenerator<string> {
@@ -72,7 +72,7 @@ async function* summarize(input: HealthInput, signal: AbortSignal): AsyncGenerat
 }
 
 export default function AgentHealthCustomer() {
-  const [note, setNote] = useState("The same card for a customer: a mark, the plan as the badge, the renewal as the milestone and a business review as the next step.");
+  const [note, setNote] = useState("The same card for a customer account: a mark, the plan as the badge, the contract end as the milestone and a broken integration as the next step.");
   return (
     <div className="p-4 @2xl:p-8">
       <div className="mx-auto max-w-[880px]">
@@ -84,11 +84,11 @@ export default function AgentHealthCustomer() {
           cuts={{ healthy: 75, watch: 55 }}
           summarize={summarize}
           onAction={async (_a, _input, signal) => {
-            setNote("onAction: schedule business review");
+            setNote("onAction: open sync incident");
             await sleep(900, signal);
-            return "Invite drafted for Tue, Nov 24, 10:00";
+            return "Incident INC-2291 opened for the integrations team";
           }}
-          onSecondary={() => setNote("onSecondary: open usage report")}
+          onSecondary={() => setNote("onSecondary: email the admins")}
         />
         <p className="mt-3 text-[13px] text-muted-foreground" role="status">
           {note}

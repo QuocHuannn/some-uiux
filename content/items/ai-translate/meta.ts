@@ -8,7 +8,7 @@ const meta: ItemMeta = {
   category: "Chat",
   usedFor: ["Comments, tickets and chat messages written in another language", "Announcements read by teams in several regions", "Reviews or feedback shown in the reader's language with the original one click away", "Support inboxes where agents reply across languages"],
   examples: [
-    { title: "AI Translate", controls: ["Source", "Streaming call Ready translations", "Failure", "Fail the next translation"], registry: ["ai-translate", "switch", "segmented-control"] },
+    { title: "AI Translate", controls: ["Source", "Streaming call Ready translations", "Failure", "Make the next call fail"], registry: ["ai-translate", "switch", "segmented-control"] },
     { title: "A thread in one language", controls: ["Read in", "As written English Deutsch العربية"], registry: ["ai-translate", "segmented-control"] },
     { title: "Edge cases", controls: ["Case", "Long text, one translation No byline, detected"], registry: ["ai-translate", "segmented-control"] },
   ],
@@ -58,7 +58,7 @@ const meta: ItemMeta = {
     {
       title: "Accessibility",
       paragraphs: [
-        "The card is a labelled section (Message from Marisol Ortega). A polite status region speaks only at the start, on completion, when the original comes back and on failure, never per chunk, and the text is marked aria-busy during a stream.",
+        "The card is a labelled section (Message from Joaquín Sala). A polite status region speaks only at the start, on completion, when the original comes back and on failure, never per chunk, and the text is marked aria-busy during a stream.",
         "The picker is a menu of radio rows with the current language checked, opened with Enter, Space or Arrow down; arrows, Home, End and type-ahead move through it and Escape returns focus. Picking the language that just failed retries it. Show original is a pressed button whose label turns into Show translation. Status is never colour alone: a mark or a warning icon always comes with words.",
       ],
     },

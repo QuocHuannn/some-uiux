@@ -2,15 +2,15 @@ import type { AiTranslateLanguageCode, AiTranslateRequest } from "@/components/u
 
 type Versions = Partial<Record<AiTranslateLanguageCode, string>>;
 
-/** A shift lead's update, written in Spanish, with the versions a model would return. */
-export const ROUTE_UPDATE: Versions = {
-  es: "Hola equipo, el nuevo mapa de rutas 3.8 del almacén ya está activo en el turno de mañana. Las recogidas por pedido bajaron de 14 a 9 minutos de media. ¿Podéis avisar a los repartidores de noche antes del viernes? Muchas gracias por todas las pruebas de esta semana.",
-  en: "Hi team, the new warehouse route map 3.8 is now live on the morning shift. Picking time per order dropped from 14 to 9 minutes on average. Could you let the night drivers know before Friday? Many thanks for all the testing this week.",
-  fr: "Bonjour l'équipe, la nouvelle carte des tournées 3.8 de l'entrepôt est en service pour l'équipe du matin. Le temps de préparation par commande est passé de 14 à 9 minutes en moyenne. Pouvez-vous prévenir les livreurs de nuit avant vendredi ? Merci beaucoup pour tous les tests de cette semaine.",
-  de: "Hallo zusammen, die neue Routenkarte 3.8 für das Lager läuft jetzt in der Frühschicht. Die Kommissionierzeit pro Auftrag ist im Schnitt von 14 auf 9 Minuten gesunken. Könnt ihr die Fahrer der Nachtschicht bis Freitag informieren? Vielen Dank für die vielen Tests in dieser Woche.",
-  pt: "Olá, equipe! O novo mapa de rotas 3.8 do armazém já está ativo no turno da manhã. O tempo de separação por pedido caiu de 14 para 9 minutos em média. Vocês podem avisar os motoristas do turno da noite antes de sexta? Muito obrigado por todos os testes desta semana.",
-  ja: "チームの皆さん、倉庫の新しいルートマップ3.8が朝のシフトで稼働しました。注文あたりのピッキング時間は平均14分から9分に短縮されました。金曜日までに夜間のドライバーに伝えてもらえますか？今週のテストへの協力に本当に感謝します。",
-  ar: "مرحبًا يا فريق، خريطة مسارات المستودع الجديدة 3.8 تعمل الآن في الوردية الصباحية. انخفض وقت تجهيز الطلب من 14 إلى 9 دقائق في المتوسط. هل يمكنكم إبلاغ سائقي الوردية الليلية قبل يوم الجمعة؟ شكرًا جزيلًا على كل الاختبارات هذا الأسبوع.",
+/** A night supervisor's handover note, written in Spanish, with the versions a model would return. */
+export const HANDOVER_NOTE: Versions = {
+  es: "La cámara frigorífica del muelle 2 dio la alarma dos veces esta noche. He pasado los palés de lácteos al muelle 4 y he dejado un aviso pegado en la puerta. Mantenimiento viene a las 11:00; hasta entonces, que nadie la abra, por favor.",
+  en: "The cold room on dock 2 set off its alarm twice overnight. I moved the dairy pallets to dock 4 and taped a notice to the door. Maintenance is coming at 11:00; until then, please nobody open it.",
+  fr: "La chambre froide du quai 2 a déclenché son alarme deux fois cette nuit. J'ai déplacé les palettes de produits laitiers au quai 4 et collé un avis sur la porte. La maintenance passe à 11 h 00 ; d'ici là, que personne ne l'ouvre, s'il vous plaît.",
+  de: "Der Kühlraum an Rampe 2 hat heute Nacht zweimal Alarm ausgelöst. Ich habe die Molkereipaletten an Rampe 4 gebracht und einen Hinweis an die Tür geklebt. Die Wartung kommt um 11:00 Uhr; bis dahin bitte nicht öffnen.",
+  pt: "A câmara fria da doca 2 disparou o alarme duas vezes esta noite. Levei os paletes de laticínios para a doca 4 e colei um aviso na porta. A manutenção chega às 11:00; até lá, por favor, ninguém a abra.",
+  ja: "2番ドックの冷蔵室で、昨夜アラームが2回鳴りました。乳製品のパレットは4番ドックに移し、扉に貼り紙をしてあります。11時に保守担当が来るので、それまでは誰も開けないでください。",
+  ar: "انطلق إنذار غرفة التبريد في الرصيف 2 مرتين الليلة الماضية. نقلت منصات منتجات الألبان إلى الرصيف 4 وألصقت تنبيهًا على الباب. سيأتي فريق الصيانة الساعة 11:00، وحتى ذلك الحين يرجى ألا يفتحها أحد.",
 };
 
 /** A thread where every message arrives in a different language. */

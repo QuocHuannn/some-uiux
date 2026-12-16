@@ -9,8 +9,8 @@ export default function HorizonChartExample() {
   return (
     <div className="mx-auto w-full max-w-[760px] p-4 sm:p-6">
       <HorizonChart
-        title="Orders against forecast"
-        description="Daily orders at each fulfilment centre compared with its forecast, 1 August to 28 November 2026"
+        title="Order volume by fulfilment centre"
+        description="Each centre's daily orders as the gap to its own forecast. 1 August to 28 November 2026."
         series={CENTRES}
         days={DAYS}
         ticks={TICKS}

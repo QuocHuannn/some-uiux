@@ -76,7 +76,7 @@ export interface MorphNavProps {
   items: MorphNavItem[];
   /** The brand button at the start. Its name is hidden (still its accessible name) when compact or collapsed. */
   brand?: { name: string; mark: ReactNode; href?: string };
-  /** A single call to action pinned after search, e.g. "Start free". */
+  /** A single call to action pinned after search, e.g. "Book a demo". */
   action?: MorphNavAction;
   /** Search entries. Leave it out to hide search. */
   search?: { items: MorphNavSearchEntry[]; placeholder?: string; label?: string };

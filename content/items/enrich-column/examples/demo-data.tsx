@@ -26,30 +26,32 @@ interface Fact {
 }
 
 export const ACCOUNTS: (EnrichColumnRow & { fact: Fact })[] = [
-  { id: "a1", name: "Halcyon Freight", detail: "halcyonfreight.test", fact: { value: "240 people · Series B, $38M (Mar 2026)", source: "Press release" } },
-  { id: "a2", name: "Mossgrove Bio", detail: "mossgrove.test", fact: { value: "95 people · Seed extension, $9M (Jan 2026)", source: "Company blog" } },
-  { id: "a3", name: "Quillstone", detail: "quillstone.test", fact: { value: "1,350 people · Series E, $210M (Aug 2025)", source: "Funding announcement" } },
-  { id: "a4", name: "Tidewell Energy", detail: "tidewell.test", fact: { value: "610 people · Series C, $120M (Nov 2025)", source: "Careers page" } },
-  { id: "a5", name: "Brightloom Health", detail: "brightloom.test", fact: { value: "3,900 people · Listed since Feb 2025", source: "Annual report" } },
-  { id: "a6", name: "Ferro & Pike", detail: "ferropike.test", fact: { value: "48 people · Bootstrapped, no rounds found", source: "Founder interview" } },
-  { id: "a7", name: "Northgate Robotics", detail: "northgate.test", fact: { value: "", source: "", flaky: "No dated source found" } },
+  { id: "a1", name: "Kestrel Board Mills", detail: "kestrelboard.test", fact: { value: "FSC, ISO 14001 · 3 weeks from proof", source: "Certificate register" } },
+  { id: "a2", name: "Paperleaf Converting", detail: "paperleaf.test", fact: { value: "FSC · 10 working days", source: "Trade catalogue" } },
+  { id: "a3", name: "Oakum Fibre Works", detail: "oakumfibre.test", fact: { value: "", source: "", flaky: "The supplier site blocked the reader" } },
+  { id: "a4", name: "Lindqvist Corrugated", detail: "lindqvist.test", fact: { value: "PEFC, B Corp · 5 weeks, 2 in peak season", source: "Sustainability report" } },
+  { id: "a5", name: "Sunbank Moulded Pulp", detail: "sunbankpulp.test", fact: { value: "Home compostable (TÜV) · 6 weeks", source: "Product sheet" } },
+  { id: "a6", name: "Harrow & Daughters", detail: "harrowdaughters.test", fact: { value: "No certificates listed · 8 days", source: "Quote request page" } },
+  { id: "a7", name: "Calder Print Pack", detail: "calderpack.test", fact: { value: "FSC, ISO 9001 · 4 weeks", source: "Trade fair listing" } },
 ].map((r, i) => ({ ...r, logo: <Glyph n={i} /> }));
 
-const EXTRA_NAMES = ["Consolidated Intermodal Freight and Warehousing Cooperative of the Upper Valley", "Larkspur Labs", "Corbel Analytics", "Pinemarsh", "Saltwind Cargo", "Umbra Optics", "Kettle & Co", "Vantage Loom", "Orchard Pay", "Basalt Systems", "Wren Mobility", "Juniper Ledger", "Cobalt Harbor", "Meridian Kilns", "Fathom Audio", "Granite Hollow", "Rookery Health", "Sable Maps", "Tallow Foods", "Ironbark AI", "Glasshouse Studio", "Halberd Security", "Ember Fields", "Quarry Lane", "Driftwood Travel", "Lumen Yard", "Otter Logistics", "Pepper Mill", "Cinder Grid", "Bramble Bank", "Aster Works", "Hollow Pine", "Signal Peak", "Tern Robotics"];
+const EXTRA_NAMES = ["Consolidated Folding Carton and Rigid Box Manufacturers Cooperative of the Upper Valley", "Larkspur Tubes", "Corbel Labels", "Pinemarsh Paper", "Saltwind Sacks", "Umbra Foils", "Kettle & Co", "Vantage Liners", "Orchard Wraps", "Basalt Boxes", "Wren Mailers", "Juniper Inks", "Cobalt Crates", "Meridian Glass", "Fathom Films", "Granite Pallets", "Rookery Bags", "Sable Tape", "Tallow Wax Paper", "Ironbark Cases", "Glasshouse Jars", "Halberd Seals", "Ember Cups", "Quarry Lane Tins", "Driftwood Trays", "Lumen Sleeves", "Otter Cushioning", "Pepper Mill Pouches", "Cinder Cans", "Bramble Twine", "Aster Cartons", "Hollow Pine Crates", "Signal Peak Labels", "Tern Envelopes"];
+
+const CERTS = ["FSC", "PEFC", "FSC, ISO 14001", "ISO 9001"];
 
 /** Forty rows for the many-rows case, one with a very long name. Every fifth one fails once. */
 export const MANY: (EnrichColumnRow & { fact: Fact })[] = [
-  ...ACCOUNTS.slice(0, 6),
+  ...ACCOUNTS.filter((r) => r.fact.value).slice(0, 6),
   ...EXTRA_NAMES.map((name, i) => ({
     id: `m${i}`,
     name,
     detail: `${name.toLowerCase().replace(/[^a-z]+/g, "")}.test`,
     logo: <Glyph n={i} />,
-    fact: { value: `${(i * 37) % 900 + 20} people · Series ${"ABCD"[i % 4]}, $${(i * 7) % 90 + 6}M (${["Feb", "May", "Sep", "Dec"][i % 4]} 2025)`, source: i % 2 ? "Press release" : "Company blog", flaky: i % 5 === 3 ? "Rate limited by the search provider" : undefined },
+    fact: { value: `${CERTS[i % 4]} · ${(i * 3) % 7 + 2} weeks`, source: i % 2 ? "Trade catalogue" : "Product sheet", flaky: i % 5 === 3 ? "Rate limited by the search provider" : undefined },
   })),
 ];
 
-const STEPS = ["Searching the web", "Reading", "Checking dates"];
+const STEPS = ["Looking up", "Reading", "Cross-checking"];
 
 /**
  * A stand-in for a real lookup: a few activity steps with a small, steady jitter per row, honouring the signal.
@@ -70,7 +72,7 @@ export function simulateEnrich(rows: (EnrichColumnRow & { fact: Fact })[], failR
     }
     if (!data) throw new Error("Row not found");
     if (attempt === 1 && (data.flaky || (seed % 10) / 10 < failRate)) throw new Error(data.flaky ?? "The page timed out");
-    if (!data.value) return { value: "2,050 people · Series D, $140M (Oct 2025)", source: { label: "Regional news", href: "https://example.com/news" } };
+    if (!data.value) return { value: "FSC, PEFC · 7 weeks, minimum order 5,000", source: { label: "Distributor listing", href: "https://example.com/distributor" } };
     return { value: data.value, source: { label: data.source, href: `https://example.com/${row.id}` } };
   };
 }

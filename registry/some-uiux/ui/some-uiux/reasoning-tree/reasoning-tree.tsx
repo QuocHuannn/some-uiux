@@ -137,7 +137,7 @@ export function ReasoningTree({
   speed = 1,
   controls = true,
   model = { name: "Lumen 4 Pro" },
-  title = "Tree of thoughts",
+  title = "Branch search",
   onAnswer,
   className,
   style,
@@ -216,7 +216,7 @@ export function ReasoningTree({
     if (s.kind === "prune") return `Depth ${s.depth}: kept ${plan.kept[s.depth - 1]!.map((id) => plan.nodes.get(id)!.label).join(", ")}.`;
     if (s.kind === "path") return "Drawing the best path.";
     const a = plan.answer ? plan.nodes.get(plan.answer)! : null;
-    return a ? `Answer found: ${a.label}, score ${a.score.toFixed(2)}.` : "";
+    return a ? `Solved. Best path ends at ${a.label}, score ${a.score.toFixed(2)}.` : "";
   };
 
   const latest = useRef({ describeStep, onAnswer, plan, beam, step, total });
@@ -325,7 +325,7 @@ export function ReasoningTree({
     if (beamProp === undefined) setInnerBeam(n);
     onBeamWidthChange?.(n);
     elapsed.current = 0;
-    setAnnounce(`Beam width ${n}. The search starts over.`);
+    setAnnounce(`Keeping ${n} ${n === 1 ? "path" : "paths"}. The search starts over.`);
     if (!reduced) setPlaying(true);
   };
 
@@ -417,7 +417,7 @@ export function ReasoningTree({
   const keptAt = (d: number) => (step >= plan.steps.findIndex((s) => s.kind === "prune" && s.depth === d) + 1 && plan.steps.some((s) => s.kind === "prune" && s.depth === d) ? plan.kept[d - 1]!.length : null);
 
   const statusIcon = { ready: <CircleDot />, searching: <span className="size-1.5 rounded-full bg-current" />, paused: <Pause />, found: <CircleCheck className="text-emerald-700 dark:text-emerald-400" /> }[status];
-  const statusLabel = { ready: "Ready", searching: "Searching", paused: "Paused", found: "Answer found" }[status];
+  const statusLabel = { ready: "Ready", searching: "Searching", paused: "Paused", found: "Solved" }[status];
 
   const nodeEl = (id: string) => {
     const n = plan.nodes.get(id) as ThoughtNode;
@@ -595,8 +595,8 @@ export function ReasoningTree({
             </Tooltip>
           </div>
           <div className="flex items-center gap-2.5">
-            <span className="text-[12.5px] text-muted-foreground">Beam width</span>
-            <SegmentedControl aria-label="Beam width" size="sm" value={String(beam)} onValueChange={setBeam} options={["1", "2", "3"].map((v) => ({ value: v, label: v }))} />
+            <span className="text-[12.5px] text-muted-foreground">Paths kept</span>
+            <SegmentedControl aria-label="Paths kept" size="sm" value={String(beam)} onValueChange={setBeam} options={["1", "2", "3"].map((v) => ({ value: v, label: v }))} />
           </div>
         </div>
       )}

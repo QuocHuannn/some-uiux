@@ -5,7 +5,7 @@ import { AiTranslate, type AiTranslateRequest } from "@/components/ui/some-uiux/
 import { Switch } from "@/components/ui/some-uiux/switch";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { ExamplePanel, PanelControls, PanelRow } from "@/components/docs/example-kit";
-import { ROUTE_UPDATE, streamVersion } from "./demo-data";
+import { HANDOVER_NOTE, streamVersion } from "./demo-data";
 
 export const title = "AI Translate";
 
@@ -21,7 +21,7 @@ export default function AiTranslateExample() {
   const translate = (request: AiTranslateRequest) => {
     const fail = failRef.current;
     if (fail) setFail(false);
-    return streamVersion(ROUTE_UPDATE, request, fail);
+    return streamVersion(HANDOVER_NOTE, request, fail);
   };
 
   return (
@@ -29,11 +29,11 @@ export default function AiTranslateExample() {
       <AiTranslate
         key={mode}
         className="mx-auto"
-        text={ROUTE_UPDATE.es!}
-        author={{ name: "Marisol Ortega", role: "Shift lead, Valencia" }}
-        timestamp="Mon 07:45"
+        text={HANDOVER_NOTE.es!}
+        author={{ name: "Joaquín Sala", role: "Night supervisor, Valencia" }}
+        timestamp="06:10"
         translate={mode === "stream" ? translate : undefined}
-        translations={mode === "ready" ? ROUTE_UPDATE : undefined}
+        translations={mode === "ready" ? HANDOVER_NOTE : undefined}
       />
       <ExamplePanel>
         <PanelControls>
@@ -50,7 +50,7 @@ export default function AiTranslateExample() {
             />
           </PanelRow>
           <PanelRow label="Failure">
-            <Switch checked={failNext} onCheckedChange={setFail} label="Fail the next translation" disabled={mode !== "stream"} />
+            <Switch checked={failNext} onCheckedChange={setFail} label="Make the next call fail" disabled={mode !== "stream"} />
           </PanelRow>
         </PanelControls>
       </ExamplePanel>
