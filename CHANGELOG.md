@@ -182,6 +182,18 @@ Every release of some-uiux, newest first.
   A whole reservation in one floating pill that reshapes for each step.
 - **Voice Recorder** `voice-recorder`
   A thread of voice notes with a composer that records real audio, asking for the microphone only when you press record.
+- **Cover Flow** `cover-flow`
+  A rail of pictures seen in depth that you drag, throw or step with keys.
+- **Folder Stack** `folder-stack`
+  A folder with its photos showing over its edge that drops open on hover or press.
+- **Photo Grid** `photo-grid`
+  A photo library you zoom through a few column counts, with a viewer, favourites and a filmstrip.
+- **Infinite Moodboard** `infinite-moodboard`
+  A board of photos that never runs out in any direction, dragged and thrown.
+- **Product Gallery** `product-gallery`
+  The photo and picker half of a product page: swipe, a magnifying lens, colours, sizes and a full-screen viewer.
+- **Gradient Mesh** `gradient-mesh`
+  An editor for soft mesh backgrounds, with Copy CSS and Save PNG.
 
 ### Changed
 
@@ -190,6 +202,7 @@ Every release of some-uiux, newest first.
 - **Agent Health** `agent-health` takes an optional `mark` (a logo or glyph before the name) and a 90-day period, and has a new Customer account example.
 - **Radar Chart** `radar-chart`: shapes unfold on first view and morph when a profile, its values or the scale change; `activeAxis` / `onActiveAxisChange` sync the axis being read with another view.
 - **Sankey Chart** `sankey-chart`: `trace="share"` fills each ribbon with the part that passed through the focused node, optional drifting particles with a Flow toggle, and new data morphs every node and ribbon.
+- **Lightbox** `lightbox`: `LightboxGallery` takes `layout="masonry"`, and `Lightbox` takes `gestures` (swipe, pull down to close, pinch to zoom) and `getOrigin` (the image grows from its tile and flies back). Without them it behaves as before.
 - **Goal Rings** `goal-rings` takes optional `days`, `day`, `defaultDay` and `onDayChange`: a row of small rings that switches the card between days, with a new Day picker example.
 - **Event Calendar** `event-calendar` takes an optional `tentative` flag per event: a dashed outline, and screen readers hear "not answered yet".
 - **Feature Voting** `feature-voting` takes optional `statusFilter` (status tabs with counts), `areas` (an area picker for new ideas) and `thread` with `onReply` and `currentUser` (comment threads opened in place), with a new filters-and-threads example. Without them it behaves as before.

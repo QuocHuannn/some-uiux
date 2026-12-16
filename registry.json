@@ -22417,6 +22417,156 @@
       ]
     },
     {
+      "name": "cover-flow",
+      "type": "registry:ui",
+      "title": "Cover Flow",
+      "description": "A rail of pictures seen in depth: one card faces you while the rest turn toward it and step back to either side, each on a soft floor shadow above a faint reflection. Drag and throw it, swipe sideways on a trackpad, click a side card or use the arrow keys.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/cover-flow/cover-flow.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/cover-flow/cover-flow.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-cover-flow-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateX(14px)"
+          }
+        },
+        "@keyframes su-cover-flow-rise-back": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateX(-14px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "folder-stack",
+      "type": "registry:ui",
+      "title": "Folder Stack",
+      "description": "A folder with its photos peeking over the rim. Hover or press it and the frosted front drops open while the photos rise into a fanned hand; press a photo to fly it into a preview over the stage and back.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/folder-stack/folder-stack.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/folder-stack/folder-stack.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-folder-stack-scrim": {
+          "from": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "photo-grid",
+      "type": "registry:ui",
+      "title": "Photo Grid",
+      "description": "A photo library you zoom through column counts with a pinch, Ctrl + scroll, the +/- keys or the size buttons, keeping the photo under your hand in place. Press a photo to grow it into a viewer with favourites, a filmstrip, swipe and pull down to close.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/photo-grid/photo-grid.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/photo-grid/photo-grid.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-photo-grid-pop": {
+          "0%": {
+            "transform": "scale(0.6)",
+            "opacity": "0",
+            "filter": "blur(2px)"
+          },
+          "60%": {
+            "transform": "scale(1.15)",
+            "opacity": "1",
+            "filter": "blur(0)"
+          }
+        }
+      }
+    },
+    {
+      "name": "product-gallery",
+      "type": "registry:ui",
+      "title": "Product Gallery",
+      "description": "The photo and picker half of a product page: a swipeable main photo with a magnifying lens, thumbnails, colour swatches whose photos fade in, sizes struck through when sold out in a colour, and a full-screen zoom viewer.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/product-gallery/product-gallery.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/product-gallery/product-gallery.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-product-gallery-in": {
+          "from": {
+            "opacity": "0",
+            "filter": "blur(8px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "infinite-moodboard",
+      "type": "registry:ui",
+      "title": "Infinite Moodboard",
+      "description": "A board of photos with no edges: drag and throw it, pan with a trackpad or wheel, or step it with the arrow keys; photos trail the movement by depth, and a press grows any photo to fill the frame.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/infinite-moodboard/infinite-moodboard.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/infinite-moodboard/infinite-moodboard.tsx"
+        }
+      ]
+    },
+    {
+      "name": "gradient-mesh",
+      "type": "registry:ui",
+      "title": "Gradient Mesh",
+      "description": "An editor for soft mesh gradients: drag colour points over a base, add them with a double-click, change their reach, recolour from swatches, add grain and let them drift on a seamless loop, then copy the CSS that paints the canvas or save a 2400px PNG.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/slider.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/gradient-mesh/gradient-mesh.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/gradient-mesh/gradient-mesh.tsx"
+        }
+      ]
+    },
+    {
       "name": "date-reel",
       "type": "registry:ui",
       "title": "Date Reel",

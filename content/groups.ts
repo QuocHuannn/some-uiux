@@ -984,6 +984,12 @@ export const GROUPS: GroupMeta[] = [
       "time-dial",
       "upload-queue",
       "video-player",
+      "cover-flow",
+      "folder-stack",
+      "photo-grid",
+      "infinite-moodboard",
+      "product-gallery",
+      "gradient-mesh",
       "data-grid",
       "column-browser",
       "easing-curves",
@@ -1475,7 +1481,13 @@ export const GROUPS: GroupMeta[] = [
       "lightbox",
       "upload-queue",
       "video-player",
-      "media-player"
+      "media-player",
+      "cover-flow",
+      "folder-stack",
+      "photo-grid",
+      "infinite-moodboard",
+      "product-gallery",
+      "gradient-mesh"
     ]
   },
   {
