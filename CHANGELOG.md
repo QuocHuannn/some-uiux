@@ -128,6 +128,14 @@ Every release of some-uiux, newest first.
   A features section that reads like a short walkthrough, its product card scrubbed by the scroll.
 - **Zoom Into UI** `zoom-into-ui`
   Scrolling pushes a camera deeper into a product screen in steps.
+- **Footer Marquee** `footer-marquee`
+  A marketing footer that ends with the brand name running past at display size.
+- **Manifesto Scroll** `manifesto-scroll`
+  A short manifesto set large on a pinned stage and read by scrolling.
+- **Offices Map** `offices-map`
+  A team's offices on a dotted world, lit where it is daytime now and dim where it is night.
+- **Seat Map** `seat-map`
+  Pick exact seats for a show from a plan drawn out of seat coordinates, then hold them while you pay.
 
 ### Changed
 

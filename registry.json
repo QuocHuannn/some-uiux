@@ -21412,6 +21412,158 @@
       ]
     },
     {
+      "name": "footer-marquee",
+      "type": "registry:block",
+      "title": "Footer Marquee",
+      "description": "A marketing footer that ends with the brand name running past at display size, filled and outlined in turn: page scroll speeds it up and leans it through springs, the scroll direction sets its heading, a sideways drag scrubs it and a release throws it, and the pointer slows it to a crawl. Link columns, text socials, the legal row, a live clock, Top of page and a pause toggle.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/home-link.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/footer-marquee/footer-marquee.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/footer-marquee/footer-marquee.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/marketing/footer-parts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/marketing/footer-parts.tsx"
+        }
+      ]
+    },
+    {
+      "name": "manifesto-scroll",
+      "type": "registry:block",
+      "title": "Manifesto Scroll",
+      "description": "A short manifesto set large on a pinned stage and read by scrolling: a reading head a few words wide eases words into place and darkens them through a spring, each finished sentence locks with a highlighter stroke on its marked phrase and a filled progress bar, and a signature draws itself at the end. Container or page scroll.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/manifesto-scroll/manifesto-scroll.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/manifesto-scroll/manifesto-scroll.tsx"
+        }
+      ]
+    },
+    {
+      "name": "offices-map",
+      "type": "registry:block",
+      "title": "Offices Map",
+      "description": "A dotted world map of a team's offices shaded by where the sun is up now: markers with live local times, open offices pulsing, arcs flying between them while in view, faint routes from the pointed office, and one card gliding on a spring with hours, offset from the viewer, faces and address. Under 620px the card sits under the map behind city buttons.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/offices-map/offices-map.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/offices-map/offices-map.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/offices-map/offices-map-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/offices-map/offices-map-data.ts"
+        },
+        {
+          "path": "registry/some-uiux/lib/some-uiux/world-land.ts",
+          "type": "registry:lib",
+          "target": "lib/some-uiux/world-land.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-offices-map-in": {
+          "from": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-offices-map-swap": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(3px)"
+          }
+        },
+        "@keyframes su-offices-map-fly": {
+          "0%": {
+            "strokeDashoffset": "1"
+          },
+          "55%": {
+            "strokeDashoffset": "0"
+          },
+          "100%": {
+            "strokeDashoffset": "-1"
+          }
+        },
+        "@keyframes su-offices-map-ping": {
+          "from": {
+            "opacity": "1",
+            "transform": "scale(0.4)"
+          },
+          "to": {
+            "opacity": "0",
+            "transform": "scale(2.2)"
+          }
+        },
+        "@keyframes su-offices-map-pulse": {
+          "from": {
+            "opacity": "0.7",
+            "transform": "scale(1)"
+          },
+          "to": {
+            "opacity": "0",
+            "transform": "scale(3)"
+          }
+        }
+      }
+    },
+    {
+      "name": "seat-map",
+      "type": "registry:ui",
+      "title": "Seat Map",
+      "description": "A seat picker for a show: a plan drawn from seat coordinates around a stage, coloured by price tier with taken, held-elsewhere and wheelchair places marked by shape; a spring camera for zoom and pan (buttons, keys, Ctrl or Cmd wheel, drag, pinch, tap to zoom on touch); price chips that dim other tiers and fly to theirs; and a summary with remove buttons, fees, a rolling total and a timed hold.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/seat-map/seat-map.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/seat-map/seat-map.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/seat-map/seat-map-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/seat-map/seat-map-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-seat-map-check": {
+          "from": {
+            "opacity": "0",
+            "transform": "scale(0.4)"
+          }
+        },
+        "@keyframes su-seat-map-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translate(-50%, -4px)"
+          }
+        }
+      }
+    },
+    {
       "name": "morph-nav",
       "type": "registry:ui",
       "title": "Morph Nav",
