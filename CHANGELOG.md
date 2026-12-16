@@ -174,6 +174,14 @@ Every release of some-uiux, newest first.
   A message composer that turns a pasted address into a link preview you can fold or remove.
 - **Sheet Stack** `sheet-stack`
   Nested sheets that stack with depth, close by dragging down and hand focus back level by level.
+- **Date Reel** `date-reel`
+  Pick a moment on turning reels, like setting an alarm on a phone.
+- **Time Dial** `time-dial`
+  Find a time that works across cities by turning one 24-hour dial.
+- **Booking Pill** `booking-pill`
+  A whole reservation in one floating pill that reshapes for each step.
+- **Voice Recorder** `voice-recorder`
+  A thread of voice notes with a composer that records real audio, asking for the microphone only when you press record.
 
 ### Changed
 
@@ -182,6 +190,7 @@ Every release of some-uiux, newest first.
 - **Agent Health** `agent-health` takes an optional `mark` (a logo or glyph before the name) and a 90-day period, and has a new Customer account example.
 - **Radar Chart** `radar-chart`: shapes unfold on first view and morph when a profile, its values or the scale change; `activeAxis` / `onActiveAxisChange` sync the axis being read with another view.
 - **Sankey Chart** `sankey-chart`: `trace="share"` fills each ribbon with the part that passed through the focused node, optional drifting particles with a Flow toggle, and new data morphs every node and ribbon.
+- **Goal Rings** `goal-rings` takes optional `days`, `day`, `defaultDay` and `onDayChange`: a row of small rings that switches the card between days, with a new Day picker example.
 - **Event Calendar** `event-calendar` takes an optional `tentative` flag per event: a dashed outline, and screen readers hear "not answered yet".
 - **Feature Voting** `feature-voting` takes optional `statusFilter` (status tabs with counts), `areas` (an area picker for new ideas) and `thread` with `onReply` and `currentUser` (comment threads opened in place), with a new filters-and-threads example. Without them it behaves as before.
 - New default labels and demo data in Model Card, Enrich Column, AI Translate, Avatar Upload, Morph Nav and Prize Wheel (for example Model Card's "Copy id", Enrich Column's "Refresh column", Avatar Upload's "5 MB max · PNG, JPG or WebP" hint, Morph Nav's "Book a demo"). Pass your own strings to keep the old wording.

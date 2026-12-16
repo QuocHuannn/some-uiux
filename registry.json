@@ -22417,6 +22417,78 @@
       ]
     },
     {
+      "name": "date-reel",
+      "type": "registry:ui",
+      "title": "Date Reel",
+      "description": "Pick a moment on turning drums, like setting an alarm on a phone. Day, hour, minute and AM/PM (or month, date and year, or the time alone) each sit on a curved reel you drag, flick, scroll, tap or turn with the keys, and every reel comes to rest on an entry inside the lens. A line above says the moment in words as the reels move, preset chips send them all to a saved moment, and a confirm button, if you want one, shows its own pending, done and failed states.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/date-reel/date-reel.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/date-reel/date-reel.tsx"
+        }
+      ]
+    },
+    {
+      "name": "booking-pill",
+      "type": "registry:block",
+      "title": "Booking Pill",
+      "description": "A whole reservation in one floating pill. Press it and it reshapes for each step: how many people, a strip of days you drag or step through, a grid of start times with the taken ones struck out, a ticket to check and confirm, and a booked line. The outline glides between the sizes while each step's content slides in from the side it came from, and Escape walks back. Availability and booking are your functions.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/booking-pill/booking-pill.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/booking-pill/booking-pill.tsx"
+        }
+      ]
+    },
+    {
+      "name": "voice-recorder",
+      "type": "registry:block",
+      "title": "Voice Recorder",
+      "description": "A thread of voice notes with a composer that records real audio. The microphone is asked for only when you press record; a bar then shows your level as it comes in with a timer, and stopping opens a review where you play, scrub, send or bin the take. Sent notes join the thread as bubbles that play and scrub too, one at a time. A refused or missing microphone leaves a plain sentence and a way to try again.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/live-waveform.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/voice-recorder/voice-recorder.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/voice-recorder/voice-recorder.tsx"
+        }
+      ]
+    },
+    {
+      "name": "time-dial",
+      "type": "registry:ui",
+      "title": "Time Dial",
+      "description": "Find a time that works across cities by turning one 24-hour dial. The home city's knob rides the outer track, every other city rides its own inner track at its local time, and a shaded arc on each track marks working hours, so a filled dot means that city is at work. Rows beside the dial give each city's time, offset and day; Best time jumps to the next moment with the most cities at work.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/time-dial/time-dial.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/time-dial/time-dial.tsx"
+        }
+      ]
+    },
+    {
       "name": "agent-loop",
       "type": "registry:ui",
       "title": "Agent Loop",

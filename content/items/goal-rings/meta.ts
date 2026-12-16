@@ -3,7 +3,7 @@ import type { ItemMeta } from "@/content/types";
 const meta: ItemMeta = {
   slug: "goal-rings",
   title: "Goal Rings",
-  description: "A compact card of progress rings, with a stat for each ring. Point at a ring or a stat to bring it forward; a ring past its goal laps the start.",
+  description: "A compact card of progress rings, with a stat for each ring. Point at a ring or a stat to bring it forward; a ring past its goal laps the start. Give it a few days and a row of small rings under the card switches between them.",
   section: "Blocks",
   category: "Analytics & Maps",
   usedFor: [
@@ -21,7 +21,8 @@ const meta: ItemMeta = {
       registry: [
         "goal-rings"
       ],
-    }
+    },
+    { title: "Day picker", controls: [], registry: ["goal-rings"] }
   ],
   registry: [
     "goal-rings"
@@ -55,6 +56,17 @@ const meta: ItemMeta = {
           name: "onSelect",
           type: "(index, goal) => void",
           description: "Makes the rings and the stats pressable."
+        },
+        {
+          name: "days",
+          type: "{ id, short, label, values: number[] }[]",
+          description: "Adds a row of days under the card, each drawn as small rings. values line up with goals by index; the picked day's values replace each goal's value, and its label fills the description line when description is not given."
+        },
+        {
+          name: "day / defaultDay / onDayChange",
+          type: "string / string / (id) => void",
+          default: "last day",
+          description: "The picked day, controlled or not."
         }
       ]
     }
@@ -64,7 +76,8 @@ const meta: ItemMeta = {
     "Lists a stat for each ring beside it: swatch, label, value, goal and percent. Below about 360px wide the stats go under the rings.",
     "Pointing at or focusing a ring, or its stat, brings that ring forward and dims the others. The matching stat highlights too.",
     "Laps the start when a goal is beaten, with a soft shadow on the arc's end, and writes the mean progress in the hole with each ring capped at 100%.",
-    "Reaches every ring by keyboard: arrow keys read a ring, Tab reaches the stats, and each stat says its value, goal and percent to screen readers."
+    "Reaches every ring by keyboard: arrow keys read a ring, Tab reaches the stats, and each stat says its value, goal and percent to screen readers.",
+    "With days, a radiogroup of small rings sits under the card with one tab stop: arrows move and pick, Home and End go to the ends, each day is read by its full label; switching days sweeps the rings and rolls the numbers to the new values."
   ],
   states: [
     {
