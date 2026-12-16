@@ -36,6 +36,13 @@ export interface LightboxProps {
   zoom?: boolean;
   /** Extra buttons in the top bar, before Download and Close. */
   actions?: (image: LightboxImage, index: number) => ReactNode;
+  /**
+   * Touch-style gestures: a sideways swipe follows the finger, a pull down closes, and a two-finger pinch zooms in and
+   * out. Default false.
+   */
+  gestures?: boolean;
+  /** The element each image opens from and returns to (its thumbnail). The image grows out of it and flies back. */
+  getOrigin?: (index: number) => HTMLElement | null;
   className?: string;
 }
 
@@ -43,7 +50,8 @@ const MOTION = `
 [data-su-lightbox]{opacity:1;transition:opacity var(--su-dur,180ms) var(--su-ease-out,cubic-bezier(.22,1,.36,1)),overlay var(--su-dur,180ms) allow-discrete,display var(--su-dur,180ms) allow-discrete}
 [data-su-lightbox]:not([open]){opacity:0;transition-duration:var(--su-dur-fast,120ms)}
 @starting-style{[data-su-lightbox][open]{opacity:0}}
-[data-su-lightbox]::backdrop{background:rgb(0 0 0/.92)}
+[data-su-lightbox]::backdrop{background:rgb(0 0 0/calc(.92*var(--su-lightbox-dim,1)))}
+[data-su-lightbox-img][data-flight]{animation:none}
 [data-su-lightbox-img]{animation:su-lightbox-in var(--su-dur,180ms) var(--su-ease-out,cubic-bezier(.22,1,.36,1))}
 @media (prefers-reduced-motion:reduce){[data-su-lightbox],[data-su-lightbox]:not([open]){transition-duration:0s!important}[data-su-lightbox-img]{animation:none}}
 `;
@@ -60,7 +68,7 @@ const CTRL = cn(
  * One image at a time over the page, with the rest of the set a key away. Built on the native dialog element,
  * so focus stays inside, Escape closes it and focus goes back to the thumbnail that opened it.
  */
-export function Lightbox({ images, index, onIndexChange, loop = true, thumbnails, zoom = true, actions, className }: LightboxProps) {
+export function Lightbox({ images, index, onIndexChange, loop = true, thumbnails, zoom = true, actions, gestures = false, getOrigin, className }: LightboxProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -77,12 +85,71 @@ export function Lightbox({ images, index, onIndexChange, loop = true, thumbnails
   const drag = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
   const moved = useRef(false);
 
+  const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const shownAt = useRef<number | null>(null);
+  const closingRef = useRef(false);
+  // The backdrop fade of the last flight back holds its end state until the next opening clears it.
+  const backdropFade = useRef<Animation | null>(null);
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (i !== null && !d.open) d.showModal();
-    if (i === null && d.open) d.close();
+    if (i !== null && !d.open) {
+      backdropFade.current?.cancel();
+      backdropFade.current = null;
+      d.showModal();
+      d.style.removeProperty("--su-lightbox-dim");
+      closingRef.current = false;
+      // Grow out of the thumbnail it opened from.
+      const tile = getOrigin?.(i);
+      const img = imgRef.current;
+      if (tile && img && !reducedMotion()) {
+        const a = tile.getBoundingClientRect();
+        const b = img.getBoundingClientRect();
+        if (b.width && a.width) {
+          img.closest<HTMLElement>("[data-su-lightbox-img]")?.setAttribute("data-flight", "");
+          img.animate([{ transform: `translate(${a.left + a.width / 2 - (b.left + b.width / 2)}px, ${a.top + a.height / 2 - (b.top + b.height / 2)}px) scale(${a.width / b.width}, ${a.height / b.height})` }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.22,1,.36,1)" });
+        }
+      }
+    }
+    if (i !== null) shownAt.current = i;
+    if (i === null && d.open) {
+      d.close();
+      // The native dialog hands focus back to the tile that opened it; with getOrigin the image flew back to the tile
+      // of the image showing last, so focus lands there instead.
+      const back = shownAt.current !== null ? getOrigin?.(shownAt.current) : null;
+      if (back && back !== document.activeElement) back.focus();
+    }
+    // getOrigin is read once per opening.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i]);
+
+  /** Close; with getOrigin the image first flies back to the thumbnail of the image now showing. */
+  const requestClose = () => {
+    if (closingRef.current) return;
+    const tile = i !== null ? getOrigin?.(i) : null;
+    const img = imgRef.current;
+    if (!tile || !img || reducedMotion()) return onIndexChange(null);
+    const a = tile.getBoundingClientRect();
+    const b = img.getBoundingClientRect();
+    const onScreen = a.bottom > 0 && a.top < innerHeight && a.width > 0;
+    if (!onScreen || !b.width) return onIndexChange(null);
+    closingRef.current = true;
+    const from = getComputedStyle(img).transform;
+    const run = img.animate(
+      [{ transform: from === "none" ? "none" : from }, { transform: `translate(${a.left + a.width / 2 - (b.left + b.width / 2)}px, ${a.top + a.height / 2 - (b.top + b.height / 2)}px) scale(${a.width / b.width}, ${a.height / b.height})` }],
+      { duration: 280, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" },
+    );
+    try {
+      backdropFade.current = ref.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, pseudoElement: "::backdrop", fill: "forwards" }) ?? null;
+    } catch {
+      /* No ::backdrop animation support: the dialog's own fade covers it. */
+    }
+    run.onfinish = () => {
+      closingRef.current = false;
+      onIndexChange(null);
+      run.cancel();
+    };
+  };
 
   // A new image starts unzoomed.
   const [prevI, setPrevI] = useState(i);
@@ -119,19 +186,75 @@ export function Lightbox({ images, index, onIndexChange, loop = true, thumbnails
     setZoomed((z) => !z);
   };
 
-  // Drag pans a zoomed image; a horizontal swipe on an unzoomed one changes image.
+  // Drag pans a zoomed image; a horizontal swipe on an unzoomed one changes image. With gestures the swipe follows the
+  // finger, a pull down closes and two fingers pinch the zoom.
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ d0: number } | null>(null);
+  const axis = useRef<"x" | "y" | null>(null);
+  const samples = useRef<{ x: number; y: number; t: number }[]>([]);
+  const spread = () => {
+    const [a, b] = [...pointers.current.values()];
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+  };
+  const setFollow = (el: HTMLElement, x: number, y: number) => {
+    el.style.transition = "none";
+    el.style.transform = x || y ? `translate(${x}px, ${y}px) scale(${1 - Math.min(0.2, Math.max(0, y) / 2000)})` : "";
+    ref.current?.style.setProperty("--su-lightbox-dim", String(1 - Math.min(0.7, Math.max(0, y) / 400)));
+  };
+  const settleFollow = (el: HTMLElement) => {
+    el.style.transition = reducedMotion() ? "none" : "transform 220ms cubic-bezier(.22,1,.36,1)";
+    el.style.transform = "";
+    ref.current?.style.removeProperty("--su-lightbox-dim");
+  };
+
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
+    if (gestures) {
+      pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.current.size === 2) {
+        pinch.current = { d0: spread() };
+        drag.current = null;
+        setFollow(e.currentTarget, 0, 0);
+        return;
+      }
+    }
     drag.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y };
     moved.current = false;
+    axis.current = null;
+    samples.current = [{ x: e.clientX, y: e.clientY, t: e.timeStamp }];
   };
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (gestures && pointers.current.has(e.pointerId)) {
+      pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const pz = pinch.current;
+      if (pz && pz.d0) {
+        const ratio = spread() / pz.d0;
+        const [a, b] = [...pointers.current.values()];
+        if (!zoomed && ratio > 1.25 && a && b && imgRef.current) {
+          toggleZoom((a.x + b.x) / 2, (a.y + b.y) / 2, imgRef.current);
+          pz.d0 = spread();
+        } else if (zoomed && ratio < 0.8) {
+          toggleZoom();
+          pz.d0 = spread();
+        }
+        return;
+      }
+    }
     const d = drag.current;
     if (!d) return;
     if (!moved.current && Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 4) {
       moved.current = true;
       // Capture only once it is a drag, so a plain click still lands on what was clicked.
       e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    if (gestures && !zoomed && moved.current) {
+      const dx = e.clientX - d.x;
+      const dy = e.clientY - d.y;
+      axis.current ??= Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
+      samples.current.push({ x: e.clientX, y: e.clientY, t: e.timeStamp });
+      if (samples.current.length > 8) samples.current.shift();
+      if (!reducedMotion()) setFollow(e.currentTarget, axis.current === "x" ? dx : 0, axis.current === "y" ? Math.max(0, dy) + (dy < 0 ? -Math.min(24, -dy / 4) : 0) : 0);
+      return;
     }
     if (!zoomed || !moved.current) return;
     setPanning(true);
@@ -143,12 +266,33 @@ export function Lightbox({ images, index, onIndexChange, loop = true, thumbnails
     setPan({ x: clampTo(d.px + e.clientX - d.x, w, origin.x), y: clampTo(d.py + e.clientY - d.y, h, origin.y) });
   };
   const onPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (gestures) {
+      pointers.current.delete(e.pointerId);
+      if (pinch.current) {
+        if (pointers.current.size < 2) pinch.current = null;
+        drag.current = null;
+        return;
+      }
+    }
     const d = drag.current;
     drag.current = null;
     setPanning(false);
     if (!d || zoomed || i === null) return;
     const dx = e.clientX - d.x;
-    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(e.clientY - d.y)) go(i + (dx < 0 ? 1 : -1));
+    const dy = e.clientY - d.y;
+    if (gestures && moved.current) {
+      const first = samples.current.find((p) => e.timeStamp - p.t <= 80);
+      const last = samples.current.at(-1);
+      const vy = first && last && last.t > first.t ? (last.y - first.y) / (last.t - first.t) : 0;
+      if (axis.current === "y" && (dy > 120 || (dy > 24 && vy > 0.5))) {
+        // Keep the pulled pose: the flight back to the thumbnail starts from it.
+        requestClose();
+        if (!getOrigin) settleFollow(e.currentTarget);
+        return;
+      }
+      settleFollow(e.currentTarget);
+    }
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) go(i + (dx < 0 ? 1 : -1));
   };
 
   return (
@@ -162,7 +306,7 @@ export function Lightbox({ images, index, onIndexChange, loop = true, thumbnails
         aria-labelledby={titleId}
         onCancel={(e) => {
           e.preventDefault();
-          onIndexChange(null);
+          requestClose();
         }}
         onClose={() => {
           if (i !== null) onIndexChange(null);
@@ -208,7 +352,7 @@ export function Lightbox({ images, index, onIndexChange, loop = true, thumbnails
                     </svg>
                   </a>
                 )}
-                <button type="button" className={CTRL} aria-label="Close" onClick={() => onIndexChange(null)}>
+                <button type="button" className={CTRL} aria-label="Close" onClick={requestClose}>
                   <svg {...G}>
                     <path d="M4 4l8 8M12 4l-8 8" />
                   </svg>
@@ -220,7 +364,7 @@ export function Lightbox({ images, index, onIndexChange, loop = true, thumbnails
               className="relative min-h-0 flex-1 touch-none select-none overflow-hidden"
               onClick={(e) => {
                 // A click on the empty stage (not the image, not a control) closes, like a backdrop.
-                if (e.target === e.currentTarget) onIndexChange(null);
+                if (e.target === e.currentTarget) requestClose();
               }}
             >
               <div
@@ -228,14 +372,17 @@ export function Lightbox({ images, index, onIndexChange, loop = true, thumbnails
                 data-su-lightbox-img
                 className="absolute inset-0 flex items-center justify-center px-3 sm:px-16"
                 onClick={(e) => {
-                  if (e.target === e.currentTarget && !moved.current) onIndexChange(null);
+                  if (e.target === e.currentTarget && !moved.current) requestClose();
                 }}
                 onPointerDown={onPointerDown}
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}
-                onPointerCancel={() => {
+                onPointerCancel={(e) => {
                   drag.current = null;
+                  pinch.current = null;
+                  pointers.current.clear();
                   setPanning(false);
+                  if (gestures) settleFollow(e.currentTarget);
                 }}
               >
                 <img
@@ -332,43 +479,89 @@ export function Lightbox({ images, index, onIndexChange, loop = true, thumbnails
   );
 }
 
-export interface LightboxGalleryProps extends Omit<LightboxProps, "index" | "onIndexChange"> {
+export interface LightboxGalleryProps extends Omit<LightboxProps, "index" | "onIndexChange" | "getOrigin"> {
   /** Names the grid for screen readers. */
   label: string;
   /** Columns from 640px up; phones get two. Default 3. */
   columns?: 2 | 3 | 4;
-  /** Tile shape. Default "4 / 3". */
+  /** Tile shape for the "grid" layout. Default "4 / 3". */
   aspectRatio?: string;
+  /**
+   * "grid": even tiles cropped to aspectRatio. "masonry": columns of tiles at each image's own shape (from width and
+   * height), and the image grows out of its tile and flies back to the tile of the image showing when it closes.
+   * Default "grid".
+   */
+  layout?: "grid" | "masonry";
   gridClassName?: string;
 }
 
+/** Images dealt into `k` columns, each to the shortest so far, so the columns end near the same height. */
+function masonryColumns(images: readonly LightboxImage[], k: number) {
+  const cols: number[][] = Array.from({ length: k }, () => []);
+  const heights = new Array<number>(k).fill(0);
+  images.forEach((im, n) => {
+    const shortest = heights.indexOf(Math.min(...heights));
+    cols[shortest]?.push(n);
+    heights[shortest] = (heights[shortest] ?? 0) + (im.width && im.height ? im.height / im.width : 0.75) + 0.04;
+  });
+  return cols;
+}
+
 /** A grid of thumbnails that opens each image in a Lightbox. */
-export function LightboxGallery({ label, columns = 3, aspectRatio = "4 / 3", gridClassName, images, ...props }: LightboxGalleryProps) {
+export function LightboxGallery({ label, columns = 3, aspectRatio = "4 / 3", layout = "grid", gridClassName, images, gestures, ...props }: LightboxGalleryProps) {
   const [index, setIndex] = useState<number | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const masonry = layout === "masonry";
+  // The visible tile for an image (phones and wider screens each have their own set of columns).
+  const getOrigin = (n: number) => [...(listRef.current?.querySelectorAll<HTMLElement>(`[data-su-tile="${n}"]`) ?? [])].find((el) => el.offsetParent !== null) ?? null;
+  const tile = (im: LightboxImage, n: number) => (
+    <button
+      type="button"
+      data-su-tile={n}
+      aria-label={`Open ${im.alt}`}
+      aria-haspopup="dialog"
+      onClick={() => setIndex(n)}
+      className={cn("group/tile block w-full overflow-hidden rounded-lg border bg-muted", focusRing)}
+      style={{ aspectRatio: masonry && im.width && im.height ? `${im.width} / ${im.height}` : aspectRatio }}
+    >
+      <img
+        src={im.thumb ?? im.src}
+        alt=""
+        loading="lazy"
+        className="size-full object-cover transition-transform duration-(--su-dur) ease-(--su-ease-out) group-hover/tile:scale-[1.03] motion-reduce:transition-none"
+      />
+    </button>
+  );
   return (
     <>
-      <ul aria-label={label} className={cn("grid grid-cols-2 gap-2", columns === 3 ? "sm:grid-cols-3" : columns === 4 ? "sm:grid-cols-4" : "", gridClassName)}>
-        {images.map((im, n) => (
-          <li key={im.id}>
-            <button
-              type="button"
-              aria-label={`Open ${im.alt}`}
-              aria-haspopup="dialog"
-              onClick={() => setIndex(n)}
-              className={cn("group/tile block w-full overflow-hidden rounded-lg border bg-muted", focusRing)}
-              style={{ aspectRatio }}
-            >
-              <img
-                src={im.thumb ?? im.src}
-                alt=""
-                loading="lazy"
-                className="size-full object-cover transition-transform duration-(--su-dur) ease-(--su-ease-out) group-hover/tile:scale-[1.03] motion-reduce:transition-none"
-              />
-            </button>
-          </li>
-        ))}
-      </ul>
-      <Lightbox images={images} index={index} onIndexChange={setIndex} {...props} />
+      {masonry ? (
+        <div ref={listRef} className={gridClassName}>
+          {[2, columns].map((k, v) => (
+            <div key={k + "-" + v} role="list" aria-label={label} className={cn("gap-2", v === 0 ? "flex sm:hidden" : "hidden sm:flex")}>
+              {masonryColumns(images, k).map((col, c) => (
+                // Columns are layout only; the images are the list's items.
+                <div key={c} role="none" className="flex min-w-0 flex-1 flex-col gap-2">
+                  {col.map((n) => {
+                    const im = images[n];
+                    return im ? (
+                      <div key={im.id} role="listitem">
+                        {tile(im, n)}
+                      </div>
+                    ) : null;
+                  })}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <ul aria-label={label} className={cn("grid grid-cols-2 gap-2", columns === 3 ? "sm:grid-cols-3" : columns === 4 ? "sm:grid-cols-4" : "", gridClassName)}>
+          {images.map((im, n) => (
+            <li key={im.id}>{tile(im, n)}</li>
+          ))}
+        </ul>
+      )}
+      <Lightbox images={images} index={index} onIndexChange={setIndex} gestures={gestures ?? masonry} getOrigin={masonry ? getOrigin : undefined} {...props} />
     </>
   );
 }
