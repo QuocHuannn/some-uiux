@@ -50,6 +50,16 @@ Every release of some-uiux, newest first.
   Signup cohorts read two ways from one dataset: a shaded grid and retention curves with a size-weighted mean.
 - **Journey Flow** `journey-flow`
   Where people go between the steps of a funnel, as a Sankey from the first visit to an outcome.
+- **AI Feature Launch** `ai-feature-launch`
+  The card people see the first time they open your product after an AI feature ships.
+- **AI Search Bar** `ai-search-bar`
+  Search and a short answer in one card.
+- **AI Setup Wizard** `ai-setup-wizard`
+  One card that takes an admin from nothing to a working assistant in three steps.
+- **Call Insights** `call-insights`
+  Everything a seller or their manager needs from a recorded call, on one card.
+- **Lead Scoring** `lead-scoring`
+  A short queue of new leads with the best fits on top.
 
 ### Changed
 

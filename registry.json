@@ -19764,6 +19764,216 @@
       }
     },
     {
+      "name": "ai-feature-launch",
+      "type": "registry:block",
+      "title": "AI Feature Launch",
+      "description": "The card people meet the first time a new AI feature ships: a small looping preview per step above a title, a sentence and three benefits, page dots that advance on their own until the reader takes over, a workspace switch that saves optimistically with cancel and rollback, and primary and secondary actions.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json",
+        "https://someuiux.ventrarocket.vn/r/shimmer-text.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ai-feature-launch/ai-feature-launch.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ai-feature-launch/ai-feature-launch.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ai-feature-launch/ai-feature-launch-demos.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ai-feature-launch/ai-feature-launch-demos.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-ai-feature-launch-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(2px)"
+          }
+        },
+        "@keyframes su-ai-feature-launch-out": {
+          "to": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "ai-search-bar",
+      "type": "registry:block",
+      "title": "AI Search Bar",
+      "description": "Search and a short cited answer in one card: grouped results with every keystroke and the typed words marked, an answer row that streams a few sentences on Tab, numbered citations that badge and light their results, recent searches and questions to try, combobox keyboard control and a fixed-size body.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json",
+        "https://someuiux.ventrarocket.vn/r/kbd.json",
+        "https://someuiux.ventrarocket.vn/r/shimmer-text.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ai-search-bar/ai-search-bar.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ai-search-bar/ai-search-bar.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ai-search-bar/ai-search-bar-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ai-search-bar/ai-search-bar-utils.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-ai-search-bar-fade": {
+          "from": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "ai-setup-wizard",
+      "type": "registry:block",
+      "title": "AI Setup Wizard",
+      "description": "Three steps from nothing to a live assistant: connect knowledge sources and watch each sync with cancel, remove and retry, choose a model, a tone and guardrails, ask a test question that streams back with numbered citations, then go live with a drawn check and a summary while the header turns from Draft to Live.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json",
+        "https://someuiux.ventrarocket.vn/r/shimmer-text.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ai-setup-wizard/ai-setup-wizard.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ai-setup-wizard/ai-setup-wizard.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ai-setup-wizard/ai-setup-wizard-data.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ai-setup-wizard/ai-setup-wizard-data.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-ai-setup-wizard-fade": {
+          "from": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-ai-setup-wizard-draw": {
+          "from": {
+            "stroke-dashoffset": "1"
+          },
+          "to": {
+            "stroke-dashoffset": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "call-insights",
+      "type": "registry:block",
+      "title": "Call Insights",
+      "description": "A recorded sales call on one card: talk time by speaker and side, pricing, competitor and objection moments on a timeline with a playable quote and a seekable waveform, a summary that streams once and copies, and next steps with owners whose completion lowers the deal-risk label.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/checkbox.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json",
+        "https://someuiux.ventrarocket.vn/r/shimmer-text.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/call-insights/call-insights.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/call-insights/call-insights.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/call-insights/call-insights-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/call-insights/call-insights-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-call-insights-reveal": {
+          "from": {
+            "transform": "scaleX(0)"
+          }
+        },
+        "@keyframes su-call-insights-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(2px)"
+          }
+        },
+        "@keyframes su-call-insights-fade": {
+          "from": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "lead-scoring",
+      "type": "registry:block",
+      "title": "Lead Scoring",
+      "description": "A queue of new leads ranked by a model's fit score: company, person, a score ring that counts into place and a one-line reason per row. Rows glide into a new order on sort or rescore and open in place to signals, weighted factor bars and a send-to-pipeline or sequence action with done and retry states.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/shimmer-text.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/lead-scoring/lead-scoring.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/lead-scoring/lead-scoring.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/lead-scoring/lead-scoring-data.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/lead-scoring/lead-scoring-data.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-lead-scoring-bar": {
+          "from": {
+            "transform": "scaleX(0)"
+          }
+        }
+      }
+    },
+    {
       "name": "morph-nav",
       "type": "registry:ui",
       "title": "Morph Nav",

@@ -36,6 +36,8 @@ export const GROUPS: GroupMeta[] = [
       "two-factor-setup",
       "member-roles-table",
       "onboarding-steps",
+      "ai-feature-launch",
+      "ai-setup-wizard",
       "permission-matrix"
     ]
   },
@@ -371,7 +373,9 @@ export const GROUPS: GroupMeta[] = [
       "enrichment-panel",
       "deal-pipeline",
       "record-timeline",
+      "call-insights",
       "lead-score",
+      "lead-scoring",
       "ai-email-draft",
       "import-upload",
       "column-mapper",
@@ -566,6 +570,8 @@ export const GROUPS: GroupMeta[] = [
       "milestone-track",
       "office-walkthrough",
       "onboarding-steps",
+      "ai-feature-launch",
+      "ai-setup-wizard",
       "payment-form",
       "permission-matrix",
       "permission-request",
@@ -593,7 +599,8 @@ export const GROUPS: GroupMeta[] = [
       "reasoning-tree",
       "mixture-of-experts",
       "speculative-decoding",
-      "prompt-cache"
+      "prompt-cache",
+      "ai-search-bar"
     ],
   },
   {
@@ -957,6 +964,7 @@ export const GROUPS: GroupMeta[] = [
       "changelog-feed",
       "changelog-timeline",
       "search-results",
+      "ai-search-bar",
       "help-center",
       "catalog-grid",
       "legal-page",
@@ -973,7 +981,9 @@ export const GROUPS: GroupMeta[] = [
       "enrichment-panel",
       "deal-pipeline",
       "record-timeline",
+      "call-insights",
       "lead-score",
+      "lead-scoring",
       "ai-email-draft",
       "import-upload",
       "column-mapper",
