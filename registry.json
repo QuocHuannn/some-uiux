@@ -20260,6 +20260,261 @@
       }
     },
     {
+      "name": "agent-run",
+      "type": "registry:ui",
+      "title": "Agent Run",
+      "description": "One coding agent on one task in a single card: steps arrive as they start with the current one shimmering, tool steps open to their input and output, and the agent halts on a per-file diff until you approve it or send it back with a note. At the end the steps shrink to one line and a result lists the closing message, changed files, checks and a pull request button.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json",
+        "https://someuiux.ventrarocket.vn/r/tooltip.json",
+        "https://someuiux.ventrarocket.vn/r/shimmer-text.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/agent-run/agent-run.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/agent-run/agent-run.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/agent-run/agent-run-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/agent-run/agent-run-data.ts"
+        }
+      ]
+    },
+    {
+      "name": "agent-orchestrator",
+      "type": "registry:ui",
+      "title": "Agent Orchestrator",
+      "description": "A lead model splits a goal into subtasks, sends each to a worker lane and merges the returns into one summary: plan lines grow in, packets run down the connectors on dispatch and back on return, and every lane shows its model, current tool, a streaming output line, tokens, cost and time. A live limit queues extra lanes, failed calls count down to a retry, and the totals compare wall time with running the subtasks in turn.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json",
+        "https://someuiux.ventrarocket.vn/r/shimmer-text.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/agent-orchestrator/agent-orchestrator.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/agent-orchestrator/agent-orchestrator.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/agent-orchestrator/agent-orchestrator-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/agent-orchestrator/agent-orchestrator-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-agent-orchestrator-in": {
+          "from": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-agent-orchestrator-grow": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(-3px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "agent-tasks",
+      "type": "registry:ui",
+      "title": "Agent Tasks",
+      "description": "A list for background coding agents: a composer takes the job, repository, branch and model, and each task becomes a card that moves from queued through setup and a live step to waiting for review with its diff stat, files, checks and a pull request button. Filters with rolling counts, cards that open to their step log and changed files, and cancel, retry and archive with undo.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/kbd.json",
+        "https://someuiux.ventrarocket.vn/r/menu.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json",
+        "https://someuiux.ventrarocket.vn/r/tooltip.json",
+        "https://someuiux.ventrarocket.vn/r/shimmer-text.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/agent-tasks/agent-tasks.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/agent-tasks/agent-tasks.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/agent-tasks/agent-tasks-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/agent-tasks/agent-tasks-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-agent-tasks-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(2px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "eval-run",
+      "type": "registry:ui",
+      "title": "Eval Run",
+      "description": "Score a new version of an LLM feature on its eval suite against the version before: a cell per case fills by category as the judge grades it, the pass rate counts up beside the baseline, spend, duration and a history line sit beside it, and the cases sort into newly failing, newly passing and still failing, each opening to both outputs with a word diff, rubric scores and triage.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/eval-run/eval-run.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/eval-run/eval-run.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/eval-run/eval-run-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/eval-run/eval-run-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-eval-run-breathe": {
+          "50%": {
+            "opacity": "0.45"
+          }
+        },
+        "@keyframes su-eval-run-pop": {
+          "from": {
+            "opacity": "0",
+            "transform": "scale(0.4)"
+          }
+        },
+        "@keyframes su-eval-run-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(3px)"
+          }
+        },
+        "@keyframes su-eval-run-draw": {
+          "from": {
+            "stroke-dashoffset": "1"
+          }
+        }
+      }
+    },
+    {
+      "name": "knowledge-base",
+      "type": "registry:ui",
+      "title": "Knowledge Base",
+      "description": "The admin card behind a retrieval assistant: sources parse, chunk, embed and index on a segmented bar with climbing counts, failures say why with Retry or Remove, and a second view tries a question, listing the top chunks with source, matched words and scores, reordering them in place when the reranker is on and opening each between its neighbours. Settings for chunking, top k, hybrid search, reranking and the embedding model sit in a popover.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/menu.json",
+        "https://someuiux.ventrarocket.vn/r/popover.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/slider.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/knowledge-base/knowledge-base.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/knowledge-base/knowledge-base.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/knowledge-base/knowledge-base-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/knowledge-base/knowledge-base-data.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-knowledge-base-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(-3px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "agent-gallery",
+      "type": "registry:ui",
+      "title": "Agent Gallery",
+      "description": "A catalog card of ready-made AI agents filtered by team and searched by agent, app or model, with a sample run preview and an install flow inside each fixed-height card: choose a workspace, read what each app may do, watch the apps connect one by one and get a check, or see why it failed with Try again.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/agent-gallery/agent-gallery.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/agent-gallery/agent-gallery.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/agent-gallery/agent-gallery-data.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/agent-gallery/agent-gallery-data.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-agent-gallery-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(2px)"
+          }
+        },
+        "@keyframes su-agent-gallery-check": {
+          "from": {
+            "opacity": "0",
+            "transform": "scale(0.6)"
+          }
+        }
+      }
+    },
+    {
       "name": "morph-nav",
       "type": "registry:ui",
       "title": "Morph Nav",

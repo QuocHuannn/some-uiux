@@ -72,6 +72,18 @@ Every release of some-uiux, newest first.
   A research thread you can watch work.
 - **Prompt Studio** `prompt-studio`
   A single card for the person who owns the prompt behind one AI feature.
+- **Agent Run** `agent-run`
+  One coding agent working through one task, in a single card.
+- **Agent Tasks** `agent-tasks`
+  Where people hand coding jobs to background agents and come back for the results.
+- **Agent Orchestrator** `agent-orchestrator`
+  A lead model breaks a goal into subtasks, sends each one to a worker lane and folds what comes back into a single summary.
+- **Eval Run** `eval-run`
+  Grade the next release of an LLM feature across its eval suite and compare it with the version before, in one card.
+- **Knowledge Base** `knowledge-base`
+  The admin card behind a retrieval assistant.
+- **Agent Gallery** `agent-gallery`
+  A catalog of ready-made AI agents that people can install right from the card.
 
 ### Changed
 
