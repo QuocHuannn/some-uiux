@@ -22985,6 +22985,182 @@
       }
     },
     {
+      "name": "dot-lens",
+      "type": "registry:block",
+      "title": "Dot Lens",
+      "description": "A dot grid that swells away from the pointer like a magnifier, each dot on its own soft spring so it wobbles back into line, and a ring that rolls out from every click or tap. Dots inside the lens and under a ring grow and take the accent colour. Canvas; sleeps when nothing moves.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/backgrounds-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/backgrounds/dot-lens.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/backgrounds/dot-lens.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ink-fluid",
+      "type": "registry:block",
+      "title": "Ink Fluid",
+      "description": "A live fluid simulation behind your content: the pointer stirs soft ink that curls into wisps, drifts, and fades within a few seconds. Fresh ink carries a tint that greys as it spreads, and a slow stir keeps it breathing when nobody is touching it. WebGL2, a still composed frame under reduced motion, and a plain background where WebGL2 is missing.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/backgrounds-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/backgrounds/ink-fluid.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/backgrounds/ink-fluid.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/backgrounds/ink-fluid-sim.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/backgrounds/ink-fluid-sim.ts"
+        }
+      ]
+    },
+    {
+      "name": "image-trail",
+      "type": "registry:ui",
+      "title": "Image Trail",
+      "description": "An area that scatters photos in the pointer's wake. Each photo pops in where the pointer is, leans with the direction it was moving, drifts on a little with that momentum, then shrinks and fades. Photos come in the order you give, from a small pool of reused nodes, so a long sweep never grows the page.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/image-trail/image-trail.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/image-trail/image-trail.tsx"
+        }
+      ]
+    },
+    {
+      "name": "gravity-well",
+      "type": "registry:ui",
+      "title": "Gravity Well",
+      "description": "A grid of tiles that sags toward the pointer like a sheet with a weight on it: nearby tiles lean in, shrink, dim and slip under their neighbours, each on its own loose spring so a quick move leaves a wobble behind. A click, a tap or Space sends a shockwave rolling out through the grid.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/gravity-well/gravity-well.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/gravity-well/gravity-well.tsx"
+        }
+      ]
+    },
+    {
+      "name": "snap-sketch",
+      "type": "registry:ui",
+      "title": "Snap Sketch",
+      "description": "A small drawing board for reviews and walkthroughs. Strokes swell with pen pressure (or slowness with a mouse or finger) and taper at each end; a laser tool paints a streak that vanishes on its own; a wobbly oval, box, triangle or straight stroke eases into a neat version when you lift, and Keep mine restores yours. Works from the keyboard as well.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/snap-sketch/snap-sketch.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/snap-sketch/snap-sketch.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/snap-sketch/snap-sketch-shapes.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/snap-sketch/snap-sketch-shapes.ts"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "agent-timeline",
+      "type": "registry:ui",
+      "title": "Agent Timeline",
+      "description": "A lead agent and its helpers on one clock: a row each, bars for reasoning, tool use and waiting, and connectors where work changes hands. Play walks a playhead through the run as seconds, tokens and dollars climb; the ruler scrubs; pressing a bar pins it and fades agents it never traded work with. Also trails a run that is still going.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/agent-timeline/agent-timeline.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/agent-timeline/agent-timeline.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/agent-timeline/agent-timeline-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/agent-timeline/agent-timeline-data.ts"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "css": {
+        "@keyframes su-agent-timeline-sheen": {
+          "from": {
+            "transform": "translateX(0)"
+          },
+          "to": {
+            "transform": "translateX(300%)"
+          }
+        }
+      }
+    },
+    {
+      "name": "gesture-onboarding",
+      "type": "registry:ui",
+      "title": "Gesture Onboarding",
+      "description": "A first-run tour that teaches touch gestures by having people do them. Each slide puts a small piece of interface on a stage (a delivery list, a chat, a to-do list, a notes grid) while a touch dot plays the gesture on a loop; the slide is done when the person pulls, double taps, swipes or holds for real, and the scene answers physically. Steps, Back and Next, a summary, and a keyboard equivalent for every gesture.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/gesture-onboarding/gesture-onboarding.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/gesture-onboarding/gesture-onboarding.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/gesture-onboarding/gesture-onboarding-scenes.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/gesture-onboarding/gesture-onboarding-scenes.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "css": {
+        "@keyframes su-gesture-onboarding-in": {
+          "from": {
+            "transform": "translateY(-100%)",
+            "opacity": "0"
+          },
+          "to": {
+            "transform": "translateY(0)",
+            "opacity": "1"
+          }
+        }
+      }
+    },
+    {
       "name": "agent-loop",
       "type": "registry:ui",
       "title": "Agent Loop",

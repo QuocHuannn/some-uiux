@@ -38,6 +38,20 @@ Every release of some-uiux, newest first.
   Spoilers for threads, reviews and answers: words or a picture hidden under twinkling dust until the reader reveals them.
 - **Orbit Logos** `orbit-logos`
   An integrations showcase on two counter-turning rings, where you filter, read about, connect and disconnect each app.
+- **Agent Timeline** `agent-timeline`
+  A lead agent and its helpers laid out on one clock, replayed with a playhead and a scrubber.
+- **Snap Sketch** `snap-sketch`
+  A small drawing board for reviews and calls, with pressure ink, a laser and shape tidying.
+- **Dot Lens** `dot-lens`
+  A dot grid that swells away from the pointer like a magnifier held over it.
+- **Gesture Onboarding** `gesture-onboarding`
+  A first-run tour that teaches touch gestures by making people perform them.
+- **Gravity Well** `gravity-well`
+  A grid of tiles that sags toward the pointer like a stretched sheet with a weight on it.
+- **Image Trail** `image-trail`
+  Photos that drop in behind the pointer as it moves across an area.
+- **Ink Fluid** `ink-fluid`
+  A live fluid simulation behind your content that the pointer stirs into soft ink.
 
 ### Changed
 
