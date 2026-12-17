@@ -1,9 +1,9 @@
 "use client";
 /** @registry name="message-actions" type="ui" title="Message actions" description="The quiet action bar under an assistant message: Copy that turns into a check, Regenerate with a version switcher, thumbs up and down with a short reason picker, Read aloud with a live equalizer, and an overflow menu." */
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { cn, writeClipboard } from "@/lib/some-uiux/utils";
-import { MotionStyle } from "@/lib/some-uiux/motion";
+import { Fold, MotionStyle } from "@/lib/some-uiux/motion";
 import { Button } from "../button";
 import { Menu, type MenuItem } from "../menu";
 import { Tooltip } from "../tooltip";
@@ -16,6 +16,11 @@ export type { Feedback } from "./message-actions-utils";
 export interface FeedbackReason {
   reasons: string[];
   note?: string;
+}
+
+/** Third argument of onFeedback: aborts when the panel is dismissed, the rating changes or the bar unmounts. */
+export interface FeedbackContext {
+  signal: AbortSignal;
 }
 
 export interface MessageActionsProps {
@@ -32,10 +37,19 @@ export interface MessageActionsProps {
   onVersionChange?: (version: number) => void;
   /** Controlled thumbs. */
   feedback?: Feedback;
-  /** Thumbs up or down; thumbs down comes with the reasons when the picker is sent. */
-  onFeedback?: (value: Feedback, reason?: FeedbackReason) => void;
+  /**
+   * Thumbs up or down; the reasons come with it when the panel is sent. Return a promise from that send and the
+   * panel waits for it: Send spins, and a rejection keeps the panel open with the error and Try again.
+   */
+  onFeedback?: (value: Feedback, reason?: FeedbackReason, context?: FeedbackContext) => void | Promise<unknown>;
   /** Chips in the thumbs-down picker. */
   reasons?: string[];
+  /** Chips offered after a thumbs up, asking what worked. Leave out and thumbs up only says thanks. */
+  praise?: string[];
+  /** After a send, the panel shows a short thank-you before it folds away: true for the built-in line, or your own. */
+  thanks?: boolean | ReactNode;
+  /** How long the thank-you stays, in ms. */
+  thanksMs?: number;
   /** Offer Read aloud in the overflow menu. Uses the browser's speech when there is one. Default true. */
   readAloud?: boolean;
   /** Called when reading starts or stops (also without browser speech). */
@@ -122,6 +136,9 @@ export function MessageActions({
   feedback: feedbackProp,
   onFeedback,
   reasons = DEFAULT_REASONS,
+  praise,
+  thanks = false,
+  thanksMs = 1800,
   readAloud = true,
   onReadAloud,
   more = [],
@@ -138,9 +155,22 @@ export function MessageActions({
   // Counts presses that earn a confirm, so each one plays once (0 on first render).
   const [beat, setBeat] = useState(0);
   const [copyBeat, setCopyBeat] = useState(0);
-  const [asking, setAsking] = useState(false);
+  // Which thumb's panel is open (null: closed), and what it shows.
+  const [asking, setAskingFor] = useState<"up" | "down" | null>(null);
+  // The thumb whose panel is on screen: kept while the panel folds shut, so its content does not change mid-fold.
+  const [shownFor, setShownFor] = useState<"up" | "down">("down");
+  if (asking && asking !== shownFor) setShownFor(asking);
+  const view = asking ?? shownFor;
+  const [phase, setPhase] = useState<"form" | "sending" | "failed" | "thanks">("form");
+  const [error, setError] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
   const [note, setNote] = useState("");
+  const panel = useRef<HTMLDivElement>(null);
+  const thanksLine = useRef<HTMLParagraphElement>(null);
+  const send = useRef<AbortController | null>(null);
+  const thanksTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const focusThanks = useRef(false);
   const [status, setStatus] = useState("");
   const [reading, setReading] = useState(false);
   const [focusIndex, setFocusIndex] = useState(0);
@@ -148,7 +178,17 @@ export function MessageActions({
 
   useEffect(() => () => {
     if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+    send.current?.abort();
+    clearTimeout(thanksTimer.current);
+    clearTimeout(copyTimer.current);
   }, []);
+
+  // The control that had focus is gone once the thank-you shows: its line holds focus until the panel folds.
+  useEffect(() => {
+    if (phase !== "thanks" || !focusThanks.current) return;
+    focusThanks.current = false;
+    thanksLine.current?.focus();
+  }, [phase]);
 
   const say = (msg: string) => {
     setStatus("");
@@ -165,7 +205,8 @@ export function MessageActions({
     setCopyBeat((n) => n + 1);
     say("Copied");
     onCopy?.();
-    setTimeout(() => setCopied(false), 1600);
+    clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopied(false), 1600);
   };
 
   const regenerate = async () => {
@@ -181,29 +222,88 @@ export function MessageActions({
     }
   };
 
-  const setFeedback = (v: Feedback, reason?: FeedbackReason) => {
+  const setFeedback = (v: Feedback, reason?: FeedbackReason, context?: FeedbackContext) => {
     if (feedbackProp === undefined) setOwnFeedback(v);
-    onFeedback?.(v, reason);
+    return onFeedback?.(v, reason, context);
   };
-  const thumb = (which: "up" | "down") => {
+  const thumbButton = (which: "up" | "down") => bar.current?.querySelector<HTMLButtonElement>(`[data-ma-thumb="${which}"]`) ?? null;
+  // Opens (or closes, with null) the panel. Any send in flight and the thank-you timer end with it. Closing leaves
+  // the content as it was so the fold-out shows what was there; the next open starts fresh.
+  const setAsking = (which: "up" | "down" | null) => {
+    send.current?.abort();
+    send.current = null;
+    clearTimeout(thanksTimer.current);
+    setAskingFor(which);
+    if (!which) return;
+    setPhase("form");
+    setError("");
+    setPicked([]);
+    setNote("");
+  };
+  // Closing while focus is in the panel hands it back to the thumb that opened it, so it never drops to the page.
+  const dismiss = (which: "up" | "down" | null = asking) => {
+    const inside = panel.current?.contains(document.activeElement);
+    setAsking(null);
+    if (inside && which) {
+      const t = thumbButton(which);
+      if (t) {
+        const i = [...(bar.current?.querySelectorAll("[data-ma]") ?? [])].indexOf(t);
+        if (i >= 0) setFocusIndex(i);
+        t.focus();
+      }
+    }
+  };
+  const thumb = (which: "up" | "down", e?: MouseEvent) => {
     const next = nextFeedback(feedback, which);
     setPopped(next ? which : null);
     if (next) setBeat((n) => n + 1);
-    if (which === "down" && next === "down") {
-      setFeedback("down");
-      setAsking(true);
+    const asks = next === "down" || (next === "up" && !!praise?.length);
+    setFeedback(next);
+    if (asks) {
+      setAsking(which);
+      // A keyboard press (detail 0) carries focus into the panel; a pointer press leaves it on the thumb.
+      if (e && e.detail === 0) requestAnimationFrame(() => panel.current?.querySelector<HTMLElement>("button, textarea")?.focus());
       return;
     }
-    setAsking(false);
-    setFeedback(next);
+    setAsking(null);
     if (next === "up") say("Thanks for the feedback");
+    else if (next === null) say("Rating cleared");
   };
-  const sendReason = () => {
-    setFeedback("down", { reasons: picked, note: note.trim() || undefined });
-    setAsking(false);
-    setPicked([]);
-    setNote("");
-    say("Thanks, that helps us improve");
+  const finish = () => {
+    if (!thanks) {
+      dismiss();
+      say("Thanks, that helps us improve");
+      return;
+    }
+    focusThanks.current = !!panel.current?.contains(document.activeElement);
+    setPhase("thanks");
+    say("Feedback sent. Thank you");
+    const which = asking;
+    thanksTimer.current = setTimeout(() => dismiss(which), thanksMs);
+  };
+  const sendReason = async () => {
+    if (!asking || phase === "sending" || phase === "thanks") return;
+    const ctl = new AbortController();
+    send.current?.abort();
+    send.current = ctl;
+    const result = setFeedback(asking, { reasons: picked, note: asking === "down" ? note.trim() || undefined : undefined }, { signal: ctl.signal });
+    if (!result || typeof (result as Promise<unknown>).then !== "function") return finish();
+    setPhase("sending");
+    setError("");
+    say("Sending feedback");
+    try {
+      await result;
+      if (ctl.signal.aborted) return;
+      send.current = null;
+      finish();
+    } catch (err) {
+      if (ctl.signal.aborted) return;
+      send.current = null;
+      const msg = err instanceof Error && err.message ? err.message : "Something went wrong.";
+      setError(msg);
+      setPhase("failed");
+      say(`Couldn't send feedback. ${msg}`);
+    }
   };
 
   const toggleRead = () => {
@@ -239,21 +339,8 @@ export function MessageActions({
     return { "data-ma": "", tabIndex: idx === focusIndex ? 0 : -1, onFocus: () => setFocusIndex(idx) };
   };
 
-  const iconButton = (label: string, icon: ReactNode, onClick: () => void, extra: { pressed?: boolean; className?: string; disabled?: boolean } = {}) => (
-    <Tooltip content={label}>
-      <Button
-        {...rove()}
-        variant="ghost"
-        size="sm"
-        aria-label={label}
-        aria-pressed={extra.pressed}
-        disabled={extra.disabled}
-        onClick={onClick}
-        className={cn("text-muted-foreground hover:text-foreground aria-pressed:text-foreground", extra.className)}
-        icon={icon}
-      />
-    </Tooltip>
-  );
+  // Thumbs that open the panel say so (aria-expanded) and point at it while it is theirs.
+  const thumbAria = (which: "up" | "down") => (which === "down" || !!praise?.length ? { "aria-expanded": asking === which, "aria-controls": asking === which ? pickerId : undefined } : {});
 
   const menuItems: MenuItem[] = [...(readAloud ? [{ id: "su-read", label: reading ? "Stop reading" : "Read aloud", icon: <Icon>{I.speak}</Icon> }] : []), ...more];
 
@@ -264,41 +351,41 @@ export function MessageActions({
         {CSS}
       </style>
       <div ref={bar} role="toolbar" aria-label="Message actions" onKeyDown={onKeyDown} className="-ml-1.5 flex flex-wrap items-center gap-0.5">
-        {iconButton(
-          copied ? "Copied" : "Copy",
-          copied ? (
+        <BarButton {...rove()} label={copied ? "Copied" : "Copy"} onClick={copy}>
+          {copied ? (
             <Confirm beat={copyBeat} ring={false}>
               <Icon className="text-emerald-600 dark:text-emerald-400">{I.check}</Icon>
             </Confirm>
           ) : (
             <Icon>{I.copy}</Icon>
-          ),
-          copy,
-        )}
-        {iconButton(
-          "Good response",
+          )}
+        </BarButton>
+        <BarButton {...rove()} {...thumbAria("up")} label="Good response" aria-pressed={feedback === "up"} data-ma-thumb="up" onClick={(e) => thumb("up", e)}>
           <Confirm beat={popped === "up" && feedback === "up" ? beat : 0}>
             <Icon>{I.up}</Icon>
-          </Confirm>,
-          () => thumb("up"),
-          { pressed: feedback === "up" },
-        )}
-        {iconButton(
-          "Bad response",
+          </Confirm>
+        </BarButton>
+        <BarButton {...rove()} {...thumbAria("down")} label="Bad response" aria-pressed={feedback === "down"} data-ma-thumb="down" onClick={(e) => thumb("down", e)}>
           <Confirm beat={popped === "down" && feedback === "down" ? beat : 0} ring={false}>
             <Icon>{I.down}</Icon>
-          </Confirm>,
-          () => thumb("down"),
-          { pressed: feedback === "down" },
+          </Confirm>
+        </BarButton>
+        {onRegenerate && (
+          <BarButton {...rove()} label={regenerating ? "Regenerating" : "Regenerate"} disabled={regenerating} onClick={regenerate}>
+            <Icon className={cn(regenerating && "motion-safe:animate-spin")}>{I.regen}</Icon>
+          </BarButton>
         )}
-        {onRegenerate && iconButton(regenerating ? "Regenerating" : "Regenerate", <Icon className={cn(regenerating && "motion-safe:animate-spin")}>{I.regen}</Icon>, regenerate, { disabled: regenerating })}
         {versions > 1 && (
           <span className="ml-0.5 flex items-center motion-safe:[animation:kmsa-in_var(--su-dur)_var(--su-ease-out)]">
-            {iconButton("Previous version", <Icon>{I.prev}</Icon>, () => onVersionChange?.(stepVersion(version, versions, -1)), { disabled: version <= 1 })}
+            <BarButton {...rove()} label="Previous version" disabled={version <= 1} onClick={() => onVersionChange?.(stepVersion(version, versions, -1))}>
+              <Icon>{I.prev}</Icon>
+            </BarButton>
             <span className="min-w-[2.5rem] text-center text-[13px] text-muted-foreground tabular-nums" aria-live="polite">
               {`${version}/${versions}`}
             </span>
-            {iconButton("Next version", <Icon>{I.next}</Icon>, () => onVersionChange?.(stepVersion(version, versions, 1)), { disabled: version >= versions })}
+            <BarButton {...rove()} label="Next version" disabled={version >= versions} onClick={() => onVersionChange?.(stepVersion(version, versions, 1))}>
+              <Icon>{I.next}</Icon>
+            </BarButton>
           </span>
         )}
         {reading && (
@@ -317,34 +404,107 @@ export function MessageActions({
         )}
       </div>
 
-      {asking && (
-        <div role="group" aria-labelledby={`${pickerId}-t`} className="max-w-md rounded-[8px] bg-[color-mix(in_srgb,var(--foreground)_4%,transparent)] px-3 py-2.5 motion-safe:[animation:kmsa-in_var(--su-dur)_var(--su-ease-out)]">
-          <p id={`${pickerId}-t`} className="mb-2 text-[13px] font-semibold text-foreground">
-            What went wrong?
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {reasons.map((r) => (
-              <Toggle key={r} size="sm" variant="outline" pressed={picked.includes(r)} onPressedChange={() => setPicked((p) => toggleReason(p, r))}>
-                {r}
-              </Toggle>
-            ))}
-          </div>
-          <Textarea aria-label="Anything else (optional)" placeholder="Anything else? (optional)" rows={2} value={note} onChange={(e) => setNote(e.target.value)} className="mt-2" />
-          <div className="mt-2 flex justify-end gap-2">
-            <Button size="sm" variant="ghost" onClick={() => setAsking(false)}>
-              Cancel
-            </Button>
-            <Button size="sm" onClick={sendReason}>
-              Send
-            </Button>
-          </div>
+      <Fold open={asking !== null} ms={MOTION_FOLD}>
+        <div
+          ref={panel}
+          id={pickerId}
+          role="group"
+          aria-labelledby={`${pickerId}-t`}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.preventDefault();
+              e.stopPropagation();
+              dismiss();
+            } else if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && (phase === "form" || phase === "failed")) {
+              e.preventDefault();
+              void sendReason();
+            }
+          }}
+          className="max-w-md rounded-[8px] bg-[color-mix(in_srgb,var(--foreground)_4%,transparent)] px-3 py-2.5"
+        >
+          {phase === "thanks" ? (
+            <div data-su-m="arrive" className="flex items-start gap-2 py-0.5">
+              <span data-su-m="draw" className="mt-px grid size-5 shrink-0 place-items-center rounded-full bg-emerald-600/12 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-3.5">
+                  <path className="su-m-stroke" pathLength={1} d={THANKS_TICK} />
+                </svg>
+              </span>
+              <p ref={thanksLine} id={`${pickerId}-t`} tabIndex={-1} className="text-[13px] leading-5 text-foreground outline-none">
+                {thanks === true ? (
+                  <>
+                    <span className="font-semibold">Got it.</span> <span className="text-muted-foreground">Thanks for rating this reply.</span>
+                  </>
+                ) : (
+                  thanks
+                )}
+              </p>
+            </div>
+          ) : (
+            <div key={view} data-su-m={asking ? "arrive" : undefined}>
+              <p id={`${pickerId}-t`} className="mb-2 text-[13px] font-semibold text-foreground">
+                {view === "up" ? "What worked?" : "What went wrong?"}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {(view === "up" ? (praise ?? []) : reasons).map((r) => (
+                  <Toggle key={r} size="sm" variant="outline" pressed={picked.includes(r)} onPressedChange={() => phase !== "sending" && setPicked((p) => toggleReason(p, r))}>
+                    {r}
+                  </Toggle>
+                ))}
+              </div>
+              {view === "down" && (
+                <Textarea aria-label="Anything else (optional)" placeholder="Anything else? (optional)" rows={2} value={note} readOnly={phase === "sending"} onChange={(e) => setNote(e.target.value)} className="mt-2" />
+              )}
+              {phase === "failed" && (
+                <p className="mt-2 flex items-start gap-1.5 text-[13px] leading-5 text-destructive">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" className="mt-0.5 size-4 shrink-0">
+                    <circle cx="8" cy="8" r="6" />
+                    <path d="M8 4.75v3.75M8 11h.01" />
+                  </svg>
+                  <span>
+                    <span className="font-medium">Couldn&apos;t send.</span> {error}
+                  </span>
+                </p>
+              )}
+              <div className="mt-2 flex justify-end gap-2">
+                <Button size="sm" variant="ghost" onClick={() => dismiss()}>
+                  {view === "up" ? "Not now" : "Cancel"}
+                </Button>
+                <Button size="sm" onClick={() => void sendReason()} aria-disabled={phase === "sending" || undefined} className="min-w-16">
+                  {phase === "sending" ? (
+                    <>
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true" className="size-3.5 motion-safe:animate-spin">
+                        <path d="M8 2.5a5.5 5.5 0 1 1-5.5 5.5" />
+                      </svg>
+                      <span className="sr-only">Sending</span>
+                    </>
+                  ) : phase === "failed" ? (
+                    "Try again"
+                  ) : (
+                    "Send"
+                  )}
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
-      )}
+      </Fold>
       <span className="sr-only" aria-live="polite">
         {status}
       </span>
     </div>
   );
 }
+
+/** One icon button of the bar, named by its tooltip. Extra props (roving focus, aria) go to the button. */
+function BarButton({ label, children, onClick, disabled, ...rest }: { label: string; children: ReactNode; onClick: (e: MouseEvent) => void; disabled?: boolean } & Record<`aria-${string}` | `data-${string}`, unknown> & { tabIndex?: number; onFocus?: () => void }) {
+  return (
+    <Tooltip content={label}>
+      <Button {...rest} variant="ghost" size="sm" aria-label={label} disabled={disabled} onClick={onClick} className="text-muted-foreground hover:text-foreground aria-pressed:text-foreground" icon={children} />
+    </Tooltip>
+  );
+}
+
+const MOTION_FOLD = 180;
+const THANKS_TICK = "M4.5 8.25l2.25 2.25L11.5 5.5";
 
 export default MessageActions;

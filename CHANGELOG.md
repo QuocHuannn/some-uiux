@@ -58,9 +58,20 @@ Every release of some-uiux, newest first.
   An AI's edit to one file, written into a small editor, with Accept and Reject on each change.
 - **Image Studio** `image-studio`
   A text-to-image card: a prompt, a model and a shape, four variations that form out of dots, upscale, remix and save.
+- **Human Handoff** `human-handoff`
+  A support chat where the AI passes the customer to a person, with a brief, a place in the queue and the person joining.
+- **Dictation Button** `dictation-button`
+  Speech to text for a field: the mic opens into a recording pill and your words appear as you speak. The microphone is asked for only when pressed.
+- **LLM Cost Calculator** `llm-cost-calculator`
+  Price one workload on every model at once and see them ranked by monthly cost.
+- **Meeting Summary** `meeting-summary`
+  The notes an assistant leaves after a call: key points, decisions, follow-ups and open questions.
+- **Speech Player** `speech-player`
+  Listen to an AI reply: Listen becomes a small player in the same slot, with a bar under the word being spoken.
 
 ### Changed
 
+- **Message Actions** `message-actions` takes optional `praise`, `thanks` and `thanksMs`, and `onFeedback` may return a promise (a spinner, then an error with Try again) and receives an AbortSignal. Escape and Cancel now return focus to the thumb, a keyboard press on a thumb moves focus to the first reason, and Cmd/Ctrl+Enter sends.
 - **Agent Plan** `agent-plan` takes an optional `onStepsChange` that makes a proposed plan editable: rename, reorder by drag or arrow keys, remove and add steps. Focus now moves to the header when Approve plan goes away.
 - **Tool Call Card** `tool-call-card` can ask for approval in place: `approval` on a card, `approvals` on a group, and `onDecision` for Approve or Deny. Without them it behaves as before.
 - **Action Button** `action-button` takes optional `celebrate` (a confetti burst from its edges on success; needs `confetti`) and `failedLabel` (shown before it goes back). Without them it behaves as before.

@@ -20,6 +20,14 @@ const meta: ItemMeta = {
       registry: [
         "message-actions"
       ],
+    },
+    {
+      title: "Asks after both thumbs",
+      controls: ["Saving", "Goes through Fails once"],
+      registry: [
+        "message-actions",
+        "segmented-control"
+      ],
     }
   ],
   registry: [
@@ -51,14 +59,25 @@ const meta: ItemMeta = {
         },
         {
           name: "feedback / onFeedback",
-          type: "Feedback / (value, reason?) => void",
-          description: "Thumbs up or down (click again to clear). Down opens a small picker; Send passes { reasons, note }."
+          type: "Feedback / (value, reason?, { signal }?) => void | Promise",
+          description: "Thumbs up or down (click again to clear). Down opens a small picker; Send passes { reasons, note } and an AbortSignal. Return a promise from that call and Send waits: it spins, and a rejection keeps the panel open with the error message and Try again. The signal aborts on Cancel, Escape, a new rating or unmount."
         },
         {
           name: "reasons",
           type: "string[]",
           default: "5 defaults",
           description: "Chips in the picker."
+        },
+        {
+          name: "praise",
+          type: "string[]",
+          description: "Chips for a thumbs up: it then opens the panel too, asking what worked (no note field, Not now instead of Cancel). Leave out and thumbs up only says thanks."
+        },
+        {
+          name: "thanks / thanksMs",
+          type: "boolean | ReactNode / number",
+          default: "false / 1800",
+          description: "After a send the panel turns into a thank-you line with a drawn tick, holds it for thanksMs and folds away. true uses the built-in line; pass your own node to change it. false closes the panel at once and only announces."
         },
         {
           name: "readAloud / onReadAloud",
@@ -79,6 +98,8 @@ const meta: ItemMeta = {
     "Shows Regenerate when you pass onRegenerate, spins until a returned promise settles, or follows the regenerating prop.",
     "Adds a version switcher such as 2/3 once versions is above one, and calls onVersionChange as you step through.",
     "Toggles thumbs up and down with aria-pressed, and a thumbs down opens a reason picker of chips and a short note before it sends.",
+    "With praise, a thumbs up opens the same panel with its own chips; with thanks, a send ends on a short thank-you that folds away. A send that returns a promise shows a spinner, and a failure keeps the picks and the note with Try again.",
+    "The panel folds open and closed on its height. Escape or Cancel closes it and puts focus back on the thumb; a keyboard press on a thumb moves focus to the first chip, and Cmd or Ctrl+Enter sends.",
     "Puts Read aloud in the overflow menu using browser speech, with a live equalizer while it plays, and appends your own items from more.",
     "Acts as one toolbar: one tab stop, with arrow keys moving between buttons, and a polite live region announces each result."
   ],
@@ -100,8 +121,23 @@ const meta: ItemMeta = {
     },
     {
       state: "Reason picker opens",
-      moves: "It slides in from slightly above",
-      timing: "180ms, ease out"
+      moves: "It folds open on its height and its content rises in",
+      timing: "410ms glide, 180ms fade"
+    },
+    {
+      state: "Sending (async onFeedback)",
+      moves: "Send shows a small spinner; chips and the note hold their values",
+      timing: "spin"
+    },
+    {
+      state: "Send failed",
+      moves: "An alert line with the reason appears above the buttons; Send reads Try again",
+      timing: "none"
+    },
+    {
+      state: "Thanks",
+      moves: "The form is replaced by a tick that draws and a line of thanks, then the panel folds shut",
+      timing: "180ms draw, folds after thanksMs"
     },
     {
       state: "Regenerating",
@@ -115,7 +151,7 @@ const meta: ItemMeta = {
     },
     {
       state: "Reduced motion",
-      moves: "Pop, spin and equalizer stay still",
+      moves: "Pop, spin, equalizer, fold and tick stay still; the panel opens and closes at once",
       timing: "0ms"
     }
   ],
@@ -147,14 +183,16 @@ const meta: ItemMeta = {
       paragraphs: [
         "- A toolbar with one tab stop: Left and Right Arrow move between buttons, Home and End jump to the ends.",
         "- Every button has a name and a tooltip; thumbs are toggle buttons (aria-pressed).",
-        "- Copied, thanks and reading states are announced in a polite live region.",
+        "- Copied, thanks and reading states are announced in a polite live region, and so are sending, a failed send with its reason, and a cleared rating.",
+        "- A thumb that opens the panel has aria-expanded and aria-controls. Escape anywhere in the panel closes it; focus that was inside goes back to the thumb, and after a send it waits on the thank-you line until the panel folds.",
         "- With reduced motion the pop, spin and equalizer are still."
       ]
     }
   ],
   whenToUse: [
     "Copy, rate, regenerate and read aloud under each assistant message.",
-    "Collecting why an answer was bad, in two clicks, without leaving the chat."
+    "Collecting why an answer was bad, in two clicks, without leaving the chat.",
+    "Collecting what worked as well, and confirming that the rating was saved, when the feedback goes to a real endpoint."
   ],
   whenNotToUse: [
     "The input where people write: use [Chat Composer](/docs/chat-composer).",

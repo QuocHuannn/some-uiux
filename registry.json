@@ -23270,6 +23270,199 @@
       }
     },
     {
+      "name": "llm-cost-calculator",
+      "type": "registry:ui",
+      "title": "LLM Cost Calculator",
+      "description": "Price one workload on every model at once. Set the prompt and reply size, the calls a day and how much of the prompt comes from the cache, and the models line up by monthly cost, cheapest on top: rows glide to their new place, bars follow their share of the dearest model and the figures count to the new totals. Pick a row for its full split and price line.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/slider.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/llm-cost-calculator/llm-cost-calculator.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/llm-cost-calculator/llm-cost-calculator.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-llm-cost-pulse": {
+          "0%, 100%": {
+            "opacity": "1"
+          },
+          "50%": {
+            "opacity": "0.45"
+          }
+        }
+      }
+    },
+    {
+      "name": "meeting-summary",
+      "type": "registry:ui",
+      "title": "Meeting Summary",
+      "description": "The notes an assistant leaves after a call: a header with the meeting, its time and who came, then key points, decisions, follow-ups and open questions, written out a few words at a time once the model has read the call. Any line opens the transcript passage behind it, follow-ups tick off with a strike that runs along the text and become tasks in one press, and the set copies as plain text.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/meeting-summary/meeting-summary.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/meeting-summary/meeting-summary.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-meeting-summary-in": {
+          "from": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-meeting-summary-shine": {
+          "from": {
+            "background-position": "100% 0"
+          },
+          "to": {
+            "background-position": "-50% 0"
+          }
+        }
+      }
+    },
+    {
+      "name": "dictation-button",
+      "type": "registry:ui",
+      "title": "Dictation Button",
+      "description": "Speech to text for a field. The mic opens into a recording pill, discard, a live waveform, the time and done, and the words stream into the field while you talk, the source's guesses muted until they settle. The microphone is asked for only on that press, a refusal or a missing microphone ends in a plain sentence with Retry, and the speech source is yours: the browser's own recognition, a script for demos, or any service behind a small adapter.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/dictation-button/dictation-button.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/dictation-button/dictation-button.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/dictation-button/dictation-sources.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/dictation-button/dictation-sources.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-dictation-open": {
+          "from": {
+            "clip-path": "inset(0 0 0 calc(100% - 36px) round 18px)",
+            "opacity": "0.6"
+          },
+          "to": {
+            "clip-path": "inset(0 0 0 0 round 18px)",
+            "opacity": "1"
+          }
+        },
+        "@keyframes su-dictation-face": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(2px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "speech-player",
+      "type": "registry:ui",
+      "title": "Speech Player",
+      "description": "Listen to an AI reply. Listen in the reply's action row becomes a small player in the same slot: play, a bar you can drag with the times, speed, a voice menu and close. A thin bar slides under the word being spoken and the words already read fade back, so the eye can follow. Speech comes from your TTS call with word timings; without one the player keeps time silently, and nothing plays until someone presses Listen.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/menu.json",
+        "https://someuiux.ventrarocket.vn/r/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/speech-player/speech-player.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/speech-player/speech-player.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-speech-player-face": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(2px)"
+          }
+        },
+        "@keyframes su-speech-player-shine": {
+          "from": {
+            "background-position": "100% 0"
+          },
+          "to": {
+            "background-position": "-50% 0"
+          }
+        }
+      }
+    },
+    {
+      "name": "human-handoff",
+      "type": "registry:ui",
+      "title": "Human Handoff",
+      "description": "A support chat where the AI assistant passes the customer to a person without making them start over. Reach a person drops a handoff card into the thread with the brief the assistant hands on, the place in the queue and the usual wait; a divider marks when someone joins, the header says who is on the other end, and nobody being free ends in a plain note with Try again. Your help desk owns the stage and the messages.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/human-handoff/human-handoff.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/human-handoff/human-handoff.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-human-handoff-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(4px)"
+          }
+        },
+        "@keyframes su-human-handoff-dot": {
+          "0%, 100%": {
+            "opacity": "0.35",
+            "transform": "translateY(0)"
+          },
+          "40%": {
+            "opacity": "1",
+            "transform": "translateY(-2px)"
+          }
+        },
+        "@keyframes su-human-handoff-scan": {
+          "from": {
+            "transform": "translateX(-100%)"
+          },
+          "to": {
+            "transform": "translateX(300%)"
+          }
+        },
+        "@keyframes su-human-handoff-shine": {
+          "from": {
+            "background-position": "100% 0"
+          },
+          "to": {
+            "background-position": "-50% 0"
+          }
+        }
+      }
+    },
+    {
       "name": "agent-loop",
       "type": "registry:ui",
       "title": "Agent Loop",
