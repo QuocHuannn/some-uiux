@@ -23463,6 +23463,186 @@
       }
     },
     {
+      "name": "tldr-toggle",
+      "type": "registry:ui",
+      "title": "TL;DR Toggle",
+      "description": "A long read that can shrink itself. A switch beside the title offers Article, TL;DR and Takeaways. Picking a short version streams the AI version into the card where the article was, while the card's height follows the words. Takeaways each link back to the paragraph they were drawn from: the card returns to the article, scrolls there and briefly lights the paragraph up. Shorter and Longer in the footer change how much it keeps, results are remembered so flipping back is instant, and Stop, Escape, Rewrite and Try again after a failure are built in.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/shimmer-text.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/tldr-toggle/tldr-toggle.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/tldr-toggle/tldr-toggle.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-tldr-toggle-chunk": {
+          "from": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-tldr-toggle-swap": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(2px)"
+          }
+        },
+        "@keyframes su-tldr-toggle-mark": {
+          "0%": {
+            "opacity": "0"
+          },
+          "15%": {
+            "opacity": "1"
+          },
+          "55%": {
+            "opacity": "1"
+          },
+          "100%": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "smart-form-fill",
+      "type": "registry:ui",
+      "title": "Smart Form Fill",
+      "description": "A form that fills itself from text someone already has. Paste a customer's message or your own call notes next to the form, the AI reads it, and the fields fill one after another. Each value shows how sure the model is, and the words it was taken from light up in the text. Values below your threshold wait for Looks right or an edit before Save will go through, and Undo fill brings back whatever was in the form before.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/kbd.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/shimmer-text.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/smart-form-fill/smart-form-fill.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/smart-form-fill/smart-form-fill.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-smart-form-fill-pulse": {
+          "0%": {
+            "opacity": "0"
+          },
+          "20%": {
+            "opacity": "1"
+          },
+          "100%": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-smart-form-fill-breathe": {
+          "0%, 100%": {
+            "opacity": "1"
+          },
+          "50%": {
+            "opacity": "0.45"
+          }
+        }
+      }
+    },
+    {
+      "name": "ticket-router",
+      "type": "registry:ui",
+      "title": "Ticket Router",
+      "description": "A live triage card for inbound messages. Each one takes the stage in turn: a classifier reads it, labels what the sender wants, how they sound and how sure it is, and names the team it belongs to. Then the message lands in that team's row with the next person in the rota, and the row's count rolls on. Anything the model is unsure about stops on a Needs a person shelf, where one press sends it to the suggested team. Pause stops the flow; a failed read offers Retry or Ask a person.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/shimmer-text.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ticket-router/ticket-router.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ticket-router/ticket-router.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-ticket-router-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(3px)"
+          }
+        },
+        "@keyframes su-ticket-router-leave": {
+          "to": {
+            "opacity": "0",
+            "transform": "translateY(6px)"
+          }
+        },
+        "@keyframes su-ticket-router-land": {
+          "0%": {
+            "background-color": "color-mix(in srgb, var(--primary) 14%, transparent)"
+          },
+          "100%": {
+            "background-color": "transparent"
+          }
+        }
+      }
+    },
+    {
+      "name": "ask-your-data",
+      "type": "registry:ui",
+      "title": "Ask Your Data",
+      "description": "A question box that answers with a chart. Type a question in plain words and the card shows its work on a two-step rail: first the SQL is written into an open panel, then the panel folds away while the query runs and the row count rolls. The answer arrives as stacked or grouped bars, a trend line or a table of rows, with a legend, a readout you can move with the arrow keys and a one-line takeaway written under it. The SQL stays one click away to read or copy.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/shimmer-text.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json",
+        "https://someuiux.ventrarocket.vn/r/code-block.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ask-your-data/ask-your-data.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ask-your-data/ask-your-data.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-ask-your-data-fade": {
+          "from": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-ask-your-data-rise": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(4px)"
+          }
+        },
+        "@keyframes su-ask-your-data-grow": {
+          "from": {
+            "transform": "scaleY(0)"
+          }
+        },
+        "@keyframes su-ask-your-data-draw": {
+          "from": {
+            "stroke-dashoffset": "1"
+          },
+          "to": {
+            "stroke-dashoffset": "0"
+          }
+        }
+      }
+    },
+    {
       "name": "agent-loop",
       "type": "registry:ui",
       "title": "Agent Loop",

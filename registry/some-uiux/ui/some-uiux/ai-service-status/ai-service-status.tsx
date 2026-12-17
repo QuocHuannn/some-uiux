@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="ai-service-status" type="ui" title="AI Service Status" description="A status page for an AI product's own services: an overall state, one uptime bar per service, the response time of the one you select, and a timeline of incidents, including traffic failing over to a second model." */
 
-import { useEffect, useId, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { Fold } from "@/lib/some-uiux/motion";
 import { LatencyChart } from "./latency-chart";
@@ -42,7 +42,119 @@ export interface AiServiceStatusProps {
   action?: ReactNode;
   /** Incidents shown before Show older. Default 4. */
   incidentLimit?: number;
+  /**
+   * Counts down to the next check in the header, with Check now beside it. `onRefresh` returns fresh services and incidents (or nothing,
+   * when you update the props yourself); a throw keeps the last results on screen and retries sooner. Starting a check
+   * cancels any check still in flight, and the countdown pauses whenever the card scrolls out of view or the browser tab
+   * is in the background.
+   */
+  refresh?: AiServiceStatusRefresh;
+  /** Shows each service's latest p50 response time in its row. Default false. */
+  latencyInRow?: boolean;
   className?: string;
+}
+
+export interface AiServiceStatusRefresh {
+  onRefresh: (signal: AbortSignal) => Promise<{ services?: StatusService[]; incidents?: StatusIncident[] } | void>;
+  /** Milliseconds between checks. Default 30000; null checks only on Check now. */
+  every?: number | null;
+}
+
+const fmtLatency = (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(2)} s` : `${Math.round(v)} ms`);
+
+/** The countdown, Check now and the result of the last check. */
+function RefreshControl({ refresh, onFresh, rootRef }: { refresh: AiServiceStatusRefresh; onFresh: (data: { services?: StatusService[]; incidents?: StatusIncident[] } | void) => void; rootRef: RefObject<HTMLElement | null> }) {
+  const every = refresh.every === undefined ? 30_000 : refresh.every;
+  const [left, setLeft] = useState(every === null ? null : Math.round(every / 1000));
+  const [checking, setChecking] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [live, setLive] = useState("");
+  const [active, setActive] = useState(true);
+  const ctl = useRef<AbortController | null>(null);
+  const latest = useRef({ refresh, onFresh });
+  useEffect(() => {
+    latest.current = { refresh, onFresh };
+  });
+  useEffect(() => () => ctl.current?.abort(), []);
+
+  // Off screen or in a hidden tab the countdown waits.
+  useEffect(() => {
+    const el = rootRef.current;
+    let onScreen = true;
+    const sync = () => setActive(onScreen && document.visibilityState !== "hidden");
+    const io = el && typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(([e]) => ((onScreen = e.isIntersecting), sync())) : null;
+    if (el) io?.observe(el);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [rootRef]);
+
+  const check = async (byHand: boolean) => {
+    // Check now is aria-disabled while a check runs: a press then does nothing.
+    if (byHand && checking) return;
+    ctl.current?.abort();
+    const c = new AbortController();
+    ctl.current = c;
+    setChecking(true);
+    if (byHand) setLive("Checking now.");
+    try {
+      const data = await latest.current.refresh.onRefresh(c.signal);
+      if (c.signal.aborted) return;
+      latest.current.onFresh(data);
+      setError(null);
+      if (byHand) setLive("Checked. Status is up to date.");
+      setLeft(every === null ? null : Math.round(every / 1000));
+    } catch (err) {
+      if (c.signal.aborted) return;
+      const message = err instanceof Error && err.message ? err.message : "The check failed.";
+      setError(message);
+      setLive(`Couldn't check. ${message} Showing the last results.`);
+      // After a failure the next try comes sooner, at most 10 seconds away.
+      setLeft(every === null ? null : Math.min(10, Math.round(every / 1000)));
+    } finally {
+      if (!c.signal.aborted) setChecking(false);
+    }
+  };
+  const checkRef = useRef(check);
+  useEffect(() => {
+    checkRef.current = check;
+  });
+
+  useEffect(() => {
+    if (left === null || checking || !active) return;
+    const t = setTimeout(() => {
+      if (left <= 1) void checkRef.current(false);
+      else setLeft(left - 1);
+    }, 1000);
+    return () => clearTimeout(t);
+  }, [left, checking, active]);
+
+  const label = checking ? "Checking…" : error ? (left === null ? "Couldn't check" : `Couldn't check · again in ${left}s`) : left === null ? "Checked" : `Checking again in ${left}s`;
+  return (
+    <div className="flex flex-col items-end gap-0.5">
+      <div className="flex items-center gap-1.5 text-[12.5px] text-muted-foreground">
+        {error && !checking && <StateMark state="degraded" className="size-3.5" />}
+        <span className="tabular-nums">{label}</span>
+        <button
+          type="button"
+          onClick={() => void check(true)}
+          aria-label="Check now"
+          aria-disabled={checking || undefined}
+          className={cn("inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground pointer-coarse:size-9", focusRing)}
+        >
+          <svg {...svg} className={cn("size-3.5", checking && "animate-spin motion-reduce:animate-none")}>
+            <path d="M13.2 8a5.2 5.2 0 1 1-1.6-3.8M13.2 2.5v2.8h-2.8" />
+          </svg>
+        </button>
+      </div>
+      {error && !checking && <p className="max-w-[16rem] text-end text-[12px] leading-4 text-amber-700 dark:text-amber-400">{error} Showing the last results.</p>}
+      <p className="sr-only" role="status" aria-live="polite">
+        {live}
+      </p>
+    </div>
+  );
 }
 
 const svg = { viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
@@ -158,7 +270,13 @@ function Incident({ incident, services, now, open, onToggle }: { incident: Statu
 }
 
 /** A status page for an AI product's own services: overall state, uptime bars, the response time of the selected service and an incident timeline. */
-export function AiServiceStatus({ title, services, incidents, selected: selectedProp, defaultSelected, onSelect, now: nowProp, action, incidentLimit = 4, className }: AiServiceStatusProps) {
+export function AiServiceStatus({ title, services: servicesProp, incidents: incidentsProp, selected: selectedProp, defaultSelected, onSelect, now: nowProp, action, incidentLimit = 4, refresh, latencyInRow = false, className }: AiServiceStatusProps) {
+  // Data a refresh returned stands in for the props until the props themselves change.
+  const [fresh, setFresh] = useState<{ base: [StatusService[], StatusIncident[]]; services?: StatusService[]; incidents?: StatusIncident[] } | null>(null);
+  const current = fresh && fresh.base[0] === servicesProp && fresh.base[1] === incidentsProp ? fresh : null;
+  const services = current?.services ?? servicesProp;
+  const incidents = current?.incidents ?? incidentsProp;
+  const rootRef = useRef<HTMLElement>(null);
   const [own, setOwn] = useState(defaultSelected ?? services[0]?.id);
   const selectedId = selectedProp ?? own;
   const service = services.find((s) => s.id === selectedId) ?? services[0];
@@ -183,8 +301,13 @@ export function AiServiceStatus({ title, services, incidents, selected: selected
     onSelect?.(id);
   };
 
+  const onFresh = (data: { services?: StatusService[]; incidents?: StatusIncident[] } | void) => {
+    if (data && (data.services || data.incidents)) setFresh({ base: [servicesProp, incidentsProp], services: data.services, incidents: data.incidents });
+    if (nowProp === undefined) setClock(Date.now());
+  };
+
   return (
-    <section aria-label={`${title} status`} className={cn("overflow-hidden rounded-[16px] border border-border bg-card", className)}>
+    <section ref={rootRef} aria-label={`${title} status`} className={cn("overflow-hidden rounded-[16px] border border-border bg-card", className)}>
       <header className="flex items-start justify-between gap-x-4 gap-y-3 px-6 pt-5 pb-4">
         <div className="min-w-0">
           <p className="text-[13px] leading-[19.5px] text-muted-foreground">{title}</p>
@@ -197,7 +320,14 @@ export function AiServiceStatus({ title, services, incidents, selected: selected
             {running > 0 && ` · ${running} ${running === 1 ? "incident" : "incidents"} open`}
           </p>
         </div>
-        {action && <div className="shrink-0">{action}</div>}
+        {refresh ? (
+          <div className="flex shrink-0 flex-col items-end gap-2">
+            {action}
+            <RefreshControl refresh={refresh} onFresh={onFresh} rootRef={rootRef} />
+          </div>
+        ) : (
+          action && <div className="shrink-0">{action}</div>
+        )}
       </header>
 
       <ul className="border-t border-border px-3 pt-1">
@@ -217,6 +347,12 @@ export function AiServiceStatus({ title, services, incidents, selected: selected
                       <StateMark state={state} className="size-3.5" />
                       {STATE_LABEL[state]}
                     </span>
+                    {latencyInRow && s.latency.p50.length > 0 && (
+                      <span className="hidden min-w-[4.5rem] text-end text-[13px] leading-[19.5px] text-muted-foreground tabular-nums sm:inline">
+                        <span className="sr-only">median response </span>
+                        {fmtLatency(s.latency.p50[s.latency.p50.length - 1])}
+                      </span>
+                    )}
                     <span className="text-[14px] leading-[21px] text-foreground tabular-nums">
                       {uptimePercent(s.days)}
                       <span className="sr-only"> uptime</span>

@@ -68,9 +68,19 @@ Every release of some-uiux, newest first.
   The notes an assistant leaves after a call: key points, decisions, follow-ups and open questions.
 - **Speech Player** `speech-player`
   Listen to an AI reply: Listen becomes a small player in the same slot, with a bar under the word being spoken.
+- **TL;DR Toggle** `tldr-toggle`
+  A long read that can shrink itself into a TL;DR or takeaways, each linked back to its source paragraph.
+- **Smart Form Fill** `smart-form-fill`
+  A form that fills itself from text someone already has, with a confidence word per field and Undo fill.
+- **Ticket Router** `ticket-router`
+  A live triage card that sends inbound messages to team rows, with a shelf for the ones a person should read.
+- **Ask Your Data** `ask-your-data`
+  A question box that answers with a chart, showing the SQL it wrote and the query it ran.
 
 ### Changed
 
+- **AI Service Status** `ai-service-status` takes optional `refresh` (a countdown to the next check, Check now, and a failed check keeps the last results) and `latencyInRow`.
+- **Integrations Directory** `integrations-directory` takes an optional `progress` that runs the connection on the card itself, with Cancel and Try again; `onConnect` receives an optional `{ signal, report }`.
 - **Message Actions** `message-actions` takes optional `praise`, `thanks` and `thanksMs`, and `onFeedback` may return a promise (a spinner, then an error with Try again) and receives an AbortSignal. Escape and Cancel now return focus to the thumb, a keyboard press on a thumb moves focus to the first reason, and Cmd/Ctrl+Enter sends.
 - **Agent Plan** `agent-plan` takes an optional `onStepsChange` that makes a proposed plan editable: rename, reorder by drag or arrow keys, remove and add steps. Focus now moves to the header when Approve plan goes away.
 - **Tool Call Card** `tool-call-card` can ask for approval in place: `approval` on a card, `approvals` on a group, and `onDecision` for Approve or Deny. Without them it behaves as before.

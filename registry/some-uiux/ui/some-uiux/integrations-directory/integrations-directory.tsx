@@ -2,7 +2,7 @@
 /** @registry name="integrations-directory" type="ui" title="Integrations Directory" description="A searchable grid of connectors with connected state: filter by status and category, connect after reading what it may access, disconnect with a confirm, and a detail sheet with the account, sync and settings." */
 // Adapted from satnaing/shadcn-admin (MIT, © 2024 Sat Naing) src/features/apps/index.tsx and src/features/apps/data/apps.tsx @de00d9a.
 
-import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Badge } from "@/components/ui/some-uiux/badge";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Dialog } from "@/components/ui/some-uiux/dialog";
@@ -53,10 +53,28 @@ export interface Integration {
 
 export type IntegrationFilter = "all" | "connected" | "available";
 
+/** What a connect in progress reports, for `progress`. */
+export interface IntegrationConnectStep {
+  step: "authorizing" | "syncing";
+  /** Items brought in so far, while syncing. */
+  synced?: number;
+  /** Items to bring in, when known; the line then fills by the count. */
+  total?: number;
+}
+
+export interface IntegrationConnectContext {
+  /** Aborts on Cancel or when the directory unmounts. */
+  signal: AbortSignal;
+  /** Moves the card's progress line on. Only shown with `progress`. */
+  report: (step: IntegrationConnectStep) => void;
+}
+
+type Run = { step: "starting" | "authorizing" | "syncing"; synced?: number; total?: number } | { step: "failed"; message: string };
+
 export interface IntegrationsDirectoryProps {
   integrations: Integration[];
   /** Connects. Resolve with the account to show; reject with an Error to show its message and offer Try again. */
-  onConnect?: (integration: Integration) => Promise<{ account?: string } | void> | { account?: string } | void;
+  onConnect?: (integration: Integration, context: IntegrationConnectContext) => Promise<{ account?: string; synced?: number } | void> | { account?: string; synced?: number } | void;
   /** Disconnects after the confirm. A rejection keeps it connected and shows the message. */
   onDisconnect?: (integration: Integration) => Promise<void> | void;
   /** Adds Sync now to the detail sheet. */
@@ -69,6 +87,12 @@ export interface IntegrationsDirectoryProps {
   defaultFilter?: IntegrationFilter;
   /** For a fixed "now" in demos; default the current time. Used for "Synced 5 min ago". */
   now?: number;
+  /**
+   * Opt-in. After the confirm, the connection runs on the card instead of in the dialog: the status line follows what
+   * onConnect reports (opening sign-in, waiting for approval, syncing with a count) over a progress line, Connect turns
+   * into Cancel, and a failure stays on the card with Try again. Default false.
+   */
+  progress?: boolean;
   className?: string;
 }
 
@@ -100,6 +124,9 @@ function ago(iso: string | undefined, now: number | null) {
   return d === 1 ? "yesterday" : `${d} days ago`;
 }
 
+/** The current time as ISO, or the fixed demo time. Only called from event handlers. */
+const isoNow = (fixed?: number) => new Date(fixed ?? Date.now()).toISOString();
+
 const errorText = (e: unknown) => (e instanceof Error && e.message ? e.message : "Something went wrong. Try again.");
 
 function Logo({ integration, size = "md" }: { integration: Integration; size?: "md" | "lg" }) {
@@ -115,6 +142,42 @@ function Logo({ integration, size = "md" }: { integration: Integration; size?: "
       style={tint ? { background: `color-mix(in oklab, ${tint} 16%, var(--card))`, color: `color-mix(in oklab, ${tint} 50%, var(--foreground))` } : undefined}
     >
       {integration.icon ?? integration.monogram ?? initials(integration.name)}
+    </span>
+  );
+}
+
+/** The card's status line during a run. The polite region announces each step, so this stays silent. */
+function RunStatus({ run }: { run: Run }) {
+  if (run.step === "failed")
+    return (
+      <span className="flex min-w-0 items-center gap-1.5 text-[12.5px] text-red-700 dark:text-red-300">
+        <span aria-hidden="true" className="size-1.5 flex-none rounded-full bg-red-500" />
+        <span className="truncate" title={run.message}>
+          {run.message}
+        </span>
+      </span>
+    );
+  const text =
+    run.step === "starting"
+      ? "Opening sign-in…"
+      : run.step === "authorizing"
+        ? "Waiting for approval…"
+        : `Syncing${run.synced !== undefined ? ` ${run.synced.toLocaleString("en-US")}${run.total ? ` of ${run.total.toLocaleString("en-US")}` : ""}` : "…"}`;
+  return (
+    <span className="flex min-w-0 items-center gap-1.5 text-[12.5px] text-muted-foreground">
+      <span aria-hidden="true" className="size-1.5 flex-none animate-pulse rounded-full bg-sky-500 motion-reduce:animate-none" />
+      <span className="truncate tabular-nums">{text}</span>
+    </span>
+  );
+}
+
+/** The 2px line along the card's bottom edge: a third for sign-in, two thirds for approval, then the sync count. */
+function RunLine({ run }: { run: Run }) {
+  if (run.step === "failed") return null;
+  const share = run.step === "starting" ? 0.12 : run.step === "authorizing" ? 0.33 : 0.33 + 0.67 * (run.total ? Math.min(1, (run.synced ?? 0) / run.total) : 0.5);
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden rounded-b-[11px] bg-muted">
+      <span className="block h-full origin-left bg-sky-500 transition-transform duration-300 ease-out motion-reduce:transition-none" style={{ transform: `scaleX(${share})` }} />
     </span>
   );
 }
@@ -152,8 +215,12 @@ export function IntegrationsDirectory({
   description = "Connect the tools your team already uses.",
   defaultFilter = "all",
   now: nowProp,
+  progress = false,
   className,
 }: IntegrationsDirectoryProps) {
+  const [runs, setRuns] = useState<Record<string, Run>>({});
+  const ctls = useRef<Record<string, AbortController>>({});
+  useEffect(() => () => Object.values(ctls.current).forEach((c) => c.abort()), []);
   const uid = useId();
   // "Synced 5 min ago" is measured from a clock that starts after mount (so server and browser render the same)
   // and moves on each minute; a fixed `now` (a demo) stays put.
@@ -168,7 +235,7 @@ export function IntegrationsDirectory({
       window.clearInterval(t);
     };
   }, [nowProp]);
-  const stamp = () => new Date(nowProp ?? Date.now()).toISOString();
+  const stamp = () => isoNow(nowProp);
   const [live, setLive] = useState<Record<string, Live>>(() => Object.fromEntries(integrations.map((i) => [i.id, seed(i)])));
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<IntegrationFilter>(defaultFilter);
@@ -206,11 +273,58 @@ export function IntegrationsDirectory({
     setConfirm({ id: i.id, kind });
   };
 
+  const setRun = (id: string, run: Run | null) =>
+    setRuns((all) => {
+      const next = { ...all };
+      if (run) next[id] = run;
+      else delete next[id];
+      return next;
+    });
+
+  /** `progress`: the dialog closes and the card carries the connection, with Cancel and Try again. */
+  const connectInPlace = async (i: Integration) => {
+    ctls.current[i.id]?.abort();
+    const c = new AbortController();
+    ctls.current[i.id] = c;
+    setConfirm(null);
+    setError(null);
+    setRun(i.id, { step: "starting" });
+    setSaid(`Connecting ${i.name}. Opening sign-in.`);
+    const report = (st: IntegrationConnectStep) => {
+      if (c.signal.aborted) return;
+      setRun(i.id, { step: st.step, synced: st.synced, total: st.total });
+      if (st.step === "authorizing") setSaid(`Waiting for you to approve ${i.name}.`);
+    };
+    try {
+      const r = await onConnect?.(i, { signal: c.signal, report });
+      if (c.signal.aborted) return;
+      patch(i, { connected: true, account: (r && r.account) || stateOf(i).account, lastSync: stamp() });
+      setRun(i.id, null);
+      const n = r && typeof r.synced === "number" ? r.synced : undefined;
+      setSaid(`${i.name} connected${n !== undefined ? `, ${n.toLocaleString("en-US")} items synced` : ""}`);
+    } catch (e) {
+      if (c.signal.aborted) return;
+      setRun(i.id, { step: "failed", message: errorText(e) });
+      setSaid(`${i.name} did not connect. ${errorText(e)}`);
+    } finally {
+      if (ctls.current[i.id] === c) delete ctls.current[i.id];
+    }
+  };
+
+  const cancelRun = (i: Integration) => {
+    ctls.current[i.id]?.abort();
+    delete ctls.current[i.id];
+    setRun(i.id, null);
+    setSaid(`Stopped connecting ${i.name}. Nothing was connected.`);
+  };
+
   const connect = async (i: Integration) => {
+    if (progress) return connectInPlace(i);
+    const c = new AbortController();
     setPending(i.id);
     setError(null);
     try {
-      const r = await onConnect?.(i);
+      const r = await onConnect?.(i, { signal: c.signal, report: () => {} });
       patch(i, { connected: true, account: (r && r.account) || stateOf(i).account, lastSync: stamp() });
       setConfirm(null);
       setSaid(`${i.name} connected`);
@@ -292,6 +406,7 @@ export function IntegrationsDirectory({
         <ul className="grid gap-3 @xl/int:grid-cols-2 @4xl/int:grid-cols-3" aria-label={typeof title === "string" ? title : "Integrations"}>
           {shown.map((i) => {
             const s = stateOf(i);
+            const run = runs[i.id];
             return (
               <li key={i.id} className="group relative flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 transition-shadow duration-(--su-dur-fast) hover:shadow-[0_2px_8px_-2px_rgb(0_0_0/0.08)]">
                 <div className="flex items-start gap-3">
@@ -317,17 +432,32 @@ export function IntegrationsDirectory({
                 </div>
                 <p className="line-clamp-2 min-h-[2lh] text-[13px] leading-relaxed text-foreground/80">{i.description}</p>
                 <div className="mt-auto flex items-center justify-between gap-3 border-t pt-3">
-                  <Status live={s} now={now} />
+                  {run ? <RunStatus run={run} /> : <Status live={s} now={now} />}
                   <Button
                     size="sm"
-                    variant={s.connected ? "ghost" : "secondary"}
+                    variant={s.connected && !run ? "ghost" : "secondary"}
                     className="relative z-10 flex-none"
-                    aria-label={`${s.connected ? "Disconnect" : "Connect"} ${i.name}`}
-                    onClick={() => ask(i, s.connected ? "disconnect" : "connect")}
+                    aria-label={run && run.step !== "failed" ? `Cancel connecting ${i.name}` : run ? `Try connecting ${i.name} again` : `${s.connected ? "Disconnect" : "Connect"} ${i.name}`}
+                    onClick={() => (run && run.step !== "failed" ? cancelRun(i) : run ? void connectInPlace(i) : ask(i, s.connected ? "disconnect" : "connect"))}
                   >
-                    {s.connected ? "Disconnect" : "Connect"}
+                    {/* With progress, one button carries the whole run in reserved width, so focus never has to move. */}
+                    {progress ? (
+                      <span className="inline-grid">
+                        {["Disconnect", "Connect", "Cancel", "Try again"].map((v) => (
+                          <span key={v} aria-hidden="true" className="invisible [grid-area:1/1]">
+                            {v}
+                          </span>
+                        ))}
+                        <span className="[grid-area:1/1]">{run && run.step !== "failed" ? "Cancel" : run ? "Try again" : s.connected ? "Disconnect" : "Connect"}</span>
+                      </span>
+                    ) : s.connected ? (
+                      "Disconnect"
+                    ) : (
+                      "Connect"
+                    )}
                   </Button>
                 </div>
+                {run && run.step !== "failed" && <RunLine run={run} />}
               </li>
             );
           })}
@@ -366,7 +496,12 @@ export function IntegrationsDirectory({
               <Button variant="ghost" onClick={() => setDetail(null)}>
                 Close
               </Button>
-              {stateOf(open).connected ? (
+              {runs[open.id] && runs[open.id].step !== "failed" ? (
+                // With progress, a run in flight can be stopped from here too; it finishes as Disconnect on the card.
+                <Button variant="secondary" onClick={() => cancelRun(open)}>
+                  Cancel
+                </Button>
+              ) : stateOf(open).connected ? (
                 <Button variant="destructive" onClick={() => ask(open, "disconnect")}>
                   Disconnect
                 </Button>
@@ -381,7 +516,7 @@ export function IntegrationsDirectory({
           <div className="flex flex-col gap-5 pb-4">
             <div className="flex items-center gap-3">
               <Logo integration={open} size="lg" />
-              <Status live={stateOf(open)} now={now} />
+              {runs[open.id] ? <RunStatus run={runs[open.id]} /> : <Status live={stateOf(open)} now={now} />}
             </div>
             <p className="text-[13.5px] leading-relaxed text-pretty text-foreground/85">{open.description}</p>
 

@@ -170,6 +170,7 @@ export const GROUPS: GroupMeta[] = [
       "eval-score",
       "agent-globe",
       "revenue-globe",
+      "ask-your-data",
       "customer-galaxy",
       "semantic-zoom",
       "dotted-map",
@@ -344,6 +345,7 @@ export const GROUPS: GroupMeta[] = [
       "run-review-queue",
       "decision-stack",
       "document-extract",
+      "smart-form-fill",
       "computer-use-viewer",
       "branch-graph",
       "branch-conflicts",
@@ -352,6 +354,7 @@ export const GROUPS: GroupMeta[] = [
       "node-graph-editor",
       "ai-collaborator",
       "ai-service-status",
+      "ticket-router",
       "capability-ladder",
       "bot-roster",
       "agent-builder",
@@ -383,6 +386,7 @@ export const GROUPS: GroupMeta[] = [
       "eval-score",
       "agent-globe",
       "revenue-globe",
+      "ask-your-data",
       "customer-galaxy",
       "semantic-zoom",
       "dotted-map",
@@ -750,7 +754,8 @@ export const GROUPS: GroupMeta[] = [
       "file-result",
       "response-stats",
       "rich-editor",
-      "ai-translate"
+      "ai-translate",
+      "tldr-toggle"
     ]
   },
   {
@@ -970,6 +975,7 @@ export const GROUPS: GroupMeta[] = [
       "magnetic",
       "markdown-stream",
       "ai-translate",
+      "tldr-toggle",
       "model-card",
       "mask-input",
       "masonry",
@@ -1645,6 +1651,7 @@ export const GROUPS: GroupMeta[] = [
       "node-graph-editor",
       "ai-collaborator",
       "ai-service-status",
+      "ticket-router",
       "capability-ladder",
       "bot-roster",
       "agent-builder",
@@ -1711,6 +1718,7 @@ export const GROUPS: GroupMeta[] = [
       "run-review-queue",
       "decision-stack",
       "document-extract",
+      "smart-form-fill",
       "computer-use-viewer",
       "branch-graph",
       "branch-conflicts"

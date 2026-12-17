@@ -28,6 +28,14 @@ const meta: ItemMeta = {
       registry: [
         "ai-service-status"
       ],
+    },
+    {
+      title: "Checks on a countdown",
+      controls: ["Failure", "Make the next check fail"],
+      registry: [
+        "ai-service-status",
+        "switch"
+      ],
     }
   ],
   registry: [
@@ -78,6 +86,17 @@ const meta: ItemMeta = {
           description: "Incidents shown before Show older."
         },
         {
+          name: "refresh",
+          type: "{ onRefresh: (signal) => Promise<{ services?, incidents? } | void>; every?: number | null }",
+          description: "Opt-in. The header counts down to the next check (default every 30 s; null only checks on Check now). onRefresh returns fresh services and incidents, or nothing when you update the props yourself. Starting a check cancels any check still in flight; a throw keeps the last results, says so in amber and tries again within 10 s. The countdown pauses whenever the card scrolls out of view or the browser tab is in the background."
+        },
+        {
+          name: "latencyInRow",
+          type: "boolean",
+          default: "false",
+          description: "Opt-in. Shows each service's latest p50 response time (412 ms, 1.38 s) between its state and its uptime, from 640 px wide."
+        },
+        {
           name: "Overall state",
           type: "overallState()",
           description: "The worst of every service's state and the incidents still running. Minor is Degraded performance; major and critical are Major outage. A service's state is the one you give it, or the running incidents that name it."
@@ -106,6 +125,7 @@ const meta: ItemMeta = {
   notes: [],
   whenToUse: [
     "A public or internal status page for an AI product: is it up, which service is slow, what happened and when.",
+    "Watching the model providers or services you depend on from inside your product, checked again on a countdown.",
     "Showing that traffic failed over from one model to another, with the updates in order."
   ],
   whenNotToUse: [

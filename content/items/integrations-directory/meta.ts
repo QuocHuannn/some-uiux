@@ -20,6 +20,13 @@ const meta: ItemMeta = {
       "registry": [
         "integrations-directory"
       ],
+    },
+    {
+      "title": "Connect in place",
+      "controls": [],
+      "registry": [
+        "integrations-directory"
+      ],
     }
   ],
   "registry": [
@@ -35,8 +42,14 @@ const meta: ItemMeta = {
         },
         {
           "name": "onConnect",
-          "type": "(integration) => Promise<{ account? } | void>",
-          "description": "Connects after the dialog. Reject with an Error to show it and offer Try again."
+          "type": "(integration, { signal, report }) => Promise<{ account?, synced? } | void>",
+          "description": "Connects after the dialog. Reject with an Error to show it and offer Try again. With progress, call report({ step: \"authorizing\" }) and report({ step: \"syncing\", synced, total? }) as the sign-in and first sync move on, honour signal (Cancel or unmount aborts it), and return synced for the announcement."
+        },
+        {
+          "name": "progress",
+          "type": "boolean",
+          "default": "false",
+          "description": "Opt-in. After the confirm the dialog closes and the card carries the connection: Opening sign-in, Waiting for approval, then Syncing 380 of 1,840 over a 2px line along its bottom edge. Connect becomes Cancel on the same button, so focus stays put, and a failure stays on the card with its reason and Try again. Each step is announced."
         },
         {
           "name": "onDisconnect",
