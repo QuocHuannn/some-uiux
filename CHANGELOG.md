@@ -76,9 +76,15 @@ Every release of some-uiux, newest first.
   A live triage card that sends inbound messages to team rows, with a shelf for the ones a person should read.
 - **Ask Your Data** `ask-your-data`
   A question box that answers with a chart, showing the SQL it wrote and the query it ran.
+- **AI Mascot** `ai-mascot`
+  A small character that tells people what the assistant is up to: a potted sprout, an owl or a pixel slime.
+- **Starter Prompts** `starter-prompts`
+  The first screen of an AI chat: a greeting, ideas sorted into tabs and a message box.
 
 ### Changed
 
+- **Agent Loader** `agent-loader` takes `mark="spark"`: one four-point star whose motion changes with each phase.
+- **Image Generation** `image-generation` takes an optional `reveal`: each tile starts as a blur of its own colours and sharpens from the top as progress rises.
 - **AI Service Status** `ai-service-status` takes optional `refresh` (a countdown to the next check, Check now, and a failed check keeps the last results) and `latencyInRow`.
 - **Integrations Directory** `integrations-directory` takes an optional `progress` that runs the connection on the card itself, with Cancel and Try again; `onConnect` receives an optional `{ signal, report }`.
 - **Message Actions** `message-actions` takes optional `praise`, `thanks` and `thanksMs`, and `onFeedback` may return a promise (a spinner, then an error with Try again) and receives an AbortSignal. Escape and Cancel now return focus to the thumb, a keyboard press on a thumb moves focus to the first reason, and Cmd/Ctrl+Enter sends.

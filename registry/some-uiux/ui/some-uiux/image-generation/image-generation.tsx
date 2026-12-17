@@ -25,6 +25,12 @@ export interface ImageGenerationProps {
   images?: GeneratedImage[];
   /** Placeholders while generating. Default: the number of images, or 1. */
   count?: number;
+  /**
+   * Form each tile from its image while generating: pass `images` (previews or the final files) with status
+   * "generating" and the tile starts as a blur of the picture's own colours under fine grain, then sharpens from the top
+   * down behind a soft edge as `progress` rises. Off by default: the tiles stay quiet placeholders.
+   */
+  reveal?: boolean;
   /** CSS aspect ratio of every tile. Default "1 / 1". */
   aspectRatio?: string;
   /** Small text in the corner: "1024 × 1024", a model name. */
@@ -81,6 +87,39 @@ function Placeholder({ ratio, index }: { ratio: string; index: number }) {
   );
 }
 
+/** Fine grain as an SVG noise tile, drawn once by the browser. */
+const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.2 -.1'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")`;
+
+/**
+ * A tile that forms from its own image (reveal): a blurred, colour-rich copy under grain, and a sharp copy that a
+ * moving window uncovers from the top as progress rises. Only transforms and opacity change, eased between progress
+ * updates; with reduced motion the steps land without easing. Without a number the tile holds a soft blur and breathes.
+ */
+function FormingTile({ src, ratio, progress }: { src: string; ratio: string; progress?: number }) {
+  const p = progress === undefined ? 0 : Math.min(1, Math.max(0, progress));
+  const ease = "transform 700ms var(--su-ease-out, cubic-bezier(.22,1,.36,1)), opacity 700ms var(--su-ease-out, cubic-bezier(.22,1,.36,1))";
+  return (
+    <div aria-hidden="true" data-reveal={Math.round(p * 100)} style={{ aspectRatio: ratio }} className="relative w-full overflow-hidden rounded-xl border bg-muted/40 [&_*]:motion-reduce:transition-none!">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" className="absolute inset-0 size-full scale-[1.18] object-cover blur-[14px] saturate-[1.25]" style={{ opacity: 0.8 + 0.2 * p, transition: ease }} />
+      {progress === undefined && <span className="absolute inset-0 bg-background/25 motion-safe:animate-pulse" />}
+      {/* The sharp window is 130% tall with its last 30% fading out, and its bottom edge travels to 1.3 × the tile at
+          progress 1, so the soft edge moves with the progress and the finished tile is sharp all the way down. */}
+      <div className="absolute inset-x-0 top-0 h-[130%] overflow-hidden [mask-image:linear-gradient(to_bottom,black_76.9%,transparent)]" style={{ transform: `translateY(${(p - 1) * 100}%)`, transition: ease }}>
+        <div className="absolute inset-0" style={{ transform: `translateY(${(1 - p) * 100}%)`, transition: ease }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={src} alt="" className="absolute inset-x-0 top-0 h-[76.9%] w-full object-cover" />
+        </div>
+      </div>
+      {/* A soft light along the edge that is sharpening. */}
+      <span className="pointer-events-none absolute inset-x-0 top-0 h-full" style={{ transform: `translateY(calc(${(p * 1.3 - 0.15) * 100}% - 18px))`, opacity: p > 0 && p < 1 ? 1 : 0, transition: ease }}>
+        <span className="block h-9 bg-linear-to-b from-transparent via-white/25 to-transparent mix-blend-soft-light" />
+      </span>
+      <span className="pointer-events-none absolute inset-0 mix-blend-overlay" style={{ backgroundImage: GRAIN, opacity: 0.38 * (1 - p), transition: ease }} />
+    </div>
+  );
+}
+
 /**
  * An image job in a reply. While generating: placeholders with a breathing dot grid (still with reduced motion, paused
  * off screen) and a progress bar when there is a number. Done: the results as radio tiles, so arrows pick and the
@@ -93,6 +132,7 @@ export function ImageGeneration({
   progress,
   images = [],
   count,
+  reveal = false,
   aspectRatio = "1 / 1",
   meta,
   value,
@@ -156,9 +196,9 @@ export function ImageGeneration({
       {status === "generating" ? (
         <>
           <div className={cn("grid gap-2", grid(tiles))}>
-            {Array.from({ length: tiles }, (_, i) => (
-              <Placeholder key={i} ratio={aspectRatio} index={i} />
-            ))}
+            {Array.from({ length: tiles }, (_, i) =>
+              reveal && images[i] ? <FormingTile key={i} src={images[i]!.src} ratio={aspectRatio} progress={progress} /> : <Placeholder key={i} ratio={aspectRatio} index={i} />,
+            )}
           </div>
           <div className="mt-3 flex items-center gap-3">
             {pct !== undefined ? (

@@ -23643,6 +23643,63 @@
       }
     },
     {
+      "name": "ai-mascot",
+      "type": "registry:ui",
+      "title": "AI Mascot",
+      "description": "A small character that tells people what the assistant is up to. Pick a potted sprout, an owl or a pixel slime; each one waits, listens, thinks, writes, finishes and gets stuck in its own way, and every change of state flows out of the pose it is in. Drawn in SVG from theme tokens, readable from a 24px message header to an empty state.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ai-mascot/ai-mascot.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ai-mascot/ai-mascot.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ai-mascot/ai-mascot-poses.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ai-mascot/ai-mascot-poses.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ai-mascot/ai-mascot-pixel.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ai-mascot/ai-mascot-pixel.ts"
+        }
+      ]
+    },
+    {
+      "name": "starter-prompts",
+      "type": "registry:ui",
+      "title": "Starter Prompts",
+      "description": "The first screen of an AI chat, before anyone has typed. A greeting, a few ideas sorted into tabs that a person can page through, and a message box: picking an idea writes its full request into the box, ready to edit and send. Sending can be stopped, and a failed send keeps the text with the reason and Try again.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/starter-prompts/starter-prompts.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/starter-prompts/starter-prompts.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-starter-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(2px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "none"
+          }
+        }
+      }
+    },
+    {
       "name": "agent-loop",
       "type": "registry:ui",
       "title": "Agent Loop",

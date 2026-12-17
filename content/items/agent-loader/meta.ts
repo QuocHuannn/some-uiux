@@ -70,6 +70,11 @@ const meta: ItemMeta = {
       registry: [
         "agent-loader"
       ],
+    },
+    {
+      title: "Spark mark",
+      controls: ["Phase", "think search read write tool wait done error", "Run a task Booking fails"],
+      registry: ["agent-loader", "button", "select"],
     }
   ],
   registry: [
@@ -141,8 +146,14 @@ const meta: ItemMeta = {
           description: "Sweep a light band through the label while the agent is busy."
         },
         {
+          name: "mark",
+          type: "\"glyph\" | \"spark\"",
+          default: "\"glyph\"",
+          description: "spark draws one four-point star with a small companion for every phase and changes only how it moves: a crest runs round the tips while thinking, it turns a quarter at a time while searching, stretches across while reading, beats while writing, trades length between its axes for a tool, breathes while waiting, gathers in and settles on done, and shrinks with a shake on failure. Changes blend from the pose on screen; reduced motion shows a still pose per phase. Use it when the mark stands for the assistant, as in an avatar tile."
+        },
+        {
           name: "AgentLoaderMark",
-          type: "{ phase, size?, tone?, morph? }",
+          type: "{ phase, size?, tone?, morph?, mark? }",
           description: "Just the glyph, for a button icon or a row. Decorative: pair it with text."
         }
       ]
@@ -154,7 +165,8 @@ const meta: ItemMeta = {
     "Plays done and failed once: a check that draws, or a shake and an X. A run that arrives already finished paints still.",
     "Shows an optional elapsed time that ticks once a second while the agent is busy and stops when the run ends.",
     "Tells a screen reader the label once per phase change, not on every tick.",
-    "Fits a button, a bubble, a table cell or a toast at 16 or 20px, in light and dark."
+    "Fits a button, a bubble, a table cell or a toast at 16 or 20px, in light and dark.",
+    "With mark=\"spark\", one star stands for the assistant in every phase: a frame loop draws its tips, which stops offscreen, in a hidden tab and once a finished run has settled."
   ],
   states: [],
   worksWith: [],

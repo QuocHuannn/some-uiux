@@ -6,16 +6,18 @@
  * `morph`, it twists the old glyph out and the new one in), and done and failed play once (a check that draws, a shake and an X). Nothing plays on first render except the loop of an active phase.
  * Reduced motion shows a still glyph for every phase. Screen readers hear the label once, on a phase change.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { MOTION, prefersReducedMotion, useChangeCount } from "@/lib/some-uiux/motion";
 import { ShimmerText } from "../text-animation/shimmer-text";
-import { type AgentPhase, defaultLabel, elapsedSeconds, formatElapsed, isBusyPhase, playFor } from "./agent-loader-utils";
+import { type AgentPhase, type SparkPose, defaultLabel, elapsedSeconds, formatElapsed, isBusyPhase, isLoopPhase, mixSpark, playFor, sparkEase, sparkPath, sparkPose } from "./agent-loader-utils";
 
 export type { AgentPhase } from "./agent-loader-utils";
 export type AgentLoaderSize = "sm" | "md" | "xl";
 export type AgentLoaderLayout = "inline" | "stack";
 export type AgentLoaderTone = "accent" | "neutral";
+/** "glyph": one small picture per phase. "spark": one four-point star for every phase, moving differently in each. */
+export type AgentLoaderMarkKind = "glyph" | "spark";
 
 export interface AgentLoaderProps {
   /** The step the run is in. */
@@ -40,6 +42,8 @@ export interface AgentLoaderProps {
   tone?: AgentLoaderTone;
   /** Sweep a light band through the label while the agent is busy. Default true. */
   shimmer?: boolean;
+  /** "spark" swaps the per-phase glyphs for one star that keeps its shape and changes how it moves, so the mark reads as the assistant itself. Default "glyph". */
+  mark?: AgentLoaderMarkKind;
   className?: string;
 }
 
@@ -174,12 +178,120 @@ function Svg({ phase, play, size, className, busy }: { phase: AgentPhase; play?:
   );
 }
 
+/** Where the two stars sit on the 16px grid. */
+const SPARK = { cx: 7, cy: 9, r: 5.6, scx: 12.9, scy: 3.1, sr: 2.3 } as const;
+function sparkDs(p: SparkPose): [string, string] {
+  return [sparkPath(SPARK.cx + p.shake, SPARK.cy, SPARK.r * p.scale, p.tips, p.waist, p.rot), p.small > 0.01 ? sparkPath(SPARK.scx, SPARK.scy, SPARK.sr * p.small, [1, 1, 1, 1], 0.24, 0) : ""];
+}
+
+/**
+ * The spark mark: a frame loop writes the two star paths directly. A phase change blends from the pose on screen over
+ * 380ms. The loop stops offscreen, in a hidden tab and once done or failed has settled; reduced motion paints a still
+ * pose per phase.
+ */
+function SparkSvg({ phase, size }: { phase: AgentPhase; size: number }) {
+  const svg = useRef<SVGSVGElement>(null);
+  const [first] = useState(() => sparkDs(sparkPose(phase, 0, 0, true)));
+  const sim = useRef({ clock: 0, since: 0, phase, from: sparkPose(phase, 0, 0, true), shown: sparkPose(phase, 0, 0, true), blendAt: -1, wake: () => {}, paint: (() => {}) as (still: boolean) => void });
+  const [inView, setInView] = useState(true);
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const el = svg.current;
+    const onVis = () => setVisible(document.visibilityState !== "hidden");
+    document.addEventListener("visibilitychange", onVis);
+    let io: IntersectionObserver | undefined;
+    if (el && typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver((entries) => setInView(entries.some((e) => e.isIntersecting)), { rootMargin: "80px" });
+      io.observe(el);
+    }
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      io?.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    const s = sim.current;
+    const [big, small] = Array.from(svg.current?.querySelectorAll("path") ?? []);
+    s.paint = (still) => {
+      const target = sparkPose(s.phase, s.clock, s.clock - s.since, still);
+      const k = still ? 1 : sparkEase(Math.min(1, (s.clock - s.blendAt) / 0.38));
+      const pose = k >= 1 ? target : mixSpark(s.from, target, k);
+      s.shown = pose;
+      const [d1, d2] = sparkDs(pose);
+      if (big && big.getAttribute("d") !== d1) big.setAttribute("d", d1);
+      if (small && small.getAttribute("d") !== d2) small.setAttribute("d", d2);
+    };
+  }, []);
+
+  // A phase change blends from the pose on screen; under reduced motion it switches to the still pose.
+  useEffect(() => {
+    const s = sim.current;
+    if (s.phase === phase) return;
+    s.from = s.shown;
+    s.phase = phase;
+    s.since = s.clock;
+    s.blendAt = s.clock;
+    if (prefersReducedMotion()) s.paint(true);
+    else s.wake();
+  }, [phase]);
+
+  useEffect(() => {
+    const s = sim.current;
+    if (prefersReducedMotion()) {
+      s.paint(true);
+      return;
+    }
+    if (!inView || !visible) return;
+    let raf = 0;
+    let last = 0;
+    const frame = (now: number) => {
+      raf = 0;
+      // Capped step: a tab coming back does not jump the pose.
+      const dt = last ? Math.min(64, now - last) : 16;
+      last = now;
+      s.clock += dt / 1000;
+      s.paint(false);
+      const busy = isLoopPhase(s.phase) || s.clock - s.since < 1.4;
+      if (busy) raf = requestAnimationFrame(frame);
+      else last = 0;
+    };
+    s.wake = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    s.wake();
+    return () => {
+      cancelAnimationFrame(raf);
+      s.wake = () => {};
+    };
+  }, [inView, visible]);
+
+  return (
+    <svg ref={svg} viewBox="0 0 16 16" width={size} height={size} aria-hidden className="absolute inset-0 overflow-visible">
+      <path d={first[0]} fill="currentColor" />
+      <path d={first[1]} fill="currentColor" opacity={0.62} />
+    </svg>
+  );
+}
+
 /**
  * Just the glyph, for a button, a row or a header. Decorative (aria-hidden): pair it with text. On a phase change the old glyph
  * fades out as the new one fades in.
  */
-export function AgentLoaderMark({ phase, size = "sm", tone = "accent", morph = size === "xl", className }: { phase: AgentPhase; size?: AgentLoaderSize; tone?: AgentLoaderTone; morph?: boolean; className?: string }) {
+export function AgentLoaderMark({ phase, size = "sm", tone = "accent", morph = size === "xl", mark = "glyph", className }: { phase: AgentPhase; size?: AgentLoaderSize; tone?: AgentLoaderTone; morph?: boolean; mark?: AgentLoaderMarkKind; className?: string }) {
   const px = size === "xl" ? 112 : size === "md" ? 20 : 16;
+  if (mark === "spark")
+    return (
+      <span aria-hidden data-phase={phase} data-mark="spark" className={cn("relative inline-block flex-none transition-colors duration-(--su-dur-slow) ease-(--su-ease-out)", toneClass(phase, tone), className)} style={{ width: px, height: px }}>
+        <SparkSvg phase={phase} size={px} />
+      </span>
+    );
+  return <GlyphMark phase={phase} px={px} tone={tone} morph={morph} className={className} />;
+}
+
+/** The per-phase glyphs with their crossfade or twist. */
+function GlyphMark({ phase, px, tone, morph, className }: { phase: AgentPhase; px: number; tone: AgentLoaderTone; morph: boolean; className?: string }) {
   const [last, setLast] = useState(phase);
   const [leaving, setLeaving] = useState<AgentPhase | null>(null);
   const [play, setPlay] = useState<"done" | "error" | undefined>(undefined);
@@ -232,7 +344,7 @@ function useSeconds(o: { busy: boolean; elapsed?: number; startedAt?: number | D
  * "[glyph] Searching 12s": an inline loader for the phase a run is in. The label changes through SwapText, the
  * timer is optional, and screen readers hear the label once per phase change (the timer is silent).
  */
-export function AgentLoader({ phase, label, showLabel = true, startedAt, endedAt, elapsed, size = "sm", layout = size === "xl" ? "stack" : "inline", morph, tone = "accent", shimmer = true, className }: AgentLoaderProps) {
+export function AgentLoader({ phase, label, showLabel = true, startedAt, endedAt, elapsed, size = "sm", layout = size === "xl" ? "stack" : "inline", morph, tone = "accent", shimmer = true, mark = "glyph", className }: AgentLoaderProps) {
   const text = label ?? defaultLabel(phase);
   const busy = isBusyPhase(phase);
   const seconds = useSeconds({ busy, elapsed, startedAt, endedAt });
@@ -260,7 +372,7 @@ export function AgentLoader({ phase, label, showLabel = true, startedAt, endedAt
   );
   return (
     <span role="status" className={cn("inline-flex items-center align-middle text-[13px] text-muted-foreground", stack ? "flex-col gap-3 text-center" : "gap-2", size === "md" && "text-[13.5px]", size === "xl" && "text-[17px]", className)}>
-      <AgentLoaderMark phase={phase} size={size} tone={tone} morph={morph} />
+      <AgentLoaderMark phase={phase} size={size} tone={tone} morph={morph} mark={mark} />
       {stack ? <span className="inline-flex items-baseline gap-2">{parts}</span> : parts}
     </span>
   );
