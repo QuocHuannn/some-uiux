@@ -22640,6 +22640,147 @@
       ]
     },
     {
+      "name": "black-hole",
+      "type": "registry:ui",
+      "title": "Black Hole",
+      "description": "A remove-and-undo transition for lists and grids. The chosen items break into small tiles that wind down into a pinpoint singularity, nearest tiles first so each item stretches into an arm, while the items around it lean in. The hole caves in with a single faint ripple; undo opens it again and the tiles spin back out into place.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/black-hole/black-hole.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/black-hole/black-hole.tsx"
+        }
+      ]
+    },
+    {
+      "name": "morph-loader",
+      "type": "registry:ui",
+      "title": "Morph Loader",
+      "description": "A small loader drawn with four strokes that bend from one figure into another: an arc that stretches as it turns, dots chasing round a circle, equaliser bars or a ratcheting plus. When the work ends the same strokes become a tick or an X, one after another, and reopen into the loader when the next request starts.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/morph-loader/morph-loader.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/morph-loader/morph-loader.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sand-text",
+      "type": "registry:ui",
+      "title": "Sand Text",
+      "description": "A headline made of grains on a canvas. Sand pours in from the top and packs each letter from the bottom up; drag across it and the grains you touch fly off with your speed, tumble and pile on the floor. Rest the pointer and the letters fill again while loose sand fades away. A new word sets the old letters loose while the new one fills in.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/sand-text/sand-text.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/sand-text/sand-text.tsx"
+        }
+      ]
+    },
+    {
+      "name": "keycap-keyboard",
+      "type": "registry:ui",
+      "title": "Keycap Keyboard",
+      "description": "A board of keycaps you can type on, with the text above it. Physical keys and presses sink the matching cap with a fast drop and a springy return and light the board under it, so quick typing leaves a fading trail. Letters print in capitals, the number row shows both characters, and Shift or Caps Lock swap the legends live. Your own rows make a keypad or a macro pad.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/keycap-keyboard/keycap-keyboard.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/keycap-keyboard/keycap-keyboard.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/keycap-keyboard/keycap-keyboard-layouts.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/keycap-keyboard/keycap-keyboard-layouts.ts"
+        }
+      ]
+    },
+    {
+      "name": "code-magic-move",
+      "type": "registry:ui",
+      "title": "Code Magic Move",
+      "description": "Code animating from one version of a snippet to the next. Any word present in both slides to its new spot, deleted words rise and fade, and added code is typed out with a caret as the block resizes. Changed lines get a tint, the header shows how many lines came and went, and step bars, arrow keys or a horizontal drag move through the versions, automatically or by hand.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/code-block.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/code-magic-move/code-magic-move.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/code-magic-move/code-magic-move.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/code-magic-move/code-magic-move-plan.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/code-magic-move/code-magic-move-plan.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-code-magic-move-fill": {
+          "from": {
+            "transform": "scaleX(0)"
+          },
+          "to": {
+            "transform": "scaleX(1)"
+          }
+        }
+      }
+    },
+    {
+      "name": "typewriter-terminal",
+      "type": "registry:ui",
+      "title": "Typewriter Terminal",
+      "description": "A scripted shell session that plays itself: commands type in with a human rhythm and shell colours, then print lines, bars advancing in uneven chunks and tasks whose spinner turns into a tick. The window keeps a fixed height and glides to the newest line, and a bar under it plays, pauses, scrubs (typing runs backward as you drag back) and replays.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/code-block.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/typewriter-terminal/typewriter-terminal.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/typewriter-terminal/typewriter-terminal.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/typewriter-terminal/typewriter-terminal-script.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/typewriter-terminal/typewriter-terminal-script.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-typewriter-terminal-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(3px)"
+          }
+        },
+        "@keyframes su-typewriter-terminal-blink": {
+          "50%": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
       "name": "dot-matrix-loader",
       "type": "registry:ui",
       "title": "Dot Matrix Loader",

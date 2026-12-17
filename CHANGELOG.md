@@ -18,6 +18,18 @@ Every release of some-uiux, newest first.
   A delete that breaks the row like a pane of glass, with Undo until it is gone.
 - **Skeleton Morph** `skeleton-morph`
   Placeholders that turn into the content they stood for instead of being swapped out.
+- **Black Hole** `black-hole`
+  A remove-and-undo transition for lists and grids: the chosen items break into tiles that wind down into a point.
+- **Code Magic Move** `code-magic-move`
+  Code animating from one version of a snippet to the next, words sliding to their new spots.
+- **Keycap Keyboard** `keycap-keyboard`
+  A board of keycaps you can type on, with the text above it.
+- **Morph Loader** `morph-loader`
+  A small loader drawn with four strokes that bend from one figure into another, ending in a check or a cross.
+- **Sand Text** `sand-text`
+  A headline made of grains on a canvas that pour in and pack each letter.
+- **Typewriter Terminal** `typewriter-terminal`
+  A scripted shell session that plays itself with a human typing rhythm, with pause and a scrubber.
 
 ### Changed
 
