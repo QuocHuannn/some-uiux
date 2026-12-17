@@ -3,7 +3,7 @@ import type { ItemMeta } from "@/content/types";
 const meta: ItemMeta = {
   slug: "tool-call-card",
   title: "Tool Call Card",
-  description: "Tool calls as quiet lines: the tool, what it did in plain words, a live timer and the status. Fold one open for the arguments and the result, copy either, and retry a failure in place. A group sums up a turn's calls in one line.",
+  description: "Tool calls as quiet lines: the tool, what it did in plain words, a live timer and the status. Fold one open for the arguments and the result, copy either, and retry a failure in place. Calls waiting on a person hold in their row with Deny and Approve. A group sums up a turn's calls in one line.",
   section: "Blocks",
   category: "Review",
   usedFor: [
@@ -11,7 +11,8 @@ const meta: ItemMeta = {
     "Debug a failed call",
     "Retry a call",
     "Group calls in a reply",
-    "Inspect arguments and result"
+    "Inspect arguments and result",
+    "Approve or deny a call before it runs"
   ],
   examples: [
     {
@@ -39,6 +40,16 @@ const meta: ItemMeta = {
       ],
       registry: [
         "tool-call-card"
+      ],
+    },
+    {
+      title: "Approve in place",
+      controls: [
+        "Start over"
+      ],
+      registry: [
+        "tool-call-card",
+        "button"
       ],
     }
   ],
@@ -98,6 +109,16 @@ const meta: ItemMeta = {
           type: "number",
           default: "ticks",
           description: "Fixes the clock (tests, screenshots). By default the timer ticks while the call runs."
+        },
+        {
+          name: "approval",
+          type: "{ state: \"pending\" | \"denied\"; note? }",
+          description: "Opt-in. pending: the call has not run; the row says Needs approval, shows the note and Deny / Approve under the title, and has no timer. denied: the call never ran, and the row says so."
+        },
+        {
+          name: "onDecision",
+          type: "(span, \"approved\" | \"denied\") => void",
+          description: "Approved: start the call and drop its approval. Denied: set the approval to { state: \"denied\" }. Focus moves to the row before the buttons fold away, and the choice is announced."
         }
       ]
     },
@@ -126,6 +147,11 @@ const meta: ItemMeta = {
           description: "Passed to every row."
         },
         {
+          name: "ToolCallGroup · approvals / onDecision",
+          type: "Record<spanId, ToolCallApproval> / (span, decision) => void",
+          description: "Approvals by span id. A pending call opens the group, the header reads \"Waiting for approval · 2 of 3 done\" with a shield, and denied calls add \"1 denied\" without counting toward the time."
+        },
+        {
           name: "a11y",
           type: "buttons, alert",
           description: "Every line is a button with aria-expanded and aria-controls; status is named (Running, Done, Failed); errors are role=alert; the group's summary is announced politely when the turn ends."
@@ -139,7 +165,8 @@ const meta: ItemMeta = {
     "Opens a failed call by itself, shows its error text, and puts a Retry link beside it when you pass onRetry.",
     "Counts whole seconds while a call runs and shows the exact time, such as 2.7s or 420ms, once it ends.",
     "Switches to variant=\"card\" for a standalone view that is always open and names who called whom.",
-    "Sums several calls in ToolCallGroup as one line like \"Used 3 tools, 1 failed, 2.7s\" that folds open to the calls."
+    "Sums several calls in ToolCallGroup as one line like \"Used 3 tools, 1 failed, 2.7s\" that folds open to the calls.",
+    "Keeps a call that waits on a person in its own row with a shield, a note on what it will do and Deny / Approve, and marks a denied call as never run."
   ],
   states: [],
   worksWith: [],

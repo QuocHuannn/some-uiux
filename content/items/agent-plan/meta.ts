@@ -3,7 +3,7 @@ import type { ItemMeta } from "@/content/types";
 const meta: ItemMeta = {
   slug: "agent-plan",
   title: "Agent Plan",
-  description: "The steps an agent intends to take, checked off live: numbered steps with sub-steps, elapsed times and a progress bar. When the plan changes, new steps fade in, removed ones fade out, moved ones slide and replaced ones are struck through. It can ask for approval before it runs, and collapses to one line.",
+  description: "The steps an agent intends to take, checked off live: numbered steps with sub-steps, elapsed times and a progress bar. When the plan changes, new steps fade in, removed ones fade out, moved ones slide and replaced ones are struck through. It can ask for approval before it runs, hands the steps to the person to retitle, drag into a new order, delete or append before anything starts, and collapses to one line.",
   section: "Blocks",
   category: "Runs & traces",
   usedFor: [
@@ -37,6 +37,16 @@ const meta: ItemMeta = {
       controls: [],
       registry: [
         "agent-plan"
+      ],
+    },
+    {
+      title: "Edit the draft",
+      controls: [
+        "Start over"
+      ],
+      registry: [
+        "agent-plan",
+        "button"
       ],
     }
   ],
@@ -124,9 +134,14 @@ const meta: ItemMeta = {
           description: "A step with gate that is waiting shows Approve and Decline on its card. You set its status: active (or what follows) after approve, \"declined\" to strike it through."
         },
         {
+          name: "onStepsChange",
+          type: "(steps: PlanStep[]) => void",
+          description: "Opt-in editable draft while nothing has started: titles become text fields (Enter or leaving the field saves, Escape undoes), steps move by dragging their handle, with ↑/↓ on the handle or Alt+↑/↓ in a title, the × removes one and Add step appends one. Called with the whole new list after each edit; set steps to it. An empty step is dropped when you leave it."
+        },
+        {
           name: "labels",
           type: "Partial<AgentPlanLabels>",
-          description: "Every word the plan shows, statuses included, for another language or your own wording."
+          description: "Every word the plan shows, statuses included, for another language or your own wording. Drafts add addStep, removeStep, moveStep, newStep (the placeholder), titleHint and moveHint."
         }
       ]
     }
@@ -137,7 +152,9 @@ const meta: ItemMeta = {
     "Shows a hairline progress bar and a done count such as 2/5, leaving replaced steps out of the total.",
     "Shows Approve plan and Edit plan while nothing has started or an approval is pending, and resolves that approval as approved or denied.",
     "Animates plan changes: new steps fade in, removed ones fade out and moved ones slide to their new place.",
-    "Folds to one summary line with collapsed, and turns each marker into a checkbox only when you pass onStepToggle."
+    "Folds to one summary line with collapsed, and turns each marker into a checkbox only when you pass onStepToggle.",
+    "Turns a proposed plan into an editable draft with onStepsChange: growing title fields, a drag handle per step with keyboard moves, remove and Add step, focus kept on the step you move and handed to a neighbour when one is removed.",
+    "Moves focus to the header when Approve plan or Edit plan leave because the plan started."
   ],
   states: [
     {
@@ -159,6 +176,11 @@ const meta: ItemMeta = {
       state: "Steps reorder",
       moves: "Rows slide from their old place",
       timing: "280ms, ease out"
+    },
+    {
+      state: "Dragging a draft step",
+      moves: "The row lifts with a shadow and follows the pointer; the others slide aside as it passes their middle, and it settles into its slot on release",
+      timing: "280ms slide, 180ms settle"
     }
   ],
   worksWith: [],

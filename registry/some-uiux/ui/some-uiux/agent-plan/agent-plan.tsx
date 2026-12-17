@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="agent-plan" type="ui" title="Agent plan" description="The steps an agent intends to take, checked off live: step states, steps that wait for your approval, tool marks, sub-steps that fold around the current one, elapsed times, a progress bar, animated plan changes, Approve plan / Edit plan and a one-line collapsed view. Reads the run store or plain props." */
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { useAgentSnapshot, type AgentRun } from "@/lib/some-uiux/run";
 import { Button } from "../button";
@@ -56,6 +56,18 @@ export interface AgentPlanLabels {
   progress: string;
   /** Step states read to screen readers. */
   status: Record<PlanStepStatus, string>;
+  /** Editable drafts (`onStepsChange`): the row that adds a step. */
+  addStep?: string;
+  /** Editable drafts: the remove button's name, before "step {n}: title". */
+  removeStep?: string;
+  /** Editable drafts: the drag handle's name, before "step {n}: title". */
+  moveStep?: string;
+  /** Editable drafts: the placeholder of an empty step. */
+  newStep?: string;
+  /** Editable drafts: read after a step's title field. */
+  titleHint?: string;
+  /** Editable drafts: read after a drag handle. */
+  moveHint?: string;
 }
 
 export const AGENT_PLAN_LABELS: AgentPlanLabels = {
@@ -80,6 +92,12 @@ export const AGENT_PLAN_LABELS: AgentPlanLabels = {
   noSteps: "No steps yet.",
   progress: "Plan progress",
   status: STATUS_LABEL,
+  addStep: "Add step",
+  removeStep: "Remove",
+  moveStep: "Move",
+  newStep: "What should the agent do here?",
+  titleHint: "Enter saves. Alt with the up or down arrow moves this step, Escape undoes your typing, and Backspace on an empty title deletes the step.",
+  moveHint: "Up and down arrows move this step. Drag it with a pointer.",
 };
 
 type Labels = AgentPlanLabels;
@@ -128,6 +146,12 @@ export interface AgentPlanProps {
   onStepToggle?: (id: string, done: boolean) => void;
   /** Clock for elapsed times. Default Date.now. */
   now?: () => number;
+  /**
+   * Opt-in editable draft. While the plan is proposed (no step has started), every title is a text field, steps
+   * reorder by dragging their handle or with the arrow keys, and each can be removed; Add step appends one.
+   * Called after every edit with the whole new list; you set `steps` to it. Once a step starts, the plan is read-only.
+   */
+  onStepsChange?: (steps: PlanStep[]) => void;
   className?: string;
 }
 
@@ -135,6 +159,8 @@ const CSS = `
 @keyframes supl-in { from { opacity: 0; transform: translateY(-4px) } to { opacity: 1; transform: none } }
 @keyframes supl-out { from { opacity: 1; transform: none } to { opacity: 0; transform: translateX(6px) } }
 `;
+/** Every new step gets its own id, made when it is added (an event, never a render). */
+let newStepSeq = 0;
 const EASE = SU_EASE.out;
 const LEAVE_MS = MOTION.base;
 const NO_STEPS: PlanStep[] = [];
@@ -167,7 +193,7 @@ function useTick(on: boolean, now: () => number) {
   const [t, setT] = useState<number | null>(null);
   useEffect(() => {
     if (!on) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock is read after mount so the server render matches
+    // The clock is read after mount so the server render matches.
     setT(clock.current());
     const id = setInterval(() => setT(clock.current()), 1000);
     return () => clearInterval(id);
@@ -304,6 +330,8 @@ function useFlip(container: RefObject<HTMLElement | null>, reduced: boolean) {
       const top = row.offsetTop;
       next.set(id, top);
       const was = tops.current.get(id);
+      // The row under the pointer follows the pointer instead.
+      if (row.dataset.dragging) return;
       if (reordered && !reduced && was !== undefined && was !== top && typeof row.animate === "function")
         row.animate([{ transform: `translateY(${was - top}px)` }, { transform: "none" }], { duration: MOTION.slow, easing: EASE });
     });
@@ -536,6 +564,186 @@ function StepGate({ step, gate, labels, onApprove, onDecline }: { step: PlanStep
   );
 }
 
+/** Grows a one-row text area to fit its text, and again when its width changes. */
+function useAutoHeight(ref: RefObject<HTMLTextAreaElement | null>, value: string) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.height = "auto";
+      el.style.height = `${el.scrollHeight}px`;
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref, value]);
+}
+
+const Grip = () => (
+  <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" className="size-3.5">
+    <circle cx="6" cy="4" r="1.1" />
+    <circle cx="10" cy="4" r="1.1" />
+    <circle cx="6" cy="8" r="1.1" />
+    <circle cx="10" cy="8" r="1.1" />
+    <circle cx="6" cy="12" r="1.1" />
+    <circle cx="10" cy="12" r="1.1" />
+  </svg>
+);
+const Plus = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true" className="size-3">
+    <path d="M8 3.5v9M3.5 8h9" />
+  </svg>
+);
+
+type EditAction = { type: "rename"; title: string } | { type: "move"; by: -1 | 1; part: "title" | "grip"; caret?: number } | { type: "remove"; from: "button" | "key" };
+
+/**
+ * A step of an editable draft: its number, the title as a growing text field, then a drag handle and a remove
+ * button that show on hover or focus (always on touch screens). The title keeps its own text while you type and
+ * reports the new title when Enter is pressed or the field loses focus.
+ */
+function EditRow({
+  row,
+  n,
+  fresh,
+  dragging,
+  labels,
+  hintId,
+  moveHintId,
+  onAction,
+  onGripDown,
+}: {
+  row: Row;
+  n: number | undefined;
+  fresh: boolean;
+  dragging: boolean;
+  labels: Labels;
+  hintId: string;
+  moveHintId: string;
+  onAction: (id: string, action: EditAction) => void;
+  onGripDown: (id: string, e: ReactPointerEvent<HTMLButtonElement>) => void;
+}) {
+  const { step } = row;
+  const [text, setText] = useState(step.title);
+  // A new title from outside (another edit, the agent) replaces what is in the field.
+  const [seen, setSeen] = useState(step.title);
+  if (step.title !== seen) {
+    setSeen(step.title);
+    setText(step.title);
+  }
+  const origin = useRef(step.title);
+  const field = useRef<HTMLTextAreaElement>(null);
+  useAutoHeight(field, text);
+  const name = `step ${n ?? ""}: ${text.trim() || labels.newStep}`.replace("  ", " ");
+  const commit = () => {
+    const title = text.trim();
+    if (title !== step.title) onAction(step.id, { type: "rename", title });
+  };
+
+  return (
+    <li
+      data-step-row={step.id}
+      data-dragging={dragging || undefined}
+      inert={row.leaving || undefined}
+      className={cn(
+        "group/edit relative flex gap-3 rounded-[8px] py-1",
+        fresh && "motion-safe:animate-[supl-in_var(--su-dur-slow)_var(--su-ease-out)_both]",
+        row.leaving && "pointer-events-none motion-safe:animate-[supl-out_var(--su-dur)_var(--su-ease-out)_both]",
+        dragging && "z-10 bg-card shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_10%,transparent),0_8px_24px_-8px_rgb(0_0_0/0.25)] dark:bg-[color-mix(in_srgb,var(--muted)_70%,var(--card))]",
+      )}
+    >
+      <span className="flex pt-1">
+        <Marker status="pending" n={n} />
+      </span>
+      <textarea
+        ref={field}
+        data-edit-focus={`${step.id}:title`}
+        rows={1}
+        value={text}
+        placeholder={labels.newStep}
+        aria-label={`Step ${n ?? ""} title`.replace("  ", " ")}
+        aria-describedby={hintId}
+        spellCheck={false}
+        onFocus={() => {
+          origin.current = text;
+        }}
+        onChange={(e) => setText(e.target.value.replace(/\n/g, " "))}
+        onBlur={(e) => {
+          if (row.leaving) return;
+          // An empty step that loses focus to anything but its own handle or remove button is dropped; anything else is saved.
+          if (text.trim()) commit();
+          else if (!e.currentTarget.closest("li")?.contains(e.relatedTarget as Node | null)) onAction(step.id, { type: "remove", from: "button" });
+        }}
+        onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing) return;
+          if (e.key === "Enter") {
+            e.preventDefault();
+            commit();
+            origin.current = text.trim();
+          } else if (e.key === "Escape") {
+            if (text === origin.current) return;
+            e.preventDefault();
+            e.stopPropagation();
+            setText(origin.current);
+          } else if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+            e.preventDefault();
+            commit();
+            onAction(step.id, { type: "move", by: e.key === "ArrowUp" ? -1 : 1, part: "title", caret: e.currentTarget.selectionStart });
+          } else if (e.key === "Backspace" && text === "") {
+            e.preventDefault();
+            onAction(step.id, { type: "remove", from: "key" });
+          }
+        }}
+        className={cn(
+          "-mx-1.5 block min-h-7 min-w-0 flex-1 resize-none overflow-hidden rounded-[6px] bg-transparent px-1.5 py-1 text-[13.5px] leading-5 text-foreground",
+          "transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) placeholder:text-muted-foreground/80",
+          "hover:bg-[color-mix(in_srgb,var(--foreground)_4%,transparent)] focus:bg-[color-mix(in_srgb,var(--foreground)_5%,transparent)]",
+          "outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+        )}
+      />
+      <span
+        className={cn(
+          "flex h-7 shrink-0 items-center gap-0.5 transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out)",
+          "[@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover/edit:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-focus-within/edit:opacity-100",
+          dragging && "opacity-100!",
+        )}
+      >
+        <button
+          type="button"
+          data-edit-focus={`${step.id}:grip`}
+          aria-label={`${labels.moveStep} ${name}`}
+          aria-describedby={moveHintId}
+          onPointerDown={(e) => onGripDown(step.id, e)}
+          onKeyDown={(e) => {
+            if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+            e.preventDefault();
+            onAction(step.id, { type: "move", by: e.key === "ArrowUp" ? -1 : 1, part: "grip" });
+          }}
+          className={cn(
+            "grid size-7 touch-none place-items-center rounded-[6px] text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)] hover:text-foreground",
+            dragging ? "cursor-grabbing" : "cursor-grab",
+            focusRing,
+          )}
+        >
+          <Grip />
+        </button>
+        <button
+          type="button"
+          aria-label={`${labels.removeStep} ${name}`}
+          onClick={() => onAction(step.id, { type: "remove", from: "button" })}
+          className={cn(
+            "grid size-7 place-items-center rounded-[6px] text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)] hover:text-foreground",
+            focusRing,
+          )}
+        >
+          <Cross />
+        </button>
+      </span>
+    </li>
+  );
+}
+
 /**
  * The steps an agent intends to take, checked off live: numbered steps with states, sub-steps, elapsed times
  * and a progress bar. When the plan changes, new steps fade in, removed ones fade out, moved ones slide, and
@@ -562,6 +770,7 @@ export function AgentPlan({
   announce = true,
   onStepToggle,
   now = Date.now,
+  onStepsChange,
   className,
 }: AgentPlanProps) {
   const labels: Labels = {
@@ -572,7 +781,15 @@ export function AgentPlan({
     status: { ...STATUS_LABEL, ...labelsProp?.status },
   };
   const snap = useAgentSnapshot(run);
-  const steps = useMemo(() => (snap ? mergeRun(stepsProp, snap.tasks, actor) : stepsProp), [snap, stepsProp, actor]);
+  const merged = useMemo(() => (snap ? mergeRun(stepsProp, snap.tasks, actor) : stepsProp), [snap, stepsProp, actor]);
+  const editing = Boolean(onStepsChange) && planState(merged) === "proposed";
+  // While a step is dragged the list follows the pointer in this order; it is reported once, on release.
+  const [dragOrder, setDragOrder] = useState<string[] | null>(null);
+  const dragValid = dragOrder !== null && dragOrder.length === merged.length && merged.every((s) => dragOrder.includes(s.id));
+  const steps = useMemo(
+    () => (dragValid ? dragOrder.map((id) => merged.find((s) => s.id === id)!) : merged),
+    [dragValid, dragOrder, merged],
+  );
   const reduced = useReducedMotion();
   const listRef = useRef<HTMLOListElement>(null);
   const rows = usePresence(steps, reduced);
@@ -608,16 +825,162 @@ export function AgentPlan({
   const anyActive = steps.some((s) => statusOf(s) === "active" || s.steps?.some((x) => statusOf(x) === "active"));
   const waiting = steps.some((s) => !s.replacedBy && (statusOf(s) === "waiting" || s.steps?.some((x) => statusOf(x) === "waiting")));
   const t = useTick(anyActive, now);
-  const message = useAnnouncement(steps, announce);
+  const message = useAnnouncement(steps, announce && !editing);
   const finished = usePlay(state, (a, b) => (b === "done" && a !== "done" ? "draw" : undefined));
 
   const pending = approval ? snap?.approvals.find((a) => a.id === approval && !a.decision) : undefined;
   const asking = approval ? Boolean(pending) : Boolean(onApprove) && state === "proposed";
+  const headRef = useRef<HTMLElement>(null);
+  const footRef = useRef<HTMLDivElement>(null);
+  // Approve plan / Edit plan leave once the plan starts: a press from the footer hands focus to the header.
+  const footerHadFocus = useRef(false);
   const decide = (decision: "approved" | "denied") => {
+    footerHadFocus.current = Boolean(footRef.current?.contains(document.activeElement));
     if (pending && run) run.emit({ type: "approval.resolve", id: pending.id, decision });
     if (decision === "approved") onApprove?.();
     else onEdit?.();
   };
+  useLayoutEffect(() => {
+    if (asking || !footerHadFocus.current) return;
+    footerHadFocus.current = false;
+    // Only when the press really left focus nowhere (the footer is gone); a later, unrelated change never steals it.
+    const at = document.activeElement;
+    if (at && at !== document.body) return;
+    headRef.current?.focus({ preventScroll: true });
+  }, [asking]);
+
+  /* ── Editable draft ── */
+  const hintId = useId();
+  const moveHintId = useId();
+  const [editSaid, setEditSaid] = useState("");
+  // Where focus goes after the next render of an edit: a step's title or handle, or the Add step row.
+  const focusNext = useRef<{ key: string; caret?: number } | null>(null);
+  useLayoutEffect(() => {
+    const want = focusNext.current;
+    if (!want) return;
+    const el = [...(listRef.current?.querySelectorAll<HTMLElement>("[data-edit-focus]") ?? [])].find((x) => x.dataset.editFocus === want.key);
+    if (!el) return;
+    focusNext.current = null;
+    el.focus({ preventScroll: false });
+    if (el instanceof HTMLTextAreaElement) {
+      const at = want.caret ?? el.value.length;
+      el.setSelectionRange(at, at);
+    }
+  });
+  const live = merged.filter((s) => !s.replacedBy);
+  const edit = (id: string, action: EditAction) => {
+    if (!onStepsChange) return;
+    const i = merged.findIndex((s) => s.id === id);
+    if (i === -1) return;
+    const step = merged[i];
+    const pos = live.indexOf(step) + 1;
+    if (action.type === "rename") {
+      onStepsChange(merged.map((s) => (s.id === id ? { ...s, title: action.title } : s)));
+      setEditSaid(`Step ${pos} renamed: ${action.title}`);
+    } else if (action.type === "move") {
+      const j = i + action.by;
+      if (j < 0 || j >= merged.length) return;
+      const next = [...merged];
+      next.splice(i, 1);
+      next.splice(j, 0, step);
+      onStepsChange(next);
+      focusNext.current = { key: `${id}:${action.part}`, caret: action.caret };
+      setEditSaid(`${step.title || labels.newStep} moved to step ${pos + action.by} of ${live.length}`);
+    } else {
+      // The neighbour above takes focus (below for the first step); with no steps left, Add step does.
+      const to = merged[i - 1] ?? merged[i + 1];
+      if (action.from === "key" || listRef.current?.contains(document.activeElement)) focusNext.current = { key: to ? `${to.id}:title` : "add" };
+      onStepsChange(merged.filter((s) => s.id !== id));
+      setEditSaid(step.title ? `Step removed: ${step.title}` : "Empty step removed");
+    }
+  };
+  const addStep = () => {
+    if (!onStepsChange) return;
+    const id = `step-${++newStepSeq}-${Date.now().toString(36)}`;
+    focusNext.current = { key: `${id}:title` };
+    onStepsChange([...merged, { id, title: "" }]);
+    setEditSaid(`Step ${live.length + 1} added`);
+  };
+
+  /* Pointer drag: the row follows the pointer, the others slide aside (FLIP), and the order is reported on release. */
+  const drag = useRef<{ id: string; pointer: number; startY: number; top0: number; dy: number; row: HTMLElement } | null>(null);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const place = () => {
+    const d = drag.current;
+    if (!d) return;
+    d.row.style.transform = `translateY(${d.top0 + d.dy - d.row.offsetTop}px)`;
+  };
+  useLayoutEffect(place);
+  const endDrag = (commit: boolean) => {
+    const d = drag.current;
+    if (!d) return;
+    drag.current = null;
+    const from = d.row.style.transform;
+    d.row.style.transform = "";
+    if (!reduced && from && typeof d.row.animate === "function") d.row.animate([{ transform: from }, { transform: "none" }], { duration: MOTION.base, easing: EASE });
+    const order = dragOrder;
+    setDragId(null);
+    setDragOrder(null);
+    if (!commit || !order || !dragValid) return;
+    if (order.join("\n") === merged.map((s) => s.id).join("\n")) return;
+    const moved = merged.find((s) => s.id === d.id)!;
+    onStepsChange?.(order.map((id) => merged.find((s) => s.id === id)!));
+    setEditSaid(`${moved.title || labels.newStep} moved to step ${order.filter((id) => !merged.find((s) => s.id === id)?.replacedBy).indexOf(d.id) + 1} of ${live.length}`);
+  };
+  const gripDown = (id: string, e: ReactPointerEvent<HTMLButtonElement>) => {
+    if (e.button !== 0 || drag.current) return;
+    const row = e.currentTarget.closest<HTMLElement>("[data-step-row]");
+    if (!row) return;
+    e.preventDefault();
+    e.currentTarget.focus({ preventScroll: true });
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { id, pointer: e.pointerId, startY: e.clientY, top0: row.offsetTop, dy: 0, row };
+    setDragId(id);
+    setDragOrder(merged.map((s) => s.id));
+  };
+  useEffect(() => {
+    if (!dragId) return;
+    const move = (e: PointerEvent) => {
+      const d = drag.current;
+      if (!d || e.pointerId !== d.pointer) return;
+      d.dy = e.clientY - d.startY;
+      place();
+      // The dragged row's centre against the others' resting centres decides its slot.
+      const list = listRef.current;
+      if (!list) return;
+      const center = d.top0 + d.dy + d.row.offsetHeight / 2;
+      const others = [...list.querySelectorAll<HTMLElement>("[data-step-row]")].filter((r) => r !== d.row && !r.inert);
+      const slot = others.filter((r) => r.offsetTop + r.offsetHeight / 2 < center).length;
+      setDragOrder((order) => {
+        if (!order) return order;
+        const rest = order.filter((x) => x !== d.id);
+        const next = [...rest.slice(0, slot), d.id, ...rest.slice(slot)];
+        return next.join("\n") === order.join("\n") ? order : next;
+      });
+    };
+    const up = (e: PointerEvent) => {
+      if (drag.current && e.pointerId === drag.current.pointer) endDrag(e.type === "pointerup");
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      endDrag(false);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    window.addEventListener("keydown", key, true);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      window.removeEventListener("keydown", key, true);
+    };
+  });
+  // The plan leaving the draft (or the steps changing under the pointer) ends a drag without reporting it.
+  useEffect(() => {
+    if (dragId && (!editing || !dragValid)) endDrag(false);
+  });
 
   const startedAt = Math.min(...steps.map((s) => s.startedAt ?? Infinity));
   const endedAt = state === "done" || state === "failed" ? Math.max(...steps.map((s) => s.endedAt ?? s.startedAt ?? 0)) : t;
@@ -674,6 +1037,7 @@ export function AgentPlan({
       </style>
       {collapsible ? (
         <button
+          ref={headRef as RefObject<HTMLButtonElement | null>}
           type="button"
           aria-expanded={!collapsed}
           aria-controls={bodyId}
@@ -683,7 +1047,13 @@ export function AgentPlan({
           {header}
         </button>
       ) : (
-        <div className="box-content flex min-h-7 items-center gap-2 px-4 pt-4 pb-2">{header}</div>
+        <div
+          ref={headRef as RefObject<HTMLDivElement | null>}
+          tabIndex={onApprove || onEdit || approval ? -1 : undefined}
+          className={cn("box-content flex min-h-7 items-center gap-2 px-4 pt-4 pb-2", (onApprove || onEdit || approval) && cn("rounded-[14px]", focusRing))}
+        >
+          {header}
+        </div>
       )}
 
       {/* Progress: a hairline track with a bar that grows by transform. */}
@@ -718,6 +1088,21 @@ export function AgentPlan({
               {rows.map((row) => {
                 const counted = !row.step.replacedBy && !row.leaving;
                 if (counted) n++;
+                if (editing)
+                  return (
+                    <EditRow
+                      key={row.step.id}
+                      row={row}
+                      n={counted ? n : undefined}
+                      fresh={seen.fresh.has(row.step.id)}
+                      dragging={dragId === row.step.id}
+                      labels={labels}
+                      hintId={hintId}
+                      moveHintId={moveHintId}
+                      onAction={edit}
+                      onGripDown={gripDown}
+                    />
+                  );
                 return (
                   <StepRow
                     key={row.step.id}
@@ -734,12 +1119,40 @@ export function AgentPlan({
                   />
                 );
               })}
-              {rows.length === 0 && <li className="py-2 text-[12.5px] text-muted-foreground">{labels.noSteps}</li>}
+              {rows.length === 0 && !editing && <li className="py-2 text-[12.5px] text-muted-foreground">{labels.noSteps}</li>}
+              {editing && (
+                <li className="flex py-1">
+                  <button
+                    type="button"
+                    data-edit-focus="add"
+                    onClick={addStep}
+                    className={cn(
+                      "-mx-1.5 flex h-7 items-center gap-3 rounded-[6px] px-1.5 text-[13px] text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-[color-mix(in_srgb,var(--foreground)_5%,transparent)] hover:text-foreground",
+                      focusRing,
+                    )}
+                  >
+                    <span className="grid size-5 place-items-center rounded-full border border-dashed border-[color-mix(in_srgb,var(--foreground)_22%,transparent)]">
+                      <Plus />
+                    </span>
+                    {labels.addStep}
+                  </button>
+                </li>
+              )}
             </ol>
+            {editing && (
+              <>
+                <span id={hintId} hidden>
+                  {labels.titleHint}
+                </span>
+                <span id={moveHintId} hidden>
+                  {labels.moveHint}
+                </span>
+              </>
+            )}
           </>
         )}
         {asking && (
-          <div className="flex items-center justify-end gap-2 border-t border-[color-mix(in_srgb,var(--foreground)_7%,transparent)] px-4 py-3">
+          <div ref={footRef} className="flex items-center justify-end gap-2 border-t border-[color-mix(in_srgb,var(--foreground)_7%,transparent)] px-4 py-3">
             {(onEdit || pending) && (
               <Button variant="secondary" size="sm" onClick={() => decide("denied")}>
                 {labels.editPlan}
@@ -753,7 +1166,7 @@ export function AgentPlan({
       </div>
 
       <span className="sr-only" aria-live="polite">
-        {message}
+        {editing ? editSaid : message}
       </span>
     </section>
   );

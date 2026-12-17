@@ -52,9 +52,17 @@ Every release of some-uiux, newest first.
   Photos that drop in behind the pointer as it moves across an area.
 - **Ink Fluid** `ink-fluid`
   A live fluid simulation behind your content that the pointer stirs into soft ink.
+- **AI Workflow** `ai-workflow`
+  A short automation in one card: a trigger, an AI step, actions and a branch, with a test run that walks the rail.
+- **Code Suggestion** `code-suggestion`
+  An AI's edit to one file, written into a small editor, with Accept and Reject on each change.
+- **Image Studio** `image-studio`
+  A text-to-image card: a prompt, a model and a shape, four variations that form out of dots, upscale, remix and save.
 
 ### Changed
 
+- **Agent Plan** `agent-plan` takes an optional `onStepsChange` that makes a proposed plan editable: rename, reorder by drag or arrow keys, remove and add steps. Focus now moves to the header when Approve plan goes away.
+- **Tool Call Card** `tool-call-card` can ask for approval in place: `approval` on a card, `approvals` on a group, and `onDecision` for Approve or Deny. Without them it behaves as before.
 - **Action Button** `action-button` takes optional `celebrate` (a confetti burst from its edges on success; needs `confetti`) and `failedLabel` (shown before it goes back). Without them it behaves as before.
 
 ## 1.3.0 (2026-12-17) - Analytics and maps, AI and agent blocks, marketing sections, galleries and eight app templates

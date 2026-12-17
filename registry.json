@@ -23161,6 +23161,115 @@
       }
     },
     {
+      "name": "ai-workflow",
+      "type": "registry:ui",
+      "title": "AI Workflow",
+      "description": "A short automation in one card: a trigger, an AI step, actions and a branch on a single rail. Test run walks the rail step by step, filling the line ahead of each one, and opens what every step produced right under it: the fields that came in, the AI's label with how sure it is and why, the row it wrote, the message it sent. A failure stops on that step with the reason and Retry. Steps come from a searchable menu and leave with one click.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/popover.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json",
+        "https://someuiux.ventrarocket.vn/r/shimmer-text.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ai-workflow/ai-workflow.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ai-workflow/ai-workflow.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ai-workflow/ai-workflow-glyphs.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ai-workflow/ai-workflow-glyphs.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-ai-workflow-word": {
+          "from": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-ai-workflow-swap": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(2px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "code-suggestion",
+      "type": "registry:ui",
+      "title": "Code Suggestion",
+      "description": "An AI's edit to one file, written into a small editor while you watch. Each change sits in place in the file with a short note, Reject and Accept above it: removed lines tinted with a minus, new lines with a plus, arriving one by one while the model writes. Accepting folds the old lines away and the new ones settle into the file; Cmd/Ctrl+Enter accepts everything still open. The final text comes back to you to save.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/kbd.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json",
+        "https://someuiux.ventrarocket.vn/r/shimmer-text.json",
+        "https://someuiux.ventrarocket.vn/r/code-block.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/code-suggestion/code-suggestion.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/code-suggestion/code-suggestion.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/code-suggestion/code-suggestion-plan.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/code-suggestion/code-suggestion-plan.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-code-suggestion-line": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateX(-4px)"
+          }
+        },
+        "@keyframes su-code-suggestion-caret": {
+          "50%": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "image-studio",
+      "type": "registry:ui",
+      "title": "Image Studio",
+      "description": "A text-to-image card: write a prompt, pick a model and a shape, and four variations form at once. Each picture grows out of a field of dots: a soft light wanders over grey dots, they slowly tint toward the forming picture and swell where it is dark, then melt into the sharp image. Pick a variation to see it large, upscale it under a sweeping band of dots, remix it into four new ones or save it. Works without a backend: the built-in generator paints small seeded scenes in your theme's chart colours.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/image-studio/image-studio.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/image-studio/image-studio.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/image-studio/image-studio-canvas.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/image-studio/image-studio-canvas.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-image-studio-in": {
+          "from": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
       "name": "agent-loop",
       "type": "registry:ui",
       "title": "Agent Loop",
