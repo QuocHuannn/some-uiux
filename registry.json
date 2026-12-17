@@ -22894,6 +22894,97 @@
       ]
     },
     {
+      "name": "sticker-peel",
+      "type": "registry:ui",
+      "title": "Sticker Peel",
+      "description": "A board of die-cut stickers you can rearrange. Pull a sticker by its edge and the paper folds back along a real crease, backing side up; pull past halfway, tug fast or carry it off and it comes away, follows the hand and presses down where you let go. Enter lifts the focused sticker, arrow keys slide it, Enter presses it down and Escape sends it home.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/sticker-peel/sticker-peel.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/sticker-peel/sticker-peel.tsx"
+        }
+      ]
+    },
+    {
+      "name": "page-curl",
+      "type": "registry:ui",
+      "title": "Page Curl",
+      "description": "A short flip book of fixed-size pages. Pull a page by its corner and it folds along a crease that follows the hand, its back lit at the curl and a shadow falling on the page beneath; let go past the middle or flick it and it turns, otherwise it lies back. Tap a page, press an arrow key or use the buttons below and it swings over through a raised arc.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/page-curl/page-curl.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/page-curl/page-curl.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-page-curl-swap": {
+          "from": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "spoiler-dust",
+      "type": "registry:ui",
+      "title": "Spoiler Dust",
+      "description": "Spoilers for threads, reviews and answers: hidden words or a hidden picture sit under a drift of fine, twinkling dust that the pointer stirs. Tap one and the dust scatters outward from the finger while the content comes through; tap again and it settles back. Every spoiler is a keyboard toggle, and hidden content stays out of the accessibility tree, the selection and find-in-page.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/spoiler-dust/spoiler-dust.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/spoiler-dust/spoiler-dust.tsx"
+        }
+      ]
+    },
+    {
+      "name": "orbit-logos",
+      "type": "registry:ui",
+      "title": "Orbit Logos",
+      "description": "An integrations showcase: the marks of the apps you connect to circle your product on two counter-turning rings. The rings slow to a stop while the pointer or focus is inside; choosing a mark turns its ring until the mark faces the detail panel, draws a line from your hub, and opens its details with Connect, a Docs link and arrows to the neighbours. Group filters dim the rest, and the whole orbit works from the keyboard.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/orbit-logos/orbit-logos.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/orbit-logos/orbit-logos.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-orbit-logos-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateX(var(--su-orbit-from, 0))"
+          }
+        }
+      }
+    },
+    {
       "name": "agent-loop",
       "type": "registry:ui",
       "title": "Agent Loop",

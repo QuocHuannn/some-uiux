@@ -62,7 +62,7 @@ const meta: ItemMeta = {
     },
   ],
   whenToUse: ["AI summaries, support tickets, transcripts or compliance logs where personal data (names, emails, cards, addresses, phone numbers) must stay masked by default.", "Timed peek-to-reveal workflows that log every disclosure without reflowing the surrounding paragraph."],
-  whenNotToUse: ["A password or API key input field with copy and show toggle: use [Secret Field](/docs/secret-field).", "An AI answer linked to document citations: use [Grounded Answer](/docs/grounded-answer)."],
+  whenNotToUse: ["A password or API key input field with copy and show toggle: use [Secret Field](/docs/secret-field).", "An AI answer linked to document citations: use [Grounded Answer](/docs/grounded-answer).", "A spoiler the reader reveals for fun, words or a picture under drifting dust: use [Spoiler Dust](/docs/spoiler-dust)."],
 };
 
 export default meta;

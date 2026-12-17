@@ -30,6 +30,14 @@ Every release of some-uiux, newest first.
   A headline made of grains on a canvas that pour in and pack each letter.
 - **Typewriter Terminal** `typewriter-terminal`
   A scripted shell session that plays itself with a human typing rhythm, with pause and a scrubber.
+- **Sticker Peel** `sticker-peel`
+  A board of die-cut stickers you peel along a real crease and rearrange, by pointer, touch or keyboard.
+- **Page Curl** `page-curl`
+  A short flip book whose pages fold along a crease that follows the hand.
+- **Spoiler Dust** `spoiler-dust`
+  Spoilers for threads, reviews and answers: words or a picture hidden under twinkling dust until the reader reveals them.
+- **Orbit Logos** `orbit-logos`
+  An integrations showcase on two counter-turning rings, where you filter, read about, connect and disconnect each app.
 
 ### Changed
 

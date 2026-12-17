@@ -162,7 +162,8 @@ const meta: ItemMeta = {
     "Feature sections about routing or fallback between providers."
   ],
   whenNotToUse: [
-    "A static list of supported models: use [Model Reel](/docs/model-reel)."
+    "A static list of supported models: use [Model Reel](/docs/model-reel).",
+    "Browsing and connecting integrations on an orbit: use [Orbit Logos](/docs/orbit-logos)."
   ]
 };
 
