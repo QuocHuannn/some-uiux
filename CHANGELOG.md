@@ -2,7 +2,9 @@
 
 Every release of some-uiux, newest first.
 
-## Unreleased
+## 1.4.0 (2026-12-17) - Playful controls and loaders, text effects, cursor surfaces and AI product blocks
+
+Thirty-seven new items: guarded switches, shattering and celebrating buttons, loaders that morph and fill a dot matrix, code that animates between versions, a keyboard you type on, sand and terminal text, stickers, page curls and spoilers, cursor-driven grids, ink and image trails, an agent timeline, gesture onboarding, and AI blocks for workflows, code suggestions, images, handoff to a person, dictation, cost, meeting notes, speech, TL;DRs, form filling, ticket routing, data questions, a mascot and starter prompts. Action Button, Agent Plan, Tool Call Card, Message Actions, AI Service Status, Integrations Directory, Agent Loader and Image Generation take new optional props.
 
 ### Added
 
