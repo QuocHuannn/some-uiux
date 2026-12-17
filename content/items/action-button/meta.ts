@@ -3,7 +3,7 @@ import type { ItemMeta } from "@/content/types";
 const meta: ItemMeta = {
   slug: "action-button",
   title: "Action Button",
-  description: "One button that morphs through a run: Run, then working with a spinner, then a done check, then back. The width follows the label, the icon crossfades and the check pops; it never swaps for another element.",
+  description: "One button that morphs through a run: Run, then working with a spinner, then a done check, then back. The width follows the label, the icon crossfades and the check pops; it never swaps for another element. For a milestone, it can burst confetti from its own edges when it succeeds and show a failed label before it goes back.",
   section: "Components",
   category: "Actions",
   usedFor: [],
@@ -14,6 +14,11 @@ const meta: ItemMeta = {
       registry: [
         "action-button"
       ],
+    },
+    {
+      title: "Celebrate",
+      controls: ["Outcome", "Issued Fails"],
+      registry: ["action-button", "segmented-control"],
     }
   ],
   registry: [
@@ -48,6 +53,17 @@ const meta: ItemMeta = {
           type: "number",
           default: "1600",
           description: "How long Done shows before it eases back, ms; 0 keeps it."
+        },
+        {
+          name: "celebrate",
+          type: "boolean | { colors?: string[]; pieces?: number; cooldown?: number }",
+          default: "false",
+          description: "Each time the run reaches done, confetti leaves from points around the button's outline, outward and upward, and the button gives a small kick. 48 pieces by default, at most one burst a second, in the confetti item's colours. Nothing is drawn with reduced motion; the check and the label still say it worked."
+        },
+        {
+          name: "failedLabel",
+          type: "ReactNode",
+          description: "Shown in place of the label after a failure, for doneFor ms or until the next press, and announced. Without it a failure goes straight back to idle, as before."
         },
         {
           name: "variant / size",

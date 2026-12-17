@@ -2,6 +2,27 @@
 
 Every release of some-uiux, newest first.
 
+## Unreleased
+
+### Added
+
+- **Arming Switch** `arming-switch`
+  A guarded control for an action that must never fire by accident: raise the cover, flip the lever, hold to run.
+- **Charge Session** `charge-session`
+  A live charging card for a vehicle, a machine or any battery, driven by your own percent and power.
+- **Dot Matrix Loader** `dot-matrix-loader`
+  A square of 7 by 7 dots that loads with character and ends in a check or a cross.
+- **Padlock Toggle** `padlock-toggle`
+  An on/off setting drawn as a padlock, for the one lock-or-unlock decision on a screen.
+- **Shatter Button** `shatter-button`
+  A delete that breaks the row like a pane of glass, with Undo until it is gone.
+- **Skeleton Morph** `skeleton-morph`
+  Placeholders that turn into the content they stood for instead of being swapped out.
+
+### Changed
+
+- **Action Button** `action-button` takes optional `celebrate` (a confetti burst from its edges on success; needs `confetti`) and `failedLabel` (shown before it goes back). Without them it behaves as before.
+
 ## 1.3.0 (2026-12-17) - Analytics and maps, AI and agent blocks, marketing sections, galleries and eight app templates
 
 Eighty-six new items and eight templates: analytics charts and explorable maps, AI explainers and product blocks, agent runs and evals, scroll-driven marketing sections, cards, sheets and galleries you drag and throw, pickers on reels and dials, a voice recorder, and whole apps for a calendar, a team directory, a support inbox, invoicing, a product catalog, help articles, trading and site analytics. Radar Chart, Sankey Chart, Feature Voting, Event Calendar, Goal Rings and Lightbox learn new tricks.

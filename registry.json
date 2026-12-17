@@ -387,12 +387,13 @@
       "name": "action-button",
       "type": "registry:ui",
       "title": "Action button",
-      "description": "One button that morphs through a run: Run, then working with a spinner, then a done check, then back. The width follows the label, the icon crossfades and the check pops; it never swaps for another element.",
+      "description": "One button that morphs through a run: Run, then working with a spinner, then a done check, then back. The width follows the label, the icon crossfades and the check pops; it never swaps for another element. Opt in to a confetti burst from its edges on success, and to a failed label that shows before it goes back.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
         "https://someuiux.ventrarocket.vn/r/button.json",
         "https://someuiux.ventrarocket.vn/r/motion.json",
-        "https://someuiux.ventrarocket.vn/r/spinner.json"
+        "https://someuiux.ventrarocket.vn/r/spinner.json",
+        "https://someuiux.ventrarocket.vn/r/confetti.json"
       ],
       "files": [
         {
@@ -22636,6 +22637,119 @@
           "type": "registry:ui",
           "target": "components/ui/some-uiux/time-dial/time-dial.tsx"
         }
+      ]
+    },
+    {
+      "name": "dot-matrix-loader",
+      "type": "registry:ui",
+      "title": "Dot Matrix Loader",
+      "description": "A square of 7 by 7 dots that loads with character: six patterns play while the size of the work is unknown, the same grid fills in its own order once progress comes in, and the end is drawn in dots as a check or a cross. It keeps one size through every state, so nothing around it moves.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/dot-matrix-loader/dot-matrix-loader.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/dot-matrix-loader/dot-matrix-loader.tsx"
+        }
+      ]
+    },
+    {
+      "name": "skeleton-morph",
+      "type": "registry:ui",
+      "title": "Skeleton Morph",
+      "description": "Loading placeholders that turn into the content they stood for. Each block of the layout is a kit skeleton of its own size while loading; when the data lands, every placeholder stretches to the real block's size and fades while the content comes up under it, one block after another in reading order, and the card settles to the loaded height instead of jumping.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/skeleton.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/skeleton-morph/skeleton-morph.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/skeleton-morph/skeleton-morph.tsx"
+        }
+      ]
+    },
+    {
+      "name": "padlock-toggle",
+      "type": "registry:ui",
+      "title": "Padlock Toggle",
+      "description": "A two-state setting drawn as a padlock, for the one lock-or-unlock decision on a screen. Click or tap it, use Space or Enter, or drag the raised shackle downward: it turns back over the hole, drops in, the body takes the hit and the keyhole lights up, while the state word rolls over. Unlocking pops the shackle up against its stop and turns it aside. A real switch underneath, for forms too.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/padlock-toggle/padlock-toggle.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/padlock-toggle/padlock-toggle.tsx"
+        }
+      ]
+    },
+    {
+      "name": "shatter-button",
+      "type": "registry:ui",
+      "title": "Shatter Button",
+      "description": "A delete that breaks the row like a pane of glass. The button asks once; on the second press cracks run out from where you pressed, the row splits into shards cut along them, the shards tumble away and fade, and the gap closes. Undo plays it backwards, so the pieces fly up and find each other. Works on any row or card, with keyboard, touch and reduced motion.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/shatter-button/shatter-button.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/shatter-button/shatter-button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "charge-session",
+      "type": "registry:ui",
+      "title": "Charge Session",
+      "description": "A live charging card for a vehicle, a boat or any battery. Packets of energy leave the charger, run down the cable and settle in the pack, whose fill climbs to a limit you set by dragging or with the keys. Power follows a curve that tapers as the pack gets full, and the state of charge, power, time to the limit, energy added and cost move with it. Stop drains the flow; resume, raise the limit or start again.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/charge-session/charge-session.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/charge-session/charge-session.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "arming-switch",
+      "type": "registry:ui",
+      "title": "Arming Switch",
+      "description": "A guarded control for an action that must never fire by accident. Raise the hinged cover, flip the lever up until it snaps past centre and the lamp warms, then keep the lamp pressed while its ring fills, and the action runs. Shut the lid and the lever drops back to off; Escape puts everything back; the outcome turns the lamp green or red.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/arming-switch/arming-switch.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/arming-switch/arming-switch.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
       ]
     },
     {
