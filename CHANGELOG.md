@@ -2,7 +2,9 @@
 
 Every release of some-uiux, newest first.
 
-## Unreleased
+## 1.3.0 (2026-12-17) - Analytics and maps, AI and agent blocks, marketing sections, galleries and eight app templates
+
+Eighty-six new items and eight templates: analytics charts and explorable maps, AI explainers and product blocks, agent runs and evals, scroll-driven marketing sections, cards, sheets and galleries you drag and throw, pickers on reels and dials, a voice recorder, and whole apps for a calendar, a team directory, a support inbox, invoicing, a product catalog, help articles, trading and site analytics. Radar Chart, Sankey Chart, Feature Voting, Event Calendar, Goal Rings and Lightbox learn new tricks.
 
 ### Added
 
