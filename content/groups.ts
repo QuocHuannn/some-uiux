@@ -86,7 +86,8 @@ export const GROUPS: GroupMeta[] = [
       "floating-button-group",
       "tool-dock",
       "expanding-button-group",
-      "swipe-actions"
+      "swipe-actions",
+      "lasso-search"
     ]
   },
   {
@@ -1174,6 +1175,7 @@ export const GROUPS: GroupMeta[] = [
       "tool-dock",
       "expanding-button-group",
       "swipe-actions",
+      "lasso-search",
       "spring-playground",
       "status-item",
       "text-clamp",

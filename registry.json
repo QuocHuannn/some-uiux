@@ -19431,6 +19431,45 @@
       ]
     },
     {
+      "name": "lasso-search",
+      "type": "registry:ui",
+      "title": "Lasso Search",
+      "description": "Point at part of a surface instead of describing it: switch lasso mode on, draw a glowing loop around one thing or several, and a result sheet rises for what the loop caught. A tap catches the thing under the finger; arrow keys walk the same targets.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/lasso-search/lasso-search.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/lasso-search/lasso-search.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-lasso-breathe": {
+          "0%, 100%": {
+            "opacity": "0.45"
+          },
+          "50%": {
+            "opacity": "1"
+          }
+        },
+        "@keyframes su-lasso-ring": {
+          "from": {
+            "opacity": "0",
+            "transform": "scale(1.08)"
+          }
+        },
+        "@keyframes su-lasso-fade": {
+          "from": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
       "name": "locale-picker",
       "type": "registry:ui",
       "title": "Locale Picker",

@@ -20,7 +20,8 @@ const meta: ItemMeta = {
       registry: [
         "context-menu"
       ],
-    }
+    },
+    { title: "Peek", controls: [], registry: ["context-menu"] }
   ],
   registry: [
     "context-menu"
@@ -53,6 +54,12 @@ const meta: ItemMeta = {
           description: "Open on a long press of 500ms for touch and pen. A drift over 8px counts as a scroll."
         },
         {
+          name: "peek",
+          type: "boolean",
+          default: "false",
+          description: "While the menu is open the region lifts a little out of the page, which blurs and dims behind it; a long press presses the region in as it charges. The page cannot scroll under it, and focus stays where Menu puts it."
+        },
+        {
           name: "open / onOpenChange",
           type: "boolean / (open) => void",
           description: "Control it from outside."
@@ -82,7 +89,8 @@ const meta: ItemMeta = {
     "Keeps Menu's rows: sections, checked rows, danger rows, submenus and typeahead, with the arrows and Home and End to move.",
     "Stays inside the screen: it opens toward the side with more room and never runs off an edge.",
     "Returns focus to the region on close, and hides the iOS callout that would cover the menu.",
-    "Hands you the picked row through onSelect, so one handler can run every action."
+    "Hands you the picked row through onSelect, so one handler can run every action.",
+    "With peek, the lifted region is an inert copy drawn over its own place, so it never steals focus or clicks; a press that drifts into a scroll lets go of the press-in at once."
   ],
   states: [
     {
@@ -106,8 +114,18 @@ const meta: ItemMeta = {
       timing: "120ms, ease out"
     },
     {
+      state: "Peek: long press",
+      moves: "The region presses in to 0.965 while the press charges; it springs back if the finger lifts or drifts",
+      timing: "500ms, ease out"
+    },
+    {
+      state: "Peek: open / close",
+      moves: "The page blurs and dims while the region lifts to 1.03 with a shadow; on close both settle back",
+      timing: "280ms blur, 670ms pop lift; 180ms out"
+    },
+    {
       state: "Reduced motion",
-      moves: "The panel appears and goes at once",
+      moves: "The panel appears and goes at once; with peek the blur and the lift are there or gone with no motion",
       timing: "0ms"
     }
   ],

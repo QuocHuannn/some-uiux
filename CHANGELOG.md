@@ -94,6 +94,8 @@ Every release of some-uiux, newest first.
   A language and region picker that lists each locale under its own name, with the browser's languages pinned on top and the text direction reported with each pick.
 - **Address Input** `address-input`
   Postal address fields that follow the chosen country's order, labels, required fields and postcode shape, for eleven countries, with honest generic fields for the rest.
+- **Lasso Search** `lasso-search`
+  Draw a glowing loop around anything on a surface, or walk the targets from the keyboard, and a result sheet rises with what you caught.
 
 ### Changed
 
@@ -104,6 +106,8 @@ Every release of some-uiux, newest first.
 - **Decode Text** `decode-text` takes `replayOnHover`.
 - **Wave Text** `wave-text` takes `variant="flip"`: each letter rolls over like a small cube.
 - **Date Picker** `date-picker` takes `sanity`: it reads the day back and questions a year typo, the wrong side of today or a weekend, with a one-press fix.
+- **Context Menu** `context-menu` takes `peek`: while the menu is open the page blurs and dims and the region lifts above it.
+- **Avatar Upload** `avatar-upload` takes `progressStyle="dither"`: the photo itself is the progress, filling in from a two-tone dither to full colour.
 - **Data Table** `data-table` takes `glide`: rows travel to their new place on sort, filter or search.
 - **Drawer** `drawer` takes `snapPoints`, `snap`, `defaultSnap` and `onSnapChange`: heights the sheet rests at, by drag or from the keyboard. Without `snapPoints` it works as before.
 
@@ -113,6 +117,7 @@ Every release of some-uiux, newest first.
 - **Time Picker** `time-picker` reads left to right on right-to-left pages, and its arrow keys move the same way.
 - **Switch** `switch`: on right-to-left pages an "on" knob sits at the end of the track instead of sliding past it.
 - **Decode Text** `decode-text` keeps the text in order on right-to-left pages while it decodes.
+- **Context Menu** `context-menu`: on touch screens, lifting the finger after a long press no longer clicks the region or pulls focus out of the menu that just opened, so Escape and the arrow keys work straight away.
 - **Marquee** `marquee`: the Pause / Play button no longer also reports a pressed state, so screen readers stop hearing "Pause, pressed"; its label says what a press does.
 
 ## 1.5.0 (2026-12-21) - Safeguards, hard inputs, tactile controls, engagement blocks and four new templates

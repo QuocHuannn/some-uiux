@@ -6,7 +6,7 @@
  * until the new picture takes over. Each failure (format, size, unreadable file, network) is reported right there.
  */
 /* eslint-disable @next/next/no-img-element -- the kit is framework-neutral; photos are local object URLs or the caller's URL */
-import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from "react";
+import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref, type RefObject } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { EASE, MOTION, createSpring, prefersReducedMotion, rubberBand, type SpringHandle } from "@/lib/some-uiux/motion";
 import { Button } from "@/components/ui/some-uiux/button";
@@ -75,6 +75,12 @@ export interface AvatarUploadProps {
   /** Helper text under the label. Default: the accepted types and the size limit. */
   hint?: ReactNode;
   disabled?: boolean;
+  /**
+   * How the upload shows its progress. "ring" (default): a ring fills around the dimmed photo. "dither": the photo
+   * itself is the progress, drawn as a two-tone ordered dither that fills in with real colour, cell by cell, as the
+   * bytes go out. An upload that reports no progress keeps the spinning ring either way.
+   */
+  progressStyle?: "ring" | "dither";
   className?: string;
   style?: CSSProperties;
   ref?: Ref<AvatarUploadHandle>;
@@ -128,6 +134,7 @@ export function AvatarUpload({
   label = "Profile photo",
   hint,
   disabled = false,
+  progressStyle = "ring",
   className,
   style,
   ref,
@@ -156,6 +163,7 @@ export function AvatarUpload({
   const clipImg = useRef<HTMLImageElement>(null);
   const photo = useRef<HTMLImageElement>(null);
   const settleRing = useRef<HTMLSpanElement>(null);
+  const ditherCanvas = useRef<HTMLCanvasElement>(null);
   const crop = useRef<Crop>(CENTRED);
   const owned = useRef(new Set<string>());
   const abort = useRef<AbortController | null>(null);
@@ -578,6 +586,12 @@ export function AvatarUpload({
   const showRing = phase === "uploading" || phase === "failed";
   const known = progress !== null;
   const ringValue = known ? progress : 0.25;
+  // Dither: the picture carries the progress, so the photo stays full size. A failure, or an upload that reports no
+  // progress, falls back to the ring exactly as "ring" shows it (inset photo, scrim, ring stopped where it was).
+  const dither = progressStyle === "dither" && phase === "uploading" && known && !!pending;
+  const ringShown = showRing && !dither;
+  const ditherValue = dither ? progress : null;
+  useDitherReveal(ditherCanvas, progressStyle === "dither" ? (pending?.url ?? null) : null, ditherValue, size);
 
   const statusLine =
     phase === "uploading" ? (
@@ -727,14 +741,15 @@ export function AvatarUpload({
                   draggable={false}
                   onError={() => phase === "idle" && setBroken(photoUrl)}
                   className="absolute inset-0 size-full rounded-full object-cover transition-transform duration-300 motion-reduce:transition-none"
-                  style={{ transform: showRing ? `scale(${RING_GAP})` : undefined }}
+                  style={{ transform: showRing && !dither ? `scale(${RING_GAP})` : undefined }}
                 />
               ) : (
                 <span aria-hidden="true" className="absolute inset-0 grid place-items-center font-semibold tracking-wide select-none" style={{ fontSize: Math.round(size * 0.34) }}>
                   {initialsOf(name)}
                 </span>
               )}
-              {showRing && <span aria-hidden="true" className="absolute inset-0 rounded-full bg-background/25" />}
+              {dither && <canvas ref={ditherCanvas} aria-hidden="true" className="absolute inset-0 size-full rounded-full text-muted-foreground [image-rendering:pixelated]" />}
+              {showRing && !dither && <span aria-hidden="true" className="absolute inset-0 rounded-full bg-background/25" />}
               {/* Hover, keyboard focus and drag-over show the camera. */}
               {!busy && !disabled && (
                 <span
@@ -748,7 +763,7 @@ export function AvatarUpload({
                 </span>
               )}
             </button>
-            {showRing && (
+            {ringShown && (
               <svg aria-hidden="true" viewBox="0 0 100 100" className="pointer-events-none absolute inset-0 size-full -rotate-90">
                 <circle cx="50" cy="50" r={R} fill="none" strokeWidth="3" className="stroke-border" />
                 <g className={cn(phase === "uploading" && !known && "origin-center animate-spin [animation-duration:1.1s] motion-reduce:[animation-duration:3s]")}>
@@ -803,3 +818,111 @@ export function AvatarUpload({
 }
 
 export default AvatarUpload;
+
+/* ── Dither progress ──
+ * The idea (a picture that is its own progress bar, drawn as an ordered dither) is adapted from kyh/uicapsule
+ * (MIT, © 2023 Kaiyu Hsu) content/dither-upload @bbef4bc; this rendering is the kit's own.
+ */
+
+/** 8×8 Bayer ranks: the order cells fill in, spread so every stage reads as an even pattern. */
+const BAYER = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21].map((r) => (r + 0.5) / 64);
+/** Css px per dither cell. */
+const DITHER_CELL = 4;
+
+/** Any CSS colour (oklch included) as RGB, read back from a 1×1 canvas. */
+function rgbOf(color: string): [number, number, number] {
+  const c = document.createElement("canvas");
+  c.width = c.height = 1;
+  const g = c.getContext("2d", { willReadFrequently: true });
+  if (!g) return [0, 0, 0];
+  g.fillStyle = color;
+  g.fillRect(0, 0, 1, 1);
+  const [r = 0, gr = 0, b = 0] = g.getImageData(0, 0, 1, 1).data;
+  return [r, gr, b];
+}
+
+/**
+ * Paints `url` into `canvas` as a grid of cells: a cell whose Bayer rank is under `value` shows the photo's colour,
+ * the rest a two-tone dither of its brightness in the theme's muted tones. Moves between values glide over a short
+ * tween (one rAF loop that stops at the target); reduced motion jumps. Nothing runs while `value` is null.
+ */
+function useDitherReveal(canvas: RefObject<HTMLCanvasElement | null>, url: string | null, value: number | null, size: number) {
+  const pixels = useRef<{ url: string; n: number; data: Uint8ClampedArray } | null>(null);
+  const drawn = useRef(0);
+  const frame = useRef(0);
+  const n = Math.max(12, Math.round(size / DITHER_CELL));
+
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el || !url || value === null) return;
+    let gone = false;
+    // Theme colours, read once per step (a theme switch mid-upload is picked up on the next step).
+    const a = rgbOf(getComputedStyle(el).color);
+    const b = rgbOf(getComputedStyle(el).getPropertyValue("--muted") || "#fff");
+    // Bright parts of the photo take the lighter tone in either theme, so a dark theme never prints a negative.
+    const [paper, ink] = a[0] + a[1] + a[2] > b[0] + b[1] + b[2] ? [a, b] : [b, a];
+    const paint = (v: number) => {
+      const src = pixels.current;
+      const g = el.getContext("2d");
+      if (!src || !g || src.url !== url) return;
+      if (el.width !== n) el.width = el.height = n;
+      const out = g.createImageData(n, n);
+      for (let y = 0; y < n; y++)
+        for (let x = 0; x < n; x++) {
+          const i = (y * n + x) * 4;
+          const t = BAYER[(y % 8) * 8 + (x % 8)]!;
+          const d = src.data;
+          let rgb: readonly number[];
+          if (t < v) rgb = [d[i]!, d[i + 1]!, d[i + 2]!];
+          else {
+            const lum = (0.2126 * d[i]! + 0.7152 * d[i + 1]! + 0.0722 * d[i + 2]!) / 255;
+            rgb = lum > t ? paper : ink;
+          }
+          out.data[i] = rgb[0]!;
+          out.data[i + 1] = rgb[1]!;
+          out.data[i + 2] = rgb[2]!;
+          out.data[i + 3] = 255;
+        }
+      g.putImageData(out, 0, 0);
+      drawn.current = v;
+    };
+    const glide = () => {
+      cancelAnimationFrame(frame.current);
+      const from = drawn.current;
+      if (prefersReducedMotion() || from >= value) return paint(value);
+      let last = performance.now();
+      let at = 0;
+      const step = (now: number) => {
+        at += Math.min(64, now - last);
+        last = now;
+        const k = Math.min(1, at / MOTION.slow);
+        paint(from + (value - from) * (1 - (1 - k) ** 3));
+        if (k < 1) frame.current = requestAnimationFrame(step);
+      };
+      frame.current = requestAnimationFrame(step);
+    };
+    if (pixels.current?.url === url && pixels.current.n === n) glide();
+    else {
+      drawn.current = 0;
+      const img = new Image();
+      img.onload = () => {
+        if (gone) return;
+        const off = document.createElement("canvas");
+        off.width = off.height = n;
+        const g = off.getContext("2d", { willReadFrequently: true });
+        if (!g) return;
+        // Centre-crop to a square, as the circle shows it.
+        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, n, n);
+        pixels.current = { url, n, data: g.getImageData(0, 0, n, n).data };
+        paint(0);
+        glide();
+      };
+      img.src = url;
+    }
+    return () => {
+      gone = true;
+      cancelAnimationFrame(frame.current);
+    };
+  }, [canvas, url, value, n]);
+}

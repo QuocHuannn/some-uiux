@@ -12,6 +12,7 @@ const meta: ItemMeta = {
     { title: "Avatar Upload", controls: ["Upload", "Normal Slow", "Progress", "Reported Unknown", "State", "Default Disabled"], registry: ["avatar-upload"] },
     { title: "Onboarding step", controls: ["Size", "64 88 120"], registry: ["avatar-upload"] },
     { title: "Upload failure and retry", controls: ["Failure", "First try Every try", "Text", "Long Short"], registry: ["avatar-upload"] },
+    { title: "Dither progress", controls: ["Progress", "Dither Ring", "Upload", "Slow Normal"], registry: ["avatar-upload"] },
   ],
   registry: ["avatar-upload"],
   props: [
@@ -34,6 +35,7 @@ const meta: ItemMeta = {
         { name: "label", type: "string", default: "\"Profile photo\"", description: "Heading beside the avatar; it names the group and wraps when long." },
         { name: "hint", type: "ReactNode", default: "limit and types", description: "Helper text under the label, e.g. \"Square photos work best\"." },
         { name: "disabled", type: "boolean", description: "Blocks picking, dropping and removing; the avatar dims." },
+        { name: "progressStyle", type: "\"ring\" | \"dither\"", default: "\"ring\"", description: "\"dither\" makes the photo its own progress bar: it starts as a two-tone ordered dither in the theme's ink and paper and fills in with real colour, cell by cell, as bytes go out. Uploads that report no progress, and failures, keep the ring." },
         { name: "ref", type: "Ref<AvatarUploadHandle>", description: "Two methods for your own triggers. open() brings up the system picker. selectFile(file) treats a File you already have (pasted, captured from a camera) exactly like a dropped one: validated, then cropped." },
         { name: "className / style", type: "string / CSSProperties", description: "On the root." },
       ],
@@ -53,6 +55,7 @@ const meta: ItemMeta = {
     { state: "Dragging and zooming", moves: "The photo moves under the circle 1:1; the dimmed overflow brightens while it moves", timing: "per frame, 200ms fade" },
     { state: "Past an edge", moves: "Rubber-band resistance up to a quarter of the circle, then a spring back inside on release", timing: "glide spring" },
     { state: "Uploading", moves: "The circle shrinks back, the photo insets to 84% under a light scrim and a ring fills with the reported progress, or turns while progress is unknown", timing: "glide spring; 1.1s turn" },
+    { state: "Uploading, dither", moves: "The photo stays full size, drawn as a two-tone ordered dither; each reported step fills more cells with real colour over a short glide", timing: "280ms per step, ease out" },
     { state: "Success", moves: "The ring closes, a second ring widens by 12% and fades, and the photo springs back to full size", timing: "480ms ring, pop spring" },
     { state: "Failed", moves: "The ring stops where it was and turns to the danger colour; the message and Try again appear", timing: "glide" },
     { state: "Reduced motion", moves: "No grow, shrink or settle ring: the circle changes size at once and the waiting ring turns slowly", timing: "0ms; 3s turn" },
