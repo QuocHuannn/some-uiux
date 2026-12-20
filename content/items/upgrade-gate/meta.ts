@@ -18,6 +18,11 @@ const meta: ItemMeta = {
       controls: ["Upgrade", "Opens checkout Fails", "Card", "Show again"],
       registry: ["upgrade-gate"],
     },
+    {
+      title: "Out of minutes",
+      controls: ["Result", "Succeeds Fails", "Plan", "Back to Starter"],
+      registry: ["upgrade-gate"],
+    },
   ],
   registry: ["upgrade-gate"],
   props: [
@@ -36,6 +41,12 @@ const meta: ItemMeta = {
         { name: "onContinue", type: "() => void", description: "After a successful upgrade: \"Use <feature>\" closes the gate and calls it, so the person lands where they were going." },
         { name: "compareHref / paymentNote", type: "string / ReactNode", description: "A link to the full comparison, and a line under the price about the card and proration." },
         { name: "currency / locale", type: "string", default: "\"USD\" / \"en-US\"", description: "Price formatting." },
+        {
+          name: "usage",
+          type: "{ used, limit, unit, resetsOn?, nextLimit? }",
+          description:
+            "Opt-in, for a gate that opens on a used-up allowance instead of a locked feature: a meter with \"Used up\" (or how much is still available) and used / limit above the rows, the title \"Out of <unit>\" once the limit is reached, a line on when it refills when there is no feature description, and after the upgrade the meter gliding to used of nextLimit.",
+        },
       ],
     },
     {
@@ -63,14 +74,16 @@ const meta: ItemMeta = {
     "Shows the price for every seat with a monthly or yearly switch and the yearly saving, and a note about the card and proration.",
     "Upgrades in one press: the button spins and the dialog stays until the result; a failure shows why and keeps everything, a success says the feature can be used now and offers to go straight to it.",
     "Lets members who cannot pay ask an admin, with an optional note, and confirms that the request went out.",
+    "With usage, opens on a limit: an allowance meter that says Used up in words and numbers, and after the upgrade shows how much the new plan leaves.",
     "Marks locked controls with a small lock badge (a button when it opens the gate), and offers an inline upsell card with the saving, the plan and a dismiss button.",
   ],
   states: [
     { state: "Upgrading", moves: "The main button spins and reads Upgrading; Not now and the switch wait", timing: "none" },
     { state: "Failed", moves: "A red alert under the price with the reason", timing: "none" },
     { state: "Upgraded", moves: "The dialog becomes a confirmation; the check pops in and focus moves to the message", timing: "280ms ease out" },
+    { state: "Usage meter", moves: "The fill slides to the share used when the gate opens, and from full to the new share after the upgrade; it is moved rather than scaled, so the round cap keeps its shape", timing: "410ms spring" },
     { state: "Member", moves: "The price block becomes a note to admins and the main action reads Ask an admin", timing: "none" },
-    { state: "Reduced motion", moves: "The dialog fades without sliding and the check appears without the pop", timing: "none" },
+    { state: "Reduced motion", moves: "The dialog fades without sliding, the check appears without the pop and the meter jumps to its value", timing: "none" },
   ],
   worksWith: [
     { slug: "checkout", title: "Checkout", note: "When no card is on file, send the upgrade to the checkout instead." },
@@ -82,6 +95,7 @@ const meta: ItemMeta = {
       title: "Accessibility",
       paragraphs: [
         "The gate is a native modal dialog: focus starts on the main action, Escape and the backdrop close it, and focus returns to the control that opened it. The comparison is a table with a caption and row headers. PlanLock is a button named after the plan (or your label) so a screen reader hears why the control is locked.",
+        "With usage, the allowance is a meter whose value is read in words (\"120 of 120 transcription minutes used\"), and Used up or how much is still available is an icon with words, never colour alone.",
       ],
     },
   ],

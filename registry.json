@@ -23700,6 +23700,169 @@
       }
     },
     {
+      "name": "trial-banner",
+      "type": "registry:ui",
+      "title": "Trial Banner",
+      "description": "Where a free trial stands, without blocking anything: a ring that drains as the days run out, a line on which plan the workspace drops to and what it gives up, and one button to keep the plan. Three shapes share one state: a thin strip above the app, a sidebar card that also lists what goes, and a header chip that shows that card. Turns amber and names the end day in the last days, shows what is on hold once the trial is over, and confirms when billing is saved. Hide it for a while or dismiss it and a pill stays behind to bring it back.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/menu.json",
+        "https://someuiux.ventrarocket.vn/r/popover.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/trial-banner/trial-banner.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/trial-banner/trial-banner.tsx"
+        }
+      ]
+    },
+    {
+      "name": "social-proof-toast",
+      "type": "registry:ui",
+      "title": "Social Proof Toast",
+      "description": "A quiet feed of recent sign-ups, upgrades and orders for a landing, pricing or checkout page. Every few seconds a new note rises in front and the older ones step back into a short stack. Hovering or focusing it holds the feed and fans the stack out to read; a Pause button stops it outright, and any note can be dismissed. It rests off screen and in background tabs, and draws only the events you pass, never invented ones.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/social-proof-toast/social-proof-toast.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/social-proof-toast/social-proof-toast.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-social-proof-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(var(--su-proof-rise, 16px))"
+          }
+        },
+        "@keyframes su-social-proof-fade": {
+          "from": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "referral-card",
+      "type": "registry:ui",
+      "title": "Referral Card",
+      "description": "A refer-a-friend program in one card: the person's invite link with Copy (and the device's share sheet where there is one), a field that turns typed or pasted addresses into chips and sends them, the credit earned so far rolling up as friends pay, a row of dots toward a bonus that lights up when it unlocks, and everyone invited with the step they reached. It is all worked out from the list you pass, so it follows your own records.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json",
+        "https://someuiux.ventrarocket.vn/r/tags-input.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/referral-card/referral-card.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/referral-card/referral-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tone-tuner",
+      "type": "registry:ui",
+      "title": "Tone Tuner",
+      "description": "Steer a written reply with a few dials instead of a prompt. Voice chips and two three-step sliders, formality and detail, ask your model for a rewrite once the last change settles. Only the sentences that changed fade out and back in, so the rest of the message stays still; words the first draft did not have can be marked, the header counts them, and Copy takes what is on screen. The dials sit above the message, so a longer rewrite never moves them. Your callback does the rewriting.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json",
+        "https://someuiux.ventrarocket.vn/r/slider.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json",
+        "https://someuiux.ventrarocket.vn/r/shimmer-text.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/tone-tuner/tone-tuner.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/tone-tuner/tone-tuner.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-tone-tuner-in": {
+          "from": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "live-visitors",
+      "type": "registry:ui",
+      "title": "Live Visitors",
+      "description": "One tile for who is on the site right now. The visitor count rolls digit by digit, arrivals blink onto a dotted world map (sign-ups with a stronger ring and the city's name for a moment), the most viewed pages re-sort with each bar sized against the top page, and the latest sign-ups and upgrades slide in at the top of a short list. It shows only the data you stream in; Pause holds the current snapshot, and a dropped socket keeps the last data under an amber status.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/live-visitors/live-visitors.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/live-visitors/live-visitors.tsx"
+        },
+        {
+          "path": "registry/some-uiux/lib/some-uiux/world-land.ts",
+          "type": "registry:lib",
+          "target": "lib/some-uiux/world-land.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-live-visitors-pulse": {
+          "from": {
+            "opacity": "0.55",
+            "transform": "scale(1)"
+          },
+          "to": {
+            "opacity": "0",
+            "transform": "scale(2.6)"
+          }
+        },
+        "@keyframes su-live-visitors-ring": {
+          "from": {
+            "opacity": "0.6",
+            "transform": "scale(0.4)"
+          },
+          "to": {
+            "opacity": "0",
+            "transform": "scale(2.4)"
+          }
+        },
+        "@keyframes su-live-visitors-dot": {
+          "from": {
+            "opacity": "0",
+            "transform": "scale(0)"
+          }
+        },
+        "@keyframes su-live-visitors-tag": {
+          "0%": {
+            "opacity": "0"
+          },
+          "10%": {
+            "opacity": "1"
+          },
+          "80%": {
+            "opacity": "1"
+          },
+          "100%": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
       "name": "agent-loop",
       "type": "registry:ui",
       "title": "Agent Loop",

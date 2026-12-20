@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/some-uiux/button";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { Switch } from "@/components/ui/some-uiux/switch";
@@ -76,6 +76,7 @@ export default function UpgradeGateExample() {
   const [model, setModel] = useState("std");
   const [scheduled, setScheduled] = useState(false);
   const [exported, setExported] = useState(false);
+  const modelsRef = useRef<HTMLDivElement>(null);
 
   const has = (needs: Exclude<PlanId, "starter">) => RANK[plan] >= RANK[needs];
   const openGate = (id: string) => {
@@ -101,6 +102,7 @@ export default function UpgradeGateExample() {
 
           <div className="flex flex-col gap-5 px-4 py-4 sm:px-5">
             <div
+              ref={modelsRef}
               role="radiogroup"
               aria-labelledby="ug-model"
               className="flex flex-col gap-1.5"
@@ -247,6 +249,8 @@ export default function UpgradeGateExample() {
                 setModel("std");
                 setScheduled(false);
                 setExported(false);
+                // This button turns off on Starter: focus goes to the selected model, which is open on every plan.
+                requestAnimationFrame(() => modelsRef.current?.querySelector<HTMLButtonElement>("[role=radio][aria-checked=true]")?.focus());
               }}
             >
               Back to Starter

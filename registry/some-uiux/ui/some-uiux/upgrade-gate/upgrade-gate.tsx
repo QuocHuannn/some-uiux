@@ -11,6 +11,7 @@
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Alert } from "@/components/ui/some-uiux/alert";
+import { SPRING, springEasing } from "@/lib/some-uiux/motion-utils";
 import { Button, buttonClass } from "@/components/ui/some-uiux/button";
 import { Dialog } from "@/components/ui/some-uiux/dialog";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
@@ -39,6 +40,18 @@ export interface GatePlan {
 
 export type GateResult = { ok: true } | { ok: false; error: string };
 
+/** An allowance that ran out (or nearly): shown as a meter when the gate opens on a limit rather than a feature. */
+export interface GateUsage {
+  used: number;
+  limit: number;
+  /** Plural noun for what is counted: "image credits", "seats". */
+  unit: string;
+  /** When the allowance refills, phrased to follow "They refill": "on June 1", "tomorrow". */
+  resetsOn?: string;
+  /** The next plan's allowance. After the upgrade the meter settles to `used` of it. */
+  nextLimit?: number;
+}
+
 export const gateMoney = (cents: number, currency = "USD", locale = "en-US") =>
   new Intl.NumberFormat(locale, { style: "currency", currency, minimumFractionDigits: cents % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 }).format(cents / 100);
 
@@ -56,6 +69,9 @@ const icon = (d: string, className = "size-4") => (
 const LOCK = "M4.5 7.5h7v6h-7zM6 7.5V5.5a2 2 0 0 1 4 0v2";
 const CHECK = "M3.5 8.5 6.5 11.5 12.5 4.5";
 const X = "M4.5 4.5l7 7M11.5 4.5l-7 7";
+const ALERT = "M8 2.25a5.75 5.75 0 1 0 0 11.5 5.75 5.75 0 0 0 0-11.5zM8 5v3.25M8 10.75v.25";
+const METER = springEasing(SPRING.glide);
+const count = (n: number) => n.toLocaleString("en-US");
 const SPARK = "M8 2.5v3M8 10.5v3M2.5 8h3M10.5 8h3M4.2 4.2l1.6 1.6M10.2 10.2l1.6 1.6M11.8 4.2l-1.6 1.6M5.8 10.2l-1.6 1.6";
 
 /* ── PlanLock ── */
@@ -124,6 +140,48 @@ export interface UpgradeGateProps {
   paymentNote?: ReactNode;
   currency?: string;
   locale?: string;
+  /**
+   * Opt in when the gate opens on a used-up allowance: a meter with what is used and the limit at the top, the title
+   * "Out of <unit>" once it is reached, and after the upgrade the meter settling to the new limit.
+   */
+  usage?: GateUsage;
+}
+
+/** The allowance meter: the fill glides from `from` to its value once mounted (and to any new value); moved, not scaled, so the round cap keeps its shape. */
+function GateMeter({ used, limit, unit, after, from = 0 }: { used: number; limit: number; unit: string; after: boolean; from?: number }) {
+  const share = limit > 0 ? Math.min(1, Math.max(0, used / limit)) : 1;
+  const out = !after && used >= limit;
+  const [shown, setShown] = useState(from);
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setShown(share));
+    return () => cancelAnimationFrame(raf);
+  }, [share]);
+  const left = Math.max(0, limit - used);
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center justify-between gap-3 text-[13px]">
+        <span className={cn("flex min-w-0 items-center gap-1.5 font-medium", out ? "text-amber-700 dark:text-amber-400" : after ? "text-emerald-700 dark:text-emerald-400" : "text-foreground")}>
+          {icon(out ? ALERT : CHECK, "size-3.5")}
+          <span className="truncate">{out ? "Used up" : `${count(left)} still available`}</span>
+        </span>
+        <span className="flex-none text-[12.5px] text-muted-foreground tabular-nums">{`${count(used)} / ${count(limit)}`}</span>
+      </div>
+      <span
+        role="meter"
+        aria-label={`${unit} used`}
+        aria-valuemin={0}
+        aria-valuemax={limit}
+        aria-valuenow={Math.min(used, limit)}
+        aria-valuetext={`${count(used)} of ${count(limit)} ${unit} used`}
+        className="block h-1.5 w-full overflow-hidden rounded-full bg-foreground/[0.08] forced-colors:border"
+      >
+        <span
+          className={cn("block h-full w-full rounded-full transition-transform forced-color-adjust-none motion-reduce:transition-none", out ? "bg-amber-500 dark:bg-amber-400" : "bg-foreground")}
+          style={{ transform: `translateX(${(shown - 1) * 100}%)`, transitionDuration: `${METER.ms}ms`, transitionTimingFunction: METER.css }}
+        />
+      </span>
+    </div>
+  );
 }
 
 function Value({ v, plan }: { v: GateValue; plan: string }) {
@@ -157,6 +215,7 @@ export function UpgradeGate({
   paymentNote,
   currency = "USD",
   locale = "en-US",
+  usage,
 }: UpgradeGateProps) {
   const uid = useId();
   const [interval, setCycle] = useState<GateInterval>(defaultInterval);
@@ -251,6 +310,11 @@ export function UpgradeGate({
             </p>
           </div>
         </div>
+        {usage && canUpgrade && (
+          <div className="pt-2 pb-2">
+            <GateMeter used={usage.used} limit={usage.nextLimit ?? usage.limit} unit={usage.unit} after from={usage.limit > 0 ? Math.min(1, usage.used / usage.limit) : 1} />
+          </div>
+        )}
       </Dialog>
     );
   }
@@ -261,8 +325,8 @@ export function UpgradeGate({
       onOpenChange={close}
       size="md"
       sheet
-      title={`Unlock ${feature.name} with ${next.name}`}
-      description={feature.description}
+      title={usage && usage.used >= usage.limit ? `Out of ${usage.unit}` : `Unlock ${feature.name} with ${next.name}`}
+      description={feature.description ?? (usage?.resetsOn ? `They refill ${usage.resetsOn}, or ${next.name} raises the limit today.` : undefined)}
       footer={
         <div className="flex w-full flex-wrap items-center justify-end gap-2">
           {compareHref && (
@@ -280,6 +344,7 @@ export function UpgradeGate({
       }
     >
       <div className="flex flex-col gap-4 pb-2">
+        {usage && <GateMeter used={usage.used} limit={usage.limit} unit={usage.unit} after={false} />}
         <div className="overflow-x-auto rounded-xl border">
           <table className="w-full min-w-[300px] border-separate border-spacing-0 text-[13px]">
             <caption className="sr-only">{`${current.name} compared with ${next.name}`}</caption>

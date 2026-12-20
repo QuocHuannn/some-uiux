@@ -2,6 +2,25 @@
 
 Every release of some-uiux, newest first.
 
+## Unreleased
+
+### Added
+
+- **Trial Banner** `trial-banner`
+  Where a free trial stands, without blocking anything: a ring that drains as the days run out, a line on which plan the workspace drops to and what it gives up, and one button to keep the plan.
+- **Referral Card** `referral-card`
+  A refer-a-friend program in one card: the invite link, email invites as chips, the credit earned so far and how far each friend got.
+- **Live Visitors** `live-visitors`
+  One tile for who is on the site right now.
+- **Social Proof Toast** `social-proof-toast`
+  A quiet feed of recent sign-ups, upgrades and orders for a landing, pricing or checkout page.
+- **Tone Tuner** `tone-tuner`
+  Steer a written reply with a few dials instead of a prompt.
+
+### Changed
+
+- **Upgrade Gate** `upgrade-gate` takes an optional `usage`: the gate opens on a limit with an allowance meter that says Used up in words and numbers, and after the upgrade shows how much the new plan leaves. Back to Starter in the plan switcher now keeps keyboard focus on the selected model.
+
 ## 1.4.0 (2026-12-17) - Playful controls and loaders, text effects, cursor surfaces and AI product blocks
 
 Thirty-seven new items: guarded switches, shattering and celebrating buttons, loaders that morph and fill a dot matrix, code that animates between versions, a keyboard you type on, sand and terminal text, stickers, page curls and spoilers, cursor-driven grids, ink and image trails, an agent timeline, gesture onboarding, and AI blocks for workflows, code suggestions, images, handoff to a person, dictation, cost, meeting notes, speech, TL;DRs, form filling, ticket routing, data questions, a mascot and starter prompts. Action Button, Agent Plan, Tool Call Card, Message Actions, AI Service Status, Integrations Directory, Agent Loader and Image Generation take new optional props.
