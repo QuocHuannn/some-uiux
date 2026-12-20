@@ -98,6 +98,7 @@ Every release of some-uiux, newest first.
 - **Time Picker** `time-picker` reads left to right on right-to-left pages, and its arrow keys move the same way.
 - **Switch** `switch`: on right-to-left pages an "on" knob sits at the end of the track instead of sliding past it.
 - **Decode Text** `decode-text` keeps the text in order on right-to-left pages while it decodes.
+- **Marquee** `marquee`: the Pause / Play button no longer also reports a pressed state, so screen readers stop hearing "Pause, pressed"; its label says what a press does.
 
 ## 1.5.0 (2026-12-21) - Safeguards, hard inputs, tactile controls, engagement blocks and four new templates
 

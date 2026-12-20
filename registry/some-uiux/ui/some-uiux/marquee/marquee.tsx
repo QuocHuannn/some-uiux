@@ -65,7 +65,6 @@ export function MarqueeToggle({ playing, onToggle, label = "marquee", className 
     <button
       type="button"
       onClick={onToggle}
-      aria-pressed={!playing}
       className={cn("inline-flex h-8 items-center gap-1.5 rounded-full shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_14%,transparent)] bg-background px-3 text-[13px] font-medium text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:text-foreground", focusRing, className)}
     >
       <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="currentColor">
