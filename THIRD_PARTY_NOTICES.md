@@ -69,6 +69,8 @@ follows the list.
 | [hiteshbandhu/bevel](https://github.com/hiteshbandhu/bevel) | Copyright (c) 2026 the Bevel authors | dip-switch, engine-telegraph, patch-bay, take-a-number, stamp |
 | [cipriantitire/tactile-ui-free](https://github.com/cipriantitire/tactile-ui-free) (the free MIT pieces only) | Copyright (c) 2026 Ciprian Titire | compass, pull-cord |
 | [drift-ui/ui](https://github.com/drift-ui/ui) | Copyright (c) 2026 Gautam Anand | cron-input, recurrence-editor, timezone-picker, duration-input, saved-views, transfer-list, icon-picker |
+| [danielpetho/fancy](https://github.com/danielpetho/fancy) | Copyright (c) 2024 Daniel Petho | proximity-text, text-along-path, animated-underline, elastic-line |
+| [starc007/ui-components](https://github.com/starc007/ui-components) (the free repository items only) | Copyright (c) 2026 Saurabh Chauhan | wave-reveal, word-rotate (chromatic transition) |
 
 ```
 Permission is hereby granted, free of charge, to any person obtaining a copy

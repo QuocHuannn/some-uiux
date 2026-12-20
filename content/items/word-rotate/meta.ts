@@ -3,7 +3,7 @@ import type { ItemMeta } from "@/content/types";
 const meta: ItemMeta = {
   slug: "word-rotate",
   title: "Word Rotate",
-  description: "One word in a headline that changes in place. The slot keeps its width, so the line never jumps.",
+  description: "One word in a headline that changes in place. The slot keeps its width, so the line never jumps. Words rise in, blur into each other, or are painted in behind a band of colour.",
   section: "Components",
   category: "Text Animation",
   usedFor: [],
@@ -17,6 +17,13 @@ const meta: ItemMeta = {
         "2.2s2.2s",
         "2.2s"
       ],
+      registry: [
+        "word-rotate"
+      ],
+    },
+    {
+      title: "Chromatic",
+      controls: [],
       registry: [
         "word-rotate"
       ],
@@ -47,9 +54,15 @@ const meta: ItemMeta = {
         },
         {
           name: "transition",
-          type: "\"rise\" | \"morph\"",
+          type: "\"rise\" | \"morph\" | \"chromatic\"",
           default: "\"rise\"",
-          description: "rise: the old word lifts away as the next rises in. morph: a blur crossfade in the same slot."
+          description: "rise: the old word lifts away as the next rises in. morph: a blur crossfade in the same slot. chromatic: the old word fades, and the next is painted in from its start behind a band of colour, settling from a soft blur."
+        },
+        {
+          name: "colors",
+          type: "string[]",
+          default: "sky, violet, pink, orange",
+          description: "The band that leads a chromatic reveal, any CSS colours."
         },
         {
           name: "wordClassName",

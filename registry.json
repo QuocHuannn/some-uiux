@@ -19384,6 +19384,92 @@
       ]
     },
     {
+      "name": "proximity-text",
+      "type": "registry:ui",
+      "title": "Proximity Text",
+      "description": "A line of type whose letters grow heavier as the pointer comes near and ease back as it moves away. It works with your app's own font through the weight axis, and any other variable axis the font has (width, slant, optical size) can follow as well. Every letter keeps its resting width while it thickens, so the line never reflows or rewraps.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/text-animation-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/proximity-text/proximity-text.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/proximity-text/proximity-text.tsx"
+        }
+      ]
+    },
+    {
+      "name": "text-along-path",
+      "type": "registry:ui",
+      "title": "Text Along Path",
+      "description": "Type set on a curve: a wave, an arch, a ring, or any SVG path you draw. The words can run along it as an endless ribbon, travel with the page scroll, or sit still at the start, middle or end. On a closed path the ribbon meets itself without a seam. It takes your font, pauses under the pointer, offscreen and in hidden tabs, and screen readers hear the words once.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/text-along-path/text-along-path.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/text-along-path/text-along-path.tsx"
+        }
+      ]
+    },
+    {
+      "name": "animated-underline",
+      "type": "registry:ui",
+      "title": "Animated Underline",
+      "description": "Link underlines that move, in four styles: one grows out from the centre, one slides in from the start and leaves through the far end, one is drawn at rest and runs off then draws itself back, and one rises into a highlight behind the words. They answer hover and keyboard focus, wrap across lines with a line under each, and stay drawn on touch screens so links remain recognisable.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/animated-underline/animated-underline.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/animated-underline/animated-underline.tsx"
+        }
+      ]
+    },
+    {
+      "name": "elastic-line",
+      "type": "registry:ui",
+      "title": "Elastic Line",
+      "description": "A divider that behaves like a taut string. Bring the pointer to it and it bends to follow; pull too far, or move away, and it snaps free and wobbles back to straight. A quick swipe across it plucks it, and so does a tap on a touch screen. It draws itself in from the start the first time it scrolls into view.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/elastic-line/elastic-line.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/elastic-line/elastic-line.tsx"
+        }
+      ]
+    },
+    {
+      "name": "wave-reveal",
+      "type": "registry:ui",
+      "title": "Wave Reveal",
+      "description": "Carries one view of a card into the next on a wave of colour. The card draws in slightly toward the press as light gathers there, then a soft front rolls across, swelling the content under it, throwing a few sparks and leaving a glow along the edges that fades. The front rises as a wide arc, sweeps sideways or opens as a ring. The new view is live from the first frame, and reduced motion gets a plain crossfade.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/wave-reveal/wave-reveal.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/wave-reveal/wave-reveal.tsx"
+        }
+      ]
+    },
+    {
       "name": "ai-translate",
       "type": "registry:ui",
       "title": "AI Translate",

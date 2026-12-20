@@ -104,6 +104,16 @@ Every release of some-uiux, newest first.
   Choose an icon for a project, a label, a shortcut or a status.
 - **Saved Views** `saved-views`
   Named views over a table, list or board.
+- **Proximity Text** `proximity-text`
+  A line of type whose letters grow heavier as the pointer comes near and ease back as it moves away, with your own font.
+- **Text Along Path** `text-along-path`
+  Type set on a curve: a wave, an arch, a ring, or any SVG path you draw.
+- **Animated Underline** `animated-underline`
+  Link underlines that move, in four styles: grow from the centre, slide through, redraw, or rise into a highlight.
+- **Elastic Line** `elastic-line`
+  A divider that behaves like a taut string.
+- **Wave Reveal** `wave-reveal`
+  Carries one view of a card into the next on a wave of colour.
 
 ### Changed
 
@@ -114,6 +124,7 @@ Every release of some-uiux, newest first.
 - **Segmented Control** `segmented-control` options take `title` and `ariaLabel`, for icon-only segments.
 - **Data Grid** `data-grid` takes `enableColumnDrag` (drag columns, or Shift+Left/Right from the keyboard), `cellErrors` and `setCellErrors` for invalid cells, and `contextMenuItems` for your own rows in the cell menu; a paste that adds rows now undoes in one step, and the cell menu gains Paste when pasting is on.
 - **Hero Globe** `hero-globe` takes `shading` and `dotFade` for a flat, unlit globe.
+- **Word Rotate** `word-rotate` takes `transition="chromatic"` and `colors`: the next word arrives through split colour channels.
 - **Tool Beam** `tool-beam` takes `records` (a counter, with records changing shape as they pass the hub) and a per-tool `share` (for example one record in four).
 - **Site Header** `site-header` takes `variant="pill"`: a bordered bar that narrows into a floating glass pill once the page scrolls.
 - **Auth Split** `auth-split` takes `media.calm`: the quote sits on a soft wash of the page colour in the page's text colours instead of a dark scrim.
