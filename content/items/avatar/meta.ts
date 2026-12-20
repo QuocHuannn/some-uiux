@@ -3,7 +3,7 @@ import type { ItemMeta } from "@/content/types";
 const meta: ItemMeta = {
   slug: "avatar",
   title: "Avatar",
-  description: "People, agents and tools: a photo, a logo or initials, with presence, a badge and a verified mark. Group them with +N, or pair one with a name.",
+  description: "People, agents and tools: a photo, a logo or initials, with presence, a badge and a verified mark. Group them with +N, fan the group apart under the pointer, or pair one with a name.",
   section: "Components",
   category: "Data display",
   usedFor: [
@@ -20,7 +20,8 @@ const meta: ItemMeta = {
       registry: [
         "avatar"
       ],
-    }
+    },
+    { title: "Fanned group", controls: [], registry: ["avatar"] }
   ],
   registry: [
     "avatar"
@@ -137,6 +138,12 @@ const meta: ItemMeta = {
           type: "boolean",
           default: "false",
           description: "Each avatar's label in a tooltip on hover and keyboard focus."
+        },
+        {
+          name: "fan (group)",
+          type: "boolean",
+          default: "false",
+          description: "Parts the stack around the avatar under the pointer (or keyboard focus, with tooltips): the ones before slide back, the ones after slide on, and it lifts on top. Off under reduced motion."
         }
       ]
     }
@@ -147,7 +154,8 @@ const meta: ItemMeta = {
     "Adds a corner `badge` for a model or company mark, which moves the status dot to the top, or a `verified` check that is announced as \"verified\".",
     "Comes in six sizes from `xs` to `2xl` and two shapes, square or circle, with a `hue` prop to tint glyphs and initials per agent.",
     "Stacks avatars in AvatarGroup with a separating ring, folds the overflow into a \"+N\" chip that lists the hidden names, and never folds a single item.",
-    "Offers an add button on AvatarGroup through `onAdd` and `addLabel`, and a `decorative` flag that hides the avatar when the name is already beside it."
+    "Offers an add button on AvatarGroup through `onAdd` and `addLabel`, and a `decorative` flag that hides the avatar when the name is already beside it.",
+    "Fans a group apart with `fan`: neighbours part on a spring so the face you point at or Tab to shows in full while the row keeps its width; right-to-left pages part the other way."
   ],
   states: [],
   worksWith: [],

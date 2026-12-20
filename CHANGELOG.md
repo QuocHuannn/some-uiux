@@ -52,11 +52,28 @@ Every release of some-uiux, newest first.
   A toolbar that slides away while you read down and comes back on scroll up or keyboard focus, with `useHideOnScroll` for the page's own scroll.
 - **Press Depth** `press-depth`
   A physical press for any control: it sinks and leans toward where you pressed, keeping the control's own role and focus ring.
+- **Tap Coin** `tap-coin`
+  A metal coin that tips toward the spot you tap, with a +N that floats up and a count.
+- **Scroll Screenshot** `scroll-screenshot`
+  A frame onto a tall page capture that scrolls the page past on hover or from the keyboard and glides back.
+- **Notification Prompt** `notification-prompt`
+  A soft ask before the browser's permission prompt that never asks on load, with honest states for allowed, blocked and unsupported.
+- **Baseline Status** `baseline-status`
+  How safe a web platform feature is to use, for docs: the Baseline tier and since when, on a pill or a card.
+- **Rotary Dial** `rotary-dial`
+  A ring of labels that turns under a fixed pointer, like a mode dial.
+- **Video Steps** `video-steps`
+  A looping clip beside the steps it shows: the list follows playback and a click jumps the clip there.
+- **Quantity Slider** `quantity-slider`
+  How much to order, set with a field, a slider with labelled stops and an optional unit switch.
+- **Event Timeline** `event-timeline`
+  Dated events as cards on a track you drag or step through, the one in focus full size on the centre line.
 
 ### Changed
 
 - **Rating** `rating` exports `RatingBreakdown`: the average with a bar per score, and rows that can filter.
 - **AI Paste Guard** `ai-paste-guard` exports `stripInvisible` from its paste scanner.
+- **Avatar** `avatar`: `AvatarGroup` takes `fan`, which parts the stack around the face you point at.
 - **Data Table** `data-table` takes `glide`: rows travel to their new place on sort, filter or search.
 - **Drawer** `drawer` takes `snapPoints`, `snap`, `defaultSnap` and `onSnapChange`: heights the sheet rests at, by drag or from the keyboard. Without `snapPoints` it works as before.
 

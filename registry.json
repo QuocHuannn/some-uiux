@@ -754,7 +754,7 @@
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
-      "description": "Image, logo or initials with status dot, badge and verified mark; AvatarGroup with +N and invite; AvatarLabel with name and supporting text.",
+      "description": "Image, logo or initials with status dot, badge and verified mark; AvatarGroup with +N, invite and an optional fan that parts the stack around the face you point at; AvatarLabel with name and supporting text.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
         "https://someuiux.ventrarocket.vn/r/tooltip.json"
@@ -19083,6 +19083,142 @@
           "path": "registry/some-uiux/ui/some-uiux/press-depth/press-depth.tsx",
           "type": "registry:ui",
           "target": "components/ui/some-uiux/press-depth/press-depth.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tap-coin",
+      "type": "registry:ui",
+      "title": "Tap Coin",
+      "description": "A big metal coin that answers every tap: it tips toward the spot you pressed, sinks a little, shows its reeded rim and springs back flat, while a +N floats up from the finger. Several fingers can tap at once and Enter taps the middle. Out of taps it stays focusable and shakes; flat under reduced motion.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/tap-coin/tap-coin.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/tap-coin/tap-coin.tsx"
+        }
+      ]
+    },
+    {
+      "name": "scroll-screenshot",
+      "type": "registry:ui",
+      "title": "Scroll Screenshot",
+      "description": "A frame onto a tall page capture that scrolls the whole page past on hover and glides back up, fast, when the pointer leaves. Keyboard focus plays it, Enter pauses, Escape returns; on touch a tap plays it. An image or any tall element; an ordinary scroll box under reduced motion.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/scroll-screenshot/scroll-screenshot.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/scroll-screenshot/scroll-screenshot.tsx"
+        }
+      ]
+    },
+    {
+      "name": "notification-prompt",
+      "type": "registry:ui",
+      "title": "Notification Prompt",
+      "description": "A soft ask before the browser's permission prompt: why notifications help, then Turn on or Not now. Only Turn on calls the browser, never page load. Confirms the answer in place, explains how to unblock a refusal, snoozes Not now for days and hands focus back when it closes.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/notification-prompt/notification-prompt.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/notification-prompt/notification-prompt.tsx"
+        }
+      ]
+    },
+    {
+      "name": "baseline-status",
+      "type": "registry:ui",
+      "title": "Baseline Status",
+      "description": "How safe a web platform feature is to use, for docs: the Baseline tier (widely available, newly available, limited or no data) with since when, on a pill or a card that explains the tier. It can test the reader's own browser and say whether it supports the feature. Data from props; nothing is fetched.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/baseline-status/baseline-status.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/baseline-status/baseline-status.tsx"
+        }
+      ]
+    },
+    {
+      "name": "rotary-dial",
+      "type": "registry:ui",
+      "title": "Rotary Dial",
+      "description": "A ring of labels that turns under a fixed pointer, like a mode dial or a decoder wheel. Drag it round and it clicks to the nearest label with a small overshoot, tap a label to bring it up, or use the arrow keys and the wheel. A fixed outer ring can be read against it for conversions and ciphers.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/rotary-dial/rotary-dial.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/rotary-dial/rotary-dial.tsx"
+        }
+      ]
+    },
+    {
+      "name": "video-steps",
+      "type": "registry:ui",
+      "title": "Video Steps",
+      "description": "A looping clip beside the steps it shows: the list follows playback, opening the current step's note and filling a thin progress line, and a click jumps the clip there. Sync a muted video, or draw the clip in HTML and CSS on the component's own clock. Plays only on screen; never by itself under reduced motion.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/video-steps/video-steps.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/video-steps/video-steps.tsx"
+        }
+      ]
+    },
+    {
+      "name": "event-timeline",
+      "type": "registry:ui",
+      "title": "Event Timeline",
+      "description": "Dated events as cards on a track: the one in focus sits full size on the centre line, its neighbours smaller and veiled. Drag or flick and it coasts onto an event, swipe sideways on a trackpad, click a side card or use the arrow keys. Year numerals drift behind at half speed, ticks mark the gaps and cables fan to the nearest cards.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/event-timeline/event-timeline.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/event-timeline/event-timeline.tsx"
+        }
+      ]
+    },
+    {
+      "name": "quantity-slider",
+      "type": "registry:ui",
+      "title": "Quantity Slider",
+      "description": "How much to order, set three ways at once: a − value + field for exact amounts, a slider with labelled stops for quick ones, and an optional unit switch (grams or kilos, tins or cases) that keeps the amount and snaps it to the new step. The total rolls beside it and is announced once the value settles.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/number-field.json",
+        "https://someuiux.ventrarocket.vn/r/slider.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/quantity-slider/quantity-slider.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/quantity-slider/quantity-slider.tsx"
         }
       ]
     },

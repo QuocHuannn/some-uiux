@@ -1,5 +1,5 @@
 "use client";
-/** @registry name="avatar" type="ui" title="Avatar" description="Image, logo or initials with status dot, badge and verified mark; AvatarGroup with +N and invite; AvatarLabel with name and supporting text." */
+/** @registry name="avatar" type="ui" title="Avatar" description="Image, logo or initials with status dot, badge and verified mark; AvatarGroup with +N, invite and an optional fan that parts the stack around the face you point at; AvatarLabel with name and supporting text." */
 
 import { Children, cloneElement, isValidElement, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
@@ -283,8 +283,17 @@ export interface AvatarGroupProps {
   invertOverlap?: boolean;
   /** Show each avatar's label in a tooltip with an arrow on hover and keyboard focus. Default false. */
   tooltips?: boolean;
+  /**
+   * Fan the stack apart around the avatar under the pointer (or keyboard focus, with `tooltips`): the ones before it
+   * slide back, the ones after slide on, and it lifts on top, so it shows in full while the row stays in place.
+   * Off under reduced motion. Default false.
+   */
+  fan?: boolean;
   className?: string;
 }
+
+/* How far neighbours part when `fan` is on, about a quarter of the avatar. */
+const FAN_PX: Record<AvatarSize, number> = { xs: 5, sm: 7, md: 9, lg: 12, xl: 14, "2xl": 18 };
 
 /** Overlapping stack of avatars with an overflow count and an optional add button. */
 export function AvatarGroup({
@@ -299,14 +308,36 @@ export function AvatarGroup({
   stack = "end",
   invertOverlap,
   tooltips = false,
+  fan = false,
   className,
 }: AvatarGroupProps) {
+  /* Fan adapted from starc007/ui-components (MIT, © 2026 Saurabh Chauhan) components/motion/avatar-group.tsx @3dab42e:
+     the parting offsets; rewritten as CSS transforms on the slots, with keyboard focus and RTL. */
+  const [aimed, setAimed] = useState<number | null>(null);
   const items = Children.toArray(children).filter((c): c is ReactElement<AvatarProps> => isValidElement(c));
   const { shown, hidden } = decorative ? { shown: items.length, hidden: 0 } : splitGroup(items.length, max);
   const rest = items.slice(shown).map((c) => c.props.label);
   const circle = shape === "circle";
   const inverted = invertOverlap ?? stack === "start";
   const showTooltips = !!tooltips && !decorative;
+  const fanning = fan && !decorative;
+  // The +N tile counts as the last slot; the add button does not part the row.
+  const fanSlots = shown + (hidden > 0 ? 1 : 0);
+  const fanX = (i: number) => (!fanning || aimed === null || aimed >= fanSlots || i === aimed ? 0 : i < aimed ? -FAN_PX[size] : FAN_PX[size]);
+  const fanStyle = (i: number): CSSProperties | undefined => (fanning ? ({ "--su-fan-x": `${fanX(i)}px` } as CSSProperties) : undefined);
+  const fanClass = (i: number) =>
+    fanning &&
+    cn(
+      "[transform:translateX(calc(var(--su-fan-x,0px)*var(--su-fan-dir,1)))] rtl:[--su-fan-dir:-1] [transition:transform_var(--su-dur-glide)_var(--su-ease-glide),translate_var(--su-dur)_var(--su-ease-out),scale_var(--su-dur-glide)_var(--su-ease-glide)] motion-reduce:transform-none! motion-reduce:transition-none!",
+      aimed === i && "z-20 scale-[1.06] motion-reduce:scale-100",
+    );
+  // Aim at the slot an event happened in: the direct child of the group that holds the target. The group's own edge
+  // (under a lifted slot) keeps the current aim, so the row does not twitch there.
+  const aimAt = (group: HTMLElement, target: EventTarget | null) => {
+    let el = target instanceof Element ? target : null;
+    while (el && el.parentElement !== group) el = el.parentElement;
+    if (el) setAimed(Array.prototype.indexOf.call(group.children, el));
+  };
 
   const slotClass = (i: number) =>
     cn(
@@ -318,12 +349,13 @@ export function AvatarGroup({
         "focus-within:z-10 has-[:focus-visible]:-translate-y-0.5 motion-reduce:has-[:focus-visible]:translate-y-0",
       i > 0 && OVERLAP[size],
       inverted && (showTooltips ? "z-(--su-stack) hover:z-30 focus-within:z-30" : "z-(--su-stack) hover:z-30"),
+      fanClass(i),
     );
 
   const body = (
     <>
       {items.slice(0, shown).map((child, i) => {
-        const slotStyle = inverted ? ({ "--su-stack": shown - i } as CSSProperties) : undefined;
+        const slotStyle = inverted || fanning ? ({ ...(inverted && { "--su-stack": shown - i }), ...fanStyle(i) } as CSSProperties) : undefined;
         if (showTooltips) {
           return (
             <Tooltip
@@ -353,7 +385,7 @@ export function AvatarGroup({
       })}
 
       {hidden > 0 && (
-        <Tooltip content={listNames(rest)} arrow={showTooltips} className={cn(OVERLAP[size], inverted && "relative hover:z-30 focus-within:z-30")}>
+        <Tooltip content={listNames(rest)} arrow={showTooltips} className={cn(OVERLAP[size], inverted && "relative hover:z-30 focus-within:z-30", fanning && "relative", fanClass(shown))} style={fanStyle(shown)}>
           <span
             tabIndex={0}
             role="img"
@@ -402,6 +434,10 @@ export function AvatarGroup({
       aria-label={decorative ? undefined : (label ?? `${items.length} ${items.length === 1 ? "person" : "people"}`)}
       aria-hidden={decorative || undefined}
       data-decorative={decorative ? "" : undefined}
+      onPointerOver={fanning ? (e) => e.pointerType === "mouse" && aimAt(e.currentTarget, e.target) : undefined}
+      onPointerLeave={fanning ? () => setAimed(null) : undefined}
+      onFocus={fanning ? (e) => (e.target as HTMLElement).matches?.(":focus-visible") && aimAt(e.currentTarget, e.target) : undefined}
+      onBlur={fanning ? (e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setAimed(null) : undefined}
       className={cn("isolate flex items-center", className)}
     >
       {showTooltips ? <TooltipGroup>{body}</TooltipGroup> : body}
