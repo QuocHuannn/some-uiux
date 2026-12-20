@@ -10,7 +10,7 @@ import { Dialog } from "./dialog";
 import { fieldClass } from "./input";
 import { GlideHighlight, MenuCheck, matchIndex, nextIndex, useGlide } from "./menu";
 import { Tag } from "./tag";
-import { FLOAT_FADE, useFloating } from "./use-floating";
+import { FLOAT_FADE, FLOAT_SURFACE, useFloating } from "./use-floating";
 
 export type ComboboxDotTone = "neutral" | "accent" | "info" | "success" | "warning" | "danger";
 
@@ -701,8 +701,8 @@ export function Combobox(props: ComboboxProps) {
             data-state={closing ? "closed" : "open"}
             style={style}
             className={cn(
-              "z-[60] flex min-w-[180px] flex-col overflow-hidden rounded-xl bg-popover text-[13px] text-popover-foreground",
-              "shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_12%,transparent),0_12px_32px_-12px_rgb(0_0_0/0.3),0_2px_6px_rgb(0_0_0/0.06)]",
+              "z-[60] flex min-w-[180px] flex-col overflow-hidden",
+              FLOAT_SURFACE,
               FLOAT_FADE,
               popupClassName,
             )}
@@ -803,7 +803,7 @@ export function Combobox(props: ComboboxProps) {
         >
           {open && asDialog && (
             <>
-              <div className="mx-5 mt-1 mb-2 flex flex-none items-center gap-2 rounded-[9px] bg-muted/60 px-3 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--foreground)_8%,transparent)] focus-within:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ring)_70%,transparent)]">
+              <div className="mx-5 mt-1 mb-2 flex flex-none items-center gap-2 rounded-[9px] bg-muted/60 px-3 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--foreground)_8%,transparent)] focus-within:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ring)_70%,transparent)] forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-solid forced-colors:outline-[CanvasText] forced-colors:focus-within:outline-2 forced-colors:focus-within:-outline-offset-2 forced-colors:focus-within:outline-[Highlight]">
                 <SearchGlyph />
                 <input
                   ref={search}

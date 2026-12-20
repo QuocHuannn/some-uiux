@@ -182,7 +182,8 @@ function SoloTooltip({ content, description, children, side = "top", align = "ce
             style={style.maxWidth == null ? style : { ...style, maxWidth: `min(16rem, ${typeof style.maxWidth === "number" ? `${style.maxWidth}px` : style.maxWidth})` }}
             className={cn(
               "pointer-events-none z-[70] block w-max max-w-64 rounded-[8px] bg-foreground px-2 py-1 text-xs leading-[1.35] font-medium text-background",
-              "shadow-[0_6px_20px_-8px_rgb(0_0_0/0.35)]",
+              // Forced colours flatten the fill and drop the shadow: a CanvasText outline keeps the tip's edge.
+              "shadow-[0_6px_20px_-8px_rgb(0_0_0/0.35)] forced-colors:outline-1 forced-colors:outline-solid forced-colors:outline-[CanvasText]",
               FLOAT_FADE,
               "data-[warm=true]:transition-none",
             )}
@@ -489,7 +490,7 @@ function GroupPanel({ active, open, panelId }: { active: GroupEntry | null; open
         style={{ position: "absolute", left: 0, top: 0, translate: `${x}px ${y}px`, width: box?.w, height: box?.h, visibility: style.visibility }}
         className={cn(
           "rounded-[8px] bg-foreground text-xs leading-[1.35] font-medium text-background",
-          "shadow-[0_6px_20px_-8px_rgb(0_0_0/0.35)]",
+          "shadow-[0_6px_20px_-8px_rgb(0_0_0/0.35)] forced-colors:outline-1 forced-colors:outline-solid forced-colors:outline-[CanvasText]",
           FLOAT_FADE,
           // First show: a small rise and scale in place. Moving on: the box stretches (size on a short curve, position on a longer one).
           "transition-[opacity,scale] duration-(--su-dur-fast) ease-(--su-ease-out) starting:scale-[0.96] motion-reduce:transition-none",

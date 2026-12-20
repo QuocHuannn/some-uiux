@@ -353,6 +353,7 @@ export function OtpInput({
               "pointer-events-none absolute top-0 transition-[opacity,background-color,box-shadow] duration-(--su-dur) ease-(--su-ease-out) motion-reduce:transition-none",
               merged ? "opacity-100" : "opacity-0",
               otpPillTone(status),
+              "forced-colors:outline-1 forced-colors:outline-solid forced-colors:outline-[CanvasText]",
             )}
             style={{ left: m.left, width: m.width, height: geo!.h, borderRadius: radius }}
           />
@@ -417,8 +418,13 @@ export function OtpInput({
                     "min-w-0 shrink bg-card text-center font-medium tabular-nums text-transparent caret-transparent outline-none selection:bg-transparent",
                     "shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_14%,transparent),0_1px_2px_rgb(0_0_0/0.04)] transition-[box-shadow,border-radius,background-color] duration-(--su-dur) ease-(--su-ease-out) motion-reduce:transition-none dark:bg-[color-mix(in_srgb,var(--muted)_35%,var(--card))]",
                     bad && "shadow-[0_0_0_1px_rgb(239_68_68/0.6),0_0_0_4px_rgb(239_68_68/0.12)]",
+                    // Forced colours drop the rings (box-shadows): a system-colour outline stands in, Highlight on the focused slot.
+                    // They would also repaint the field's own transparent text, caret and selection in system colours, doubling the
+                    // characters drawn by the layer above (and showing them through "Verified"), so the slot opts out, paints Canvas
+                    // (`!` beats the dark fill) and drops the author-coloured rings it would otherwise keep.
+                    "forced-colors:bg-[Canvas]! forced-colors:shadow-none forced-colors:forced-color-adjust-none forced-colors:outline-1 forced-colors:outline-solid forced-colors:outline-[CanvasText] forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-[Highlight] forced-colors:disabled:outline-[GrayText]",
                     // Merged: the slots sit on the pill, square their inner corners and drop their own rings.
-                    merged && "bg-transparent shadow-none dark:bg-transparent",
+                    merged && "bg-transparent shadow-none dark:bg-transparent forced-colors:bg-transparent! forced-colors:outline-none",
                     merged && !first && "rounded-l-none",
                     merged && !last && "rounded-r-none",
                     "disabled:cursor-not-allowed disabled:opacity-50",

@@ -133,10 +133,11 @@ export const FLOAT_EXIT_MS = MOTION.fast + 20;
  * The shared surface of every floating panel (menu, dropdown, user menu, popover, hover card, toast): radius 12px,
  * a hairline ring instead of a border (it cannot shift layout), one soft shadow. Content panels pad 12px (`p-3`),
  * list panels 4px (`p-1`) around rows that are 32px tall with an 8px radius. Modal surfaces (dialog, sheet, command
- * menu) use the larger radius and shadow in their own files.
+ * menu) use the larger radius and shadow in their own files. Forced colours (Windows contrast themes) drop the ring and
+ * the shadow, so in that mode only the panel draws a 1px CanvasText outline to keep its edge.
  */
 export const FLOAT_SURFACE =
-  "rounded-xl bg-popover text-[13px] text-popover-foreground shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_12%,transparent),0_12px_32px_-12px_rgb(0_0_0/0.3),0_2px_6px_rgb(0_0_0/0.06)]";
+  "rounded-xl bg-popover text-[13px] text-popover-foreground shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_12%,transparent),0_12px_32px_-12px_rgb(0_0_0/0.3),0_2px_6px_rgb(0_0_0/0.06)] forced-colors:outline-1 forced-colors:outline-offset-0 forced-colors:outline-solid forced-colors:outline-[CanvasText]";
 
 /**
  * The shared enter and exit of every floating panel: a short opacity fade, no travel. The exit is the enter

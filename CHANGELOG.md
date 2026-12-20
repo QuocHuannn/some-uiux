@@ -118,6 +118,7 @@ Every release of some-uiux, newest first.
 - **Switch** `switch`: on right-to-left pages an "on" knob sits at the end of the track instead of sliding past it.
 - **Decode Text** `decode-text` keeps the text in order on right-to-left pages while it decodes.
 - **Context Menu** `context-menu`: on touch screens, lifting the finger after a long press no longer clicks the region or pulls focus out of the menu that just opened, so Escape and the arrow keys work straight away.
+- Fields (Input, Textarea, Select, Combobox, Date Picker, Time Picker, Number Field, OTP Input and every field built on the shared field look), floating panels (Menu, Context Menu, Popover, Hover Card, picker panels) and tooltips keep a visible outline in forced-colours mode (Windows contrast themes), with a Highlight outline on focus; OTP digits no longer show twice there. Normal rendering is unchanged.
 - **Marquee** `marquee`: the Pause / Play button no longer also reports a pressed state, so screen readers stop hearing "Pause, pressed"; its label says what a press does.
 
 ## 1.5.0 (2026-12-21) - Safeguards, hard inputs, tactile controls, engagement blocks and four new templates
