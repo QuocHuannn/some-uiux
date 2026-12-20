@@ -2,6 +2,9 @@
 # Builds the static docs site with the whole registry (/r/<item>.json for every item) and publishes it to a server
 # that serves a directory with Docker Compose (e.g. Caddy). Run from the repo root: scripts/deploy-preview.sh
 # SKIP_BUILD=1 publishes the existing .next-export (e.g. after a failed upload).
+# DEPLOY_SRC=<dir> builds and publishes another checkout of this repo instead, e.g. a clean worktree of a release
+# commit (git worktree add --detach <dir> <tag>; pnpm install there), so uncommitted work never reaches the site.
+# Settings are still read from this checkout's .env.deploy.local.
 #
 # Settings come from the environment, or from .env.deploy.local at the repo root (gitignored), with no defaults:
 #   PREVIEW_HOST         ssh host of the server
@@ -22,6 +25,10 @@ fi
 : "${PREVIEW_HOST:?set PREVIEW_HOST (see the top of this script)}"
 : "${PREVIEW_APP_DIR:?set PREVIEW_APP_DIR (see the top of this script)}"
 : "${DEPLOY_RELEASE_REPO:?set DEPLOY_RELEASE_REPO (see the top of this script)}"
+if [ -n "${DEPLOY_SRC:-}" ]; then
+  cd "$DEPLOY_SRC"
+  test -f scripts/deploy-preview.sh && test -d node_modules
+fi
 HOST="$PREVIEW_HOST"
 APP="$PREVIEW_APP_DIR"
 REPO="$DEPLOY_RELEASE_REPO"
