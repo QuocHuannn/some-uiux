@@ -16,6 +16,23 @@ Every release of some-uiux, newest first.
   The levels of a points system on a vertical rail that fills to where you are.
 - **Points Boost** `points-boost`
   A callout for a time-limited points multiplier that informs without rushing: an end time in your time zone, no ticking seconds.
+- **Glitch Text** `glitch-text`
+  Text with a bad-signal glitch that loops or wakes on hover, plays one burst when the text changes and holds a still colour fringe under reduced motion.
+- **Digital Clock** `digital-clock`
+  The time on seven-segment digits in any time zone, 24 or 12 hours, read to screen readers to the minute.
+- **Corner Badge** `corner-badge`
+  A badge that grows out of a card's corner, or a cutout that seats an avatar or icon.
+- **Metallic Button** `metallic-button`
+  A quiet button in a polished chrome frame, with one reflection on hover or keyboard focus.
+- **Cylinder Carousel** `cylinder-carousel`
+  An endless loop of items on the wall of a cylinder, inside or out, with drag, flick, buttons and an optional auto-roll you can pause.
+- **Arc Picker** `arc-picker`
+  One choice from a list whose words lie on a curve, built on native radios.
+
+### Changed
+
+- **Rating** `rating` exports `RatingBreakdown`: the average with a bar per score, and rows that can filter.
+- **Drawer** `drawer` takes `snapPoints`, `snap`, `defaultSnap` and `onSnapChange`: heights the sheet rests at, by drag or from the keyboard. Without `snapPoints` it works as before.
 
 ## 1.5.0 (2026-12-21) - Safeguards, hard inputs, tactile controls, engagement blocks and four new templates
 

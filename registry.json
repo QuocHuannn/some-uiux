@@ -3172,7 +3172,7 @@
       "name": "drawer",
       "type": "registry:ui",
       "title": "Drawer",
-      "description": "A bottom sheet with a trigger: pull its handle down to dismiss, a fixed or full height, and the same slide as Sheet. Controlled or uncontrolled.",
+      "description": "A bottom sheet with a trigger: pull its handle down to dismiss, a fixed or full height, snap points it rests at, and the same slide as Sheet. Controlled or uncontrolled.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
         "https://someuiux.ventrarocket.vn/r/sheet.json"
@@ -5822,7 +5822,7 @@
       "name": "rating",
       "type": "registry:ui",
       "title": "Rating",
-      "description": "Star rating on native radios: whole or half steps, hover preview, a word per score, clear by pressing the score again or Delete, and a read-only display that fills fractions.",
+      "description": "Star rating on native radios: whole or half steps, hover preview, a word per score, clear by pressing the score again or Delete, a read-only display that fills fractions, and RatingBreakdown with the average and a bar per score.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
       ],
@@ -19798,6 +19798,110 @@
           "path": "registry/some-uiux/ui/some-uiux/click-wheel-player/click-wheel-engine.ts",
           "type": "registry:ui",
           "target": "components/ui/some-uiux/click-wheel-player/click-wheel-engine.ts"
+        }
+      ]
+    },
+    {
+      "name": "glitch-text",
+      "type": "registry:ui",
+      "title": "Glitch Text",
+      "description": "Text with a bad-signal glitch: two tinted copies split left and right in jumping slices, a skew now and then, scanlines through the strokes and a soft glow. Loop it or wake it on hover, and a changed text plays one burst. Pauses offscreen; a still fringe under reduced motion.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/glitch-text/glitch-text.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/glitch-text/glitch-text.tsx"
+        }
+      ]
+    },
+    {
+      "name": "digital-clock",
+      "type": "registry:ui",
+      "title": "Digital Clock",
+      "description": "The time on seven-segment digits: faint unlit segments, a blinking colon, any time zone, 24 or 12 hours with an AM/PM lamp, seconds or not. Ticks on the second only while visible, reads the minute to screen readers, and shows a fixed time when given one.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/digital-clock/digital-clock.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/digital-clock/digital-clock.tsx"
+        }
+      ]
+    },
+    {
+      "name": "metallic-button",
+      "type": "registry:ui",
+      "title": "Metallic Button",
+      "description": "A quiet button in a polished chrome frame: the rim's greys drift slowly like metal catching the room's light, one reflection runs along it on hover or keyboard focus, and a press sinks it. The kit Button's sizes, icons and loading state; pauses offscreen; still under reduced motion.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/metallic-button/metallic-button.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/metallic-button/metallic-button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "cylinder-carousel",
+      "type": "registry:ui",
+      "title": "Cylinder Carousel",
+      "description": "Items stand in an endless loop on the wall of a cylinder: inside it the front item is smallest and the walls grow toward you, outside it the front item is largest. Drag and flick with momentum, swipe on a trackpad, click an item, use the arrows or Previous and Next; an optional auto-roll stops once you take over.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/cylinder-carousel/cylinder-carousel.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/cylinder-carousel/cylinder-carousel.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "corner-badge",
+      "type": "registry:ui",
+      "title": "Corner Badge",
+      "description": "A badge that grows out of a card's corner: the tab takes the card's radius and joins the edges with concave fillets, one background (gradients too) running through it all. Or cut the corner out of the card and seat an avatar or icon in the hole with an even gap. Pure CSS.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/corner-badge/corner-badge.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/corner-badge/corner-badge.tsx"
+        }
+      ]
+    },
+    {
+      "name": "arc-picker",
+      "type": "registry:ui",
+      "title": "Arc Picker",
+      "description": "One choice from a list whose words lie on a curve: the chosen word sits at the apex between brackets and the rest lean away and fade. Bow it right, left, top or bottom; drag with a coasting flick, scroll, click or use the keys. The choice changes live as words pass the apex. A native radio group.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/arc-picker/arc-picker.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/arc-picker/arc-picker.tsx"
         }
       ]
     },

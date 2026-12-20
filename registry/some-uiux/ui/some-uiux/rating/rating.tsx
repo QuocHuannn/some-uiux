@@ -1,5 +1,5 @@
 "use client";
-/** @registry name="rating" type="ui" title="Rating" description="Star rating on native radios: whole or half steps, hover preview, a word per score, clear by pressing the score again or Delete, and a read-only display that fills fractions." */
+/** @registry name="rating" type="ui" title="Rating" description="Star rating on native radios: whole or half steps, hover preview, a word per score, clear by pressing the score again or Delete, a read-only display that fills fractions, and RatingBreakdown with the average and a bar per score." */
 
 /**
  * Adapted from sadmann7/diceui (MIT, © 2024 Sadman Sakib) docs/registry/bases/radix/ui/rating.tsx @8385bba.
@@ -11,7 +11,7 @@
  * whole score. `readOnly` draws a display (role img) that fills any fraction, e.g. 4.3.
  */
 
-import { useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 
 export type RatingSize = "sm" | "md" | "lg";
@@ -260,6 +260,146 @@ export function Rating({
           {readout}
         </span>
       )}
+    </div>
+  );
+}
+
+/* ── Breakdown ──
+   Rating breakdown adapted from goosen-x/gooseui (MIT, © 2024 GooseUI) registry/gooseui/ui/rating-breakdown.tsx
+   @2898c0d. Changes: the kit's read-only Rating, bars that slide (transform) and grow when first seen rather than on
+   first paint, an optional filter (rows become toggle buttons), a container-query layout, an empty state. */
+
+/** Votes per score: an array from the lowest score ([ones, twos, …]) or an object keyed by score. */
+export type RatingCounts = readonly number[] | Readonly<Record<number, number>>;
+
+export interface RatingBreakdownProps {
+  counts: RatingCounts;
+  /** Highest score. Default: the array's length, or 5. */
+  max?: number;
+  /** The score whose row is pressed, with `onScoreSelect`. */
+  selected?: number | null;
+  /** Makes each row a toggle button: called with its score, or null when the pressed row is pressed again. */
+  onScoreSelect?: (score: number | null) => void;
+  /** The big average. Default: one decimal ("4.6"). */
+  formatAverage?: (average: number) => string;
+  /** The count at the end of each row. Default: en-US grouping ("1,204"). */
+  formatCount?: (count: number) => string;
+  /** The line under the stars. Default: "1,204 ratings". */
+  formatTotal?: (total: number) => string;
+  /** Bars grow from zero the first time the breakdown scrolls into view. Default true. */
+  animate?: boolean;
+  /** Names the breakdown (list and buttons). Default "Ratings by score". */
+  label?: string;
+  icon?: ReactNode;
+  className?: string;
+}
+
+const countOf = (counts: RatingCounts, score: number) => {
+  const raw = Array.isArray(counts) ? (counts as readonly number[])[score - 1] : (counts as Record<number, number>)[score];
+  return typeof raw === "number" && Number.isFinite(raw) && raw > 0 ? raw : 0;
+};
+
+/** The average and a bar per score, highest first. With `onScoreSelect` the rows filter, like a reviews page. */
+export function RatingBreakdown({
+  counts,
+  max: maxProp,
+  selected = null,
+  onScoreSelect,
+  formatAverage = (a) => a.toFixed(1),
+  formatCount = (n) => n.toLocaleString("en-US"),
+  formatTotal = (n) => `${n.toLocaleString("en-US")} ${n === 1 ? "rating" : "ratings"}`,
+  animate = true,
+  label = "Ratings by score",
+  icon,
+  className,
+}: RatingBreakdownProps) {
+  const root = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(!animate);
+  const max = Math.max(1, Math.round(maxProp ?? (Array.isArray(counts) ? counts.length : 5)));
+  const scores = Array.from({ length: max }, (_, i) => max - i);
+  let total = 0;
+  let sum = 0;
+  for (const s of scores) {
+    const n = countOf(counts, s);
+    total += n;
+    sum += n * s;
+  }
+  const average = total ? sum / total : 0;
+  const shownAverage = Math.round(average * 10) / 10;
+
+  // Grow the bars once, when the breakdown first comes into view (reduced motion draws them without a transition).
+  useEffect(() => {
+    const el = root.current;
+    if (seen || !el) return;
+    if (typeof IntersectionObserver !== "function") return void queueMicrotask(() => setSeen(true));
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setSeen(true), io.disconnect()), { threshold: 0.3 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [seen]);
+
+  return (
+    <div ref={root} data-slot="rating-breakdown" className={cn("@container w-full", className)}>
+      <div className="flex flex-col gap-5 @md:flex-row @md:items-center @md:gap-8">
+        <div className="flex shrink-0 flex-col items-center gap-1.5 @md:w-36">
+          {/* The stars below carry the average for screen readers ("Average: 4.4 out of 5"). */}
+          <span aria-hidden="true" className="text-5xl font-semibold tracking-tight tabular-nums">
+            {total ? formatAverage(average) : "–"}
+          </span>
+          <Rating readOnly value={shownAverage} max={max} size="sm" icon={icon} aria-label="Average" />
+          <span className="text-[12.5px] text-muted-foreground tabular-nums">{formatTotal(total)}</span>
+        </div>
+        <ul aria-label={label} className="flex min-w-0 flex-1 flex-col gap-1">
+          {scores.map((score, i) => {
+            const n = countOf(counts, score);
+            const pct = total ? (n / total) * 100 : 0;
+            const text = `${score} ${score === 1 ? "star" : "stars"}: ${formatCount(n)}, ${Math.round(pct)}%`;
+            const pressed = selected === score;
+            const inner = (
+              <>
+                <span aria-hidden="true" className="flex w-7 shrink-0 items-center justify-end gap-0.5 text-[13px] font-medium tabular-nums">
+                  {score}
+                  <span className="size-3 text-[color:var(--su-rating,var(--color-amber-400))] [&>svg]:size-full">{icon ?? <Star />}</span>
+                </span>
+                <span aria-hidden="true" className="relative h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-muted rtl:-scale-x-100">
+                  <span
+                    className={cn(
+                      "absolute inset-0 rounded-full bg-[color:var(--su-rating,var(--color-amber-400))] transition-transform duration-(--su-dur-slow) ease-(--su-ease-out) motion-reduce:transition-none",
+                      selected !== null && !pressed && "opacity-45",
+                    )}
+                    style={{ transform: `translateX(${(seen ? pct : 0) - 100}%)`, transitionDelay: seen ? `${i * 60}ms` : undefined }}
+                  />
+                </span>
+                <span aria-hidden="true" className="w-12 shrink-0 text-end text-[12.5px] text-muted-foreground tabular-nums">
+                  {formatCount(n)}
+                </span>
+              </>
+            );
+            return (
+              <li key={score}>
+                {onScoreSelect ? (
+                  <button
+                    type="button"
+                    aria-pressed={pressed}
+                    aria-label={text}
+                    onClick={() => onScoreSelect(pressed ? null : score)}
+                    className={cn(
+                      "flex w-full items-center gap-3 rounded-md px-1.5 py-1 text-start transition-colors hover:bg-muted/70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid",
+                      pressed && "bg-muted",
+                    )}
+                  >
+                    {inner}
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-3 px-1.5 py-1">
+                    <span className="sr-only">{text}</span>
+                    {inner}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </div>
   );
 }
