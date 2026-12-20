@@ -22,6 +22,11 @@ const meta: ItemMeta = {
       title: "Minimal",
       controls: [],
       registry: ["site-header"],
+    },
+    {
+      title: "Floating pill",
+      controls: [],
+      registry: ["site-header"],
     }
   ],
   registry: [
@@ -84,9 +89,9 @@ const meta: ItemMeta = {
         },
         {
           name: "variant",
-          type: "\"marketing\" | \"minimal\" | \"wave\"",
+          type: "\"marketing\" | \"minimal\" | \"wave\" | \"pill\"",
           default: "\"marketing\"",
-          description: "64px with centred links, or 52px with links next to the brand. \"wave\": the marketing bar made to sit over a hero with a Dither Wave background: transparent at the top, opaque with a hairline once the page scrolls, the sliding underline by default."
+          description: "64px with centred links, or 52px with links next to the brand. \"wave\": the marketing bar made to sit over a hero with a Dither Wave background: transparent at the top, opaque with a hairline once the page scrolls, the sliding underline by default. \"pill\": a bordered bar with room above it that, once the page scrolls, narrows into a floating glass pill around the brand, links and actions, then widens again at the top (on a phone it keeps its width and turns to glass). Content width defaults to max-w-5xl."
         },
         {
           name: "sticky / scrollRoot",
@@ -143,6 +148,11 @@ const meta: ItemMeta = {
       state: "Scrolled",
       moves: "The background blurs and the hairline appears",
       timing: "180ms, ease out"
+    },
+    {
+      state: "Scrolled, pill variant",
+      moves: "The bar narrows to a rounded glass pill while the brand, links and actions glide in to sit inside it with even gaps; back at the top it widens again. Reduced motion: it switches at once",
+      timing: "420ms, ease out"
     },
     {
       state: "Panel open or close",

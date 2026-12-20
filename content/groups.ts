@@ -827,7 +827,8 @@ export const GROUPS: GroupMeta[] = [
     items: [
       "template-storefront",
       "template-commerce-app",
-      "template-product-catalog"
+      "template-product-catalog",
+      "template-point-of-sale"
     ]
   },
   {
@@ -1178,7 +1179,8 @@ export const GROUPS: GroupMeta[] = [
       "template-invoice-editor",
       "template-revenue-dashboard",
       "template-site-analytics",
-      "template-workspace-overview"
+      "template-workspace-overview",
+      "template-coding-workspace"
     ]
   },
   {
@@ -1546,7 +1548,8 @@ export const GROUPS: GroupMeta[] = [
       "template-platform-landing",
       "template-pocket-landing",
       "template-saas-crm-landing",
-      "template-signalpost-landing"
+      "template-signalpost-landing",
+      "template-floorplan-landing"
     ]
   },
   {

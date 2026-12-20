@@ -2406,7 +2406,7 @@
       "name": "site-header",
       "type": "registry:block",
       "title": "Site header",
-      "description": "Sticky site header with a blur and hairline on scroll, links, dropdowns and mega panels in one shared box that springs between items, product cards with thumbnails, a featured card, active indicator, search trigger, theme toggle, account or Sign in, and CTA. Includes a mobile drawer: a modal dialog with accordion groups and scroll lock. Marketing and minimal variants.",
+      "description": "Sticky site header with a blur and hairline on scroll, links, dropdowns and mega panels in one shared box that springs between items, product cards with thumbnails, a featured card, active indicator, search trigger, theme toggle, account or Sign in, and CTA. Includes a mobile drawer: a modal dialog with accordion groups and scroll lock. Marketing, minimal, wave and pill variants; the pill bar narrows into a floating glass pill once the page scrolls.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
         "https://someuiux.ventrarocket.vn/r/accordion.json",
@@ -24471,6 +24471,160 @@
           "path": "registry/some-uiux/ui/some-uiux/turntable-viewer/turntable-viewer.tsx",
           "type": "registry:ui",
           "target": "components/ui/some-uiux/turntable-viewer/turntable-viewer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "template-point-of-sale",
+      "type": "registry:block",
+      "title": "Point of Sale",
+      "description": "A café counter's register: search that also takes a scanned SKU, category filters with counts, a picture grid or list with shelf stock, and a picker for sizes and grinds; the current order with a stepper per line, member discount, totals, card, cash with the change to hand back or a split bill, and Charge. Hold an order and resume it from Held orders, switch registers, and on narrow screens open the order in a bottom sheet.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/animated-number.json",
+        "https://someuiux.ventrarocket.vn/r/badge.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/dialog.json",
+        "https://someuiux.ventrarocket.vn/r/empty.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/menu.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/sheet.json",
+        "https://someuiux.ventrarocket.vn/r/toast.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/templates/point-of-sale/point-of-sale.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/templates/point-of-sale/point-of-sale.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/templates/point-of-sale/point-of-sale-catalog.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/templates/point-of-sale/point-of-sale-catalog.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/templates/point-of-sale/point-of-sale-order.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/templates/point-of-sale/point-of-sale-order.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/templates/point-of-sale/point-of-sale-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/templates/point-of-sale/point-of-sale-data.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/templates/point-of-sale/point-of-sale-art.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/templates/point-of-sale/point-of-sale-art.tsx"
+        }
+      ]
+    },
+    {
+      "name": "template-coding-workspace",
+      "type": "registry:block",
+      "title": "Coding Workspace",
+      "description": "A workspace for a team that ships with coding agents across several repositories, on the App Shell: an overview of what needs you (permission asks, agent work to review) with agents at work on a live clock and each repository's queue and CI; a board with drag and drop by pointer, touch or keyboard; a repository dashboard with where the hours of recent merges went, CI on main run by run and open work by status; specs whose acceptance criteria an agent checks in a replayed terminal run; a knowledge map of specs, tasks, decisions and modules; and analytics of when agents run, merges per week and cost per agent. One task list drives every screen, with Undo on each change.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/app-shell.json",
+        "https://someuiux.ventrarocket.vn/r/agent-cli.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/badge.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json",
+        "https://someuiux.ventrarocket.vn/r/checkbox.json",
+        "https://someuiux.ventrarocket.vn/r/empty.json",
+        "https://someuiux.ventrarocket.vn/r/heatmap-card.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/kanban-board.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/sheet.json",
+        "https://someuiux.ventrarocket.vn/r/toast.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/templates/coding-workspace/coding-workspace.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/templates/coding-workspace/coding-workspace.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/templates/coding-workspace/coding-workspace-parts.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/templates/coding-workspace/coding-workspace-parts.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/templates/coding-workspace/coding-workspace-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/templates/coding-workspace/coding-workspace-data.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/templates/coding-workspace/coding-workspace-overview.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/templates/coding-workspace/coding-workspace-overview.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/templates/coding-workspace/coding-workspace-board.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/templates/coding-workspace/coding-workspace-board.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/templates/coding-workspace/coding-workspace-repo.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/templates/coding-workspace/coding-workspace-repo.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/templates/coding-workspace/coding-workspace-specs.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/templates/coding-workspace/coding-workspace-specs.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/templates/coding-workspace/coding-workspace-graph.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/templates/coding-workspace/coding-workspace-graph.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/templates/coding-workspace/coding-workspace-analytics.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/templates/coding-workspace/coding-workspace-analytics.tsx"
+        }
+      ]
+    },
+    {
+      "name": "template-floorplan-landing",
+      "type": "registry:block",
+      "title": "Floorplan landing page",
+      "description": "A landing page for a house rented by the week, drawn as an architect's sheet: a serif masthead beside an ink floor plan that tips up into a model with its walls raised, numbered pins that pick each room on the drawing, a section that follows the sun through the south glass and the tide up the bank for any hour of three seasons, and a stay form that books a week with guests and a dog, checks what it needs and confirms. Warm paper in light, peat and slate in dark.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/animated-number.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/form-field.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/site-header.json",
+        "https://someuiux.ventrarocket.vn/r/slider.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/template-floorplan-landing/floorplan-landing.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/template-floorplan-landing/floorplan-landing.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/template-floorplan-landing/floorplan-landing-plan.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/template-floorplan-landing/floorplan-landing-plan.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/template-floorplan-landing/floorplan-landing-study.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/template-floorplan-landing/floorplan-landing-study.tsx"
         }
       ]
     }

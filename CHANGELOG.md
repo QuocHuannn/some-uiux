@@ -38,6 +38,12 @@ Every release of some-uiux, newest first.
   A product card with a picture you can turn all the way round.
 - **Dot Morph Status** `dot-morph-status`
   A small status label for an assistant or a background job whose nine dots rearrange into a new figure for every phase.
+- **Point of Sale** `template-point-of-sale`
+  A register for a café counter: find a product or scan its SKU, build the order beside the catalog, take cash with change or split the bill.
+- **Coding Workspace** `template-coding-workspace`
+  A workspace for a team that ships with coding agents across several repositories, on the App Shell.
+- **Floorplan Landing** `template-floorplan-landing`
+  A landing page for a house rented by the week, set like an architect's sheet.
 
 ### Changed
 
@@ -48,6 +54,7 @@ Every release of some-uiux, newest first.
 - **Segmented Control** `segmented-control` options take `title` and `ariaLabel`, for icon-only segments.
 - **Data Grid** `data-grid` takes `enableColumnDrag` (drag columns, or Shift+Left/Right from the keyboard), `cellErrors` and `setCellErrors` for invalid cells, and `contextMenuItems` for your own rows in the cell menu; a paste that adds rows now undoes in one step, and the cell menu gains Paste when pasting is on.
 - **Hero Globe** `hero-globe` takes `shading` and `dotFade` for a flat, unlit globe.
+- **Site Header** `site-header` takes `variant="pill"`: a bordered bar that narrows into a floating glass pill once the page scrolls.
 - **Auth Split** `auth-split` takes `media.calm`: the quote sits on a soft wash of the page colour in the page's text colours instead of a dark scrim.
 - **Tool Call Card** `tool-call-card` takes `sedEdits`: an in-place sed in a call's arguments shows as find and replace per file.
 - **Voice Session** `voice-session` no longer reads out what the person said or what the agent spoke aloud; only text-only agent replies (`spoken: false`) are announced.

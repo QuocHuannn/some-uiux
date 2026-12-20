@@ -1,5 +1,5 @@
 "use client";
-/** @registry name="site-header" type="block" title="Site header" description="Sticky site header with a blur and hairline on scroll, links, dropdowns and mega panels in one shared box that springs between items, product cards with thumbnails, a featured card, active indicator, search trigger, theme toggle, account or Sign in, and CTA. Includes a mobile drawer: a modal dialog with accordion groups and scroll lock. Marketing and minimal variants." */
+/** @registry name="site-header" type="block" title="Site header" description="Sticky site header with a blur and hairline on scroll, links, dropdowns and mega panels in one shared box that springs between items, product cards with thumbnails, a featured card, active indicator, search trigger, theme toggle, account or Sign in, and CTA. Includes a mobile drawer: a modal dialog with accordion groups and scroll lock. Marketing, minimal, wave and pill variants; the pill bar narrows into a floating glass pill once the page scrolls." */
 
 /**
  * SiteHeader: the top bar of a marketing site or app. Brand, primary links, dropdowns and a mega panel
@@ -93,9 +93,11 @@ export interface SiteHeaderProps {
    * "marketing": 64px, links centred, primary CTA. "minimal": 52px, links next to the brand, quieter. "wave": the
    * marketing bar made to sit over a hero whose background is a Dither Wave: transparent at the top, an opaque
    * background and hairline once the page scrolls (never a see-through bar over dots), and the sliding underline by
-   * default. Give the hero's wave clearTop={64} when the bar overlaps it.
+   * default. Give the hero's wave clearTop={64} when the bar overlaps it. "pill": a bordered bar with a margin
+   * above it that, once the page scrolls, narrows into a floating glass pill hugging the brand, links and actions
+   * (on a phone it keeps its width and only turns to glass); scrolling back to the top widens it again.
    */
-  variant?: "marketing" | "minimal" | "wave";
+  variant?: "marketing" | "minimal" | "wave" | "pill";
   /** Always use the narrow layout (menu button and drawer instead of links, icon-only search), whatever the viewport. For a header shown in a framed preview. */
   compact?: boolean;
   /** Where the inline links take over from the menu button and drawer: "md" (768px, default) or "lg" (1024px, for a bar with many links). */
@@ -144,6 +146,12 @@ const SearchIcon = () => (
     <path d="m10.75 10.75 3 3" />
   </svg>
 );
+
+/* Pill variant: space between the brand, the links and the actions inside the floating pill, its inner edge, and
+   the glide every part shares (a soft spring-like ease out, none under reduced motion). */
+const PILL_GAP = 28;
+const PILL_INSET = 14;
+const PILL_GLIDE = "transition-[translate] duration-[420ms] ease-(--su-ease-out) motion-reduce:transition-none";
 
 const iconButton = cn(
   "grid size-8 flex-none cursor-pointer place-items-center rounded-[9px] text-muted-foreground transition-colors ease-(--su-ease-out) duration-(--su-dur-fast) hover:bg-muted hover:text-foreground pointer-coarse:size-11",
@@ -389,7 +397,17 @@ export function SiteHeader({
   const active = activeEntry(entries, currentHref);
   const minimal = variant === "minimal";
   const wave = variant === "wave";
+  const pill = variant === "pill";
   const slide = (underline ?? (wave ? "slide" : "active")) === "slide";
+  // Pill: when the bar morphs its links glide away from an open panel's anchor, so the panel closes with the morph.
+  const [pillScrolled, setPillScrolled] = useState(scrolled);
+  if (pill && pillScrolled !== scrolled) {
+    setPillScrolled(scrolled);
+    if (open >= 0) setOpen(-1);
+  }
+  const rowRef = useRef<HTMLDivElement>(null);
+  const brandGroupRef = useRef<HTMLDivElement>(null);
+  const rightRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLSpanElement>(null);
   // Whether the sliding bar has a place yet: its first placement is instant, then it slides.
   const barPlaced = useRef(false);
@@ -427,6 +445,39 @@ export function SiteHeader({
     ro.observe(row);
     return () => ro.disconnect();
   }, [nav, moreLabel, search]);
+
+  // Pill: how wide the floating pill is and how far the brand and the actions travel inward to sit in it. Written
+  // as CSS variables on the row (no re-render); the shell and the two ends glide to them when `scrolled` flips.
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    if (!pill || !row) return;
+    const measure = () => {
+      const brandEl = brandGroupRef.current;
+      const rightEl = rightRef.current;
+      const linksEl = navRef.current;
+      if (!brandEl || !rightEl) return;
+      const width = row.clientWidth;
+      // Resting places (offsetLeft ignores transforms, so this reads the same mid-glide). The links' list sits in
+      // the row's coordinates because the nav itself is not positioned.
+      const brandW = brandEl.offsetWidth;
+      const rightW = rightEl.offsetWidth;
+      // Links hidden (phone, compact, collapsed): the pill keeps the full width and only turns to glass.
+      const linksW = linksEl && linksEl.offsetParent && wrapRef.current?.clientWidth ? linksEl.offsetWidth : 0;
+      const pillW = Math.ceil(brandW + linksW + rightW + 2 * PILL_GAP + 2 * PILL_INSET);
+      const fits = linksW > 0 && pillW < width;
+      const left = (width - pillW) / 2 + PILL_INSET;
+      const set = (name: string, v: number) => row.style.setProperty(name, `${fits ? Math.round(v) : 0}px`);
+      row.style.setProperty("--su-pill-w", `${fits ? pillW : width}px`);
+      set("--su-pill-bx", left - brandEl.offsetLeft);
+      set("--su-pill-nx", linksEl ? left + brandW + PILL_GAP - linksEl.offsetLeft : 0);
+      set("--su-pill-rx", left + pillW - 2 * PILL_INSET - rightW - rightEl.offsetLeft);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    for (const el of [row, brandGroupRef.current, rightRef.current, navRef.current]) if (el) ro.observe(el);
+    return () => ro.disconnect();
+  }, [pill, nav, count, compact]);
 
   // Sticky look: blurred background + hairline once scrolled.
   useEffect(() => {
@@ -726,7 +777,7 @@ export function SiteHeader({
       aria-hidden="true"
       className={cn(
         "pointer-events-none absolute inset-x-3 rounded-full bg-foreground transition-[opacity,transform] ease-(--su-ease-out) duration-(--su-dur) motion-reduce:transition-none",
-        minimal ? "-bottom-[9px] h-0.5" : "-bottom-[15px] h-0.5",
+        minimal ? "-bottom-[9px] h-0.5" : pill ? "-bottom-[5px] h-0.5" : "-bottom-[15px] h-0.5",
         isActive ? "scale-x-100 opacity-100" : "scale-x-50 opacity-0",
       )}
     />
@@ -771,11 +822,11 @@ export function SiteHeader({
       {cta && (
         <span className="hidden sm:ml-1 sm:inline-flex">
           {cta.href ? (
-            <a href={cta.href} onClick={(e) => (onNavigate?.(cta.href!, e), cta.onClick?.())} className={cn(buttonLook(minimal ? "secondary" : "primary"))}>
+            <a href={cta.href} onClick={(e) => (onNavigate?.(cta.href!, e), cta.onClick?.())} className={cn(buttonLook(minimal ? "secondary" : "primary"), pill && "rounded-full px-3.5")}>
               {cta.label}
             </a>
           ) : (
-            <Button size="sm" variant={minimal ? "secondary" : "primary"} onClick={cta.onClick}>
+            <Button size="sm" variant={minimal ? "secondary" : "primary"} onClick={cta.onClick} className={pill ? "rounded-full px-3.5" : undefined}>
               {cta.label}
             </Button>
           )}
@@ -808,7 +859,10 @@ export function SiteHeader({
       className={cn(
         "z-40 w-full transition-[background-color,box-shadow,backdrop-filter] duration-(--su-dur) ease-(--su-ease-out) motion-reduce:transition-none",
         sticky && "sticky top-0",
-        scrolled || !sticky || solid
+        pill
+          ? // The pill draws its own surface; the strip around it stays clear so the page shows past its ends.
+            "px-3 pt-3 sm:px-4"
+          : scrolled || !sticky || solid
           ? // Over a wave-backed hero the bar is opaque, so dots never show behind the logo, links or CTA.
             wave
             ? "bg-background shadow-[0_1px_0_var(--border)]"
@@ -817,17 +871,34 @@ export function SiteHeader({
         className,
       )}
     >
-      <div className={cn("relative mx-auto flex w-full items-center gap-2 px-4 sm:gap-4 sm:px-6", minimal ? "h-[52px]" : "h-16", containerClassName)}>
-        {leading}
-        <a
-          href={brandHref}
-          aria-label={brandLabel ? `${brandLabel} home` : undefined}
-          onClick={(e) => (onNavigate?.(brandHref, e), home(e))}
-          className={cn("flex flex-none items-center gap-2 rounded-[8px] text-[15px] font-semibold tracking-tight", focusRing)}
-        >
-          {brand}
-        </a>
-        {badge && <HeaderBadge badge={badge} onNavigate={onNavigate} />}
+      <div
+        ref={rowRef}
+        className={cn("relative mx-auto flex w-full items-center gap-2 px-4 sm:gap-4 sm:px-6", minimal ? "h-[52px]" : pill ? "h-14 sm:px-5" : "h-16", pill && containerClassName === "max-w-6xl" ? "max-w-5xl" : containerClassName)}
+      >
+        {pill && (
+          <span
+            aria-hidden="true"
+            data-slot="site-header-pill"
+            className={cn(
+              "pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-full -translate-x-1/2 border transition-[width,border-radius,background-color,border-color,box-shadow] duration-[420ms] ease-(--su-ease-out) motion-reduce:transition-none",
+              scrolled || solid
+                ? "w-(--su-pill-w,100%) rounded-[28px] border-border bg-[color-mix(in_srgb,var(--background)_80%,transparent)] shadow-[0_10px_30px_-12px_rgb(0_0_0/0.28)] backdrop-blur-md backdrop-saturate-150"
+                : "rounded-2xl border-border/80 bg-[color-mix(in_srgb,var(--background)_55%,transparent)]",
+            )}
+          />
+        )}
+        <div ref={brandGroupRef} className={cn("flex flex-none items-center gap-2 sm:gap-4", pill && [PILL_GLIDE, (scrolled || solid) && "[translate:var(--su-pill-bx,0px)_0]"])}>
+          {leading}
+          <a
+            href={brandHref}
+            aria-label={brandLabel ? `${brandLabel} home` : undefined}
+            onClick={(e) => (onNavigate?.(brandHref, e), home(e))}
+            className={cn("flex flex-none items-center gap-2 rounded-[8px] text-[15px] font-semibold tracking-tight", focusRing)}
+          >
+            {brand}
+          </a>
+          {badge && <HeaderBadge badge={badge} onNavigate={onNavigate} />}
+        </div>
 
         {nav.length > 0 && (
           <nav
@@ -865,13 +936,15 @@ export function SiteHeader({
                 </span>
               </li>
             </ul>
-            <ul ref={navRef} className={cn("relative flex items-center gap-0.5", collapsed && "hidden")}>
+            {/* Pill: the list glides, not the nav, so the nav never becomes the panel's containing block (a translate
+                would make it one, and the list's offsetLeft would then be read against the moving nav). */}
+            <ul ref={navRef} className={cn("relative flex items-center gap-0.5", collapsed && "hidden", pill && [PILL_GLIDE, (scrolled || solid) && "[translate:var(--su-pill-nx,0px)_0]"])}>
               {slide && (
                 <span
                   ref={barRef}
                   aria-hidden="true"
                   data-slot="site-header-bar"
-                  className={cn("pointer-events-none absolute left-0 h-0.5 w-[100px]", minimal ? "-bottom-[9px]" : "-bottom-[15px]", " origin-left rounded-full bg-foreground opacity-0 transition-[opacity,transform] duration-(--su-dur) ease-(--su-ease-inout) motion-reduce:transition-none")}
+                  className={cn("pointer-events-none absolute left-0 h-0.5 w-[100px]", minimal ? "-bottom-[9px]" : pill ? "-bottom-[5px]" : "-bottom-[15px]", " origin-left rounded-full bg-foreground opacity-0 transition-[opacity,transform] duration-(--su-dur) ease-(--su-ease-inout) motion-reduce:transition-none")}
                 />
               )}
               {entries.map((entry, i) => {
@@ -1026,7 +1099,15 @@ export function SiteHeader({
           </nav>
         )}
 
-        <div className={cn(minimal || compact || nav.length === 0 ? "ml-auto" : lg ? "ml-auto lg:ml-0" : "ml-auto md:ml-0")}>{right}</div>
+        <div
+          ref={rightRef}
+          className={cn(
+            minimal || compact || nav.length === 0 ? "ml-auto" : lg ? "ml-auto lg:ml-0" : "ml-auto md:ml-0",
+            pill && ["flex-none", PILL_GLIDE, (scrolled || solid) && "[translate:var(--su-pill-rx,0px)_0]"],
+          )}
+        >
+          {right}
+        </div>
       </div>
 
       {nav.length > 0 && (
