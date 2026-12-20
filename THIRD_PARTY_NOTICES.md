@@ -73,6 +73,7 @@ follows the list.
 | [starc007/ui-components](https://github.com/starc007/ui-components) (the free repository items only) | Copyright (c) 2026 Saurabh Chauhan | wave-reveal, word-rotate (chromatic transition) |
 | [ddoemonn/interior](https://github.com/ddoemonn/interior) (the free repository items only) | Copyright (c) 2026 ozzy | new-items-pill, poll-results, filter-grid, form-field (useInlineValidation, FieldStatusIcon) |
 | [trophyso/ui](https://github.com/trophyso/ui) | Copyright (c) 2026 Trophy | streak-calendar, milestone-unlocked (with MilestoneMedal), leaderboard-podium |
+| [ncdai/chanhdai.com](https://github.com/ncdai/chanhdai.com) (component code only; no names, marks or likenesses) | Copyright (c) 2026 Chánh Đại | bookshelf, click-wheel-player, foldable, handwriting (animation only; the word paths are our own), timescale, line-nav, pill-accordion |
 
 ```
 Permission is hereby granted, free of charge, to any person obtaining a copy

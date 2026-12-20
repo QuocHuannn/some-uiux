@@ -126,6 +126,20 @@ Every release of some-uiux, newest first.
   A celebration for a milestone someone just earned that closes in one press.
 - **Leaderboard Podium** `leaderboard-podium`
   The top three of a leaderboard on a podium, read in rank order and announced once per change.
+- **Bookshelf** `bookshelf`
+  Books standing spine out on a shelf; open one and it turns to show its cover.
+- **Click Wheel Player** `click-wheel-player`
+  A pocket music player driven by a scroll wheel, from the pointer, touch or the arrow keys.
+- **Foldable** `foldable`
+  A folded card that opens like a book.
+- **Handwriting** `handwriting`
+  A word written out by an invisible pen, stroke by stroke, with dots and crosses landing last.
+- **Timescale** `timescale`
+  Milestones on a ruler: every period is a tick, and the periods that hold a story widen into a column of content.
+- **Line Nav** `line-nav`
+  A vertical list of links drawn as a ruler, with shorter ticks between entries.
+- **Pill Accordion** `pill-accordion`
+  A column of frosted pills that each grow into a card, one at a time.
 
 ### Changed
 

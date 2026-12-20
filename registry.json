@@ -19581,6 +19581,136 @@
       ]
     },
     {
+      "name": "line-nav",
+      "type": "registry:ui",
+      "title": "Line Nav",
+      "description": "A vertical list of links drawn as a ruler: each entry is a hairline with its label and shorter ticks sit between entries. The line under the pointer, the focused one and the current one grow to full length on a spring and darken with their label. Links or buttons, aria-current on the current entry, arrow keys between entries, and the current entry kept in view inside the nav's own scroll box.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/line-nav/line-nav.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/line-nav/line-nav.tsx"
+        }
+      ]
+    },
+    {
+      "name": "timescale",
+      "type": "registry:ui",
+      "title": "Timescale",
+      "description": "Milestones on a ruler: every period is a tick on a dashed rail with its label and an optional second label, and the periods that hold a story widen into a column of content. Horizontal, it scrolls sideways under a fixed heading column with edge fades, pans with a mouse drag, pages with the arrow keys and can sweep to the latest period on first sight; vertical, it runs down a rail on the left.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/timescale/timescale.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/timescale/timescale.tsx"
+        }
+      ]
+    },
+    {
+      "name": "bookshelf",
+      "type": "registry:ui",
+      "title": "Bookshelf",
+      "description": "Books standing spine out on a shelf. Press one and it turns on a spring to face you, the cover swinging round from behind the spine while its neighbours slide over to make room; press it again, pick another or hit Escape and it turns back. The book under the pointer or keyboard lifts off the shelf, spines darken as they turn away and covers brighten as they come round. Drawn spines and covers in nine cloth colours, or your own artwork.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/bookshelf/bookshelf.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/bookshelf/bookshelf.tsx"
+        }
+      ]
+    },
+    {
+      "name": "handwriting",
+      "type": "registry:ui",
+      "title": "Handwriting",
+      "description": "A word written out by an invisible pen: each stroke draws in order at an even pace, the pen lifts briefly between strokes, and dots and crosses land last as a hand would add them. Ships three words drawn for the kit (welcome, hi, thanks) and takes your own strokes. Writes when it scrolls into view, at once, or on demand; can loop and sleeps off screen; reduced motion shows the finished word.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/handwriting/handwriting.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/handwriting/handwriting.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/handwriting/handwriting-words.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/handwriting/handwriting-words.ts"
+        }
+      ]
+    },
+    {
+      "name": "pill-accordion",
+      "type": "registry:ui",
+      "title": "Pill Accordion",
+      "description": "A column of frosted pills that each grow into a card. Open one and it swells to fit its story, pushing the pills below it down, while its label steps aside and the text settles in; paddles beside the column step to the previous or next card and a close button folds it back. One card at a time, focus moves into the card and back to its pill, Escape closes, and the paddles keep focus at either end.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/pill-accordion/pill-accordion.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/pill-accordion/pill-accordion.tsx"
+        }
+      ]
+    },
+    {
+      "name": "foldable",
+      "type": "registry:ui",
+      "title": "Foldable",
+      "description": "A folded card that opens like a book. The cover turns on its spine in 3D, softening out of focus as it stands up and sharpening as it lies flat, while the page underneath lights up from its shadow. Drag it and the cover follows the hand, flick or let go past halfway and a spring carries it over, tap to turn it; a slider and an Open button under the card do the same from the keyboard. Covered faces are inert and the open spread stays centred.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/slider.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/foldable/foldable.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/foldable/foldable.tsx"
+        }
+      ]
+    },
+    {
+      "name": "click-wheel-player",
+      "type": "registry:ui",
+      "title": "Click Wheel Player",
+      "description": "A pocket music player driven by a scroll wheel. Circle the ring and the highlight walks the menu with a soft tick per row, faster the longer you spin; press the centre to choose, the top to go back, the sides to skip (hold to rewind or fast-forward) and the bottom to play. On Now playing the wheel sets the volume or scrubs the song. Songs, artists, playlists, shuffle, repeat; real audio or a silent clock; full keyboard path and announcements.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/click-wheel-player/click-wheel-player.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/click-wheel-player/click-wheel-player.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/click-wheel-player/click-wheel-engine.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/click-wheel-player/click-wheel-engine.ts"
+        }
+      ]
+    },
+    {
       "name": "ai-translate",
       "type": "registry:ui",
       "title": "AI Translate",
