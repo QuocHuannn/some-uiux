@@ -1,5 +1,5 @@
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/lib/data-grid-types.ts @95bb8b1.
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/lib/data-grid-types.ts @6254143.
 import type {
   Cell,
   ColumnPinningPosition,
@@ -103,6 +103,10 @@ export interface FileCellData {
 export interface CellPosition {
   rowId: string;
   columnId: string;
+}
+
+export interface CellError extends CellPosition {
+  message: string;
 }
 
 export interface CellPresence extends CellPosition {
@@ -213,6 +217,7 @@ export interface DataGridCellProps<TData extends RowData> {
   isSearchMatch: boolean;
   isActiveSearchMatch: boolean;
   presence: CellPresence | null;
+  errorMessage?: string;
   readOnly: boolean;
   pinned: ColumnPinningPosition;
   pinnedOffset: number;
@@ -237,6 +242,33 @@ export interface ContextMenuState {
   open: boolean;
   x: number;
   y: number;
+}
+
+export type ContextMenuBuiltInItem =
+  | "copy"
+  | "cut"
+  | "paste"
+  | "clear"
+  | "deleteRows";
+
+/** An app-defined row of the cell context menu. `onSelect` runs when it is picked; the menu then closes. */
+export interface ContextMenuCustomItem {
+  id: string;
+  label: string;
+  description?: string;
+  icon?: React.ReactNode;
+  shortcut?: string;
+  disabled?: boolean;
+  /** Red text, for destructive actions. */
+  danger?: boolean;
+  onSelect: () => void;
+}
+
+/** What `contextMenuItems` returns: a heading on top, rows before the built-in ones (`start`) and after them (`end`). */
+export interface ContextMenuCustomItems {
+  label?: string;
+  start?: ContextMenuCustomItem[];
+  end?: ContextMenuCustomItem[];
 }
 
 export interface PasteDialogState {

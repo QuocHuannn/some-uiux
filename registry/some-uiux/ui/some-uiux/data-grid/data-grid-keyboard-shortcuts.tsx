@@ -1,6 +1,6 @@
 "use client";
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-keyboard-shortcuts.tsx @95bb8b1.
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-keyboard-shortcuts.tsx @6254143.
 
 import type { ReactTable, RowData } from "@tanstack/react-table";
 
@@ -29,6 +29,7 @@ interface DataGridKeyboardShortcutsProps<TData extends RowData> {
   table?: ReactTable<DataGridFeatures, TData, unknown>;
   enableSearch?: boolean;
   enableUndoRedo?: boolean;
+  enableCut?: boolean;
   enablePaste?: boolean;
   enableRowCreation?: boolean;
   enableRowDeletion?: boolean;
@@ -45,6 +46,7 @@ function DataGridKeyboardShortcutsImpl<TData extends RowData>({
   table,
   enableSearch,
   enableUndoRedo,
+  enableCut,
   enablePaste,
   enableRowCreation,
   enableRowDeletion,
@@ -53,6 +55,7 @@ function DataGridKeyboardShortcutsImpl<TData extends RowData>({
 }: DataGridKeyboardShortcutsProps<TData>) {
   const canSearch = enableSearch ?? !!table?.options.enableSearch;
   const canUndoRedo = enableUndoRedo ?? !!table?.getIsUndoRedoEnabled();
+  const canCut = enableCut ?? (!table || table.getCanCut());
   const canPaste = enablePaste ?? !!table?.getCanPaste();
   const canAddRows = enableRowCreation ?? !!table?.getCanAddRows();
   const canDeleteRows = enableRowDeletion ?? !!table?.getCanDeleteRows();
@@ -266,7 +269,7 @@ function DataGridKeyboardShortcutsImpl<TData extends RowData>({
             keys: [modKey, "C"],
             description: "Copy selected cells",
           },
-          ...(canEditCells
+          ...(canCut
             ? [
                 {
                   keys: [modKey, "X"],
@@ -394,6 +397,7 @@ function DataGridKeyboardShortcutsImpl<TData extends RowData>({
       altKey,
       canSearch,
       canUndoRedo,
+      canCut,
       canPaste,
       canAddRows,
       canDeleteRows,

@@ -38,6 +38,10 @@ Every release of some-uiux, newest first.
 - **Status Dot** `status-dot` takes optional `status`, `shape`, `showLabel`, `announce` and `size`: each state gets its own shape (a ring, a bar, a crescent, a diamond) and a label that morphs between states. Without them it renders as before.
 - **Window Blinds** `window-blinds` takes `renderer="css"`: a lighter version without WebGL, with `time` and `leaves`. WebGL stays the default.
 - **Segmented Control** `segmented-control` options take `title` and `ariaLabel`, for icon-only segments.
+- **Data Grid** `data-grid` takes `enableColumnDrag` (drag columns, or Shift+Left/Right from the keyboard), `cellErrors` and `setCellErrors` for invalid cells, and `contextMenuItems` for your own rows in the cell menu; a paste that adds rows now undoes in one step, and the cell menu gains Paste when pasting is on.
+- **Hero Globe** `hero-globe` takes `shading` and `dotFade` for a flat, unlit globe.
+- **Tool Call Card** `tool-call-card` takes `sedEdits`: an in-place sed in a call's arguments shows as find and replace per file.
+- **Voice Session** `voice-session` no longer reads out what the person said or what the agent spoke aloud; only text-only agent replies (`spoken: false`) are announced.
 - **SDK Quickstart** `sdk-quickstart` takes an optional `apiKey` step: create a key in place and it fills every snippet, with a key file that wraps at phone width.
 - **Upgrade Gate** `upgrade-gate` takes an optional `usage`: the gate opens on a limit with an allowance meter that says Used up in words and numbers, and after the upgrade shows how much the new plan leaves. Back to Starter in the plan switcher now keeps keyboard focus on the selected model.
 

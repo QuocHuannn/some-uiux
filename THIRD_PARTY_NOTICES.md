@@ -11,7 +11,7 @@ follows the list.
 
 | Project | Copyright | Used in |
 | --- | --- | --- |
-| [assistant-ui/assistant-ui](https://github.com/assistant-ui/assistant-ui) | Copyright (c) 2026 AgentbaseAI Inc. | chat and trust & safety blocks, answer cards, code-runner, agent-card, link-preview, connection-state, run-stopped, quota-banner, web-search-progress, todo-list, reviewable-diff, checkpoint-history, command-fold, elicitation-form, flow-graph, subagent-list, sankey-chart, funnel-flow, radar-chart, model-leaderboard |
+| [assistant-ui/assistant-ui](https://github.com/assistant-ui/assistant-ui) | Copyright (c) 2026 AgentbaseAI Inc. | chat and trust & safety blocks, answer cards, code-runner, agent-card, link-preview, connection-state, run-stopped, quota-banner, web-search-progress, todo-list, reviewable-diff, checkpoint-history, command-fold, elicitation-form, flow-graph, subagent-list, sankey-chart, funnel-flow, radar-chart, model-leaderboard, tool-call-card (sed edits as find and replace) |
 | [assistant-ui/tool-ui](https://github.com/assistant-ui/tool-ui) | Copyright (c) 2025 AgentbaseAI Inc. | answer cards, link-preview |
 | [ibelick/prompt-kit](https://github.com/ibelick/prompt-kit) | Copyright (c) 2025 Julien Thibeaut | markdown-stream, chat-thread |
 | [kokonut-labs/kokonutui](https://github.com/kokonut-labs/kokonutui) | Copyright (c) 2025 kokonutUI | message-queue, pii-redaction, token-alternatives, split-flap-text, todo-list, legal-page, halftone-background, topo-background, caustics-background, extruded-text, activity-terrain |
@@ -50,7 +50,7 @@ follows the list.
 | [sst/opencode](https://github.com/sst/opencode) | Copyright (c) 2025 opencode | agent-cli (tide theme layout, by way of Knowns UI) |
 | [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) | Copyright (c) 2025 Nous Research | agent-cli (ember theme panel and status layout, by way of Knowns UI) |
 | [earendil-works/pi](https://github.com/earendil-works/pi) | Copyright (c) 2026 Earendil Inc. | agent-cli (ember tool blocks, by way of Knowns UI) |
-| [shuding/cobe](https://github.com/shuding/cobe) | Copyright (c) 2021 Shu Ding | hero-globe (shaders and land texture) |
+| [shuding/cobe](https://github.com/shuding/cobe) | Copyright (c) 2021 Shu Ding | hero-globe (shaders, land texture and flat style) |
 | [educlopez/smoothui](https://github.com/educlopez/smoothui) | Copyright (c) 2024 Eduardo Calvo | aura-orb, scroll-text-reveal |
 | [BrianHung/emoji-components](https://github.com/BrianHung/emoji-components) | Copyright (c) 2026 Brian Hung | reaction-bar |
 | [milesj/emojibase](https://github.com/milesj/emojibase) | Copyright (c) 2017-2019 Miles Johnson | emoji-picker (`emoji-data.ts`, generated from emojibase-data 16.0.3) |
@@ -99,7 +99,7 @@ projects ship follow the table.
 | [triggerdotdev/trigger.dev](https://github.com/triggerdotdev/trigger.dev) | Copyright 2023 Trigger.dev | spend-limits, llm-alerts, queue-monitor |
 | [polarsource/polar](https://github.com/polarsource/polar) | Copyright 2023 Polar Software Inc | checkout, upgrade-gate, cancel-flow, credits-wallet |
 | [cline/cline](https://github.com/cline/cline) | Copyright Cline Bot Inc. | pull-request-bar, ux-verification |
-| [livekit/components-js](https://github.com/livekit/components-js) | Copyright 2023 LiveKit, Inc. | voice-visualizer, voice-session |
+| [livekit/components-js](https://github.com/livekit/components-js) | Copyright 2023 LiveKit, Inc. | voice-visualizer, voice-session (including its screen reader announcements) |
 | [miurla/morphic](https://github.com/miurla/morphic) | Copyright miurla/morphic contributors | share-chat |
 | [paper-design/shaders](https://github.com/paper-design/shaders) | Copyright Paper Shaders | shader-canvas, mesh-gradient, grain-gradient, liquid-metal, assistant-edge-glow |
 

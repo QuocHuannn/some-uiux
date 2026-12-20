@@ -1,6 +1,7 @@
 "use client";
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-cell-variants.tsx @95bb8b1.
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-cell-variants.tsx @6254143.
+// Upstream moved its popover editors into an in-grid layer (f69d543, 8eb9ad2, de83cc1); the kit editors use DataGridPopover instead.
 
 import type { RowData } from "@tanstack/react-table";
 
@@ -50,6 +51,7 @@ import {
 } from "./data-grid-utils";
 import {
   DataGridCell,
+  useCellFormat,
   useCellValue,
 } from "./data-grid-cell";
 import { Badge } from "@/components/ui/some-uiux/badge";
@@ -226,6 +228,7 @@ export function NumberCell<TData extends RowData>(
 ) {
   const { cell, isEditing, readOnly } = props;
   const initialValue = getNumberCellValue(useCellValue(cell));
+  const { locale } = useCellFormat(cell.table);
   const { value, setDraftValue, clearDraft } = useCellDraft({
     key: initialValue,
     fallback: String(initialValue ?? ""),
@@ -368,7 +371,7 @@ export function NumberCell<TData extends RowData>(
         >
           {displayNumber === null
             ? ""
-            : formatNumberForDisplay(displayNumber, format)}
+            : formatNumberForDisplay(displayNumber, format, locale)}
         </span>
       )}
     </DataGridCell>
@@ -1028,7 +1031,9 @@ export function DateCell<TData extends RowData>(
   props: DataGridCellProps<TData>,
 ) {
   const { cell, isEditing, readOnly } = props;
-  const value = getDateCellValue(useCellValue(cell));
+  const cellValue = useCellValue(cell);
+  const value = getDateCellValue(cellValue);
+  const cellFormat = useCellFormat(cell.table);
   const containerRef = React.useRef<HTMLDivElement>(null);
   const isInvalidDate = value !== "" && !parseLocalDate(value);
 
@@ -1076,7 +1081,7 @@ export function DateCell<TData extends RowData>(
         data-invalid={isInvalidDate ? "" : undefined}
         className="data-invalid:text-destructive"
       >
-        {formatDateForDisplay(value)}
+        {formatDateForDisplay(cellValue, cellFormat)}
       </span>
     </DataGridCell>
   );

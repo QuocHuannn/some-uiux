@@ -1,6 +1,6 @@
 "use client";
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-data-cell.tsx @95bb8b1.
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-data-cell.tsx @6254143.
 
 import { useIsoLayoutEffect } from "./data-grid-dom";
 import { type Cell, flexRender, type RowData } from "@tanstack/react-table";
@@ -32,6 +32,7 @@ interface DataGridDataCellProps<
   TData extends RowData,
 > extends DataGridCellProps<TData> {
   isScrolling: boolean;
+  locale: string;
 }
 
 export const DataGridDataCell = React.memo(
@@ -46,9 +47,11 @@ export const DataGridDataCell = React.memo(
     if (prev.selectionEdges !== next.selectionEdges) return false;
     if (prev.isSearchMatch !== next.isSearchMatch) return false;
     if (prev.isActiveSearchMatch !== next.isActiveSearchMatch) return false;
+    if (prev.errorMessage !== next.errorMessage) return false;
     if (prev.presence?.color !== next.presence?.color) return false;
     if (prev.presence?.name !== next.presence?.name) return false;
     if (prev.readOnly !== next.readOnly) return false;
+    if (prev.locale !== next.locale) return false;
     if (prev.rowHeight !== next.rowHeight) return false;
     if (prev.width !== next.width) return false;
     if (prev.pinned !== next.pinned) return false;
@@ -76,6 +79,9 @@ export const DataGridDataCell = React.memo(
 
 function DataGridDataCellImpl<TData extends RowData>({
   isScrolling,
+  // Only for the memo above: a new locale redraws formatted cells. Kept out of the props passed on.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  locale: _locale,
   ...props
 }: DataGridDataCellProps<TData>) {
   const { cell } = props;
@@ -96,7 +102,10 @@ function DataGridDataCellImpl<TData extends RowData>({
     return (
       <EditorCell key={rowId} {...props}>
         {getHasCustomCellContent(cell.column) ? (
-          <DataGridCustomCellContent cell={cell} />
+          <DataGridCustomCellContent
+            cell={cell}
+            errorMessage={props.errorMessage}
+          />
         ) : null}
       </EditorCell>
     );
@@ -106,7 +115,13 @@ function DataGridDataCellImpl<TData extends RowData>({
     return <DataGridWrittenCell key={rowId} {...props} writeCell={writeCell} />;
   }
 
-  if (isPreview && !props.isFocused && !props.isEditing && !hasCustomCell) {
+  if (
+    isPreview &&
+    !props.isFocused &&
+    !props.isEditing &&
+    !hasCustomCell &&
+    props.errorMessage === undefined
+  ) {
     return (
       <DataGridCellPreview
         cell={cell}
@@ -130,7 +145,10 @@ function DataGridDataCellImpl<TData extends RowData>({
   if (hasCustomCell) {
     return (
       <DataGridCell key={rowId} {...props}>
-        <DataGridCustomCellContent cell={cell} />
+        <DataGridCustomCellContent
+          cell={cell}
+          errorMessage={props.errorMessage}
+        />
       </DataGridCell>
     );
   }
@@ -190,6 +208,7 @@ function DataGridWrittenCell<TData extends RowData>({
   const rowId = props.cell.row.id;
   const columnId = props.cell.column.id;
   const ref = React.useRef<HTMLDivElement>(null);
+  const isInvalid = props.errorMessage !== undefined;
 
   useIsoLayoutEffect(() => {
     const element = ref.current;
@@ -200,12 +219,25 @@ function DataGridWrittenCell<TData extends RowData>({
     };
     write();
     return table.subscribeCell(rowId, columnId, write);
-  }, [table, rowId, columnId, writeCell]);
+  }, [table, rowId, columnId, writeCell, isInvalid]);
+
+  // A writer can replace all of its element's children.
+  if (isInvalid) {
+    return (
+      <DataGridCell key="invalid" {...props}>
+        <div
+          ref={ref}
+          className="absolute inset-px overflow-hidden [padding:inherit]"
+        />
+      </DataGridCell>
+    );
+  }
 
   return <DataGridCell {...props} ref={ref} />;
 }
 
 interface DataGridCustomCellContentProps<TData extends RowData> {
+  errorMessage?: string;
   cell: Cell<DataGridFeatures, TData>;
 }
 

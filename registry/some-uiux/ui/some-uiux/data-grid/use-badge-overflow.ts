@@ -1,6 +1,6 @@
 "use client";
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/hooks/use-badge-overflow.ts @95bb8b1.
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/hooks/use-badge-overflow.ts @6254143.
 import * as React from "react";
 
 import { getRootFontScale } from "./data-grid-utils";
@@ -136,12 +136,20 @@ export function useBadgeOverflow<T>({
   iconSize,
   maxWidth,
 }: UseBadgeOverflowProps<T>): UseBadgeOverflowReturn<T> {
+  const isHydrated = React.useSyncExternalStore(
+    subscribeToNothing,
+    getIsHydrated,
+    getIsServer,
+  );
+
   return React.useMemo(
     () =>
       getBadgeOverflow({
         items,
         getLabel,
-        containerWidth,
+        // Canvas measurement can't run on the server, so the server and the
+        // hydration render both show every badge.
+        containerWidth: isHydrated ? containerWidth : 0,
         lineCount,
         cacheKeyPrefix,
         containerPadding,
@@ -151,6 +159,7 @@ export function useBadgeOverflow<T>({
         maxWidth,
       }),
     [
+      isHydrated,
       items,
       getLabel,
       containerWidth,
@@ -221,4 +230,16 @@ function measureTextWidth(text: string): number {
   }
   measureContext.font = measureFont;
   return measureContext.measureText(text).width;
+}
+
+function subscribeToNothing() {
+  return () => {};
+}
+
+function getIsHydrated() {
+  return true;
+}
+
+function getIsServer() {
+  return false;
 }

@@ -1,6 +1,6 @@
 "use client";
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-cell-preview.tsx @95bb8b1.
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-cell-preview.tsx @6254143.
 import type {
   Cell,
   ColumnPinningPosition,
@@ -12,6 +12,7 @@ import * as React from "react";
 
 import type { DataGridFeatures } from "./data-grid-features";
 import type { RowHeightValue } from "./data-grid-types";
+import type { CellFormat } from "./data-grid-utils";
 
 import { getBadgeOverflow } from "./use-badge-overflow";
 import {
@@ -32,7 +33,7 @@ import {
   getUrlHref,
   parseLocalDate,
 } from "./data-grid-utils";
-import { useCellValue } from "./data-grid-cell";
+import { useCellFormat, useCellValue } from "./data-grid-cell";
 import { CheckIcon } from "lucide-react";
 
 /** Same look as the kit Badge (neutral soft / outline, small), drawn as plain spans so thousands of cells stay cheap. */
@@ -86,9 +87,11 @@ export function DataGridCellPreview<TData extends RowData>({
   showEndBorder,
 }: DataGridCellPreviewProps<TData>) {
   const value = useCellValue(cell);
+  const cellFormat = useCellFormat(cell.table);
   const { className, content } = getPreviewContent({
     cell,
     value,
+    cellFormat,
     width,
     rowHeight,
   });
@@ -133,10 +136,12 @@ export function DataGridCellPreview<TData extends RowData>({
 function getPreviewContent<TData extends RowData>({
   cell,
   value,
+  cellFormat,
   width,
   rowHeight,
 }: Pick<DataGridCellPreviewProps<TData>, "cell" | "width" | "rowHeight"> & {
   value: unknown;
+  cellFormat: CellFormat;
 }): {
   className?: string;
   content: React.ReactNode;
@@ -292,7 +297,7 @@ function getPreviewContent<TData extends RowData>({
             data-invalid={date && !parseLocalDate(date) ? "" : undefined}
             className={cn(lineClampClassName, "data-invalid:text-destructive")}
           >
-            {formatDateForDisplay(date)}
+            {formatDateForDisplay(value, cellFormat)}
           </div>
         ),
       };
@@ -322,7 +327,9 @@ function getPreviewContent<TData extends RowData>({
       return {
         content: (
           <div dir="auto" className={cn(lineClampClassName, "tabular-nums")}>
-            {number === null ? "" : formatNumberForDisplay(number, meta.format)}
+            {number === null
+              ? ""
+              : formatNumberForDisplay(number, meta.format, cellFormat.locale)}
           </div>
         ),
       };

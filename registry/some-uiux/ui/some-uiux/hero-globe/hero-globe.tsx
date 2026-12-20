@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="hero-globe" type="ui" title="Hero Globe" description="A WebGL2 dotted globe for a marketing hero: thousands of land dots on a lit sphere with a rim glow, markers that pulse, labels that follow them, drag (with inertia) or arrow keys to spin, and colours from the theme. Pauses offscreen and in hidden tabs, rests at a set longitude with reduced motion, and falls back to a CSS sphere without WebGL2." */
 
-// Adapted from shuding/cobe (MIT, © 2021 Shu Ding) src/index.js @6ae5cfb.
+// Adapted from shuding/cobe (MIT, © 2021 Shu Ding) src/index.js @6ae5cfb; the flat style (shading, dotFade) from @53b0ba6.
 
 /**
  * HeroGlobe mounts the ported cobe renderer (hero-globe-gl.ts) and drives it: a requestAnimationFrame loop spins the
@@ -57,6 +57,10 @@ export interface HeroGlobeProps {
   label?: string;
   /** Stop spinning and pulsing (drag and keys still turn it). */
   paused?: boolean;
+  /** 1 (default) lights the sphere; 0 draws it flat: one body colour, even dots, no rim glow or halo. In between mixes the two. */
+  shading?: number;
+  /** Thins the land dots towards the rim over this share of the radius (0..1). Default 0; pairs well with a flat globe. */
+  dotFade?: number;
   className?: string;
 }
 
@@ -107,6 +111,8 @@ export function HeroGlobe({
   markerColor = "var(--su-accent, var(--primary))",
   label = "Globe",
   paused,
+  shading = 1,
+  dotFade = 0,
   className,
 }: HeroGlobeProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -120,14 +126,15 @@ export function HeroGlobe({
   const [valueNow, setValueNow] = useState(() => Math.round(longitudeForPhi(phiForLongitude(longitude))));
 
   // Everything the frame loop reads, kept current without restarting it.
-  const props = useRef({ markers, speed, dots, labels, pulse, scale, live, reduced });
+  const look = { shading: Math.min(1, Math.max(0, shading)), dotFade: Math.min(1, Math.max(0, dotFade)) };
+  const props = useRef({ markers, speed, dots, labels, pulse, scale, live, reduced, ...look });
   const view = useRef({ phi: phiForLongitude(longitude), theta: tilt * DEG, vel: 0, ease: null as Ease | null, dragging: false, focused: false });
   const colors = useRef<{ surface: Rgba; dot: Rgba; glow: Rgba; marker: Rgba } | null>(null);
   const kick = useRef<() => void>(() => {});
   const recolor = useRef<() => void>(() => {});
 
   useLayoutEffect(() => {
-    props.current = { markers, speed, dots, labels, pulse, scale, live, reduced };
+    props.current = { markers, speed, dots, labels, pulse, scale, live, reduced, ...look };
     kick.current();
   });
 
@@ -205,6 +212,8 @@ export function HeroGlobe({
           diffuse: 1.15,
           ocean: 0,
           pulse: p.pulse && animate ? (now % PULSE_MS) / PULSE_MS : -1,
+          shading: p.shading,
+          dotFade: p.dotFade,
         });
       }
       placeChips(v.phi, v.theta, w, h);
@@ -357,11 +366,15 @@ export function HeroGlobe({
         <div
           aria-hidden="true"
           className="absolute inset-[10%] rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle at 38% 32%, color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 3%, transparent) 62%, color-mix(in oklab, var(--primary) 22%, transparent) 100%)",
-            boxShadow: "0 0 60px color-mix(in oklab, var(--primary) 18%, transparent)",
-          }}
+          style={
+            look.shading < 0.5
+              ? { background: "color-mix(in oklab, var(--foreground) 7%, transparent)" }
+              : {
+                  background:
+                    "radial-gradient(circle at 38% 32%, color-mix(in oklab, var(--foreground) 10%, transparent), color-mix(in oklab, var(--foreground) 3%, transparent) 62%, color-mix(in oklab, var(--primary) 22%, transparent) 100%)",
+                  boxShadow: "0 0 60px color-mix(in oklab, var(--primary) 18%, transparent)",
+                }
+          }
         />
       )}
       {labels &&

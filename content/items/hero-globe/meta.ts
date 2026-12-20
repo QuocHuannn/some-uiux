@@ -15,6 +15,7 @@ const meta: ItemMeta = {
   examples: [
     { title: "Hero Globe", controls: ["Auto-spin", "Labels", "Dots", "14k"], registry: ["hero-globe"] },
     { title: "In a hero", controls: [], registry: ["hero-globe", "button"] },
+    { title: "Flat", controls: ["Shading", "Edge fade"], registry: ["hero-globe"] },
   ],
   registry: ["hero-globe"],
   props: [
@@ -32,6 +33,8 @@ const meta: ItemMeta = {
         { name: "dotColor / surfaceColor / glowColor / markerColor", type: "string (CSS colour)", description: "Any CSS colour, tokens included, resolved in the globe's own context and read again when the theme changes. Defaults: the foreground at 78%, a 5% wash of the foreground, the accent (--su-accent, else --primary) at 35%, the accent. A transparent surface shows only dots." },
         { name: "label", type: "string", default: "\"Globe\"", description: "Accessible name of the globe control." },
         { name: "paused", type: "boolean", default: "false", description: "Stop spinning and pulsing. Drag and keys still turn it." },
+        { name: "shading", type: "number (0–1)", default: "1", description: "1 lights the sphere. 0 draws it flat: the body is one colour, the dots and markers keep their strength up to the rim, and there is no rim glow or halo. Values in between mix the two. Give a flat globe an opaque surfaceColor." },
+        { name: "dotFade", type: "number (0–1)", default: "0", description: "Thins the land dots towards the rim over this share of the radius, so a flat globe keeps some depth. 0 for none." },
         { name: "className", type: "string", description: "On the root, a square that fills its width up to 560px." },
       ],
     },
@@ -51,7 +54,8 @@ const meta: ItemMeta = {
     { state: "Key turn", moves: "Eases 15° (Shift 45°) or 10° of tilt", timing: "520ms ease-out" },
     { state: "Focused", moves: "Auto-spin stops so the value holds still", timing: "Until blur" },
     { state: "Reduced motion", moves: "Rests at the set longitude, no pulse, no glide; drag and keys jump", timing: "0ms" },
-    { state: "No WebGL2", moves: "A soft CSS sphere in the theme colours; labels still placed", timing: "Static" },
+    { state: "Flat (shading 0)", moves: "Same spin and pulses; body, dots and markers unlit, no rim glow or halo", timing: "As above" },
+    { state: "No WebGL2", moves: "A soft CSS sphere in the theme colours (a flat disc when shading is below 0.5); labels still placed", timing: "Static" },
   ],
   worksWith: [
     { slug: "integrations-section", title: "Integrations Section", note: "A marketing section to follow it with." },

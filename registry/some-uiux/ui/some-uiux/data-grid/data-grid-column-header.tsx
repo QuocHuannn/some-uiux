@@ -1,6 +1,6 @@
 "use client";
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-column-header.tsx @95bb8b1.
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-column-header.tsx @6254143.
 
 import { ownerDocument } from "./data-grid-dom";
 import { activeElement } from "./data-grid-dom";
@@ -68,6 +68,7 @@ function DataGridColumnHeaderContent<TData extends RowData, TValue>({
   const column = header.column;
   const isAnyColumnResizing = resizingColumnId !== false;
   const label = getColumnLabel(column);
+  const canDrag = !!table.options.enableColumnDrag && column.getCanOrder() && !column.columns.length;
 
   const meta = column.columnDef.meta;
   const columnVariant = getColumnVariantLabel(meta);
@@ -80,10 +81,9 @@ function DataGridColumnHeaderContent<TData extends RowData, TValue>({
         return;
       }
 
-      if (event.button !== 0) return;
-      table.selectColumnCells(column.id);
+      if (event.button === 0 && !canDrag) table.selectColumnCells(column.id);
     },
-    [table, column.id],
+    [table, column.id, canDrag],
   );
 
   return (
@@ -97,12 +97,18 @@ function DataGridColumnHeaderContent<TData extends RowData, TValue>({
           <button
             type="button"
             tabIndex={-1}
+            data-column-drag={canDrag ? column.id : undefined}
             className={cn(
               "flex size-full items-center justify-between gap-2 px-3 py-2 text-[13px] font-medium text-foreground/90 outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-expanded:bg-muted/60 [&_svg]:size-4",
+              canDrag && "cursor-grab select-none data-dragging:bg-muted data-dragging:opacity-50",
               isAnyColumnResizing && "pointer-events-none",
               className,
             )}
             onPointerDown={onTriggerPointerDown}
+            onClick={(event) => {
+              // Draggable headers select their column on click, so starting a drag does not select it.
+              if (canDrag && event.detail > 0 && !getIsEventOnScrollbar(event)) table.selectColumnCells(column.id);
+            }}
           >
             <span className="flex min-w-0 flex-1 items-center gap-1.5">
               {ColumnIcon &&

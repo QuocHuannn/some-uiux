@@ -12,8 +12,11 @@
  * Opt-in approvals: a call marked `approval={{ state: "pending" }}` has not run yet. Its row says Needs approval,
  * explains under the title what approving it would do, and offers Deny and Approve in place; "denied" marks a call
  * the person turned down, so it never ran.
+ *
+ * Opt-in `sedEdits`: an in-place sed in the arguments (`sed -i 's/old/new/g' src/a.ts`) also shows as find → replace,
+ * per file, above them; reading the command is adapted from assistant-ui (sed-edits.ts).
  */
-import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Actor, Span } from "@/lib/some-uiux/types";
 import { useAgentSnapshot, type AgentRun } from "@/lib/some-uiux/run";
 import { CodeBlock } from "../code-block/code-block";
@@ -22,6 +25,7 @@ import { actorIcon } from "@/lib/some-uiux/icons/actor-icon";
 import { toolIcon } from "@/lib/some-uiux/icons/tool-icons";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { Fold, MotionStyle, usePlay } from "@/lib/some-uiux/motion";
+import { sedEditsIn, type SedEdit, type Substitution } from "./sed-edits";
 
 /* ── Pure helpers (exported for tests) ── */
 
@@ -92,6 +96,24 @@ export function groupSummary(spans: Pick<Span, "id" | "startedAt" | "endedAt" | 
 
 /** Text to copy: strings as they are, everything else as pretty JSON. */
 export const copyText = (v: unknown) => (typeof v === "string" ? v : JSON.stringify(v, null, 2));
+
+/** The shell command in a call's input: the input itself when it is a string, else its `command` or `cmd` string. */
+export function commandOf(input: unknown): string | undefined {
+  if (typeof input === "string") return input;
+  if (typeof input !== "object" || input === null) return undefined;
+  const { command, cmd } = input as { command?: unknown; cmd?: unknown };
+  return typeof command === "string" ? command : typeof cmd === "string" ? cmd : undefined;
+}
+
+/** A substitution's flags in words, for screen readers: "every match", "any case", "match 2". */
+export function flagWords(flags: string): string {
+  const words: string[] = [];
+  if (flags.includes("g")) words.push("every match");
+  if (/[iI]/.test(flags)) words.push("any case");
+  const nth = /\d+/.exec(flags)?.[0];
+  if (nth) words.push(`match ${nth}`);
+  return words.join(", ");
+}
 
 /* ── Bits ── */
 
@@ -219,6 +241,59 @@ function Block({ label, value, max, waiting }: { label: string; value: unknown; 
   );
 }
 
+function SubstitutionRow({ sub }: { sub: Substitution }) {
+  const removes = sub.replace === "";
+  // Isolated, so a bidi control character in the command cannot reorder the arrow, the other side or the flags.
+  const chip = "rounded-[3px] px-1 whitespace-pre-wrap [overflow-wrap:anywhere] [box-decoration-break:clone] [unicode-bidi:isolate]";
+  return (
+    <li className="min-w-0 font-mono text-[12.5px] leading-5">
+      <span className="sr-only">{removes ? "Delete " : "Replace "}</span>
+      <del className={cn(chip, "bg-red-500/[0.1] text-red-700 decoration-red-700/45 dark:bg-red-400/[0.12] dark:text-red-400 dark:decoration-red-400/45")}>{sub.find}</del>
+      {!removes && (
+        <>
+          <span aria-hidden="true" className="px-1.5 text-muted-foreground">
+            →
+          </span>
+          <span className="sr-only"> with </span>
+          <ins className={cn(chip, "bg-emerald-500/[0.12] text-emerald-700 no-underline dark:bg-emerald-400/[0.14] dark:text-emerald-400")}>{sub.replace}</ins>
+        </>
+      )}
+      {sub.flags && (
+        <span className="ml-1.5 text-[11px] text-muted-foreground">
+          <span aria-hidden="true">{sub.flags}</span>
+          <span className="sr-only">, {flagWords(sub.flags)}</span>
+        </span>
+      )}
+    </li>
+  );
+}
+
+/** The in-place sed edits of a call, per sed: its files, then each find → replace. */
+function SedEdits({ edits, pending }: { edits: SedEdit[]; pending: boolean }) {
+  return (
+    <div className="min-w-0">
+      <div className="flex h-6 items-center text-[12px] font-medium text-muted-foreground">{pending ? "Would find and replace" : "Find and replace"}</div>
+      <ul className="flex flex-col gap-2.5">
+        {edits.map((edit, i) => (
+          <li key={i} className="flex min-w-0 flex-col gap-1">
+            {edit.files.length > 0 && (
+              <p className="font-mono text-[12px] leading-5 text-muted-foreground [overflow-wrap:anywhere]">
+                <span className="sr-only">In </span>
+                {edit.files.join(" ")}
+              </p>
+            )}
+            <ul className="flex flex-col gap-1">
+              {edit.substitutions.map((sub, k) => (
+                <SubstitutionRow key={k} sub={sub} />
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /* ── ToolCallCard ── */
 
 export interface ToolCallCardProps {
@@ -252,6 +327,11 @@ export interface ToolCallCardProps {
    * approval. Denied: set its approval to { state: "denied" }.
    */
   onDecision?: (span: Span, decision: "approved" | "denied") => void;
+  /**
+   * Opt-in: an in-place sed in the arguments (the input string, or its `command` or `cmd`) also shows as find → replace,
+   * per file, above them. Not shown when the call failed or was denied, since the files did not change.
+   */
+  sedEdits?: boolean;
   className?: string;
 }
 
@@ -309,6 +389,7 @@ export function ToolCallCard({
   now: nowProp,
   approval,
   onDecision,
+  sedEdits = false,
   className,
 }: ToolCallCardProps) {
   const grouped = useContext(InGroup);
@@ -330,6 +411,9 @@ export function ToolCallCard({
   // Cards without approvals stay out of click focus, as before.
   const [asked, setAsked] = useState(Boolean(approval));
   if (approval && !asked) setAsked(true);
+  // Read once per command, not on every tick of a running call's clock.
+  const command = span && sedEdits && status !== "failure" && status !== "denied" ? commandOf(span.input) : undefined;
+  const edits = useMemo(() => (command ? sedEditsIn(command) : []), [command]);
 
   if (!span) {
     return (
@@ -395,6 +479,7 @@ export function ToolCallCard({
           )}
         </p>
       )}
+      {edits.length > 0 && <SedEdits edits={edits} pending={asking} />}
       {span.input !== undefined && <Block label="Arguments" value={span.input} max={maxHeight} />}
       {(span.output !== undefined || !failed) && (
         <Block label="Result" value={span.output} max={maxHeight} waiting={asking ? "Runs once you approve it" : status === "denied" ? "Not run: the call was denied" : status === "running" ? "Waiting for the result…" : "No result"} />
@@ -518,6 +603,8 @@ export interface ToolCallGroupProps {
   /** Opt-in approvals by span id: "pending" rows show Deny and Approve, "denied" rows say the call never ran. */
   approvals?: Record<string, ToolCallApproval>;
   onDecision?: (span: Span, decision: "approved" | "denied") => void;
+  /** Opt-in: each row shows an in-place sed in its arguments as find → replace (see ToolCallCard). */
+  sedEdits?: boolean;
   className?: string;
 }
 
@@ -536,6 +623,7 @@ export function ToolCallGroup({
   now: nowProp,
   approvals,
   onDecision,
+  sedEdits,
   className,
 }: ToolCallGroupProps) {
   const snap = useAgentSnapshot(run);
@@ -615,7 +703,7 @@ export function ToolCallGroup({
         <div id={panelId} className="divide-y border-t">
           <InGroup.Provider value={true}>
             {spans.map((s) => (
-              <ToolCallCard key={s.id} span={s} actors={actors} onRetry={onRetry} maxHeight={maxHeight} now={nowProp} approval={approvals?.[s.id]} onDecision={onDecision} />
+              <ToolCallCard key={s.id} span={s} actors={actors} onRetry={onRetry} maxHeight={maxHeight} now={nowProp} approval={approvals?.[s.id]} onDecision={onDecision} sedEdits={sedEdits} />
             ))}
           </InGroup.Provider>
         </div>

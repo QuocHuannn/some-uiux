@@ -4527,6 +4527,11 @@
           "path": "registry/some-uiux/ui/some-uiux/tool-call-card/tool-call-card.tsx",
           "type": "registry:ui",
           "target": "components/ui/some-uiux/tool-call-card/tool-call-card.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/tool-call-card/sed-edits.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/tool-call-card/sed-edits.ts"
         }
       ]
     },
@@ -12948,6 +12953,11 @@
           "path": "registry/some-uiux/ui/some-uiux/data-grid/use-data-grid.ts",
           "type": "registry:ui",
           "target": "components/ui/some-uiux/data-grid/use-data-grid.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/data-grid/use-data-grid-column-drag.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/data-grid/use-data-grid-column-drag.ts"
         },
         {
           "path": "registry/some-uiux/ui/some-uiux/data-grid/use-debounced-callback.ts",

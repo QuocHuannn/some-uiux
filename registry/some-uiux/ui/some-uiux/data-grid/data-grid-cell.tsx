@@ -1,14 +1,15 @@
 "use client";
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-cell.tsx @95bb8b1.
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-cell.tsx @6254143.
 
-import type { Cell, RowData } from "@tanstack/react-table";
+import type { Cell, RowData, Table } from "@tanstack/react-table";
 
 import { ownerDocument } from "./data-grid-dom";
 import { activeElement, contains } from "./data-grid-dom";
 import { useIsoLayoutEffect } from "./data-grid-dom";
-import { useMergedRefs } from "./data-grid-dom";
+import { useIsHydrated, useMergedRefs } from "./data-grid-dom";
 import { cn } from "@/lib/some-uiux/utils";
+import { CircleAlertIcon } from "lucide-react";
 import * as React from "react";
 import { flushSync } from "react-dom";
 
@@ -17,6 +18,7 @@ import type {
   DataGridCellProps,
   StopEditingOptions,
 } from "./data-grid-types";
+import type { CellFormat } from "./data-grid-utils";
 
 import {
   CELL_TINTS,
@@ -43,6 +45,7 @@ export function DataGridCell<TData extends RowData>({
   isSearchMatch,
   isActiveSearchMatch,
   presence,
+  errorMessage,
   readOnly,
   rowHeight,
   width,
@@ -62,6 +65,9 @@ export function DataGridCell<TData extends RowData>({
 }: DataGridCellElementProps<TData>) {
   const rowId = cell.row.id;
   const columnId = cell.column.id;
+  const errorId = React.useId();
+  const isInvalid = errorMessage !== undefined;
+  const showError = isInvalid && !isEditing;
   const cellRef = React.useRef<HTMLDivElement>(null);
   const composedRef = useMergedRefs(ref, cellRef);
 
@@ -193,12 +199,16 @@ export function DataGridCell<TData extends RowData>({
       role="gridcell"
       aria-colindex={columnIndex + 1}
       aria-selected={isSelected}
+      aria-invalid={isInvalid || undefined}
+      aria-describedby={isInvalid ? errorId : undefined}
+      title={showError ? errorMessage : undefined}
       aria-readonly={readOnly || undefined}
       {...props}
       ref={composedRef}
       data-slot="data-grid-cell"
       data-row-id={rowId}
       data-column-id={columnId}
+      data-invalid={isInvalid ? "" : undefined}
       data-editing={isEditing ? "" : undefined}
       data-focused={isFocused ? "" : undefined}
       data-selected={isSelected ? "" : undefined}
@@ -209,11 +219,14 @@ export function DataGridCell<TData extends RowData>({
           grow,
           "border-s": showStartBorder,
           "border-e": showEndBorder,
-          "ring-1 ring-inset": !isFocused && !!presence,
+          "ring-1 ring-inset": !isFocused && (!!presence || isInvalid),
+          "ring-destructive": isInvalid && !isFocused && !presence,
+          "pe-7": showError,
           "ring-inset": isFocused,
           "ring-2 ring-[color:var(--su-accent,var(--primary))] in-data-blurred:ring-0": isFocused,
-          "bg-background": !isTinted,
-          [CELL_TINTS.tinted]: isTinted,
+          "bg-background": !isTinted && !isInvalid,
+          [CELL_TINTS.invalid]: isInvalid && !isTinted,
+          [CELL_TINTS.tinted]: isTinted || isInvalid,
           [CELL_TINTS.selected]: isSelectionTinted,
           [CELL_TINTS.activeSearchMatch]:
             isActiveSearchMatch && !isSelectionTinted,
@@ -247,7 +260,20 @@ export function DataGridCell<TData extends RowData>({
         ...style,
       }}
       onKeyDown={onKeyDown}
-    />
+    >
+      {props.children}
+      {isInvalid && (
+        <span id={errorId} hidden>
+          {errorMessage}
+        </span>
+      )}
+      {showError && (
+        <CircleAlertIcon
+          aria-hidden="true"
+          className="pointer-events-none absolute end-2 top-2.5 size-3.5 text-destructive"
+        />
+      )}
+    </div>
   );
 }
 
@@ -265,4 +291,15 @@ export function useCellValue<TData extends RowData>(
   const getValue = () => cell.getValue();
 
   return React.useSyncExternalStore(subscribe, getValue, getValue);
+}
+
+export function useCellFormat<TData extends RowData>(
+  table: Table<DataGridFeatures, TData>,
+): CellFormat {
+  const isHydrated = useIsHydrated();
+  const { locale } = table.options;
+  // The server can't know the browser's locale or timezone, so the server and hydration renders use fixed ones.
+  return isHydrated
+    ? { locale }
+    : { locale: locale ?? "en-US", timeZone: "UTC" };
 }

@@ -10,6 +10,9 @@
  *    a diffuse falloff towards the rim. A rim glow sits on the edge and a halo just outside it.
  * 2. Markers are instanced quads placed on the sphere and drawn as crisp discs that dim towards the rim, with an
  *    optional ring that pulses outwards. Markers on the far side are culled in the vertex shader.
+ * The flat style (`shading` below 1, `dotFade`) follows upstream's shading and mapFade options (src/globe.frag.glslx,
+ * src/index.js @53b0ba6): unlit, the body is one flat colour, the dots keep their brightness up to the rim, and there is
+ * no rim glow, halo or marker dimming; the fade thins the dots towards the rim instead.
  * Changed from upstream: GLSL ES 3.00 (WebGL2 only; the component shows a CSS fallback without it), the flat-map
  * morph, arcs, elevated markers and DOM anchors are dropped, colours are straight RGBA from theme tokens drawn
  * premultiplied (a transparent body works), the land map is inlined, and `projectLocation` mirrors the marker
@@ -86,6 +89,7 @@ uniform vec4 uSurface;    // body colour, straight alpha
 uniform vec4 uDot;        // dot colour, straight alpha
 uniform vec4 uGlow;       // rim and halo colour, straight alpha
 uniform vec3 uParams;     // (dot brightness, diffuse, ocean dot brightness)
+uniform vec2 uStyle;      // (shading: 1 lit, 0 flat; dot fade: share of the radius, from the rim in)
 uniform sampler2D uMap;
 
 out vec4 outColor;
@@ -178,21 +182,33 @@ void main() {
     float dis;
     vec2 g = nearestFibonacciLattice(n, mod(uRotation.x - b + PI * 1.5, kTau) - PI, dis);
     float land = max(texture(uMap, vec2(0.5 - g.x / kTau, -(g.y / PI + 0.5))).x, uParams.z);
-    float lit = clamp(land * smoothstep(0.008, 0.0, dis) * pow(dotNL, uParams.y) * uParams.x, 0.0, 1.0);
     float edge = clamp((R - dist) / px + 0.5, 0.0, 1.0);
+    // The lit look computes exactly what it did before the flat style; only a styled globe takes the other branch.
+    bool styled = uStyle.x < 1.0 || uStyle.y > 0.0;
+    float lit;
+    vec3 body;
+    if (styled) {
+      // pow(0, 0) is undefined in GLSL, and the rim is where dotNL reaches 0: flat dots skip the falloff instead.
+      float falloff = uStyle.x > 0.0 ? pow(dotNL, uParams.y * uStyle.x) : 1.0;
+      lit = clamp(land * smoothstep(0.008, 0.0, dis) * falloff * uParams.x, 0.0, 1.0);
+      if (uStyle.y > 0.0) lit *= smoothstep(0.0, uStyle.y, 1.0 - dist / R);
+      body = uSurface.rgb * mix(1.0, 0.86 + 0.14 * pow(dotNL, 0.4), uStyle.x);
+    } else {
+      lit = clamp(land * smoothstep(0.008, 0.0, dis) * pow(dotNL, uParams.y) * uParams.x, 0.0, 1.0);
+      body = uSurface.rgb * (0.86 + 0.14 * pow(dotNL, 0.4));
+    }
 
     // Body shaded a little towards the rim, dots over it, both premultiplied; the rim glow adds light.
     float bodyA = uSurface.a * edge;
-    vec3 body = uSurface.rgb * (0.86 + 0.14 * pow(dotNL, 0.4));
     float dotA = uDot.a * lit * edge;
     color = vec4(body * bodyA, bodyA) * (1.0 - dotA) + vec4(uDot.rgb * dotA, dotA);
-    float rim = pow(1.0 - dotNL, 4.0) * uGlow.a * edge;
+    float rim = pow(1.0 - dotNL, 4.0) * uGlow.a * edge * uStyle.x;
     color.rgb += uGlow.rgb * rim;
     color.a = max(color.a, rim);
   }
   if (l > R * R) {
     float outD = sqrt(0.2 / (l - R * R));
-    float halo = smoothstep(0.5, 1.0, outD / (outD + 1.0)) * uGlow.a;
+    float halo = smoothstep(0.5, 1.0, outD / (outD + 1.0)) * uGlow.a * uStyle.x;
     color += vec4(uGlow.rgb * halo, halo) * (1.0 - color.a);
   }
   outColor = color;
@@ -240,6 +256,7 @@ precision highp float;
 
 uniform vec4 uMarker;    // marker colour, straight alpha
 uniform float uPulse;    // 0..1 position in the pulse cycle, below 0 for no ring
+uniform float uShading;  // 1 lit (discs dim towards the rim), 0 flat
 
 in vec4 vCoords;
 in vec4 vMarker;
@@ -265,7 +282,7 @@ void main() {
     float r = halfSize * (1.0 + 1.0 * t);
     ring = (1.0 - t) * 0.7 * clamp(1.0 - abs(dis - r) / (aa * 1.5 + halfSize * 0.12), 0.0, 1.0);
   }
-  float light = mix(0.5, 1.0, pow(dotNL, 0.6));
+  float light = mix(1.0, mix(0.5, 1.0, pow(dotNL, 0.6)), uShading);
   float a = max(disc, ring) * uMarker.a * light;
   if (a <= 0.0) discard;
   outColor = vec4(uMarker.rgb * a, a);
@@ -323,6 +340,10 @@ export interface GlobeFrame {
   ocean: number;
   /** 0..1 in the marker pulse cycle, or -1 for no ring. */
   pulse: number;
+  /** 1 lit (the default look), 0 flat: no shading on the body, dots or markers, no rim glow or halo. */
+  shading: number;
+  /** Thins the dots towards the rim over this share of the radius (0..1); 0 for none. */
+  dotFade: number;
 }
 
 export interface GlobeMarkerInput {
@@ -349,8 +370,8 @@ export function createGlobeRenderer(canvas: HTMLCanvasElement, mapUrl: string, o
   if (!globe || !marker) return null;
 
   const uniforms = (p: WebGLProgram, names: string[]) => Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(p, n)]));
-  const gu = uniforms(globe, ["uResolution", "uRotation", "uDots", "uScale", "uSurface", "uDot", "uGlow", "uParams", "uMap"]);
-  const mu = uniforms(marker, ["uRotation", "uResolution", "uScale", "uMarker", "uPulse"]);
+  const gu = uniforms(globe, ["uResolution", "uRotation", "uDots", "uScale", "uSurface", "uDot", "uGlow", "uParams", "uStyle", "uMap"]);
+  const mu = uniforms(marker, ["uRotation", "uResolution", "uScale", "uMarker", "uPulse", "uShading"]);
 
   const quad = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, quad);
@@ -427,6 +448,7 @@ export function createGlobeRenderer(canvas: HTMLCanvasElement, mapUrl: string, o
       gl.uniform4fv(gu.uDot, f.dot);
       gl.uniform4fv(gu.uGlow, f.glow);
       gl.uniform3f(gu.uParams, f.brightness, f.diffuse, f.ocean);
+      gl.uniform2f(gu.uStyle, f.shading, f.dotFade);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.uniform1i(gu.uMap, 0);
@@ -440,6 +462,7 @@ export function createGlobeRenderer(canvas: HTMLCanvasElement, mapUrl: string, o
         gl.uniform1f(mu.uScale, f.scale);
         gl.uniform4fv(mu.uMarker, f.marker);
         gl.uniform1f(mu.uPulse, f.pulse);
+        gl.uniform1f(mu.uShading, f.shading);
         gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, markerCount);
       }
       gl.bindVertexArray(null);

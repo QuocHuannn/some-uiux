@@ -1,6 +1,6 @@
 "use client";
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/hooks/use-data-grid.ts @95bb8b1.
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/hooks/use-data-grid.ts @6254143.
 import type { Virtualizer, VirtualizerOptions } from "@tanstack/react-virtual";
 
 import { clamp } from "./data-grid-dom";
@@ -38,6 +38,7 @@ import type {
   NavigationDirection,
 } from "./data-grid-types";
 
+import { useDataGridColumnDrag } from "./use-data-grid-column-drag";
 import {
   announce,
   type DataGridMessages,
@@ -56,6 +57,7 @@ import {
   getCellFocusTarget,
   getCellKey,
   getColumnLabel,
+  getDisplayColumns,
   getFocusedCellPosition,
   getHasCellRangeSelection,
   getIsDataColumn,
@@ -65,6 +67,7 @@ import {
   getIsInPopover,
   getRowDisplayIndex,
   getSelectionEdgePosition,
+  lockScrollAxis,
   renderDefaultCell,
   revokeFileObjectUrls,
   scrollCellIntoView,
@@ -105,6 +108,7 @@ interface UseDataGridProps<TData extends RowData> extends Omit<
   overscan?: number;
   autoFocus?: boolean | Partial<CellPosition>;
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
+  onFocusedCellChange?: (cell: CellPosition | null) => void;
   messages?: Partial<DataGridMessages>;
 }
 
@@ -114,6 +118,7 @@ function useDataGrid<TData extends RowData>({
   overscan = OVERSCAN,
   dir: dirProp,
   onEscapeKeyDown,
+  onFocusedCellChange,
   messages,
   ...props
 }: UseDataGridProps<TData>) {
@@ -145,6 +150,7 @@ function useDataGrid<TData extends RowData>({
     didDrag: boolean;
   } | null>(null);
   const onEscapeKeyDownRef = useValueAsRef(onEscapeKeyDown);
+  const onFocusedCellChangeRef = useValueAsRef(onFocusedCellChange);
   const messagesRef = useValueAsRef({
     ...defaultDataGridMessages,
     ...messages,
@@ -308,8 +314,9 @@ function useDataGrid<TData extends RowData>({
 
   const getColumnIds = React.useCallback(
     () =>
-      tableRef.current?.getVisibleLeafColumns().map((column) => column.id) ??
-      [],
+      (tableRef.current ? getDisplayColumns(tableRef.current) : []).map(
+        (column) => column.id,
+      ),
     [],
   );
 
@@ -777,6 +784,15 @@ function useDataGrid<TData extends RowData>({
       onCellScroll: (cell) =>
         revealCell(cell, { shouldFocus: false, shouldScroll: true }),
       onCellFocus: (cell) => focusCellElement(cell),
+      onColumnMove: (columnId, position) => {
+        const column = tableRef.current?.getColumn(columnId);
+        if (column) {
+          announce(
+            messagesRef.current.columnMoved(getColumnLabel(column), position),
+          );
+        }
+        propsRef.current.onColumnMove?.(columnId, position);
+      },
       onClipboardNotice: (notice) => {
         if (notice.paste) {
           announce(messagesRef.current.cellsPasted(notice.paste));
@@ -831,6 +847,10 @@ function useDataGrid<TData extends RowData>({
     tableRef.current = table;
   }
 
+  const { cancelColumnDragRef, onColumnPointerDown } = useDataGridColumnDrag(
+    tableRef,
+    headerRef,
+  );
   const rowSize = table.getRowSize();
 
   const dragDepsRef = useValueAsRef({
@@ -1220,6 +1240,7 @@ function useDataGrid<TData extends RowData>({
         !shiftKey &&
         key === "x" &&
         canCopyCells &&
+        currentTable.getCanCut() &&
         currentTable.getCanEditSelectedCells()
       ) {
         event.preventDefault();
@@ -1381,7 +1402,19 @@ function useDataGrid<TData extends RowData>({
   }, [onDataGridKeyDown]);
 
   React.useEffect(() => {
+    const dataGridElement = dataGridRef.current;
+    if (dataGridElement) return lockScrollAxis(dataGridElement);
+  }, []);
+
+  React.useEffect(() => {
     function onGlobalKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" && cancelColumnDragRef.current) {
+        event.preventDefault();
+        event.stopPropagation();
+        cancelColumnDragRef.current();
+        return;
+      }
+
       const dataGridElement = dataGridRef.current;
       if (!dataGridElement) return;
 
@@ -1468,7 +1501,7 @@ function useDataGrid<TData extends RowData>({
     const win = ownerWindow(dataGridRef.current);
     win.addEventListener("keydown", onGlobalKeyDown, true);
     return () => win.removeEventListener("keydown", onGlobalKeyDown, true);
-  }, [onEscapeKeyDownRef]);
+  }, [cancelColumnDragRef, onEscapeKeyDownRef]);
 
   React.useEffect(() => {
     const autoFocus = propsRef.current.autoFocus;
@@ -1625,9 +1658,14 @@ function useDataGrid<TData extends RowData>({
   React.useEffect(() => {
     let prevFocusKey: string | null = null;
     let prevEdgeKey: string | null = null;
+    const initialFocusedCell = getFocusedCellPosition(
+      table.atoms.cellSelection.get(),
+    );
+    let reportedFocusKey = initialFocusedCell
+      ? getCellKey(initialFocusedCell.rowId, initialFocusedCell.columnId)
+      : null;
     lastFocusedCellRef.current =
-      getFocusedCellPosition(table.atoms.cellSelection.get()) ??
-      lastFocusedCellRef.current;
+      initialFocusedCell ?? lastFocusedCellRef.current;
 
     const subscription = table.atoms.cellSelection.subscribe(() => {
       const ranges = table.atoms.cellSelection.get();
@@ -1644,6 +1682,11 @@ function useDataGrid<TData extends RowData>({
       const isEdgeChanged = edgeKey !== prevEdgeKey;
       prevFocusKey = focusKey;
       prevEdgeKey = edgeKey;
+
+      if (focusKey !== reportedFocusKey) {
+        reportedFocusKey = focusKey;
+        onFocusedCellChangeRef.current?.(focusedCell);
+      }
 
       if (isFocusChanged && focusedCell) {
         const shouldScroll = !table.atoms.cellDragAnchor.get();
@@ -1705,7 +1748,7 @@ function useDataGrid<TData extends RowData>({
       editingSubscription.unsubscribe();
       searchOpenSubscription.unsubscribe();
     };
-  }, [table, revealCell, focusCellElement]);
+  }, [table, revealCell, focusCellElement, onFocusedCellChangeRef]);
 
   const { pasteDialog: pasteDialogAtom, cellSelection: cellSelectionAtom } =
     table.atoms;
@@ -2239,6 +2282,7 @@ function useDataGrid<TData extends RowData>({
       columnVirtualizerRef,
       rowVirtualizerOptions,
       dataGridBodyProps,
+      onColumnPointerDown,
       columnSizeVars,
       dir,
       adjustLayout,
@@ -2248,6 +2292,7 @@ function useDataGrid<TData extends RowData>({
       table,
       rowVirtualizerOptions,
       dataGridBodyProps,
+      onColumnPointerDown,
       columnSizeVars,
       dir,
       adjustLayout,

@@ -4,7 +4,10 @@
    package/src/components/elements/{ControlBar,SessionInfo,TranscriptOverlay}.tsx @51af2b5.
    Modified by some-uiux: one controlled block with no transport SDK. The session's state, turns and audio come in as props
    and every action goes out as a callback; the stage, control bar, transcript, keypad and details are kit items
-   (Voice Visualizer, Bar Visualizer, Live Waveform, Mic Selector, DTMF Keypad). Nothing here opens a microphone. */
+   (Voice Visualizer, Bar Visualizer, Live Waveform, Mic Selector, DTMF Keypad). Nothing here opens a microphone.
+   Screen reader announcements follow agent-chat-transcript.tsx @869659f: the transcript log is not a live region (it
+   read out the person's own words and the agent's spoken replies, which they already heard); only text replies are
+   announced, each as a new node in a hidden region, and turns already there (history) are never read. */
 
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
@@ -23,11 +26,21 @@ export interface VoiceTurn {
   id: string;
   role: "agent" | "user";
   text: string;
-  /** False while the words are still coming in (a live caption); shown muted and kept out of the announced log. Default true. */
+  /** False while the words are still coming in (a live caption); shown muted and hidden from screen readers until final. Default true. */
   final?: boolean;
   /** For an agent turn: how long the reply took from the end of the user's turn, shown under it. */
   latencyMs?: number;
+  /**
+   * For an agent turn: false when the reply came as text only (no voice, e.g. the agent's audio is off). Text replies are
+   * read out to screen readers once final; spoken ones are not, since the person heard them. Default true.
+   */
+  spoken?: boolean;
 }
+
+/** How long an announcement stays in the hidden region: long enough to be read, short enough not to pile up. */
+const ANNOUNCEMENT_LIFETIME_MS = 7000;
+/** Three or more turns finishing in one update is a loaded history, not a live reply. */
+const HISTORY_BATCH_SIZE = 3;
 
 export interface VoiceSessionDetail {
   label: string;
@@ -58,6 +71,8 @@ export interface VoiceSessionLabels {
   idle: string;
   muted: string;
   replied: (ms: number) => string;
+  /** What a screen reader hears for a text reply. */
+  textReply: (agentName: string, text: string) => string;
 }
 
 export const VOICE_SESSION_LABELS: VoiceSessionLabels = {
@@ -84,6 +99,7 @@ export const VOICE_SESSION_LABELS: VoiceSessionLabels = {
   idle: "Ready",
   muted: "Your microphone is muted",
   replied: (ms) => `Replied in ${ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`}`,
+  textReply: (agentName, text) => `${agentName}: ${text}`,
 };
 
 export interface VoiceSessionProps {
@@ -247,6 +263,10 @@ export function VoiceSession({
   const [draft, setDraft] = useState("");
   const log = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
+  const announcer = useRef<HTMLDivElement>(null);
+  // Turn ids already final (or announced); null until the first render's turns are taken as history.
+  const settled = useRef<Set<string> | null>(null);
+  const announceTimers = useRef(new Set<number>());
 
   const inCall = status === "connected" || status === "reconnecting";
   const busy = status === "connecting";
@@ -264,6 +284,36 @@ export function VoiceSession({
   useEffect(() => {
     if (!inCall) setKeypadOpen(false);
   }, [inCall]);
+
+  // Read out text replies once they are final. Each is a new node: a region whose text is replaced with the same words
+  // ("Done." twice) is not read the second time. Re-running for a new labels object is harmless: nothing is fresh then.
+  const textReply = L.textReply;
+  useEffect(() => {
+    if (!settled.current) {
+      settled.current = new Set(turns.filter((t) => t.final !== false).map((t) => t.id));
+      return;
+    }
+    const known = settled.current;
+    const fresh = turns.filter((t) => t.final !== false && !known.has(t.id));
+    for (const t of fresh) known.add(t.id);
+    const region = announcer.current;
+    if (!region || fresh.length >= HISTORY_BATCH_SIZE) return;
+    for (const t of fresh) {
+      if (t.role !== "agent" || t.spoken !== false || !t.text.trim()) continue;
+      const node = document.createElement("p");
+      node.textContent = textReply(agentName, t.text);
+      region.append(node);
+      const timer = window.setTimeout(() => {
+        node.remove();
+        announceTimers.current.delete(timer);
+      }, ANNOUNCEMENT_LIFETIME_MS);
+      announceTimers.current.add(timer);
+    }
+  }, [turns, agentName, textReply]);
+  useEffect(() => {
+    const timers = announceTimers.current;
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, []);
 
   // Follow the newest turn unless the person scrolled up to read.
   useEffect(() => {
@@ -370,7 +420,7 @@ export function VoiceSession({
       <div
         ref={log}
         role="log"
-        aria-live="polite"
+        aria-live="off"
         onScroll={(e) => {
           const el = e.currentTarget;
           pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
@@ -486,6 +536,7 @@ export function VoiceSession({
       <span role="status" className="sr-only">
         {said}
       </span>
+      <div ref={announcer} aria-live="polite" className="sr-only" />
     </section>
   );
 }

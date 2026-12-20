@@ -51,6 +51,15 @@ const meta: ItemMeta = {
         "tool-call-card",
         "button"
       ],
+    },
+    {
+      title: "Find and replace",
+      controls: [
+        "Find and replace"
+      ],
+      registry: [
+        "tool-call-card"
+      ],
     }
   ],
   registry: [
@@ -119,6 +128,12 @@ const meta: ItemMeta = {
           name: "onDecision",
           type: "(span, \"approved\" | \"denied\") => void",
           description: "Approved: start the call and drop its approval. Denied: set the approval to { state: \"denied\" }. Focus moves to the row before the buttons fold away, and the choice is announced."
+        },
+        {
+          name: "sedEdits",
+          type: "boolean",
+          default: "false",
+          description: "Opt-in. An in-place sed in the arguments (the input string, or its command or cmd field), such as sed -i 's/old/new/g' src/a.ts, also shows as find → replace per file above the Arguments, which stay as run. Only plain s commands are read (several -e scripts and ; are fine); anything else, a sed that only prints, and failed or denied calls show no edits. A pending call reads \"Would find and replace\"."
         }
       ]
     },
@@ -142,7 +157,7 @@ const meta: ItemMeta = {
           description: "Folds the rows. A failure opens the group and the failed row."
         },
         {
-          name: "ToolCallGroup · onRetry / maxHeight / now",
+          name: "ToolCallGroup · onRetry / maxHeight / now / sedEdits",
           type: "-",
           description: "Passed to every row."
         },
@@ -166,11 +181,17 @@ const meta: ItemMeta = {
     "Counts whole seconds while a call runs and shows the exact time, such as 2.7s or 420ms, once it ends.",
     "Switches to variant=\"card\" for a standalone view that is always open and names who called whom.",
     "Sums several calls in ToolCallGroup as one line like \"Used 3 tools, 1 failed, 2.7s\" that folds open to the calls.",
-    "Keeps a call that waits on a person in its own row with a shield, a note on what it will do and Deny / Approve, and marks a denied call as never run."
+    "Keeps a call that waits on a person in its own row with a shield, a note on what it will do and Deny / Approve, and marks a denied call as never run.",
+    "Reads in-place sed commands in a shell call, with bash quoting, -i suffixes and several scripts, and shows each substitution as find → replace with its flags spelled out for screen readers (opt-in sedEdits)."
   ],
   states: [],
   worksWith: [],
-  notes: [],
+  notes: [
+    {
+      title: "Credits",
+      paragraphs: ["Reading sed commands for the find and replace view is adapted from an open-source agent transcript viewer (MIT; see THIRD_PARTY_NOTICES.md)."],
+    },
+  ],
   whenToUse: [],
   whenNotToUse: []
 };
