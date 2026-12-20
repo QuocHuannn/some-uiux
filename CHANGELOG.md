@@ -114,6 +114,18 @@ Every release of some-uiux, newest first.
   A divider that behaves like a taut string.
 - **Wave Reveal** `wave-reveal`
   Carries one view of a card into the next on a wave of colour.
+- **New Items Pill** `new-items-pill`
+  A “3 new” pill for a live feed that never moves what the reader is looking at.
+- **Poll Results** `poll-results`
+  A one-question poll that turns into its results where it stands; tied options show the same share.
+- **Filter Grid** `filter-grid`
+  Filter chips over a card grid that rearranges instead of blinking.
+- **Streak Calendar** `streak-calendar`
+  A streak shown kindly: this week as rings, a month grid you can page, or a year of small squares; rest days keep it going.
+- **Milestone Unlocked** `milestone-unlocked`
+  A celebration for a milestone someone just earned that closes in one press.
+- **Leaderboard Podium** `leaderboard-podium`
+  The top three of a leaderboard on a podium, read in rank order and announced once per change.
 
 ### Changed
 
@@ -124,6 +136,7 @@ Every release of some-uiux, newest first.
 - **Segmented Control** `segmented-control` options take `title` and `ariaLabel`, for icon-only segments.
 - **Data Grid** `data-grid` takes `enableColumnDrag` (drag columns, or Shift+Left/Right from the keyboard), `cellErrors` and `setCellErrors` for invalid cells, and `contextMenuItems` for your own rows in the cell menu; a paste that adds rows now undoes in one step, and the cell menu gains Paste when pasting is on.
 - **Hero Globe** `hero-globe` takes `shading` and `dotFade` for a flat, unlit globe.
+- **Form Field** `form-field` exports `useInlineValidation` and `FieldStatusIcon`: stay quiet while someone types, clear an error on the keystroke that fixes it, and never flag an untouched field on Tab.
 - **Word Rotate** `word-rotate` takes `transition="chromatic"` and `colors`: the next word arrives through split colour channels.
 - **Tool Beam** `tool-beam` takes `records` (a counter, with records changing shape as they pass the hub) and a per-tool `share` (for example one record in four).
 - **Site Header** `site-header` takes `variant="pill"`: a bordered bar that narrows into a floating glass pill once the page scrolls.
@@ -141,6 +154,7 @@ Every release of some-uiux, newest first.
 - **Popover** `popover`: a Menu, list or picker opened from inside it no longer closes it when you choose an item.
 - Docs: example control rows stack under their labels on phones and scroll sideways, keeping the focused control in view, instead of squeezing segmented options into each other.
 - **Data Grid** `data-grid` example: emptying the Undo or Redo history moves focus to the other button instead of dropping it.
+- **Form Field** `form-field` no longer marks a composite control's group (Transfer List, Recurrence Editor) `aria-required`, which screen-reader checks report as a critical error; native fields and form roles keep it.
 
 ## 1.4.0 (2026-12-17) - Playful controls and loaders, text effects, cursor surfaces and AI product blocks
 

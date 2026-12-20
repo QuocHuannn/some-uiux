@@ -19470,6 +19470,117 @@
       ]
     },
     {
+      "name": "new-items-pill",
+      "type": "registry:ui",
+      "title": "New Items Pill",
+      "description": "A “3 new” pill for a live feed that never yanks the reader: items that arrive while someone reads further down are added above without moving what they are looking at, the pill counts them, and pressing it glides back to the newest and focuses the list. useNewItems does the scroll work for newest-first feeds and for logs that grow at the bottom.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/new-items-pill/new-items-pill.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/new-items-pill/new-items-pill.tsx"
+        }
+      ]
+    },
+    {
+      "name": "poll-results",
+      "type": "registry:ui",
+      "title": "Poll Results",
+      "description": "A one-question poll that turns into its results in place: pressing an option counts the vote, every bar fills to its share from the left while the percentages count up, and the leader’s check lands last. Shares are rounded to add up to 100, ties are named as ties, live counts glide the bars, a vote can be changed, and a closed poll shows only its results.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/poll-results/poll-results.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/poll-results/poll-results.tsx"
+        }
+      ]
+    },
+    {
+      "name": "filter-grid",
+      "type": "registry:ui",
+      "title": "Filter Grid",
+      "description": "Filter chips over a card grid that rearranges instead of blinking: cards that stay glide to their new cells, cards that leave fade where they stood, new ones settle in, and the grid’s height eases to fit. Chips carry their counts and one sliding pill marks the active filter; arrow keys move between chips, focus never falls out with a card that leaves, and the result is announced once.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/filter-grid/filter-grid.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/filter-grid/filter-grid.tsx"
+        }
+      ]
+    },
+    {
+      "name": "streak-calendar",
+      "type": "registry:ui",
+      "title": "Streak Calendar",
+      "description": "A streak shown kindly, as a week of rings, a month grid or a year of small squares: active days fill with your accent, rest days keep a run going with a moon, missed days stay a quiet grey (never red), and today reads as still open rather than failed. A summary rolls the current and longest streak, a day logged now pops in, and one tab stop with the arrow keys reads every day by date and state.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/streak-calendar/streak-calendar.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/streak-calendar/streak-calendar.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/streak-calendar/streak-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/streak-calendar/streak-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "milestone-unlocked",
+      "type": "registry:ui",
+      "title": "Milestone Unlocked",
+      "description": "A celebration for a milestone someone just earned that never gets in their way: a dialog where the medal pops in over a burst of rays and a short confetti shower inside the card, with the name, what it marks, when it was earned and what comes next. One press, Escape or a click outside closes it and focus goes back; reduced motion shows it still. MilestoneMedal draws earned and locked medals with progress.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/dialog.json",
+        "https://someuiux.ventrarocket.vn/r/confetti.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/milestone-unlocked/milestone-unlocked.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/milestone-unlocked/milestone-unlocked.tsx"
+        }
+      ]
+    },
+    {
+      "name": "leaderboard-podium",
+      "type": "registry:ui",
+      "title": "Leaderboard Podium",
+      "description": "The top three of a leaderboard on a podium: stepped plinths in silver, gold and bronze tones, a crown over first, names and scores with rolling digits. The plinths rise on arrival with first landing last; when the standings change, people glide to their new plinth and the new top three is announced politely. Ties share a rank, and the reader’s own place shows below in neutral words.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/leaderboard-podium/leaderboard-podium.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/leaderboard-podium/leaderboard-podium.tsx"
+        }
+      ]
+    },
+    {
       "name": "ai-translate",
       "type": "registry:ui",
       "title": "AI Translate",

@@ -6,10 +6,11 @@ const meta: ItemMeta = {
   description: "Wraps any control with a label, a required or optional marker, a hint and a character count. Errors and confirmations swap in on a reserved line under the control, so the form never shifts when validation speaks; custom controls get the same wiring through useFormField.",
   section: "Components",
   category: "Forms",
-  usedFor: ["Sign-up and settings forms with live validation", "A handle or name with an availability check", "Bios and descriptions with a character limit", "Custom pickers that need a label, hint and error"],
+  usedFor: ["Sign-up and settings forms with live validation", "A handle or name with an availability check", "Bios and descriptions with a character limit", "Custom pickers that need a label, hint and error", "Fields that check as people type without scolding a half-typed value"],
   examples: [
     { title: "Form Field", controls: ["State", "Default Disabled"], registry: ["form-field", "input", "select", "textarea"] },
     { title: "Custom controls", controls: ["Errors", "Off Short Long"], registry: ["form-field", "number-field"] },
+    { title: "Validate as you type", controls: ["Error waits", "250ms 400ms 800ms"], registry: ["form-field", "input"] },
   ],
   registry: ["form-field"],
   props: [
@@ -30,6 +31,23 @@ const meta: ItemMeta = {
       ],
     },
     {
+      title: "useInlineValidation(options)",
+      rows: [
+        { name: "value", type: "string", description: "The control's current value. Required." },
+        { name: "validate", type: "(value) => string | null", description: "The error for a value, or null when it is fine. Runs on every change, so keep it synchronous and cheap. Required." },
+        { name: "debounce", type: "number", default: "400", description: "How long a new error waits after the last keystroke, in ms. A fix clears at once." },
+        { name: "validMessage", type: "ReactNode | (value) => ReactNode", description: "A confirmation in the success tone for a valid, non-empty value." },
+        { name: "returns field", type: "{ error, success }", description: "Spread on the FormField." },
+        { name: "returns onBlur", type: "() => void", description: "Put on the control: leaving an edited field checks it at once; tabbing through an untouched field says nothing." },
+        { name: "returns check() / reset()", type: "() => boolean / () => void", description: "check() validates now and shows the result (on submit), returning true when valid; reset() goes back to untouched with nothing shown." },
+        { name: "returns status / error / touched", type: "\"idle\" | \"pending\" | \"valid\" | \"invalid\" / string | null / boolean", description: "pending means an error is waiting out its pause: the field is neither red nor confirmed." },
+      ],
+    },
+    {
+      title: "FieldStatusIcon",
+      rows: [{ name: "status", type: "FieldStatus", description: "The status from useInlineValidation: a check draws in when valid, an alert shakes once when invalid, nothing otherwise. Decorative; put it in Input's suffix." }],
+    },
+    {
       title: "useFormField()",
       rows: [
         { name: "id", type: "string", description: "Put it on your control. The label has the id `<id>-label` for controls that need aria-labelledby." },
@@ -42,9 +60,12 @@ const meta: ItemMeta = {
     "A message that wraps: the line grows on the glide curve instead of jumping",
     "Counting what is typed in a controlled or uncontrolled input, and in an uncontrolled defaultValue on mount",
     "A count near the limit (90%) turns to ink and is announced; over the limit it turns red and marks the control invalid",
-    "Controls that only forward an id: the aria attributes are mirrored onto the element that carries it",
+    "Controls that only forward an id: the aria attributes are mirrored onto the element that carries it (aria-required only where ARIA allows it, so a composite control's group is never marked with it)",
     "Long and unbroken messages wrap anywhere instead of overflowing on a phone",
     "Disabled: the control is disabled and the label is muted",
+    "With useInlineValidation: nothing is shown while a fresh field is typed into; leaving it after an edit checks it, and so does submit",
+    "After that, a fix clears the error on the keystroke that makes it, while a new error waits for a pause in typing, so the message does not flicker through half-typed states",
+    "Tabbing through an untouched field never shows a required error; reset() makes the current value the new starting point",
   ],
   states: [
     { state: "Warning", moves: "Amber text with the alert icon; the control keeps its normal ring", timing: "180ms, ease out" },
@@ -52,7 +73,9 @@ const meta: ItemMeta = {
     { state: "Message wraps", moves: "The reserved line grows to fit", timing: "glide" },
     { state: "Count changes", moves: "Only the digits that change roll, up for more and down for less", timing: "280ms, ease out" },
     { state: "Near / over the limit", moves: "The count turns to ink, then red", timing: "120ms, ease out" },
-    { state: "Reduced motion", moves: "Messages, height and digits change at once", timing: "0ms" },
+    { state: "Value fixed (useInlineValidation)", moves: "The error leaves and the status check draws in on the same keystroke", timing: "180ms" },
+    { state: "New error while typing", moves: "Nothing changes until typing pauses, then the error swaps in and the alert shakes once", timing: "debounce, then 280ms" },
+    { state: "Reduced motion", moves: "Messages, height, digits and the status icon change at once", timing: "0ms" },
   ],
   worksWith: [
     { slug: "input", title: "Input", note: "The usual control; its red ring follows the field's error." },

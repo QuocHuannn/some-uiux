@@ -31,6 +31,7 @@ export const NAV_STRUCTURE: NavSectionDef[] = [
       "chat",
       "trust-safety",
       "safeguards",
+      "engagement",
       "answer-cards",
       "coding-agents",
       "voice",

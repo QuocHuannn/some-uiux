@@ -71,6 +71,8 @@ follows the list.
 | [drift-ui/ui](https://github.com/drift-ui/ui) | Copyright (c) 2026 Gautam Anand | cron-input, recurrence-editor, timezone-picker, duration-input, saved-views, transfer-list, icon-picker |
 | [danielpetho/fancy](https://github.com/danielpetho/fancy) | Copyright (c) 2024 Daniel Petho | proximity-text, text-along-path, animated-underline, elastic-line |
 | [starc007/ui-components](https://github.com/starc007/ui-components) (the free repository items only) | Copyright (c) 2026 Saurabh Chauhan | wave-reveal, word-rotate (chromatic transition) |
+| [ddoemonn/interior](https://github.com/ddoemonn/interior) (the free repository items only) | Copyright (c) 2026 ozzy | new-items-pill, poll-results, filter-grid, form-field (useInlineValidation, FieldStatusIcon) |
+| [trophyso/ui](https://github.com/trophyso/ui) | Copyright (c) 2026 Trophy | streak-calendar, milestone-unlocked (with MilestoneMedal), leaderboard-podium |
 
 ```
 Permission is hereby granted, free of charge, to any person obtaining a copy

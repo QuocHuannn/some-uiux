@@ -690,6 +690,9 @@ export const GROUPS: GroupMeta[] = [
       "unsaved-changes",
       "ai-paste-guard",
       "git-readback",
+      "streak-calendar",
+      "milestone-unlocked",
+      "leaderboard-podium",
       "release-path",
       "reply-wall",
       "response-stats",
@@ -938,6 +941,7 @@ export const GROUPS: GroupMeta[] = [
       "enrich-column",
       "filter-chips",
       "saved-views",
+      "filter-grid",
       "chart",
       "streamgraph",
       "brush-chart",
@@ -960,6 +964,7 @@ export const GROUPS: GroupMeta[] = [
       "card",
       "kbd",
       "priority-bars",
+      "poll-results",
       "code-block",
       "code-magic-move",
       "separator",
@@ -976,6 +981,7 @@ export const GROUPS: GroupMeta[] = [
       "status-dot",
       "save-state",
       "undo-toast",
+      "new-items-pill",
       "capture-flash",
       "take-a-number",
       "shine-border",
@@ -1234,6 +1240,7 @@ export const GROUPS: GroupMeta[] = [
       "enrich-column",
       "filter-chips",
       "saved-views",
+      "filter-grid",
       "chart",
       "streamgraph",
       "brush-chart",
@@ -1256,6 +1263,7 @@ export const GROUPS: GroupMeta[] = [
       "card",
       "kbd",
       "priority-bars",
+      "poll-results",
       "code-block",
       "code-magic-move",
       "separator",
@@ -1411,6 +1419,7 @@ export const GROUPS: GroupMeta[] = [
       "status-dot",
       "save-state",
       "undo-toast",
+      "new-items-pill",
       "capture-flash",
       "take-a-number"
     ]
@@ -1863,6 +1872,16 @@ export const GROUPS: GroupMeta[] = [
       "unsaved-changes",
       "ai-paste-guard",
       "git-readback"
+    ]
+  },
+  {
+    slug: "engagement",
+    title: "Engagement",
+    description: "Gentle ways to show progress and celebrate it: a streak that forgives rest days, a milestone moment you can close in one press, and a podium that announces changes once.",
+    items: [
+      "streak-calendar",
+      "milestone-unlocked",
+      "leaderboard-podium"
     ]
   },
   {
