@@ -1529,7 +1529,7 @@ export function RichEditor({
                 <Menu
                   aria-label="Text style"
                   role="listbox"
-                  items={BLOCKS.map((b) => ({ id: b.id, label: b.label, icon: b.icon, shortcut: b.md || undefined, kind: "radio", checked: blockNow === b.id }))}
+                  items={BLOCKS.map((b) => ({ id: b.id, label: b.label, icon: b.icon, shortcut: b.md || undefined, kind: "radio" as const, checked: blockNow === b.id }))}
                   onSelect={(it) => setBlock(editor, it.id)}
                   trigger={
                     <button type="button" data-tool aria-label={`Text style: ${BLOCKS.find((b) => b.id === blockNow)?.label}`} className={cn(TOOL, "w-28 justify-between px-2 text-[13px] font-medium text-foreground")}>
@@ -1554,7 +1554,7 @@ export function RichEditor({
                 <Menu
                   aria-label="Alignment"
                   role="listbox"
-                  items={ALIGN.map((a) => ({ id: a.id, label: a.label, icon: a.icon, kind: "radio", checked: alignNow === a.id }))}
+                  items={ALIGN.map((a) => ({ id: a.id, label: a.label, icon: a.icon, kind: "radio" as const, checked: alignNow === a.id }))}
                   onSelect={(it) => editor.chain().focus().setTextAlign(it.id as RichAlign).run()}
                   trigger={
                     <button type="button" data-tool aria-label={`Alignment: ${ALIGN.find((a) => a.id === alignNow)?.label}`} className={cn(TOOL, "px-1 [&_svg:last-child]:size-3")}>
