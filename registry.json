@@ -19414,6 +19414,23 @@
       ]
     },
     {
+      "name": "expressive-slider",
+      "type": "registry:ui",
+      "title": "Expressive Slider",
+      "description": "A single value slider in three characters: wave (equaliser bars that swell into a crest at the value), bubble (a value bubble pops off the thumb and leans with the drag speed) and fluid (a thumbless pill whose fill glides behind a rounded cap and inverts the label it covers).",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/expressive-slider/expressive-slider.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/expressive-slider/expressive-slider.tsx"
+        }
+      ]
+    },
+    {
       "name": "email-input",
       "type": "registry:ui",
       "title": "Email Input",

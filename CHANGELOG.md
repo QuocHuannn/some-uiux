@@ -88,6 +88,8 @@ Every release of some-uiux, newest first.
   A native checkbox built like a latching push-key that sinks past its catch and stays down while checked.
 - **Keycard** `keycard`
   An access card in a swipe reader that a tap, a click or the keyboard can run, as well as a drag.
+- **Expressive Slider** `expressive-slider`
+  A single-value slider with a character of its own: a wave of bars that crests at the value, a value bubble that leans with the drag, or a thumbless liquid fill.
 
 ### Changed
 
