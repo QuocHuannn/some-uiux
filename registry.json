@@ -23863,6 +23863,162 @@
       }
     },
     {
+      "name": "illustration-story",
+      "type": "registry:ui",
+      "title": "Illustration story",
+      "description": "Shared plumbing for step-by-step animated explainers: one clock that maps time to a frame and a step scrubber with play and pause.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/illustration-story/use-story.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/illustration-story/use-story.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/illustration-story/step-scrubber.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/illustration-story/step-scrubber.tsx"
+        }
+      ]
+    },
+    {
+      "name": "payment-flow",
+      "type": "registry:ui",
+      "title": "Payment Flow",
+      "description": "An explainer for card payments: the amount rides a rail from the customer through the gateway and card network to the issuer, the answer runs back, and at settlement the money follows into the merchant account minus the fee. Six steps you can play, pause or jump to; a declined outcome ends at the issuer.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustration-story.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/payment-flow/payment-flow.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/payment-flow/payment-flow.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/payment-flow/payment-flow-plan.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/payment-flow/payment-flow-plan.ts"
+        }
+      ]
+    },
+    {
+      "name": "dns-resolution",
+      "type": "registry:ui",
+      "title": "DNS Resolution",
+      "description": "A DNS lookup drawn as a sequence diagram: the browser asks a resolver, which is referred from the root to the TLD to the name server; the address returns, is cached with a draining TTL, and a later lookup is answered from the cache. Six steps you can play, pause or jump to.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustration-story.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/dns-resolution/dns-resolution.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/dns-resolution/dns-resolution.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/dns-resolution/dns-resolution-plan.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/dns-resolution/dns-resolution-plan.ts"
+        }
+      ]
+    },
+    {
+      "name": "multi-region-failover",
+      "type": "registry:ui",
+      "title": "Multi-Region Failover",
+      "description": "A failover explainer: requests stream through a traffic manager to two regions; the primary loses instances, fails three health checks and leaves rotation, the secondary absorbs the load, and after three passing checks the primary's share ramps back. Six steps you can play, pause or jump to.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustration-story.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/multi-region-failover/multi-region-failover.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/multi-region-failover/multi-region-failover.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/multi-region-failover/multi-region-failover-plan.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/multi-region-failover/multi-region-failover-plan.ts"
+        }
+      ]
+    },
+    {
+      "name": "model-training",
+      "type": "registry:ui",
+      "title": "Model Training",
+      "description": "A training explainer in six steps: a batch enters a small network, signals make an even guess, the loss is measured and sent back, connections strengthen over the epochs while the loss curve falls, and a held-out check passes its target.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustration-story.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/model-training/model-training.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/model-training/model-training.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/model-training/model-training-plan.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/model-training/model-training-plan.ts"
+        }
+      ]
+    },
+    {
+      "name": "observability-trace",
+      "type": "registry:ui",
+      "title": "Observability Trace",
+      "description": "A trace explainer: a playhead sweeps a span waterfall while a service map carries the request between services, then the steps point out the slow span, the failed call and the critical path.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustration-story.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/observability-trace/observability-trace.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/observability-trace/observability-trace.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/observability-trace/observability-trace-plan.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/observability-trace/observability-trace-plan.ts"
+        }
+      ]
+    },
+    {
       "name": "agent-loop",
       "type": "registry:ui",
       "title": "Agent Loop",

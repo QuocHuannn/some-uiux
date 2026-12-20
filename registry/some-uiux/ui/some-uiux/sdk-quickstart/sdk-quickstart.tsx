@@ -4,10 +4,11 @@
  *
  * SdkQuickstart: the developer section of a landing page. Three numbered steps (install with a package manager switch,
  * a short snippet in language tabs, and "Run it" with the output printing line by line), beside a card that hands the
- * whole setup to a coding agent as a prompt to copy (OpenInAi). Built from CodeBlock, Tabs and OpenInAi.
+ * whole setup to a coding agent as a prompt to copy (OpenInAi). Built from CodeBlock, Tabs and OpenInAi. An optional
+ * key step (`apiKey`) generates a project key and writes it wherever a snippet says {{key}}.
  */
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { cn } from "@/lib/some-uiux/utils";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { cn, writeClipboard } from "@/lib/some-uiux/utils";
 import { ActionButton, ArrowLink, SectionHeading } from "../blocks/marketing/section-heading";
 import type { MarketingAction } from "../blocks/marketing/marketing-utils";
 import { OpenInAi, type OpenInProvider } from "../blocks/site/open-in-ai";
@@ -30,6 +31,23 @@ export interface QuickstartSnippet {
   filename?: string;
   /** What running it prints. Falls back to the section's `output`. */
   output?: string;
+}
+
+export interface QuickstartApiKey {
+  /** The file the key goes in, such as the project's dotenv file. */
+  filename: string;
+  /** What to put in it, with {{key}} where the key goes, e.g. "CORVALYN_API_KEY={{key}}". */
+  code: string;
+  /** Stands in for {{key}}, highlighted, until there is a key; copies verbatim. Default "YOUR_API_KEY". */
+  placeholder?: string;
+  /** A key the reader already has (signed in): shown everywhere, and the create button is hidden. */
+  value?: string;
+  /** Creates a real key. A rejection shows its message and turns the button into Try again; the signal aborts when the section unmounts or another key is requested. Without it a sample key is made in the page and the step says so. */
+  generate?: (signal: AbortSignal) => Promise<string>;
+  /** Called with each new key. */
+  onGenerate?: (key: string) => void;
+  /** Step title. Default "Set the API key". */
+  title?: ReactNode;
 }
 
 export interface SdkQuickstartProps {
@@ -57,6 +75,8 @@ export interface SdkQuickstartProps {
   secondaryAction?: MarketingAction;
   /** Milliseconds between output lines. Default 90. Reduced motion prints everything at once. */
   lineDelay?: number;
+  /** Adds a key step after the install: generate a key and see it in the key file and in every snippet that says {{key}}. */
+  apiKey?: QuickstartApiKey;
   className?: string;
 }
 
@@ -80,6 +100,87 @@ function Step({ n, title, children, last }: { n: number; title: ReactNode; child
   );
 }
 
+const KeyIcon = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="5.5" cy="10.5" r="3" />
+    <path d="m7.6 8.4 5.65-5.65M11.5 4.5l1.75 1.75M9.75 6.25l1.25 1.25" />
+  </svg>
+);
+const CopyIcon = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="5.25" y="5.25" width="8" height="8" rx="1.75" />
+    <path d="M10.75 5.25V4A1.75 1.75 0 0 0 9 2.25H4A1.75 1.75 0 0 0 2.25 4v5A1.75 1.75 0 0 0 4 10.75h1.25" />
+  </svg>
+);
+
+/** A sample key made in the page, for demos without a key service. */
+function sampleKey(): string {
+  const abc = "abcdefghijkmnpqrstuvwxyz23456789";
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  return `demo_key_${Array.from(bytes, (b) => abc[b % abc.length]).join("")}`;
+}
+
+/** The key file of the key step. A new key wipes in from the left, then its tint fades; reduced motion swaps it in place. */
+function KeyFile({ filename, code, keyText, isPlaceholder }: { filename: string; code: string; keyText: string; isPlaceholder: boolean }) {
+  const slot = useRef<HTMLSpanElement>(null);
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const first = useRef(true);
+  useLayoutEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (isPlaceholder || reducedMotion()) return;
+    slot.current?.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 340, easing: "cubic-bezier(.2,.7,.2,1)" });
+  }, [keyText, isPlaceholder]);
+  const parts = code.split("{{key}}");
+  const copy = async () => {
+    try {
+      await writeClipboard(parts.join(keyText));
+      setCopied(true);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopied(false);
+    }
+  };
+  return (
+    <div className="min-w-0 overflow-hidden rounded-[12px] border border-border bg-muted/50 shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:bg-muted/30">
+      <div className="flex min-h-10 items-center justify-between gap-2 border-b border-border py-1 pr-1.5 pl-3.5">
+        <span className="min-w-0 truncate font-mono text-[12.5px] text-foreground">{filename}</span>
+        <Button variant="ghost" size="sm" className="flex-none text-muted-foreground [&_svg]:size-3.5" icon={<CopyIcon />} onClick={copy} aria-label={copied ? "Copied" : `Copy ${filename}`}>
+          {copied ? "Copied" : "Copy"}
+        </Button>
+      </div>
+      {/* Wraps rather than scrolls, so a long key never needs a keyboard-scrollable region. */}
+      <pre className="m-0 px-3.5 py-3 font-mono text-[12.5px] leading-[1.7] whitespace-pre-wrap [overflow-wrap:anywhere]">
+        <code>
+          {parts.map((p, i) => (
+            <span key={i}>
+              {p}
+              {i < parts.length - 1 && (
+                <span
+                  ref={i === 0 ? slot : undefined}
+                  data-placeholder={isPlaceholder}
+                  className="inline-block max-w-full rounded-[4px] bg-[color-mix(in_oklab,var(--primary)_14%,transparent)] px-0.5 text-foreground transition-[background-color] delay-700 duration-700 data-[placeholder=false]:bg-transparent motion-reduce:transition-none"
+                >
+                  {keyText}
+                </span>
+              )}
+            </span>
+          ))}
+        </code>
+      </pre>
+      <p className="sr-only" aria-live="polite">
+        {copied ? "Copied" : ""}
+      </p>
+    </div>
+  );
+}
+
 /** A developer section: install, a snippet in language tabs, run output, and a setup prompt for a coding agent. */
 export function SdkQuickstart({
   eyebrow,
@@ -96,9 +197,42 @@ export function SdkQuickstart({
   action,
   secondaryAction,
   lineDelay = 90,
+  apiKey,
   className,
 }: SdkQuickstartProps) {
   const agentId = useId();
+  const [made, setMade] = useState<string | null>(null);
+  const [keyState, setKeyState] = useState<{ phase: "idle" | "loading" | "failed"; message?: string; simulated?: boolean }>({ phase: "idle" });
+  const keyAbort = useRef<AbortController | null>(null);
+  useEffect(() => () => keyAbort.current?.abort(), []);
+  const placeholder = apiKey?.placeholder ?? "YOUR_API_KEY";
+  const keyText = apiKey?.value ?? made ?? placeholder;
+  const fill = (code: string) => (apiKey ? code.split("{{key}}").join(keyText) : code);
+  const makeKey = async () => {
+    if (!apiKey) return;
+    keyAbort.current?.abort();
+    const ctrl = new AbortController();
+    keyAbort.current = ctrl;
+    setKeyState({ phase: "loading" });
+    try {
+      const key = apiKey.generate
+        ? await apiKey.generate(ctrl.signal)
+        : await new Promise<string>((resolve, reject) => {
+            const t = setTimeout(() => resolve(sampleKey()), 700);
+            ctrl.signal.addEventListener("abort", () => {
+              clearTimeout(t);
+              reject(new DOMException("Aborted", "AbortError"));
+            });
+          });
+      if (ctrl.signal.aborted) return;
+      setMade(key);
+      setKeyState({ phase: "idle", simulated: !apiKey.generate });
+      apiKey.onGenerate?.(key);
+    } catch (err) {
+      if (ctrl.signal.aborted) return;
+      setKeyState({ phase: "failed", message: err instanceof Error && err.message ? err.message : "The key could not be created." });
+    }
+  };
   const [lang, setLang] = useState(snippets[0]?.label ?? "");
   const snippet = snippets.find((s) => s.label === lang) ?? snippets[0];
   const out = snippet?.output ?? output;
@@ -164,7 +298,33 @@ export function SdkQuickstart({
             ) : null}
           </Step>
 
-          <Step n={2} title={stepTitles[1]} last={!hasRun}>
+          {apiKey && (
+            <Step n={2} title={apiKey.title ?? "Set the API key"}>
+              <div className="flex flex-col gap-2">
+                <KeyFile filename={apiKey.filename} code={apiKey.code} keyText={keyText} isPlaceholder={keyText === placeholder} />
+                {apiKey.value === undefined && (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <Button variant={made ? "secondary" : "primary"} size="sm" className="[&_svg]:size-3.5" icon={<KeyIcon />} loading={keyState.phase === "loading"} onClick={makeKey}>
+                      {keyState.phase === "failed" ? "Try again" : made ? "Create another" : "Create key"}
+                    </Button>
+                    <p aria-live="polite" className={cn("min-w-0 text-[13px] text-muted-foreground", keyState.phase === "failed" && "text-red-600 dark:text-red-400")}>
+                      {keyState.phase === "loading"
+                        ? "Creating a key…"
+                        : keyState.phase === "failed"
+                          ? keyState.message
+                          : made
+                            ? keyState.simulated
+                              ? "Sample key made in this page; nothing was sent. The snippets below use it."
+                              : "New key added. The snippets below use it."
+                            : `Or paste your own key in place of ${placeholder}.`}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </Step>
+          )}
+
+          <Step n={apiKey ? 3 : 2} title={stepTitles[1]} last={!hasRun}>
             {snippets.length > 1 ? (
               <Tabs value={lang} onValueChange={pick} variant="pill" size="sm">
                 <TabsList aria-label="Language" className="max-w-full">
@@ -176,17 +336,17 @@ export function SdkQuickstart({
                 </TabsList>
                 {snippets.map((s) => (
                   <TabsContent key={s.label} value={s.label} className="pt-2">
-                    <CodeBlock code={s.code} language={s.language} filename={s.filename} lineNumbers />
+                    <CodeBlock code={fill(s.code)} language={s.language} filename={s.filename} lineNumbers />
                   </TabsContent>
                 ))}
               </Tabs>
             ) : snippet ? (
-              <CodeBlock code={snippet.code} language={snippet.language} filename={snippet.filename} lineNumbers />
+              <CodeBlock code={fill(snippet.code)} language={snippet.language} filename={snippet.filename} lineNumbers />
             ) : null}
           </Step>
 
           {hasRun && (
-            <Step n={3} title={stepTitles[2]} last>
+            <Step n={apiKey ? 4 : 3} title={stepTitles[2]} last>
               <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-3">
                   <Button variant="secondary" size="sm" onClick={run} loading={running} disabled={!out}>

@@ -16,9 +16,20 @@ Every release of some-uiux, newest first.
   A quiet feed of recent sign-ups, upgrades and orders for a landing, pricing or checkout page.
 - **Tone Tuner** `tone-tuner`
   Steer a written reply with a few dials instead of a prompt.
+- **Payment Flow** `payment-flow`
+  A worked example of what happens between a shopper pressing Pay and the money landing with the seller.
+- **DNS Resolution** `dns-resolution`
+  How a name becomes an address, drawn as a sequence diagram.
+- **Multi-Region Failover** `multi-region-failover`
+  What a traffic manager does when one region breaks.
+- **Model Training** `model-training`
+  Supervised training explained in six steps.
+- **Observability Trace** `observability-trace`
+  A lesson in reading a distributed trace.
 
 ### Changed
 
+- **SDK Quickstart** `sdk-quickstart` takes an optional `apiKey` step: create a key in place and it fills every snippet, with a key file that wraps at phone width.
 - **Upgrade Gate** `upgrade-gate` takes an optional `usage`: the gate opens on a limit with an allowance meter that says Used up in words and numbers, and after the upgrade shows how much the new plan leaves. Back to Starter in the plan switcher now keeps keyboard focus on the selected model.
 
 ## 1.4.0 (2026-12-17) - Playful controls and loaders, text effects, cursor surfaces and AI product blocks
