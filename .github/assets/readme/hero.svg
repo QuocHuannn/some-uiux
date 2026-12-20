@@ -74,7 +74,7 @@
     <text x="130" y="105" fill="#fff" font-size="25" font-weight="650" letter-spacing="-.3">some-uiux</text>
     <text x="72" y="196" fill="#fff" font-size="46" font-weight="750" letter-spacing="-1.4">The open-source UI kit</text>
     <text x="72" y="252" fill="url(#accent)" font-size="46" font-weight="750" letter-spacing="-1.4">for AI products.</text>
-    <text x="72" y="300" fill="#aaa6bd" font-size="18">645 components, blocks, templates and flows</text>
+    <text x="72" y="300" fill="#aaa6bd" font-size="18">800+ components, blocks, templates and flows</text>
     <text x="72" y="326" fill="#aaa6bd" font-size="18">for chat, agents, evals and dashboards.</text>
     <g font-size="13.5" font-weight="550" fill="#d9d5ea">
       <rect x="72" y="358" width="128" height="30" rx="15" fill="#fff" fill-opacity=".05" stroke="#fff" stroke-opacity=".14"/>

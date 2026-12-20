@@ -21,7 +21,7 @@
   <a href="https://github.com/QuocHuannn/some-uiux/actions/workflows/ci.yml"><img src="https://github.com/QuocHuannn/some-uiux/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="License: MIT" /></a>
   <a href="https://github.com/QuocHuannn/some-uiux/releases"><img src="https://img.shields.io/github/v/release/QuocHuannn/some-uiux?color=7c6cff" alt="Latest release" /></a>
-  <a href="https://someuiux.ventrarocket.vn/docs/gallery"><img src="https://img.shields.io/badge/items-645-7c6cff" alt="645 documented items" /></a>
+  <a href="https://someuiux.ventrarocket.vn/docs/gallery"><img src="https://img.shields.io/badge/items-839-7c6cff" alt="839 documented items" /></a>
   <a href="https://ui.shadcn.com/docs/registry"><img src="https://img.shields.io/badge/shadcn-registry-111111?logo=shadcnui&logoColor=white" alt="shadcn registry" /></a>
   <a href="https://github.com/QuocHuannn/some-uiux/stargazers"><img src="https://img.shields.io/github/stars/QuocHuannn/some-uiux?style=flat&logo=github" alt="GitHub stars" /></a>
 </p>
@@ -29,7 +29,7 @@
 **some-uiux is a free UI kit for the screens AI products actually need.** Pick a component on the website, run one command, and its source lands in your project, ready to restyle. No package to upgrade, no paywall, no lock-in.
 
 - **AI and agent UI.** Chat composers, streaming answers, agent plans, run graphs and traces, tool calls, approval queues, coding-agent terminals, voice, evals and model gateways.
-- **Everything around it.** 174 components, landing and pricing sections, dashboards, charts and maps, WebGL backgrounds and 49 full templates.
+- **Everything around it.** 265 components, landing and pricing sections, dashboards, charts and maps, WebGL backgrounds and 57 full templates.
 - **Whole journeys.** 15 flows such as sign up and set up, buy a plan or approve a tool call, with every state and a phone layout.
 - **Made to be owned.** React 19, Tailwind CSS v4 and your shadcn/ui theme tokens, light and dark, keyboard and screen-reader support, reduced motion respected.
 
@@ -45,7 +45,7 @@ Every page of the website runs the kit itself. The homepage is a live agent run 
 </p>
 
 <p align="center">
-  <a href="https://someuiux.ventrarocket.vn/flows/approve-a-tool-call">Approve a tool call (flow)</a> · <a href="https://someuiux.ventrarocket.vn/docs/agent-cli">Agent CLI (block)</a> · <a href="https://someuiux.ventrarocket.vn/docs/gallery">Browse all 645 in the gallery</a>
+  <a href="https://someuiux.ventrarocket.vn/flows/approve-a-tool-call">Approve a tool call (flow)</a> · <a href="https://someuiux.ventrarocket.vn/docs/agent-cli">Agent CLI (block)</a> · <a href="https://someuiux.ventrarocket.vn/docs/gallery">Browse all 839 in the gallery</a>
 </p>
 
 ## What's inside
@@ -54,15 +54,15 @@ Every page of the website runs the kit itself. The homepage is a live agent run 
 
 | Section | Items | What you get |
 | --- | ---: | --- |
-| [Components](https://someuiux.ventrarocket.vn/docs/group/components) | 174 | Buttons, forms, overlays, navigation, data display, media, feedback, effects and text animation. |
-| [Blocks](https://someuiux.ventrarocket.vn/docs/group/blocks) | 407 | Composed sections for real screens, including the groups below. |
-| ↳ AI and agent UI | 194 | Chat, agent runs and traces, tool calls, approvals and review, coding agents, voice, evals, model gateways, trust and safety, answer cards, usage and billing. |
-| ↳ Charts, analytics and maps | 31 | Chart cards, pivots, funnels, maps and dashboards. |
-| ↳ Backgrounds and shaders | 30 | WebGL shaders, dither fields, gradients and patterns that respect reduced motion. |
-| [Templates](https://someuiux.ventrarocket.vn/docs/gallery?section=templates) | 49 | Landing pages, dashboards and whole apps: admin, AI, mail, commerce, CRM, CMS, docs, chat, agent ops. |
+| [Components](https://someuiux.ventrarocket.vn/docs/group/components) | 265 | Buttons, forms, overlays, navigation, data display, media, feedback, effects and text animation. |
+| [Blocks](https://someuiux.ventrarocket.vn/docs/group/blocks) | 502 | Composed sections for real screens, including the groups below. |
+| ↳ AI and agent UI | 233 | Chat, agent runs and traces, tool calls, approvals and review, coding agents, voice, evals, model gateways, trust and safety, answer cards, usage and billing. |
+| ↳ Charts, analytics and maps | 53 | Chart cards, pivots, funnels, maps and dashboards. |
+| ↳ Backgrounds and shaders | 32 | WebGL shaders, dither fields, gradients and patterns that respect reduced motion. |
+| [Templates](https://someuiux.ventrarocket.vn/docs/gallery?section=templates) | 57 | Landing pages, dashboards and whole apps: admin, AI, mail, commerce, CRM, CMS, docs, chat, projects, agent ops. |
 | [Flows](https://someuiux.ventrarocket.vn/flows) | 15 | Whole user journeys with every state and a phone layout. |
 
-That is 645 documented items, served as 715 registry entries (shared libraries, styles and agent skills included).
+That is 839 documented items, served as 909 registry entries (shared libraries, styles and agent skills included).
 
 <details>
 <summary><b>Features in detail</b></summary>
@@ -143,11 +143,11 @@ More in the docs: [Installation](https://someuiux.ventrarocket.vn/docs/installat
 
 ## Why some-uiux
 
-General component libraries give you buttons and dialogs. AI products also need a plan that updates while the agent works, a tool call you can expand, an approval step and a trace you can read. That is where most of this kit's 645 items live.
+General component libraries give you buttons and dialogs. AI products also need a plan that updates while the agent works, a tool call you can expand, an approval step and a trace you can read. That is what this kit is built around: 233 of its 839 items are AI and agent UI.
 
 | | Build it yourself | General component library | Paid UI kit | **some-uiux** |
 |---|---|---|---|---|
-| **Agent, chat and tool-call screens** | Weeks of work | Few or none | Some | **194 AI and agent blocks** |
+| **Agent, chat and tool-call screens** | Weeks of work | Few or none | Some | **233 AI and agent blocks** |
 | **You own the code** | Yes | Usually a dependency | Depends on the licence | **Yes, copied into your repo** |
 | **Cost** | Your time | Free | One-off or yearly fee | **Free, MIT** |
 | **Matches your theme** | Yes | Its own theme | Its own theme | **Reads your shadcn/ui tokens** |
