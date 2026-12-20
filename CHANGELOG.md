@@ -80,6 +80,14 @@ Every release of some-uiux, newest first.
   An element that drifts across a box and bounces off its walls, now and then landing square in a corner.
 - **Pixel Trail** `pixel-trail`
   A background grid of pixels that light up under the pointer or a dragging finger and fade behind it.
+- **Annunciator** `annunciator`
+  A panel of lamp windows, one per condition: a new alarm flashes once a second until someone acknowledges it, and each is announced once.
+- **Toggle Lever** `toggle-lever`
+  An on/off switch built like a lever toggle on a plate, flipped by a tap, the keyboard or a push past centre.
+- **Latch Checkbox** `latch-checkbox`
+  A native checkbox built like a latching push-key that sinks past its catch and stays down while checked.
+- **Keycard** `keycard`
+  An access card in a swipe reader that a tap, a click or the keyboard can run, as well as a drag.
 
 ### Changed
 

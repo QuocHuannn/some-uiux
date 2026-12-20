@@ -19342,6 +19342,78 @@
       ]
     },
     {
+      "name": "annunciator",
+      "type": "registry:ui",
+      "title": "Annunciator",
+      "description": "A panel of engraved lamp windows, one per condition. A lamp that comes on flashes until someone acknowledges it, then burns steady while the condition lasts; one that clears before anyone looked keeps blinking slowly in the dark. Press a lamp or Acknowledge, and hold Test lamps to check every bulb.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/annunciator/annunciator.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/annunciator/annunciator.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-annunciator-blink": {
+          "50%": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "toggle-lever",
+      "type": "registry:ui",
+      "title": "Toggle Lever",
+      "description": "An on/off switch built like a bat-handle toggle on a brushed plate: the bat points at the word that is on and a lamp lights beside it. Click or tap to throw it, or push the bat sideways and feel it snap over the centre detent; let go early and it springs back.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/toggle-lever/toggle-lever.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/toggle-lever/toggle-lever.tsx"
+        }
+      ]
+    },
+    {
+      "name": "latch-checkbox",
+      "type": "registry:ui",
+      "title": "Latch Checkbox",
+      "description": "A checkbox built like a latching push-key: press it and the key sinks past its catch and stays down with an amber mark lit; press again and it springs back up. Mixed holds it half way with a dash. A native checkbox underneath, so forms, labels and screen readers behave as usual.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/latch-checkbox/latch-checkbox.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/latch-checkbox/latch-checkbox.tsx"
+        }
+      ]
+    },
+    {
+      "name": "keycard",
+      "type": "registry:ui",
+      "title": "Keycard",
+      "description": "An access card in a swipe reader. Drag the card through the channel, flick it, or just tap it or press Enter and it makes the swipe by itself. The reader lamp turns amber while your check runs, then green to let someone in or red with a shake to refuse, and the plate says it in words.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/keycard/keycard.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/keycard/keycard.tsx"
+        }
+      ]
+    },
+    {
       "name": "email-input",
       "type": "registry:ui",
       "title": "Email Input",
