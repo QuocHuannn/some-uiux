@@ -1,12 +1,15 @@
 "use client";
-/** @registry name="proximity-text" type="ui" title="Proximity Text" description="A line of type whose letters grow heavier as the pointer comes near and ease back as it moves away, in the app's own font. Any variable axis the font has can follow too. Every letter keeps its resting width, so nothing reflows; a sweep shows the effect on touch screens." */
-/* Adapted from danielpetho/fancy (MIT, © 2024 Daniel Petho) src/fancy/components/text/variable-font-cursor-proximity.tsx @adde0de. */
+/** @registry name="proximity-text" type="ui" title="Proximity Text" description="A line of type whose letters grow heavier as the pointer comes near and ease back as it moves away, in the app's own font. Any variable axis the font has can follow too. It can also ripple through the letters on hover and focus, or breathe in a slow wave. Every letter keeps its resting width, so nothing reflows; a sweep shows the effect on touch screens." */
+/* Adapted from danielpetho/fancy (MIT, © 2024 Daniel Petho) src/fancy/components/text/variable-font-cursor-proximity.tsx, and for the hover and breathe triggers variable-font-hover-by-letter.tsx and breathing-text.tsx, @adde0de. */
 
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, type CSSProperties, type Ref } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { TEXT_GATE, useLive } from "@/components/ui/some-uiux/text-animation/text-core";
 
 export type ProximityFalloff = "linear" | "exponential" | "gaussian";
+
+/** What moves the letters: the pointer's distance, a hover that ripples through them, or a slow breath that loops. */
+export type ProximityTrigger = "pointer" | "hover" | "breathe";
 
 export interface ProximityAxis {
   /** A four-letter variation axis of your font, e.g. "wdth", "slnt", "opsz" or a custom one. */
@@ -40,6 +43,17 @@ export interface ProximityTextProps {
   tint?: string;
   /** Pass the effect across the text once the first time it is mostly in view, so touch and keyboard readers see it too. Default true. */
   intro?: boolean;
+  /**
+   * What moves the letters. "pointer" (default): each letter by its distance from the pointer. "hover": while the
+   * pointer is over the text (or the link or button it sits in), or focus is on it, the letters thicken one after
+   * another and thin again the same way when it leaves; a touch does it while the finger is down. "breathe": the
+   * weight swells and eases through the letters in an endless wave, with no input.
+   */
+  trigger?: ProximityTrigger;
+  /** Ms between one letter and the next for "hover" and "breathe". Default 35 for hover, 110 for breathe. */
+  stagger?: number;
+  /** Ms for one breath, rest to peak and back, for "breathe". Default 2800. */
+  period?: number;
   /** Stops following the pointer and puts every letter at rest. Offscreen and hidden tabs do the same; under reduced motion only `sweep()` (a user's own request) moves the letters. */
   paused?: boolean;
   ref?: Ref<ProximityTextHandle>;
@@ -53,6 +67,12 @@ const WHOLE_WORD = /[\u0590-\u08FF\u0900-\u0DFF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
 /** How fast a letter follows its target: about 63% of the way in this many ms. */
 const FOLLOW_MS = 70;
 const SWEEP_MS = 1100;
+
+/**
+ * The control the hover trigger listens on: the link or button the text sits in. Not any [tabindex]: a dialog's content
+ * or a scroll area is focusable too, and hovering anywhere in it would thicken every line inside.
+ */
+const HOVER_HOST = "a[href], button, label, summary, [role='button'], [role='link'], [role='menuitem'], [role='tab']";
 /**
  * Weight levels between rest and peak. Letters are painted only at these levels and each level's width is measured, so
  * the give-back is exact for any font: a variable family moves through 20 fine levels, and a family with fixed weights
@@ -87,7 +107,7 @@ const settingsAt = (axes: ProximityAxis[], k: number) => axes.map((a) => `"${a.a
  * text. Reduced motion, `paused`, offscreen and hidden tabs keep every letter at rest; under reduced motion a sweep you
  * ask for with `sweep()` still plays, because it changes weights only and nothing moves.
  */
-export function ProximityText({ text, as: Tag = "span", from = 400, to = 800, axes, radius, falloff = "linear", tint, intro = true, paused, ref, className, style }: ProximityTextProps) {
+export function ProximityText({ text, as: Tag = "span", from = 400, to = 800, axes, radius, falloff = "linear", tint, intro = true, trigger = "pointer", stagger, period = 2800, paused, ref, className, style }: ProximityTextProps) {
   const root = useRef<HTMLElement>(null);
   const { live, reduced } = useLive(root, paused);
   // Reduced motion keeps the pointer and the intro out, but a sweep someone asks for (a button) still plays: it only
@@ -100,11 +120,14 @@ export function ProximityText({ text, as: Tag = "span", from = 400, to = 800, ax
   // kinked lines (a variable font changes slope at its named weights), so a table follows them where a formula drifts.
   const growth = useRef<Float32Array>(new Float32Array(0));
   const values = useRef<Float32Array>(new Float32Array(0));
-  const state = useRef({ raf: 0, last: 0, pointer: null as { x: number; y: number } | null, sweepT0: -1, reach: 0, track: 0 });
-  const cfg = useRef({ from, to, axes: axes ?? [], radius, falloff, act });
+  const state = useRef({ raf: 0, last: 0, pointer: null as { x: number; y: number } | null, sweepT0: -1, reach: 0, track: 0, hoverOn: false, hoverT0: -1e9, breathT0: 0 });
+  // Hover: each letter's own target, handed over one letter at a time.
+  const targets = useRef<Float32Array>(new Float32Array(0));
+  const gap = Math.max(0, stagger ?? (trigger === "breathe" ? 110 : 35));
+  const cfg = useRef({ from, to, axes: axes ?? [], radius, falloff, act, live, trigger, gap, period: Math.max(400, period) });
   const loop = useRef<FrameRequestCallback>(() => {});
   useLayoutEffect(() => {
-    cfg.current = { from, to, axes: axes ?? [], radius, falloff, act };
+    cfg.current = { from, to, axes: axes ?? [], radius, falloff, act, live, trigger, gap, period: Math.max(400, period) };
   });
 
   const words = useMemo(() => {
@@ -204,13 +227,29 @@ export function ProximityText({ text, as: Tag = "span", from = 400, to = 800, ax
         pointer = { x, y: el.offsetHeight / 2 };
       }
     }
-    const a = 1 - Math.exp(-dt / FOLLOW_MS);
+    const sweeping = s.sweepT0 >= 0;
+    // Hover and breath ease more slowly than the pointer, so a letter swells instead of snapping.
+    const a = 1 - Math.exp(-dt / (sweeping || c.trigger === "pointer" ? FOLLOW_MS : FOLLOW_MS * 2.2));
     const v = values.current;
     // A parked pointer costs nothing: once every letter has reached its target the loop stops, and the next move wakes it.
-    let busy = s.sweepT0 >= 0;
+    let busy = sweeping;
+    const breathing = c.trigger === "breathe" && c.live && !sweeping;
+    const hovering = c.trigger === "hover" && !sweeping;
+    const since = now - s.hoverT0;
+    if (breathing) busy = true;
+    // The hover hand-over is still travelling through the letters.
+    if (hovering && since < v.length * c.gap) busy = true;
     for (let i = 0; i < v.length; i++) {
       const p = centres.current[i];
-      const target = pointer && p ? proximity(Math.hypot(p.x - pointer.x, p.y - pointer.y), s.reach, c.falloff) : 0;
+      let target: number;
+      if (breathing) {
+        // Each letter joins the wave on its own beat, from rest, so the first breath does not start mid-swell at the end.
+        const t = now - s.breathT0 - i * c.gap;
+        target = t <= 0 ? 0 : (1 - Math.cos((2 * Math.PI * t) / c.period)) / 2;
+      } else if (hovering) {
+        if (since >= i * c.gap) targets.current[i] = s.hoverOn ? 1 : 0;
+        target = targets.current[i] ?? 0;
+      } else target = pointer && p ? proximity(Math.hypot(p.x - pointer.x, p.y - pointer.y), s.reach, c.falloff) : 0;
       const cur = v[i] ?? 0;
       let next = cur + (target - cur) * a;
       if (Math.abs(next - target) < 0.002) next = target;
@@ -240,13 +279,17 @@ export function ProximityText({ text, as: Tag = "span", from = 400, to = 800, ax
     s.last = 0;
     s.pointer = null;
     s.sweepT0 = -1;
+    s.hoverOn = false;
+    s.hoverT0 = -1e9;
     values.current.fill(0);
+    targets.current.fill(0);
     for (let i = 0; i < values.current.length; i++) paint(i, 0);
   }, []);
 
   // One value per letter; a new text measures again.
   useLayoutEffect(() => {
     values.current = new Float32Array(count);
+    targets.current = new Float32Array(count);
     letters.current.slice(0, count).forEach((l) => {
       if (!l) return;
       l.style.fontWeight = "";
@@ -278,6 +321,75 @@ export function ProximityText({ text, as: Tag = "span", from = 400, to = 800, ax
     }
     const el = root.current;
     if (!el) return;
+    if (trigger === "breathe") {
+      state.current.breathT0 = performance.now();
+      wake();
+      return rest;
+    }
+    if (trigger === "hover") {
+      // The text, or the link or button it sits in, so the whole row answers and keyboard focus does too.
+      const host = (el.closest(HOVER_HOST) as HTMLElement | null) ?? el;
+      let pointer = false;
+      let focus = false;
+      let touch = false;
+      const sync = () => {
+        const on = pointer || focus || touch;
+        const s = state.current;
+        if (on === s.hoverOn) return;
+        s.hoverOn = on;
+        s.hoverT0 = performance.now();
+        s.sweepT0 = -1;
+        wake();
+      };
+      const enter = (e: PointerEvent) => {
+        if (e.pointerType === "touch") return;
+        pointer = true;
+        sync();
+      };
+      const leave = (e: PointerEvent) => {
+        if (e.pointerType === "touch") return;
+        pointer = false;
+        sync();
+      };
+      const down = (e: PointerEvent) => {
+        if (e.pointerType !== "touch") return;
+        touch = true;
+        sync();
+      };
+      const up = (e: PointerEvent) => {
+        if (e.pointerType !== "touch") return;
+        touch = false;
+        sync();
+      };
+      const focusIn = () => {
+        focus = true;
+        sync();
+      };
+      const focusOut = (e: FocusEvent) => {
+        if (host.contains(e.relatedTarget as Node | null)) return;
+        focus = false;
+        sync();
+      };
+      host.addEventListener("pointerenter", enter);
+      host.addEventListener("pointerleave", leave);
+      host.addEventListener("pointerdown", down, { passive: true });
+      window.addEventListener("pointerup", up, { passive: true });
+      window.addEventListener("pointercancel", up, { passive: true });
+      host.addEventListener("focusin", focusIn);
+      host.addEventListener("focusout", focusOut);
+      focus = host.matches(":focus-within");
+      sync();
+      return () => {
+        host.removeEventListener("pointerenter", enter);
+        host.removeEventListener("pointerleave", leave);
+        host.removeEventListener("pointerdown", down);
+        window.removeEventListener("pointerup", up);
+        window.removeEventListener("pointercancel", up);
+        host.removeEventListener("focusin", focusIn);
+        host.removeEventListener("focusout", focusOut);
+        rest();
+      };
+    }
     const local = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
       return { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -321,7 +433,7 @@ export function ProximityText({ text, as: Tag = "span", from = 400, to = 800, ax
       document.removeEventListener("pointerout", out);
       rest();
     };
-  }, [live, rest, wake]);
+  }, [live, rest, wake, trigger]);
 
   const sweep = useCallback(() => {
     if (!cfg.current.act) return;
@@ -333,7 +445,8 @@ export function ProximityText({ text, as: Tag = "span", from = 400, to = 800, ax
 
   // The intro: one pass the first time the text is mostly in view. Remembered, so scrolling back never replays it.
   const swept = useRef(false);
-  const armed = intro && live;
+  // A breathing text is already moving, so it has no intro.
+  const armed = intro && live && trigger !== "breathe";
   useEffect(() => {
     const el = root.current;
     if (swept.current || !armed || !el || typeof IntersectionObserver === "undefined") return;

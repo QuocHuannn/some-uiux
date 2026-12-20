@@ -1,5 +1,6 @@
 "use client";
 /** @registry name="decode-text" type="ui" title="Decode text" description="Text that resolves out of noise into its final value, without layout shift." */
+// The hover replay is adapted from danielpetho/fancy (MIT, © 2024 Daniel Petho) src/fancy/components/text/scramble-hover.tsx @adde0de.
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/some-uiux/utils";
@@ -21,10 +22,21 @@ export interface DecodeTextProps {
   mono?: boolean;
   /** Start with the final text (the finished state), then decode again on `loop`. For posters and previews. */
   startComplete?: boolean;
+  /**
+   * Decode again when the pointer enters the text or focus lands on it (or on the link or button around it), and when
+   * a finger presses it. Pair with `startComplete` for a link or button label that scrambles on hover.
+   */
+  replayOnHover?: boolean;
   onDone?: () => void;
   paused?: boolean;
   className?: string;
 }
+
+/**
+ * The control a hover replay listens on: the link or button the text sits in. Not any [tabindex]: a dialog's content or
+ * a scroll area is focusable too, and hovering anywhere in it would replay every label inside.
+ */
+const HOVER_HOST = "a[href], button, label, summary, [role='button'], [role='link'], [role='menuitem'], [role='tab']";
 
 const SETS: Record<string, string> = {
   alnum: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
@@ -51,7 +63,7 @@ export function decodeFrame(text: string, progress: number, set: string, tick: n
  * being revealed. Replays when `text` changes. The layout holds the final text's size, so nothing
  * shifts. Screen readers get the text; reduced motion shows it at once. Pauses offscreen.
  */
-export function DecodeText({ text, duration = 1100, delay = 0, charset = "alnum", loop, mono, startComplete, onDone, paused, className }: DecodeTextProps) {
+export function DecodeText({ text, duration = 1100, delay = 0, charset = "alnum", loop, mono, startComplete, replayOnHover, onDone, paused, className }: DecodeTextProps) {
   const root = useRef<HTMLSpanElement>(null);
   const { live, reduced } = useLive(root, paused);
   const set = SETS[charset] ?? charset;
@@ -70,6 +82,28 @@ export function DecodeText({ text, duration = 1100, delay = 0, charset = "alnum"
     // On mount a start-complete text keeps its state: the updater hands back the same object, so React bails out.
     setState((s) => (first && startComplete ? s : { progress: -1, tick: 0, run: s.run + 1 }));
   }, [text]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Hover replay: a new run on pointer entry, focus or a press, unless one is already playing.
+  useEffect(() => {
+    const el = root.current;
+    if (!replayOnHover || !el) return;
+    const host = (el.closest(HOVER_HOST) as HTMLElement | null) ?? el;
+    const replay = () => setState((s) => (s.progress >= 1 ? { progress: -1, tick: 0, run: s.run + 1 } : s));
+    const enter = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") replay();
+    };
+    const press = (e: PointerEvent) => {
+      if (e.pointerType === "touch") replay();
+    };
+    host.addEventListener("pointerenter", enter);
+    host.addEventListener("pointerdown", press, { passive: true });
+    host.addEventListener("focusin", replay);
+    return () => {
+      host.removeEventListener("pointerenter", enter);
+      host.removeEventListener("pointerdown", press);
+      host.removeEventListener("focusin", replay);
+    };
+  }, [replayOnHover]);
 
   useEffect(() => {
     if (!live) return;
@@ -104,17 +138,23 @@ export function DecodeText({ text, duration = 1100, delay = 0, charset = "alnum"
 
   return (
     <TextShell kind="decode" label={text} live={live} rootRef={root} className={cn("inline-grid", mono && "font-mono", className)}>
-      {/* The final text holds the size; the frame is laid over it and clipped to it. */}
-      <span className={cn("[grid-area:1/1] whitespace-pre", !settled && "invisible")}>{text}</span>
-      {!settled && (
-        <span className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre [font-variant-numeric:tabular-nums]">
-          {chars.map((c, i) => (
-            <span key={i} className={locked[i] ? undefined : "opacity-45"}>
-              {c}
-            </span>
-          ))}
-        </span>
-      )}
+      {/*
+        The final text holds the size; the frame is laid over it and clipped to it. dir=auto takes the direction from
+        the final text (the first child), so noise glyphs, which have no direction of their own, never reorder the frame
+        in a page of the other direction.
+      */}
+      <span dir="auto" className="contents">
+        <span className={cn("[grid-area:1/1] whitespace-pre", !settled && "invisible")}>{text}</span>
+        {!settled && (
+          <span className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre [font-variant-numeric:tabular-nums]">
+            {chars.map((c, i) => (
+              <span key={i} className={locked[i] ? undefined : "opacity-45"}>
+                {c}
+              </span>
+            ))}
+          </span>
+        )}
+      </span>
     </TextShell>
   );
 }

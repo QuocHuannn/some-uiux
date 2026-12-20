@@ -3,7 +3,7 @@ import type { ItemMeta } from "@/content/types";
 const meta: ItemMeta = {
   slug: "decode-text",
   title: "Decode Text",
-  description: "Text that resolves out of noise into its final value, for keys, IDs, approvals and headlines.",
+  description: "Text that resolves out of noise into its final value, for keys, IDs, approvals and headlines. It can also scramble a link or button label again each time the pointer or focus arrives.",
   section: "Components",
   category: "Text Animation",
   usedFor: [],
@@ -14,6 +14,13 @@ const meta: ItemMeta = {
         "Value",
         "sk-live-7f3a9c21 Deploy approved agent-04 online"
       ],
+      registry: [
+        "decode-text"
+      ],
+    },
+    {
+      title: "Scramble on hover",
+      controls: [],
       registry: [
         "decode-text"
       ],
@@ -60,6 +67,12 @@ const meta: ItemMeta = {
           description: "Start with the final text, then decode again on loop. For posters and previews."
         },
         {
+          name: "replayOnHover",
+          type: "boolean",
+          default: "false",
+          description: "Decode again when the pointer enters, focus lands on the text or the link or button around it, or a finger presses it. A run already playing is not restarted. Pair with startComplete for labels."
+        },
+        {
           name: "onDone",
           type: "() => void",
           description: "Called when the text has settled."
@@ -72,7 +85,7 @@ const meta: ItemMeta = {
         {
           name: "Accessibility",
           type: "-",
-          description: "Screen readers get the full text once; the animated layer is aria-hidden. prefers-reduced-motion shows the final text. Pauses offscreen, in hidden tabs and on paused."
+          description: "Screen readers get the full text once; the animated layer is aria-hidden. prefers-reduced-motion shows the final text, and hover replays do nothing. Pauses offscreen, in hidden tabs and on paused."
         }
       ]
     }

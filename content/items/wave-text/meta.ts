@@ -11,6 +11,7 @@ const meta: ItemMeta = {
   examples: [
     { title: "Wave Text", controls: ["Variant", "Wave Bounce Scatter"], registry: ["wave-text"] },
     { title: "Text and triggers", controls: ["Text", "Long Short Emoji RTL"], registry: ["wave-text"] },
+    { title: "Flip links", controls: [], registry: ["wave-text"] },
   ],
   registry: ["wave-text"],
   props: [
@@ -18,7 +19,7 @@ const meta: ItemMeta = {
       rows: [
         { name: "text", type: "string", description: "The text. A new text starts every letter at rest. Required." },
         { name: "as", type: '"h1" | "h2" | "h3" | "h4" | "p" | "span" | "div"', default: '"span"', description: "The element to render." },
-        { name: "variant", type: '"wave" | "bounce" | "scatter"', default: '"wave"', description: "Wave rises and settles with a little tilt; bounce hops under gravity and lands with a squash; scatter knocks letters loose in a stable pseudo-random direction and pulls them home." },
+        { name: "variant", type: '"wave" | "bounce" | "scatter" | "flip"', default: '"wave"', description: "Wave rises and settles with a little tilt; bounce hops under gravity and lands with a squash; scatter knocks letters loose in a stable pseudo-random direction and pulls them home; flip rolls each letter over like a small cube to a copy of itself, once per entry, and lands it without a swing back." },
         { name: "trigger", type: '"hover" | "in-view" | "both" | "manual"', default: '"both"', description: "What starts it. In view sweeps once when 60% of the text is on screen." },
         { name: "amplitude", type: "number", default: "0.4", description: "Peak lift as a share of the font size." },
         { name: "stagger", type: "number (ms)", default: "32", description: "Delay between neighbouring letters in a ripple." },

@@ -1,12 +1,13 @@
 "use client";
-/** @registry name="wave-text" type="ui" title="Wave Text" description="Letters that ride a springy travelling wave: hovering sends a ripple out from the letter under the pointer and a sweep runs when the text scrolls into view. Wave, bounce and scatter variants; every letter is its own small spring, so motion overlaps and follows through." */
+/** @registry name="wave-text" type="ui" title="Wave Text" description="Letters that ride a springy travelling wave: hovering sends a ripple out from the letter under the pointer and a sweep runs when the text scrolls into view. Wave, bounce, scatter and flip variants; every letter is its own small spring, so motion overlaps and follows through." */
 // Adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/wave-text/wave-text.tsx via https://uiarc.dev/r/wave-text.json (fetched 2026-12-15).
+// The flip variant is adapted from danielpetho/fancy (MIT, © 2024 Daniel Petho) src/fancy/components/text/letter-3d-swap.tsx @adde0de.
 
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, type CSSProperties, type PointerEvent, type Ref } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { TEXT_GATE, hash01, useLive } from "@/components/ui/some-uiux/text-animation/text-core";
 
-export type WaveTextVariant = "wave" | "bounce" | "scatter";
+export type WaveTextVariant = "wave" | "bounce" | "scatter" | "flip";
 
 export interface WaveTextHandle {
   /** Sends a wave through the text from a letter index (default 0), travelling outward. */
@@ -17,7 +18,7 @@ export interface WaveTextProps {
   text: string;
   /** Element to render. Default "span". */
   as?: "h1" | "h2" | "h3" | "h4" | "p" | "span" | "div";
-  /** "wave" rises and settles, "bounce" hops and lands with a squash, "scatter" knocks letters loose and pulls them home. */
+  /** "wave" rises and settles, "bounce" hops and lands with a squash, "scatter" knocks letters loose and pulls them home, "flip" rolls each letter over like a small cube and lands it in place. */
   variant?: WaveTextVariant;
   /** What starts it. "both" (default) sweeps once in view and ripples on hover; "manual" only runs `play()`. */
   trigger?: "hover" | "in-view" | "both" | "manual";
@@ -60,6 +61,14 @@ const graphemes = (s: string) => (segmenter ? Array.from(segmenter.segment(s), (
  */
 const WHOLE_WORD = /[\u0590-\u08FF\u0900-\u0DFF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
 const rest = (): Body => ({ y: 0, vy: 0, x: 0, vx: 0, r: 0, vr: 0, s: 0, vs: 0, active: false });
+/**
+ * The flip cube: each letter turns about an axis half a line behind it, and its ::after is the same letter on the
+ * cube's lower face. Both faces hide their backs.
+ */
+const FLIP_CSS = `
+[data-su-text="wave-text"][data-variant="flip"] [data-su-wave-index] { position: relative; transform-style: preserve-3d; transform-origin: 50% 50% -0.55em; backface-visibility: hidden; }
+[data-su-text="wave-text"][data-variant="flip"] [data-su-wave-index]::after { content: attr(data-su-wave-char); position: absolute; inset: 0; transform-origin: 50% 50% -0.55em; transform: rotateX(-90deg); backface-visibility: hidden; }
+`;
 /** A letter in flight tints toward the lift colour; at rest it is plain text. */
 const LIFT: CSSProperties = { color: "color-mix(in oklab, var(--su-wave-color, var(--su-accent, var(--chart-1))) calc(var(--su-wave-lift, 0) * 100%), currentColor)" };
 
@@ -102,6 +111,14 @@ export function WaveText({ text, as: Tag = "span", variant = "wave", trigger = "
     const el = letters.current[i];
     if (!el) return;
     const { variant: v, amplitude: a } = config.current;
+    if (v === "flip") {
+      // A quarter turn of a small cube (FLIP_CSS): the kick turns it so its lower face, a copy of the letter, faces you,
+      // then the spring rolls the letter back up into place. Two faces, so the letter never goes missing mid-turn.
+      el.style.transform = b.active ? `perspective(4em) rotateX(${b.r.toFixed(2)}deg)` : "";
+      const turned = Math.min(1, Math.abs(b.r) / 90);
+      el.style.setProperty("--su-wave-lift", turned < 0.01 ? "0" : turned.toFixed(3));
+      return;
+    }
     let sx = 1;
     let sy = 1;
     if (v === "bounce") {
@@ -133,6 +150,12 @@ export function WaveText({ text, as: Tag = "span", variant = "wave", trigger = "
         // Set rather than add, so a pointer lingering on a letter cannot pump it higher and higher.
         b.vy = Math.min(b.vy, -a * 19 * k);
         b.vr = Math.abs(b.vr) > Math.abs(kick.dir * 90 * k) ? b.vr : kick.dir * 90 * k;
+      } else if (v === "flip") {
+        // One turn per kick; a letter still turning is left to finish. Jumping to 90° shows the copy face, so nothing moves yet.
+        if (Math.abs(b.r) < 8 && Math.abs(b.vr) < 60) {
+          b.r = 90;
+          b.vr = 0;
+        }
       } else if (v === "bounce") {
         if (b.y > -0.04 && b.vy > -1) {
           b.vy = -Math.sqrt(2 * 70 * a * 1.5) * Math.max(0.45, k);
@@ -166,6 +189,11 @@ export function WaveText({ text, as: Tag = "span", variant = "wave", trigger = "
           b.s += b.vs * h;
           b.x = 0;
           b.r = 0;
+        } else if (v === "flip") {
+          // Close to critically damped: the turn lands without swinging back past upright.
+          b.vr += (-220 * b.r - 28 * b.vr) * h;
+          b.r += b.vr * h;
+          b.x = b.vx = b.y = b.vy = b.s = b.vs = 0;
         } else {
           const k = v === "wave" ? 230 : 150;
           const c = v === "wave" ? 13 : 10.5;
@@ -280,7 +308,8 @@ export function WaveText({ text, as: Tag = "span", variant = "wave", trigger = "
     f.hovered = index;
     // Entering sends a ripple through the whole line; moving along it pushes a short swell that follows the pointer.
     if (entering) ripple(index, Infinity, 0.06);
-    else ripple(index, 2, 0.38);
+    // A flip rolls the line once per entry; following the pointer with more turns would never let it read.
+    else if (config.current.variant !== "flip") ripple(index, 2, 0.38);
   };
 
   return (
@@ -303,6 +332,11 @@ export function WaveText({ text, as: Tag = "span", variant = "wave", trigger = "
       <style href="su-text-core" precedence="default">
         {TEXT_GATE}
       </style>
+      {variant === "flip" && (
+        <style href="su-wave-flip" precedence="default">
+          {FLIP_CSS}
+        </style>
+      )}
       <span className="sr-only">{text}</span>
       {/* dir=auto isolates the letters, so a right-to-left text keeps its word order in any page direction. */}
       <span aria-hidden="true" dir="auto">
@@ -316,6 +350,7 @@ export function WaveText({ text, as: Tag = "span", variant = "wave", trigger = "
                   key={index}
                   ref={(el) => void (letters.current[index] = el)}
                   data-su-wave-index={index}
+                  data-su-wave-char={variant === "flip" ? char : undefined}
                   className="inline-block origin-[50%_88%] whitespace-pre"
                   style={LIFT}
                 >

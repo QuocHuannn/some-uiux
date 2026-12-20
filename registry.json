@@ -18412,7 +18412,7 @@
       "name": "wave-text",
       "type": "registry:ui",
       "title": "Wave Text",
-      "description": "Letters that ride a springy travelling wave: hovering sends a ripple out from the letter under the pointer and a sweep runs when the text scrolls into view. Wave, bounce and scatter variants; every letter is its own small spring, so motion overlaps and follows through.",
+      "description": "Letters that ride a springy travelling wave: hovering sends a ripple out from the letter under the pointer and a sweep runs when the text scrolls into view. Wave, bounce, scatter and flip variants, where flip rolls each letter over like a small cube; every letter is its own small spring, so motion overlaps and follows through.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
         "https://someuiux.ventrarocket.vn/r/text-animation-core.json"
@@ -19272,6 +19272,76 @@
       ]
     },
     {
+      "name": "path-marquee",
+      "type": "registry:ui",
+      "title": "Path Marquee",
+      "description": "Cards, images or chips that loop along a curve: a wave, an arc, an oval or an SVG path you draw. Each item keeps its own size and spacing, so a phone shows fewer of them rather than a pile. Items turn with the curve or stay upright, and on an oval the near side comes forward. It has a Pause button, holds under the pointer and on focus, and stops offscreen and in hidden tabs.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/marquee.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/path-marquee/path-marquee.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/path-marquee/path-marquee.tsx"
+        }
+      ]
+    },
+    {
+      "name": "media-between-text",
+      "type": "registry:ui",
+      "title": "Media Between Text",
+      "description": "A line of text whose words part to let a small image or a muted video open up between them: on hover and focus, when the line comes into view, or on your cue. The line is laid out open from the start, so the text around it never moves; only the words slide and the picture unclips.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/media-between-text/media-between-text.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/media-between-text/media-between-text.tsx"
+        }
+      ]
+    },
+    {
+      "name": "screensaver",
+      "type": "registry:ui",
+      "title": "Screensaver",
+      "description": "An element that drifts across a box and bounces off its walls, now and then landing square in a corner, like an old idle screen. Each bounce is reported, so the content can change colour or count corners. It has a Pause button, holds under the pointer and on focus, and stops offscreen and in hidden tabs.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/marquee.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/screensaver/screensaver.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/screensaver/screensaver.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pixel-trail",
+      "type": "registry:block",
+      "title": "Pixel Trail",
+      "description": "A grid of pixels that light up under the pointer, or under a dragging finger, and fade behind it in a short trail. A quick stroke leaves an unbroken line. Canvas, with no frame loop once the trail has faded.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/backgrounds-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/backgrounds/pixel-trail.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/backgrounds/pixel-trail.tsx"
+        }
+      ]
+    },
+    {
       "name": "email-input",
       "type": "registry:ui",
       "title": "Email Input",
@@ -19730,7 +19800,7 @@
       "name": "proximity-text",
       "type": "registry:ui",
       "title": "Proximity Text",
-      "description": "A line of type whose letters grow heavier as the pointer comes near and ease back as it moves away. It works with your app's own font through the weight axis, and any other variable axis the font has (width, slant, optical size) can follow as well. Every letter keeps its resting width while it thickens, so the line never reflows or rewraps.",
+      "description": "A line of type whose letters grow heavier as the pointer comes near and ease back as it moves away. It works with your app's own font through the weight axis, and any other variable axis the font has (width, slant, optical size) can follow as well. Every letter keeps its resting width while it thickens, so the line never reflows or rewraps. It can also thicken the letters one after another on hover and keyboard focus, or breathe through them in a slow, endless wave.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
         "https://someuiux.ventrarocket.vn/r/text-animation-core.json"

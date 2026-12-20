@@ -72,12 +72,23 @@ Every release of some-uiux, newest first.
   A percentage and segment rollout per environment that reads back exactly who gets the flag before it is saved.
 - **Snooze Picker** `snooze-picker`
   Put something off until later today, tomorrow, the weekend, next week or a time you pick, each preset worked out in the reader's time zone, across daylight saving changes.
+- **Path Marquee** `path-marquee`
+  Cards, images or chips that loop along a curve: a wave, an arc, an oval or an SVG path you draw; focusing an item glides it to the middle.
+- **Media Between Text** `media-between-text`
+  A line of text whose words part to let a small image or a muted video open up between them, with no layout shift.
+- **Screensaver** `screensaver`
+  An element that drifts across a box and bounces off its walls, now and then landing square in a corner.
+- **Pixel Trail** `pixel-trail`
+  A background grid of pixels that light up under the pointer or a dragging finger and fade behind it.
 
 ### Changed
 
 - **Rating** `rating` exports `RatingBreakdown`: the average with a bar per score, and rows that can filter.
 - **AI Paste Guard** `ai-paste-guard` exports `stripInvisible` from its paste scanner.
 - **Avatar** `avatar`: `AvatarGroup` takes `fan`, which parts the stack around the face you point at.
+- **Proximity Text** `proximity-text` takes `trigger="hover"` (letters thicken one after another on hover and focus) and `trigger="breathe"` (a slow, endless wave), with `stagger` and `period`.
+- **Decode Text** `decode-text` takes `replayOnHover`.
+- **Wave Text** `wave-text` takes `variant="flip"`: each letter rolls over like a small cube.
 - **Data Table** `data-table` takes `glide`: rows travel to their new place on sort, filter or search.
 - **Drawer** `drawer` takes `snapPoints`, `snap`, `defaultSnap` and `onSnapChange`: heights the sheet rests at, by drag or from the keyboard. Without `snapPoints` it works as before.
 
@@ -86,6 +97,7 @@ Every release of some-uiux, newest first.
 - **Slider** `slider`: inside a fieldset in Chromium, the thumb could vanish and drop keyboard focus when the value bubble changed; the value bubble also stays inside the slider from the first paint.
 - **Time Picker** `time-picker` reads left to right on right-to-left pages, and its arrow keys move the same way.
 - **Switch** `switch`: on right-to-left pages an "on" knob sits at the end of the track instead of sliding past it.
+- **Decode Text** `decode-text` keeps the text in order on right-to-left pages while it decodes.
 
 ## 1.5.0 (2026-12-21) - Safeguards, hard inputs, tactile controls, engagement blocks and four new templates
 
