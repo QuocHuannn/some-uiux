@@ -62,6 +62,20 @@ Every release of some-uiux, newest first.
   A grid of app-style tiles with an edit mode.
 - **Terminal Disintegrate** `terminal-disintegrate`
   Text-mode screens that burn into drifting embers and settle back together as the next screen.
+- **Email Input** `email-input`
+  An email field that reads the address back before you rely on it.
+- **Two-Step Button** `two-step-button`
+  An inline “are you sure?” with no dialog and no layout shift.
+- **Grace Send** `grace-send`
+  A Send button with a change-of-mind window before anything leaves.
+- **Bulk Scope Confirm** `bulk-scope-confirm`
+  Says exactly what a bulk action will touch before it runs.
+- **Unsaved Changes** `unsaved-changes`
+  Keeps edits from being lost on the way out.
+- **AI Paste Guard** `ai-paste-guard`
+  A prompt box that holds a paste carrying text the person could not see, such as white or zero-size text, hidden instructions or invisible characters.
+- **Git Readback** `git-readback`
+  Reads back what a destructive git command will throw away, before it runs.
 
 ### Changed
 

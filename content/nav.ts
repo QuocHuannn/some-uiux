@@ -30,6 +30,7 @@ export const NAV_STRUCTURE: NavSectionDef[] = [
       "analytics-maps",
       "chat",
       "trust-safety",
+      "safeguards",
       "answer-cards",
       "coding-agents",
       "voice",

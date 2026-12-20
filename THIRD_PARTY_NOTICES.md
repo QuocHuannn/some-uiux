@@ -64,6 +64,8 @@ follows the list.
 | [sadmann7/tablecn](https://github.com/sadmann7/tablecn) | Copyright (c) 2024 Sadman Sakib | data-grid |
 | [kuratlielia/uiarc](https://github.com/kuratlielia/uiarc) (free items only) | Copyright (c) 2026 Elia Kuratli | streamgraph, brush-chart, waffle-chart, slope-chart, ridgeline, treemap, scrub-input, money-input, shortcut-recorder, inline-edit, form-field, expanding-search, morph-select, chip-group, billing-toggle, multi-select, choice-cards (gliding ring), elastic-slider, ruler-slider, range-histogram-slider, wave-text, slot-text, in-view-title, confirm-morph, icon-morph, action-swap, copy-button, button-group, floating-button-group, expanding-button-group, swipe-actions, tree-table, expandable-card, toast (stack, update by id), scroller (overlay scrollbars), text-clamp (glide), plan-comparison, comparison-table, status-dot (shapes, morphing label) |
 | [kyh/uicapsule](https://github.com/kyh/uicapsule) | Copyright (c) 2023 Kaiyu Hsu | pattern-unlock, widget-stack, nearby-radar, capture-flash, swipe-back, jiggle-grid, terminal-disintegrate |
+| [Tusharkhadde/Bollard-UI](https://github.com/Tusharkhadde/Bollard-UI) | Copyright (c) 2026 Tushar Khadde | email-input, grace-send, two-step-button, bulk-scope-confirm, ai-paste-guard, git-readback (force push and reset --hard readbacks) |
+| [aidankmcalister/sureui](https://github.com/aidankmcalister/sureui) | Copyright (c) 2026 Aidan McAlister | unsaved-changes |
 
 ```
 Permission is hereby granted, free of charge, to any person obtaining a copy

@@ -681,6 +681,13 @@ export const GROUPS: GroupMeta[] = [
       "delivery-tracker",
       "seat-map",
       "redacted-text",
+      "email-input",
+      "two-step-button",
+      "grace-send",
+      "bulk-scope-confirm",
+      "unsaved-changes",
+      "ai-paste-guard",
+      "git-readback",
       "release-path",
       "reply-wall",
       "response-stats",
@@ -1807,6 +1814,20 @@ export const GROUPS: GroupMeta[] = [
       "activity-graph",
       "deploy-run",
       "live-activity-pills"
+    ]
+  },
+  {
+    slug: "safeguards",
+    title: "Safeguards",
+    description: "Catch a mistake before it lands: a misspelt email address, a message sent too soon, a bulk change wider than meant, hidden text in a paste, unsaved work, a git command that throws away commits.",
+    items: [
+      "email-input",
+      "two-step-button",
+      "grace-send",
+      "bulk-scope-confirm",
+      "unsaved-changes",
+      "ai-paste-guard",
+      "git-readback"
     ]
   },
   {

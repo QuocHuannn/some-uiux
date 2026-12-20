@@ -18929,6 +18929,159 @@
       ]
     },
     {
+      "name": "email-input",
+      "type": "registry:ui",
+      "title": "Email Input",
+      "description": "An email field that catches a mistyped mailbox domain (gmial.con, hotmial.com, yaho.com) and structural slips (two @, a stray dot) before the confirmation mail bounces, and offers a one-tap fix that marks exactly which letters change. While the domain is still being typed it offers matching domains in a list. It never rewrites the address on its own and never blocks the form.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-field.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-floating.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/email-input/email-input.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/email-input/email-input.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/email-input/email-domains.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/email-input/email-domains.ts"
+        }
+      ]
+    },
+    {
+      "name": "grace-send",
+      "type": "registry:ui",
+      "title": "Grace Send",
+      "description": "A Send button with a change-of-mind window before anything leaves: pressing it starts a short countdown on a draining ring, Cancel or Escape stops it with nothing sent, Send now skips the wait. The window runs off a deadline, so re-renders and a throttled background tab cannot stretch or skip it; closing the tab mid-countdown asks first; a double press cannot cancel by accident.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/grace-send/grace-send.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/grace-send/grace-send.tsx"
+        }
+      ]
+    },
+    {
+      "name": "two-step-button",
+      "type": "registry:ui",
+      "title": "Two-Step Button",
+      "description": "An inline “are you sure?” with no dialog and no layout shift: the first press arms the button, which turns solid red with a draining timer bar; a second press in that window confirms. It disarms on timeout, Escape, leaving the button or hiding the tab, ignores a second press that lands too soon (a double click or a held Enter), and keeps one width through every state so the second press lands where the first did.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/two-step-button/two-step-button.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/two-step-button/two-step-button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "bulk-scope-confirm",
+      "type": "registry:ui",
+      "title": "Bulk Scope Confirm",
+      "description": "Says exactly what a bulk action will touch before it runs: this page or everything matching (starting on the smaller scope), the count in one plain sentence, the risky subsets named (“including 12 you don’t own”), a breakdown and the first few items. If more items start matching while it is open, Confirm locks until the new count is accepted.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/bulk-scope-confirm/bulk-scope-confirm.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/bulk-scope-confirm/bulk-scope-confirm.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ai-paste-guard",
+      "type": "registry:ui",
+      "title": "AI Paste Guard",
+      "description": "A prompt box that reads the rich-text flavour of every paste and holds it when it carries text the person could not see: white or zero-size text, HTML comments, off-screen elements, instructions in alt text, invisible Unicode tag characters. It shows what the model would also read, marks phrasing aimed at an AI, and offers to paste only the visible text, everything, or nothing, with Undo.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-field.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ai-paste-guard/ai-paste-guard.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ai-paste-guard/ai-paste-guard.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ai-paste-guard/paste-scan.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ai-paste-guard/paste-scan.ts"
+        }
+      ]
+    },
+    {
+      "name": "git-readback",
+      "type": "registry:ui",
+      "title": "Git Readback",
+      "description": "Reads back what a destructive git command will throw away before it runs. ForcePushReadback lists the remote commits a force push drops, marks other people’s work and protected branches, builds a --force-with-lease command pinned to the tip you saw, and asks for the branch name only when someone else’s work is at stake. DiscardReadback reads git status for reset --hard, clean, checkout or restore of paths and stash drop: edited files with line counts, untracked and ignored files (keys first), commits the branch moves past, what stays, and Stash first.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/checkbox.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-field.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/git-readback/git-readback.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/git-readback/git-readback.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/git-readback/force-push.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/git-readback/force-push.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/git-readback/git-loss.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/git-readback/git-loss.ts"
+        }
+      ]
+    },
+    {
+      "name": "unsaved-changes",
+      "type": "registry:ui",
+      "title": "Unsaved Changes",
+      "description": "Keeps edits from being lost on the way out: useUnsavedChanges asks before a reload or tab close, and its confirmLeave() opens a dialog (Keep editing, Discard, Save) before any navigation you start, resolving true when it is fine to go. UnsavedBar is the save bar that rises while there are changes, nudges when a leave was stopped, shows the saved state, and hands focus back to the field you came from when it goes.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/dialog.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/unsaved-changes/unsaved-changes.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/unsaved-changes/unsaved-changes.tsx"
+        }
+      ]
+    },
+    {
       "name": "ai-translate",
       "type": "registry:ui",
       "title": "AI Translate",
