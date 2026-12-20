@@ -22,6 +22,11 @@ const meta: ItemMeta = {
       registry: [
         "data-table"
       ],
+    },
+    {
+      title: "Rows that travel when sorted",
+      controls: ["Glide", "On Off", "Sort"],
+      registry: ["data-table"],
     }
   ],
   registry: [
@@ -127,6 +132,12 @@ const meta: ItemMeta = {
           description: "Extra classes for one row, for example an enter animation on a row that just arrived."
         },
         {
+          name: "glide",
+          type: "boolean",
+          default: "false",
+          description: "Rows travel from their old place to their new one when the order changes (a sort, a filter, a search), so the eye can follow a row. Paged and scrolling tables; not virtualised rows. Reduced motion: rows just appear in their new order."
+        },
+        {
           name: "footer",
           type: "\"calculate\" | \"static\" | false",
           default: "false",
@@ -146,9 +157,14 @@ const meta: ItemMeta = {
     "Searches every column marked searchable, and filters with `filterBar`: one chip per column with a `variant`, a select that counts rows per value, a number range, a date range or text, or a `filterRow` of fields.",
     "Selects rows with a checkbox column when `selectable` is set, Shift-click picks a range, and `bulkActions` adds a bar with the count, your buttons, a clear button and Esc.",
     "Pages the rows with `pageSize` and `pageSizes`, or with `pageSize` false it scrolls inside `maxHeight` and only renders the rows in view above `virtualizeAbove`.",
-    "Switches density between compact, default and roomy, hides columns from a Columns menu, and shows built-in `loading` and `empty` states."
+    "Switches density between compact, default and roomy, hides columns from a Columns menu, and shows built-in `loading` and `empty` states.",
+    "With `glide`, rows that stay on screen glide to their new place on the kit's glide curve (transform only, interruptible mid-glide); a pure reorder skips the body fade, and rows that newly appear keep it."
   ],
-  states: [],
+  states: [
+    { state: "Sort with glide", moves: "Each row that stays on screen glides from its old place to its new one", timing: "410ms, glide" },
+    { state: "New result", moves: "The body fades from 40% to full", timing: "120ms" },
+    { state: "Reduced motion", moves: "Rows and results appear in place", timing: "0ms" }
+  ],
   worksWith: [],
   notes: [],
   whenToUse: [],

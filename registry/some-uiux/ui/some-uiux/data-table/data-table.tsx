@@ -1,8 +1,9 @@
 "use client";
 /** @registry name="data-table" type="ui" title="Data table" description="A real <table> with multi-sort, filters and search, range selection, column visibility, density, pagination or virtualised rows." */
+/* The `glide` row reorder is adapted from ddoemonn/interior (MIT, © 2026 ozzy) components/interior/sortable-table.tsx @c4ff60a. */
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
-import { EASE, MOTION, MotionStyle, SwapText, TickNumber, prefersReducedMotion } from "@/lib/some-uiux/motion";
+import { EASE, MOTION, MotionStyle, SwapText, TickNumber, prefersReducedMotion, useFlip } from "@/lib/some-uiux/motion";
 import { Button } from "../button";
 import { Checkbox } from "../checkbox";
 import { Input } from "../input";
@@ -133,6 +134,12 @@ export interface DataTableProps<T> {
   /** Extra classes for one row, e.g. an enter animation for a row that just arrived. Return undefined for none. */
   rowClassName?: (row: T) => string | undefined;
   /**
+   * Rows travel from their old place to their new one when the order changes (a sort, a filter, a search), so the
+   * eye can follow a row instead of re-reading the table. Off for virtualised rows. Reduced motion: rows just appear
+   * in their new order. Default false.
+   */
+  glide?: boolean;
+  /**
    * A footer row under the body with one value per column, over every row that passes the search and filters.
    * "calculate": each cell is a small menu to pick Sum, Average, Min, Max, Count or Unique (numbers get all six,
    * other columns Count and Unique), starting from the column's `aggregate`. "static": only the columns with an
@@ -233,6 +240,7 @@ export function DataTable<T>({
   footer = false,
   aggregates: aggregatesProp,
   onAggregatesChange,
+  glide = false,
   className,
 }: DataTableProps<T>) {
   const id = useId();
@@ -298,22 +306,31 @@ export function DataTable<T>({
 
   /* A changed result fades in (opacity only, 120ms): keyed by the result and by what produced it, so a no-op filter, a page change, a re-render and streamed rows play nothing, and never on first render. */
   const tbodyRef = useRef<HTMLTableSectionElement>(null);
+  const virtual = !paged && sorted.length > virtualizeAbove;
+  // With glide, rows that stay travel to their new place (FLIP); the body fade is kept only for a change in which rows show.
+  const gliding = glide && !virtual && !loading;
+  useFlip(tbodyRef, { selector: ":scope > tr[data-su-flip]", disabled: !gliding });
   const resultKey = useMemo(() => sorted.map(getRowId).join("\u0001"), [sorted, getRowId]);
   const inputsKey = useMemo(() => JSON.stringify([query, filters, typed, sort, [...hidden]]), [query, filters, typed, sort, hidden]);
-  const seen = useRef({ resultKey, inputsKey });
+  const shownKey = useMemo(() => (pg ? pg.rows.map(getRowId).join("\u0001") : resultKey), [pg, getRowId, resultKey]);
+  const seen = useRef({ resultKey, inputsKey, shownKey });
   useEffect(() => {
     const prev = seen.current;
-    seen.current = { resultKey, inputsKey };
+    seen.current = { resultKey, inputsKey, shownKey };
     if (loading || prev.resultKey === resultKey || prev.inputsKey === inputsKey || prefersReducedMotion()) return;
+    if (gliding) {
+      // The same rows on screen in a new order: the glide says it all.
+      const before = new Set(prev.shownKey.split("\u0001"));
+      const ids = shownKey.split("\u0001");
+      if (ids.length === before.size && ids.every((rid) => before.has(rid))) return;
+    }
     tbodyRef.current?.animate?.([{ opacity: 0.4 }, { opacity: 1 }], { duration: MOTION.fast, easing: EASE.out });
-  }, [resultKey, inputsKey, loading]);
+  }, [resultKey, inputsKey, shownKey, loading, gliding]);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- typed and rowFilter can be new objects from props each render, so this cannot be compared during render
     setPage(0);
   }, [query, filters, typed, rowFilter, size]);
   const pageRows = pg ? pg.rows : sorted;
-
-  const virtual = !paged && sorted.length > virtualizeAbove;
   const rowH = ROW_HEIGHT[density];
   const scrollRef = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
@@ -560,6 +577,7 @@ export function DataTable<T>({
                 return (
                   <tr
                     key={rid}
+                    data-su-flip={gliding ? rid : undefined}
                     aria-rowindex={virtual ? rowIndexBase + i + 2 : undefined}
                     aria-selected={selectable ? sel : undefined}
                     onClick={onRowClick ? () => onRowClick(row) : undefined}

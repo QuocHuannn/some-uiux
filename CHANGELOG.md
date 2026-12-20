@@ -44,11 +44,20 @@ Every release of some-uiux, newest first.
   A regular expression field that explains errors in plain words, warns about patterns that can hang, and tests live against your text in a worker it can stop.
 - **Weekly Hours** `weekly-hours`
   Opening or working hours per weekday, with split shifts, overnight ranges, overlap checks and copy to every day with Undo.
+- **Floating Label** `floating-label`
+  A text field whose label never goes away: it rests where the value goes and rises to the edge on focus, with no jump for autofilled or prefilled values.
+- **Value Flash** `value-flash`
+  Marks a number at the moment it changes, with a direction mark and words, never by colour alone.
+- **Hide On Scroll** `hide-on-scroll`
+  A toolbar that slides away while you read down and comes back on scroll up or keyboard focus, with `useHideOnScroll` for the page's own scroll.
+- **Press Depth** `press-depth`
+  A physical press for any control: it sinks and leans toward where you pressed, keeping the control's own role and focus ring.
 
 ### Changed
 
 - **Rating** `rating` exports `RatingBreakdown`: the average with a bar per score, and rows that can filter.
 - **AI Paste Guard** `ai-paste-guard` exports `stripInvisible` from its paste scanner.
+- **Data Table** `data-table` takes `glide`: rows travel to their new place on sort, filter or search.
 - **Drawer** `drawer` takes `snapPoints`, `snap`, `defaultSnap` and `onSnapChange`: heights the sheet rests at, by drag or from the keyboard. Without `snapPoints` it works as before.
 
 ## 1.5.0 (2026-12-21) - Safeguards, hard inputs, tactile controls, engagement blocks and four new templates

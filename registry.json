@@ -19020,6 +19020,73 @@
       ]
     },
     {
+      "name": "floating-label",
+      "type": "registry:ui",
+      "title": "Floating Label",
+      "description": "A text field whose label never disappears: it rests where the value will go and, once the field has focus or a value, glides and shrinks to the top edge, inside the field or above it, so the hint, the placeholder and the value all get room. Driven by CSS alone, so autofill, server render and controlled values land right with no flash; a reserved line under the field swaps hint and error without shifting the form.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-field.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/floating-label/floating-label.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/floating-label/floating-label.tsx"
+        }
+      ]
+    },
+    {
+      "name": "value-flash",
+      "type": "registry:ui",
+      "title": "Value Flash",
+      "description": "Marks a number that just changed, in a stat or a table cell: the new value rolls in from the direction it moved, a soft tint flashes behind it and an up or down triangle says which way, so the change reads without relying on colour. Tones for figures where up is good, where down is good or where neither is; reduced motion shows the mark and the value without movement, and an opt-in polite announcement reads the settled value.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/value-flash/value-flash.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/value-flash/value-flash.tsx"
+        }
+      ]
+    },
+    {
+      "name": "hide-on-scroll",
+      "type": "registry:ui",
+      "title": "Hide On Scroll",
+      "description": "A toolbar that gets out of the way while you read: it slides off as you scroll down, comes back the moment you scroll up, and stays put near the top, while a hairline under it appears once content runs beneath. Keyboard focus moving into the bar always brings it back. A scroll region with a top or bottom bar, plus useHideOnScroll for the page's own header.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/hide-on-scroll/hide-on-scroll.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/hide-on-scroll/hide-on-scroll.tsx"
+        }
+      ]
+    },
+    {
+      "name": "press-depth",
+      "type": "registry:ui",
+      "title": "Press Depth",
+      "description": "A press you can feel, wrapped around any control: the control stands on a thin plinth and sinks onto it while held, tilting a few degrees toward where the finger or pointer landed, then springs back on release. Sliding off while held lifts it, Space and Enter press it from the keyboard, disabled controls stay flat, and reduced motion keeps the sink without the tilt or the travel.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/press-depth/press-depth.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/press-depth/press-depth.tsx"
+        }
+      ]
+    },
+    {
       "name": "email-input",
       "type": "registry:ui",
       "title": "Email Input",
