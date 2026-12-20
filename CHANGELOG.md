@@ -48,6 +48,20 @@ Every release of some-uiux, newest first.
   A landing page for a house rented by the week, set like an architect's sheet.
 - **Timetable Landing** `template-timetable-landing`
   The marketing page of a service that runs AI agents stop by stop, set out like a railway timetable.
+- **Pattern Unlock** `pattern-unlock`
+  A grid of dots joined in one stroke to unlock something, with number and arrow keys and a pattern that is never read out.
+- **Widget Stack** `widget-stack`
+  Several small cards kept in the space of one.
+- **Nearby Radar** `nearby-radar`
+  Send something to a person or a device close by.
+- **Swipe Back** `swipe-back`
+  A detail screen you can drag back from its edge while seeing where you will land.
+- **Capture Flash** `capture-flash`
+  The moment a picture of the screen is taken.
+- **Jiggle Grid** `jiggle-grid`
+  A grid of app-style tiles with an edit mode.
+- **Terminal Disintegrate** `terminal-disintegrate`
+  Text-mode screens that burn into drifting embers and settle back together as the next screen.
 
 ### Changed
 

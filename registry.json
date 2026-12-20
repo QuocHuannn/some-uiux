@@ -18745,6 +18745,190 @@
       ]
     },
     {
+      "name": "pattern-unlock",
+      "type": "registry:ui",
+      "title": "Pattern Unlock",
+      "description": "A grid of dots joined in one stroke to unlock something. The line glows behind the finger, every dot it catches swells and ripples, and a dot jumped over on a straight run is caught as well. A wrong pattern turns red and shakes; a right one turns green. Keyboard users link dots with the number keys or the arrows and Space, and screen readers only ever hear how many dots are linked.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/pattern-unlock/pattern-unlock.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/pattern-unlock/pattern-unlock.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-pattern-ripple": {
+          "from": {
+            "opacity": "0.55",
+            "transform": "scale(0.4)"
+          },
+          "to": {
+            "opacity": "0",
+            "transform": "scale(2.4)"
+          }
+        }
+      }
+    },
+    {
+      "name": "widget-stack",
+      "type": "registry:ui",
+      "title": "Widget Stack",
+      "description": "Several small cards kept in the space of one. They roll through a vertical page flip: the card on top tips back and rises out while the next swings up from below on a light spring. Swipe it up or down and the card follows the finger and leans; let go past a short pull or with a flick and it turns. Dots beside it jump to any card, arrow keys page it when focused, and it can advance on its own until someone touches it.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/widget-stack/widget-stack.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/widget-stack/widget-stack.tsx"
+        }
+      ]
+    },
+    {
+      "name": "nearby-radar",
+      "type": "registry:ui",
+      "title": "Nearby Radar",
+      "description": "Send something to a person or a device close by. Pulses spread from you in the middle and whoever is found pops in around the rings. Tap someone and a progress ring wraps their picture while the rest dim; it closes into a tick once the transfer is done, or turns red if it drops. Tap the same person again while it is sending to cancel. Plug in your own async send, with an abort signal, or leave it out for a simulated one.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/nearby-radar/nearby-radar.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/nearby-radar/nearby-radar.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-radar-pulse": {
+          "from": {
+            "opacity": "0.5",
+            "transform": "translate(-50%, -50%) scale(1)"
+          },
+          "to": {
+            "opacity": "0",
+            "transform": "translate(-50%, -50%) scale(var(--su-radar-reach, 5))"
+          }
+        },
+        "@keyframes su-radar-arrive": {
+          "from": {
+            "opacity": "0",
+            "transform": "scale(0.5)"
+          }
+        },
+        "@keyframes su-radar-fill": {
+          "from": {
+            "stroke-dashoffset": "var(--su-radar-c)"
+          }
+        }
+      }
+    },
+    {
+      "name": "capture-flash",
+      "type": "registry:ui",
+      "title": "Capture Flash",
+      "description": "The moment a picture of the screen is taken. A white flash, then the whole surface shrinks on a spring into a framed thumbnail in a bottom corner, where it waits a few seconds and slides out on its own. Swipe it towards its edge to send it away sooner, press it to open the shot, or use its small close button. Wrap any surface: a poster, a receipt, a chart someone wants to keep.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/capture-flash/capture-flash.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/capture-flash/capture-flash.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-capture-flash": {
+          "from": {
+            "opacity": "0.9"
+          },
+          "to": {
+            "opacity": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "swipe-back",
+      "type": "registry:ui",
+      "title": "Swipe Back",
+      "description": "A detail screen you can drag back from its edge while seeing where you will land. Pull from the start edge and the screen shrinks a little in your hand and follows the finger, while the screen underneath grows back to full size and brightens. A round arrow rides along and fills in once the pull is far enough; let go there, or flick, and it goes, let go early and it springs home. The back button and Escape take the same path, and the parent can refuse a back, for unsaved changes say.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/swipe-back/swipe-back.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/swipe-back/swipe-back.tsx"
+        }
+      ]
+    },
+    {
+      "name": "jiggle-grid",
+      "type": "registry:ui",
+      "title": "Jiggle Grid",
+      "description": "A grid of app-style tiles with an edit mode. Hold a tile, or press Edit, and every tile starts to wobble and grows a small remove badge; drag one and the rest glide aside to make room, and the same hold can go straight into the drag. Done, Escape or a press on the empty space around the tiles ends it. Keyboard users move between tiles with the arrows, pick one up with Space, carry it with the arrows and put it down again, and hear each new position.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/jiggle-grid/jiggle-grid.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/jiggle-grid/jiggle-grid.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-jiggle": {
+          "0%, 100%": {
+            "transform": "rotate(calc(var(--su-jiggle-angle, 2deg) * -1))"
+          },
+          "50%": {
+            "transform": "rotate(var(--su-jiggle-angle, 2deg))"
+          }
+        },
+        "@keyframes su-jiggle-badge": {
+          "from": {
+            "opacity": "0",
+            "transform": "scale(0)"
+          }
+        }
+      }
+    },
+    {
+      "name": "terminal-disintegrate",
+      "type": "registry:ui",
+      "title": "Terminal Disintegrate",
+      "description": "Text-mode screens drawn from box-drawing glyphs that burn into drifting embers and settle back together as the next screen. It is a scrubber: drag across it, or use the arrow keys, and the debris flies forwards or backwards along the same paths, so a screen can be pulled apart and put back at any speed. Left alone it sweeps through every screen and back until someone takes over. Give it any number of screens as plain lines of text.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/terminal-disintegrate/terminal-disintegrate.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/terminal-disintegrate/terminal-disintegrate.tsx"
+        }
+      ]
+    },
+    {
       "name": "ai-translate",
       "type": "registry:ui",
       "title": "AI Translate",
