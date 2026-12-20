@@ -18929,6 +18929,97 @@
       ]
     },
     {
+      "name": "streak-card",
+      "type": "registry:ui",
+      "title": "Streak Card",
+      "description": "A streak summary card that encourages without pressure: the current run with rolling digits, where today stands (done, still open or a rest day), this week as rings, the longest run, a running total and the rest days in the bank as moons. A rest day can cover today in one press and be taken back; a short guide folds open. StreakBadge is the compact version for a header or profile: flame, count and unit, quiet grey while today is open.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/streak-calendar.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/streak-card/streak-card.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/streak-card/streak-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "milestone-grid",
+      "type": "registry:ui",
+      "title": "Milestone Grid",
+      "description": "A collection of milestones as medals: earned ones in bronze, silver, gold or your accent with the date, locked ones in grey with a ring and a count of how far along they are, hidden ones kept a surprise. A summary bar counts what is earned, filter chips rearrange the grid with a glide, a medal that is earned while you watch pops in and its ring fills, and each medal can open its details. MilestoneBadge is one medal tile on its own.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/milestone-unlocked.json",
+        "https://someuiux.ventrarocket.vn/r/filter-grid.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/milestone-grid/milestone-grid.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/milestone-grid/milestone-grid.tsx"
+        }
+      ]
+    },
+    {
+      "name": "leaderboard-rankings",
+      "type": "registry:ui",
+      "title": "Leaderboard Rankings",
+      "description": "A ranked list of people that keeps your own place in view: rank, a quiet movement mark (up in green, down in grey, never red, or New), avatar, name and score with rolling digits. The top of the board and the rows around you show; the stretches between fold into a Show ranks 6–19 row that opens in place. In a scrolling box your row sticks to the edge instead of scrolling away; rows glide when the standings change, ties share a rank, and a change to your place is read once.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/leaderboard-podium.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/leaderboard-rankings/leaderboard-rankings.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/leaderboard-rankings/leaderboard-rankings.tsx"
+        }
+      ]
+    },
+    {
+      "name": "points-levels-timeline",
+      "type": "registry:ui",
+      "title": "Points Levels Timeline",
+      "description": "Levels of a points system on a vertical rail: each level with its icon, name, what it unlocks, its point range and its sub-levels, and a summary of your points, your level and the points to the next one, in plain words. The rail fills to exactly where you are, measured from the real rows rather than assumed even; when points arrive the fill grows, a level you reach pops its node, and the new level is read once.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/points-levels-timeline/points-levels-timeline.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/points-levels-timeline/points-levels-timeline.tsx"
+        }
+      ]
+    },
+    {
+      "name": "points-boost",
+      "type": "registry:ui",
+      "title": "Points Boost",
+      "description": "A callout for a time-limited points multiplier that informs without rushing: the multiplier as a tile, what it applies to, and when it runs in the reader's own time zone (Starts Saturday at 9:00 AM, Until 9:00 PM tonight, about 3 hours left, Ended yesterday). No ticking seconds, no red and no pulsing; the words update each minute and at midnight, a start or end while the page is open is read once, and it can be dismissed in one press.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/points-boost/points-boost.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/points-boost/points-boost.tsx"
+        }
+      ]
+    },
+    {
       "name": "email-input",
       "type": "registry:ui",
       "title": "Email Input",

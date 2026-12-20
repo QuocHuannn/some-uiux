@@ -693,6 +693,11 @@ export const GROUPS: GroupMeta[] = [
       "streak-calendar",
       "milestone-unlocked",
       "leaderboard-podium",
+      "streak-card",
+      "milestone-grid",
+      "leaderboard-rankings",
+      "points-levels-timeline",
+      "points-boost",
       "release-path",
       "reply-wall",
       "response-stats",
@@ -1893,8 +1898,13 @@ export const GROUPS: GroupMeta[] = [
     description: "Gentle ways to show progress and celebrate it: a streak that forgives rest days, a milestone moment you can close in one press, and a podium that announces changes once.",
     items: [
       "streak-calendar",
+      "streak-card",
       "milestone-unlocked",
-      "leaderboard-podium"
+      "milestone-grid",
+      "leaderboard-podium",
+      "leaderboard-rankings",
+      "points-levels-timeline",
+      "points-boost"
     ]
   },
   {
