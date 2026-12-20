@@ -122,8 +122,9 @@ export interface SliderProps<T extends SliderValue = number> {
 }
 
 const SIZE = {
-  sm: { track: "h-1", thumb: "size-3.5", pad: "px-[7px]", height: "h-4", tick: "size-[3px]" },
-  md: { track: "h-1.5", thumb: "size-4.5", pad: "px-[9px]", height: "h-5", tick: "size-1" },
+  // `half`: half the thumb in px, the same as `pad`, so a thumb at either end stays inside the slider's box.
+  sm: { track: "h-1", thumb: "size-3.5", pad: "px-[7px]", half: 7, height: "h-4", tick: "size-[3px]" },
+  md: { track: "h-1.5", thumb: "size-4.5", pad: "px-[9px]", half: 9, height: "h-5", tick: "size-1" },
 };
 
 const EASE = "duration-(--su-dur) ease-(--su-ease-out) motion-reduce:transition-none";
@@ -273,7 +274,8 @@ export function Slider<T extends SliderValue = number>({
           disabled ? "cursor-not-allowed" : "cursor-pointer",
         )}
       >
-        <div ref={track} className={cn("relative w-full rounded-full bg-[color-mix(in_srgb,var(--foreground)_11%,transparent)]", s.track)}>
+        {/* A size container, so the value bubble can measure itself against the track (cqw) and stay inside the slider. */}
+        <div ref={track} className={cn("@container relative w-full rounded-full bg-[color-mix(in_srgb,var(--foreground)_11%,transparent)]", s.track)}>
           <span
             aria-hidden="true"
             className="absolute inset-y-0 rounded-full bg-primary"
@@ -339,17 +341,26 @@ export function Slider<T extends SliderValue = number>({
                     {thumbName}
                   </span>
                 )}
+                {/* Centred over the thumb, but slid inward near either end so it never leaves the slider's box (a
+                    clipping parent or the screen edge would cut it): its left edge stays at or after the box's start,
+                    its right edge at or before the box's end. The outer span only places it, so the slide does not
+                    animate behind a drag; the inner one fades and lifts. */}
                 <span
                   aria-hidden="true"
-                  className={cn(
-                    "pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-[7px] bg-foreground px-1.5 py-0.5 text-[11.5px] font-medium tabular-nums text-background shadow-[0_2px_8px_rgb(0_0_0/0.18)]",
-                    "transition-[opacity,translate] duration-(--su-dur-fast) ease-(--su-ease-out)",
-                    EASE,
-                    showTip ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0",
-                  )}
+                  className="pointer-events-none absolute bottom-full left-1/2 mb-2"
+                  style={{ translate: `clamp(${-s.half}px - ${pct}cqw, -50%, 100cqw + ${s.half}px - ${pct}cqw - 100%) 0` }}
                 >
-                  {/* A key or a click rolls the number to its new value; a drag shows it plainly, it changes too often to roll. */}
-                  {dragging === i ? formatValue(v) : <Odometer value={v} format={formatValue} ms={MOTION.base} />}
+                  <span
+                    className={cn(
+                      "block whitespace-nowrap rounded-[7px] bg-foreground px-1.5 py-0.5 text-[11.5px] font-medium tabular-nums text-background shadow-[0_2px_8px_rgb(0_0_0/0.18)]",
+                      "transition-[opacity,translate] duration-(--su-dur-fast) ease-(--su-ease-out)",
+                      EASE,
+                      showTip ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0",
+                    )}
+                  >
+                    {/* A key or a click rolls the number to its new value; a drag shows it plainly, it changes too often to roll. */}
+                    {dragging === i ? formatValue(v) : <Odometer value={v} format={formatValue} ms={MOTION.base} />}
+                  </span>
                 </span>
               </span>
             );

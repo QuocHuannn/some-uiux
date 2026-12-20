@@ -5,6 +5,7 @@ import { createContext, useId, useEffect, useMemo, useState, type ReactNode } fr
 import { SiteHeader, type NavEntry, type NavMegaItem } from "@/components/ui/some-uiux/blocks/site/site-header";
 import { CommandMenu, type CommandAction, type CommandItem } from "@/components/ui/some-uiux/command-menu/command-menu";
 import { rankItems } from "@/components/ui/some-uiux/command-menu/command-utils";
+import { ThemeToggle } from "@/components/ui/some-uiux/theme-toggle";
 import { Tooltip } from "@/components/ui/some-uiux/tooltip";
 import { PicFallback, Thumb } from "@/components/landing/wall/thumb";
 import { NextLink } from "@/components/docs/next-link";
@@ -76,6 +77,30 @@ function TemplatePreview({ item, templates }: { item: NavMegaItem | undefined; t
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/** The mobile menu's extra rows: the theme switch and, when there is one, the repository link the bar drops on phones. */
+function DrawerExtra({ repoUrl }: { repoUrl?: string }) {
+  return (
+    <div className="grid gap-2">
+      <ThemeRow />
+      {repoUrl && (
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-[14px] text-muted-foreground">Source</span>
+          <a
+            href={repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="some-uiux on GitHub"
+            className="inline-flex h-10 items-center gap-1.5 rounded-[11px] bg-muted px-3.5 text-[13.5px] font-medium text-foreground outline-none hover:bg-[color-mix(in_srgb,var(--foreground)_10%,transparent)] focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:h-12"
+          >
+            <GithubIcon />
+            GitHub
+          </a>
+        </div>
+      )}
     </div>
   );
 }
@@ -156,7 +181,8 @@ export function SiteTopBar({ leading, currentHref, templates, counts, onSearch, 
   return (
     <SiteHeader
       leading={leading}
-      brand={<Mark />}
+      // Under 340px the docs' Pages button leaves no room for the name beside the logo (the link is still named).
+      brand={<Mark wordClassName={leading ? "max-[340px]:sr-only" : undefined} />}
       brandHref="/"
       brandLabel="some-uiux"
       nav={nav}
@@ -167,12 +193,17 @@ export function SiteTopBar({ leading, currentHref, templates, counts, onSearch, 
         router.push(href === "/docs" ? "/docs/introduction" : href);
       }}
       search={{ onOpen: onSearch, label: "Search docs", shortcut: mac ? ["⌘", "K"] : ["Ctrl", "K"] }}
-      theme={{ value: theme, onChange: setSiteTheme }}
-      drawerExtra={<ThemeRow />}
+      drawerExtra={<DrawerExtra repoUrl={repoUrl} />}
       actions={
         <>
+          {/* Theme and GitHub leave the bar below 640px, as the header's Sign in and call to action do: the drawer has
+              both, and with 44px touch targets the docs' Pages button, the logo, search, the account and the menu
+              button already fill a phone's width. */}
+          <span className="hidden sm:inline-flex">
+            <ThemeToggle theme={theme} onThemeChange={(t) => setSiteTheme(t === "dark" ? "dark" : "light")} size="md" className="pointer-coarse:min-h-11 pointer-coarse:min-w-11" />
+          </span>
           {repoUrl && (
-            <Tooltip content="GitHub">
+            <Tooltip content="GitHub" className="hidden sm:inline-flex">
               <a
                 href={repoUrl}
                 target="_blank"

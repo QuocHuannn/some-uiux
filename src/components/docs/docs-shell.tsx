@@ -89,8 +89,9 @@ export function DocsShell({ nav, templates, counts, repoUrl, footer, children }:
           leading={
             <>
               {/* A word beside the icon, so it reads apart from the menu button at the other end of the bar. */}
-              <SidebarTrigger className="md:hidden" label="Pages: open navigation" look="field">
-                Pages
+              {/* Under 380px the word would push the bar past the screen, so it goes and the button is a 44px square. */}
+              <SidebarTrigger className="md:hidden max-[380px]:pointer-coarse:[&_button]:px-3.5" label="Pages: open navigation" look="field">
+                <span className="max-[380px]:sr-only">Pages</span>
               </SidebarTrigger>
               {/* Only while the sidebar is hidden on a wide screen: brings it back, beside the logo, clear of the page. */}
               <SidebarReveal />

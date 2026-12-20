@@ -111,6 +111,8 @@ const meta: ItemMeta = {
     "Morphs with the View Transitions API, and grows the dialog from the card's box with a transform and a fade where it is missing.",
     "Opens a native modal dialog, so focus moves in and is trapped and the page behind is inert.",
     "Closes on Escape, on a click on the backdrop and from the close button, and returns focus to the card.",
+    "Follows a finger pulled down from its top on a touch screen and closes past 30% of its height or on a quick flick, like Sheet and Drawer; a shorter pull springs back, and a pull while its content is scrolled scrolls it instead.",
+    "Opens at the top with focus on the title when its first control would sit below the fold, so a short screen never opens it scrolled past the image.",
     "Names the dialog by its title and describes it by its description, and marks the card with aria-haspopup, aria-expanded and aria-controls.",
     "Hides the card while the dialog is open without shifting the layout, takes `open` and `onOpenChange` for a controlled dialog, and opens and closes at once with reduced motion."
   ],
@@ -136,8 +138,13 @@ const meta: ItemMeta = {
       timing: "320ms / 240ms, ease out"
     },
     {
+      state: "Pulled down (touch)",
+      moves: "The dialog follows the finger and the backdrop fades; released, it closes or springs back",
+      timing: "follows the finger, 280ms spring back"
+    },
+    {
       state: "Reduced motion",
-      moves: "The dialog opens and closes at once",
+      moves: "The dialog opens and closes at once; a pull still follows the finger and springs back at once",
       timing: "0ms"
     }
   ],

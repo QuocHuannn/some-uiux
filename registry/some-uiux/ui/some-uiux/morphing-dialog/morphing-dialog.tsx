@@ -1,5 +1,5 @@
 "use client";
-/** @registry name="morphing-dialog" type="ui" title="Morphing Dialog" description="A card that grows into a modal dialog and shrinks back into place: the card's frame, image, title and subtitle travel to their places in the dialog with the View Transitions API, with a transform-and-fade fallback. A native modal dialog, so focus is trapped, Escape and a backdrop click close it, the page behind is inert and focus returns to the card. Instant with reduced motion." */
+/** @registry name="morphing-dialog" type="ui" title="Morphing Dialog" description="A card that grows into a modal dialog and shrinks back into place: the card's frame, image, title and subtitle travel to their places in the dialog with the View Transitions API, with a transform-and-fade fallback. A native modal dialog, so focus is trapped, Escape and a backdrop click close it, the page behind is inert and focus returns to the card. On touch, pull it down to close. Instant with reduced motion." */
 
 // Adapted from ibelick/motion-primitives (MIT, © 2024 ibelick) components/core/morphing-dialog.tsx @120f64f.
 // The upstream animates shared layout with the motion library; this rewrite uses View Transitions and WAAPI.
@@ -19,7 +19,10 @@
  * while the dialog is open, so it reads as one object that moved, and the layout never shifts.
  *
  * The dialog is a native modal <dialog>: focus moves in and is trapped, the page behind is inert, Escape and a
- * click on the backdrop close it, and focus returns to the trigger. With reduced motion it opens and closes at once.
+ * click on the backdrop close it, and focus returns to the trigger. On a touch screen it also follows a finger
+ * pulled down from its top (when its content is scrolled to the top) and closes past 30% of its height or on a
+ * quick flick, like the kit's Sheet and Drawer; a shorter pull springs back. With reduced motion it opens and
+ * closes at once.
  */
 import {
   createContext,
@@ -40,6 +43,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { EASE, MOTION, decideRelease, releaseVelocity, rubberBand } from "@/lib/some-uiux/motion-utils";
 import { useReducedMotion } from "../illustrations/use-in-view";
 
 type Side = "trigger" | "dialog";
@@ -60,6 +64,8 @@ interface MorphingDialogContextValue {
   setPresent: (part: "title" | "desc", on: boolean) => void;
   triggerRef: RefObject<HTMLButtonElement | null>;
   dialogRef: RefObject<HTMLDialogElement | null>;
+  /** True from the moment the dialog starts to close until it next opens. */
+  hiding: () => boolean;
   request: (open: boolean) => void;
   /** The dialog closed by itself (a form with method="dialog", a second Escape): bring the state in line. */
   closed: () => void;
@@ -136,6 +142,8 @@ export function MorphingDialog({ children, open: controlled, onOpenChange }: Mor
     changeRef.current = onOpenChange;
   });
   const anim = useRef<Animation[]>([]);
+  const hidingRef = useRef(false);
+  const hiding = useCallback(() => hidingRef.current, []);
 
   const openRef = useRef(false);
   const commit = useCallback((next: boolean) => {
@@ -169,11 +177,30 @@ export function MorphingDialog({ children, open: controlled, onOpenChange }: Mor
     const d = dialogRef.current;
     const t = triggerRef.current;
     if (!d || d.open) return;
+    hidingRef.current = false;
+    // A drag that closed it last time leaves the dialog where the finger let go.
+    d.style.removeProperty("translate");
+    d.style.removeProperty("--su-md-pull");
     const enter = () => {
       commit(true);
       if (!d.open) d.showModal();
-      // showModal() focuses the first focusable element; prefer one marked data-autofocus.
-      d.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+      // showModal() focuses the first focusable element; prefer one marked data-autofocus. When that first control
+      // sits below the fold (a short screen), the dialog would open scrolled past its image and title: start at the
+      // top instead, with focus on the title, as the ARIA dialog pattern advises for long content.
+      const auto = d.querySelector<HTMLElement>("[data-autofocus]");
+      if (auto) auto.focus();
+      else if (d.scrollTop > 0) {
+        const title = d.querySelector<HTMLElement>("h2[data-slot='morphing-dialog-title']");
+        if (title) {
+          // Focusable for this once only (a lasting tabindex would make showModal pick the title every time).
+          if (!title.hasAttribute("tabindex")) {
+            title.tabIndex = -1;
+            title.addEventListener("blur", () => title.removeAttribute("tabindex"), { once: true });
+          }
+          title.focus({ preventScroll: true });
+          d.scrollTop = 0;
+        }
+      }
     };
     const vt = reducedRef.current ? null : viewTransition();
     if (reducedRef.current || !t) return enter();
@@ -199,6 +226,7 @@ export function MorphingDialog({ children, open: controlled, onOpenChange }: Mor
     const d = dialogRef.current;
     const t = triggerRef.current;
     if (!d || !d.open) return;
+    hidingRef.current = true;
     const leave = () => {
       commit(false);
       if (d.open) d.close();
@@ -275,10 +303,11 @@ export function MorphingDialog({ children, open: controlled, onOpenChange }: Mor
       setPresent,
       triggerRef,
       dialogRef,
+      hiding,
       request,
       closed,
     }),
-    [open, side, morphing, base, present, setPresent, request, closed],
+    [open, side, morphing, base, present, setPresent, hiding, request, closed],
   );
 
   return <MorphingDialogContext.Provider value={value}>{children}</MorphingDialogContext.Provider>;
@@ -290,25 +319,26 @@ export type MorphingDialogTriggerProps = Omit<ButtonHTMLAttributes<HTMLButtonEle
 
 /** The card that opens the dialog: a button. Put the shared parts in it; do not nest other buttons or links. */
 export function MorphingDialogTrigger({ className, style, onClick, children, ...rest }: MorphingDialogTriggerProps) {
-  const ctx = useMorphingDialog();
+  // Destructured: the refs go straight to `ref`, and the other fields are not read through an object holding refs.
+  const { triggerRef, open, dialogId, request } = useMorphingDialog();
   const shared = useShared("frame", "trigger");
   return (
     <SideContext.Provider value="trigger">
       <button
         {...rest}
-        ref={ctx.triggerRef}
+        ref={triggerRef}
         type="button"
         data-slot="morphing-dialog-trigger"
         aria-haspopup="dialog"
-        aria-expanded={ctx.open}
-        aria-controls={ctx.dialogId}
+        aria-expanded={open}
+        aria-controls={dialogId}
         onClick={(e) => {
           onClick?.(e);
-          if (!e.defaultPrevented) ctx.request(true);
+          if (!e.defaultPrevented) request(true);
         }}
         className={cn("relative cursor-pointer overflow-hidden rounded-2xl border bg-card text-left text-card-foreground", focusRing, className)}
         // Hidden while open: the card has moved into the dialog. Opacity keeps its place, so nothing shifts.
-        style={{ ...style, ...shared, ...(ctx.open ? { opacity: 0 } : null) }}
+        style={{ ...style, ...shared, ...(open ? { opacity: 0 } : null) }}
       >
         {children}
       </button>
@@ -322,35 +352,149 @@ export interface MorphingDialogContentProps extends Omit<HTMLAttributes<HTMLDial
   children: ReactNode;
 }
 
+/** Fields, sliders and anything marked data-su-no-drag keep their own touch gestures. */
+const NO_DRAG = "input, textarea, select, [contenteditable=''], [contenteditable='true'], [role='slider'], [data-su-no-drag]";
+
+/**
+ * Pull down to close, on touch: a vertical pull that starts while the dialog (and any scroller under the finger) is
+ * scrolled to the top moves the dialog with the finger and fades the backdrop; anything else scrolls as usual. The
+ * release closes it past 30% of its height or on a downward flick (decideRelease, as Sheet and SheetStack), else it
+ * springs back. Touch events, not pointer events: the browser would take a pointer over for scrolling and cancel it.
+ */
+function usePullToClose(open: boolean, dialogRef: RefObject<HTMLDialogElement | null>, hiding: () => boolean, request: (open: boolean) => void) {
+  const reduced = useReducedMotion();
+  const reducedRef = useRef(reduced);
+  const requestRef = useRef(request);
+  useEffect(() => {
+    reducedRef.current = reduced;
+    requestRef.current = request;
+  });
+  useEffect(() => {
+    const d = dialogRef.current;
+    if (!open || !d) return;
+    type Pull = { id: number; x0: number; y0: number; mode: "idle" | "drag" | "pass"; origin: number; dy: number; samples: { x: number; t: number }[]; target: Element };
+    let pull: Pull | null = null;
+    let back: Animation | null = null;
+    let timer = 0;
+    const put = (dy: number) => {
+      const y = dy >= 0 ? dy : -rubberBand(-dy, 28);
+      d.style.translate = `0 ${y.toFixed(1)}px`;
+      d.style.setProperty("--su-md-pull", String(Math.min(1, Math.max(0, dy) / (d.offsetHeight || 1))));
+    };
+    const springBack = () => {
+      const from = d.style.translate;
+      d.style.removeProperty("translate");
+      d.style.removeProperty("--su-md-pull");
+      if (!reducedRef.current && from && typeof d.animate === "function") back = d.animate([{ translate: from }, { translate: "0 0" }], { duration: MOTION.slow, easing: EASE.glide });
+    };
+    // A scroller between the finger and the dialog that is not at its top: the pull scrolls it instead.
+    const scrolledAbove = (from: Element) => {
+      for (let el: Element | null = from; el && el !== d; el = el.parentElement) {
+        if (el.scrollTop > 0 && el.scrollHeight > el.clientHeight) return true;
+      }
+      return d.scrollTop > 0;
+    };
+    const start = (e: TouchEvent) => {
+      if (e.touches.length !== 1 || hiding()) {
+        pull = null;
+        return;
+      }
+      const t = e.touches[0]!;
+      const target = e.target as Element;
+      // A finger on the backdrop (it lands on the <dialog> itself, outside its box) taps to close; it never drags.
+      const r = d.getBoundingClientRect();
+      const onBackdrop = target === d && (t.clientX < r.left || t.clientX > r.right || t.clientY < r.top || t.clientY > r.bottom);
+      if (onBackdrop || target.closest?.(NO_DRAG)) {
+        pull = null;
+        return;
+      }
+      back?.cancel();
+      pull = { id: t.identifier, x0: t.clientX, y0: t.clientY, mode: "idle", origin: t.clientY, dy: 0, samples: [{ x: t.clientY, t: e.timeStamp }], target };
+    };
+    const move = (e: TouchEvent) => {
+      const p = pull;
+      const t = p && [...e.changedTouches].find((c) => c.identifier === p.id);
+      if (!p || !t || p.mode === "pass") return;
+      if (p.mode === "idle") {
+        const dx = t.clientX - p.x0;
+        const dy = t.clientY - p.y0;
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        if (Math.abs(dx) > Math.abs(dy) || dy < 0 || scrolledAbove(p.target)) {
+          p.mode = "pass";
+          return;
+        }
+        // Counted from here, so the dialog does not jump by the slop.
+        p.mode = "drag";
+        p.origin = t.clientY;
+      }
+      e.preventDefault();
+      p.dy = t.clientY - p.origin;
+      p.samples.push({ x: t.clientY, t: e.timeStamp });
+      if (p.samples.length > 8) p.samples.shift();
+      put(p.dy);
+    };
+    const end = (e: TouchEvent) => {
+      const p = pull;
+      if (!p || ![...e.changedTouches].some((c) => c.identifier === p.id)) return;
+      pull = null;
+      if (p.mode !== "drag") return;
+      const v = releaseVelocity(p.samples, e.timeStamp);
+      if (e.type === "touchend" && p.dy > 0 && decideRelease({ offset: p.dy, velocity: v, size: d.offsetHeight, threshold: 0.3, flickSpeed: 0.5 }) === 1) {
+        // It closes from where the finger let go (the morph starts there). A controlled parent that keeps it open
+        // gets it back in place.
+        requestRef.current(false);
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          if (d.open && !hiding()) springBack();
+        }, MOTION.slow);
+      } else springBack();
+    };
+    d.addEventListener("touchstart", start, { passive: true });
+    d.addEventListener("touchmove", move, { passive: false });
+    d.addEventListener("touchend", end);
+    d.addEventListener("touchcancel", end);
+    return () => {
+      d.removeEventListener("touchstart", start);
+      d.removeEventListener("touchmove", move);
+      d.removeEventListener("touchend", end);
+      d.removeEventListener("touchcancel", end);
+      window.clearTimeout(timer);
+      back?.cancel();
+    };
+  }, [open, dialogRef, hiding]);
+}
+
 /** The dialog: a native modal <dialog> with the shared parts, the description and a close button. */
 export function MorphingDialogContent({ className, style, children, onClick, ...rest }: MorphingDialogContentProps) {
-  const ctx = useMorphingDialog();
+  const { open, dialogRef, hiding, request, closed, dialogId, hasTitle, titleId, hasDesc, descId } = useMorphingDialog();
   const shared = useShared("frame", "dialog");
+  usePullToClose(open, dialogRef, hiding, request);
   return (
     <SideContext.Provider value="dialog">
       <dialog
         {...rest}
-        ref={ctx.dialogRef}
-        id={ctx.dialogId}
+        ref={dialogRef}
+        id={dialogId}
         data-slot="morphing-dialog"
         data-su-md=""
-        aria-labelledby={ctx.hasTitle ? ctx.titleId : undefined}
-        aria-describedby={ctx.hasDesc ? ctx.descId : undefined}
+        aria-labelledby={hasTitle ? titleId : undefined}
+        aria-describedby={hasDesc ? descId : undefined}
         onCancel={(e) => {
           e.preventDefault();
-          ctx.request(false);
+          request(false);
         }}
-        onClose={ctx.closed}
+        onClose={closed}
         onClick={(e) => {
           onClick?.(e);
           // A click on the backdrop lands on the dialog element itself, outside its box.
           if (e.target !== e.currentTarget) return;
           const r = e.currentTarget.getBoundingClientRect();
-          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) ctx.request(false);
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) request(false);
         }}
         className={cn(
           "m-auto max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100%-2rem))] overflow-y-auto overscroll-contain rounded-3xl border bg-popover p-0 text-popover-foreground shadow-[0_24px_64px_-16px_rgb(0_0_0/0.35)]",
-          "backdrop:bg-black/40",
+          // The backdrop fades as the dialog is pulled down (--su-md-pull, 0 to 1).
+          "backdrop:bg-black/40 backdrop:opacity-[calc(1-var(--su-md-pull,0)*0.6)]",
           className,
         )}
         style={{ ...style, ...shared }}
@@ -392,7 +536,8 @@ export function MorphingDialogTitle({ className, style, ...rest }: MorphingDialo
     setPresent("title", true);
     return () => setPresent("title", false);
   }, [inDialog, setPresent]);
-  if (inDialog) return <h2 {...rest} id={ctx.titleId} data-slot="morphing-dialog-title" className={cn("w-fit text-lg font-semibold tracking-tight", className)} style={{ ...style, ...shared }} />;
+  // outline-none: the dialog may focus its title when it opens (see show); it is never a Tab stop.
+  if (inDialog) return <h2 {...rest} id={ctx.titleId} data-slot="morphing-dialog-title" className={cn("w-fit text-lg font-semibold tracking-tight outline-none", className)} style={{ ...style, ...shared }} />;
   return <span {...rest} data-slot="morphing-dialog-title" className={cn("block w-fit font-medium", className)} style={{ ...style, ...shared }} />;
 }
 

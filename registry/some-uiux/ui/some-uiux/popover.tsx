@@ -11,19 +11,43 @@ const TABBABLE = "button:not([disabled]), [href], input:not([disabled]), select:
 const tabbables = (root: ParentNode) => [...root.querySelectorAll<HTMLElement>(TABBABLE)].filter((el) => el.getClientRects().length > 0);
 
 /**
- * Whether `node` sits in a popover opened from inside `panel` (a picker in a popover form), at any depth: such a
- * panel lives at the end of <body>, outside `panel`, but belongs to it.
+ * The floating layer `el` sits in: a fixed-position panel portalled to the end of <body> or of an open modal
+ * <dialog> (useFloating's portal hosts), as every kit popover, menu, listbox and picker panel is. Null for the page.
+ */
+function floatingLayer(el: Element): HTMLElement | null {
+  for (let n: HTMLElement | null = el instanceof HTMLElement ? el : el.parentElement; n; n = n.parentElement) {
+    const host = n.parentElement;
+    if (host && (host === document.body || (host instanceof HTMLDialogElement && host.open))) return getComputedStyle(n).position === "fixed" ? n : null;
+  }
+  return null;
+}
+
+/** The control outside `layer` that opened it: its aria-controls names the layer or an element in it (a menu's list). */
+function openerOf(layer: HTMLElement): Element | null {
+  for (const el of document.querySelectorAll("[aria-controls]")) {
+    if (layer.contains(el)) continue;
+    for (const id of el.getAttribute("aria-controls")!.split(/\s+/)) {
+      const target = id ? document.getElementById(id) : null;
+      if (target && layer.contains(target)) return el;
+    }
+  }
+  return null;
+}
+
+/**
+ * Whether `node` sits in a floating panel opened from inside `panel`, at any depth: a popover, a Menu and its
+ * submenus, a combobox list or a picker opened from a control in the popover. Such a panel lives at the end of
+ * <body>, outside `panel`, but belongs to it, so a press in it is not an outside press. A node in `panel` itself
+ * is not nested.
  */
 export function inNestedPanel(node: Node | null, panel: HTMLElement | null): boolean {
   if (!node || !panel) return false;
   let el: Element | null = node instanceof Element ? node : node.parentElement;
   for (let depth = 0; el && depth < 8; depth++) {
-    const nested: HTMLElement | null = el.closest("[data-su-popover]");
-    if (!nested || nested === panel) return false;
-    const opener = document.querySelector(`[aria-controls="${CSS.escape(nested.id)}"]`);
-    if (!opener) return false;
-    if (panel.contains(opener)) return true;
-    el = opener;
+    if (panel.contains(el)) return depth > 0;
+    const layer = floatingLayer(el);
+    if (!layer) return false;
+    el = openerOf(layer);
   }
   return false;
 }

@@ -1,5 +1,8 @@
-/** The logo (public/brand/logo.svg) in theme colours, as in the docs header, with the name beside it. */
-export const Mark = () => (
+/**
+ * The logo (public/brand/logo.svg) in theme colours, as in the docs header, with the name beside it; `wordClassName`
+ * styles the name (e.g. hides it, still read, where the bar is too narrow).
+ */
+export const Mark = ({ wordClassName }: { wordClassName?: string }) => (
   <span className="flex items-center gap-2.5 font-semibold tracking-[-0.01em]">
     <svg viewBox="0 0 64 64" aria-hidden="true" className="size-[26px] shrink-0">
       <rect width="64" height="64" rx="16" className="fill-foreground" />
@@ -8,7 +11,7 @@ export const Mark = () => (
       <rect x="26" y="26" width="24" height="24" rx="6.5" className="fill-background" />
       <path d="M38 31.5c.5 3.2 2.3 5 5.5 5.5-3.2.5-5 2.3-5.5 5.5-.5-3.2-2.3-5-5.5-5.5 3.2-.5 5-2.3 5.5-5.5z" fill="#7C6CFF" />
     </svg>
-    some-uiux
+    <span className={wordClassName}>some-uiux</span>
   </span>
 );
 

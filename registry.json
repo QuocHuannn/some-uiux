@@ -5494,9 +5494,10 @@
       "name": "morphing-dialog",
       "type": "registry:ui",
       "title": "Morphing Dialog",
-      "description": "A card that grows into a modal dialog and shrinks back into place: the card's frame, image, title and subtitle travel to their places in the dialog with the View Transitions API, with a transform-and-fade fallback. A native modal dialog, so focus is trapped, Escape and a backdrop click close it, the page behind is inert and focus returns to the card. Instant with reduced motion.",
+      "description": "A card that grows into a modal dialog and shrinks back into place: the card's frame, image, title and subtitle travel to their places in the dialog with the View Transitions API, with a transform-and-fade fallback. A native modal dialog, so focus is trapped, Escape and a backdrop click close it, the page behind is inert and focus returns to the card. On touch, pull it down to close. Instant with reduced motion.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
         "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
       ],
       "files": [

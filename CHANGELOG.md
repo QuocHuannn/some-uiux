@@ -65,6 +65,15 @@ Every release of some-uiux, newest first.
 - **Voice Session** `voice-session` no longer reads out what the person said or what the agent spoke aloud; only text-only agent replies (`spoken: false`) are announced.
 - **SDK Quickstart** `sdk-quickstart` takes an optional `apiKey` step: create a key in place and it fills every snippet, with a key file that wraps at phone width.
 - **Upgrade Gate** `upgrade-gate` takes an optional `usage`: the gate opens on a limit with an allowance meter that says Used up in words and numbers, and after the upgrade shows how much the new plan leaves. Back to Starter in the plan switcher now keeps keyboard focus on the selected model.
+- **Morphing Dialog** `morphing-dialog`: pull it down to close on touch screens, like Sheet and Drawer. On short screens it opens at the top with focus on its title.
+
+### Fixed
+
+- Docs pages no longer scroll sideways on phones: below 640px the header's theme and GitHub buttons move into the menu, and the Pages button and logo name compact on very narrow screens.
+- **Slider** `slider`: the value bubble slides inward at either end of the range instead of overflowing the slider.
+- **Popover** `popover`: a Menu, list or picker opened from inside it no longer closes it when you choose an item.
+- Docs: example control rows stack under their labels on phones and scroll sideways, keeping the focused control in view, instead of squeezing segmented options into each other.
+- **Data Grid** `data-grid` example: emptying the Undo or Redo history moves focus to the other button instead of dropping it.
 
 ## 1.4.0 (2026-12-17) - Playful controls and loaders, text effects, cursor surfaces and AI product blocks
 

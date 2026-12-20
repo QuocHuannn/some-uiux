@@ -2,7 +2,7 @@
 
 import { createColumnHelper } from "@tanstack/react-table";
 import { CopyIcon, KeyboardIcon, Redo2Icon, Trash2Icon, Undo2Icon } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Toggle } from "@/components/ui/some-uiux/toggle-group";
 import { DataGrid } from "@/components/ui/some-uiux/data-grid/data-grid";
@@ -31,6 +31,8 @@ export default function DataGridExample() {
   const [readOnly, setReadOnly] = useState(false);
   const [rtl, setRtl] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const undoRef = useRef<HTMLButtonElement>(null);
+  const redoRef = useRef<HTMLButtonElement>(null);
   const filterFn = useMemo(() => getFilterFn<EvalCase>(), []);
 
   const columns = useMemo(
@@ -113,6 +115,15 @@ export default function DataGridExample() {
     initialState: { columnPinning: { start: ["select"], end: ["actions"] } },
   });
 
+  // The button that just emptied its stack disables under focus; hand focus to its twin, which that press enabled
+  // (after the next paint, once the twin is no longer disabled).
+  const step = (which: "undo" | "redo") => {
+    if (which === "undo") table.undo();
+    else table.redo();
+    const spent = which === "undo" ? !table.getCanUndo() : !table.getCanRedo();
+    if (spent) requestAnimationFrame(() => (which === "undo" ? redoRef : undoRef).current?.focus());
+  };
+
   return (
     <div className="flex w-full min-w-0 flex-col gap-3" dir={rtl ? "rtl" : "ltr"}>
       <div role="toolbar" aria-label="Grid tools" className="flex flex-wrap items-center gap-1.5">
@@ -124,8 +135,8 @@ export default function DataGridExample() {
           <table.Subscribe selector={(state) => state.undoRedo}>
             {() => (
               <>
-                <Button variant="ghost" size="sm" aria-label="Undo" disabled={!table.getCanUndo()} onClick={() => table.undo()} icon={<Undo2Icon />} />
-                <Button variant="ghost" size="sm" aria-label="Redo" disabled={!table.getCanRedo()} onClick={() => table.redo()} icon={<Redo2Icon />} />
+                <Button ref={undoRef} variant="ghost" size="sm" aria-label="Undo" disabled={!table.getCanUndo()} onClick={() => step("undo")} icon={<Undo2Icon />} />
+                <Button ref={redoRef} variant="ghost" size="sm" aria-label="Redo" disabled={!table.getCanRedo()} onClick={() => step("redo")} icon={<Redo2Icon />} />
               </>
             )}
           </table.Subscribe>

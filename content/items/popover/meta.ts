@@ -55,6 +55,7 @@ const meta: ItemMeta = {
     "Opens a floating panel from one trigger element that takes onClick and a ref, and wires aria-expanded, aria-controls and aria-haspopup onto it.",
     "Renders the panel in a portal with fixed positioning, flips to the other side when there is no room, and follows side and align.",
     "Closes on Escape, which also keeps an enclosing dialog open, and on a pointer press outside, then returns focus to the trigger.",
+    "Treats a Menu, popover, list or picker opened from a control inside it as part of it: choosing a menu row closes only the menu, and Escape closes the innermost panel first.",
     "Moves focus to the first control when the panel is placed, or to the panel itself; focusOnOpen false leaves focus alone for a hover-opened panel.",
     "Keeps the Tab order as if the panel sat right after the trigger: tabbing past its last control closes it and lands on the next element on the page.",
     "Works controlled with open and onOpenChange, and names the dialog through aria-label."

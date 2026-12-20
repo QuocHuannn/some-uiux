@@ -143,7 +143,7 @@ const meta: ItemMeta = {
     "Snaps every value to the step grid that starts at min, so a step of 0.1 gives 0.3 and not 0.30000000000000004.",
     "Moves by pointer drag or a click on the track, picking the closest thumb, and by key: arrows one step, PageUp and PageDown by largeStep, Home and End to the ends.",
     "Calls onValueChange on every change and onValueCommit once per gesture, on release or after each key press.",
-    "Shows tick marks with optional labels, a value bubble over the thumb while dragging or on keyboard focus or always, and a readout next to the label that formatValue controls.",
+    "Shows tick marks with optional labels, a value bubble over the thumb while dragging or on keyboard focus or always, and a readout next to the label that formatValue controls. Near either end the bubble slides inward, so it never leaves the slider's box.",
     "Names each range thumb for screen readers through thumbLabels, and submits one hidden input per thumb when name is set."
   ],
   states: [
