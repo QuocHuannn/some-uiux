@@ -19,6 +19,14 @@ const meta: ItemMeta = {
       registry: [
         "tool-beam"
       ],
+    },
+    {
+      title: "Records",
+      controls: ["Speed", "Motion"],
+      registry: [
+        "tool-beam",
+        "segmented-control"
+      ],
     }
   ],
   registry: [
@@ -70,6 +78,18 @@ const meta: ItemMeta = {
           description: "Hold every beam."
         },
         {
+          name: "records",
+          type: "boolean | { start?, label?, locale? }",
+          default: "off",
+          description: "Replaces the pulses with individual records: rings on the inbound beams, filled squares on the outbound ones, and a running total in the hub's pill. start is the first value of that total, label the noun after it (\"records\"), locale its digit grouping (\"en-US\")."
+        },
+        {
+          name: "right[].share",
+          type: "number",
+          default: "1",
+          description: "With records: the fraction of hub output a right tool gets, 0 to 1. At 0.25 it receives records 4, 8, 12 and so on, and its tile is tagged \"1 in 4\"."
+        },
+        {
           name: "Interaction",
           type: "-",
           description: "Hover or focus a tool to bring its beam forward; click it (aria-pressed) to pause that beam."
@@ -77,7 +97,7 @@ const meta: ItemMeta = {
         {
           name: "Motion",
           type: "-",
-          description: "CSS only (transform, opacity, stroke-dashoffset). Pauses offscreen, in hidden tabs and on paused; prefers-reduced-motion shows a still, composed frame."
+          description: "CSS only (transform, opacity, stroke-dashoffset); with records, one frame loop moves the records and writes the count. Pauses offscreen, in hidden tabs and on paused; prefers-reduced-motion shows a still, composed frame."
         }
       ]
     }
@@ -88,7 +108,8 @@ const meta: ItemMeta = {
     "Replaces the default stacked-layers mark with your own logo through `hub`, and names it with `hubLabel` for the accessible label.",
     "Shows a pill under the hub that reads \"N connected\" by default and takes any text through `caption`.",
     "Brings a beam forward on hover or focus of its tool and dims the others, and the beam pulses faster while it is focused.",
-    "Turns each tool into a button with `aria-pressed`, so a click or Enter pauses that one beam and marks the tool with a small pause badge."
+    "Turns each tool into a button with `aria-pressed`, so a click or Enter pauses that one beam and marks the tool with a small pause badge.",
+    "With `records`, the left tools take turns emitting one record each; it rides its beam at constant speed, eased at both ends, and on reaching the hub raises the total and gives the hub a small bump. Each right tool then gets a copy unless its `share` skips this one, and a held tool is left out in both directions until resumed."
   ],
   states: [
     {
@@ -122,8 +143,13 @@ const meta: ItemMeta = {
       timing: "none, at once"
     },
     {
+      state: "Records (opt-in)",
+      moves: "Hollow dots travel in, the hub bumps and the count rises, solid squares travel out and the receiving tool bumps",
+      timing: "one record per beam each period, eased per leg"
+    },
+    {
       state: "Reduced motion",
-      moves: "The loops are removed and the tile scale stops",
+      moves: "The loops are removed and the tile scale stops; with records the scene freezes with a ring part way along every live inbound beam and a square on every live outbound one",
       timing: "0ms"
     }
   ],
@@ -147,7 +173,8 @@ const meta: ItemMeta = {
   notes: [],
   whenToUse: [
     "Feature sections about integrations: your product in the middle, the tools it connects around it.",
-    "Landing pages where hovering a tool should highlight its connection."
+    "Landing pages where hovering a tool should highlight its connection.",
+    "With `records`, a routing or sync story: everything coming in is tallied in one place, and some outputs see every item while others see a fraction."
   ],
   whenNotToUse: [
     "A plain list of supported tools: a logo grid reads faster.",

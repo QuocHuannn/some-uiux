@@ -1,16 +1,31 @@
 "use client";
 /** @registry name="tool-beam" type="ui" title="Tool beam" description="Your product between the tools it connects, with data flowing along curved beams; hover to focus, click to pause." */
 
-import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { initials } from "@/lib/some-uiux/status";
 import { toolIcon } from "@/lib/some-uiux/icons/tool-icons";
-import { cubicPath, hueAt, type Pt } from "./illust-utils";
+import { cubic, cubicPath, hueAt, type Pt } from "./illust-utils";
 import { MOTION_GATE, useLive } from "./use-in-view";
 
 export interface BeamTool {
   name: string;
   icon?: ReactNode;
+  /**
+   * Right-side tools with `records` only: the fraction of hub output delivered here, 0 to 1 (default 1). At 0.25 the
+   * tool gets records 4, 8, 12 and so on, and a "1 in 4" tag appears under its tile.
+   */
+  share?: number;
+}
+
+/** Opt-in record flow: discrete records replace the beam pulses and the hub counts them. */
+export interface BeamRecords {
+  /** Initial value of the counter. Default 0. */
+  start?: number;
+  /** Noun shown beside the number in the hub's pill. Default "records". */
+  label?: string;
+  /** Locale for the count's digit grouping. Default "en-US", so the server and the browser agree. */
+  locale?: string;
 }
 
 export interface ToolBeamProps {
@@ -27,6 +42,12 @@ export interface ToolBeamProps {
   /** Playback speed. 1 = a pulse every 2.4s per beam. */
   speed?: number;
   paused?: boolean;
+  /**
+   * Draw individual records instead of pulses. Inbound beams carry rings, the hub counts each arrival in its pill, and
+   * outbound beams carry filled squares to the right tools (thinned by `share`). A held tool neither sends nor
+   * receives. `true` uses the defaults.
+   */
+  records?: boolean | BeamRecords;
   className?: string;
 }
 
@@ -50,6 +71,8 @@ export interface BeamSeat {
   at: Pt;
   /** Path from the tool to the hub's edge. */
   d: string;
+  /** The cubic's four points, in drawing order (left: tool to hub, right: hub to tool). */
+  pts: [Pt, Pt, Pt, Pt];
 }
 
 /**
@@ -66,7 +89,7 @@ export function beamLayout(left: number, right: number): BeamSeat[] {
       const edge = { x: HUB.x + dir * 38, y: HUB.y + off * 0.18 };
       const mid = (at.x + edge.x) / 2;
       const p: [Pt, Pt, Pt, Pt] = dir < 0 ? [at, { x: mid, y: at.y }, { x: mid, y: edge.y }, edge] : [edge, { x: mid, y: edge.y }, { x: mid, y: at.y }, at];
-      return { side: dir < 0 ? "left" : "right", at, d: cubicPath(...p) } as BeamSeat;
+      return { side: dir < 0 ? "left" : "right", at, d: cubicPath(...p), pts: p } as BeamSeat;
     });
   };
   return [...side(left, -1), ...side(right, 1)];
@@ -96,14 +119,227 @@ function HubGlyph() {
 
 const pct = (p: Pt): CSSProperties => ({ left: `${(p.x / W) * 100}%`, top: `${(p.y / H) * 100}%` });
 
+/* ── Records (opt-in) ── */
+
+/** Pool sizes: enough for four sources and four destinations at any speed, since a record's trip scales with the period. */
+const IN_POOL = 10;
+const OUT_POOL = 20;
+const easeInOut = (u: number) => 0.5 - Math.cos(Math.PI * Math.min(1, Math.max(0, u))) / 2;
+/** "1 in 4" for even fractions, a percentage otherwise. */
+const shareTag = (s: number) => (Math.abs(1 / s - Math.round(1 / s)) < 0.02 ? `1 in ${Math.round(1 / s)}` : `${Math.round(s * 100)}%`);
+const shareOf = (t: BeamTool) => (t.share !== undefined && Number.isFinite(t.share) ? Math.min(1, Math.max(0, t.share)) : 1);
+
+/** 41 points along a beam with their cumulative distance, so `pointOn` can map a fraction of length to a position. */
+interface Leg {
+  pts: Pt[];
+  lens: number[];
+}
+function legOf(p: [Pt, Pt, Pt, Pt]): Leg {
+  const pts: Pt[] = [];
+  const lens: number[] = [];
+  let total = 0;
+  for (let i = 0; i <= 40; i++) {
+    const q = cubic(...p, i / 40);
+    const prev = pts[i - 1];
+    if (prev) total += Math.hypot(q.x - prev.x, q.y - prev.y);
+    pts.push(q);
+    lens.push(total);
+  }
+  return { pts, lens };
+}
+function pointOn(leg: Leg, u: number): Pt {
+  const total = leg.lens[leg.lens.length - 1] ?? 0;
+  const want = Math.min(1, Math.max(0, u)) * total;
+  let i = 1;
+  while (i < leg.lens.length - 1 && (leg.lens[i] ?? 0) < want) i++;
+  const a = leg.pts[i - 1] ?? leg.pts[0]!;
+  const b = leg.pts[i] ?? a;
+  const la = leg.lens[i - 1] ?? 0;
+  const span = (leg.lens[i] ?? la) - la || 1;
+  const f = (want - la) / span;
+  return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
+}
+
+interface FlowConfig {
+  inKeys: string[];
+  outKeys: string[];
+  inLegs: Leg[];
+  outLegs: Leg[];
+  shares: number[];
+  held: Set<string>;
+  focus: string | null;
+  period: number;
+  start: number;
+  locale: string;
+}
+
+/**
+ * Record scheduler. Its clock advances by at most 64ms a frame (a hidden tab never jumps). Left tools emit in turn;
+ * an arrival at the hub bumps the counter and spawns one copy per right tool whose share admits it. A fixed set of
+ * pooled SVG nodes is positioned by attribute writes, so the component itself re-renders only on prop or state changes.
+ */
+class RecordFlow {
+  private cfg: FlowConfig = { inKeys: [], outKeys: [], inLegs: [], outLegs: [], shares: [], held: new Set(), focus: null, period: 2.4, start: 0, locale: "en-US" };
+  private t = 0;
+  private nextAt = 0;
+  private k = 0;
+  private m = 0;
+  private count = 0;
+  private shown = "";
+  private inbound: { src: number; born: number }[] = [];
+  private outbound: { dst: number; born: number }[] = [];
+  private dots: SVGElement[] = [];
+  private squares: SVGElement[] = [];
+  private counter: HTMLElement | null = null;
+  private hub: HTMLElement | null = null;
+  private tiles = new Map<string, HTMLElement>();
+  private raf = 0;
+  private last = 0;
+  private warm = false;
+  private fmt = new Intl.NumberFormat("en-US");
+
+  bind(root: HTMLElement | null) {
+    if (!root) return;
+    this.dots = [...root.querySelectorAll<SVGElement>("[data-record=in]")];
+    this.squares = [...root.querySelectorAll<SVGElement>("[data-record=out]")];
+    this.counter = root.querySelector<HTMLElement>("[data-record-count]");
+    this.hub = root.querySelector<HTMLElement>("[data-record-hub]");
+    this.tiles = new Map([...root.querySelectorAll<HTMLElement>("[data-tool]")].map((el) => [el.dataset.tool ?? "", el]));
+  }
+
+  configure(next: FlowConfig) {
+    const shape = next.inKeys.join("|") !== this.cfg.inKeys.join("|") || next.outKeys.join("|") !== this.cfg.outKeys.join("|");
+    if (next.start !== this.cfg.start || next.locale !== this.cfg.locale) {
+      this.count = next.start;
+      this.fmt = new Intl.NumberFormat(next.locale);
+    }
+    if (next.period !== this.cfg.period) {
+      // A speed change keeps every record where it is on its beam (ages scale with the period), so nothing jumps
+      // ahead and no batch of records lands at once.
+      const k = next.period / this.cfg.period;
+      for (const r of this.inbound) r.born = this.t - (this.t - r.born) * k;
+      for (const r of this.outbound) r.born = this.t - (this.t - r.born) * k;
+      this.nextAt = this.t + (this.nextAt - this.t) * k;
+    }
+    this.cfg = next;
+    if (shape) {
+      this.inbound = this.inbound.filter((r) => r.src < next.inKeys.length);
+      this.outbound = this.outbound.filter((r) => r.dst < next.outKeys.length);
+    }
+  }
+
+  start() {
+    if (this.raf) return;
+    if (!this.warm) {
+      // Fill the beams before the first frame, without counting, so the flow does not start empty.
+      this.warm = true;
+      const keep = this.count;
+      for (let i = 0; i < 60; i++) this.step(this.cfg.period / 25, true);
+      this.count = keep;
+    }
+    this.last = performance.now();
+    const loop = (now: number) => {
+      this.step(Math.min(64, now - this.last) / 1000, false);
+      this.last = now;
+      this.draw();
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+
+  stop() {
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+  }
+
+  /** Still frame for reduced motion: a ring part way along every live inbound beam and a square on every live outbound one. */
+  still() {
+    this.stop();
+    const c = this.cfg;
+    this.inbound = c.inKeys.flatMap((key, src) => (c.held.has(key) ? [] : [{ src, born: this.t - this.legIn() * 0.55 }]));
+    this.outbound = c.outKeys.flatMap((key, dst) => (c.held.has(key) || !c.shares[dst] ? [] : [{ dst, born: this.t - this.legOut() * 0.45 }]));
+    this.draw();
+  }
+
+  private legIn() {
+    return this.cfg.period * 0.6;
+  }
+  private legOut() {
+    return this.cfg.period * 0.6;
+  }
+
+  private step(dt: number, quiet: boolean) {
+    const c = this.cfg;
+    const nIn = c.inKeys.length;
+    this.t += dt;
+    const gap = c.period / Math.max(1, nIn);
+    if (this.nextAt < this.t - gap * 4) this.nextAt = this.t; // a long pause: do not burst on resume
+    while (nIn && this.t >= this.nextAt) {
+      const src = this.k++ % nIn;
+      if (!c.held.has(c.inKeys[src] ?? "") && this.inbound.length < IN_POOL) this.inbound.push({ src, born: this.nextAt });
+      this.nextAt += gap;
+    }
+    const inDur = this.legIn();
+    const outDur = this.legOut();
+    for (let i = this.inbound.length - 1; i >= 0; i--) {
+      const r = this.inbound[i]!;
+      if (this.t - r.born < inDur) continue;
+      this.inbound.splice(i, 1);
+      this.m++;
+      this.count++;
+      if (!quiet) this.hub?.animate?.([{ transform: "scale(1)" }, { transform: "scale(1.06)", offset: 0.35 }, { transform: "scale(1)" }], { duration: 300, easing: "ease-out" });
+      c.outKeys.forEach((key, dst) => {
+        const s = c.shares[dst] ?? 1;
+        if (c.held.has(key) || Math.floor(this.m * s) === Math.floor((this.m - 1) * s) || this.outbound.length >= OUT_POOL) return;
+        this.outbound.push({ dst, born: r.born + inDur });
+      });
+    }
+    for (let i = this.outbound.length - 1; i >= 0; i--) {
+      const r = this.outbound[i]!;
+      if (this.t - r.born < outDur) continue;
+      this.outbound.splice(i, 1);
+      if (!quiet) this.tiles.get(c.outKeys[r.dst] ?? "")?.animate?.([{ transform: "scale(1)" }, { transform: "scale(1.07)", offset: 0.3 }, { transform: "scale(1)" }], { duration: 320, easing: "ease-out" });
+    }
+  }
+
+  private draw() {
+    const c = this.cfg;
+    const place = (el: SVGElement | undefined, leg: Leg | undefined, u: number, key: string, fadeIn: number, fadeOut: number) => {
+      if (!el || !leg) return;
+      const p = pointOn(leg, easeInOut(u));
+      const edge = Math.min(1, u / fadeIn, (1 - u) / fadeOut);
+      const dim = c.focus !== null && c.focus !== key ? 0.25 : 1;
+      el.setAttribute("transform", `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})`);
+      el.style.opacity = (Math.max(0, edge) * dim).toFixed(3);
+    };
+    const inDur = this.legIn();
+    const outDur = this.legOut();
+    this.dots.forEach((el, i) => {
+      const r = this.inbound[i];
+      if (!r) return void (el.style.opacity = "0");
+      place(el, c.inLegs[r.src], (this.t - r.born) / inDur, c.inKeys[r.src] ?? "", 0.08, 0.1);
+    });
+    this.squares.forEach((el, i) => {
+      const r = this.outbound[i];
+      if (!r) return void (el.style.opacity = "0");
+      place(el, c.outLegs[r.dst], (this.t - r.born) / outDur, c.outKeys[r.dst] ?? "", 0.1, 0.08);
+    });
+    const text = this.fmt.format(this.count);
+    if (text !== this.shown && this.counter) {
+      this.shown = text;
+      this.counter.textContent = text;
+    }
+  }
+}
+
 /**
  * Your product in the middle, the tools it connects to on both sides. Pulses flow in from the left and
  * out to the right along curved beams. Hover or focus a tool to bring its beam forward; click it to pause
  * that beam. CSS-only motion that pauses offscreen; reduced motion shows the still scene.
  */
-export function ToolBeam({ left = DEFAULT_LEFT, right = DEFAULT_RIGHT, hub, hubLabel = "Your app", caption, speed = 1, paused, className }: ToolBeamProps) {
+export function ToolBeam({ left = DEFAULT_LEFT, right = DEFAULT_RIGHT, hub, hubLabel = "Your app", caption, speed = 1, paused, records, className }: ToolBeamProps) {
   const root = useRef<HTMLDivElement>(null);
-  const { live } = useLive(root, paused);
+  const { live, reduced } = useLive(root, paused);
   const [focus, setFocus] = useState<string | null>(null);
   const [held, setHeld] = useState<Set<string>>(() => new Set());
   const l = left.slice(0, 4);
@@ -115,6 +351,37 @@ export function ToolBeam({ left = DEFAULT_LEFT, right = DEFAULT_RIGHT, hub, hubL
   });
   const period = 2.4 / Math.max(0.1, speed);
   const count = tools.length;
+  const rec = records ? (records === true ? {} : records) : null;
+  const recStart = rec?.start ?? 0;
+  const recLocale = rec?.locale ?? "en-US";
+  const [flow] = useState(() => new RecordFlow());
+  const inKeys = tools.filter((t) => t.seat.side === "left").map((t) => t.key);
+  const outTools = tools.filter((t) => t.seat.side === "right");
+  const flowShape = rec ? `${inKeys.join("|")}>${outTools.map((t) => `${t.key}@${shareOf(t)}`).join("|")}` : "";
+  useLayoutEffect(() => {
+    if (flowShape) flow.bind(root.current);
+  }, [flow, flowShape]);
+  useEffect(() => {
+    if (!flowShape) return;
+    const seatsNow = beamLayout(l.length, r.length);
+    flow.configure({
+      inKeys,
+      outKeys: outTools.map((t) => t.key),
+      inLegs: seatsNow.filter((s) => s.side === "left").map((s) => legOf(s.pts)),
+      outLegs: seatsNow.filter((s) => s.side === "right").map((s) => legOf(s.pts)),
+      shares: outTools.map(shareOf),
+      held,
+      focus,
+      period,
+      start: recStart,
+      locale: recLocale,
+    });
+    if (reduced) flow.still();
+    else if (live) flow.start();
+    else flow.stop();
+    return () => flow.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the tool lists matter through flowShape
+  }, [flow, flowShape, held, focus, period, recStart, recLocale, live, reduced]);
   const toggle = (k: string) =>
     setHeld((h) => {
       const next = new Set(h);
@@ -129,7 +396,11 @@ export function ToolBeam({ left = DEFAULT_LEFT, right = DEFAULT_RIGHT, hub, hubL
       data-su-ill="tool-beam"
       data-live={live}
       role="group"
-      aria-label={`${hubLabel} connected to ${tools.map((t) => t.name).join(", ")}`}
+      aria-label={
+        rec
+          ? `${hubLabel} takes records from ${l.map((t) => t.name).join(", ")} and sends them to ${r.map((t) => (shareOf(t) < 1 ? `${t.name} (gets ${shareOf(t) === 0 ? "none" : shareTag(shareOf(t))})` : t.name)).join(", ")}`
+          : `${hubLabel} connected to ${tools.map((t) => t.name).join(", ")}`
+      }
       className={cn("relative mx-auto w-full max-w-[560px] select-none [container-type:inline-size]", className)}
     >
       <style href="su-tool-beam" precedence="default">
@@ -143,9 +414,9 @@ export function ToolBeam({ left = DEFAULT_LEFT, right = DEFAULT_RIGHT, hub, hubL
             const hold = held.has(t.key);
             return (
               <g key={t.key} data-beam={t.key} data-hold={hold} style={{ opacity: dim ? 0.25 : 1, transition: "opacity 300ms var(--su-ease-out)" }}>
-                <path d={t.seat.d} stroke="currentColor" strokeOpacity={on ? 0.28 : 0.13} strokeWidth={on ? 1.6 : 1.25} />
-                {/* Two pulses per beam: a soft wide one and a bright core, running the same dash. */}
-                {[6, 2].map((w) => (
+                <path d={t.seat.d} stroke="currentColor" strokeOpacity={on ? 0.28 : rec ? 0.18 : 0.13} strokeWidth={on ? 1.6 : 1.25} />
+                {/* Two pulses per beam: a soft wide one and a bright core, running the same dash. Records replace them. */}
+                {!rec && [6, 2].map((w) => (
                   <path
                     key={w}
                     d={t.seat.d}
@@ -161,6 +432,17 @@ export function ToolBeam({ left = DEFAULT_LEFT, right = DEFAULT_RIGHT, hub, hubL
               </g>
             );
           })}
+          {rec && (
+            // Pooled record nodes. Before the hub a record is a ring, after it a filled square, so the change reads without colour.
+            <g data-records="">
+              {Array.from({ length: IN_POOL }, (_, i) => (
+                <circle key={`i${i}`} data-record="in" r={3.6} fill="var(--card)" stroke={hueAt(0)} strokeWidth={1.6} style={{ opacity: 0 }} />
+              ))}
+              {Array.from({ length: OUT_POOL }, (_, i) => (
+                <rect key={`o${i}`} data-record="out" x={-3.6} y={-3.6} width={7.2} height={7.2} rx={1.6} fill={hueAt(0)} style={{ opacity: 0 }} />
+              ))}
+            </g>
+          )}
         </svg>
 
         {/* Hub */}
@@ -169,14 +451,21 @@ export function ToolBeam({ left = DEFAULT_LEFT, right = DEFAULT_RIGHT, hub, hubL
             className="absolute -inset-[5cqw] rounded-full [animation:sutb-halo_4s_ease-in-out_infinite]"
             style={{ background: `radial-gradient(closest-side, color-mix(in srgb, ${hueAt(0)} 22%, transparent), transparent)` }}
           />
-          <div className={cn("relative grid size-[13cqw] place-items-center rounded-[3.8cqw] text-foreground", SURFACE)}>
+          <div data-record-hub={rec ? "" : undefined} className={cn("relative grid size-[13cqw] place-items-center rounded-[3.8cqw] text-foreground", SURFACE)}>
             <span className="grid size-[6cqw] place-items-center [&>*]:size-full [&_svg]:size-full">{hub ?? <HubGlyph />}</span>
           </div>
         </div>
         <div className="absolute -translate-x-1/2" style={{ left: "50%", top: `${((HUB.y + 46) / H) * 100}%` }}>
           <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-card px-2.5 py-1 text-[11.5px] font-medium text-muted-foreground shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_9%,transparent)] tabular-nums dark:[background:color-mix(in_srgb,var(--card)_78%,#000)]">
             <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-500 [animation:sutb-dot_2.4s_ease-in-out_infinite]" />
-            {caption ?? `${count} connected`}
+            {caption ??
+              (rec ? (
+                <>
+                  <span data-record-count="">{new Intl.NumberFormat(recLocale).format(recStart)}</span> {rec.label ?? "records"}
+                </>
+              ) : (
+                `${count} connected`
+              ))}
           </span>
         </div>
 
@@ -188,6 +477,7 @@ export function ToolBeam({ left = DEFAULT_LEFT, right = DEFAULT_RIGHT, hub, hubL
             <button
               key={t.key}
               type="button"
+              data-tool={rec ? t.key : undefined}
               aria-pressed={hold}
               aria-label={`${t.name}: ${hold ? "resume" : "pause"} its beam`}
               onPointerEnter={() => setFocus(t.key)}
@@ -221,6 +511,21 @@ export function ToolBeam({ left = DEFAULT_LEFT, right = DEFAULT_RIGHT, hub, hubL
             </button>
           );
         })}
+
+        {/* Share tags under the tools that take only some records. */}
+        {rec &&
+          outTools
+            .filter((t) => shareOf(t) < 1)
+            .map((t) => (
+              <span
+                key={`share:${t.key}`}
+                aria-hidden="true"
+                className="pointer-events-none absolute -translate-x-1/2 translate-y-[5.6cqw] whitespace-nowrap rounded-full bg-card px-1.5 py-px text-[10.5px] font-medium tabular-nums text-muted-foreground shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_9%,transparent)] dark:[background:color-mix(in_srgb,var(--card)_78%,#000)]"
+                style={pct(t.seat.at)}
+              >
+                {shareOf(t) === 0 ? "none" : shareTag(shareOf(t))}
+              </span>
+            ))}
       </div>
     </div>
   );

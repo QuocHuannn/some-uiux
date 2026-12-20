@@ -17899,6 +17899,85 @@
       "dependencies": []
     },
     {
+      "name": "server-rack",
+      "type": "registry:ui",
+      "title": "Server Rack",
+      "description": "A rack you can open for physical hosts. Each unit's faceplate carries a health LED, activity LEDs paced by load and a readout; pressing or pulling a unit brings it forward to expose a lid that charts the metric history you supply. An optional restart handler adds power keys whose restart sequence lasts as long as your call.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/server-rack/server-rack.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/server-rack/server-rack.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-rack-blink": {
+          "0%": {
+            "opacity": "1"
+          },
+          "18%": {
+            "opacity": "0.2"
+          },
+          "26%": {
+            "opacity": "1"
+          },
+          "51%": {
+            "opacity": "0.2"
+          },
+          "57%": {
+            "opacity": "1"
+          },
+          "79%": {
+            "opacity": "0.2"
+          },
+          "85%": {
+            "opacity": "1"
+          }
+        },
+        "@keyframes su-rack-pulse": {
+          "50%": {
+            "opacity": "0.3"
+          }
+        },
+        "@keyframes su-rack-sweep": {
+          "from": {
+            "transform": "translateX(-110%)"
+          },
+          "to": {
+            "transform": "translateX(320%)"
+          }
+        },
+        "@keyframes su-rack-bloom": {
+          "from": {
+            "transform": "scale(1)",
+            "opacity": "0.85"
+          },
+          "to": {
+            "transform": "scale(3.4)",
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-rack-fade": {
+          "from": {
+            "opacity": "0"
+          }
+        },
+        "@keyframes su-rack-pop": {
+          "40%": {
+            "transform": "scale(1.06)"
+          }
+        }
+      }
+    },
+    {
       "name": "streamgraph",
       "type": "registry:ui",
       "title": "Streamgraph",
