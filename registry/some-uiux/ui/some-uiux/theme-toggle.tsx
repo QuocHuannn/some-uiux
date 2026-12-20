@@ -1,5 +1,5 @@
 "use client";
-/** @registry name="theme-toggle" type="ui" title="Theme toggle" description="Light/dark (or light/dark/system) toggle that reveals the new theme with a View Transition: a circle from the click point (the button centre for keyboard), a wipe, or a fade. Sun-to-moon icon morph. Instant without View Transitions or under reduced motion. Controlled or uncontrolled (localStorage + .dark on html), SSR-safe, with themeScript() for no flash and transitionTheme() for menus." */
+/** @registry name="theme-toggle" type="ui" title="Theme toggle" description="Light/dark (or light/dark/system) toggle that reveals the new theme with a View Transition: a circle from the click point (the button centre for keyboard), a wipe, or a fade. Sun-to-moon icon morph, plus pill (day-and-night switch track), medallion and labeled looks with an eclipse morph. Instant without View Transitions or under reduced motion. Controlled or uncontrolled (localStorage + .dark on html), SSR-safe, with themeScript() for no flash and transitionTheme() for menus." */
 
 /**
  * Theme Toggle: a button that switches light and dark (optionally through "system") and reveals the new
@@ -13,7 +13,7 @@
  */
 import { useEffect, useId, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { buttonClass, type ButtonSize } from "./button";
 import { EASE, MOTION } from "@/lib/some-uiux/motion-utils";
 
@@ -168,7 +168,83 @@ export function SunMoonIcon({ dark, className }: { dark: boolean; className?: st
   );
 }
 
+/** Rays of the eclipse icon: 8 short strokes between radius 7.6 and 9.8 around the centre, rounded for stable SSR markup. */
+const ECLIPSE_RAYS = Array.from({ length: 8 }, (_, i) => {
+  const a = (i * Math.PI) / 4;
+  const round = (v: number) => Math.round(v * 100) / 100;
+  return { key: i, x1: round(12 + Math.cos(a) * 7.6), y1: round(12 + Math.sin(a) * 7.6), x2: round(12 + Math.cos(a) * 9.8), y2: round(12 + Math.sin(a) * 9.8) };
+});
+
+/**
+ * The eclipse morph used by the pill, medallion and labeled looks: the rays turn and draw back into the disc while a
+ * shadow disc glides in on a diagonal to carve the crescent, and two small stars come out. Adapted from Knowns UI's
+ * theme-morph-toggle (MIT).
+ */
+export function EclipseIcon({ dark, className }: { dark: boolean; className?: string }) {
+  const id = `su-ec-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const glide = "transition-transform duration-(--su-dur-glide) ease-(--su-ease-glide) motion-reduce:transition-none";
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" data-dark={dark || undefined} className={cn("overflow-visible", className)}>
+      <mask id={id}>
+        <rect width="24" height="24" fill="#fff" />
+        <circle cx="16.2" cy="7.8" r="5.7" fill="#000" className={glide} style={{ transform: dark ? "translate(0px, 0px)" : "translate(10px, -10px)" }} />
+      </mask>
+      <g
+        stroke="currentColor"
+        strokeWidth="1.85"
+        strokeLinecap="round"
+        className={cn("transition-[transform,opacity] duration-(--su-dur-glide) ease-(--su-ease-glide) motion-reduce:transition-none", dark ? "opacity-0" : "opacity-100")}
+        style={{ transformOrigin: "12px 12px", transform: dark ? "rotate(-45deg) scale(0.84)" : "none" }}
+      >
+        {ECLIPSE_RAYS.map((r) => (
+          <line
+            key={r.key}
+            x1={r.x1}
+            y1={r.y1}
+            x2={r.x2}
+            y2={r.y2}
+            pathLength={1}
+            strokeDasharray="1"
+            className="transition-[stroke-dashoffset] duration-(--su-dur) ease-(--su-ease-out) motion-reduce:transition-none"
+            style={{ strokeDashoffset: dark ? 1 : 0 }}
+          />
+        ))}
+      </g>
+      <circle cx="12" cy="12" r="4.7" fill="currentColor" mask={`url(#${id})`} className={glide} style={{ transformOrigin: "12px 12px", transform: dark ? "scale(1.64) rotate(-14deg)" : "none" }} />
+      <g
+        fill="currentColor"
+        className={cn("transition-[opacity,transform] duration-(--su-dur) ease-(--su-ease-out) motion-reduce:transition-none", dark ? "opacity-95" : "opacity-0")}
+        style={{ transformOrigin: "18.8px 6.4px", transform: dark ? "none" : "scale(0.82)" }}
+      >
+        <path d="M18.6 3.6c.15 1.15.6 1.6 1.75 1.75-1.15.15-1.6.6-1.75 1.75-.15-1.15-.6-1.6-1.75-1.75 1.15-.15 1.6-.6 1.75-1.75Z" />
+        <circle cx="20.6" cy="9.2" r="0.7" />
+      </g>
+    </svg>
+  );
+}
+
 /* ── Component ── */
+
+/** "ghost": the icon button. "pill": a day/night switch track. "medallion": a round icon button. "labeled": the icon and the theme's name. */
+export type ThemeToggleAppearance = "ghost" | "pill" | "medallion" | "labeled";
+
+/** Pill track size. The knob is the track's inner height (minus the 1px border and 3px padding each side) and travels w - h. */
+const PILL: Record<"sm" | "md" | "lg", { w: number; h: number; icon: string }> = {
+  sm: { w: 52, h: 28, icon: "size-3.5" },
+  md: { w: 60, h: 32, icon: "size-4" },
+  lg: { w: 68, h: 36, icon: "size-[18px]" },
+};
+const MEDALLION: Record<"sm" | "md" | "lg", string> = {
+  sm: "size-8 [&_svg]:size-4 pointer-coarse:size-9",
+  md: "size-9 [&_svg]:size-[18px] pointer-coarse:size-10",
+  lg: "size-11 [&_svg]:size-5",
+};
+const LABELED: Record<"sm" | "md" | "lg", string> = {
+  sm: "h-7 gap-1.5 px-2.5 text-[12px] [&_svg]:size-3.5 pointer-coarse:h-9",
+  md: "h-8 gap-2 px-3 text-[13px] [&_svg]:size-4 pointer-coarse:h-10",
+  lg: "h-9 gap-2 px-3.5 text-[13.5px] [&_svg]:size-[17px] pointer-coarse:h-11",
+};
+const THEME_NAME: Record<Theme, string> = { light: "Light", dark: "Dark", system: "System" };
 
 export interface ThemeToggleProps {
   /** Controlled theme. */
@@ -188,6 +264,12 @@ export interface ThemeToggleProps {
   /** Cycle light → dark → system instead of flipping light ↔ dark. */
   cycle?: boolean;
   size?: Extract<ButtonSize, "sm" | "md" | "lg">;
+  /**
+   * Look of the control. Default "ghost" (the icon button). "pill" is a two-state switch (role switch, light ↔ dark;
+   * it ignores `cycle`), "medallion" a round button and "labeled" a button with the theme's name; the last three use
+   * the eclipse icon.
+   */
+  appearance?: ThemeToggleAppearance;
   className?: string;
 }
 
@@ -214,7 +296,7 @@ const readStored = (key: string, fallback: Theme): Theme => {
   }
 };
 
-export function ThemeToggle({ theme, onThemeChange, defaultTheme = "system", storageKey = "theme", darkClass = "dark", variant = "circle", duration = 450, cycle = false, size = "md", className }: ThemeToggleProps) {
+export function ThemeToggle({ theme, onThemeChange, defaultTheme = "system", storageKey = "theme", darkClass = "dark", variant = "circle", duration = 450, cycle = false, size = "md", appearance = "ghost", className }: ThemeToggleProps) {
   const controlled = theme !== undefined;
   const [own, setOwn] = useState<Theme>(defaultTheme);
   const [mounted, setMounted] = useState(false);
@@ -234,7 +316,7 @@ export function ThemeToggle({ theme, onThemeChange, defaultTheme = "system", sto
     document.documentElement.classList.toggle(darkClass, dark);
   }, [controlled, mounted, dark, darkClass]);
 
-  const next = nextTheme(current, cycle, systemDark);
+  const next = nextTheme(current, cycle && appearance !== "pill", systemDark);
 
   const apply = () => {
     if (controlled) {
@@ -254,6 +336,102 @@ export function ThemeToggle({ theme, onThemeChange, defaultTheme = "system", sto
   const click = (e: MouseEvent<HTMLButtonElement>) => {
     void transitionTheme(apply, { variant, duration, origin: originFromEvent(e) });
   };
+
+  const shownDark = mounted && dark;
+
+  if (appearance === "pill") {
+    const g = PILL[size];
+    return (
+      <button
+        type="button"
+        role="switch"
+        aria-checked={shownDark}
+        aria-label="Dark theme"
+        onClick={click}
+        data-theme={mounted ? current : undefined}
+        style={{ width: g.w, height: g.h }}
+        className={cn(
+          "relative inline-flex shrink-0 cursor-pointer items-center overflow-hidden rounded-full border p-[3px]",
+          "transition-[background-color,border-color,box-shadow,transform] duration-(--su-dur-slow) ease-(--su-ease-out) active:scale-[.97] motion-reduce:transition-none",
+          focusRing,
+          shownDark
+            ? "border-indigo-400/25 bg-slate-950 shadow-[inset_0_2px_6px_rgb(0_0_0/0.7),inset_0_-1px_0_rgb(255_255_255/0.08)]"
+            : "border-sky-300/65 bg-sky-100 shadow-[inset_0_2px_5px_rgb(14_165_233/0.16),inset_0_-1px_1px_rgb(255_255_255/0.95)]",
+          className,
+        )}
+      >
+        <svg
+          viewBox="0 0 28 24"
+          fill="currentColor"
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute left-1.5 h-5 w-6 text-indigo-200/80 transition-[opacity,transform] duration-(--su-dur-slow) ease-(--su-ease-out) motion-reduce:transition-none",
+            shownDark ? "translate-y-0 opacity-100" : "-translate-y-1.5 opacity-0",
+          )}
+        >
+          <path d="M8 5.5c.14 1 .54 1.4 1.54 1.54-1 .14-1.4.54-1.54 1.54-.14-1-.54-1.4-1.54-1.54 1-.14 1.4-.54 1.54-1.54Z" />
+          <circle cx="15.5" cy="9.5" r="0.9" opacity="0.7" />
+          <circle cx="6.5" cy="15.5" r="0.85" opacity="0.6" />
+          <circle cx="13.5" cy="17.2" r="1.1" opacity="0.85" />
+        </svg>
+        <svg
+          viewBox="0 0 28 24"
+          fill="currentColor"
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute right-1.5 h-5 w-6 text-white transition-[opacity,transform] duration-(--su-dur-slow) ease-(--su-ease-out) motion-reduce:transition-none",
+            shownDark ? "translate-y-1.5 opacity-0" : "translate-y-0 opacity-100",
+          )}
+        >
+          <path d="M9.5 17.5h11a3.2 3.2 0 0 0 .4-6.37A4.6 4.6 0 0 0 12 9.4a3.6 3.6 0 0 0-2.5 8.1Z" />
+        </svg>
+        <span
+          aria-hidden="true"
+          style={{ width: g.h - 8, height: g.h - 8, transform: shownDark ? `translateX(${g.w - g.h}px)` : "none" }}
+          className={cn(
+            "relative z-[1] grid place-items-center rounded-full border",
+            "transition-[transform,background-color,border-color,box-shadow,color] duration-(--su-dur-glide) ease-(--su-ease-glide) motion-reduce:transition-none",
+            shownDark
+              ? "border-indigo-300/20 bg-slate-800 text-indigo-200 shadow-[0_2px_6px_rgb(0_0_0/0.6),inset_0_1px_0_rgb(255_255_255/0.16)]"
+              : "border-amber-200/80 bg-white text-amber-500 shadow-[0_2px_6px_rgb(245_158_11/0.24),0_1px_2px_rgb(0_0_0/0.08),inset_0_1px_0_rgb(255_255_255/1)]",
+          )}
+        >
+          <EclipseIcon dark={shownDark} className={g.icon} />
+        </span>
+      </button>
+    );
+  }
+
+  if (appearance === "medallion" || appearance === "labeled") {
+    const labeled = appearance === "labeled";
+    return (
+      <button
+        type="button"
+        onClick={click}
+        aria-label={labeled ? undefined : mounted ? themeLabel(next) : "Toggle theme"}
+        data-theme={mounted ? current : undefined}
+        className={cn(
+          "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-card font-medium text-foreground",
+          "shadow-[0_1px_2px_rgb(0_0_0/0.06),inset_0_1px_0_rgb(255_255_255/0.7)] dark:shadow-[0_1px_2px_rgb(0_0_0/0.4),inset_0_1px_0_rgb(255_255_255/0.06)]",
+          "transition-[background-color,border-color,color,transform] duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted active:scale-[.97] motion-reduce:transition-none",
+          focusRing,
+          labeled ? LABELED[size] : MEDALLION[size],
+          className,
+        )}
+      >
+        <span className={cn("grid transition-colors duration-(--su-dur-slow) ease-(--su-ease-out)", shownDark ? "text-indigo-500 dark:text-indigo-300" : "text-amber-500")}>
+          <EclipseIcon dark={shownDark} />
+        </span>
+        {labeled && (
+          <span className="inline-block min-w-[3.25em] text-left">
+            {mounted ? THEME_NAME[current] : "Theme"}
+            {mounted && <span className="sr-only">. {themeLabel(next)}</span>}
+          </span>
+        )}
+        {!labeled && mounted && current === "system" && <span aria-hidden="true" className="absolute right-1.5 bottom-1.5 size-1 rounded-full bg-current opacity-70" />}
+      </button>
+    );
+  }
 
   return (
     <button

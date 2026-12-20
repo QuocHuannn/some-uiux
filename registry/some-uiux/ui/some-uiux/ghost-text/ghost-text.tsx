@@ -1,5 +1,5 @@
 "use client";
-/** @registry name="ghost-text" type="ui" title="Ghost text" description="Inline AI completion for an input or textarea: a faint suggestion after the caret, Tab to accept, Ctrl/Cmd+Right for one word, Esc to dismiss, a loading shimmer and a screen reader hint. Plain and monospace variants." */
+/** @registry name="ghost-text" type="ui" title="Ghost text" description="Inline AI completion for an input or textarea: a faint suggestion after the caret, Tab to accept (or click the inline Tab key), Ctrl/Cmd+Right for one word, Esc to dismiss, a loading shimmer and a screen reader hint. Plain and monospace variants, plus GhostPrompt: a chat composer that proposes follow-up prompts and cycles through them." */
 
 import {
   useCallback,
@@ -43,6 +43,11 @@ export interface GhostTextProps {
   variant?: GhostTextVariant;
   /** Show a small "Tab" key at the end of the field while a suggestion is visible. Default true. */
   showHint?: boolean;
+  /**
+   * Where the Tab key sits. "end" (default): at the end of the field, shown while focused. "inline": right after the
+   * ghost text, also while unfocused, and clickable: a click accepts the whole suggestion and puts the caret at the end.
+   */
+  hintPlacement?: "end" | "inline";
   placeholder?: string;
   disabled?: boolean;
   id?: string;
@@ -119,6 +124,7 @@ export function GhostText({
   rows = 3,
   variant = "default",
   showHint = true,
+  hintPlacement = "end",
   placeholder,
   disabled,
   id,
@@ -196,6 +202,21 @@ export function GhostText({
     onAccept?.(text, kind);
   };
 
+  // The inline chip: accept everything, then hand the caret back to the end of the field.
+  const acceptFromChip = () => {
+    if (!visible || !ghost) return;
+    const end = value.length + ghost.length;
+    accept(ghost, "all");
+    requestAnimationFrame(() => {
+      const el = field.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(end, end);
+      setAtEnd(true);
+    });
+  };
+  const inlineHint = showHint && hintPlacement === "inline";
+
   const keyDown = (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     onKeyDown?.(e);
     if (e.defaultPrevented || !visible || !ghost || e.nativeEvent.isComposing) return;
@@ -254,7 +275,7 @@ export function GhostText({
     "relative block bg-clip-padding",
     mono && "font-mono text-[12.5px] [tab-size:2]",
     multiline ? "resize-none px-3 py-2 leading-relaxed" : "h-9 px-3",
-    showHint && "pr-14",
+    showHint && !inlineHint && "pr-14",
     fieldClassName,
   );
 
@@ -304,6 +325,18 @@ export function GhostText({
               {ghost}
             </span>
           )}
+          {visible && inlineHint && (
+            <button
+              type="button"
+              tabIndex={-1}
+              data-ghost-chip=""
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={acceptFromChip}
+              className="pointer-events-auto ml-2 inline-flex translate-y-[-1px] cursor-pointer align-middle transition-transform duration-(--su-dur-fast) ease-(--su-ease-out) active:scale-[.94] motion-safe:animate-[sught-in_var(--su-dur)_var(--su-ease-out)]"
+            >
+              <Kbd size="sm">Tab</Kbd>
+            </button>
+          )}
           {shimmer && (
             <span
               data-ghost-loading=""
@@ -317,7 +350,7 @@ export function GhostText({
         </span>
       </div>
 
-      {showHint && (
+      {showHint && !inlineHint && (
         <span
           aria-hidden="true"
           className={cn(

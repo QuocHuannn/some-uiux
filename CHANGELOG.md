@@ -26,9 +26,18 @@ Every release of some-uiux, newest first.
   Supervised training explained in six steps.
 - **Observability Trace** `observability-trace`
   A lesson in reading a distributed trace.
+- **AI Autofill Field** `ai-autofill-field`
+  A text field for a value an AI filled in, alone or as a group that fills several fields at once, with accept, dismiss and retry.
+- **ASCII Motion Card** `ascii-motion-card`
+  An editorial card whose cover is a live field of monospace characters.
 
 ### Changed
 
+- **Ghost Text** `ghost-text` adds `GhostPrompt`, a message composer that suggests the rest of a prompt, and an optional `hintPlacement="inline"` that shows a clickable Tab key right after the suggestion.
+- **Theme Toggle** `theme-toggle` takes an optional `appearance` (`pill`, `medallion` or `labeled`) and exports `EclipseIcon`.
+- **Status Dot** `status-dot` takes optional `status`, `shape`, `showLabel`, `announce` and `size`: each state gets its own shape (a ring, a bar, a crescent, a diamond) and a label that morphs between states. Without them it renders as before.
+- **Window Blinds** `window-blinds` takes `renderer="css"`: a lighter version without WebGL, with `time` and `leaves`. WebGL stays the default.
+- **Segmented Control** `segmented-control` options take `title` and `ariaLabel`, for icon-only segments.
 - **SDK Quickstart** `sdk-quickstart` takes an optional `apiKey` step: create a key in place and it fills every snippet, with a key file that wraps at phone width.
 - **Upgrade Gate** `upgrade-gate` takes an optional `usage`: the gate opens on a limit with an allowance meter that says Used up in words and numbers, and after the upgrade shows how much the new plan leaves. Back to Starter in the plan switcher now keeps keyboard focus on the selected model.
 

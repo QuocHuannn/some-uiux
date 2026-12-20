@@ -19,6 +19,13 @@ const meta: ItemMeta = {
       registry: [
         "segmented-control"
       ],
+    },
+    {
+      title: "Icon only",
+      controls: [],
+      registry: [
+        "segmented-control"
+      ],
     }
   ],
   registry: [
@@ -29,8 +36,8 @@ const meta: ItemMeta = {
       rows: [
         {
           name: "options",
-          type: "{ value, label, icon? }[]",
-          description: "The choices."
+          type: "{ value, label, icon?, title?, ariaLabel? }[]",
+          description: "The choices. For an icon-only segment pass `label: null` with an icon, an `ariaLabel` that names it and a `title` for the hover tooltip."
         },
         {
           name: "value / defaultValue",
@@ -63,7 +70,8 @@ const meta: ItemMeta = {
     "Moves by keyboard with all four arrows, wrapping at the ends, and Home and End jump to the first and last option and select them.",
     "Keeps one tab stop on the selected option, so Tab enters and leaves the control once instead of walking every segment.",
     "Is controlled with value and onValueChange, or uncontrolled with defaultValue, and falls back to the first option when none is set.",
-    "Takes tone accent to fill the thumb from --su-accent, an sm or md size, and a disabled flag that shows the current value but ignores input."
+    "Takes tone accent to fill the thumb from --su-accent, an sm or md size, and a disabled flag that shows the current value but ignores input.",
+    "Shows icon-only segments: each option can carry its own accessible name (`ariaLabel`) and a native hover tooltip (`title`)."
   ],
   states: [
     {

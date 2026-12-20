@@ -3309,11 +3309,12 @@
       "name": "ghost-text",
       "type": "registry:ui",
       "title": "Ghost text",
-      "description": "Inline AI completion for an input or textarea: a faint suggestion after the caret, Tab to accept, Ctrl/Cmd+Right for one word, Esc to dismiss, a loading shimmer and a screen reader hint. Plain and monospace variants.",
+      "description": "Inline AI completion for an input or textarea: a faint suggestion after the caret, Tab to accept (or click the inline Tab key), Ctrl/Cmd+Right for one word, Esc to dismiss, a loading shimmer and a screen reader hint. Plain and monospace variants, plus GhostPrompt: a chat composer that proposes follow-up prompts and cycles through them.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
         "https://someuiux.ventrarocket.vn/r/input.json",
-        "https://someuiux.ventrarocket.vn/r/kbd.json"
+        "https://someuiux.ventrarocket.vn/r/kbd.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
       ],
       "files": [
         {
@@ -3325,6 +3326,11 @@
           "path": "registry/some-uiux/ui/some-uiux/ghost-text/ghost-utils.ts",
           "type": "registry:ui",
           "target": "components/ui/some-uiux/ghost-text/ghost-utils.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ghost-text/ghost-prompt.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ghost-text/ghost-prompt.tsx"
         }
       ]
     },
@@ -4119,12 +4125,13 @@
       "name": "status-dot",
       "type": "registry:ui",
       "title": "Status dot",
-      "description": "Coloured dot for idle, busy, blocked, failed and finished; live states pulse.",
+      "description": "Status mark for agent states (idle, busy, blocked, failed, finished) or presence (online, busy, away, degraded, offline). Colour by default; with a shape each state also gets its own outline that morphs in place, and a visible label that changes without a width jump.",
       "dependencies": [
         "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [
-        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
       ],
       "files": [
         {
@@ -4362,7 +4369,7 @@
       "name": "theme-toggle",
       "type": "registry:ui",
       "title": "Theme toggle",
-      "description": "Light/dark (or light/dark/system) toggle that reveals the new theme with a View Transition: a circle from the click point (the button centre for keyboard), a wipe, or a fade. Sun-to-moon icon morph. Instant without View Transitions or under reduced motion. Controlled or uncontrolled (localStorage + .dark on html), SSR-safe, with themeScript() for no flash and transitionTheme() for menus.",
+      "description": "Light/dark (or light/dark/system) toggle that reveals the new theme with a View Transition: a circle from the click point (the button centre for keyboard), a wipe, or a fade. Sun-to-moon icon morph, plus pill (day-and-night switch track), medallion and labeled looks with an eclipse morph. Instant without View Transitions or under reduced motion. Controlled or uncontrolled (localStorage + .dark on html), SSR-safe, with themeScript() for no flash and transitionTheme() for menus.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
         "https://someuiux.ventrarocket.vn/r/button.json",
@@ -8492,7 +8499,7 @@
       "name": "window-blinds",
       "type": "registry:block",
       "title": "Window Blinds",
-      "description": "Low sun streaming through tilted Venetian blinds onto a limewash wall: warm beams, cool bounce in the shadows and dust drifting in the light. The pointer tilts the slats and a click sends a breeze down them. A WebGL2 shader with WebGL1 and Canvas 2D fallbacks, an optional feathered edge, and a still frame under reduced motion.",
+      "description": "Low sun streaming through tilted Venetian blinds onto a limewash wall: warm beams, cool bounce in the shadows and dust drifting in the light. The pointer tilts the slats and a click sends a breeze down them. A WebGL2 shader with WebGL1 and Canvas 2D fallbacks, an optional feathered edge, and a still frame under reduced motion. renderer=\"css\" draws it without WebGL: blind bands, swaying leaf shadows and a day, sunset and night sweep.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
         "https://someuiux.ventrarocket.vn/r/backgrounds-core.json"
@@ -8512,6 +8519,11 @@
           "path": "registry/some-uiux/ui/some-uiux/blocks/backgrounds/window-blinds-utils.ts",
           "type": "registry:component",
           "target": "components/ui/some-uiux/blocks/backgrounds/window-blinds-utils.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/backgrounds/window-blinds-css.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/backgrounds/window-blinds-css.tsx"
         }
       ]
     },
@@ -24272,6 +24284,81 @@
           }
         }
       }
+    },
+    {
+      "name": "ai-autofill-field",
+      "type": "registry:ui",
+      "title": "AI Autofill Field",
+      "description": "Text field for values an AI filled in: each one stays visibly provisional (dashed outline, a soft tint and a source line with confidence) until a person accepts it, dismisses it or types over it. AiAutofillGroup runs a staggered batch fill over several fields through your extract function, with Accept all, per-field retry and a progress hairline.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ai-autofill-field/ai-autofill-field.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ai-autofill-field/ai-autofill-field.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ai-autofill-field/ai-autofill-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ai-autofill-field/ai-autofill-utils.ts"
+        }
+      ],
+      "css": {
+        "@keyframes su-af-sweep": {
+          "from": {
+            "transform": "translateX(-100%)"
+          },
+          "to": {
+            "transform": "translateX(250%)"
+          }
+        },
+        "@keyframes su-af-meta": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(2px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "none"
+          }
+        },
+        "@keyframes su-af-check": {
+          "from": {
+            "stroke-dashoffset": "1"
+          },
+          "to": {
+            "stroke-dashoffset": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "ascii-motion-card",
+      "type": "registry:ui",
+      "title": "ASCII Motion Card",
+      "description": "Editorial card with a live ASCII canvas: Wave, Topography, Pulse and Rain patterns drawn from a baked glyph atlas, the brightest crests in a phosphor tint, a glow that follows the pointer and ripples on click. Pause button, pattern switcher, 30fps cap, pauses offscreen and in hidden tabs, one still frame under reduced motion.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/backgrounds-core.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ascii-motion-card/ascii-motion-card.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ascii-motion-card/ascii-motion-card.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ascii-motion-card/ascii-motion-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ascii-motion-card/ascii-motion-utils.ts"
+        }
+      ]
     }
   ]
 }

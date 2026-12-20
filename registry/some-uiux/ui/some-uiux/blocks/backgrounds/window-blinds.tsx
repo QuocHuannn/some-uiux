@@ -1,5 +1,5 @@
 "use client";
-/** @registry name="window-blinds" type="block" title="Window Blinds" description="Late-afternoon sunlight streaming through angled wooden Venetian blinds onto a textured limewash wall, with warm directional beams, cool indirect bounce shadows, sunlit drifting dust motes, pointer slat tilt, and click breeze ripples. Zero-dependency WebGL2 shader with WebGL1 and Canvas 2D fallbacks, optional organic gallery edge, offscreen pause, and a still composed frame under reduced motion." */
+/** @registry name="window-blinds" type="block" title="Window Blinds" description="Late-afternoon sunlight streaming through angled wooden Venetian blinds onto a textured limewash wall, with warm directional beams, cool indirect bounce shadows, sunlit drifting dust motes, pointer slat tilt, and click breeze ripples. Zero-dependency WebGL2 shader with WebGL1 and Canvas 2D fallbacks, optional organic gallery edge, offscreen pause, and a still composed frame under reduced motion. The css renderer draws it without WebGL: blind bands, swaying leaf shadows and a day, sunset and night sweep." */
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { useLive } from "@/components/ui/some-uiux/illustrations/use-in-view";
@@ -7,6 +7,7 @@ import { BackgroundFrame } from "./background-frame";
 import { fitCanvas, watchTheme } from "./bg-canvas";
 import { intensityScale, mulberry32, speedScale, type BgFocus, type BgMask } from "./bg-utils";
 import { createBlindsWebGLRenderer, type BlindsWebGLRenderer } from "./window-blinds-shader";
+import { WindowBlindsCss, type WindowBlindsTime } from "./window-blinds-css";
 import {
   clamp,
   clampAngle,
@@ -30,19 +31,29 @@ import {
 } from "./window-blinds-utils";
 
 export type { WindowBlindsEdge, WindowBlindsVariant } from "./window-blinds-utils";
+export type { WindowBlindsTime } from "./window-blinds-css";
 
 export interface WindowBlindsProps {
-  /** Curated light-and-dark architectural mood palette. Default "golden". */
+  /**
+   * "webgl" (default): the shader, with dust, pointer tilt and click ripples. "css": no WebGL; perspective blind bands,
+   * swaying leaf shadows and a day → sunset → night sweep, drawn with CSS and SVG (lighter, instant first paint).
+   */
+  renderer?: "webgl" | "css";
+  /** CSS renderer: lighting. "auto" (default) is day in light mode and night in dark mode; a change between day and night sweeps through a sunset. */
+  time?: WindowBlindsTime;
+  /** CSS renderer: three layers of leaf shadows swaying across the blinds. Default true. */
+  leaves?: boolean;
+  /** WebGL renderer: curated light-and-dark architectural mood palette. Default "golden". */
   variant?: WindowBlindsVariant;
   /** Slat openness from 0.15 (narrow slits) to 0.9 (wide sunlit bands). Default 0.58. */
   openness?: number;
   /** Sunlight beam angle in degrees (-45 to 45). Default 24. */
   angle?: number;
-  /** Number of Venetian blind slats across the wall (5 to 16). Default 9. */
+  /** Number of Venetian blind slats across the wall: 5 to 16, default 9 (WebGL); 6 to 20, default 12 (CSS). */
   slats?: number;
   /** Optical penumbra feathering from 0 (crisp noon) to 1 (soft afternoon). Default 0.55. */
   softness?: number;
-  /** Organic breeze micro-sway amplitude (0 to 1). Default 0.45. */
+  /** Breeze sway amplitude (0 to 1): the slats (WebGL, default 0.45) or the leaves (CSS, default 0.5). */
   wind?: number;
   /** Slowly drifting micro dust motes brightening inside sunlit beams. Default true. */
   dust?: boolean;
@@ -161,11 +172,16 @@ function bakeOrganicMask2D(w: number, h: number, seed: number): HTMLCanvasElemen
 }
 
 /**
- * WindowBlinds: late-afternoon sunlight streaming through angled wooden Venetian blinds onto
- * a textured limewash plaster wall, with warm directional beams, luminous cool indirect bounce
- * shadows, sunlit micro dust motes, interactive pointer tilt, and click breeze ripples.
+ * WindowBlinds: sunlight through Venetian blinds onto a plaster wall. The WebGL renderer (default) adds warm beams,
+ * cool bounce, dust motes, pointer tilt and click ripples; `renderer="css"` draws blind bands and swaying leaf shadows
+ * with CSS and SVG, with a day → sunset → night sweep.
  */
-export function WindowBlinds({
+export function WindowBlinds({ renderer = "webgl", time, leaves, variant, angle, dust, interactive, ...shared }: WindowBlindsProps) {
+  if (renderer === "css") return <WindowBlindsCss time={time} leaves={leaves} {...shared} />;
+  return <WindowBlindsWebGL variant={variant} angle={angle} dust={dust} interactive={interactive} {...shared} />;
+}
+
+function WindowBlindsWebGL({
   variant = "golden",
   openness = 0.58,
   angle = 24,
@@ -184,7 +200,7 @@ export function WindowBlinds({
   children,
   className,
   style,
-}: WindowBlindsProps) {
+}: Omit<WindowBlindsProps, "renderer" | "time" | "leaves">) {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { live, reduced } = useLive(rootRef, paused);

@@ -20,6 +20,13 @@ const meta: ItemMeta = {
       registry: [
         "ghost-text"
       ],
+    },
+    {
+      title: "Follow-up prompts",
+      controls: ["Rail", "Send fails"],
+      registry: [
+        "ghost-text"
+      ],
     }
   ],
   registry: [
@@ -79,6 +86,12 @@ const meta: ItemMeta = {
           description: "A small Tab key at the end of the field while a suggestion shows."
         },
         {
+          name: "hintPlacement",
+          type: "\"end\" | \"inline\"",
+          default: "\"end\"",
+          description: "inline puts the Tab key right after the ghost text, also while unfocused, and a click on it accepts the whole suggestion."
+        },
+        {
           name: "placeholder, disabled, id, name, autoFocus, aria-*",
           type: "-",
           description: "Passed to the input or textarea. aria-describedby is merged with the built-in hint."
@@ -89,6 +102,55 @@ const meta: ItemMeta = {
           description: "On the input or textarea / on the wrapper."
         }
       ]
+    },
+    {
+      title: "Follow-up prompts",
+      rows: [
+        {
+          name: "suggestions",
+          type: "(string | { text, label? })[]",
+          description: "Follow-up prompts in order. With nothing typed the active one shows in full; typing the start of any of them narrows to it (case does not matter). Labels become pills on the rail."
+        },
+        {
+          name: "value / defaultValue / onValueChange",
+          type: "string",
+          default: "\"\"",
+          description: "Controlled or uncontrolled text."
+        },
+        {
+          name: "onSubmit",
+          type: "(value: string) => void",
+          description: "Enter or the send button, with the trimmed text. Clear the value here when controlled."
+        },
+        {
+          name: "onAccept",
+          type: "(text, kind: \"all\" | \"word\") => void",
+          description: "A suggestion was taken: the rest (Tab, the inline key or the rail) or one word."
+        },
+        {
+          name: "showTabChip / showCycleControls",
+          type: "boolean",
+          default: "true / true",
+          description: "The clickable Tab key after the ghost / the rail with pills, a counter and previous and next."
+        },
+        {
+          name: "loading",
+          type: "boolean",
+          default: "false",
+          description: "Sending: the send button spins and ignores presses, the suggestion hides, the field keeps focus."
+        },
+        {
+          name: "error / onRetry",
+          type: "string / () => void",
+          description: "An alert under the composer, with Retry when the handler is set."
+        },
+        {
+          name: "placeholder, disabled, aria-label, id, name, ref",
+          type: "-",
+          default: "\"Ask a follow-up…\", false, \"Follow-up prompt\"",
+          description: "Passed to the field."
+        }
+      ]
     }
   ],
   handles: [
@@ -97,7 +159,8 @@ const meta: ItemMeta = {
     "Hides the suggestion with Escape and calls onDismiss until the next one arrives.",
     "Consumes the ghost as you type the same characters, and drops it when you type anything else or delete past where it began.",
     "Shows a faint shimmer after the caret while loading is true, and a Tab key hint at the field end while a suggestion is visible and focused.",
-    "Works on an input or, with multiline and rows, a textarea, and variant=\"mono\" gives code-like text with tab size 2."
+    "Works on an input or, with multiline and rows, a textarea, and variant=\"mono\" gives code-like text with tab size 2.",
+    "Ships GhostPrompt (ghost-prompt.tsx): a chat composer that proposes the next prompt as ghost text, with a clickable Tab key at its tail, Up and Down (with nothing typed) or rail pills to cycle through several suggestions, a counter, send, loading and an error with Retry."
   ],
   states: [
     {
@@ -123,6 +186,16 @@ const meta: ItemMeta = {
     {
       state: "Accept or dismiss",
       moves: "The ghost goes at once",
+      timing: "none"
+    },
+    {
+      state: "Prompt: cycle",
+      moves: "The next suggestion fades in after the caret, its pill lights and the counter steps",
+      timing: "180ms, ease out"
+    },
+    {
+      state: "Prompt: sending",
+      moves: "The send button spins; the suggestion hides until the send ends",
       timing: "none"
     },
     {
@@ -156,13 +229,15 @@ const meta: ItemMeta = {
         "- A polite live region says once that a suggestion is available. It doesn't repeat on every keystroke.",
         "- Tab, Ctrl/Cmd + Right Arrow and Esc are only captured while a suggestion is visible. Otherwise Tab moves focus as usual.",
         "- The field never loses focus, and the ghost only shows with the caret at the end of the text.",
-        "- With reduced motion, the shimmer and the fade-in are off."
+        "- With reduced motion, the shimmer and the fade-in are off.",
+        "- GhostPrompt: the inline Tab key is skipped by Tab (the Tab key itself accepts); the rail's pills are toggle buttons with the full prompt as their title, previous and next are named buttons, and each cycle is announced as “Suggestion 2 of 4: …”. Send and Retry hand focus back to the field."
       ]
     }
   ],
   whenToUse: [
     "Inline AI completion in a prompt box, a reply field or a code-like textarea.",
-    "Suggestions the user takes with Tab, one word at a time, or ignores by typing on."
+    "Suggestions the user takes with Tab, one word at a time, or ignores by typing on.",
+    "Proposing the next question after an answer, with a few alternatives to cycle through: GhostPrompt."
   ],
   whenNotToUse: [
     "A full chat input with attachments and a send button: use [Chat Composer](/docs/chat-composer).",

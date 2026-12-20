@@ -3,7 +3,7 @@ import type { ItemMeta } from "@/content/types";
 const meta: ItemMeta = {
   slug: "theme-toggle",
   title: "Theme Toggle",
-  description: "A button that switches light and dark and reveals the new theme with a circle growing from where you clicked, a wipe, or a fade. The icon turns from sun to moon. Without View Transitions, or with reduced motion, the theme changes at once.",
+  description: "A button that switches light and dark and reveals the new theme with a circle growing from where you clicked, a wipe, or a fade. The icon turns from sun to moon. Three more looks (a day-and-night switch track, a round medallion and a labeled button) use an eclipse morph. Without View Transitions, or with reduced motion, the theme changes at once.",
   section: "Components",
   category: "Actions",
   usedFor: [
@@ -42,6 +42,13 @@ const meta: ItemMeta = {
     {
       title: "No flash on load",
       controls: [],
+      registry: [
+        "theme-toggle"
+      ],
+    },
+    {
+      title: "Morph looks",
+      controls: ["Size"],
       registry: [
         "theme-toggle"
       ],
@@ -93,6 +100,12 @@ const meta: ItemMeta = {
           type: "\"sm\" | \"md\" | \"lg\"",
           default: "\"md\"",
           description: "Square ghost button sizes; taller on touch screens."
+        },
+        {
+          name: "appearance",
+          type: "\"ghost\" | \"pill\" | \"medallion\" | \"labeled\"",
+          default: "\"ghost\"",
+          description: "pill is a day-and-night switch track (role switch, light and dark only, cycle is ignored); medallion is a round button; labeled shows the theme's name. The three use the eclipse icon."
         }
       ]
     },
@@ -112,6 +125,11 @@ const meta: ItemMeta = {
           name: "themeScript(storageKey?, darkClass?)",
           type: "string",
           description: "The inline no-flash script."
+        },
+        {
+          name: "SunMoonIcon / EclipseIcon",
+          type: "({ dark, className }) => svg",
+          description: "The two icon morphs on their own: the filled sun and moon of the ghost button, and the eclipse with rays and stars of the other looks."
         }
       ]
     }
@@ -122,7 +140,8 @@ const meta: ItemMeta = {
     "Keeps the choice in localStorage under storageKey and toggles the dark class on html in uncontrolled mode, and follows the system setting while on system.",
     "Becomes controlled with theme and onThemeChange, where the handler runs inside the transition and must change the theme synchronously.",
     "Exports themeScript for an inline head script so a saved dark theme never flashes light, and transitionTheme for menus and shortcuts.",
-    "Applies the theme at once when the browser has no View Transitions or the user prefers reduced motion, and cycles light, dark, system with the cycle prop."
+    "Applies the theme at once when the browser has no View Transitions or the user prefers reduced motion, and cycles light, dark, system with the cycle prop.",
+    "Takes an appearance: a pill switch whose knob slides across a sky that turns to a starfield, a round medallion, or a labeled button that names the theme and says what a click will do."
   ],
   states: [
     {
@@ -139,6 +158,16 @@ const meta: ItemMeta = {
       state: "Reveal",
       moves: "The new theme is clipped in from the click point, from a side, or by opacity for the length of the duration prop",
       timing: "none"
+    },
+    {
+      state: "Pill switch",
+      moves: "The knob glides to the other end; the cloud sinks away as the stars come down, and the track turns from sky to night",
+      timing: "410ms glide for the knob, 280ms for the track"
+    },
+    {
+      state: "Eclipse morph",
+      moves: "The rays turn and draw back while a shadow disc glides in to carve the crescent and two stars appear",
+      timing: "410ms glide, 180ms for rays and stars"
     },
     {
       state: "System marker",

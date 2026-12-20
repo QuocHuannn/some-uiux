@@ -31,6 +31,49 @@ export function caretAtEnd(value: string, start: number | null, end: number | nu
   return start !== null && start === end && start === value.length;
 }
 
+/* ── Ghost Prompt (follow-up prompt suggestions); adapted from Knowns UI's ghost-prompt-input (MIT) ── */
+
+export interface GhostPromptSuggestion {
+  text: string;
+  /** Short name shown as a pill on the lower rail, e.g. "Summary". */
+  label?: string;
+}
+
+export type GhostPromptItem = string | GhostPromptSuggestion;
+
+/** Trims string or object suggestions and drops empty ones. */
+export function normalizePrompts(items: readonly GhostPromptItem[] | undefined): GhostPromptSuggestion[] {
+  const out: GhostPromptSuggestion[] = [];
+  for (const item of items ?? []) {
+    const text = (typeof item === "string" ? item : item.text).trim();
+    if (text) out.push({ text, label: typeof item === "string" ? undefined : item.label?.trim() || undefined });
+  }
+  return out;
+}
+
+/** `current + delta` wrapped into [0, count). */
+export function wrapIndex(current: number, delta: number, count: number): number {
+  if (count <= 0) return 0;
+  return (((current + delta) % count) + count) % count;
+}
+
+/**
+ * The suggestion to show after `value`: with nothing typed, the active one in full; otherwise the first suggestion, from
+ * the active one on, that the text is a case-insensitive prefix of, with the rest as `suffix`. Null when none matches.
+ */
+export function matchPrompt(value: string, prompts: readonly GhostPromptSuggestion[], active: number): { index: number; suffix: string } | null {
+  if (prompts.length === 0) return null;
+  const start = wrapIndex(active, 0, prompts.length);
+  const lower = value.toLowerCase();
+  for (let i = 0; i < prompts.length; i++) {
+    const index = (start + i) % prompts.length;
+    const text = prompts[index]!.text;
+    if (value.length === 0) return { index, suffix: text };
+    if (text.length > value.length && text.slice(0, value.length).toLowerCase() === lower) return { index, suffix: text.slice(value.length) };
+  }
+  return null;
+}
+
 /** Screen-reader text for the hint referenced by aria-describedby. */
 export function ghostHint(ghost: string | null, loading: boolean, word = true): string {
   if (loading && !ghost) return "Loading a suggestion.";

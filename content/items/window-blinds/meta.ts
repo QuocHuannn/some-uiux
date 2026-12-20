@@ -3,7 +3,7 @@ import type { ItemMeta } from "@/content/types";
 const meta: ItemMeta = {
   slug: "window-blinds",
   title: "Window Blinds",
-  description: "Low sun streaming through tilted Venetian blinds onto a limewash wall: warm beams, cool bounce in the shadows and dust drifting in the light. The pointer tilts the slats and a click sends a breeze down them. A WebGL2 shader with WebGL1 and Canvas 2D fallbacks, an optional feathered edge, and a still frame under reduced motion.",
+  description: "Low sun streaming through tilted Venetian blinds onto a limewash wall: warm beams, cool bounce in the shadows and dust drifting in the light. The pointer tilts the slats and a click sends a breeze down them. A WebGL2 shader with WebGL1 and Canvas 2D fallbacks, an optional feathered edge, and a still frame under reduced motion. A lighter CSS renderer (no WebGL) draws the blinds with swaying leaf shadows and sweeps from day through sunset to night.",
   section: "Blocks",
   category: "Backgrounds",
   usedFor: [],
@@ -31,12 +31,37 @@ const meta: ItemMeta = {
       "registry": [
         "window-blinds"
       ],
+    },
+    {
+      "title": "CSS renderer",
+      "controls": ["Time", "Leaves"],
+      "registry": [
+        "window-blinds"
+      ],
     }
   ],
   registry: ["window-blinds"],
   props: [
     {
       rows: [
+        {
+          "name": "renderer",
+          "type": "\"webgl\" | \"css\"",
+          "default": "\"webgl\"",
+          "description": "css draws the scene with CSS and SVG only: lighter and painted at once, with leaf shadows and a time-of-day sweep, but no dust, pointer tilt or ripples (variant, angle, dust and interactive are WebGL only)."
+        },
+        {
+          "name": "time",
+          "type": "\"auto\" | \"day\" | \"sunset\" | \"night\"",
+          "default": "\"auto\"",
+          "description": "CSS renderer: the light. auto is day in light mode and night in dark mode; moving between day and night passes through a warm sunset."
+        },
+        {
+          "name": "leaves",
+          "type": "boolean",
+          "default": "true",
+          "description": "CSS renderer: three soft layers of leaf shadows swaying across the blinds on 13, 17 and 23 second loops."
+        },
         {
           "name": "variant",
           "type": "\"golden\" | \"morning\" | \"dusk\" | \"paper\"",
@@ -149,12 +174,15 @@ const meta: ItemMeta = {
     "Draws slatted sunlight on a textured wall in four palettes that follow light and dark.",
     "Tilts the slats toward the pointer and sends a breeze down them on click.",
     "Falls back from WebGL2 to WebGL1 to Canvas 2D.",
-    "Holds one composed frame offscreen, when paused and under reduced motion."
+    "Holds one composed frame offscreen, when paused and under reduced motion.",
+    "Renders without WebGL when renderer is css: perspective blind bands, blurred leaf shadows in three depths, plaster grain, and a sunset pass between day and night; the sway pauses offscreen, in hidden tabs and under reduced motion."
   ],
   states: [
     { state: "Idle", moves: "The slats sway slightly and dust drifts in the beams", timing: "continuous, only while on screen" },
     { state: "Pointer over the wall", moves: "The slats ease toward a new tilt and angle", timing: "eased each frame" },
     { state: "Click", moves: "A breeze ripples down the slats", timing: "2.8s" },
+    { state: "CSS: idle", moves: "Three leaf layers sway out of step", timing: "13s, 17s and 23s loops, only while on screen" },
+    { state: "CSS: time change", moves: "Wall, glow and bands cross-fade while the blinds tilt flatter; day to night passes through a sunset", timing: "1.4s" },
     { state: "Reduced motion", moves: "One still frame", timing: "none" },
   ],
   worksWith: [
