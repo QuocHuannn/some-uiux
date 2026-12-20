@@ -425,7 +425,7 @@ const UNSPACED = /[\u0E00-\u0EFF\u1000-\u109F\u1780-\u17FF\u3040-\u30FF\u4E00-\u
  * selector runs. Kept as text: a lone joiner between letters or emoji (Persian, Indic, 👨‍👩‍👧), one selector after a
  * character (❤️, CJK variants), a lone zero-width space in Thai or Japanese. Returns the cleaned text and what it removed.
  */
-function stripInvisible(text: string) {
+export function stripInvisible(text: string) {
   const chars = [...text];
   let out = "";
   let runChars = 0;

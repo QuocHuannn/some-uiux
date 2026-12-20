@@ -28,10 +28,27 @@ Every release of some-uiux, newest first.
   An endless loop of items on the wall of a cylinder, inside or out, with drag, flick, buttons and an optional auto-roll you can pause.
 - **Arc Picker** `arc-picker`
   One choice from a list whose words lie on a curve, built on native radios.
+- **Consequences** `consequences`
+  The list inside a confirmation: what the action removes or changes, with counts, the names affected and what stays.
+- **Infra Plan Readback** `infra-plan-readback`
+  Reads an infrastructure plan back before apply, destroys and replacements first, and keeps Apply locked until each data store loss and each action it does not recognise is ticked.
+- **Char Budget** `char-budget`
+  A message box measured against every place the text is going at once: a short post, SMS parts, a long post and a search snippet, counted as people see characters.
+- **Clean Paste Input** `clean-paste-input`
+  A field for IDs, codes and handles that removes the invisible characters a copy drags along, with Undo, and flags look-alike letters from other scripts.
+- **Cooldown Button** `cooldown-button`
+  A button for actions that cost something each time that waits longer after each attempt and says why.
+- **Trash Countdown** `trash-countdown`
+  A soft-delete trash where each item says how long it has before it is deleted for good.
+- **Regex Input** `regex-input`
+  A regular expression field that explains errors in plain words, warns about patterns that can hang, and tests live against your text in a worker it can stop.
+- **Weekly Hours** `weekly-hours`
+  Opening or working hours per weekday, with split shifts, overnight ranges, overlap checks and copy to every day with Undo.
 
 ### Changed
 
 - **Rating** `rating` exports `RatingBreakdown`: the average with a bar per score, and rows that can filter.
+- **AI Paste Guard** `ai-paste-guard` exports `stripInvisible` from its paste scanner.
 - **Drawer** `drawer` takes `snapPoints`, `snap`, `defaultSnap` and `onSnapChange`: heights the sheet rests at, by drag or from the keyboard. Without `snapPoints` it works as before.
 
 ## 1.5.0 (2026-12-21) - Safeguards, hard inputs, tactile controls, engagement blocks and four new templates

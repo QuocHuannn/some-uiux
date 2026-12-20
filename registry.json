@@ -19906,6 +19906,179 @@
       ]
     },
     {
+      "name": "infra-plan-readback",
+      "type": "registry:ui",
+      "title": "Infra Plan Readback",
+      "description": "Reads a Terraform or OpenTofu JSON plan back before apply: one sentence for the consequence, create, update, replace and destroy counts, then every destroy and replacement with data stores first, the attribute that forces each replacement (sensitive values hidden), destroy-before-create gaps and force_destroy or skip_final_snapshot notes. Apply stays locked until each data-holding loss is ticked and, in production, the workspace is typed. Actions it does not recognise are listed and locked, never read as no change.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/checkbox.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-field.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/infra-plan-readback/infra-plan-readback.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/infra-plan-readback/infra-plan-readback.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/infra-plan-readback/plan-read.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/infra-plan-readback/plan-read.ts"
+        }
+      ]
+    },
+    {
+      "name": "char-budget",
+      "type": "registry:ui",
+      "title": "Char Budget",
+      "description": "A message box measured against every place the text is going at once: a short post (links count 23, emoji and CJK count 2), SMS segments in GSM-7 or UCS-2, a long post and a search snippet, counted as people see characters. It names the exact characters that silently turn a one-part SMS into a pricier UCS-2 message (curly quotes, an emoji, an invisible zero-width space, an accent typed as two characters), finds each one in the text, and swaps the ones that have a plain form with Undo.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-field.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/char-budget/char-budget.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/char-budget/char-budget.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/char-budget/char-count.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/char-budget/char-count.ts"
+        }
+      ]
+    },
+    {
+      "name": "regex-input",
+      "type": "registry:ui",
+      "title": "Regex Input",
+      "description": "A regular expression field with flag toggles that checks the pattern as you type, says what is wrong in plain words, warns about nested repetition that can hang on a near miss, and tests it live against your own text: matches highlighted in place, each with its capture groups. Matching runs in a worker that is stopped at a time limit, so a runaway pattern says it was stopped instead of freezing the page or reading as no match.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-field.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/regex-input/regex-input.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/regex-input/regex-input.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/regex-input/regex-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/regex-input/regex-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "clean-paste-input",
+      "type": "registry:ui",
+      "title": "Clean Paste Input",
+      "description": "A text field for IDs, codes, handles and addresses that cleans what a copy drags along: zero-width characters, direction controls, soft hyphens, tag-character smuggling and odd spaces are removed from every paste on the spot, with Undo and a list of what went. Hidden characters that arrive another way get a one-tap fix, and look-alike letters (a Cyrillic р inside a Latin word, fullwidth or styled letters) are marked in a readback with an offer to use the plain ones.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-field.json",
+        "https://someuiux.ventrarocket.vn/r/ai-paste-guard.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/clean-paste-input/clean-paste-input.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/clean-paste-input/clean-paste-input.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/clean-paste-input/lookalike.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/clean-paste-input/lookalike.ts"
+        }
+      ]
+    },
+    {
+      "name": "cooldown-button",
+      "type": "registry:ui",
+      "title": "Cooldown Button",
+      "description": "A button for actions that cost something each time (resend a code, retry a payment, ping a person) that waits longer after each attempt, shows the countdown and the reason in place, and locks with a clear message once the attempts run out. The wait is an absolute deadline kept for the tab's session, so a reload does not reset it and a hidden tab does not drift; the button keeps its width and stays focusable while it waits, and a press during the wait says how long is left.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/cooldown-button/cooldown-button.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/cooldown-button/cooldown-button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "trash-countdown",
+      "type": "registry:ui",
+      "title": "Trash Countdown",
+      "description": "A soft-delete trash that makes \"forever\" visible: each item says how long it has before it is deleted for good, with a draining line, soonest first, and items close to the end are called out. Restore is one press and says where the item went. Empty trash asks for the item count to be typed, names anything deleted in the last day, and clears what was typed if new items arrive meanwhile, so the number confirmed is the number deleted.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-field.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/trash-countdown/trash-countdown.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/trash-countdown/trash-countdown.tsx"
+        }
+      ]
+    },
+    {
+      "name": "weekly-hours",
+      "type": "registry:ui",
+      "title": "Weekly Hours",
+      "description": "Opening or working hours for each day of the week: open or closed per day, one or more time ranges with split shifts, ranges that run past midnight (18:00–02:00, marked next day), overlap and zero-length checks, copy a day's hours to every other open day with Undo, and the week read back in one line with the weekly total (\"Mon–Fri 09:00–17:00 · Sat 10:00–14:00 · Sun closed · 49 h\").",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json",
+        "https://someuiux.ventrarocket.vn/r/time-picker.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/weekly-hours/weekly-hours.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/weekly-hours/weekly-hours.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/weekly-hours/weekly-hours-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/weekly-hours/weekly-hours-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "consequences",
+      "type": "registry:ui",
+      "title": "Consequences",
+      "description": "The list that goes inside a confirmation: what the action removes or changes, each line with a count or a before → after, the names of what is affected (the first few, then \"and 12 more\" that expands), and an optional list of what stays. Counts and names are read as sentences by screen readers, and a destructive tone tints the card without lowering contrast.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/consequences/consequences.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/consequences/consequences.tsx"
+        }
+      ]
+    },
+    {
       "name": "ai-translate",
       "type": "registry:ui",
       "title": "AI Translate",
