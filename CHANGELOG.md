@@ -30,6 +30,14 @@ Every release of some-uiux, newest first.
   A text field for a value an AI filled in, alone or as a group that fills several fields at once, with accept, dismiss and retry.
 - **ASCII Motion Card** `ascii-motion-card`
   An editorial card whose cover is a live field of monospace characters.
+- **Cart Fly** `cart-fly`
+  Add buttons for a shop that show where the item went.
+- **Lens Carousel** `lens-carousel`
+  A looping strip of pictures seen through a pane of thick glass with curved side edges.
+- **Turntable Viewer** `turntable-viewer`
+  A product card with a picture you can turn all the way round.
+- **Dot Morph Status** `dot-morph-status`
+  A small status label for an assistant or a background job whose nine dots rearrange into a new figure for every phase.
 
 ### Changed
 
@@ -40,6 +48,7 @@ Every release of some-uiux, newest first.
 - **Segmented Control** `segmented-control` options take `title` and `ariaLabel`, for icon-only segments.
 - **Data Grid** `data-grid` takes `enableColumnDrag` (drag columns, or Shift+Left/Right from the keyboard), `cellErrors` and `setCellErrors` for invalid cells, and `contextMenuItems` for your own rows in the cell menu; a paste that adds rows now undoes in one step, and the cell menu gains Paste when pasting is on.
 - **Hero Globe** `hero-globe` takes `shading` and `dotFade` for a flat, unlit globe.
+- **Auth Split** `auth-split` takes `media.calm`: the quote sits on a soft wash of the page colour in the page's text colours instead of a dark scrim.
 - **Tool Call Card** `tool-call-card` takes `sedEdits`: an in-place sed in a call's arguments shows as find and replace per file.
 - **Voice Session** `voice-session` no longer reads out what the person said or what the agent spoke aloud; only text-only agent replies (`spoken: false`) are announced.
 - **SDK Quickstart** `sdk-quickstart` takes an optional `apiKey` step: create a key in place and it fills every snippet, with a key file that wraps at phone width.

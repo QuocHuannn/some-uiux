@@ -24369,6 +24369,110 @@
           "target": "components/ui/some-uiux/ascii-motion-card/ascii-motion-utils.ts"
         }
       ]
+    },
+    {
+      "name": "dot-morph-status",
+      "type": "registry:ui",
+      "title": "Dot Morph Status",
+      "description": "A small rounded status label for an assistant or a background job, marked by nine dots that rearrange themselves into a new figure for every phase: three in a row when ready, a rippling 3×3 grid while thinking, a light running round the edge of the square while working, a pause sign when it needs you, a cross on failure and a tick when done. Between figures the dots briefly meet in the middle. The words fade across and the pill eases to its new length. A failed phase can offer Try again, and any phase can hold a small button of yours.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/dot-morph-status/dot-morph-status.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/dot-morph-status/dot-morph-status.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-dot-morph-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(3px)",
+            "filter": "blur(2px)"
+          }
+        },
+        "@keyframes su-dot-morph-out": {
+          "to": {
+            "opacity": "0",
+            "transform": "translateY(-3px)",
+            "filter": "blur(2px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "cart-fly",
+      "type": "registry:ui",
+      "title": "Cart Fly",
+      "description": "Add buttons for a shop that show where the item went. Each press counts straight away and sends a small copy of the product's picture across the page to the cart; when it arrives the cart gives a springy bump and its badge rolls up by one. The button swaps its words for a ticked confirmation of the same size, so nothing around it moves. Any counter can be the destination: a basket, a reading list, a board of saved ideas.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/cart-fly/cart-fly.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/cart-fly/cart-fly.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-cart-fly-tick": {
+          "from": {
+            "stroke-dashoffset": "1"
+          },
+          "to": {
+            "stroke-dashoffset": "0"
+          }
+        }
+      }
+    },
+    {
+      "name": "lens-carousel",
+      "type": "registry:ui",
+      "title": "Lens Carousel",
+      "description": "A looping strip of pictures seen through a pane of thick glass with curved side edges. The picture in front stays flat and sharp; toward either edge the pictures are pulled outward, swell taller, smear sideways and split into faint colour fringes, as a rounded glass edge bends what is behind it. Drag and throw it, press a side picture, use the buttons or the arrow keys, or let it advance on its own. The title and place of the front picture sit under the strip.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/lens-carousel/lens-carousel.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/lens-carousel/lens-carousel.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-lens-caption-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(4px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "turntable-viewer",
+      "type": "registry:ui",
+      "title": "Turntable Viewer",
+      "description": "A product card with a picture you can turn all the way round. The picture is a series of renders of one full revolution; the card blends each render into the next, so 40 of them pass for continuous rotation. Grab it, flick it or step it from the keyboard, and pick a glaze from round swatches without losing the angle you were looking at. The demo teapot and its three glazes were rendered for this kit.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/turntable-viewer/turntable-viewer.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/turntable-viewer/turntable-viewer.tsx"
+        }
+      ]
     }
   ]
 }

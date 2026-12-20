@@ -18,6 +18,11 @@ export interface AuthSplitMedia {
   alt?: string;
   /** CSS object-position, to keep the subject in view as the panel crops. Default "center". */
   position?: string;
+  /**
+   * A light, quiet picture such as an artwork made for the panel (with its own dark version): the quote is set in the
+   * page's text colours on a soft wash of the page background instead of the black scrim. Default false.
+   */
+  calm?: boolean;
 }
 
 export interface AuthSplitQuote {
@@ -94,7 +99,22 @@ function SidePanel({ media, quote, visual, compact }: Pick<AuthSplitProps, "medi
       )}
       {visual && <div className="absolute inset-0 -z-10">{visual}</div>}
       {quote &&
-        (onPhoto ? (
+        (media?.calm && !visual ? (
+          // On a quiet artwork: a wash of the page background rising from the bottom and the page's own text colours,
+          // so the quote reads like the form beside it, in light and dark.
+          <figure className={cn("relative bg-linear-to-t from-background/90 via-background/70 to-transparent text-foreground", compact ? "px-6 pt-16 pb-6" : "px-8 pt-24 pb-8 @5xl:px-10 @5xl:pb-10")}>
+            <blockquote className={cn("max-w-[30ch] text-pretty font-medium tracking-[-0.01em]", compact ? "text-[15px] leading-6" : "text-[17px] leading-7 @5xl:text-[19px] @5xl:leading-[30px]")}>
+              {quote.quote}
+            </blockquote>
+            <figcaption className="mt-4 flex items-center gap-3 text-[13px]">
+              {quote.avatar}
+              <span className="flex min-w-0 flex-col">
+                <span className="font-semibold">{quote.name}</span>
+                {quote.role && <span className="text-muted-foreground">{quote.role}</span>}
+              </span>
+            </figcaption>
+          </figure>
+        ) : onPhoto ? (
           // On a photo: white type on a scrim that fades up from the bottom edge, so it reads on any picture.
           <figure className={cn("relative bg-linear-to-t from-black/80 via-black/55 to-transparent text-white", compact ? "px-6 pt-20 pb-6" : "px-8 pt-28 pb-8 @5xl:px-10 @5xl:pb-10")}>
             <blockquote className={cn("text-pretty font-medium tracking-[-0.01em]", compact ? "text-[15px] leading-6" : "text-[17px] leading-7 @5xl:text-[19px] @5xl:leading-[30px]")}>
