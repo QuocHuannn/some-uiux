@@ -24706,6 +24706,55 @@
           "target": "components/ui/some-uiux/template-floorplan-landing/floorplan-landing-study.tsx"
         }
       ]
+    },
+    {
+      "name": "template-timetable-landing",
+      "type": "registry:block",
+      "title": "Timetable landing page",
+      "description": "The marketing page of a service that runs AI agents stop by stop, set out like a railway timetable: a split-flap departures board of the day’s runs with one held at a signal for the visitor to release or stop, three guarantees (hold, resume, relief line) played by a run on a five-stop track, numbered platforms with the install line and the same run for each SDK, eleven releases that light up as stations on a rail as the page scrolls past them, a fare chart that prices a month from runs a day and stops per run, and a sandbox form that issues a test key. Warm platform paper in light, slate and amber in dark.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/animated-number.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/code-block.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json",
+        "https://someuiux.ventrarocket.vn/r/form-field.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/scroll-stage.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/site-header.json",
+        "https://someuiux.ventrarocket.vn/r/slider.json",
+        "https://someuiux.ventrarocket.vn/r/split-flap-text.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/template-timetable-landing/timetable-landing.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/template-timetable-landing/timetable-landing.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/template-timetable-landing/timetable-landing-board.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/template-timetable-landing/timetable-landing-board.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/template-timetable-landing/timetable-landing-line.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/template-timetable-landing/timetable-landing-line.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/template-timetable-landing/timetable-landing-fares.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/template-timetable-landing/timetable-landing-fares.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/template-timetable-landing/timetable-landing-data.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/template-timetable-landing/timetable-landing-data.ts"
+        }
+      ]
     }
   ]
 }

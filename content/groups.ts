@@ -1550,7 +1550,8 @@ export const GROUPS: GroupMeta[] = [
       "template-pocket-landing",
       "template-saas-crm-landing",
       "template-signalpost-landing",
-      "template-floorplan-landing"
+      "template-floorplan-landing",
+      "template-timetable-landing"
     ]
   },
   {

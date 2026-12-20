@@ -46,6 +46,8 @@ Every release of some-uiux, newest first.
   A workspace for a team that ships with coding agents across several repositories, on the App Shell.
 - **Floorplan Landing** `template-floorplan-landing`
   A landing page for a house rented by the week, set like an architect's sheet.
+- **Timetable Landing** `template-timetable-landing`
+  The marketing page of a service that runs AI agents stop by stop, set out like a railway timetable.
 
 ### Changed
 
