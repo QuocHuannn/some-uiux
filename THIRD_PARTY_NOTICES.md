@@ -68,6 +68,7 @@ follows the list.
 | [aidankmcalister/sureui](https://github.com/aidankmcalister/sureui) | Copyright (c) 2026 Aidan McAlister | unsaved-changes |
 | [hiteshbandhu/bevel](https://github.com/hiteshbandhu/bevel) | Copyright (c) 2026 the Bevel authors | dip-switch, engine-telegraph, patch-bay, take-a-number, stamp |
 | [cipriantitire/tactile-ui-free](https://github.com/cipriantitire/tactile-ui-free) (the free MIT pieces only) | Copyright (c) 2026 Ciprian Titire | compass, pull-cord |
+| [drift-ui/ui](https://github.com/drift-ui/ui) | Copyright (c) 2026 Gautam Anand | cron-input, recurrence-editor, timezone-picker, duration-input, saved-views, transfer-list, icon-picker |
 
 ```
 Permission is hereby granted, free of charge, to any person obtaining a copy

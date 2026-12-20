@@ -90,6 +90,20 @@ Every release of some-uiux, newest first.
   A liquid-damped compass as a bearing input and readout.
 - **Pull Cord** `pull-cord`
   A pendant lamp that is an on/off switch.
+- **Timezone Picker** `timezone-picker`
+  Pick a time zone by city, region, offset (+7, GMT-5, +05:45) or name, with offsets that follow daylight saving.
+- **Cron Input** `cron-input`
+  A cron field that says when it will run and what is wrong while you type, in the schedule's own time zone.
+- **Recurrence Editor** `recurrence-editor`
+  Edit how an event repeats with plain controls, then check it as a sentence, the stored RRULE and the next dates.
+- **Duration Input** `duration-input`
+  A length of time in segments you type, step or write in shorthand.
+- **Transfer List** `transfer-list`
+  Two lists side by side for choosing a set from a longer one.
+- **Icon Picker** `icon-picker`
+  Choose an icon for a project, a label, a shortcut or a status.
+- **Saved Views** `saved-views`
+  Named views over a table, list or board.
 
 ### Changed
 

@@ -19214,6 +19214,176 @@
       ]
     },
     {
+      "name": "timezone-picker",
+      "type": "registry:ui",
+      "title": "Timezone Picker",
+      "description": "Pick an IANA time zone by city, region, UTC offset (+7, GMT-5, +05:45) or zone name (Pacific Time), with offsets read for today's daylight saving, each zone's current time and your device's zone pinned on top. Built on the kit Combobox, so it opens as a bottom sheet on phones. Intl only, no tz data shipped.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/combobox.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/timezone-picker/timezone-picker.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/timezone-picker/timezone-picker.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/timezone-picker/zoned-time.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/timezone-picker/zoned-time.ts"
+        }
+      ]
+    },
+    {
+      "name": "cron-input",
+      "type": "registry:ui",
+      "title": "Cron Input",
+      "description": "A five-field cron field that reads the schedule back in words, marks the field you are in and the exact characters that are wrong with a plain reason, and lists the next runs in a chosen time zone, with the runs a daylight-saving change moves or merges called out. Presets, @daily-style shortcuts, Vixie cron rules, no dependencies.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-field.json",
+        "https://someuiux.ventrarocket.vn/r/timezone-picker.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/cron-input/cron-input.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/cron-input/cron-input.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/cron-input/cron-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/cron-input/cron-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "recurrence-editor",
+      "type": "registry:ui",
+      "title": "Recurrence Editor",
+      "description": "Edit how an event repeats with controls (every N days, weeks, months or years; weekdays; the 3rd Monday, the last weekday or the last day; ends never, on a date or after N times) and read it back as a sentence, an RRULE and the next dates in the event's time zone, with daylight-saving moves, skipped months and skipped dates shown. Paste an RRULE to edit it; mistakes are explained in plain words.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/date-picker.json",
+        "https://someuiux.ventrarocket.vn/r/number-field.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/time-picker.json",
+        "https://someuiux.ventrarocket.vn/r/timezone-picker.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/recurrence-editor/recurrence-editor.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/recurrence-editor/recurrence-editor.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/recurrence-editor/recurrence-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/recurrence-editor/recurrence-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "duration-input",
+      "type": "registry:ui",
+      "title": "Duration Input",
+      "description": "A length of time in segments (days, hours, minutes, seconds, milliseconds: any run of them) that you type, step with the arrow keys or write in shorthand: 90m becomes 1h 30m as you type, and pasting 1:30, 1.5h, 2 days 3 hours or PT1H30M fills every segment. Reads the value back in words, flags lengths outside min and max with the reason, and submits milliseconds.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-field.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/duration-input/duration-input.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/duration-input/duration-input.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/duration-input/duration-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/duration-input/duration-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "transfer-list",
+      "type": "registry:ui",
+      "title": "Transfer List",
+      "description": "Two lists side by side to move items between, with search in each, select-all, Shift ranges, double-click or Enter to move, an optional limit on the chosen side with the reason when it is reached, and focus that stays put as rows leave. Moves glide and are announced; stacks on phones.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/checkbox.json",
+        "https://someuiux.ventrarocket.vn/r/input.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/transfer-list/transfer-list.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/transfer-list/transfer-list.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-picker",
+      "type": "registry:ui",
+      "title": "Icon Picker",
+      "description": "Choose an icon for a project, a label or a shortcut: a field that opens a searchable grid (by name and by meaning: money finds coins and wallet) in groups, with recently used icons on top, a preview row naming the icon under focus, full arrow-key movement across groups, and Clear. Ships a curated set of about 200 icons; pass your own set the same way.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-field.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/popover.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/icon-picker/icon-picker.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/icon-picker/icon-picker.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/icon-picker/icon-set.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/icon-picker/icon-set.ts"
+        }
+      ]
+    },
+    {
+      "name": "saved-views",
+      "type": "registry:ui",
+      "title": "Saved Views",
+      "description": "Named views for a table or board: switch between them as tabs or from a menu, see when the current filters differ from the saved ones, then save, discard or save as a new view; create, rename in place (F2), duplicate, set the default and delete with Undo. Optimistic, with async callbacks that roll back and explain on failure, and locked shared views.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-field.json",
+        "https://someuiux.ventrarocket.vn/r/menu.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/saved-views/saved-views.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/saved-views/saved-views.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/saved-views/saved-views-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/saved-views/saved-views-utils.ts"
+        }
+      ]
+    },
+    {
       "name": "ai-translate",
       "type": "registry:ui",
       "title": "AI Translate",
