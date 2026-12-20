@@ -2,7 +2,9 @@
 
 Every release of some-uiux, newest first.
 
-## Unreleased
+## 1.6.0 (2026-12-21) - More safeguards, an engagement set, tactile and expressive controls, locale and address inputs
+
+Forty-five new items: streak cards, medals, rankings, levels and boosts for the Engagement group; safeguards that read an infrastructure plan back, budget characters across channels, clean pasted IDs, cool down repeated actions, count down the trash and roll a feature flag out with an exact read-back; regex, weekly hours, snooze, locale and address inputs; tactile controls such as an annunciator, a toggle lever, a latch checkbox and a keycard; motion pieces such as glitch text, a digital clock, a cylinder carousel, an arc picker, a path marquee and a pixel trail; and a lasso search, a floating label, value flashes and an expressive slider. Rating, Drawer, Date Picker, Context Menu, Avatar, Avatar Upload, Data Table and four more items take new optional props. Fixes cover the Slider in Chromium fieldsets, right-to-left Time Picker and Switch, the Context Menu on touch, and field, panel and tooltip outlines in Windows contrast themes.
 
 ### Added
 
