@@ -90,6 +90,10 @@ Every release of some-uiux, newest first.
   An access card in a swipe reader that a tap, a click or the keyboard can run, as well as a drag.
 - **Expressive Slider** `expressive-slider`
   A single-value slider with a character of its own: a wave of bars that crests at the value, a value bubble that leans with the drag, or a thumbless liquid fill.
+- **Locale Picker** `locale-picker`
+  A language and region picker that lists each locale under its own name, with the browser's languages pinned on top and the text direction reported with each pick.
+- **Address Input** `address-input`
+  Postal address fields that follow the chosen country's order, labels, required fields and postcode shape, for eleven countries, with honest generic fields for the rest.
 
 ### Changed
 
@@ -99,6 +103,7 @@ Every release of some-uiux, newest first.
 - **Proximity Text** `proximity-text` takes `trigger="hover"` (letters thicken one after another on hover and focus) and `trigger="breathe"` (a slow, endless wave), with `stagger` and `period`.
 - **Decode Text** `decode-text` takes `replayOnHover`.
 - **Wave Text** `wave-text` takes `variant="flip"`: each letter rolls over like a small cube.
+- **Date Picker** `date-picker` takes `sanity`: it reads the day back and questions a year typo, the wrong side of today or a weekend, with a one-press fix.
 - **Data Table** `data-table` takes `glide`: rows travel to their new place on sort, filter or search.
 - **Drawer** `drawer` takes `snapPoints`, `snap`, `defaultSnap` and `onSnapChange`: heights the sheet rests at, by drag or from the keyboard. Without `snapPoints` it works as before.
 

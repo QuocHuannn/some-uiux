@@ -1,5 +1,5 @@
 "use client";
-/** @registry name="date-picker" type="ui" title="Date picker" description="One date, optionally with a time: a typeable field that reads ISO, locale-ordered numbers, month names, today/tomorrow, 'next fri', 'in 3 days' and '3pm', with a live preview and a calendar popover; or a button or an inline panel. Quick picks, min/max, disabled days, Intl only." */
+/** @registry name="date-picker" type="ui" title="Date picker" description="One date, optionally with a time: a typeable field that reads ISO, locale-ordered numbers, month names, today/tomorrow, 'next fri', 'in 3 days' and '3pm' with a live preview and a calendar popover, or a button or inline panel, with quick picks, min/max, disabled days and opt-in sanity checks that read the day back and question a year typo, the wrong side of today or a weekend with a one-press fix; Intl only." */
 
 /**
  * Date Picker: one date (optionally with a time). Three shapes:
@@ -10,19 +10,57 @@
  * - "inline": the panel itself, for a sidebar or a scheduling step.
  * Intl only, no date library. Reuses Calendar from Date Range Picker.
  */
-import { useEffect, useId, useMemo, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { SURFACE } from "./field-class";
 import { Popover } from "./popover";
 import { Calendar } from "./calendar/calendar";
 import { clampDay, outOfBounds, sameDay, startOfDay } from "./calendar/calendar-utils";
 
-import { parseDateInput, withTime, formatDate, timeValue, dateProblem, defaultQuickPicks, defaultQuickPickLabels, type DateQuickPick } from "./date-picker-utils";
+import { parseDateInput, withTime, formatDate, timeValue, dateProblem, dateSanity, defaultQuickPicks, defaultQuickPickLabels, type DateQuickPick, type DateSanityOptions } from "./date-picker-utils";
 
-export { dateOrder, parseTime, parseDateInput, withTime, formatDate, timeValue, dateProblem, defaultQuickPicks } from "./date-picker-utils";
-export type { DateQuickPick } from "./date-picker-utils";
+export { dateOrder, parseTime, parseDateInput, withTime, formatDate, timeValue, dateProblem, dateSanity, defaultQuickPicks } from "./date-picker-utils";
+export type { DateQuickPick, DateSanity, DateSanityOptions } from "./date-picker-utils";
+
+/* The `sanity` readback and warnings: adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde) registry/default/date-sanity-input/date-sanity-input.tsx @51b9077, rebuilt as an opt-in DatePicker prop. */
+
+/** "tomorrow", "in 3 weeks", "2 years ago": the distance of a day from today in the locale's words. */
+function relativeDays(days: number, locale?: string): string {
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  const a = Math.abs(days);
+  if (a < 14) return rtf.format(days, "day");
+  if (a < 61) return rtf.format(Math.round(days / 7), "week");
+  if (a < 730) return rtf.format(Math.round(days / 30.44), "month");
+  return rtf.format(Math.round(days / 365.25), "year");
+}
+
+/** The readback line under the field, and the warning with its fix when the day looks wrong. */
+function sanityText(d: Date, today: Date, o: DateSanityOptions, locale?: string) {
+  const s = dateSanity(d, today, o);
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: "long" }).format(d);
+  const readback = `${weekday}, ${relativeDays(s.days, locale)}`;
+  const years = Math.round(Math.abs(s.days) / 365.25);
+  const warning =
+    s.problem === "year"
+      ? `${d.getFullYear()} is ${years} ${years === 1 ? "year" : "years"} ${s.days > 0 ? "from now" : "ago"}. A typo in the year?`
+      : s.problem === "past"
+        ? "That day has already passed."
+        : s.problem === "future"
+          ? "That day hasn't come yet."
+          : s.problem === "weekend"
+            ? `That's a ${weekday}.`
+            : null;
+  return { readback, warning, fix: s.fix };
+}
 
 /* ── Pieces ── */
+
+const WarnIcon = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mt-px size-3.5 flex-none">
+    <path d="M8 2.25 14.25 13.5H1.75L8 2.25Z" />
+    <path d="M8 6.5v3M8 11.5v.01" />
+  </svg>
+);
 
 const CalIcon = () => (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" className="size-4">
@@ -176,6 +214,12 @@ export interface DatePickerProps {
   "aria-describedby"?: string;
   "aria-invalid"?: boolean;
   "aria-required"?: boolean;
+  /**
+   * Read the chosen day back under the field ("Tuesday, in 3 weeks") and question one that looks wrong: a year
+   * typo, the wrong side of today, a weekend, each with a one-press fix. Field and button variants. true = year
+   * typos only.
+   */
+  sanity?: boolean | DateSanityOptions;
 }
 
 export function DatePicker({
@@ -204,6 +248,7 @@ export function DatePicker({
   "aria-describedby": describedBy,
   "aria-invalid": ariaInvalid,
   "aria-required": required,
+  sanity,
 }: DatePickerProps) {
   const [own, setOwn] = useState<Date | null>(defaultValue);
   const value = valueProp !== undefined ? valueProp : own;
@@ -222,13 +267,65 @@ export function DatePicker({
     [quickPicks, today],
   );
   const rules = { min, max, isDateDisabled, locale };
+  const sanityOptions = sanity === true ? {} : sanity || null;
+  const sanityId = useId();
+  // Said by the status region after the user commits a day; never on load.
+  const [said, setSaid] = useState("");
 
   const commit = (d: Date | null) => {
     const next = d ? (time ? d : startOfDay(d)) : null;
     if (valueProp === undefined) setOwn(next);
     const same = (!next && !value) || (!!next && !!value && next.getTime() === value.getTime());
     if (!same) onValueChange?.(next);
+    if (!same && sanityOptions && today) {
+      const warning = next ? (sanityText(next, today, sanityOptions, locale).warning ?? "") : "";
+      // The same warning for a second wrong day still changes the text (a trailing no-break space), so it is spoken again.
+      setSaid((prev) => (warning && prev === warning ? `${warning}\u00a0` : warning));
+    }
   };
+
+  const checked = sanityOptions && today && value ? sanityText(value, today, sanityOptions, locale) : null;
+  // A fix the field's own rules would refuse (past max, a disabled day) is not offered.
+  const check = checked && checked.fix && dateProblem(checked.fix, rules) ? { ...checked, fix: undefined } : checked;
+  const withSanity = (control: ReactNode) =>
+    sanityOptions ? (
+      <div data-slot="date-picker-sanity" className="grid min-w-0 gap-1.5">
+        {control}
+        {check && (
+          <div id={sanityId} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px]">
+            {check.warning ? (
+              <span className="flex min-w-0 items-start gap-1.5 text-amber-700 dark:text-amber-400">
+                <WarnIcon />
+                <span className="min-w-0">{check.warning}</span>
+              </span>
+            ) : (
+              <span className="min-w-0 text-muted-foreground">{check.readback}</span>
+            )}
+            {check.warning && check.fix && (
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={(e) => {
+                  commit(check.fix!);
+                  setDraft(null);
+                  // The fix button goes away with the warning: focus the field (input or trigger, first in the wrapper).
+                  e.currentTarget.closest("[data-slot=date-picker-sanity]")?.querySelector<HTMLElement>("input, button")?.focus();
+                }}
+                className={cn("cursor-pointer rounded-[4px] font-medium text-foreground underline decoration-border underline-offset-[3px] transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:decoration-foreground disabled:cursor-not-allowed disabled:opacity-50", focusRing)}
+              >
+                Use {formatDate(check.fix, { locale, time })}
+              </button>
+            )}
+          </div>
+        )}
+        <span role="status" className="sr-only">
+          {said}
+        </span>
+      </div>
+    ) : (
+      control
+    );
+  const sanityDescribed = check ? sanityId : undefined;
 
   const text = formatDate(value, { locale, time });
   const ph = placeholder ?? (time ? "Date and time, e.g. tomorrow 3pm" : "Pick or type a date");
@@ -294,7 +391,7 @@ export function DatePicker({
         id={id}
         disabled={disabled}
         aria-label={label ? `${label}${text ? `: ${text}` : ""}` : undefined}
-        aria-describedby={describedBy}
+        aria-describedby={[describedBy, sanityDescribed].filter(Boolean).join(" ") || undefined}
         aria-invalid={bad || undefined}
         aria-required={required || undefined}
         className={cn(frame, FIELD_SIZE[size], "cursor-pointer pr-3 text-left outline-none aria-expanded:shadow-[0_0_0_1px_color-mix(in_srgb,var(--ring)_80%,transparent),0_0_0_4px_color-mix(in_srgb,var(--ring)_22%,transparent)]", className)}
@@ -305,13 +402,13 @@ export function DatePicker({
         <span className={cn("min-w-0 flex-1 truncate tabular-nums", !text && "text-muted-foreground")}>{text || (time ? "Pick a date and time" : "Pick a date")}</span>
       </button>
     );
-    return (
+    return withSanity(
       <>
         <Popover trigger={trigger} open={open} onOpenChange={setOpen} align={align} aria-label={popoverLabel} className="max-w-[calc(100vw-16px)] p-0">
           {panel(true, () => setOpen(false))}
         </Popover>
         {name && <input type="hidden" name={name} value={value ? value.toISOString() : ""} />}
-      </>
+      </>,
     );
   }
 
@@ -329,7 +426,7 @@ export function DatePicker({
   const shown = draft ?? text;
   const preview = parsedDate && !problem && draft !== null ? formatDate(parsedDate, { locale, time }) : null;
 
-  return (
+  return withSanity(
     <div className={cn(frame, FIELD_SIZE[size], className)}>
       <input
         id={id}
@@ -344,7 +441,7 @@ export function DatePicker({
         aria-label={label}
         aria-invalid={bad || undefined}
         aria-required={required || undefined}
-        aria-describedby={[describedBy, preview || problem ? hintId : undefined].filter(Boolean).join(" ") || undefined}
+        aria-describedby={[describedBy, preview || problem ? hintId : undefined, sanityDescribed].filter(Boolean).join(" ") || undefined}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={settle}
         onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
@@ -367,7 +464,7 @@ export function DatePicker({
       <Popover trigger={calButton} open={open} onOpenChange={setOpen} align="end" aria-label={popoverLabel} className="max-w-[calc(100vw-16px)] p-0">
         {panel(true, () => setOpen(false))}
       </Popover>
-    </div>
+    </div>,
   );
 }
 

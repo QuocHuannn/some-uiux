@@ -3112,7 +3112,7 @@
       "name": "date-picker",
       "type": "registry:ui",
       "title": "Date picker",
-      "description": "One date, optionally with a time: a typeable field that reads ISO, locale-ordered numbers, month names, today/tomorrow, 'next fri', 'in 3 days' and '3pm', with a live preview and a calendar popover; or a button or an inline panel. Quick picks, min/max, disabled days, Intl only.",
+      "description": "One date, optionally with a time: a typeable field that reads ISO, locale-ordered numbers, month names, today/tomorrow, 'next fri', 'in 3 days' and '3pm' with a live preview and a calendar popover, or a button or inline panel, with quick picks, min/max, disabled days and opt-in sanity checks that read the day back and question a year typo, the wrong side of today or a weekend with a one-press fix; Intl only.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
         "https://someuiux.ventrarocket.vn/r/calendar.json",
@@ -19427,6 +19427,51 @@
           "path": "registry/some-uiux/ui/some-uiux/expressive-slider/expressive-slider.tsx",
           "type": "registry:ui",
           "target": "components/ui/some-uiux/expressive-slider/expressive-slider.tsx"
+        }
+      ]
+    },
+    {
+      "name": "locale-picker",
+      "type": "registry:ui",
+      "title": "Locale Picker",
+      "description": "Pick a BCP 47 locale by its own name (Deutsch, 日本語, العربية), by its name in your language or by its tag (pt-BR, pt_BR). Rows read the native name, the tag and the translated name; the browser's languages are pinned on top and the pick hands back the text direction. Built on the kit Combobox, names from Intl, no flags.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/combobox.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/locale-picker/locale-picker.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/locale-picker/locale-picker.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/locale-picker/locale-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/locale-picker/locale-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "address-input",
+      "type": "registry:ui",
+      "title": "Address Input",
+      "description": "Postal address fields that follow the chosen country: field order, local names (ZIP code, PIN code, CEP, Prefecture), required marks and a postal-code check that tidies the code on blur. Eleven saved formats; other countries get generic fields and a note saying so. Autofill sections, form reset and a postal-label readback.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/select.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/address-input/address-input.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/address-input/address-input.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/address-input/address-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/address-input/address-utils.ts"
         }
       ]
     },

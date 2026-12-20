@@ -137,6 +137,66 @@ export function formatDate(d: Date | null | undefined, o: { locale?: string; tim
   }).format(d);
 }
 
+/* dateSanity: adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde) registry/default/date-sanity-input/date-sanity-input.tsx @51b9077 (year typo, wrong side of today, weekend, each with a fix). Rewritten on local calendar days; fixes only land on the expected side of today. */
+export interface DateSanityOptions {
+  /** Which side of today the date belongs on: a booking is "future", a birth date "past". */
+  expect?: "future" | "past";
+  /** Further than this many years from today reads as a year typo. Default 2. */
+  maxYearsAway?: number;
+  /** Flag Saturdays and Sundays. */
+  weekends?: boolean;
+}
+
+export interface DateSanity {
+  /** Whole days from today: 0 today, 1 tomorrow, −1 yesterday. */
+  days: number;
+  /** What looks wrong, if anything. Checked in this order: year, side of today, weekend. */
+  problem?: "year" | "past" | "future" | "weekend";
+  /** The likely intended day (same day and month in a nearby year, or the next Monday), when there is one. */
+  fix?: Date;
+}
+
+/** Same month and day in `year`, or null when that day does not exist (29 February). */
+function inYear(d: Date, year: number): Date | null {
+  const out = new Date(year, d.getMonth(), d.getDate(), d.getHours(), d.getMinutes());
+  return out.getMonth() === d.getMonth() ? out : null;
+}
+
+/**
+ * Sanity checks for a picked day against `today` (local calendar days, so daylight saving does not shift the count).
+ * A year typo (2062 for 2026) offers the same day in the nearest year on the expected side of today; a day on the
+ * wrong side offers the same day in the next (or previous) year when that is within a year; a weekend offers the
+ * Monday after.
+ */
+export function dateSanity(d: Date, today: Date, { expect, maxYearsAway = 2, weekends = false }: DateSanityOptions = {}): DateSanity {
+  const t = startOfDay(today);
+  const day = startOfDay(d);
+  const days = Math.round((Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) - Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())) / 86_400_000);
+  if (Math.abs(days) > maxYearsAway * 366) {
+    // The nearest year around today on the expected side that reads as a slip on the typed one, two digits still in
+    // place (2062 → 2027, 2206 → 2026); none for another year altogether (1850 on a birth date is not "this March").
+    const y = t.getFullYear();
+    const typed = String(d.getFullYear()).padStart(4, "0");
+    const fix = [y - 1, y, y + 1]
+      .filter((year) => [...String(year)].filter((c, i) => c === typed[i]).length >= 2)
+      .map((year) => inYear(d, year))
+      .filter((c): c is Date => !!c && (expect === "future" ? startOfDay(c) >= t : expect === "past" ? startOfDay(c) <= t : true))
+      .sort((a, b) => Math.abs(a.getTime() - t.getTime()) - Math.abs(b.getTime() - t.getTime()))[0];
+    return { days, problem: "year", fix };
+  }
+  // The same day a year later (or earlier) is offered only when it lands on the expected side, within a year.
+  const shift = (years: number) => {
+    const c = inYear(d, d.getFullYear() + years);
+    const gap = c ? (startOfDay(c).getTime() - t.getTime()) * Math.sign(years) : -1;
+    return c && gap >= 0 && gap <= 366 * 86_400_000 ? c : undefined;
+  };
+  if (expect === "future" && days < 0) return { days, problem: "past", fix: shift(1) };
+  if (expect === "past" && days > 0) return { days, problem: "future", fix: shift(-1) };
+  const weekday = d.getDay();
+  if (weekends && (weekday === 0 || weekday === 6)) return { days, problem: "weekend", fix: withTime(addDays(d, weekday === 6 ? 2 : 1), { h: d.getHours(), m: d.getMinutes() }) };
+  return { days };
+}
+
 /** "HH:mm" for <input type="time">. */
 export const timeValue = (d: Date | null | undefined) => (d ? `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` : "");
 

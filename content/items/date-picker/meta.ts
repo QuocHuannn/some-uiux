@@ -29,6 +29,13 @@ const meta: ItemMeta = {
       registry: [
         "date-picker"
       ],
+    },
+    {
+      title: "Sanity checks",
+      controls: [],
+      registry: [
+        "date-picker"
+      ],
     }
   ],
   registry: [
@@ -79,6 +86,12 @@ const meta: ItemMeta = {
           description: "Emptying the field or Clear in the panel sets null."
         },
         {
+          name: "sanity",
+          type: "boolean | { expect?: \"future\" | \"past\"; maxYearsAway?: number; weekends?: boolean }",
+          default: "off",
+          description: "Field and button shapes. Reads the chosen day back under the field (\"Sunday, in 3 months\") and questions a day that looks wrong: more than maxYearsAway (default 2) from today, on the wrong side of today for expect, or a weekend. Each warning offers the likely day as a one-press fix, unless min, max or isDateDisabled would refuse it; a far-off year gets one only when it reads as a slip of the keys (2062 → 2027, not 1850 → 2026). true checks year typos only; set maxYearsAway: 120 for dates of birth. dateSanity(date, today, options) is the same check as a function."
+        },
+        {
           name: "size / invalid / disabled / id / name / aria-*",
           type: "",
           description: "Like the other form controls. name adds a hidden ISO value for plain forms (button variant)."
@@ -92,7 +105,8 @@ const meta: ItemMeta = {
     "Turns on a time with the time prop, so \"tomorrow 3pm\" or \"15:30\" typed in the field sets the hour, and a time input steps by minuteStep.",
     "Comes in three shapes through variant: a typeable field, a field-style button that opens the panel, and the panel itself inline.",
     "Disables days outside min and max or rejected by isDateDisabled, and explains a typed day it cannot use (\"Pick Nov 20, 2026 or later\").",
-    "Lists quick picks beside the month grid (Today, Tomorrow, Next Monday, In a week, In a month), which you can replace with your own array."
+    "Lists quick picks beside the month grid (Today, Tomorrow, Next Monday, In a week, In a month), which you can replace with your own array.",
+    "With sanity on, catches the slips a calendar does not: a year typed as 2062, a booking for a day that has passed, a delivery on a Sunday. The warning is spoken once after a pick, never on load, and the fix returns focus to the field."
   ],
   states: [
     {
@@ -109,6 +123,11 @@ const meta: ItemMeta = {
       state: "Panel opens",
       moves: "The panel fades in under the trigger",
       timing: "120ms, opacity only"
+    },
+    {
+      state: "Sanity warning",
+      moves: "An amber line under the field with a Use … fix; the readback line otherwise",
+      timing: "none, at once"
     },
     {
       state: "Quick pick hover",
