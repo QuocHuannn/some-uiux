@@ -33,6 +33,7 @@ const meta: ItemMeta = {
     "Typing fills a segment and moves on once no other digit could follow: 7 becomes 07 and jumps to the minutes, 1 waits for a second digit. A colon, a dot or a space also moves on.",
     "Arrow Up and Down step a segment with wrap-around, snapping minutes to the step; Page Up and Down move minutes and seconds by about ten; Home and End go to the ends.",
     "Arrow Left and Right move between segments; Backspace empties a segment, and on an empty one goes back a segment.",
+    "On a right-to-left page the time still reads left to right (14:30, hours first, in the field and in the popover columns), and Left and Right follow it; the clock button and the problem text sit on the page's end side.",
     "A and P set the period on a 12-hour clock; an hour typed without one is read as AM.",
     "Pasting \"14:30\", \"2:30 pm\", \"2pm\" or \"1430\" fills every segment at once.",
     "The popover lists hours, minutes, seconds and AM/PM in columns with the current value centred. The arrow keys move and select inside a column, Left and Right change column, digits jump, Enter closes.",

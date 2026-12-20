@@ -702,6 +702,7 @@ export const GROUPS: GroupMeta[] = [
       "clean-paste-input",
       "cooldown-button",
       "trash-countdown",
+      "feature-flag-rollout",
       "streak-calendar",
       "milestone-unlocked",
       "leaderboard-podium",
@@ -933,6 +934,7 @@ export const GROUPS: GroupMeta[] = [
       "regex-input",
       "recurrence-editor",
       "weekly-hours",
+      "snooze-picker",
       "otp-input",
       "pattern-unlock",
       "password-field",
@@ -1513,6 +1515,7 @@ export const GROUPS: GroupMeta[] = [
       "regex-input",
       "recurrence-editor",
       "weekly-hours",
+      "snooze-picker",
       "otp-input",
       "pattern-unlock",
       "password-field",
@@ -1940,7 +1943,8 @@ export const GROUPS: GroupMeta[] = [
       "char-budget",
       "clean-paste-input",
       "cooldown-button",
-      "trash-countdown"
+      "trash-countdown",
+      "feature-flag-rollout"
     ]
   },
   {

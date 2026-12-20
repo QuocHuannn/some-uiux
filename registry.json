@@ -19223,6 +19223,55 @@
       ]
     },
     {
+      "name": "feature-flag-rollout",
+      "type": "registry:ui",
+      "title": "Feature Flag Rollout",
+      "description": "A percentage and segment rollout per environment that reads back exactly who gets the flag (\"Staff + 10% of everyone else ≈ 1,240 of 12,400 people\") before it is saved. Production may not skip ramp steps or get ahead of the environment before it, and a pullback says how many people lose a feature they already have; each warning has a one-tap fix, and saving past warnings takes a second, explicit press.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/slider.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/feature-flag-rollout/feature-flag-rollout.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/feature-flag-rollout/feature-flag-rollout.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/feature-flag-rollout/rollout-check.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/feature-flag-rollout/rollout-check.ts"
+        }
+      ]
+    },
+    {
+      "name": "snooze-picker",
+      "type": "registry:ui",
+      "title": "Snooze Picker",
+      "description": "Snooze something until later today, tomorrow, the weekend, next week or a date and time of your own, with every preset worked out in the reader's time zone: a time the clocks skip moves forward and says so, a repeated hour takes the first, Tomorrow after midnight means this morning, and limits are shown on the presets they rule out.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/popover.json",
+        "https://someuiux.ventrarocket.vn/r/calendar.json",
+        "https://someuiux.ventrarocket.vn/r/time-picker.json",
+        "https://someuiux.ventrarocket.vn/r/timezone-picker.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/snooze-picker/snooze-picker.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/snooze-picker/snooze-picker.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/snooze-picker/snooze-times.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/snooze-picker/snooze-times.ts"
+        }
+      ]
+    },
+    {
       "name": "email-input",
       "type": "registry:ui",
       "title": "Email Input",

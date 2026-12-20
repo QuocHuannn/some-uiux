@@ -128,6 +128,8 @@ const SIZE = {
 };
 
 const EASE = "duration-(--su-dur) ease-(--su-ease-out) motion-reduce:transition-none";
+/** The track's width: measured on the client; in server HTML, the track is still a size container (`100cqw`). */
+const TRACK_W = "var(--su-track-w, 100cqw)";
 /**
  * The thumb is a direct-manipulation handle: it grows a touch under a mouse (1.08) and sinks to 0.9 while held, so the
  * hand feels it take hold. Hover only where the device can hover; reduced motion keeps the size still.
@@ -180,6 +182,23 @@ export function Slider<T extends SliderValue = number>({
   const active = useRef(-1);
   const [dragging, setDragging] = useState(-1);
   const [keyFocus, setKeyFocus] = useState(-1);
+
+  // The track's width as `--su-track-w`, for the value bubble's clamp. Server HTML clamps against the track as a size
+  // container (`@container`, `100cqw`), so a bubble shown all the time sits inside the slider from the first paint. On
+  // mount, before anything can update, the container is switched off and a ResizeObserver takes over (its first report
+  // lands before the first paint): in Chromium, a size container inside a <fieldset> drops the layout of its positioned
+  // children (the thumbs) when the fieldset gains a child in the same frame as the bubble's text changes, so the thumb
+  // vanished and focus fell to <body>.
+  useLayoutEffect(() => {
+    const el = track.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    el.style.containerType = "normal";
+    const ro = new ResizeObserver(([entry]) => {
+      if (entry) el.style.setProperty("--su-track-w", `${entry.contentRect.width}px`);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const out = (list: number[]) => (isRange ? [list[0], list[1]] : list[0]) as T;
 
@@ -274,7 +293,6 @@ export function Slider<T extends SliderValue = number>({
           disabled ? "cursor-not-allowed" : "cursor-pointer",
         )}
       >
-        {/* A size container, so the value bubble can measure itself against the track (cqw) and stay inside the slider. */}
         <div ref={track} className={cn("@container relative w-full rounded-full bg-[color-mix(in_srgb,var(--foreground)_11%,transparent)]", s.track)}>
           <span
             aria-hidden="true"
@@ -343,12 +361,12 @@ export function Slider<T extends SliderValue = number>({
                 )}
                 {/* Centred over the thumb, but slid inward near either end so it never leaves the slider's box (a
                     clipping parent or the screen edge would cut it): its left edge stays at or after the box's start,
-                    its right edge at or before the box's end. The outer span only places it, so the slide does not
-                    animate behind a drag; the inner one fades and lifts. */}
+                    its right edge at or before the box's end (the track's width, `--su-track-w`). The outer span only
+                    places it, so the slide does not animate behind a drag; the inner one fades and lifts. */}
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute bottom-full left-1/2 mb-2"
-                  style={{ translate: `clamp(${-s.half}px - ${pct}cqw, -50%, 100cqw + ${s.half}px - ${pct}cqw - 100%) 0` }}
+                  style={{ translate: `clamp(${-s.half}px - ${pct / 100} * ${TRACK_W}, -50%, ${TRACK_W} + ${s.half}px - ${pct / 100} * ${TRACK_W} - 100%) 0` }}
                 >
                   <span
                     className={cn(

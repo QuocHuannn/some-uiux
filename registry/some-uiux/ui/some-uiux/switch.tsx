@@ -117,13 +117,15 @@ export function Switch({ checked, defaultChecked = false, onCheckedChange, label
           data-pressed={isPressed ? "" : undefined}
           className={cn(
             "block size-4 translate-x-0 transition-[translate] duration-(--su-dur-glide) ease-(--su-ease-glide) motion-reduce:transition-none",
-            on && "translate-x-3.5",
+            // On sits at the inline end: right in LTR, left in RTL (the track lays the thumb out from the inline start).
+            on && "translate-x-3.5 rtl:-translate-x-3.5",
           )}
         >
           <span
             className={cn(
               "block size-full rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.25)] transition-transform duration-(--su-dur-fast) ease-(--su-ease-out) motion-reduce:transition-none",
-              on ? "origin-right" : "origin-left",
+              // The press stretch grows toward the side it will travel to, mirrored in RTL.
+              on ? "origin-right rtl:origin-left" : "origin-left rtl:origin-right",
               on && tone === "primary" && "dark:bg-[var(--su-accent-foreground,var(--primary-foreground))]",
               isPressed && "scale-x-[1.15] scale-y-[0.94] motion-reduce:scale-100",
             )}

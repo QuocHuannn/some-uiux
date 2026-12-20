@@ -141,8 +141,8 @@ export function WeeklyHours({ value, defaultValue = EMPTY, onValueChange, weekda
                     return (
                       <div key={i} className="grid gap-1">
                         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                          {/* Clock times read left to right in every script; without this an RTL page shows 14:30 as 30:14. */}
-                          <span data-wh={`${base}:${day}:${i}:start`} dir="ltr" className="contents">
+                          {/* A handle for moving focus to this range's start field (TimePicker keeps its digits LTR itself). */}
+                          <span data-wh={`${base}:${day}:${i}:start`} className="contents">
                             <TimePicker
                               value={r.start}
                               onValueChange={(start) => set(updateRange(ranges, day, i, { start }))}
@@ -160,21 +160,19 @@ export function WeeklyHours({ value, defaultValue = EMPTY, onValueChange, weekda
                           <span aria-hidden="true" className="text-muted-foreground">
                             –
                           </span>
-                          <span dir="ltr" className="contents">
-                            <TimePicker
-                              value={r.end}
-                              onValueChange={(end) => set(updateRange(ranges, day, i, { end }))}
-                              hourCycle={hourCycle}
-                              minuteStep={minuteStep}
-                              footer={false}
-                              size="sm"
-                              className={hourCycle === 12 ? "w-34 flex-none" : "w-26 flex-none"}
-                              disabled={disabled}
-                              invalid={!!problem}
-                              aria-label={fill(many ? t.endN : t.end, { day: name, n: i + 1 })}
-                              aria-describedby={problem ? errId : undefined}
-                            />
-                          </span>
+                          <TimePicker
+                            value={r.end}
+                            onValueChange={(end) => set(updateRange(ranges, day, i, { end }))}
+                            hourCycle={hourCycle}
+                            minuteStep={minuteStep}
+                            footer={false}
+                            size="sm"
+                            className={hourCycle === 12 ? "w-34 flex-none" : "w-26 flex-none"}
+                            disabled={disabled}
+                            invalid={!!problem}
+                            aria-label={fill(many ? t.endN : t.end, { day: name, n: i + 1 })}
+                            aria-describedby={problem ? errId : undefined}
+                          />
                           {overnight(r) && <span className="rounded-[6px] bg-muted px-1.5 py-0.5 text-[11.5px] text-muted-foreground">{t.nextDay}</span>}
                           <Button
                             variant="ghost"

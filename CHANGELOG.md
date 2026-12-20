@@ -68,6 +68,10 @@ Every release of some-uiux, newest first.
   How much to order, set with a field, a slider with labelled stops and an optional unit switch.
 - **Event Timeline** `event-timeline`
   Dated events as cards on a track you drag or step through, the one in focus full size on the centre line.
+- **Feature Flag Rollout** `feature-flag-rollout`
+  A percentage and segment rollout per environment that reads back exactly who gets the flag before it is saved.
+- **Snooze Picker** `snooze-picker`
+  Put something off until later today, tomorrow, the weekend, next week or a time you pick, each preset worked out in the reader's time zone, across daylight saving changes.
 
 ### Changed
 
@@ -76,6 +80,12 @@ Every release of some-uiux, newest first.
 - **Avatar** `avatar`: `AvatarGroup` takes `fan`, which parts the stack around the face you point at.
 - **Data Table** `data-table` takes `glide`: rows travel to their new place on sort, filter or search.
 - **Drawer** `drawer` takes `snapPoints`, `snap`, `defaultSnap` and `onSnapChange`: heights the sheet rests at, by drag or from the keyboard. Without `snapPoints` it works as before.
+
+### Fixed
+
+- **Slider** `slider`: inside a fieldset in Chromium, the thumb could vanish and drop keyboard focus when the value bubble changed; the value bubble also stays inside the slider from the first paint.
+- **Time Picker** `time-picker` reads left to right on right-to-left pages, and its arrow keys move the same way.
+- **Switch** `switch`: on right-to-left pages an "on" knob sits at the end of the track instead of sliding past it.
 
 ## 1.5.0 (2026-12-21) - Safeguards, hard inputs, tactile controls, engagement blocks and four new templates
 

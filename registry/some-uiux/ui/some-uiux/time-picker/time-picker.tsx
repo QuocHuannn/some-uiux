@@ -175,9 +175,9 @@ const frame = cn(
 
 // Same heights, radius and type as Input and Date Picker (28 / 32 / 36px, taller on touch).
 const SIZE = {
-  sm: "h-7 rounded-[8px] pl-2 pr-0.5 text-[12.5px] pointer-coarse:h-9",
-  md: "h-8 rounded-[9px] pl-2.5 pr-0.5 text-[13.5px] pointer-coarse:h-10",
-  lg: "h-9 rounded-[10px] pl-3 pr-1 text-sm pointer-coarse:h-11",
+  sm: "h-7 rounded-[8px] ps-2 pe-0.5 text-[12.5px] pointer-coarse:h-9",
+  md: "h-8 rounded-[9px] ps-2.5 pe-0.5 text-[13.5px] pointer-coarse:h-10",
+  lg: "h-9 rounded-[10px] ps-3 pe-1 text-sm pointer-coarse:h-11",
 };
 const BUTTON = { sm: "size-6 rounded-[7px]", md: "size-7 rounded-[8px]", lg: "size-7 rounded-[8px]" };
 
@@ -688,11 +688,13 @@ export function TimePicker({
       className={cn(frame, SIZE[size], disabled ? "cursor-not-allowed opacity-50" : "cursor-text", className)}
     >
       {icon && (
-        <span aria-hidden="true" className="mr-1.5 ml-0.5 grid flex-none text-muted-foreground [&>svg]:size-4">
+        <span aria-hidden="true" className="me-1.5 ms-0.5 grid flex-none text-muted-foreground [&>svg]:size-4">
           {icon}
         </span>
       )}
-      <span className="flex items-center tabular-nums">
+      {/* Clock times read left to right in every script (14:30, never 30:14), so the segments, and the arrow keys that
+          walk them, stay LTR on an RTL page; the icon, the problem text and the button follow the page. */}
+      <span dir="ltr" className="flex items-center tabular-nums">
         {segments.map((seg, i) => (
           <span key={seg} className="flex items-center">
             {i > 0 && (
@@ -741,7 +743,7 @@ export function TimePicker({
         ))}
       </span>
       <span className="min-w-1 flex-1" />
-      <span id={problemId} aria-live="polite" className="ml-2 min-w-0 truncate text-[12.5px] text-red-600 dark:text-red-400">
+      <span id={problemId} aria-live="polite" className="ms-2 min-w-0 truncate text-[12.5px] text-red-600 dark:text-red-400">
         {problemText}
       </span>
       {picker && (
@@ -758,7 +760,7 @@ export function TimePicker({
               disabled={disabled || readOnly}
               aria-label={pickerLabel}
               className={cn(
-                "ml-1 grid flex-none cursor-pointer place-items-center text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted hover:text-foreground disabled:pointer-events-none",
+                "ms-1 grid flex-none cursor-pointer place-items-center text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted hover:text-foreground disabled:pointer-events-none",
                 BUTTON[size],
                 focusRing,
               )}
@@ -769,7 +771,7 @@ export function TimePicker({
         >
           {open && (
             <div className="flex flex-col">
-              <div data-columns className="flex justify-center gap-1 p-1.5">
+              <div data-columns dir="ltr" className="flex justify-center gap-1 p-1.5">
                 <Column idBase={`${base}-ch`} label="Hours" options={hourOptions} selected={draft.h} onPick={(v) => pickColumn("hour", v)} onDone={close} />
                 <Column idBase={`${base}-cm`} label="Minutes" options={minuteOptions} selected={draft.m} onPick={(v) => pickColumn("minute", v)} onDone={close} />
                 {seconds && <Column idBase={`${base}-cs`} label="Seconds" options={secondOptions} selected={draft.s} onPick={(v) => pickColumn("second", v)} onDone={close} />}
@@ -798,7 +800,7 @@ export function TimePicker({
                   <button
                     type="button"
                     onClick={close}
-                    className={cn("ml-auto h-7 cursor-pointer rounded-[8px] bg-foreground px-3 text-[12.5px] font-medium text-background transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) hover:opacity-90", focusRing)}
+                    className={cn("ms-auto h-7 cursor-pointer rounded-[8px] bg-foreground px-3 text-[12.5px] font-medium text-background transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) hover:opacity-90", focusRing)}
                   >
                     Done
                   </button>
