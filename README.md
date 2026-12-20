@@ -56,7 +56,7 @@ Every page of the website runs the kit itself. The homepage is a live agent run 
 | --- | ---: | --- |
 | [Components](https://someuiux.ventrarocket.vn/docs/group/components) | 265 | Buttons, forms, overlays, navigation, data display, media, feedback, effects and text animation. |
 | [Blocks](https://someuiux.ventrarocket.vn/docs/group/blocks) | 502 | Composed sections for real screens, including the groups below. |
-| ↳ AI and agent UI | 233 | Chat, agent runs and traces, tool calls, approvals and review, coding agents, voice, evals, model gateways, trust and safety, answer cards, usage and billing. |
+| ↳ AI and agent UI | 199 | Chat, agent runs and traces, tool calls, approvals and review, coding agents, voice, evals, model gateways, trust and safety, answer cards, usage and billing. |
 | ↳ Charts, analytics and maps | 53 | Chart cards, pivots, funnels, maps and dashboards. |
 | ↳ Backgrounds and shaders | 32 | WebGL shaders, dither fields, gradients and patterns that respect reduced motion. |
 | [Templates](https://someuiux.ventrarocket.vn/docs/gallery?section=templates) | 57 | Landing pages, dashboards and whole apps: admin, AI, mail, commerce, CRM, CMS, docs, chat, projects, agent ops. |
@@ -143,11 +143,11 @@ More in the docs: [Installation](https://someuiux.ventrarocket.vn/docs/installat
 
 ## Why some-uiux
 
-General component libraries give you buttons and dialogs. AI products also need a plan that updates while the agent works, a tool call you can expand, an approval step and a trace you can read. That is what this kit is built around: 233 of its 839 items are AI and agent UI.
+General component libraries give you buttons and dialogs. AI products also need a plan that updates while the agent works, a tool call you can expand, an approval step and a trace you can read. That is what this kit is built around: 199 of its 839 items are AI and agent UI.
 
 | | Build it yourself | General component library | Paid UI kit | **some-uiux** |
 |---|---|---|---|---|
-| **Agent, chat and tool-call screens** | Weeks of work | Few or none | Some | **233 AI and agent blocks** |
+| **Agent, chat and tool-call screens** | Weeks of work | Few or none | Some | **199 AI and agent blocks** |
 | **You own the code** | Yes | Usually a dependency | Depends on the licence | **Yes, copied into your repo** |
 | **Cost** | Your time | Free | One-off or yearly fee | **Free, MIT** |
 | **Matches your theme** | Yes | Its own theme | Its own theme | **Reads your shadcn/ui tokens** |
