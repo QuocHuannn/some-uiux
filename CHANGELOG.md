@@ -2,7 +2,9 @@
 
 Every release of some-uiux, newest first.
 
-## Unreleased
+## 1.5.0 (2026-12-21) - Safeguards, hard inputs, tactile controls, engagement blocks and four new templates
+
+Sixty-seven new items: a Safeguards group that catches mistakes before they land (a misspelt email domain, a send you can still take back, a bulk change wider than meant, hidden text in a paste, a git command that throws work away); inputs for cron schedules, repeat rules, time zones, durations, icons and saved views; tactile controls modelled on real hardware; an Engagement group with a kind streak calendar, a milestone moment and a podium; kinetic type on curves and under the pointer; objects such as a bookshelf, a click-wheel player and a foldable card; growth blocks, step-by-step infrastructure explainers, and Point of Sale, Coding Workspace, Floorplan and Timetable templates. Data Grid, Hero Globe, Form Field, Ghost Text, Status Dot, Theme Toggle and eleven more items take new optional props, and docs pages no longer scroll sideways on phones.
 
 ### Added
 
