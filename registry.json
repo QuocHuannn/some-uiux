@@ -19082,6 +19082,138 @@
       ]
     },
     {
+      "name": "dip-switch",
+      "type": "registry:ui",
+      "title": "DIP Switch",
+      "description": "A bank of tiny slide switches in a moulded housing, for settings that are really a number: each switch is one bit, and the readout shows the bank in binary, octal, decimal or hex. Tap a switch to flip it, run a finger sideways to set a row in one go, or use the arrow keys, with Up for on and Down for off.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/dip-switch/dip-switch.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/dip-switch/dip-switch.tsx"
+        }
+      ]
+    },
+    {
+      "name": "engine-telegraph",
+      "type": "registry:ui",
+      "title": "Engine Telegraph",
+      "description": "An order dial for a few ordered states that someone else has to carry out. You set the order with the long handle; the short red pointer is the answer, moved when the other side confirms. While they disagree the order is pending, on the dial and in words. Choose with the plates and arrow keys, swing the handle, or tap an order on the face.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/engine-telegraph/engine-telegraph.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/engine-telegraph/engine-telegraph.tsx"
+        }
+      ]
+    },
+    {
+      "name": "take-a-number",
+      "type": "registry:ui",
+      "title": "Take a Number",
+      "description": "A queue you join by pulling a paper ticket. The Now Serving sign rolls to each number called, the dispenser hands out one ticket at a time, and the ticket in your hand counts the people ahead and estimates the wait. Give it back to leave; a number called while you were away can be swapped for a new one.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/take-a-number/take-a-number.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/take-a-number/take-a-number.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "stamp",
+      "type": "registry:ui",
+      "title": "Stamp",
+      "description": "A decision made with a rubber stamp. Pick a face from the rack (Approved, Returned, Refused…), then press Stamp or click the document where the mark belongs: the stamp comes down, squashes and lifts, leaving a tilted inked mark. It can be lifted again for a few seconds; after that it is final, like ink. StampMark shows past decisions in lists.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/stamp/stamp.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/stamp/stamp.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "compass",
+      "type": "registry:ui",
+      "title": "Compass",
+      "description": "A liquid-damped compass as a bearing input and readout. Drag the dial and the knurled bezel turns at once while the card swings after it through the liquid, passes the mark and settles, always the short way round. The hub's lit display reads the bearing; arrow keys, Page keys and the letters N, E, S and W set it from the keyboard.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/compass/compass.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/compass/compass.tsx"
+        }
+      ]
+    },
+    {
+      "name": "patch-bay",
+      "type": "registry:ui",
+      "title": "Patch Bay",
+      "description": "Route sources to destinations with patch cables, many to many. Press a jack to pick up a cable and a jack in the other row to plug it in, or drag from one to the other; patching a pair again pulls the cable. Cables drop in and hang between the rows, a rule can refuse a patch with a reason, and a list of routes says it all in words.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/patch-bay/patch-bay.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/patch-bay/patch-bay.tsx"
+        }
+      ],
+      "dependencies": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "pull-cord",
+      "type": "registry:ui",
+      "title": "Pull Cord",
+      "description": "A pendant lamp that is an on/off switch. Pull the acorn on its cord: the switch resists, snaps, and the filament warms from dull red to warm white or cools to an ember, while the released cord springs back and the lamp sways. Space, Enter or a click make the same pull for you; dragging the acorn lets you feel the detent yourself.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/pull-cord/pull-cord.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/pull-cord/pull-cord.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/pull-cord/pull-cord-physics.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/pull-cord/pull-cord-physics.ts"
+        }
+      ]
+    },
+    {
       "name": "ai-translate",
       "type": "registry:ui",
       "title": "AI Translate",

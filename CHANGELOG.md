@@ -76,6 +76,20 @@ Every release of some-uiux, newest first.
   A prompt box that holds a paste carrying text the person could not see, such as white or zero-size text, hidden instructions or invisible characters.
 - **Git Readback** `git-readback`
   Reads back what a destructive git command will throw away, before it runs.
+- **Engine Telegraph** `engine-telegraph`
+  An order dial for a few ordered states that someone else has to carry out.
+- **DIP Switch** `dip-switch`
+  A bank of tiny slide switches for settings that are really a number, with a binary, octal, decimal or hex readout.
+- **Patch Bay** `patch-bay`
+  Route sources to destinations with patch cables, many to many.
+- **Take a Number** `take-a-number`
+  A queue you join by pulling a paper ticket.
+- **Stamp** `stamp`
+  A decision made with a rubber stamp.
+- **Compass** `compass`
+  A liquid-damped compass as a bearing input and readout.
+- **Pull Cord** `pull-cord`
+  A pendant lamp that is an on/off switch.
 
 ### Changed
 

@@ -66,6 +66,8 @@ follows the list.
 | [kyh/uicapsule](https://github.com/kyh/uicapsule) | Copyright (c) 2023 Kaiyu Hsu | pattern-unlock, widget-stack, nearby-radar, capture-flash, swipe-back, jiggle-grid, terminal-disintegrate |
 | [Tusharkhadde/Bollard-UI](https://github.com/Tusharkhadde/Bollard-UI) | Copyright (c) 2026 Tushar Khadde | email-input, grace-send, two-step-button, bulk-scope-confirm, ai-paste-guard, git-readback (force push and reset --hard readbacks) |
 | [aidankmcalister/sureui](https://github.com/aidankmcalister/sureui) | Copyright (c) 2026 Aidan McAlister | unsaved-changes |
+| [hiteshbandhu/bevel](https://github.com/hiteshbandhu/bevel) | Copyright (c) 2026 the Bevel authors | dip-switch, engine-telegraph, patch-bay, take-a-number, stamp |
+| [cipriantitire/tactile-ui-free](https://github.com/cipriantitire/tactile-ui-free) (the free MIT pieces only) | Copyright (c) 2026 Ciprian Titire | compass, pull-cord |
 
 ```
 Permission is hereby granted, free of charge, to any person obtaining a copy
