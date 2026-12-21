@@ -15,7 +15,8 @@
  * anything with a fill, border or shadow; a large fill whose content is small, such as a stage behind a small
  * component, counts as background), pads it and widens it to 16:10, at least MIN_W wide so a tiny component is not
  * blown up (240px for the Components section, whose controls are small, 360px for the rest), at most the frame (a
- * large demo then shows its top 450px, as before). The box is captured at the pixel
+ * large demo then shows its top 450px, as before). A whole-page example (a template) is as tall as the window it is
+ * shown in, so it gets a 720×450 window and its box is that whole window. The box is captured at the pixel
  * density that makes it 1080px wide, so a small component is as sharp as a large one. Where the box reaches past the
  * page (a wide, short demo), the rest is filled with the page's corner colour, its background. The light picture sets
  * the box; the dark one uses the same, so the two line up.
@@ -240,7 +241,10 @@ async function worker() {
     }
     return true;
   };
-  /** Loads the example and returns its own height (laid out in a short viewport first, as the tile's iframe starts short). */
+  /**
+   * Loads the example and returns its own height (laid out in a short viewport first, as the tile's iframe starts
+   * short) and whether it is a whole page sized to the window.
+   */
   const load = async (s, theme, errors) => {
     // The system colour scheme as well as ?theme=: a demo that reads the scheme or its colours on mount must see it.
     await page.emulateMedia({ colorScheme: theme });
@@ -249,12 +253,16 @@ async function worker() {
     if (!res?.ok()) throw new Error(`HTTP ${res?.status()}`);
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(400);
-    const h = await page.evaluate(() => document.documentElement.scrollHeight);
+    // A whole-page example (a template) sizes to --su-showcase-h, which the preview sets to the window's height: in the
+    // short viewport it is a 120px strip. It gets the frame's 16:10 window instead (720×450), the height the gallery's
+    // live preview gives it once its box is that window, and the one the homepage's motion wall lays it out at.
+    const windowed = await page.evaluate(() => Boolean(document.querySelector('[class*="--su-showcase-h"]')));
+    const h = windowed ? W / RATIO : await page.evaluate(() => document.documentElement.scrollHeight);
     await metrics(h);
     await page.waitForTimeout(250);
     // A demo that threw would be pictured as its error screen, and the picture would replace the live fallback.
     if (errors.length) throw new Error(errors[0]);
-    return h;
+    return { h, windowed };
   };
   for (let s = items.shift(); s; s = items.shift()) {
     // A crashed or closed page fails every later goto at once: start a fresh one.
@@ -271,10 +279,13 @@ async function worker() {
       page.on("pageerror", onError);
       page.on("crash", onCrash);
       try {
-        let docH = await load(s, theme, errors);
+        const loaded = await load(s, theme, errors);
+        const windowed = loaded.windowed;
+        let docH = loaded.h;
         if (!box) {
-          const content = await page.evaluate(measureContent);
-          box = frameBox(content, docH, minW(s.slug));
+          const content = windowed ? null : await page.evaluate(measureContent);
+          // A whole page: the picture is its window, as a browser would show it.
+          box = windowed ? { x: 0, y: 0, w: W, h: docH } : frameBox(content, docH, minW(s.slug));
           // Past an edge that is not one colour (a photo, a gradient) the fill would show as a band: keep the box inside
           // the page instead, unless that would cut much off the content's sides (a photo backdrop may lose a sliver; a
           // card ending at the page's edge keeps the fill rather than lose half its width).
@@ -287,7 +298,7 @@ async function worker() {
           if (want !== dsf) {
             dsf = want;
             // A canvas is drawn at the density it loaded with: load it again at the new one, or it is blurred.
-            if (await page.evaluate(() => Boolean(document.querySelector("canvas")))) docH = await load(s, theme, errors);
+            if (await page.evaluate(() => Boolean(document.querySelector("canvas")))) docH = (await load(s, theme, errors)).h;
             else {
               await metrics(docH);
               await frame();
@@ -472,7 +483,9 @@ if (clips && hasFfmpeg) {
             if (!res?.ok()) throw new Error(`HTTP ${res?.status()}`);
             await page.evaluate(() => document.fonts.ready);
             await page.waitForTimeout(300);
-            const docH = await page.evaluate(() => document.documentElement.scrollHeight);
+            // A whole page sized to the window gets the picture's 720×450 window, as in load().
+            const windowed = await page.evaluate(() => Boolean(document.querySelector('[class*="--su-showcase-h"]')));
+            const docH = windowed ? W / RATIO : await page.evaluate(() => document.documentElement.scrollHeight);
             // The part of the box on the page; the rest is filled with the page's colour, as in the picture.
             const top = Math.max(0, by);
             const bottom = Math.min(docH, by + bh);
