@@ -263,7 +263,7 @@ function PeekCard({ peek, onEnter, onLeave }: { peek: Peek; onEnter: () => void;
  * drives every row, and only while the wall is on screen in a visible tab. With reduced motion it is a still grid.
  * A card rested on opens its peek (PeekCard), which holds its row until it closes.
  */
-export function WallRows({ items, total }: { items: PicItem[]; total: number }) {
+export function WallRows({ items }: { items: PicItem[] }) {
   const root = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const hydrated = useHydrated();
@@ -383,7 +383,7 @@ export function WallRows({ items, total }: { items: PicItem[]; total: number }) 
           ))}
           <li className="col-span-full flex justify-center pt-2">
             <Link href="/docs/gallery" className={cn("rounded-lg text-[14px] font-semibold", TEXT_LINK, FOCUS)}>
-              See all {total} in the gallery
+              See them all in the gallery
             </Link>
           </li>
         </ul>
@@ -395,7 +395,7 @@ export function WallRows({ items, total }: { items: PicItem[]; total: number }) 
       {style}
       {/* First in the tab order, over the faded top edge of the wall, so the rows start at the very top. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 mx-auto flex max-w-6xl justify-end px-4 sm:px-6">
-        <MarqueeToggle playing={!paused} onToggle={() => setPaused((p) => !p)} label="the item wall" className="pointer-events-auto" />
+        <MarqueeToggle playing={!paused} onToggle={() => setPaused((p) => !p)} label="the item wall" className="pointer-events-auto pointer-coarse:h-11" />
       </div>
       {/* The wall leans back a little from 1024px: a stage seen at an angle, its edges fading out. Flat below. */}
       <div className="[mask-image:linear-gradient(to_bottom,transparent,#000_8%,#000_92%,transparent)] lg:-mx-[4vw] lg:[perspective:2400px]">

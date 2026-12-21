@@ -2,8 +2,9 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Highlighter } from "@/components/ui/some-uiux/highlighter/highlighter";
 import { Magnetic } from "@/components/ui/some-uiux/magnetic/magnetic";
-import type { Counts, ReleaseTeaser } from "../data";
-import { InstallCommand } from "../install-command";
+import { SITE_URL } from "@/lib/site";
+import { AgentSetup, type AgentSetupOption } from "../agent-setup";
+import type { Counts, ReleaseTeaser, SiteType } from "../data";
 import { FOCUS, INSTALL_COMMAND } from "../section";
 import { HeroGlow, HeroMotion, HeroRipple, HeroShader, HeroWord } from "./hero-motion";
 import { HeroScene } from "./hero-scene";
@@ -17,7 +18,6 @@ const PARTS = [
   { slug: "ai-answer", title: "AI Answer" },
   { slug: "agent-plan", title: "Agent Plan" },
 ];
-const WORDS = ["agents", "chat", "voice", "evals", "reviews"];
 /** The palette of the hero's light, shared with the glow behind the scene. */
 const AURORA = ["var(--su-accent, #7c6cff)", "var(--chart-1)", "var(--chart-3)"];
 /** The shader backdrop's colour spots: the same palette, with the page colour between them so it stays airy. */
@@ -29,10 +29,31 @@ const step = (i: number) => ({ "--su-i": i }) as CSSProperties;
 
 /**
  * The first screen: the pitch on the left and a live agent run on the right (stacked below 1024px), short enough that
- * the UI wall's first row shows above the fold. The headline and lead paint at once (they only slide, never fade), so
- * they are visible on the first paint and count for LCP.
+ * the UI wall's first row shows above the fold. The headline names the kinds of site the templates cover, one at a
+ * time (`sites`, from the content index); the run on the right is where the kit goes deepest, AI. The headline and lead
+ * paint at once (they only slide, never fade), so they are visible on the first paint and count for LCP.
  */
-export function Hero({ counts, release }: { counts: Counts; release?: ReleaseTeaser }) {
+export function Hero({ counts, sites, skills, release }: { counts: Counts; sites: SiteType[]; skills: number; release?: ReleaseTeaser }) {
+  const setup: AgentSetupOption[] = [
+    ...(skills > 0
+      ? [
+          {
+            id: "skills",
+            label: "Teach your agent",
+            text: `npx shadcn@latest add ${SITE_URL}/r/some-uiux-skills.json`,
+            hint: `${skills} skills for Claude Code, Codex and other agents.`,
+          },
+        ]
+      : []),
+    { id: "item", label: "Add an item", text: INSTALL_COMMAND, hint: "Agent Plan, as source files in your repo." },
+    {
+      id: "prompt",
+      label: "Prompt",
+      text: `Build my landing page from some-uiux blocks. Read ${SITE_URL}/llms.txt and add each item with the shadcn CLI.`,
+      prompt: true,
+      hint: "Paste it into Cursor, Claude Code or any agent.",
+    },
+  ];
   return (
     <HeroMotion>
       <style href="su-landing-stage" precedence="default">
@@ -68,24 +89,26 @@ export function Hero({ counts, release }: { counts: Counts; release?: ReleaseTea
               </Link>
             )}
 
-            <h1 style={step(1)} className="su-slide mt-6 text-[40px] lg:mt-5 xl:mt-6 leading-[1.04] font-semibold tracking-[-0.045em] sm:text-[60px] lg:text-[50px] xl:text-[62px]">
-              The UI kit for AI
+            <h1 style={step(1)} className="su-slide mt-6 text-[38px] leading-[1.04] font-semibold tracking-[-0.045em] min-[400px]:text-[42px] sm:text-[60px] lg:mt-5 lg:text-[48px] xl:mt-6 xl:text-[58px]">
+              Your agent’s UI kit{" "}
               <br />
+              for{" "}
               <HeroWord
-                words={WORDS}
-                className="bg-[linear-gradient(100deg,var(--su-accent,#7c6cff),color-mix(in_oklab,var(--chart-1)_70%,var(--chart-3))_60%,color-mix(in_oklab,var(--chart-3)_80%,var(--foreground)))] bg-clip-text pr-[0.04em] text-transparent"
+                words={sites.map((s) => s.phrase)}
+                className="bg-[linear-gradient(100deg,color-mix(in_oklab,var(--su-accent,#7c6cff)_88%,var(--foreground)),color-mix(in_oklab,var(--chart-1)_60%,var(--su-accent,#7c6cff))_70%)] bg-clip-text pr-[0.04em] text-transparent dark:bg-[linear-gradient(100deg,color-mix(in_oklab,var(--su-accent,#7c6cff)_70%,var(--foreground)),color-mix(in_oklab,var(--chart-1)_55%,var(--foreground))_70%)]"
               />
             </h1>
 
-            <p style={step(2)} className="su-slide mt-5 max-w-[560px] lg:mt-4 xl:mt-5 text-[17px] leading-7 text-pretty text-[color-mix(in_oklab,var(--muted-foreground)_80%,var(--foreground))] sm:text-[18px] sm:leading-8">
-              {counts.total} React components, blocks and templates, {counts.ai} of them built for chat, agents, tool calls and reviews.{" "}
+            <p style={step(2)} className="su-slide mt-5 max-w-[560px] text-[17px] leading-7 text-pretty text-[color-mix(in_oklab,var(--muted-foreground)_80%,var(--foreground))] sm:text-[18px] sm:leading-8 lg:mt-4 xl:mt-5">
+              {counts.total} React components, blocks and templates. You or your coding agent{" "}
               <Highlighter action="underline" color="var(--su-accent, #7c6cff)" strokeWidth={2.5} delay={900} trigger="mount" className="text-foreground">
-                Copied into your repo
+                copy them into your repo
               </Highlighter>{" "}
-              with the shadcn CLI, styled by your shadcn/ui theme.
+              with the shadcn CLI, and they take on your shadcn/ui theme.
             </p>
 
-            <div style={step(3)} className="su-rise mt-8 flex flex-wrap lg:mt-6 xl:mt-8 items-center gap-3">
+            {/* The actions. A later first step (a style kit to pick) goes first in this row. */}
+            <div style={step(3)} className="su-rise mt-8 flex flex-wrap items-center gap-3 lg:mt-6 xl:mt-7">
               <Magnetic strength={0.25} range={36}>
                 <Link
                   href="/docs/gallery"
@@ -108,8 +131,31 @@ export function Hero({ counts, release }: { counts: Counts; release?: ReleaseTea
             </div>
 
             <div style={step(4)} className="su-rise mt-6 w-full max-w-[600px] lg:mt-5 xl:mt-6">
-              <InstallCommand command={INSTALL_COMMAND} className="max-w-none bg-card/80 lg:text-[12px] xl:text-[12.5px]" />
+              <AgentSetup options={setup} />
             </div>
+
+            {/* The kinds of site as a grid of even rows (two columns on a phone, three from 640px), so no chip is left
+                alone on a line at any width. */}
+            {sites.length > 0 && (
+              <nav aria-labelledby="hero-sites" style={step(5)} className="su-rise mt-6 w-full max-w-[520px] lg:mt-5 xl:mt-6">
+                <span id="hero-sites" className="block text-[13px] font-medium text-[color-mix(in_oklab,var(--muted-foreground)_80%,var(--foreground))]">
+                  Templates for
+                </span>
+                <ul className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                  {sites.map((s) => (
+                    <li key={s.href} className="min-w-0">
+                      <Link
+                        href={s.href}
+                        className={`flex h-7 items-center justify-between gap-1.5 rounded-full bg-card/70 px-3 text-[13px] whitespace-nowrap text-foreground/85 ring-1 ring-foreground/10 ring-inset transition-[background-color,box-shadow,color] duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-card hover:text-foreground hover:ring-foreground/25 pointer-coarse:h-11 pointer-coarse:px-3.5 ${FOCUS}`}
+                      >
+                        {s.label}
+                        <span className="text-[12px] text-muted-foreground tabular-nums">{s.count}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
           </div>
 
           <figure aria-labelledby="hero-scene-caption" className="min-w-0">
@@ -126,7 +172,7 @@ export function Hero({ counts, release }: { counts: Counts; release?: ReleaseTea
             </div>
             {/* A step stronger than muted, like the lead: it sits in the scene card's shadow. */}
             <figcaption id="hero-scene-caption" className="mt-3 text-[12.5px] text-pretty text-[color-mix(in_oklab,var(--muted-foreground)_60%,var(--foreground))]">
-              A run that plays by itself, rendered by the kit’s own{" "}
+              <span className="font-medium text-foreground">Deepest on AI: {counts.ai} blocks for chat, agents, tool calls and reviews.</span> This run plays by itself, rendered by the kit’s own{" "}
               {PARTS.map((p, i) => (
                 <span key={p.slug}>
                   {i > 0 && (i === PARTS.length - 1 ? " and " : ", ")}

@@ -3,7 +3,7 @@ import type { ItemMeta } from "@/content/types";
 const meta: ItemMeta = {
   slug: "introduction",
   title: "Introduction",
-  description: "some-uiux is a UI kit for AI products: React components and blocks for the screens an AI product needs, from live agent views and chat to app screens, marketing and content sections, illustrations, backgrounds and text effects.",
+  description: "some-uiux is your agent’s UI kit: React components, blocks and templates for the sites you build with a coding agent, from landing pages, dashboards, stores and docs sites to AI apps. It goes deepest on AI, with live agent views, chat, tool calls and reviews, plus marketing and content sections, illustrations, backgrounds and text effects.",
   section: "Docs",
   category: "",
   usedFor: [],

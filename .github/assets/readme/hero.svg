@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="t d">
-  <title id="t">some-uiux: the open-source UI kit for AI products</title>
+  <title id="t">some-uiux: your agent's open-source UI kit</title>
   <desc id="d">A live agent run built from kit parts: an agent plan ticking off its steps, a tool call card and a chat composer, over a rippling dot field.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -11,10 +11,6 @@
       <stop offset=".55" stop-color="#7c6cff" stop-opacity=".1"/>
       <stop offset="1" stop-color="#7c6cff" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#c4b5fd"/>
-      <stop offset="1" stop-color="#7c6cff"/>
-    </linearGradient>
     <linearGradient id="mark-tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C1A26"/><stop offset="1" stop-color="#09090D"/></linearGradient>
     <linearGradient id="mark-face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E4E2F0"/></linearGradient>
     <linearGradient id="mark-star" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A78BFA"/><stop offset="1" stop-color="#6D5DFC"/></linearGradient>
@@ -72,19 +68,19 @@
   </g>
   <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
     <text x="130" y="105" fill="#fff" font-size="25" font-weight="650" letter-spacing="-.3">some-uiux</text>
-    <text x="72" y="196" fill="#fff" font-size="46" font-weight="750" letter-spacing="-1.4">The open-source UI kit</text>
-    <text x="72" y="252" fill="url(#accent)" font-size="46" font-weight="750" letter-spacing="-1.4">for AI products.</text>
-    <text x="72" y="300" fill="#aaa6bd" font-size="18">800+ components, blocks, templates and flows</text>
-    <text x="72" y="326" fill="#aaa6bd" font-size="18">for chat, agents, evals and dashboards.</text>
+    <text x="70" y="194" fill="#fff" font-size="60" font-weight="760" letter-spacing="-2">Your agent’s</text>
+    <text x="70" y="256" fill="#a99bff" font-size="60" font-weight="760" letter-spacing="-2">UI kit.</text>
+    <text x="72" y="302" fill="#b6b1c9" font-size="18">Open-source blocks and templates for landing pages,</text>
+    <text x="72" y="328" fill="#b6b1c9" font-size="18">dashboards, shops, docs sites and AI apps.</text>
     <g font-size="13.5" font-weight="550" fill="#d9d5ea">
-      <rect x="72" y="358" width="128" height="30" rx="15" fill="#fff" fill-opacity=".05" stroke="#fff" stroke-opacity=".14"/>
-      <text x="136" y="378" text-anchor="middle">shadcn registry</text>
-      <rect x="210" y="358" width="104" height="30" rx="15" fill="#fff" fill-opacity=".05" stroke="#fff" stroke-opacity=".14"/>
-      <text x="262" y="378" text-anchor="middle">Tailwind v4</text>
-      <rect x="324" y="358" width="110" height="30" rx="15" fill="#fff" fill-opacity=".05" stroke="#fff" stroke-opacity=".14"/>
-      <text x="379" y="378" text-anchor="middle">Light + dark</text>
-      <rect x="444" y="358" width="62" height="30" rx="15" fill="#7c6cff" fill-opacity=".18" stroke="#a78bfa" stroke-opacity=".5"/>
-      <text x="475" y="378" text-anchor="middle" fill="#d6ccff">MIT</text>
+      <rect x="72" y="358" width="100" height="30" rx="15" fill="#fff" fill-opacity=".05" stroke="#fff" stroke-opacity=".14"/>
+      <text x="122" y="378" text-anchor="middle">shadcn CLI</text>
+      <rect x="182" y="358" width="112" height="30" rx="15" fill="#fff" fill-opacity=".05" stroke="#fff" stroke-opacity=".14"/>
+      <text x="238" y="378" text-anchor="middle">Agent skills</text>
+      <rect x="304" y="358" width="110" height="30" rx="15" fill="#fff" fill-opacity=".05" stroke="#fff" stroke-opacity=".14"/>
+      <text x="359" y="378" text-anchor="middle">Light + dark</text>
+      <rect x="424" y="358" width="62" height="30" rx="15" fill="#7c6cff" fill-opacity=".18" stroke="#a78bfa" stroke-opacity=".5"/>
+      <text x="455" y="378" text-anchor="middle" fill="#d6ccff">MIT</text>
     </g>
   </g>
 

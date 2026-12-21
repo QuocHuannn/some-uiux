@@ -1,0 +1,42 @@
+<!doctype html>
+<!--
+  Review page for the README hero, .github/assets/readme/hero.svg. The hero itself is hand-written SVG (it animates: the
+  plan ticks, the dots ripple and the composer types, which a rendered PNG would lose), so edit hero.svg directly and use
+  this page to check it the way GitHub shows it: as an <img>, on the light and the dark theme, full width and on a phone.
+  Shoot it with: node scripts/brand/render-brand.mjs --check
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>some-uiux README hero review</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; background: #888; }
+  .theme { padding: 24px 40px 28px; }
+  .light { background: #ffffff; color: #1f2328; }
+  .dark { background: #0d1117; color: #f0f6fc; }
+  .row { display: flex; gap: 32px; align-items: flex-start; }
+  .full { width: 1200px; }
+  .phone { width: 358px; }
+  img { display: block; max-width: 100%; height: auto; }
+  h1 { text-align: center; font-size: 32px; font-weight: 600; margin: 16px 0 8px; padding-bottom: 8px; border-bottom: 1px solid #d1d9e0b3; }
+  .dark h1 { border-color: #3d444db3; }
+  p { text-align: center; }
+  small { display: block; margin-bottom: 8px; opacity: 0.6; }
+</style>
+</head>
+<body>
+  <section class="theme light">
+    <small>GitHub light, 1200px</small>
+    <div class="full"><img src="../../.github/assets/readme/hero.svg" width="1200" height="440" alt="" /><h1>some-uiux</h1><p><b>Your agent's UI kit.</b></p></div>
+  </section>
+  <section class="theme dark">
+    <small>GitHub dark, 1200px</small>
+    <div class="full"><img src="../../.github/assets/readme/hero.svg" width="1200" height="440" alt="" /><h1>some-uiux</h1><p><b>Your agent's UI kit.</b></p></div>
+  </section>
+  <section class="theme light row">
+    <div class="phone"><small>Light, phone (358px)</small><img src="../../.github/assets/readme/hero.svg" width="1200" height="440" alt="" /></div>
+    <div class="phone"><small>Dark, phone (358px)</small><div style="background:#0d1117;padding:12px"><img src="../../.github/assets/readme/hero.svg" width="1200" height="440" alt="" /></div></div>
+  </section>
+</body>
+</html>

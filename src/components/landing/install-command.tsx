@@ -7,42 +7,53 @@ import { cn, focusRing, writeClipboard } from "@/lib/some-uiux/utils";
  * The install command as text, with one copy button (one tab stop). A command too long for its box is cut in the
  * middle, so its end (the item's file, the part that differs between commands) stays readable:
  * `npx shadcn@latest add https://some…/r/agent-plan.json`. The text is all there for selection and screen readers;
- * the button always copies all of it, and "Copied" is announced politely.
+ * the button always copies all of it, and "Copied" is announced politely. When the browser blocks the clipboard, the
+ * text is selected instead, so Ctrl+C or ⌘C copies it, and that is announced. `prompt`: the text is a prompt for a
+ * coding agent, not a shell command: no `$`, cut at its end, and the button says what it copies. On a touch screen the
+ * button's hit area grows to 44px past its drawn edge.
  */
-export function InstallCommand({ command, className }: { command: string; className?: string }) {
+export function InstallCommand({ command, prompt = false, className }: { command: string; prompt?: boolean; className?: string }) {
   // The tail kept whole: the last two path segments ("/r/agent-plan.json"), or the whole command without a path.
-  const cut = command.lastIndexOf("/", command.lastIndexOf("/") - 1);
+  const cut = prompt ? -1 : command.lastIndexOf("/", command.lastIndexOf("/") - 1);
   const head = cut > 0 ? command.slice(0, cut) : "";
   const tail = cut > 0 ? command.slice(cut) : command;
-  const [copied, setCopied] = useState(false);
+  const [state, setState] = useState<"idle" | "copied" | "blocked">("idle");
+  const code = useRef<HTMLElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
+  const what = prompt ? "prompt" : "command";
   const copy = async () => {
+    clearTimeout(timer.current);
     try {
       await writeClipboard(command);
-      setCopied(true);
-      clearTimeout(timer.current);
-      timer.current = setTimeout(() => setCopied(false), 1600);
+      setState("copied");
+      timer.current = setTimeout(() => setState("idle"), 1600);
     } catch {
-      /* clipboard blocked: the command stays selectable */
+      if (code.current) window.getSelection()?.selectAllChildren(code.current);
+      setState("blocked");
+      timer.current = setTimeout(() => setState("idle"), 6000);
     }
   };
   return (
     <div className={cn("flex h-11 w-full max-w-xl min-w-0 items-center gap-2 rounded-[12px] border bg-card pr-1 pl-3.5 font-mono text-[13px]", className)}>
       <span aria-hidden="true" className="text-muted-foreground select-none">
-        $
+        {prompt ? "›" : "$"}
       </span>
-      <code title={command} className="flex min-w-0 flex-1 whitespace-nowrap">
+      <code ref={code} title={command} className="flex min-w-0 flex-1 whitespace-nowrap">
         <span className="min-w-0 truncate">{head}</span>
-        <span className="flex-none">{tail}</span>
+        <span className={prompt ? "min-w-0 truncate" : "flex-none"}>{tail}</span>
       </code>
       <button
         type="button"
         onClick={copy}
-        aria-label="Copy install command"
-        className={cn("grid size-9 flex-none cursor-pointer place-items-center rounded-[9px] text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted hover:text-foreground", focusRing)}
+        aria-label={prompt ? "Copy prompt" : "Copy install command"}
+        title={state === "blocked" ? `Copying is blocked here: the ${what} is selected, press Ctrl+C or ⌘C` : undefined}
+        className={cn(
+          "relative grid size-9 flex-none cursor-pointer place-items-center rounded-[9px] text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted hover:text-foreground pointer-coarse:after:absolute pointer-coarse:after:-inset-1",
+          focusRing,
+        )}
       >
-        {copied ? (
+        {state === "copied" ? (
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-4">
             <path d="m3.5 8.5 3 3 6-7" />
           </svg>
@@ -54,7 +65,7 @@ export function InstallCommand({ command, className }: { command: string; classN
         )}
       </button>
       <span aria-live="polite" className="sr-only">
-        {copied ? "Copied to clipboard" : ""}
+        {state === "copied" ? "Copied to clipboard" : state === "blocked" ? `Copying is blocked here. The ${what} is selected: press Ctrl+C or ⌘C.` : ""}
       </span>
     </div>
   );

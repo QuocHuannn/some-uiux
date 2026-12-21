@@ -1,0 +1,85 @@
+<!doctype html>
+<!--
+  Source of public/brand/social-preview.png, the link preview (Open Graph and X cards), 1280x640.
+  Regenerate: node scripts/brand/render-brand.mjs   (see that file)
+  The tiles in assets/ are screenshots of the kit's own templates (/preview/<slug>/0 at 1280x800, scaled to 640x400).
+  Fonts are the site's system stack, so render on macOS to match the site (SF Pro).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>some-uiux social preview</title>
+<style>
+  :root {
+    --bg: #09080e;
+    --ink: #ffffff;
+    --muted: #b6b1c9;
+    --faint: #8a859e;
+    --accent: #a99bff;
+    --line: rgb(255 255 255 / 0.12);
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; background: var(--bg); }
+  body { position: relative; font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+  /* Dot field, brightest behind the wall, like the homepage. */
+  .dots {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle, rgb(255 255 255 / 0.9) 1.1px, transparent 1.4px);
+    background-size: 20px 20px;
+    opacity: 0.07;
+  }
+  .glow {
+    position: absolute; left: 640px; top: 40px; width: 720px; height: 560px;
+    background: radial-gradient(closest-side, rgb(124 108 255 / 0.28), rgb(124 108 255 / 0) 100%);
+  }
+
+  /* Copy column */
+  .copy { position: absolute; left: 72px; top: 64px; bottom: 60px; width: 520px; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 14px; font-size: 28px; font-weight: 650; letter-spacing: -0.01em; }
+  .brand img { width: 48px; height: 48px; }
+  h1 { margin-top: 64px; font-size: 92px; line-height: 0.98; font-weight: 760; letter-spacing: -0.038em; }
+  h1 span { color: var(--accent); }
+  .sub { margin-top: 28px; font-size: 24px; line-height: 1.38; color: var(--muted); letter-spacing: -0.005em; max-width: 500px; }
+  .meta { margin-top: auto; display: flex; gap: 10px; align-items: center; font-size: 18px; color: var(--faint); }
+  .meta b { color: #d9d5ea; font-weight: 600; }
+  .meta i { width: 4px; height: 4px; border-radius: 50%; background: var(--faint); }
+
+  /* Template wall */
+  .wall { position: absolute; inset: 0; }
+  .tile {
+    position: absolute; width: 320px; height: 200px; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--line);
+    box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.7);
+    background: #111;
+  }
+  .tile img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+  .tile em {
+    position: absolute; left: 10px; bottom: 10px; padding: 5px 10px; border-radius: 999px;
+    font-style: normal; font-size: 14px; font-weight: 600; letter-spacing: 0.005em;
+    color: #fff; background: rgb(12 11 18 / 0.82); border: 1px solid rgb(255 255 255 / 0.16);
+  }
+</style>
+</head>
+<body>
+  <div class="dots"></div>
+  <div class="glow"></div>
+
+  <div class="wall">
+    <div class="tile" style="left:640px; top:64px"><img src="assets/template-aurora-landing-dark.webp" alt="" /><em>Landing page</em></div>
+    <div class="tile" style="left:640px; top:284px"><img src="assets/template-storefront-light.webp" alt="" /><em>Shop</em></div>
+    <div class="tile" style="left:640px; top:504px"><img src="assets/template-docs-site-light.webp" alt="" /><em>Docs site</em></div>
+    <div class="tile" style="left:980px; top:-46px"><img src="assets/template-agent-ops-dark.webp" alt="" /><em>Agent run</em></div>
+    <div class="tile" style="left:980px; top:174px"><img src="assets/template-ecommerce-admin-light.webp" alt="" /><em>Dashboard</em></div>
+    <div class="tile" style="left:980px; top:394px"><img src="assets/screen-chat-dark.webp" alt="" /><em>AI chat</em></div>
+  </div>
+
+  <div class="copy">
+    <div class="brand"><img src="../../public/brand/logo.svg" alt="" />some-uiux</div>
+    <h1>Your agent’s<br /><span>UI kit.</span></h1>
+    <p class="sub">Hundreds of open-source blocks and templates for landing pages, dashboards, shops, docs sites and AI apps.</p>
+    <p class="meta"><b>someuiux.ventrarocket.vn</b><i></i>shadcn CLI<i></i>MIT</p>
+  </div>
+</body>
+</html>

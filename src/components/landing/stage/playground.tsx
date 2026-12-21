@@ -189,7 +189,7 @@ export function Playground() {
       <Tabs value={tab} onValueChange={(v) => setTab(v as Key)} variant="pill" className="flex flex-col gap-6">
         <TabsList aria-label="Playground" className="mx-auto max-w-full">
           {TABS.map((t) => (
-            <TabsTrigger key={t.key} value={t.key} icon={t.icon} className="max-sm:h-10 max-sm:px-2.5 max-sm:[&>span:first-child]:hidden">
+            <TabsTrigger key={t.key} value={t.key} icon={t.icon} className="max-sm:h-10 max-sm:px-2.5 max-sm:[&>span:first-child]:hidden pointer-coarse:h-11">
               {t.label}
             </TabsTrigger>
           ))}

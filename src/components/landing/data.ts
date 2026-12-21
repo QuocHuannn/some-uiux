@@ -23,7 +23,7 @@ export interface Counts {
   templates: number;
   /** Blocks in the AI categories (chat, agents, runs, review, voice, evals, gateway, billing...), part of `blocks`. */
   ai: number;
-  /** components + blocks + templates. */
+  /** Every item once: an item listed in two categories or sections (billing-toggle, ai-mascot) counts once. */
   total: number;
   /** Item pages the gallery lists. */
   gallery: number;
@@ -68,8 +68,23 @@ export interface MotionData {
   total: number;
 }
 
+/** A kind of site the templates cover: the headline's rotating phrase, and its templates' category page and count. */
+export interface SiteType {
+  /** The phrase the headline ends with: "landing pages", "dashboards"… */
+  phrase: string;
+  /** The chip's label: "Landing pages". */
+  label: string;
+  href: string;
+  /** Template pages of this kind the build lists. */
+  count: number;
+}
+
 export interface LandingData {
   counts: Counts;
+  /** The kinds of site the templates cover, in headline order; only kinds with at least one template. */
+  sites: SiteType[];
+  /** Agent skills the `some-uiux-skills` item installs. */
+  skills: number;
   motion: MotionData;
   /** Pictures for the UI wall, strongest first (up to 36), mixed categories. */
   wall: PicItem[];
@@ -81,27 +96,54 @@ export interface LandingData {
 /** Block categories built for AI products; the "for AI" count sums them. */
 const AI_CATEGORIES = ["chat", "agents", "runs-traces", "review", "operations", "gateway-models", "evals-data", "trust-safety", "answer-cards", "coding-agents", "voice", "billing"];
 
-/** Items for the UI wall, in order: the colourful, dense pictures first; only the brand-free ones. */
+/**
+ * The kinds of site the headline rotates through, in order, each backed by one template category (its chip links
+ * there and counts its pages). A kind with no template in the build drops out, so the headline only names what the
+ * library has.
+ */
+const SITE_TYPES: { phrase: string; label: string; category: string }[] = [
+  { phrase: "landing pages", label: "Landing pages", category: "landing-pages" },
+  { phrase: "dashboards", label: "Dashboards", category: "dashboards" },
+  { phrase: "online stores", label: "Online stores", category: "commerce-apps" },
+  { phrase: "admin panels", label: "Admin panels", category: "admin-apps" },
+  { phrase: "docs sites", label: "Docs sites", category: "docs-sites" },
+  { phrase: "AI apps", label: "AI apps", category: "ai-apps" },
+];
+
+/**
+ * Items for the UI wall, in order (three rows of twelve): the colourful, dense pictures first, with the sections a
+ * product's site is made of (pricing, bento, stats, help, testimonials) mixed into every row; only the brand-free ones.
+ */
 const WALL = [
   "run-overview",
+  "pricing-plans",
   "sankey-chart",
   "experiment-compare",
+  "bento-section",
   "flame-graph",
   "agent-plan",
   "live-metrics",
+  "stats-band",
   "credits-wallet",
   "reviewable-diff",
+  "help-center",
   "eval-score",
+  "plan-comparison",
   "model-leaderboard",
   "kanban-board",
+  "testimonials",
   "goal-rings",
   "agent-fleet",
   "voice-session",
+  "changelog-timeline",
   "heatmap-card",
   "deal-pipeline",
+  "feature-grid",
   "area-trend-card",
+  "team-grid",
   "json-inspector",
   "radar-chart",
+  "blog-grid",
   "test-results",
   "uptime-bar",
   "dotted-map",
@@ -235,6 +277,16 @@ function motionData(items: Set<string>): MotionData {
   return { sets, total };
 }
 
+/** The skills the `some-uiux-skills` item brings in (its registry dependencies). */
+function skillCount(): number {
+  try {
+    const reg = JSON.parse(fs.readFileSync(path.join(process.cwd(), "registry.json"), "utf8")) as { items: { name: string; registryDependencies?: string[] }[] };
+    return reg.items.find((i) => i.name === "some-uiux-skills")?.registryDependencies?.length ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
 const pic = (p: PageEntry): PicItem | undefined => {
   const ex = EXAMPLES[p.slug];
   if (!ex?.length || isDoc(p) || !brandFree(p.slug)) return undefined;
@@ -244,10 +296,11 @@ const pic = (p: PageEntry): PicItem | undefined => {
 export function landingData(): LandingData {
   const nav = visibleNav();
   const section = (id: string) => nav.find((s) => s.id === id);
-  // Counted as the section pages count (/docs/group/components, /docs/group/blocks): the visible pages of each
-  // sidebar category in the section, summed. Templates has no section page; the same rule applies.
-  const pagesOf = (id: string, which: (c: { id: string }) => boolean = () => true) =>
-    (section(id)?.categories ?? []).filter(which).flatMap((c) => getGroup(c.id)?.pages ?? []);
+  // The visible pages of each sidebar category in the section, each page once (a few sit in two categories), as the
+  // category pages list them. Templates has no section page; the same rule applies.
+  const pagesOf = (id: string, which: (c: { id: string }) => boolean = () => true) => [
+    ...new Map((section(id)?.categories ?? []).filter(which).flatMap((c) => getGroup(c.id)?.pages ?? []).map((p) => [p.slug, p])).values(),
+  ];
   const components = pagesOf("components");
   const blocks = pagesOf("blocks");
   const templates = pagesOf("templates");
@@ -260,7 +313,7 @@ export function landingData(): LandingData {
     blocks: blocks.length,
     templates: templates.length,
     ai,
-    total: all.length,
+    total: items.size,
     gallery: [...items].filter((s) => EXAMPLES[s]?.length).length,
   };
 
@@ -300,5 +353,11 @@ export function landingData(): LandingData {
     };
   }
 
-  return { counts, motion: motionData(items), wall, templates: templatePics, release };
+  const templateCats = section("templates")?.categories ?? [];
+  const sites = SITE_TYPES.map((t): SiteType => {
+    const cat = templateCats.find((c) => c.id === t.category);
+    return { phrase: t.phrase, label: t.label, href: cat?.href ?? "", count: cat ? (getGroup(cat.id)?.pages.length ?? 0) : 0 };
+  }).filter((s) => s.count > 0);
+
+  return { counts, sites, skills: skillCount(), motion: motionData(items), wall, templates: templatePics, release };
 }

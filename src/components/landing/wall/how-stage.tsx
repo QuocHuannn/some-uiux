@@ -236,7 +236,7 @@ export function HowStage({ command, files, steps }: { command: string; files: st
               type="button"
               onClick={replay}
               disabled={!done && running}
-              className={cn("inline-flex h-8 flex-none items-center gap-1.5 rounded-full border bg-card px-3 font-medium text-foreground transition-opacity duration-(--su-dur) disabled:opacity-40", FOCUS)}
+              className={cn("inline-flex h-8 flex-none items-center gap-1.5 rounded-full border bg-card px-3 font-medium text-foreground transition-opacity duration-(--su-dur) disabled:opacity-40 pointer-coarse:h-11", FOCUS)}
             >
               <ReplayGlyph className="size-3.5" />
               Replay

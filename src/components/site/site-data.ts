@@ -96,6 +96,7 @@ export function templateNav(): NavCount[] {
 /** How many pages each top-level group lists, and how many the newest release added. */
 export function groupCounts(): SiteCounts {
   const nav = visibleNav();
-  const count = (id: string) => nav.find((s) => s.id === id)?.categories.reduce((n, c) => n + c.pages.length, 0) ?? 0;
+  // Each page once: a few sit in two categories of a section (saved-views, bookshelf, ai-mascot…).
+  const count = (id: string) => new Set(nav.find((s) => s.id === id)?.categories.flatMap((c) => c.pages)).size;
   return { components: count("components"), blocks: count("blocks"), templates: count("templates"), new: visiblePages().filter((p) => p.isNew).length };
 }

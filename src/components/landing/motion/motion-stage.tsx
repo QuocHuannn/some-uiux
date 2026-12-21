@@ -138,6 +138,7 @@ export function MotionStage({ sets }: { sets: MotionSet[] }) {
           <SegmentedControl
             aria-label="Kind of motion"
             role="tablist"
+            className="pointer-coarse:[&_[role=tab]]:h-11"
             value={setId}
             onValueChange={setSetId}
             options={sets.map((s) => ({ value: s.id, label: s.label, id: `motion-tab-${s.id}`, controls: panelId }))}
@@ -236,7 +237,7 @@ export function MotionStage({ sets }: { sets: MotionSet[] }) {
                     onClick={() => goTo(i)}
                     aria-current={i === front ? "true" : undefined}
                     className={cn(
-                      "h-8 cursor-pointer rounded-full px-3 text-[13px] font-medium transition-colors duration-(--su-dur-fast) ease-(--su-ease-out)",
+                      "h-8 cursor-pointer rounded-full px-3 text-[13px] font-medium transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) pointer-coarse:h-11",
                       i === front ? "bg-foreground text-background" : "bg-foreground/[0.06] text-muted-foreground hover:bg-foreground/10 hover:text-foreground",
                       FOCUS,
                     )}

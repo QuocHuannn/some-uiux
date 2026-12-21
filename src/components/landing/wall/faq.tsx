@@ -1,13 +1,36 @@
 import Link from "next/link";
 import { FaqSection, type FaqItem } from "@/components/ui/some-uiux/blocks/marketing/faq-section";
 import { ISSUES_URL, REPO_URL } from "@/lib/site";
-import type { Counts } from "../data";
+import type { Counts, SiteType } from "../data";
 import { Section, TEXT_LINK } from "../section";
 import { Atmosphere } from "./atmosphere";
 
 /** The questions people ask before they install. Counts come from the content index. */
-export function FaqBlock({ counts }: { counts: Counts }) {
+export function FaqBlock({ counts, sites }: { counts: Counts; sites: SiteType[] }) {
   const faq: FaqItem[] = [
+    {
+      id: "build",
+      question: "What can I build with it?",
+      answer: (
+        <>
+          Any React site on shadcn/ui. There are {counts.components} components, {counts.blocks} blocks and {counts.templates} templates
+          {sites.length > 0 && (
+            <>
+              , and the templates include{" "}
+              {sites.map((s, i) => (
+                <span key={s.href}>
+                  {i > 0 && (i === sites.length - 1 ? " and " : ", ")}
+                  <Link href={s.href} className={TEXT_LINK}>
+                    {s.phrase}
+                  </Link>
+                </span>
+              ))}
+            </>
+          )}
+          . AI is where it goes deepest: {counts.ai} blocks for chat, agents, tool calls, reviews, voice and evals.
+        </>
+      ),
+    },
     {
       id: "licence",
       question: "What licence is it under?",
@@ -40,11 +63,11 @@ export function FaqBlock({ counts }: { counts: Counts }) {
       question: "Does it work with my agent SDK?",
       answer: (
         <>
-          Every agent view reads one run store, fed with run events: actors, calls, tasks and approvals, so any stream can drive them. The kit has{" "}
+          Every agent view reads one run store, fed with run events: actors, calls, tasks and approvals, so any stream can drive them. You map your SDK’s events in a short function you own; the{" "}
           <Link href="/docs/adapters" className={TEXT_LINK}>
-            adapters
+            adapter guides
           </Link>{" "}
-          for the Claude Agent SDK, the Vercel AI SDK and the OpenAI Agents SDK.
+          show one for the Claude Agent SDK, the Vercel AI SDK and the OpenAI Agents SDK.
         </>
       ),
     },
@@ -83,7 +106,15 @@ export function FaqBlock({ counts }: { counts: Counts }) {
       question: "Can a coding agent install it?",
       answer: (
         <>
-          Yes. Every item is a registry JSON file the shadcn CLI reads, so an agent runs the same command you would. See{" "}
+          Yes, that is what it is made for. Every item is a registry file the shadcn CLI reads, so an agent runs the same command you would. Every docs page is also Markdown, listed in{" "}
+          <a href="/llms.txt" className={TEXT_LINK}>
+            llms.txt
+          </a>
+          , and the{" "}
+          <Link href="/docs/skills" className={TEXT_LINK}>
+            agent skills
+          </Link>{" "}
+          teach Claude Code, Codex and other agents how to build with the kit. See{" "}
           <Link href="/docs/ai-and-mcp" className={TEXT_LINK}>
             AI and MCP
           </Link>

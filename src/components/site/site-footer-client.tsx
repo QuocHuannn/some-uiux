@@ -16,7 +16,7 @@ export function SiteFooterView({ columns, copyright }: { columns: FooterLinkColu
       brand={<Mark />}
       brandHref="/"
       brandLabel="some-uiux"
-      blurb="The UI kit for AI products. React, Tailwind CSS and shadcn/ui, copied into your repo."
+      blurb="Your agent’s UI kit. React, Tailwind CSS and shadcn/ui, copied into your repo by you or your coding agent."
       columns={columns}
       onNavigate={(href, e) => {
         // Pages of this site route in place; links to a homepage section ("/#faq") and mail or other sites load as usual.

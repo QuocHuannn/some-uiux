@@ -6,8 +6,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${SITE_NAME}: the UI kit for AI products`, template: `%s · ${SITE_NAME}` },
-  description: "React and Tailwind components, blocks and templates for AI products, copied into your repo with the shadcn CLI.",
+  title: { default: `${SITE_NAME}: your agent’s UI kit`, template: `%s · ${SITE_NAME}` },
+  description: "React and Tailwind components, blocks and templates for landing pages, dashboards, stores, docs sites and AI apps, copied into your repo by you or your coding agent with the shadcn CLI.",
   openGraph: { type: "website", siteName: SITE_NAME, url: "/", images: [SOCIAL_IMAGE] },
   twitter: { card: "summary_large_image", images: [SOCIAL_IMAGE.url] },
 };

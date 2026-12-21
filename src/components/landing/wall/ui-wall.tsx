@@ -7,7 +7,7 @@ import { WallRows } from "./wall-rows";
 /**
  * The library at a glance: rows of real item pictures looping in opposite directions, each card a link to its page.
  * The rows come first, right under the hero, so the library is on the first screen; the heading follows them.
- * `items` are brand-free pictures, the first row first; `total` is how many items the gallery lists.
+ * `items` are brand-free pictures, the first row first; `total` is every item, the same number the hero gives.
  */
 export function UiWall({ items, total }: { items: PicItem[]; total: number }) {
   if (!items.length) return null;
@@ -20,14 +20,14 @@ export function UiWall({ items, total }: { items: PicItem[]; total: number }) {
       >
         Skip past the item wall
       </a>
-      <WallRows items={items} total={total} />
+      <WallRows items={items} />
       <span id="after-wall" tabIndex={-1} className="outline-none" />
       <div className={`${CONTAINER} mt-6 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between`}>
         <SectionHeading
           align="start"
           eyebrow="The library"
-          title={<TwoTone id="wall-h" muted="Each one has a live page.">{total} items.</TwoTone>}
-          lead="Chat, agents, runs, review, voice, evals and the plain components under them. Open any card for its examples, props and install command."
+          title={<TwoTone id="wall-h" muted="Each one has its own page.">{total} items.</TwoTone>}
+          lead="Pricing, features, forms, tables and charts, and a deep AI set: chat, agents, runs, review, voice and evals. Open any card for its examples, props and install command."
         />
         <ArrowLink action={{ label: "Open the gallery", href: "/docs/gallery" }} className="flex-none" />
       </div>

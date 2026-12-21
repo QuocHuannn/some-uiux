@@ -34,7 +34,7 @@ export function CtaStage({ children, className }: { children: ReactNode; classNa
         <LightRays count={12} color="--su-accent" intensity={1.4} paused={paused} className="absolute! inset-0 -z-10 bg-transparent!" />
         <GradientFloor channel={CHANNEL} height={0.6} intensity={1.3} paused={paused} color={["var(--su-accent,#7c6cff)", "var(--chart-1)", "var(--chart-5)"]} className="absolute! inset-0 -z-10 bg-transparent!" />
         <div className="absolute top-4 right-4 z-10 sm:top-5 sm:right-5">
-          <MarqueeToggle playing={!paused} onToggle={() => setPaused((p) => !p)} label="the background motion" className="bg-white/[0.06] shadow-[0_0_0_1px_rgb(255_255_255/0.12)]" />
+          <MarqueeToggle playing={!paused} onToggle={() => setPaused((p) => !p)} label="the background motion" className="bg-white/[0.06] shadow-[0_0_0_1px_rgb(255_255_255/0.12)] pointer-coarse:h-11" />
         </div>
         {children}
       </div>

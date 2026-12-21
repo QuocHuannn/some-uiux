@@ -21,11 +21,12 @@ export function ClosingCta({ counts }: { counts: Counts }) {
                 {counts.total} items · MIT
               </p>
               <h2 id="cta-h" className="mx-auto mt-7 max-w-4xl text-balance text-[44px] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-[68px] lg:text-[84px]">
-                Build the <CtaAurora>AI product</CtaAurora>, not the UI kit
+                Build the <CtaAurora>product</CtaAurora>, not the UI kit
               </h2>
               <p className="mx-auto mt-6 max-w-xl text-[17px] leading-relaxed text-muted-foreground">
-                All {counts.total} items are free and open source. They install in one command and stay yours.
+                All {counts.total} items are free and open source. You or your agent install them in one command, and they stay yours.
               </p>
+              {/* The actions. A later first step (a style kit to pick) goes first in this row, as in the hero. */}
               <div className="mt-10 flex flex-col items-center gap-6">
                 <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
                   <MagneticAction href="/docs/installation">Get started</MagneticAction>

@@ -92,9 +92,10 @@ function LivePreview({ item, open, onOpenChange }: { item: PicItem; open: boolea
 }
 
 /**
- * The templates as a fan of app windows: the chosen one in front, its neighbours turned in behind it. Arrow keys,
- * the buttons and the list choose; the front window opens the template, and "Open live preview" runs it in place.
- * The fan leans a little toward the pointer.
+ * The templates as a fan of app windows: the chosen one in front, its neighbours turned in behind it. Arrow keys and
+ * the buttons step through them; the kinds of site under them (landing pages, dashboards…) jump to that kind's first
+ * template and show which kind is in front. The front window opens the template, and "Open live preview" runs it in
+ * place. The fan leans a little toward the pointer.
  */
 export function TemplateFan({ items: given }: { items: PicItem[] }) {
   const items = useMemo(() => apart(given), [given]);
@@ -117,6 +118,14 @@ export function TemplateFan({ items: given }: { items: PicItem[] }) {
     front.current?.focus();
   }, [at]);
   const current = items[at];
+  /** The kinds of site, in the order their first template comes, with where that first one is. */
+  const kinds = useMemo(() => {
+    const first = new Map<string, number>();
+    items.forEach((it, i) => {
+      if (!first.has(it.category)) first.set(it.category, i);
+    });
+    return [...first].map(([label, index]) => ({ label, index }));
+  }, [items]);
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key === "ArrowRight") go(at + 1);
@@ -221,7 +230,7 @@ export function TemplateFan({ items: given }: { items: PicItem[] }) {
               type="button"
               onClick={() => setLive(true)}
               className={cn(
-                "inline-flex h-10 items-center gap-2 rounded-full bg-foreground px-4 text-[13.5px] font-medium text-background shadow-[0_8px_24px_-12px_color-mix(in_oklab,var(--su-accent,#7c6cff)_70%,transparent)] transition-transform duration-(--su-dur) ease-(--su-ease-out) hover:-translate-y-px active:scale-[0.98] motion-reduce:transition-none",
+                "inline-flex h-10 items-center gap-2 rounded-full bg-foreground px-4 text-[13.5px] font-medium text-background pointer-coarse:h-11 shadow-[0_8px_24px_-12px_color-mix(in_oklab,var(--su-accent,#7c6cff)_70%,transparent)] transition-transform duration-(--su-dur) ease-(--su-ease-out) hover:-translate-y-px active:scale-[0.98] motion-reduce:transition-none",
                 FOCUS,
               )}
             >
@@ -239,24 +248,29 @@ export function TemplateFan({ items: given }: { items: PicItem[] }) {
           </button>
         </div>
   
-        <ul aria-label="Templates" className="mx-auto mt-6 hidden max-w-4xl flex-wrap justify-center gap-2 px-2 sm:flex">
-          {items.map((it, i) => (
-            <li key={it.slug}>
-              <button
-                type="button"
-                aria-pressed={i === at}
-                onClick={() => go(i)}
-                className={cn(
-                  "h-8 rounded-full border px-3 text-[13px] transition-colors duration-(--su-dur-fast) ease-(--su-ease-out)",
-                  i === at ? "border-transparent bg-foreground text-background" : "bg-card/70 text-muted-foreground hover:border-foreground/25 hover:text-foreground",
-                  FOCUS,
-                )}
-              >
-                {it.title}
-              </button>
-            </li>
-          ))}
-        </ul>
+        {kinds.length > 1 && (
+          <ul aria-label="Kinds of site" className="mx-auto mt-8 flex max-w-3xl flex-wrap justify-center gap-2 px-2">
+            {kinds.map((k) => {
+              const on = k.label === current.category;
+              return (
+                <li key={k.label}>
+                  <button
+                    type="button"
+                    aria-current={on ? "true" : undefined}
+                    onClick={() => go(k.index)}
+                    className={cn(
+                      "h-9 cursor-pointer rounded-full border px-3.5 text-[13.5px] transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) pointer-coarse:h-11",
+                      on ? "border-transparent bg-foreground text-background" : "bg-card/70 text-muted-foreground hover:border-foreground/25 hover:text-foreground",
+                      FOCUS,
+                    )}
+                  >
+                    {k.label}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
       {/* Outside the carousel, so arrow keys in the dialog do not turn the fan behind it. */}
       <LivePreview
