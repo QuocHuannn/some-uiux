@@ -2,6 +2,115 @@
 
 Every release of some-uiux, newest first.
 
+## 1.7.0 (2026-12-22) - Eight chart types, design-tool and inspector controls, paper and tactile pieces, three templates, and a homepage for agents
+
+Thirty-nine new items: box plot, candlestick, bump, likert, quadrant, marimekko, parallel and venn charts; an agent playground, a transfer modal and a checklist tour; pinned lists, tab folders, ink filters, a download fold and field trace for forms; design-tool measures such as a squircle, ratio and dimension frames, a measure lens and a folder cascade; inspector controls (an XY pad, angle, vector and monitor fields and a control panel); paper, water and ticket pieces; dither and film gradients; a decision matrix; and incident console, course detail and canvas editor templates. Existing items gain a slider ruler, linked columns for resizable panels, snapping in compare slider, an Archived section in conversation list, folding in subagent list, a hue wheel in color picker, single sign-on in auth card, an inline setup wizard and an API reference page in the docs site template. The homepage now introduces the kit as your agent's UI kit, for every kind of site, and template pictures show the real page again.
+
+### Added
+
+- **Agent Playground** `agent-playground`
+  A compact place to try an agent: the prompt, the model and a temperature ruler with Precise, Balanced and Creative stops, a run you can stop with its steps as a trace, two runs side by side, and Restore for the settings of the last good run.
+- **Transfer Modal** `transfer-modal`
+  Review one outgoing payment and send it: both accounts, the rate and what arrives, status lines while it sends, a sent view when the money lands, and the reason in place when it is declined.
+- **Control Panel** `control-panel`
+  A tweak panel drawn from a settings object: each key gets the field that fits its type, folders nest and fold, the values come back typed as one object, and the header resets everything or copies the values as JSON.
+- **Dither Gradient** `dither-gradient`
+  A slow, flowing gradient of up to eight theme colours printed as crisp dither cells, which the pointer pushes and swirls.
+- **Film Gradient** `film-gradient`
+  Slow sweeps of light under a fine film grain, like a still from a dark cinema reel: a halo, curtain folds, a falling veil or a horizon ribbon, looping without a seam in your theme's colours on a dark or light ground.
+- **Checklist Tour** `checklist-tour`
+  Setup tasks and their walkthrough in one floating surface: a checklist in a corner that travels to the control for the next task as a hint, ticks the task off when you use the control, and remembers where you stopped.
+- **Field Trace** `field-trace`
+  When a submit fails, thin lines draw from the button around the form to every field that still needs work, and each pulls back as its field is fixed.
+- **Ink Filters** `ink-filters`
+  A results count with a row of filter chips: each chip you turn on slides beside the count and flows into it like ink, and the count rolls to its new value.
+- **XY Pad** `xy-pad`
+  Two numbers on one surface: press to place the point and drag it, Shift for fine moves and Escape to put it back, with a real slider per axis for keyboards and screen readers.
+- **Angle Field** `angle-field`
+  An angle as a settings row: a small dial that turns all the way round beside an input in degrees, stepping past 359° back to 0°, in compass or maths convention.
+- **Vector Field** `vector-field`
+  Two to four numbers as one row of scrubbable fields, such as an export size or a padding, with an optional link that keeps their proportions.
+- **Monitor Field** `monitor-field`
+  A live value as a settings row: the latest reading over a line of the last few seconds, resting off screen, slowing under reduced motion and pausable.
+- **Ratio Frame** `ratio-frame`
+  A size panel for exports and canvases: a preview that glides to the shape, preset ratios, scrubbable width and height, and a lock that keeps the ratio exact through any number of edits.
+- **Dimension Frame** `dimension-frame`
+  A design tool's selection frame on its own: eight handles, width and height pills you can click to type an exact size, keyboard resizing, and Escape to undo a drag.
+- **Download Fold** `download-fold`
+  A download link drawn as a folded document that shows real progress, offers Cancel and becomes a short receipt with the file's name, type and size once it is saved.
+- **Tab Folders** `tab-folders`
+  A compact tab strip where picked tabs gather into named, coloured folders that fold away to a count and open again.
+- **Pinned List** `pinned-list`
+  Pinning lifts a row into a pinned group at the top and unpinning glides it back to its place, with one Tab stop, P to pin and a cap on the pinned group.
+- **Invoice Pleat** `invoice-pleat`
+  A billing row whose invoice leaves the row as folded paper and unfolds in the middle of the screen into a readable sheet with Download and Close.
+- **Folder Cascade** `folder-cascade`
+  Filing by drag: hold a file over a folder and it springs open into its subfolders, level after level; from the keyboard the same cascade is a menu with Move here at every level.
+- **Squircle** `squircle`
+  Superellipse corners for any element, traced from its own size and redrawn when it resizes, with an optional hairline on the same curve.
+- **Measure Lens** `measure-lens`
+  Inspect mode for a live layout: drag a box to read each element's real size, radius, padding and gap, or step through the elements from the keyboard.
+- **Emboss Surface** `emboss-surface`
+  A material surface with its content raised out of it or pressed into it: emboss, deboss, plaster or metal, every highlight and shadow mixed from the surface colour, with a light that can turn towards the mouse.
+- **Mail Pocket** `mail-pocket`
+  An envelope in a theme colour with a card tucked inside that slides up out of the pocket on a press, and peeks out on hover.
+- **Paper Toss** `paper-toss`
+  Delete a file by throwing it away: drag it and it crumples into a ball, flick it into the bin under gravity, and a hit leaves a deleted row with Undo; a plain press or Enter throws a clean shot.
+- **Voucher Drift** `voucher-drift`
+  Coupon chips on a small order summary: a pressed chip dissolves into coloured grains that drift down to the total, which rolls to the lower price, and the chip becomes an applied row with Remove.
+- **Tidal Gauge** `tidal-gauge`
+  How full something is, drawn as a round glass vessel whose liquid drifts in slow waves, glides to each new level and sloshes towards the side it moved.
+- **Step Layers** `step-layers`
+  Steps drawn as an isometric stack of plates beside a numbered list: the current step's plate lifts out with its name, the list opens its note, and the arrow keys walk the steps, mirrored on right-to-left pages.
+- **Decision Matrix** `decision-matrix`
+  A few options side by side, one column each, against criteria grouped into sections: pick, add and remove columns, see each row's winner among the columns on screen, and hide the rows where every column agrees.
+- **Box Plot Chart** `box-plot-chart`
+  Distributions side by side: a box for the middle half, the median, whiskers and outliers, from raw values or ready quartiles, upright or sideways.
+- **Candlestick Chart** `candlestick-chart`
+  Open, high, low and close per period, hollow when the price rose and solid when it fell, with an optional volume strip and moving average.
+- **Bump Chart** `bump-chart`
+  Rank over time: one line per item through its place in each period, ties marked, and a gap where an item was not measured.
+- **Likert Chart** `likert-chart`
+  Survey answers as diverging bars around a centre line, for any odd or even scale, mirrored on right-to-left pages.
+- **Quadrant Chart** `quadrant-chart`
+  A scatter split into four named quadrants at the medians or your own thresholds, with names placed only where they cover no other name, point or title.
+- **Marimekko Chart** `marimekko-chart`
+  Shares two ways at once: columns as wide as each group's share of the total and cells as tall as each category's share inside it.
+- **Parallel Coordinates Chart** `parallel-chart`
+  Many measures per item: one axis per measure with its own scale and one line per item, with axes that flip when lower is better.
+- **Venn Chart** `venn-chart`
+  Overlap between two or three sets with a count in every region; pointing at a region lights its exact shape.
+- **Incident Console** `template-incident-console`
+  An on-call console: incidents grouped by status, most severe first, with search and filters, an inspector beside the list (or a sheet on a phone) to move an incident on, raise it, take command and post updates, and Declare incident for a new one.
+- **Course Detail** `template-course-detail`
+  A sales page for one course: the pitch, a syllabus with free preview lessons, the teacher and reviews filtered by star, beside a sticky enrolment rail with a self-paced or cohort start (full cohorts shown but closed), a weekly pace that works out when you finish, and the error in place if enrolling fails.
+- **Canvas Editor** `template-canvas-editor`
+  A small design tool for one fixed-size page: layers picked on the artboard or in a rail, dragged and resized with handles that snap to edges, centres and other layers, edited in an inspector, with undo and redo; on a phone the rail and the inspector become tabs.
+
+### Changed
+
+- **Slider** `slider` takes `ruler`: a graduated scale with a ridged handle instead of the track, where the ticks up to the value take the primary colour and stretch a little near the pointer.
+- **Docs Site** `template-docs-site` has API reference pages: the verb beside each endpoint in the sidebar, a request line you can copy, parameters, the call in cURL, TypeScript or Python, and an example response. The header's API link opens them.
+- **Compare Slider** `compare-slider` takes `snap`: drags and clicks stop only on multiples of `step`.
+- **Conversation List** `conversation-list`: a chat marked `archived` moves out of the day groups into a folded Archived section with its count, which a search opens; `onArchive` adds Archive and Unarchive to the row menu.
+- **Subagent List** `subagent-list` takes `collapsible`, with `defaultCollapsed`, `collapsed` and `onCollapsedChange`: the heading folds the list, and while folded it still counts the helpers that stopped or failed.
+- **Color Picker** `color-picker` takes `layout="wheel"`: the hue on a ring, with the saturation and brightness square inside it.
+- **Resizable Panels** `resizable` exports `ResizableColumns`: linked columns that share one width, resized by any divider or the keyboard and settling on a few set sizes.
+- **Auth** `auth-card` can send an email to single sign-on: when `onLookup` says the address's domain signs in with a provider, a step offers Continue to that provider (`onSso`), with Use a password instead only where the domain allows it.
+- **Setup Wizard** `setup-wizard` takes `layout="inline"`: every step in one column, the open one expanded under its title and finished ones folded to one line with their `summary` and Edit.
+- **Data Grid** `data-grid`: dragging a column header shows the column moving with the pointer and marks where it came from, so the header no longer shows a grab cursor. The date editor's calendar names its weekdays and starts its week in the grid's locale (the reader's when the grid has none) instead of always on Monday. `onUndoRedoSkip` can take over the notice shown when undo or redo leaves cells alone.
+- **Site**: the home page presents some-uiux as your agent's UI kit for landing pages, dashboards, online stores, admin panels, docs sites and AI apps. The first screen has three things to copy (the command that teaches your agent the kit's skills, an item's install command and a prompt to paste into your agent) and template counts for each kind of site, and the templates now come right after the wall of items, grouped by kind of site. Page titles, the footer and the introduction say the same.
+
+### Fixed
+
+- **Data Grid** `data-grid`: sorting or filtering no longer stretches a cell selection over rows that were not selected. Undo and redo leave cells whose value changed since the step was recorded, and say how many. A column pinned to the right lands inside the columns pinned there already. Moving to a cell no longer scrolls off by the width of the scrollbar, and a cell too wide to fit between pinned columns shows its start.
+- **Compare Slider** `compare-slider`: arrow keys after a drag land on a multiple of `step`, and a press on a link, button or field inside either layer reaches that control instead of moving the divider.
+- **Tour** `tour`: on a short screen, such as a phone on its side, the card stays whole and scrolls inside itself.
+- **Relative Time** `relative-time`: on a narrow phone a time-zone row wraps instead of cutting the zone's name short.
+- Numbers that roll on the shared Odometer (Billing Toggle, Ink Filters and the other items with rolling digits) keep their digits in order on right-to-left pages, so 15 no longer reads 51.
+- **Sidebar** `sidebar` and **Docs Site** `template-docs-site`: two on one page no longer share ids, so each section toggle opens its own list and each table of contents follows its own page. A Docs Site page you move to opens at its top.
+- **Gallery**: template pictures show the whole page instead of only its nav bar on a blank background, and a template tile's live preview fills the tile on hover.
+
 ## 1.6.0 (2026-12-21) - More safeguards, an engagement set, tactile and expressive controls, locale and address inputs
 
 Forty-five new items: streak cards, medals, rankings, levels and boosts for the Engagement group; safeguards that read an infrastructure plan back, budget characters across channels, clean pasted IDs, cool down repeated actions, count down the trash and roll a feature flag out with an exact read-back; regex, weekly hours, snooze, locale and address inputs; tactile controls such as an annunciator, a toggle lever, a latch checkbox and a keycard; motion pieces such as glitch text, a digital clock, a cylinder carousel, an arc picker, a path marquee and a pixel trail; and a lasso search, a floating label, value flashes and an expressive slider. Rating, Drawer, Date Picker, Context Menu, Avatar, Avatar Upload, Data Table and four more items take new optional props. Fixes cover the Slider in Chromium fieldsets, right-to-left Time Picker and Switch, the Context Menu on touch, and field, panel and tooltip outlines in Windows contrast themes.
