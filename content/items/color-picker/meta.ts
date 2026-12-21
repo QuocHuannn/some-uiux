@@ -7,7 +7,10 @@ const meta: ItemMeta = {
   section: "Components",
   category: "Forms",
   usedFor: ["Brand and theme settings", "Label and status colours", "Chart series colours", "Design tool panels"],
-  examples: [{ title: "Color Picker", controls: [], registry: ["color-picker"] }],
+  examples: [
+    { title: "Color Picker", controls: [], registry: ["color-picker"] },
+    { title: "Hue wheel", controls: [], registry: ["color-picker"] }
+  ],
   registry: ["color-picker"],
   props: [
     {
@@ -17,6 +20,7 @@ const meta: ItemMeta = {
         { name: "alpha", type: "boolean", default: "false", description: "Shows the opacity slider and field." },
         { name: "swatches", type: "string[]", description: "Colours offered as one-press toggle buttons." },
         { name: "defaultFormat", type: "\"hex\" | \"rgb\" | \"hsl\"", default: "\"hex\"", description: "The field format to start with; the format select switches it." },
+        { name: "layout", type: "\"area\" | \"wheel\"", default: "\"area\"", description: "wheel puts the hue on a ring with the saturation and brightness square inside it, and drops the hue slider. The ring is one slider: a press inside the hole belongs to the square." },
         { name: "disabled", type: "boolean", default: "false", description: "Dimmed and not editable." }
       ]
     },
@@ -36,6 +40,7 @@ const meta: ItemMeta = {
     "Edits HEX, RGB or HSL in fields that commit on Enter or blur, step with ArrowUp and ArrowDown, and fall back when the text does not parse.",
     "Marks the matching swatch with a check in black or white ink, whichever reads on it.",
     "Shows the eyedropper only where the browser has one; Escape in it picks nothing.",
+    "Turns the hue ring (layout=\"wheel\") with the arrows and the Page keys, wrapping past 360 back to 0, and takes a press only on the ring itself.",
     "Opens from a swatch button in the kit's Popover, which closes on Escape or an outside press and returns focus."
   ],
   states: [
@@ -53,7 +58,8 @@ const meta: ItemMeta = {
     {
       title: "Accessibility",
       paragraphs: [
-        "The area is one focusable slider with aria-roledescription \"2D slider\": left and right change saturation, up and down brightness, and the value text reads both. Hue and opacity are standard sliders with their value in degrees and percent. Every field and the format select are labelled; swatches are toggle buttons named by their hex value, so the pick never rests on colour alone."
+        "The area is one focusable slider with aria-roledescription \"2D slider\": left and right change saturation, up and down brightness, and the value text reads both. Hue and opacity are standard sliders with their value in degrees and percent. Every field and the format select are labelled; swatches are toggle buttons named by their hex value, so the pick never rests on colour alone.",
+        "The hue ring is the same slider in a circle: 0 to 360 degrees, named Hue, with its degrees in the value text. It comes before the square in the Tab order, as the slider does in the area layout."
       ]
     }
   ],

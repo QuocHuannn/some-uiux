@@ -1,6 +1,6 @@
 "use client";
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-cell-variants.tsx @6254143.
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-cell-variants.tsx @ce1f2da.
 // Upstream moved its popover editors into an in-grid layer (f69d543, 8eb9ad2, de83cc1); the kit editors use DataGridPopover instead.
 
 import type { RowData } from "@tanstack/react-table";
@@ -30,6 +30,7 @@ import {
   formatFileSize,
   formatNumberForDisplay,
   getBooleanCellValue,
+  getCalendarLocale,
   getCellKey,
   getColumnLabel,
   getColumnVariantOptions,
@@ -1034,6 +1035,9 @@ export function DateCell<TData extends RowData>(
   const cellValue = useCellValue(cell);
   const value = getDateCellValue(cellValue);
   const cellFormat = useCellFormat(cell.table);
+  // The grid's locale, or the reader's once hydrated (useCellFormat pins en-US for the server render), names the
+  // weekdays and decides which day the week starts on.
+  const calendarLocale = getCalendarLocale(cellFormat.locale);
   const containerRef = React.useRef<HTMLDivElement>(null);
   const isInvalidDate = value !== "" && !parseLocalDate(value);
 
@@ -1068,6 +1072,8 @@ export function DateCell<TData extends RowData>(
             <Calendar
               autoFocus
               mode="single"
+              locale={calendarLocale.lang}
+              weekStartsOn={calendarLocale.weekStartsOn}
               defaultMonth={selectedDate}
               value={selectedDate ? { from: selectedDate } : null}
               onComplete={(range) => onDateSelect(range.from ?? undefined)}

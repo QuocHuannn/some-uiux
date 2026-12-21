@@ -1,12 +1,13 @@
 "use client";
 /** @registry name="compare-slider" type="ui" title="Compare Slider" description="Two layers in one frame with a divider you drag or move with the keys to reveal one over the other: horizontal or vertical, side labels, drag anywhere, by the handle or on hover." */
-// Adapted from sadmann7/diceui (MIT, © 2024 Sadman Sakib) docs/registry/bases/radix/ui/compare-slider.tsx @8385bba.
+// Adapted from sadmann7/diceui (MIT, © 2024 Sadman Sakib) docs/registry/bases/radix/ui/compare-slider.tsx @8385bba;
+// step rounding and presses on controls inside the layers from @c3d999f.
 
 import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
-import { clampPercent, compareAriaValue, compareKeyValue, compareValueText, percentAt, type CompareOrientation } from "./compare-slider-utils";
+import { clampPercent, compareAriaValue, compareKeyValue, compareValueText, isControlTarget, percentAt, snapPercent, type CompareOrientation } from "./compare-slider-utils";
 
-export { clampPercent, compareAriaValue, compareKeyValue, compareValueText, percentAt, type CompareOrientation } from "./compare-slider-utils";
+export { clampPercent, compareAriaValue, compareKeyValue, compareValueText, isControlTarget, percentAt, snapPercent, type CompareOrientation } from "./compare-slider-utils";
 
 export interface CompareSliderProps {
   /** The first layer: left of the divider, or above it when vertical. */
@@ -29,8 +30,10 @@ export interface CompareSliderProps {
    * frame stays free for clicks and page scrolling. `hover`: the divider follows the mouse; touch still drags.
    */
   interaction?: "drag" | "handle" | "hover";
-  /** Arrow keys move this much, in percent. Default 1. */
+  /** Arrow keys move this much, in percent, and land on its multiples. Default 1. */
   step?: number;
+  /** Dragging and clicking round to `step` too, so the divider stops only on its multiples. Default false. */
+  snap?: boolean;
   /** PageUp / PageDown and Shift+arrow. Default 10. */
   largeStep?: number;
   disabled?: boolean;
@@ -70,6 +73,7 @@ export function CompareSlider({
   orientation = "horizontal",
   interaction = "drag",
   step = 1,
+  snap = false,
   largeStep = 10,
   disabled = false,
   "aria-label": ariaLabel = "Divider",
@@ -105,11 +109,15 @@ export function CompareSlider({
 
   const fromPointer = (e: PointerEvent) => {
     const r = frame.current?.getBoundingClientRect();
-    if (r) set(percentAt(e.clientX, e.clientY, r, orientation));
+    if (!r) return;
+    const at = percentAt(e.clientX, e.clientY, r, orientation);
+    set(snap ? snapPercent(at, step) : at);
   };
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (disabled || e.button !== 0) return;
+    // A link, button or field inside a layer keeps its own press, focus and click.
+    if (isControlTarget(e.target, e.currentTarget)) return;
     const t = e.target as Node;
     const grip = !!(knob.current?.contains(t) || bar.current?.contains(t));
     if (interaction === "handle" && !grip) return;

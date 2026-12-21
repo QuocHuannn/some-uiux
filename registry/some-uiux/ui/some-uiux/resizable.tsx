@@ -1,9 +1,9 @@
 "use client";
-/** @registry name="resizable" type="ui" title="Resizable panels" description="Split panels with draggable, keyboard-operable handles, min and max sizes, collapsible panels and sizes saved between visits." */
+/** @registry name="resizable" type="ui" title="Resizable panels" description="Split panels with draggable, keyboard-operable handles, min and max sizes, collapsible panels, sizes saved between visits, and linked columns that share one snapping width." */
 
-import { Children, cloneElement, createContext, isValidElement, useCallback, useContext, useId, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactElement, type ReactNode } from "react";
+import { Children, cloneElement, createContext, isValidElement, useCallback, useContext, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactElement, type ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
-import { initialSizes, keyDirection, keyStep, parseSaved, pxToPercent, resize, type PanelLimits } from "./resizable-utils";
+import { dragWidth, initialSizes, keyDirection, keyStep, nearestSize, parseSaved, pxToPercent, resize, stepSize, type PanelLimits } from "./resizable-utils";
 
 export type ResizableDirection = "horizontal" | "vertical";
 
@@ -307,6 +307,168 @@ function HandleView({ withGrip, label, className, __handle: h }: ResizableHandle
           </svg>
         </span>
       )}
+    </div>
+  );
+}
+
+/* Linked columns below: adapted from educlopez/smoothui (MIT, © 2024 Eduardo Calvo) packages/smoothui/components/linked-columns/index.tsx @dae24ee. */
+
+export interface ResizableColumn {
+  id: string;
+  title: string;
+  description?: string;
+  content: ReactNode;
+}
+
+export interface ResizableColumnsProps {
+  columns: readonly ResizableColumn[];
+  /** The widths (px) every column snaps to when a drag ends. Default [168, 208, 248, 288]. */
+  sizes?: readonly number[];
+  /** Controlled shared width in px. */
+  width?: number;
+  /** Starting width in px when uncontrolled; snaps to the nearest size. Default the second size. */
+  defaultWidth?: number;
+  /** Called with the new width after a drag ends, a key press or a reset. */
+  onWidthChange?: (width: number) => void;
+  /** Fades column content to placeholder bars while a divider is held, so long text does not reflow on every frame. Default true. */
+  skeleton?: boolean;
+  /** Name for the group. Default "Columns". */
+  label?: string;
+  /** Accessible name of the divider after a column. Default `Resize all columns, after ${title}`. */
+  handleLabel?: (column: ResizableColumn) => string;
+  className?: string;
+}
+
+const COLUMN_SIZES = [168, 208, 248, 288] as const;
+
+/**
+ * Columns that share one width. Drag any divider and every column follows it; let go and the width settles on
+ * the nearest of `sizes`. Dividers are role=separator: Left and Right step through the sizes (mirrored in a
+ * right-to-left page), Home and End jump to the smallest and largest, Escape during a drag puts it back, and a
+ * double click returns to the starting width. The row scrolls sideways when it is wider than its container.
+ */
+export function ResizableColumns({ columns, sizes = COLUMN_SIZES, width, defaultWidth, onWidthChange, skeleton = true, label = "Columns", handleLabel, className }: ResizableColumnsProps) {
+  const id = useId();
+  const options = sizes.length ? sizes : COLUMN_SIZES;
+  const min = Math.min(...options);
+  const max = Math.max(...options);
+  const start = nearestSize(options, defaultWidth ?? options[Math.min(1, options.length - 1)]!);
+  const [inner, setInner] = useState(start);
+  const current = width ?? inner;
+  const [held, setHeld] = useState<number | null>(null);
+  const [sync, setSync] = useState(0);
+  const track = useRef<HTMLDivElement>(null);
+  const gesture = useRef<{ boundary: number; from: number; x: number; pointer: number; sign: number; now: number } | null>(null);
+
+  // A drag writes the width straight to the row; after it, the committed width is written back here.
+  useLayoutEffect(() => {
+    track.current?.style.setProperty("--su-col-w", `${current}px`);
+  }, [current, sync]);
+
+  const commit = (next: number) => {
+    if (width === undefined) setInner(next);
+    if (next !== current) onWidthChange?.(next);
+    setSync((n) => n + 1);
+  };
+  const sign = (el: HTMLElement) => (getComputedStyle(el).direction === "rtl" ? -1 : 1);
+
+  const end = (cancel: boolean) => {
+    const g = gesture.current;
+    if (!g) return;
+    gesture.current = null;
+    setHeld(null);
+    commit(cancel ? g.from : nearestSize(options, g.now));
+  };
+  const onDown = (i: number, e: PointerEvent<HTMLElement>) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    gesture.current = { boundary: i + 1, from: current, x: e.clientX, pointer: e.pointerId, sign: sign(e.currentTarget), now: current };
+    setHeld(i);
+  };
+  const onMove = (e: PointerEvent<HTMLElement>) => {
+    const g = gesture.current;
+    if (!g || g.pointer !== e.pointerId) return;
+    g.now = dragWidth(g.from, g.sign * (e.clientX - g.x), g.boundary, min, max);
+    track.current?.style.setProperty("--su-col-w", `${g.now}px`);
+  };
+  const onKey = (e: KeyboardEvent<HTMLElement>) => {
+    if (e.key === "Escape") {
+      if (!gesture.current) return;
+      e.preventDefault();
+      end(true);
+      return;
+    }
+    let next: number | undefined;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") next = stepSize(options, current, (e.key === "ArrowRight" ? 1 : -1) * sign(e.currentTarget));
+    else if (e.key === "Home") next = min;
+    else if (e.key === "End") next = max;
+    if (next === undefined || gesture.current) return;
+    e.preventDefault();
+    commit(next);
+  };
+
+  const dragging = held !== null;
+  const last = columns.length > 1 ? columns.length - 1 : columns.length;
+  return (
+    <div role="group" aria-label={label} data-dragging={dragging || undefined} className={cn("group/cols w-fit min-w-0 max-w-full overflow-hidden rounded-xl border border-border bg-card text-card-foreground", className)}>
+      <div className="overflow-x-auto overscroll-x-contain [scrollbar-width:thin]">
+        <div ref={track} id={`${id}-row`} className="flex w-max" style={{ "--su-col-w": `${current}px` } as CSSProperties}>
+          {columns.map((c, i) => (
+            <section
+              key={c.id}
+              aria-labelledby={`${id}-${i}`}
+              style={{ width: "var(--su-col-w)" }}
+              className="relative min-h-56 shrink-0 border-e border-border p-3 last:border-e-0 group-data-[dragging]/cols:transition-none transition-[width] duration-(--su-dur-glide) ease-(--su-ease-glide) motion-reduce:transition-none"
+            >
+              <header className="mb-3 min-h-11">
+                <h3 id={`${id}-${i}`} className="truncate text-[13px] font-semibold text-foreground">
+                  {c.title}
+                </h3>
+                {c.description && <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{c.description}</p>}
+              </header>
+              <div className={cn("relative", skeleton && "transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) group-data-[dragging]/cols:opacity-0 motion-reduce:transition-none")}>{c.content}</div>
+              {skeleton && (
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-3 top-17 grid gap-2 opacity-0 transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) group-data-[dragging]/cols:opacity-100 motion-reduce:transition-none">
+                  <span className="h-20 rounded-md bg-muted" />
+                  <span className="h-3 w-3/4 rounded-full bg-muted" />
+                  <span className="h-3 w-1/2 rounded-full bg-muted" />
+                </div>
+              )}
+              {i < last && (
+                <div
+                  role="separator"
+                  tabIndex={0}
+                  aria-orientation="vertical"
+                  aria-label={handleLabel ? handleLabel(c) : `Resize all columns, after ${c.title}`}
+                  aria-controls={`${id}-row`}
+                  aria-valuenow={Math.round(current)}
+                  aria-valuemin={min}
+                  aria-valuemax={max}
+                  aria-valuetext={`${Math.round(current)} pixels wide`}
+                  data-held={held === i || undefined}
+                  onKeyDown={onKey}
+                  onPointerDown={(e) => onDown(i, e)}
+                  onPointerMove={onMove}
+                  onPointerUp={() => end(false)}
+                  onPointerCancel={() => end(true)}
+                  onLostPointerCapture={() => end(true)}
+                  onDoubleClick={() => commit(start)}
+                  style={{ touchAction: "none" }}
+                  className={cn(
+                    "group/col-handle absolute inset-y-0 -end-1.5 z-10 w-3 cursor-col-resize rounded-sm outline-none pointer-coarse:-end-2.5 pointer-coarse:w-5",
+                    held === i && "z-20",
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 inset-y-1 mx-auto w-0.5 rounded-full bg-transparent transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) group-hover/col-handle:bg-foreground/30 group-focus-visible/col-handle:w-[3px] group-focus-visible/col-handle:bg-ring group-data-[held]/col-handle:bg-ring"
+                  />
+                </div>
+              )}
+            </section>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

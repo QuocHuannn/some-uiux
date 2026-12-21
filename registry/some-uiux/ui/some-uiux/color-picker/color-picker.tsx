@@ -11,6 +11,10 @@
  * current colour when what was typed does not parse. Swatches are toggle buttons. The eyedropper shows only where the
  * browser has one. ColorPicker is a swatch button that opens the panel in the kit's Popover (Escape and an outside press
  * close it, focus returns to the button).
+ *
+ * `layout="wheel"` swaps the hue slider for a hue ring with the saturation and brightness square inside it. The ring's
+ * behaviour follows the ARIA colour wheel: one focusable slider for hue in degrees, arrows and Page keys step it, Home
+ * and End jump, and a press only starts a drag inside the ring. The hue maths are the kit's own.
  */
 
 import { useEffect, useId, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
@@ -129,6 +133,21 @@ function stepFor(e: KeyboardEvent, axis: "x" | "y"): number | "home" | "end" | n
   return null;
 }
 
+/** Hue in degrees for a point in a box, measured clockwise from the right, with 0 to the right (as the ring paints it). */
+export function hueAt(clientX: number, clientY: number, box: { left: number; top: number; width: number; height: number }): number {
+  const dx = clientX - (box.left + box.width / 2);
+  const dy = clientY - (box.top + box.height / 2);
+  const deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+  return (deg + 360) % 360;
+}
+
+/** How far a point sits from the centre of a box, as a fraction of its radius (1 at the edge). */
+export function radiusAt(clientX: number, clientY: number, box: { left: number; top: number; width: number; height: number }): number {
+  const dx = (clientX - (box.left + box.width / 2)) / (box.width / 2);
+  const dy = (clientY - (box.top + box.height / 2)) / (box.height / 2);
+  return Math.hypot(dx, dy);
+}
+
 /** Captures the pointer and reports the fraction (0–1, x and y) under it until release. */
 function useDrag(onMove: (fx: number, fy: number) => void) {
   const move = (e: PointerEvent<HTMLElement>) => {
@@ -173,6 +192,68 @@ function Slider1D({ label, value, max, text, track, thumbColor, onChange, disabl
     >
       {track}
       <span className={cn(THUMB, THUMB_FOCUS, "top-1/2")} style={{ left: `${(value / max) * 100}%`, background: thumbColor }} />
+    </div>
+  );
+}
+
+/** Fraction of the wheel's radius taken by the coloured ring. */
+const WHEEL_BAND = 0.18;
+/** Radius (fraction of the wheel's) of the hole the square's corners sit on: a little inside the ring's inner edge. */
+const WHEEL_HOLE = 1 - WHEEL_BAND - 0.08;
+
+function HueWheel({ hue, thumbColor, onChange, disabled, children }: { hue: number; thumbColor: string; onChange: (h: number) => void; disabled?: boolean; children: ReactNode }) {
+  const onPointer = (e: PointerEvent<HTMLDivElement>, start: boolean) => {
+    const el = e.currentTarget;
+    if (start) {
+      if (e.button !== 0) return;
+      // A press in the hole belongs to the square inside the ring, not to the hue.
+      if (radiusAt(e.clientX, e.clientY, el.getBoundingClientRect()) < WHEEL_HOLE) return;
+      e.preventDefault();
+      el.setPointerCapture(e.pointerId);
+      el.focus({ preventScroll: true });
+    } else if (!el.hasPointerCapture(e.pointerId)) return;
+    onChange(Math.round(hueAt(e.clientX, e.clientY, el.getBoundingClientRect())) % 360);
+  };
+  const angle = (hue * Math.PI) / 180;
+  // The thumb rides the middle of the band (radius 50% of the box).
+  const ring = 50 * (1 - WHEEL_BAND / 2);
+  return (
+    <div className="relative mx-auto aspect-square w-full max-w-[216px]">
+      <div
+        role="slider"
+        tabIndex={disabled ? -1 : 0}
+        aria-label="Hue"
+        aria-valuemin={0}
+        aria-valuemax={360}
+        aria-valuenow={Math.round(hue)}
+        aria-valuetext={`Hue ${Math.round(hue)}°`}
+        aria-disabled={disabled || undefined}
+        onPointerDown={disabled ? undefined : (e) => onPointer(e, true)}
+        onPointerMove={disabled ? undefined : (e) => onPointer(e, false)}
+        onKeyDown={(e) => {
+          const st = stepFor(e, "x") ?? stepFor(e, "y");
+          if (st === null || disabled) return;
+          e.preventDefault();
+          // Hue wraps: one step past 359 is 0.
+          onChange(st === "home" ? 0 : st === "end" ? 359 : (Math.round(hue) + st + 360) % 360);
+        }}
+        className="group/slider absolute inset-0 cursor-pointer touch-none rounded-full outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+      >
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 rounded-full bg-[conic-gradient(from_90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)]"
+          style={{
+            // The ring is the disc with its middle cut out, so the square inside it stays reachable.
+            maskImage: `radial-gradient(farthest-side, transparent calc(100% - ${WHEEL_BAND * 100}%), #000 calc(100% - ${WHEEL_BAND * 100}%))`,
+            WebkitMaskImage: `radial-gradient(farthest-side, transparent calc(100% - ${WHEEL_BAND * 100}%), #000 calc(100% - ${WHEEL_BAND * 100}%))`,
+          }}
+        />
+        <span aria-hidden="true" className={THUMB} style={{ left: `${50 + ring * Math.cos(angle)}%`, top: `${50 + ring * Math.sin(angle)}%`, background: thumbColor }} />
+      </div>
+      {/* The largest square inside the hole, a little inside it so its corners clear the ring. */}
+      <div className="pointer-events-none absolute" style={{ inset: `${(1 - WHEEL_HOLE / Math.SQRT2) * 50}%` }}>
+        <div className="pointer-events-auto size-full">{children}</div>
+      </div>
     </div>
   );
 }
@@ -227,12 +308,17 @@ export interface ColorPickerPanelProps {
   swatches?: string[];
   /** The field format to start with. Default "hex". */
   defaultFormat?: Format;
+  /**
+   * "area" (default): a saturation and brightness box with a hue slider under it. "wheel": a hue ring with that box
+   * inside it, and no hue slider.
+   */
+  layout?: "area" | "wheel";
   disabled?: boolean;
   className?: string;
 }
 
 /** The picker itself: area, hue and alpha sliders, fields, swatches and an eyedropper. */
-export function ColorPickerPanel({ value: valueProp, defaultValue = "#3b82f6", onValueChange, alpha = false, swatches, defaultFormat = "hex", disabled, className }: ColorPickerPanelProps) {
+export function ColorPickerPanel({ value: valueProp, defaultValue = "#3b82f6", onValueChange, alpha = false, swatches, defaultFormat = "hex", layout = "area", disabled, className }: ColorPickerPanelProps) {
   const [hsva, setHsva] = useState<Hsva>(() => rgbaToHsva(hexToRgba(valueProp ?? defaultValue) ?? { r: 59, g: 130, b: 246, a: 1 }));
   const [format, setFormat] = useState<Format>(defaultFormat);
   const [dropper, setDropper] = useState(false);
@@ -244,9 +330,11 @@ export function ColorPickerPanel({ value: valueProp, defaultValue = "#3b82f6", o
   useEffect(() => {
     if (valueProp === undefined) return;
     const next = hexToRgba(valueProp);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs a controlled value from outside; equal values are skipped
     if (next && rgbaToHex(next).toLowerCase() !== hex.toLowerCase()) setHsva((cur) => rgbaToHsva(next, cur.h));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [valueProp]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- the EyeDropper API is read after mount so the server render matches
   useEffect(() => setDropper(!!eyeDropper()), []);
 
   const set = (next: Hsva) => {
@@ -316,34 +404,38 @@ export function ColorPickerPanel({ value: valueProp, defaultValue = "#3b82f6", o
             },
           }));
 
+  const satValArea = (
+        <div
+          role="slider"
+          tabIndex={disabled ? -1 : 0}
+          aria-roledescription="2D slider"
+          aria-label="Saturation and brightness"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(hsva.s)}
+          aria-valuetext={`Saturation ${Math.round(hsva.s)}%, brightness ${Math.round(hsva.v)}%`}
+          {...area}
+          onKeyDown={(e) => {
+            const sx = stepFor(e, "x");
+            const sy = e.key === "ArrowUp" || e.key === "ArrowDown" ? stepFor(e, "y") : null;
+            if (sx === null && sy === null) return;
+            e.preventDefault();
+            if (typeof sy === "number") set({ ...hsva, v: clamp(Math.round(hsva.v) + sy, 0, 100) });
+            else if (sx === "home") set({ ...hsva, s: 0 });
+            else if (sx === "end") set({ ...hsva, s: 100 });
+            else if (typeof sx === "number") set({ ...hsva, s: clamp(Math.round(hsva.s) + sx, 0, 100) });
+          }}
+          className={cn("group/slider relative w-full cursor-crosshair touch-none rounded-[8px] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid", layout === "wheel" ? "h-full" : "h-36")}
+          style={{ background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, ${pure})` }}
+        >
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[8px] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--foreground)_10%,transparent)]" />
+          <span aria-hidden="true" className={THUMB} style={{ left: `${hsva.s}%`, top: `${100 - hsva.v}%`, background: solid }} />
+        </div>
+  );
+
   return (
     <div data-slot="color-picker" role="group" aria-label="Colour picker" aria-disabled={disabled || undefined} className={cn("flex w-full min-w-0 flex-col gap-3", disabled && "pointer-events-none opacity-50", className)}>
-      <div
-        role="slider"
-        tabIndex={disabled ? -1 : 0}
-        aria-roledescription="2D slider"
-        aria-label="Saturation and brightness"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(hsva.s)}
-        aria-valuetext={`Saturation ${Math.round(hsva.s)}%, brightness ${Math.round(hsva.v)}%`}
-        {...area}
-        onKeyDown={(e) => {
-          const sx = stepFor(e, "x");
-          const sy = e.key === "ArrowUp" || e.key === "ArrowDown" ? stepFor(e, "y") : null;
-          if (sx === null && sy === null) return;
-          e.preventDefault();
-          if (typeof sy === "number") set({ ...hsva, v: clamp(Math.round(hsva.v) + sy, 0, 100) });
-          else if (sx === "home") set({ ...hsva, s: 0 });
-          else if (sx === "end") set({ ...hsva, s: 100 });
-          else if (typeof sx === "number") set({ ...hsva, s: clamp(Math.round(hsva.s) + sx, 0, 100) });
-        }}
-        className={cn("group/slider relative h-36 w-full cursor-crosshair touch-none rounded-[8px] outline-none", "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid")}
-        style={{ background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, ${pure})` }}
-      >
-        <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[8px] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--foreground)_10%,transparent)]" />
-        <span aria-hidden="true" className={THUMB} style={{ left: `${hsva.s}%`, top: `${100 - hsva.v}%`, background: solid }} />
-      </div>
+      {layout === "wheel" ? <HueWheel hue={hsva.h} thumbColor={pure} disabled={disabled} onChange={(h) => set({ ...hsva, h })}>{satValArea}</HueWheel> : satValArea}
 
       <div className="flex items-center gap-3">
         {dropper && (
@@ -357,16 +449,18 @@ export function ColorPickerPanel({ value: valueProp, defaultValue = "#3b82f6", o
           </button>
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-2.5 px-1.5">
-          <Slider1D
-            label="Hue"
-            value={hsva.h}
-            max={360}
-            text={`Hue ${Math.round(hsva.h)}°`}
-            thumbColor={pure}
-            disabled={disabled}
-            onChange={(h) => set({ ...hsva, h })}
-            track={<span aria-hidden="true" className="absolute inset-0 rounded-full bg-[linear-gradient(to_right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]" />}
-          />
+          {layout === "area" && (
+            <Slider1D
+              label="Hue"
+              value={hsva.h}
+              max={360}
+              text={`Hue ${Math.round(hsva.h)}°`}
+              thumbColor={pure}
+              disabled={disabled}
+              onChange={(h) => set({ ...hsva, h })}
+              track={<span aria-hidden="true" className="absolute inset-0 rounded-full bg-[linear-gradient(to_right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]" />}
+            />
+          )}
           {alpha && (
             <Slider1D
               label="Opacity"

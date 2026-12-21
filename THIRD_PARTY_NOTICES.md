@@ -11,7 +11,7 @@ follows the list.
 
 | Project | Copyright | Used in |
 | --- | --- | --- |
-| [assistant-ui/assistant-ui](https://github.com/assistant-ui/assistant-ui) | Copyright (c) 2026 AgentbaseAI Inc. | chat and trust & safety blocks, answer cards, code-runner, agent-card, link-preview, connection-state, run-stopped, quota-banner, web-search-progress, todo-list, reviewable-diff, checkpoint-history, command-fold, elicitation-form, flow-graph, subagent-list, sankey-chart, funnel-flow, radar-chart, model-leaderboard, tool-call-card (sed edits as find and replace) |
+| [assistant-ui/assistant-ui](https://github.com/assistant-ui/assistant-ui) | Copyright (c) 2026 AgentbaseAI Inc. | chat and trust & safety blocks, answer cards, code-runner, agent-card, link-preview, connection-state, run-stopped, quota-banner, web-search-progress, todo-list, reviewable-diff, checkpoint-history, command-fold, elicitation-form, flow-graph, subagent-list, sankey-chart, funnel-flow, radar-chart, model-leaderboard, tool-call-card (sed edits as find and replace), conversation-list (archived section) |
 | [assistant-ui/tool-ui](https://github.com/assistant-ui/tool-ui) | Copyright (c) 2025 AgentbaseAI Inc. | answer cards, link-preview |
 | [ibelick/prompt-kit](https://github.com/ibelick/prompt-kit) | Copyright (c) 2025 Julien Thibeaut | markdown-stream, chat-thread |
 | [kokonut-labs/kokonutui](https://github.com/kokonut-labs/kokonutui) | Copyright (c) 2025 kokonutUI | message-queue, pii-redaction, token-alternatives, split-flap-text, todo-list, legal-page, halftone-background, topo-background, caustics-background, extruded-text, activity-terrain |
@@ -51,14 +51,14 @@ follows the list.
 | [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) | Copyright (c) 2025 Nous Research | agent-cli (ember theme panel and status layout, by way of Knowns UI) |
 | [earendil-works/pi](https://github.com/earendil-works/pi) | Copyright (c) 2026 Earendil Inc. | agent-cli (ember tool blocks, by way of Knowns UI) |
 | [shuding/cobe](https://github.com/shuding/cobe) | Copyright (c) 2021 Shu Ding | hero-globe (shaders, land texture and flat style) |
-| [educlopez/smoothui](https://github.com/educlopez/smoothui) | Copyright (c) 2024 Eduardo Calvo | aura-orb, scroll-text-reveal |
+| [educlopez/smoothui](https://github.com/educlopez/smoothui) | Copyright (c) 2024 Eduardo Calvo | aura-orb, scroll-text-reveal, field-trace, pinned-list, download-fold, tab-folders, ink-filters, invoice-pleat, squircle, ratio-frame, dimension-frame, measure-lens, folder-cascade, paper-toss, mail-pocket, emboss-surface, tidal-gauge, step-layers, voucher-drift, resizable (linked columns) |
 | [BrianHung/emoji-components](https://github.com/BrianHung/emoji-components) | Copyright (c) 2026 Brian Hung | reaction-bar |
 | [milesj/emojibase](https://github.com/milesj/emojibase) | Copyright (c) 2017-2019 Miles Johnson | emoji-picker (`emoji-data.ts`, generated from emojibase-data 16.0.3) |
 | [pqoqubbw/zriz](https://github.com/pqoqubbw/zriz) | Copyright (c) 2026 Dmytro | image-cropper |
 | [uploadcn/uploadcn](https://github.com/uploadcn/uploadcn) | Copyright (c) 2026 UploadCN contributors | upload-queue |
 | [Tinkerers-Labs/mischief-ui](https://github.com/Tinkerers-Labs/mischief-ui) | Copyright (c) 2026 Tinkerers Labs | video-player, lightbox |
 | [seraui/seraui](https://github.com/seraui/seraui) | Copyright (c) 2025 Sera UI | waitlist |
-| [ouestlabs/audio-ui](https://github.com/ouestlabs/audio-ui) | Copyright (c) 2025 Ouest Labs | knob, fader |
+| [ouestlabs/audio-ui](https://github.com/ouestlabs/audio-ui) | Copyright (c) 2025 Ouest Labs | knob, fader, xy-pad, angle-field, vector-field, monitor-field, control-panel |
 | [langfuse/langfuse](https://github.com/langfuse/langfuse) (MIT parts only, never `ee/`) | Copyright (c) 2023-2026 ClickHouse, Inc. | prompt-registry |
 | [promptfoo/promptfoo](https://github.com/promptfoo/promptfoo) | Copyright (c) Promptfoo 2025 | experiment-compare |
 | [sadmann7/tablecn](https://github.com/sadmann7/tablecn) | Copyright (c) 2024 Sadman Sakib | data-grid |
@@ -75,6 +75,8 @@ follows the list.
 | [trophyso/ui](https://github.com/trophyso/ui) | Copyright (c) 2026 Trophy | streak-calendar, milestone-unlocked (with MilestoneMedal), leaderboard-podium, streak-card (with StreakBadge), milestone-grid (with MilestoneBadge), leaderboard-rankings, points-levels-timeline, points-boost |
 | [ncdai/chanhdai.com](https://github.com/ncdai/chanhdai.com) (component code only; no names, marks or likenesses) | Copyright (c) 2026 Chánh Đại | bookshelf, click-wheel-player, foldable, handwriting (animation only; the word paths are our own), timescale, line-nav, pill-accordion |
 | [goosen-x/gooseui](https://github.com/goosen-x/gooseui) | Copyright (c) 2024 GooseUI | glitch-text, digital-clock, corner-badge, rating (RatingBreakdown), tap-coin, scroll-screenshot, notification-prompt, baseline-status, rotary-dial, video-steps, quantity-slider |
+| [chartory/charts](https://github.com/chartory/charts) (the free MIT charts in the repository only) | Copyright (c) 2026 BEY AGENCY LTD | box-plot-chart, candlestick-chart, bump-chart, likert-chart, quadrant-chart, marimekko-chart, parallel-chart, venn-chart (layout math adapted, `d164438`) |
+| [meta/astryx](https://github.com/meta/astryx) (page templates only) | Copyright (c) 2026 Meta Platforms, Inc. | template-incident-console, template-course-detail, decision-matrix, auth-card (single sign-on step), setup-wizard (inline layout), template-canvas-editor (rewritten from the page templates, `a934e92`) |
 
 ```
 Permission is hereby granted, free of charge, to any person obtaining a copy

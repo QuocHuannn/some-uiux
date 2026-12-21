@@ -26,8 +26,29 @@ export interface AuthAccount {
   avatar?: string;
 }
 
-/** What `onLookup` resolves to: the account (or nothing to show), or an error such as "No account uses this email". */
-export type AuthLookupResult = { ok: true; account?: AuthAccount } | Extract<AuthResult, { ok: false }>;
+/**
+ * The identity provider an email's domain signs in with. `onLookup` returns it to route the email to single sign-on
+ * instead of a password: `name` is what people know it by ("Harbor Directory"), `detail` a line under it.
+ */
+export interface AuthSso {
+  name: string;
+  /** Default: "Everyone at @<domain> signs in here." */
+  detail?: string;
+  /** Lets people use a password instead (needs `onPassword`). Leave false when the domain enforces SSO. */
+  allowPassword?: boolean;
+}
+
+/**
+ * What `onLookup` resolves to: the account (or nothing to show), an `sso` provider that takes over sign-in, or an
+ * error such as "No account uses this email".
+ */
+export type AuthLookupResult = { ok: true; account?: AuthAccount; sso?: AuthSso } | Extract<AuthResult, { ok: false }>;
+
+/** The part after the @, lower-cased, for "Everyone at @harbor.example". Empty when there is none. */
+export function emailDomain(email: string): string {
+  const at = email.trim().lastIndexOf("@");
+  return at === -1 ? "" : email.trim().slice(at + 1).toLowerCase();
+}
 
 /** Up to two initials for the account chip: from the name, else from the part of the email before the @. */
 export function accountInitials(account: AuthAccount | null | undefined, email: string): string {

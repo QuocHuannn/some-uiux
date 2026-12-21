@@ -1,6 +1,6 @@
 "use client";
 /** @registry name="data-grid" type="ui" title="Data grid" description="An editable, spreadsheet-style grid: typed cells (text, number, select, multi-select, checkbox, date, URL, long text, files), cell and range selection, full keyboard navigation, copy / cut / paste with row growth, undo / redo, virtualised rows and columns, resize / pin / hide / reorder columns, sort, filter, find, row heights and a context menu." */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid.tsx @6254143.
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid.tsx @ce1f2da.
 
 import { clamp } from "./data-grid-dom";
 import { useIsoLayoutEffect } from "./data-grid-dom";
@@ -882,6 +882,18 @@ function DataGridHeaderImpl<TData extends RowData>({
           ref={headerRef}
           className="sticky top-0 z-30 grid border-b bg-muted/40 backdrop-blur-[2px] supports-[backdrop-filter]:bg-[color-mix(in_srgb,var(--muted)_55%,var(--background))] data-dragging:cursor-grabbing"
         >
+          <div
+            data-slot="data-grid-column-source"
+            aria-hidden="true"
+            hidden
+            className="pointer-events-none absolute top-0 z-30 bg-foreground/5"
+          />
+          <div
+            data-slot="data-grid-column-ghost"
+            aria-hidden="true"
+            hidden
+            className="pointer-events-none absolute top-0 z-30 rounded-sm bg-foreground/10 shadow-sm"
+          />
           <div
             data-slot="data-grid-column-drop"
             aria-hidden="true"

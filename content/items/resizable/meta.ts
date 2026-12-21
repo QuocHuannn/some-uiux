@@ -10,11 +10,19 @@ const meta: ItemMeta = {
     "Chat and trace split",
     "Editor and preview",
     "Collapsible sidebar",
-    "Log panel"
+    "Log panel",
+    "Side-by-side drafts"
   ],
   examples: [
     {
       title: "Resizable Panels",
+      controls: [],
+      registry: [
+        "resizable"
+      ],
+    },
+    {
+      title: "Linked columns",
       controls: [],
       registry: [
         "resizable"
@@ -72,6 +80,45 @@ const meta: ItemMeta = {
           description: "Give the group a height. Put panels and handles directly in the group (not inside a wrapper element), alternating."
         }
       ]
+    },
+    {
+      title: "ResizableColumns",
+      rows: [
+        {
+          name: "columns",
+          type: "{ id, title, description?, content }[]",
+          description: "One column each. The title names the column and its divider."
+        },
+        {
+          name: "sizes",
+          type: "number[] (px)",
+          default: "[168, 208, 248, 288]",
+          description: "The widths a drag settles on, and the steps the arrow keys move through."
+        },
+        {
+          name: "width / defaultWidth / onWidthChange",
+          type: "number / number / (px) => void",
+          default: "- / second size / -",
+          description: "Controlled or starting width. onWidthChange fires once a drag ends, on a key press and on a reset, never mid-drag."
+        },
+        {
+          name: "skeleton",
+          type: "boolean",
+          default: "true",
+          description: "While a divider is held, the content fades to placeholder bars so long text does not rewrap on every frame."
+        },
+        {
+          name: "label / handleLabel",
+          type: "string / (column) => string",
+          default: "\"Columns\" / \"Resize all columns, after <title>\"",
+          description: "Names the group and each divider."
+        },
+        {
+          name: "keyboard",
+          type: "role=separator",
+          description: "Left and Right step one size (mirrored right to left), Home and End go to the smallest and largest, Escape during a drag puts the width back, double click resets. aria-valuenow is the width in px."
+        }
+      ]
     }
   ],
   handles: [
@@ -80,7 +127,9 @@ const meta: ItemMeta = {
     "Jumps to a panel's limits with Home and End, and resets the pair to its starting sizes on a double click.",
     "Collapses a `collapsible` panel to nothing when it is dragged past half its minimum, or with Enter on its handle, and reopens it the same way.",
     "Exposes each handle as a separator with `aria-valuenow`, `aria-valuemin` and `aria-valuemax` for the panel before it, named by `label`.",
-    "Remembers the sizes in localStorage under `storageKey`, applied after mount, and reports every change through `onLayout`."
+    "Remembers the sizes in localStorage under `storageKey`, applied after mount, and reports every change through `onLayout`.",
+    "Lines up columns of the same width with `ResizableColumns`: dragging any divider widens or narrows all of them together, so the divider stays under the pointer.",
+    "Settles that shared width on the nearest of a few `sizes` when the drag ends, with a soft give past the smallest and largest."
   ],
   states: [
     {
@@ -104,8 +153,18 @@ const meta: ItemMeta = {
       timing: "120ms, ease out"
     },
     {
+      state: "Linked columns: dragging",
+      moves: "Every column follows the pointer; content fades to placeholder bars",
+      timing: "none; fade 120ms"
+    },
+    {
+      state: "Linked columns: release or key press",
+      moves: "The columns glide to the nearest size with a slight settle; content fades back",
+      timing: "410ms glide curve"
+    },
+    {
       state: "Reduced motion",
-      moves: "The sizes change at once",
+      moves: "The sizes change at once; no fades",
       timing: "0ms"
     }
   ],
@@ -124,7 +183,8 @@ const meta: ItemMeta = {
   notes: [],
   whenToUse: [
     "A workspace where people size the panes themselves: files beside an editor, an output panel under it.",
-    "Layouts that should remember the sizes between visits."
+    "Layouts that should remember the sizes between visits.",
+    "Several variants of the same thing read side by side (drafts, plans, outputs), where equal widths keep them comparable."
   ],
   whenNotToUse: [
     "An app sidebar that folds to a rail: use [Sidebar](/docs/sidebar).",

@@ -11,7 +11,8 @@ const meta: ItemMeta = {
     "Model and key configuration",
     "Multi-step onboarding",
     "Review then finish form",
-    "Resumable setup by URL"
+    "Resumable setup by URL",
+    "Accordion setup where each answer shapes the next step"
   ],
   examples: [
     {
@@ -23,6 +24,11 @@ const meta: ItemMeta = {
       title: "In a dialog",
       controls: [],
       registry: ["setup-wizard"],
+    },
+    {
+      title: "Inline",
+      controls: ["Restart"],
+      registry: ["setup-wizard"],
     }
   ],
   registry: [
@@ -33,8 +39,14 @@ const meta: ItemMeta = {
       rows: [
         {
           name: "steps",
-          type: "{ id, title, description?, optional?, validate?, children }[]",
-          description: "`validate` returns a message to stay on the step (sync or async). `optional` adds Skip and the stepper's Optional label."
+          type: "{ id, title, description?, optional?, validate?, summary?, children }[]",
+          description: "`validate` returns a message to stay on the step (sync or async). `optional` adds Skip and the stepper's Optional label. `summary` is what the inline layout shows on a finished step's folded row: write what the step settled (\"Every night at 02:30\"), not \"Done\"."
+        },
+        {
+          name: "layout",
+          type: "\"stepper\" | \"inline\"",
+          default: "\"stepper\"",
+          description: "inline: no stepper; every step sits in one column, the open one expanded under its title, finished ones folded to one line with their summary and Edit, later ones greyed out until reached. Best for a few short steps that depend on each other; keep each step shorter than a screen."
         },
         {
           name: "review",
@@ -83,7 +95,8 @@ const meta: ItemMeta = {
     "Submits each step as a form, so Enter in a field moves on, and sends focus to the step heading on every change but the first render.",
     "Marks a step `optional` to show Optional in the stepper and a Skip button, and keeps Back disabled on the first step.",
     "Adds a review screen after the last step with `review`, whose Next button reads `finishLabel`, then awaits `onFinish` with a spinner before the success screen.",
-    "Runs controlled with `current` and `onCurrentChange` or on its own, and `syncUrl=\"step\"` keeps ?step=<id> in the address bar and reads it on load."
+    "Runs controlled with `current` and `onCurrentChange` or on its own, and `syncUrl=\"step\"` keeps ?step=<id> in the address bar and reads it on load.",
+    "Lays the steps out inline with `layout=\"inline\"`: a finished row is one button (title, summary, Edit) that reopens the step with its values, and steps not reached yet cannot be jumped to."
   ],
   states: [
     {
@@ -110,6 +123,11 @@ const meta: ItemMeta = {
       state: "Stepper marks",
       moves: "The stepper updates its own marks and lines",
       timing: "none"
+    },
+    {
+      state: "Inline step opens",
+      moves: "The opened step fades in and settles 4px down; the one before folds to its summary row",
+      timing: "280ms ease-out; 120ms fade with reduced motion"
     }
   ],
   worksWith: [
@@ -132,11 +150,13 @@ const meta: ItemMeta = {
   notes: [],
   whenToUse: [
     "A setup with several dependent steps, like connecting an account: validate, review, then confirm.",
-    "The same flow in a page or inside a dialog."
+    "The same flow in a page or inside a dialog.",
+    "Inline: a handful of short steps where seeing earlier answers while you fill in the next one helps."
   ],
   whenNotToUse: [
     "A short list of first-run to-dos the user can do in any order: use [Onboarding Checklist](/docs/onboarding-checklist).",
-    "Settings the user edits at any time: use [Settings](/docs/settings-layout)."
+    "Settings the user edits at any time: use [Settings](/docs/settings-layout).",
+    "Inline with a step longer than a screen: the expanded step pushes its own Next button out of view, so use the stepper layout."
   ]
 };
 

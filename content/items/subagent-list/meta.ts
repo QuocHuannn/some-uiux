@@ -10,6 +10,7 @@ const meta: ItemMeta = {
   examples: [
     { title: "Subagent List", controls: ["Run", "Playing, Paused", "Interviews", "Works, Fails"], registry: ["subagent-list"] },
     { title: "Finished, with long names", controls: [], registry: ["subagent-list"] },
+    { title: "Folded in a thread", controls: [], registry: ["subagent-list"] },
   ],
   registry: ["subagent-list"],
   props: [
@@ -21,6 +22,8 @@ const meta: ItemMeta = {
         { name: "onRetry", type: "(id) => void", description: "Shows Retry on failed and stopped rows." },
         { name: "title", type: "ReactNode", default: "\"Subagents\"", description: "The heading. The line next to it counts done and failed helpers and adds up tokens and cost." },
         { name: "defaultOpen", type: "string[]", description: "Rows open at first. An open row shows the task, the result and the numbers." },
+        { name: "collapsible", type: "boolean", default: "false", description: "Turns the heading into a button that folds the whole list away. Folded, the heading still counts the helpers that stopped (amber) and failed (red), so a problem is visible without opening it." },
+        { name: "defaultCollapsed / collapsed / onCollapsedChange", type: "boolean / boolean / (collapsed) => void", default: "false", description: "Folded at first, or the fold as a controlled value." },
         { name: "helpers", type: "formatElapsed, formatTokens", description: "The same formatting the rows use: \"1m 04s\", \"12.4k\"." },
       ],
     },
@@ -31,11 +34,13 @@ const meta: ItemMeta = {
     "Adds up tokens and cost across helpers in the header as they grow.",
     "Opens a row to read the task it was given and what it came back with.",
     "Says the done count politely as it changes; the bar is a real progressbar with its value.",
+    "Moves focus to the heading button before folding a list that holds the focused control, so focus is never lost.",
   ],
   states: [
     { state: "Running", moves: "The ring spins; the bar fills", timing: "700ms per change" },
     { state: "Running, no progress", moves: "A short bar sweeps across", timing: "1.6s loop" },
     { state: "Open a row", moves: "The details fold open", timing: "200ms" },
+    { state: "Fold the list", moves: "The chevron turns and the list folds under the heading", timing: "200ms" },
     { state: "Reduced motion", moves: "No spin or sweep; the bar jumps", timing: "0ms" },
   ],
   worksWith: [

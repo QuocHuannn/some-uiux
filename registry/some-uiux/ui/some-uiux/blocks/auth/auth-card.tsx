@@ -1,5 +1,7 @@
 "use client";
-/** @registry name="auth-card" type="block" title="Auth card" description="Sign in or sign up by email code, magic link, both, or an email-first password step, with OAuth buttons (GitHub, Google, Microsoft, Apple or your own), resend and rate-limit countdowns. Callbacks only, any auth backend." */
+/** @registry name="auth-card" type="block" title="Auth card" description="Sign in or sign up by email code, magic link, both, or an email-first password step that can hand a company domain to single sign-on, with OAuth buttons (GitHub, Google, Microsoft, Apple or your own), resend and rate-limit countdowns. Callbacks only, any auth backend." */
+// The single sign-on step (an email domain routes to its identity provider, a password as fallback) is adapted from
+// meta/astryx (MIT, © 2026 Meta Platforms, Inc.) packages/cli/assets/templates/pages/login-sso/page.tsx @ a934e92.
 /**
  * AuthCard: one sign-in or sign-up card. Email first, then a one-time code (OtpInput), a "check your inbox"
  * step for magic links (an envelope that seals itself), both, or a password step that shows the account the email
@@ -20,6 +22,7 @@ import {
   accountInitials,
   cleanCode,
   cleanName,
+  emailDomain,
   firstName,
   formatCountdown,
   inboxFor,
@@ -30,6 +33,7 @@ import {
   type AuthLookupResult,
   type AuthMode,
   type AuthResult,
+  type AuthSso,
   type SocialProvider,
 } from "./auth-utils";
 
@@ -50,8 +54,13 @@ export interface AuthCardProps {
   providers?: ProviderOption[];
   /** Sends the code or link (every delivery but "password"). `name` is set in sign-up mode when the user typed one. */
   onSendCode?: (email: string, extra: { mode: AuthMode; name?: string }) => Promise<AuthResult>;
-  /** delivery "password": finds the account behind the email on Continue. Left out, the password step shows the email only. */
+  /**
+   * delivery "password": finds the account behind the email on Continue. Left out, the password step shows the email
+   * only. Resolve `{ ok: true, sso }` to send the email to its company's single sign-on step instead.
+   */
   onLookup?: (email: string) => Promise<AuthLookupResult>;
+  /** Starts the single sign-on redirect for an email `onLookup` routed to `sso`. On ok the card keeps its loading state. */
+  onSso?: (email: string, sso: AuthSso) => Promise<AuthResult | void>;
   /** delivery "password": checks the password. On ok the app usually navigates away; the card keeps its loading state. */
   onPassword?: (email: string, password: string) => Promise<AuthResult>;
   /** delivery "password": sends a reset link. Shows "Forgot password?" next to the label; resend waits `resendAfterS`. */
@@ -85,10 +94,19 @@ export interface AuthCardProps {
   className?: string;
 }
 
-type Step = "email" | "code" | "link" | "password";
+type Step = "email" | "code" | "link" | "password" | "sso";
 
 /** Steps further from the email step slide in from the end, steps back toward it from the start. */
-const DEPTH: Record<Step, number> = { email: 0, code: 1, link: 1, password: 1 };
+const DEPTH: Record<Step, number> = { email: 0, code: 1, link: 1, sso: 1, password: 2 };
+
+/** A key in a shield: the company's sign-in, drawn without anyone's logo. */
+const ShieldKey = () => (
+  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-5">
+    <path d="M10 2.25 16 4.5v4.75c0 3.9-2.55 6.75-6 8.5-3.45-1.75-6-4.6-6-8.5V4.5Z" />
+    <circle cx="10" cy="8.5" r="1.75" />
+    <path d="M10 10.25v3.5M10 12.25h1.5" />
+  </svg>
+);
 
 const reduceMotion = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -136,6 +154,7 @@ export function AuthCard({
   providers = [],
   onSendCode,
   onLookup,
+  onSso,
   onPassword,
   onForgotPassword,
   passwordHint,
@@ -160,6 +179,7 @@ export function AuthCard({
   const ids = { name: useId(), email: useId(), code: useId(), status: useId(), heading: useId(), password: useId() };
   const [step, setStep] = useState<Step>("email");
   const [account, setAccount] = useState<AuthAccount | null>(null);
+  const [sso, setSso] = useState<AuthSso | null>(null);
   const [password, setPassword] = useState("");
   const [forgot, setForgot] = useState<"idle" | "sending" | "sent">("idle");
   const [name, setName] = useState("");
@@ -253,6 +273,28 @@ export function AuthCard({
       return;
     }
     setAccount(r.account ?? null);
+    setSso(r.sso ?? null);
+    setStep(r.sso ? "sso" : "password");
+  };
+
+  // Single sign-on: hand the email to the company's identity provider. Success navigates away, so the button keeps spinning.
+  const startSso = async () => {
+    if (!sso || !onSso || verifying.current) return;
+    verifying.current = true;
+    setBusy(true);
+    setError(null);
+    const r = await settle(Promise.resolve(onSso(email.trim(), sso)).then((x) => x ?? { ok: true as const }));
+    verifying.current = false;
+    if (!r.ok) {
+      setBusy(false);
+      fail(r);
+    }
+  };
+
+  // The domain allows a password too: the password step follows, and its chip still returns to the email.
+  const usePassword = () => {
+    setError(null);
+    setPassword("");
     setStep("password");
   };
 
@@ -362,7 +404,36 @@ export function AuthCard({
           ? `Reset link sent to ${email.trim()}.`
           : step === "password"
             ? `Enter the password for ${email.trim()}.`
-            : "";
+            : step === "sso" && sso && !busy
+              ? `${email.trim()} signs in with ${sso.name}.`
+              : "";
+
+  // The email the next step belongs to, as a chip that goes back to change it (password and sso steps).
+  const emailChip = (
+    <button
+      type="button"
+      onClick={() => !busy && back()}
+      aria-disabled={busy || undefined}
+      className={cn(
+        "flex max-w-full items-center gap-2 rounded-full border border-border bg-background py-1 pr-3 pl-1 text-[13px] transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted aria-disabled:cursor-default aria-disabled:opacity-60",
+        focusRing,
+      )}
+    >
+      {account?.avatar ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={account.avatar} alt="" className="size-6 flex-none rounded-full bg-muted object-cover" />
+      ) : (
+        <span aria-hidden="true" className="grid size-6 flex-none place-items-center rounded-full bg-muted text-[10.5px] font-semibold text-muted-foreground">
+          {accountInitials(account, email)}
+        </span>
+      )}
+      <span className="min-w-0 truncate font-medium">{email.trim()}</span>
+      {/* The visible words are the name (email, then "Change"), so speech control can say what it sees. */}
+      <span className="flex-none text-muted-foreground">
+        Change<span className="sr-only"> email</span>
+      </span>
+    </button>
+  );
 
   return (
     <div className={cn("w-full max-w-[400px] rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-sm sm:p-8", className)}>
@@ -393,32 +464,12 @@ export function AuthCard({
               {resend}
             </div>
           </div>
-        ) : step === "password" ? (
+        ) : step === "password" || step === "sso" ? (
           <div className="grid justify-items-center gap-3 text-center">
-            <h1 className="text-[19px] font-semibold tracking-[-0.01em]">{greeting ? `Hello again, ${greeting}` : "Sign in with your password"}</h1>
-            <button
-              type="button"
-              onClick={() => !busy && back()}
-              aria-disabled={busy || undefined}
-              className={cn(
-                "flex max-w-full items-center gap-2 rounded-full border border-border bg-background py-1 pr-3 pl-1 text-[13px] transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted aria-disabled:cursor-default aria-disabled:opacity-60",
-                focusRing,
-              )}
-            >
-              {account?.avatar ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={account.avatar} alt="" className="size-6 flex-none rounded-full bg-muted object-cover" />
-              ) : (
-                <span aria-hidden="true" className="grid size-6 flex-none place-items-center rounded-full bg-muted text-[10.5px] font-semibold text-muted-foreground">
-                  {accountInitials(account, email)}
-                </span>
-              )}
-              <span className="min-w-0 truncate font-medium">{email.trim()}</span>
-              {/* The visible words are the name (email, then "Change"), so speech control can say what it sees. */}
-              <span className="flex-none text-muted-foreground">
-                Change<span className="sr-only"> email</span>
-              </span>
-            </button>
+            <h1 className="text-[19px] font-semibold tracking-[-0.01em] break-words">
+              {step === "sso" && sso ? `Continue with ${sso.name}` : greeting ? `Hello again, ${greeting}` : "Sign in with your password"}
+            </h1>
+            {emailChip}
           </div>
         ) : hideHeading ? null : (
           <div className="text-center">
@@ -504,6 +555,40 @@ export function AuthCard({
               {another}
               {resend}
             </div>
+          </form>
+        )}
+
+        {step === "sso" && sso && (
+          <form onSubmit={(e) => (e.preventDefault(), void startSso())} className="mt-6 grid gap-4" noValidate>
+            <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/50 p-3.5 text-start">
+              <span className="grid size-9 flex-none place-items-center rounded-lg border border-border bg-card text-foreground">
+                <ShieldKey />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[13.5px] font-medium break-words">{sso.name}</p>
+                <p className="mt-0.5 text-[12.5px] leading-relaxed text-pretty text-muted-foreground break-words">
+                  {sso.detail ?? `Everyone at @${emailDomain(email)} signs in here.`} You come back to this page once you are in.
+                </p>
+              </div>
+            </div>
+            {errorText && (
+              <p role="alert" className="text-[13px] text-red-600 dark:text-red-400">
+                {errorText}
+              </p>
+            )}
+            <Button type="submit" loading={busy} disabled={blocked || !onSso} autoFocus className="w-full">
+              Continue to {sso.name}
+            </Button>
+            {sso.allowPassword && onPassword && (
+              <button
+                type="button"
+                onClick={usePassword}
+                disabled={busy}
+                className="justify-self-center rounded-[4px] text-[13px] text-muted-foreground underline-offset-[3px] enabled:hover:text-foreground enabled:hover:underline disabled:opacity-60 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                Use a password instead
+              </button>
+            )}
           </form>
         )}
 

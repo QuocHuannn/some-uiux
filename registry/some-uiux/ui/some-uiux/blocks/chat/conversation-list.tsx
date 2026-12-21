@@ -1,15 +1,18 @@
 "use client";
-/** @registry name="conversation-list" type="block" title="Conversation list" description="A chat history list: a search box, pinned chats, groups by day, inline rename and a row menu for pin, rename and delete. Arrow keys move between rows; F2 renames, Delete asks to delete." */
+/** @registry name="conversation-list" type="block" title="Conversation list" description="A chat history list: a search box, pinned chats, groups by day, an Archived section, inline rename and a row menu for pin, archive, rename and delete. Arrow keys move between rows; F2 renames, Delete asks to delete." */
+// The Archived section and the row's Unarchive follow assistant-ui/assistant-ui (MIT, © 2026 AgentbaseAI Inc.)
+// packages/ui/src/components/react/assistant-ui/elements/thread-list.aui.tsx @511a579; this code is the kit's own.
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { Button } from "../../button";
 import { Input } from "../../input";
 import { Menu } from "../../menu";
-import { cleanTitle, filterConversations, groupConversations, moveIndex, nextAfterDelete, type ChatConversationLike, type ChatTime } from "./conversation-list-utils";
+import { archivedConversations, cleanTitle, filterConversations, groupConversations, moveIndex, nextAfterDelete, type ChatConversationLike, type ChatTime } from "./conversation-list-utils";
+import { Fold } from "@/lib/some-uiux/motion";
 
 export type { ChatTime, ConversationGroupLabel } from "./conversation-list-utils";
-export { groupConversations, filterConversations, nextAfterDelete, cleanTitle } from "./conversation-list-utils";
+export { archivedConversations, groupConversations, filterConversations, nextAfterDelete, cleanTitle } from "./conversation-list-utils";
 
 export type Conversation = ChatConversationLike;
 
@@ -24,6 +27,11 @@ export interface ConversationListProps<T extends Conversation = Conversation> {
   onDelete?: (conversation: T) => void;
   /** Adds Pin / Unpin to the row menu. Pinned ones sit in a group on top. */
   onPin?: (id: string, pinned: boolean) => void;
+  /**
+   * Adds Archive / Unarchive to the row menu. Archived chats (`archived: true`) leave the day groups and sit in a
+   * folded "Archived" section at the bottom (with or without this prop), which only appears once there is one.
+   */
+  onArchive?: (id: string, archived: boolean) => void;
   /** The search box above the list. Default true. */
   search?: boolean;
   searchPlaceholder?: string;
@@ -64,6 +72,21 @@ const PinGlyph = () => (
     <path d="m9.75 2.5 3.75 3.75-1.5.5-2 2 .25 2.5-1 1-2.5-2.5L3 13.5M6.5 5l-1.5.25-.75.75 5.5 5.5" />
   </svg>
 );
+const BoxGlyph = () => (
+  <svg {...svg}>
+    <path d="M2.5 5.25h11M3.5 5.25v7.25h9V5.25M3.5 5.25 4.75 3h6.5l1.25 2.25M6.5 8h3" />
+  </svg>
+);
+const BoxOutGlyph = () => (
+  <svg {...svg}>
+    <path d="M2.5 5.25h11M3.5 5.25v7.25h9V5.25M3.5 5.25 4.75 3h6.5l1.25 2.25M8 10.75V7.25m0 0L6.5 8.75M8 7.25l1.5 1.5" />
+  </svg>
+);
+const ChevronGlyph = ({ open }: { open: boolean }) => (
+  <svg {...svg} className={cn("transition-transform duration-(--su-dur-fast) ease-(--su-ease-out) motion-reduce:transition-none", open ? "rotate-90" : "rtl:-scale-x-100")}>
+    <path d="M6 3.5 10.5 8 6 12.5" />
+  </svg>
+);
 
 /**
  * Chat history for a sidebar: pinned chats, then groups by day, with search, inline rename and a row menu.
@@ -76,6 +99,7 @@ export function ConversationList<T extends Conversation = Conversation>({
   onRename,
   onDelete,
   onPin,
+  onArchive,
   search = true,
   searchPlaceholder = "Search chats",
   now,
@@ -97,7 +121,13 @@ export function ConversationList<T extends Conversation = Conversation>({
   // Before the clock is known (0 is the epoch) every unpinned chat lands in one group in the same newest-first order;
   // its header stays blank until the real day groups can be told apart.
   const groups = useMemo(() => groupConversations(shown, at ?? 0), [shown, at]);
-  const order = useMemo(() => groups.flatMap((g) => g.items), [groups]);
+  // Shown whenever there are archived chats, so they never vanish when the host passes `archived` without onArchive.
+  const archived = useMemo(() => archivedConversations(shown), [shown]);
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  // A search that only matches archived chats would otherwise look like no results at all.
+  const searching = query.trim().length > 0;
+  const showArchived = archived.length > 0 && (archiveOpen || searching);
+  const order = useMemo(() => [...groups.flatMap((g) => g.items), ...(showArchived ? archived : [])], [groups, showArchived, archived]);
   // The one row in the tab order: the focused one, else the open one, else the first.
   const tabId = order.find((c) => c.id === focusId)?.id ?? order.find((c) => c.id === activeId)?.id ?? order[0]?.id;
   const rowEl = (cid: string) => list.current?.querySelector<HTMLElement>(`[data-row="${CSS.escape(cid)}"]`);
@@ -108,6 +138,8 @@ export function ConversationList<T extends Conversation = Conversation>({
   };
 
   const rowHadFocus = useRef<string | null>(null);
+  // A row that moves between the day groups and Archived is remounted, so focus is put back on it there.
+  const movedRow = useRef<string | null>(null);
   // After a row disappears (deleted by the host), keep focus in the list.
   const prevOrder = useRef<string[]>([]);
   useEffect(() => {
@@ -116,6 +148,15 @@ export function ConversationList<T extends Conversation = Conversation>({
       const was = prevOrder.current.map((x) => ({ id: x }));
       focusRow(nextAfterDelete(was, gone) ?? order[0]?.id);
       rowHadFocus.current = null;
+    }
+    const moved = movedRow.current;
+    if (moved) {
+      movedRow.current = null;
+      if (order.some((c) => c.id === moved)) {
+        // It is still listed, so the "row went away" guard must not fire later (say, when a search hides it).
+        rowHadFocus.current = null;
+        focusRow(moved);
+      }
     }
     prevOrder.current = order.map((c) => c.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -148,6 +189,93 @@ export function ConversationList<T extends Conversation = Conversation>({
       rowHadFocus.current = c.id;
       onDelete(c);
     }
+  };
+
+  const renderRow = (c: T) => {
+    const active = c.id === activeId;
+    if (renaming === c.id)
+      return (
+        <li key={c.id} className="min-w-0 px-0.5 py-0.5">
+          <Input
+            size="sm"
+            autoFocus
+            aria-label="Chat title"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onFocus={(e) => e.currentTarget.select()}
+            onBlur={() => commit(c)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") commit(c);
+              if (e.key === "Escape") {
+                e.preventDefault();
+                e.stopPropagation();
+                setRenaming(null);
+                focusRow(c.id);
+              }
+            }}
+          />
+        </li>
+      );
+    const menu = [
+      ...(onPin && !c.archived ? [{ id: "pin", label: c.pinned ? "Unpin" : "Pin", icon: <PinGlyph /> }] : []),
+      ...(onArchive ? [{ id: "archive", label: c.archived ? "Unarchive" : "Archive", icon: c.archived ? <BoxOutGlyph /> : <BoxGlyph /> }] : []),
+      ...(onRename ? [{ id: "rename", label: "Rename", icon: <PencilGlyph /> }] : []),
+      ...(onDelete ? [{ id: "delete", label: "Delete", icon: <TrashGlyph />, danger: true }] : []),
+    ];
+    return (
+      <li key={c.id} className="group relative min-w-0">
+        <button
+          type="button"
+          data-row={c.id}
+          tabIndex={c.id === tabId ? 0 : -1}
+          onFocus={() => setFocusId(c.id)}
+          onClick={() => onSelect(c.id)}
+          onKeyDown={(e) => onKey(e, c)}
+          aria-current={active ? "page" : undefined}
+          title={c.title}
+          className={cn(
+            "flex h-8 w-full min-w-0 cursor-pointer items-center rounded-[8px] pl-2.5 text-left text-[13px] transition-[background-color,color,transform] duration-(--su-dur-fast) ease-(--su-ease-out) active:scale-[.97] motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+            menu.length ? "pr-9" : "pr-2.5",
+            active
+              ? "bg-[color-mix(in_srgb,var(--foreground)_7%,transparent)] font-medium text-foreground"
+              : "text-foreground/80 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[color-mix(in_srgb,var(--foreground)_4.5%,transparent)] [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground",
+          )}
+        >
+          <span className="min-w-0 flex-1 truncate [overflow-wrap:anywhere]">{c.title}</span>
+        </button>
+        {menu.length > 0 && (
+          <div className="absolute inset-y-0 right-1 flex items-center opacity-0 transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) motion-reduce:transition-none group-focus-within:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 has-[[aria-expanded=true]]:opacity-100 [@media(hover:none)]:opacity-100">
+            <Menu
+              aria-label={`Actions for ${c.title}`}
+              align="end"
+              items={menu}
+              onSelect={(item) => {
+                if (item.id === "pin") onPin?.(c.id, !c.pinned);
+                if (item.id === "archive") {
+                  rowHadFocus.current = c.id;
+                  movedRow.current = c.id;
+                  onArchive?.(c.id, !c.archived);
+                }
+                if (item.id === "rename") startRename(c);
+                if (item.id === "delete") {
+                  rowHadFocus.current = c.id;
+                  onDelete?.(c);
+                }
+              }}
+              trigger={
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  icon={<MoreGlyph />}
+                  aria-label={`More for ${c.title}`}
+                  className="active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-reduce:transform-none"
+                />
+              }
+            />
+          </div>
+        )}
+      </li>
+    );
   };
 
   const empties = conversations.length === 0;
@@ -183,7 +311,7 @@ export function ConversationList<T extends Conversation = Conversation>({
       )}
       <div ref={list} role="region" aria-label={ariaLabel} className={cn("min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2", (!search || empties) && "pt-2")}>
         {empties && <div className="px-2.5 py-6 text-[12.5px] text-muted-foreground [overflow-wrap:anywhere]">{empty ?? "No chats yet. Start one and it shows up here."}</div>}
-        {!empties && groups.length === 0 && (
+        {!empties && groups.length === 0 && archived.length === 0 && (
           <p role="status" className="px-2.5 py-6 text-[12.5px] text-muted-foreground [overflow-wrap:anywhere]">
             No chats match “{query.trim()}”.
           </p>
@@ -197,90 +325,32 @@ export function ConversationList<T extends Conversation = Conversation>({
               </span>
               <span className="text-[11px] font-normal tabular-nums text-muted-foreground/75">{at !== null || group.label === "Pinned" ? group.items.length : ""}</span>
             </h3>
-            <ul className="flex flex-col gap-0.5">
-              {group.items.map((c) => {
-                const active = c.id === activeId;
-                if (renaming === c.id)
-                  return (
-                    <li key={c.id} className="min-w-0 px-0.5 py-0.5">
-                      <Input
-                        size="sm"
-                        autoFocus
-                        aria-label="Chat title"
-                        value={draft}
-                        onChange={(e) => setDraft(e.target.value)}
-                        onFocus={(e) => e.currentTarget.select()}
-                        onBlur={() => commit(c)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") commit(c);
-                          if (e.key === "Escape") {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            setRenaming(null);
-                            focusRow(c.id);
-                          }
-                        }}
-                      />
-                    </li>
-                  );
-                const menu = [
-                  ...(onPin ? [{ id: "pin", label: c.pinned ? "Unpin" : "Pin", icon: <PinGlyph /> }] : []),
-                  ...(onRename ? [{ id: "rename", label: "Rename", icon: <PencilGlyph /> }] : []),
-                  ...(onDelete ? [{ id: "delete", label: "Delete", icon: <TrashGlyph />, danger: true }] : []),
-                ];
-                return (
-                  <li key={c.id} className="group relative min-w-0">
-                    <button
-                      type="button"
-                      data-row={c.id}
-                      tabIndex={c.id === tabId ? 0 : -1}
-                      onFocus={() => setFocusId(c.id)}
-                      onClick={() => onSelect(c.id)}
-                      onKeyDown={(e) => onKey(e, c)}
-                      aria-current={active ? "page" : undefined}
-                      title={c.title}
-                      className={cn(
-                        "flex h-8 w-full min-w-0 cursor-pointer items-center rounded-[8px] pl-2.5 text-left text-[13px] transition-[background-color,color,transform] duration-(--su-dur-fast) ease-(--su-ease-out) active:scale-[.97] motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                        menu.length ? "pr-9" : "pr-2.5",
-                        active
-                          ? "bg-[color-mix(in_srgb,var(--foreground)_7%,transparent)] font-medium text-foreground"
-                          : "text-foreground/80 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[color-mix(in_srgb,var(--foreground)_4.5%,transparent)] [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground",
-                      )}
-                    >
-                      <span className="min-w-0 flex-1 truncate [overflow-wrap:anywhere]">{c.title}</span>
-                    </button>
-                    {menu.length > 0 && (
-                      <div className="absolute inset-y-0 right-1 flex items-center opacity-0 transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) motion-reduce:transition-none group-focus-within:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 has-[[aria-expanded=true]]:opacity-100 [@media(hover:none)]:opacity-100">
-                        <Menu
-                          aria-label={`Actions for ${c.title}`}
-                          align="end"
-                          items={menu}
-                          onSelect={(item) => {
-                            if (item.id === "pin") onPin?.(c.id, !c.pinned);
-                            if (item.id === "rename") startRename(c);
-                            if (item.id === "delete") {
-                              rowHadFocus.current = c.id;
-                              onDelete?.(c);
-                            }
-                          }}
-                          trigger={
-                            <Button
-                              variant="ghost"
-                              size="xs"
-                              icon={<MoreGlyph />}
-                              aria-label={`More for ${c.title}`}
-                              className="active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-reduce:transform-none"
-                            />
-                          }
-                        />
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+            <ul className="flex flex-col gap-0.5">{group.items.map(renderRow)}</ul>
           </section>
         ))}
+        {archived.length > 0 && (
+          <section aria-labelledby={`${id}-archived`} className="pt-3 first:pt-1">
+            <h3 id={`${id}-archived`} className="px-0.5 pb-1">
+              <button
+                type="button"
+                aria-expanded={showArchived}
+                aria-controls={showArchived ? `${id}-archived-items` : undefined}
+                disabled={searching}
+                onClick={() => setArchiveOpen((o) => !o)}
+                className="flex w-full cursor-pointer items-center gap-1.5 rounded-[8px] px-2 py-1 text-[11.5px] font-medium text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-reduce:transition-none disabled:cursor-default [&>svg]:size-3 [@media(hover:hover)_and_(pointer:fine)]:not-disabled:hover:text-foreground"
+              >
+                <ChevronGlyph open={showArchived} />
+                <span className="min-w-0 truncate">Archived</span>
+                <span className="ml-auto text-[11px] font-normal tabular-nums text-muted-foreground/75">{archived.length}</span>
+              </button>
+            </h3>
+            <Fold open={showArchived}>
+              <ul id={`${id}-archived-items`} className="flex flex-col gap-0.5">
+                {archived.map(renderRow)}
+              </ul>
+            </Fold>
+          </section>
+        )}
       </div>
     </div>
   );

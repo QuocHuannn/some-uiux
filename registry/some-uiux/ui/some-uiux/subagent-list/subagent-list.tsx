@@ -1,8 +1,9 @@
 "use client";
 /** @registry name="subagent-list" type="ui" title="Subagent List" description="The helpers an agent started, as a flat list in the thread: what each is doing now, a progress bar, its time and tokens, Stop and Retry, and the lead agent waiting to merge their results." */
-// Adapted from assistant-ui/assistant-ui (MIT, © 2026 AgentbaseAI Inc.) packages/ui/src/components/react/assistant-ui/elements/subagent-list.tsx @ec26e44.
+// Adapted from assistant-ui/assistant-ui (MIT, © 2026 AgentbaseAI Inc.) packages/ui/src/components/react/assistant-ui/elements/subagent-list.tsx @ec26e44;
+// the folded header that counts stopped and failed helpers follows thread.aui.tsx @ac15104.
 
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { Fold } from "@/lib/some-uiux/motion";
 import { Button } from "@/components/ui/some-uiux/button";
@@ -40,6 +41,16 @@ export interface SubagentListProps {
   onRetry?: (id: string) => void;
   /** Rows open at first. */
   defaultOpen?: string[];
+  /**
+   * The header folds the whole list away, keeping its counts; stopped and failed helpers are counted there in their
+   * colours, so a problem shows while the list is folded. Default false.
+   */
+  collapsible?: boolean;
+  /** Folded at first (collapsible only). Default false. */
+  defaultCollapsed?: boolean;
+  /** Controlled fold state (collapsible only). */
+  collapsed?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
   className?: string;
 }
 
@@ -129,6 +140,11 @@ function Bar({ label, status, progress }: { label: string; status: SubagentStatu
   );
 }
 
+/** Stop and Retry share one slot; when the next status has no button there, the row's own toggle keeps the focus. */
+function focusRowToggle(button: HTMLElement) {
+  button.parentElement?.querySelector<HTMLButtonElement>("button[aria-expanded]")?.focus();
+}
+
 const Chevron = ({ open }: { open: boolean }) => (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform duration-(--su-dur-fast) motion-reduce:transition-none", open && "rotate-90")}>
     <path d="M6 3.5L10.5 8 6 12.5" />
@@ -140,29 +156,29 @@ const Chevron = ({ open }: { open: boolean }) => (
  * doing now, fills a bar, and shows its clock; a click opens the job it was given and what it came back with.
  * Status is a glyph and a word, never colour alone. The lead sits underneath, waiting until the others finish.
  */
-export function SubagentList({ agents, lead, title = "Subagents", onStop, onRetry, defaultOpen = [], className }: SubagentListProps) {
+export function SubagentList({ agents, lead, title = "Subagents", onStop, onRetry, defaultOpen = [], collapsible = false, defaultCollapsed = false, collapsed: collapsedProp, onCollapsedChange, className }: SubagentListProps) {
   const uid = useId();
   const [open, setOpen] = useState<string[]>(defaultOpen);
+  const [ownCollapsed, setOwnCollapsed] = useState(defaultCollapsed);
+  const folded = collapsible && (collapsedProp ?? ownCollapsed);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const setFolded = (next: boolean) => {
+    // A control inside the list that has focus would vanish with it: focus goes to the header button.
+    if (next && toggle.current && document.activeElement !== toggle.current && toggle.current.closest("section")?.contains(document.activeElement)) toggle.current.focus();
+    if (collapsedProp === undefined) setOwnCollapsed(next);
+    onCollapsedChange?.(next);
+  };
   const done = agents.filter((a) => a.status === "done").length;
   const failed = agents.filter((a) => a.status === "failed").length;
+  const stopped = agents.filter((a) => a.status === "stopped").length;
   const active = agents.filter((a) => a.status === "running" || a.status === "queued").length;
   const tokens = agents.reduce((n, a) => n + (a.tokens ?? 0), 0);
   const cost = agents.reduce((n, a) => n + (a.cost ?? 0), 0);
   const summary = [`${done} of ${agents.length} done`];
   if (failed) summary.push(`${failed} failed`);
 
-  return (
-    <section data-slot="subagent-list" aria-labelledby={`${uid}-t`} className={cn("w-full max-w-md overflow-hidden rounded-2xl border bg-card text-[13.5px] text-card-foreground shadow-xs", className)}>
-      <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-4 pt-3.5 pb-3">
-        <h3 id={`${uid}-t`} className="text-[14px] leading-snug font-semibold tracking-tight">
-          {title}
-        </h3>
-        <p className="text-[12.5px] text-muted-foreground tabular-nums">
-          {agents.length ? summary.join(" · ") : null}
-          {tokens ? ` · ${formatTokens(tokens)} tokens` : ""}
-          {cost ? ` · ${money(cost)}` : ""}
-        </p>
-      </header>
+  const body = (
+    <>
       {agents.length ? (
         <ul className="border-t">
           {agents.map((a) => {
@@ -191,11 +207,31 @@ export function SubagentList({ agents, lead, title = "Subagents", onStop, onRetr
                     </span>
                   </button>
                   {canStop ? (
-                    <Button variant="ghost" size="xs" onClick={() => onStop(a.id)} aria-label={`Stop ${a.name}`} className="-my-1 -mr-1.5 text-muted-foreground">
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      onClick={(e) => {
+                        // Without onRetry nothing takes this button's place: focus the row first.
+                        if (!onRetry) focusRowToggle(e.currentTarget);
+                        onStop(a.id);
+                      }}
+                      aria-label={`Stop ${a.name}`}
+                      className="-my-1 -mr-1.5 text-muted-foreground"
+                    >
                       Stop
                     </Button>
                   ) : canRetry ? (
-                    <Button variant="ghost" size="xs" onClick={() => onRetry(a.id)} aria-label={`Retry ${a.name}`} className="-my-1 -mr-1.5">
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      onClick={(e) => {
+                        // Without onStop nothing takes this button's place once the helper runs again: focus the row first.
+                        if (!onStop) focusRowToggle(e.currentTarget);
+                        onRetry(a.id);
+                      }}
+                      aria-label={`Retry ${a.name}`}
+                      className="-my-1 -mr-1.5"
+                    >
                       Retry
                     </Button>
                   ) : (
@@ -244,6 +280,65 @@ export function SubagentList({ agents, lead, title = "Subagents", onStop, onRetr
           </span>
         </div>
       ) : null}
+    </>
+  );
+
+  return (
+    <section data-slot="subagent-list" aria-labelledby={`${uid}-t`} className={cn("w-full max-w-md overflow-hidden rounded-2xl border bg-card text-[13.5px] text-card-foreground shadow-xs", className)}>
+      {collapsible ? (
+        <h3 className="text-[14px] leading-snug font-semibold tracking-tight">
+          <button
+            ref={toggle}
+            type="button"
+            aria-expanded={!folded}
+            aria-controls={folded ? undefined : `${uid}-body`}
+            onClick={() => setFolded(!folded)}
+            className="flex w-full cursor-pointer flex-wrap items-baseline gap-x-3 gap-y-0.5 px-4 pt-3.5 pb-3 text-left outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+          >
+            <span className="flex min-w-0 items-center gap-1.5">
+              <Chevron open={!folded} />
+              <span id={`${uid}-t`} className="min-w-0">
+                {title}
+              </span>
+            </span>
+            <span className="ml-auto text-[12.5px] font-normal tracking-normal text-muted-foreground tabular-nums">
+              {agents.length ? `${done} of ${agents.length} done` : null}
+              {stopped ? (
+                <>
+                  {" · "}
+                  <span className="text-amber-700 dark:text-amber-400">{stopped} stopped</span>
+                </>
+              ) : null}
+              {failed ? (
+                <>
+                  {" · "}
+                  <span className="text-red-600 dark:text-red-400">{failed} failed</span>
+                </>
+              ) : null}
+              {tokens ? ` · ${formatTokens(tokens)} tokens` : ""}
+              {cost ? ` · ${money(cost)}` : ""}
+            </span>
+          </button>
+        </h3>
+      ) : (
+        <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-4 pt-3.5 pb-3">
+          <h3 id={`${uid}-t`} className="text-[14px] leading-snug font-semibold tracking-tight">
+            {title}
+          </h3>
+          <p className="text-[12.5px] text-muted-foreground tabular-nums">
+            {agents.length ? summary.join(" · ") : null}
+            {tokens ? ` · ${formatTokens(tokens)} tokens` : ""}
+            {cost ? ` · ${money(cost)}` : ""}
+          </p>
+        </header>
+      )}
+      {collapsible ? (
+        <Fold open={!folded}>
+          <div id={`${uid}-body`}>{body}</div>
+        </Fold>
+      ) : (
+        body
+      )}
       <span role="status" aria-live="polite" className="sr-only">
         {agents.length ? summary.join(", ") : ""}
       </span>

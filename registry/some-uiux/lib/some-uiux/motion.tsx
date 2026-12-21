@@ -457,7 +457,8 @@ export function Odometer({ value, format = (n) => String(Math.round(n)), ms = MO
   return (
     <span className={cn("inline-flex tabular-nums", className)}>
       <span style={HIDDEN}>{text}</span>
-      <span aria-hidden="true" style={{ display: "inline-flex" }}>
+      {/* Digits keep their order under dir="rtl" (a flex row would mirror them). */}
+      <span aria-hidden="true" dir="ltr" style={{ display: "inline-flex" }}>
         {slots.map((s) => (s.leave ? <OdometerLeave key={s.key} slot={s} turn={turn} ms={ms} /> : s.digit ? <OdometerDigit key={s.key} slot={s} turn={turn} ms={ms} /> : <span key={s.key}>{s.char}</span>))}
       </span>
     </span>

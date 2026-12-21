@@ -1,5 +1,5 @@
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/lib/data-grid-utils.ts @6254143.
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/lib/data-grid-utils.ts @ce1f2da.
 import type {
   Cell,
   CellSelectionBounds,
@@ -196,6 +196,36 @@ export function getEmptyCellValue(
   }
   if (variant === "boolean") return false;
   return "";
+}
+
+// Saved data can come back as copies, with dates and decimals as text or text dates as `Date`.
+export function getIsSameCellValue(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (getIsBlankValue(a) || getIsBlankValue(b)) {
+    return getIsBlankValue(a) && getIsBlankValue(b);
+  }
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return (
+      a.length === b.length &&
+      a.every((item, index) => getIsSameCellValue(item, b[index]))
+    );
+  }
+  if (typeof a === "boolean") return b === Number(a) || b === String(a);
+  if (typeof b === "boolean") return getIsSameCellValue(b, a);
+  if (typeof a === "number" || typeof b === "number") {
+    const number = getNumberCellValue(a);
+    return number !== null && number === getNumberCellValue(b);
+  }
+  const timeA = getDateTime(a);
+  const timeB = getDateTime(b);
+  if (timeA !== null && timeB !== null) {
+    return timeA === timeB || getIsOnDay(timeA, b) || getIsOnDay(timeB, a);
+  }
+  if (getIsFileCellData(a) && getIsFileCellData(b)) return a.id === b.id;
+  if (!getIsPlainObject(a) || !getIsPlainObject(b)) return false;
+  return Object.keys({ ...a, ...b }).every((key) =>
+    getIsSameCellValue(a[key], b[key]),
+  );
 }
 
 export function serializeCellValue(
@@ -660,6 +690,19 @@ export function getWindowedColumns<T>(
   return entries;
 }
 
+export function pinColumn<TData extends RowData, TValue>(
+  column: Column<DataGridFeatures, TData, TValue>,
+  position: ColumnPinningPosition,
+) {
+  if (position !== "end") return column.pin(position);
+
+  const ids = column.getLeafColumns().map((leaf) => leaf.id);
+  column.table.setColumnPinning((prev) => ({
+    start: prev.start.filter((id) => !ids.includes(id)),
+    end: [...ids, ...prev.end.filter((id) => !ids.includes(id))],
+  }));
+}
+
 export function getColumnPinningStyle<TData extends RowData>(
   column: Column<DataGridFeatures, TData>,
 ): React.CSSProperties {
@@ -873,6 +916,36 @@ export function getLocaleDecimalMark(): DecimalMark | null {
     .formatToParts(1.5)
     .find((part) => part.type === "decimal")?.value;
   return decimal === "." || decimal === "," ? decimal : null;
+}
+
+function getIsBlankValue(value: unknown) {
+  return (
+    value === null ||
+    value === undefined ||
+    value === "" ||
+    (Array.isArray(value) && value.length === 0)
+  );
+}
+
+function getDateTime(value: unknown) {
+  if (typeof value === "string" && !/^\d{4}-\d{2}-\d{2}(?:$|T)/.test(value)) {
+    return null;
+  }
+  if (typeof value !== "string" && !(value instanceof Date)) return null;
+  const time = new Date(value).getTime();
+  return Number.isNaN(time) ? null : time;
+}
+
+// Midnight in UTC already names a calendar day, which is the day before in timezones behind UTC.
+function getIsOnDay(time: number, day: unknown) {
+  if (time % 86_400_000 === 0) return false;
+  return formatDateToString(new Date(time)) === day;
+}
+
+function getIsPlainObject(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== "object" || value === null) return false;
+  const prototype: unknown = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
 }
 
 function parseNumberText(
@@ -1104,7 +1177,9 @@ export function scrollCellIntoView<TData extends RowData>(params: {
   const { container, targetCell, tableRef, direction, viewportOffset, isRtl } =
     params;
 
-  const containerRect = container.getBoundingClientRect();
+  const containerLeft =
+    container.getBoundingClientRect().left + container.clientLeft;
+  const containerRight = containerLeft + container.clientWidth;
   const cellRect = targetCell.getBoundingClientRect();
 
   const hasNegativeScroll = container.scrollLeft < 0;
@@ -1127,11 +1202,11 @@ export function scrollCellIntoView<TData extends RowData>(params: {
   );
 
   const viewportLeft = isActuallyRtl
-    ? containerRect.left + rightPinnedWidth + viewportOffset
-    : containerRect.left + leftPinnedWidth + viewportOffset;
+    ? containerLeft + rightPinnedWidth + viewportOffset
+    : containerLeft + leftPinnedWidth + viewportOffset;
   const viewportRight = isActuallyRtl
-    ? containerRect.right - leftPinnedWidth - viewportOffset
-    : containerRect.right - rightPinnedWidth - viewportOffset;
+    ? containerRight - leftPinnedWidth - viewportOffset
+    : containerRight - rightPinnedWidth - viewportOffset;
 
   const isFullyVisible =
     cellRect.left >= viewportLeft && cellRect.right <= viewportRight;
@@ -1144,7 +1219,11 @@ export function scrollCellIntoView<TData extends RowData>(params: {
   let scrollDelta = 0;
 
   if (!direction) {
-    if (isClippedRight) {
+    if (cellRect.width > viewportRight - viewportLeft) {
+      scrollDelta = isActuallyRtl
+        ? cellRect.right - viewportRight
+        : cellRect.left - viewportLeft;
+    } else if (isClippedRight) {
       scrollDelta = cellRect.right - viewportRight;
     } else if (isClippedLeft) {
       scrollDelta = cellRect.left - viewportLeft;
@@ -1437,6 +1516,37 @@ export function execInsertText(text: string) {
     typeof document.execCommand === "function" &&
     document.execCommand("insertText", false, text)
   );
+}
+
+type WeekDay = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+interface CalendarLocale {
+  lang: string;
+  weekStartsOn: WeekDay | undefined;
+}
+
+const calendarLocaleCache = new Map<string, CalendarLocale>();
+
+// The date editor's calendar names its months and weekdays, and starts its week, in the grid's locale.
+export function getCalendarLocale(locale?: Intl.LocalesArgument): CalendarLocale {
+  const key = String(locale ?? "");
+  let calendarLocale = calendarLocaleCache.get(key);
+  if (!calendarLocale) {
+    const lang = new Intl.DateTimeFormat(locale).resolvedOptions().locale;
+    calendarLocale = { lang, weekStartsOn: getWeekStart(lang) };
+    calendarLocaleCache.set(key, calendarLocale);
+  }
+  return calendarLocale;
+}
+
+function getWeekStart(lang: string): WeekDay | undefined {
+  const intlLocale = new Intl.Locale(lang) as Intl.Locale & {
+    getWeekInfo?: () => { firstDay: number };
+    weekInfo?: { firstDay: number };
+  };
+  const firstDay = (intlLocale.getWeekInfo?.() ?? intlLocale.weekInfo)
+    ?.firstDay;
+  return firstDay ? ((firstDay % 7) as WeekDay) : undefined;
 }
 
 const dateFormatCache = new Map<string, Intl.DateTimeFormat>();

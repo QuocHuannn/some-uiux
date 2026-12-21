@@ -1,5 +1,5 @@
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/lib/data-grid-types.ts @6254143.
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/lib/data-grid-types.ts @ce1f2da.
 import type {
   Cell,
   ColumnPinningPosition,
@@ -184,6 +184,12 @@ export type CreateRowDetails =
 export interface UndoRedoState {
   canUndo: boolean;
   canRedo: boolean;
+}
+
+export interface UndoRedoSkip {
+  reason: "undo" | "redo";
+  appliedCount: number;
+  skippedCount: number;
 }
 
 export interface ColumnValueReader<TData extends RowData = RowData> {

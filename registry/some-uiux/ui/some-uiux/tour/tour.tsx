@@ -2,7 +2,8 @@
 /** @registry name="tour" type="ui" title="Tour" description="A product tour: the page dims around one element at a time and a card beside it explains it, with Back, Next, a step count and dots. Modal on the native dialog (focus stays in the card, Escape ends it), scrolls each target into view and follows scrolling and resizing." */
 
 /**
- * Adapted from sadmann7/diceui (MIT, © 2024 Sadman Sakib) docs/registry/bases/radix/ui/tour.tsx @8385bba.
+ * Adapted from sadmann7/diceui (MIT, © 2024 Sadman Sakib) docs/registry/bases/radix/ui/tour.tsx @8385bba;
+ * the card kept whole on small phone screens follows @f8a0bcd.
  *
  * Tour: a modal <dialog> the size of the window, so the page behind is inert, Tab stays in the card and Escape ends the
  * tour (when `dismissible`). Inside it a spotlight (a rounded box with a dimming shadow around it) sits over the step's
@@ -191,7 +192,10 @@ export function Tour({
     // Beside the target only when the card fits there; otherwise below (phones).
     if ((side === "left" || side === "right") && Math.max(box.x, vw - box.x - box.width) < size.width + GAP + 8) side = "bottom";
     const p = computePosition(box, size, { width: vw, height: vh }, { side, align: step.align ?? "center", offset: GAP, margin: 8 });
-    setCardAt((prev) => (prev && prev.x === p.x && prev.y === p.y ? prev : { x: p.x, y: p.y }));
+    // computePosition fits a shortened card; this one keeps its height, so on a short screen (a phone on its side) it
+    // moves up to stay whole, over the target if it must, rather than running off the bottom.
+    const y = Math.max(8, Math.min(p.y, vh - 8 - size.height));
+    setCardAt((prev) => (prev && prev.x === p.x && prev.y === y ? prev : { x: p.x, y }));
   }, [open, step, spotlightPadding]);
 
   // A new step: bring its target into view (only when it is not), then place.
@@ -205,6 +209,7 @@ export function Tour({
         el.scrollIntoView({ block: "center", inline: "nearest", behavior: still || instant ? "auto" : "smooth" });
       }
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- place() measures the laid-out card and target before paint
     place();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, index]);
@@ -302,7 +307,7 @@ export function Tour({
             data-glide=""
             data-instant={instant || undefined}
             className={cn(
-              "absolute top-0 left-0 flex w-80 max-w-[calc(100vw-16px)] flex-col gap-3 rounded-2xl border bg-popover p-4 text-[13.5px] text-popover-foreground shadow-[0_24px_64px_-16px_rgb(0_0_0/0.4)]",
+              "absolute top-0 left-0 flex max-h-[calc(100dvh-16px)] w-80 max-w-[calc(100vw-16px)] flex-col gap-3 overflow-y-auto overscroll-contain rounded-2xl border bg-popover p-4 text-[13.5px] text-popover-foreground shadow-[0_24px_64px_-16px_rgb(0_0_0/0.4)]",
               className,
             )}
             style={{ translate: cardAt ? `${cardAt.x}px ${cardAt.y}px` : undefined, opacity: cardAt ? 1 : 0 }}

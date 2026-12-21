@@ -1,6 +1,6 @@
 "use client";
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-cell-preview.tsx @6254143.
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-cell-preview.tsx @ce1f2da.
 import type {
   Cell,
   ColumnPinningPosition,
@@ -106,6 +106,7 @@ export function DataGridCellPreview<TData extends RowData>({
       aria-readonly={readOnly || undefined}
       data-slot="data-grid-cell"
       data-preview=""
+      data-pinned={pinned || undefined}
       data-row-id={cell.row.id}
       data-column-id={columnId}
       className={cn(

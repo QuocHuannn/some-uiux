@@ -7,7 +7,7 @@
  * footer slot. The current page's section and category open on their own and scroll into view; what
  * the reader opens or closes is remembered.
  */
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { AnimatedNumber } from "../../animated-number";
 import { Kbd } from "../../kbd";
@@ -236,7 +236,8 @@ function FoldButton({ open, label, controls, onToggle, className }: { open: bool
 }
 
 const ON = "bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)]";
-const idFor = (key: string) => `su-docs-nav-${key.toLowerCase().replace(/\W+/g, "-")}`;
+/** Element ids carry the instance (`uid`), so two sidebars on one page never point at each other's panels. */
+const idFor = (uid: string, key: string) => `su-docs-nav${uid}${key.toLowerCase().replace(/\W+/g, "-")}`;
 
 function Pages({ pages, current, mark, LinkAs }: { pages: DocsPage[]; current: string; mark: (p: DocsPage) => ReactNode; LinkAs: LinkComponent | "a" }) {
   return (
@@ -346,8 +347,7 @@ function FlatPage({ p, current, mark, LinkAs, className }: { p: DocsPage; curren
 }
 
 /** A group in the flat layout: its row, then its pages on a tree line while open. */
-function FlatGroup({ group, gkey, open, onToggle, current, mark, LinkAs }: { group: DocsGroup; gkey: string; open: boolean; onToggle: () => void; current: string; mark: (p: DocsPage) => ReactNode; LinkAs: LinkComponent | "a" }) {
-  const id = idFor(gkey);
+function FlatGroup({ group, id, open, onToggle, current, mark, LinkAs }: { group: DocsGroup; id: string; open: boolean; onToggle: () => void; current: string; mark: (p: DocsPage) => ReactNode; LinkAs: LinkComponent | "a" }) {
   const pages = soonLast(group.pages);
   return (
     <li data-group={group.id}>
@@ -400,6 +400,8 @@ export function DocsSidebar({
   className,
 }: DocsSidebarProps) {
   const flat = layout === "flat";
+  const uid = useId();
+  const nid = (key: string) => idFor(uid, key);
   // Flat layout: the section on show. The current page's section, until the reader picks another tab.
   const currentSection = docsOpenKeys(sections, current)[0] ?? sections[0]?.id ?? "";
   const [pickedSection, setPickedSection] = useState<{ id: string; for: string } | null>(null);
@@ -501,8 +503,8 @@ export function DocsSidebar({
               }}
               options={sections.map((s) => ({
                 value: s.id,
-                id: `${idFor(s.id)}-tab`,
-                controls: `${idFor(s.id)}-panel`,
+                id: `${nid(s.id)}-tab`,
+                controls: `${nid(s.id)}-panel`,
                 icon: s.icon,
                 label: s.icon ? <span className="sr-only">{s.label}</span> : s.label,
               }))}
@@ -530,7 +532,7 @@ export function DocsSidebar({
             {visible
               .filter((s) => s.id === shownSection)
               .map((s) => (
-                <div key={s.id} role="tabpanel" id={`${idFor(s.id)}-panel`} aria-labelledby={`${idFor(s.id)}-tab`} className="flex flex-col gap-4">
+                <div key={s.id} role="tabpanel" id={`${nid(s.id)}-panel`} aria-labelledby={`${nid(s.id)}-tab`} className="flex flex-col gap-4">
                   {s.pages && s.pages.length > 0 && (
                     <ul className="flex flex-col gap-px">
                       {soonLast(s.pages).map((p) => (
@@ -566,7 +568,7 @@ export function DocsSidebar({
                           ))}
                           {c.groups?.map((g) => {
                             const gkey = `${key}/${g.id}`;
-                            return <FlatGroup key={g.id} group={g} gkey={gkey} open={isOpen(gkey)} onToggle={() => toggle(gkey)} current={current} mark={mark} LinkAs={LinkAs} />;
+                            return <FlatGroup key={g.id} group={g} id={nid(gkey)} open={isOpen(gkey)} onToggle={() => toggle(gkey)} current={current} mark={mark} LinkAs={LinkAs} />;
                           })}
                         </ul>
                       </section>
@@ -579,7 +581,7 @@ export function DocsSidebar({
         ) : (
         <div className="flex flex-col gap-3">
           {visible.map((s) => {
-            const id = idFor(s.id);
+            const id = nid(s.id);
             const sOpen = isOpen(s.id);
             const on = current === s.id;
             const head = (
@@ -607,7 +609,7 @@ export function DocsSidebar({
                     {s.pages && s.pages.length > 0 && <Pages pages={s.pages} current={current} mark={mark} LinkAs={LinkAs} />}
                     {s.categories?.map((c) => {
                       const key = `${s.id}/${c.id}`;
-                      const cid = idFor(key);
+                      const cid = nid(key);
                       const cOpen = isOpen(key);
                       const cOn = current === c.id;
                       const inner = (
@@ -635,7 +637,7 @@ export function DocsSidebar({
                               <div className="ml-[22px] flex flex-col gap-px py-0.5">
                                 {c.groups.map((g) => {
                                   const gkey = `${key}/${g.id}`;
-                                  const gid = idFor(gkey);
+                                  const gid = nid(gkey);
                                   const gOpen = isOpen(gkey);
                                   return (
                                     <div key={g.id} data-group={g.id}>

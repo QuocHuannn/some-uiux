@@ -91,6 +91,29 @@ export function parseSaved(raw: string | null, count: number): number[] | null {
   }
 }
 
+/** Linked columns: the snap size nearest to `px` (the first of a tie). `sizes` must not be empty. */
+export function nearestSize(sizes: readonly number[], px: number): number {
+  return sizes.reduce((best, s) => (Math.abs(s - px) < Math.abs(best - px) ? s : best), sizes[0]!);
+}
+
+/** Linked columns: the snap size `steps` places from the one nearest to `px`, clamped to the ends. */
+export function stepSize(sizes: readonly number[], px: number, steps: number): number {
+  const sorted = [...sizes].sort((a, b) => a - b);
+  const at = sorted.indexOf(nearestSize(sorted, px));
+  return sorted[Math.min(sorted.length - 1, Math.max(0, at + steps))]!;
+}
+
+/**
+ * Linked columns: the shared width while the divider after column `boundary - 1` is dragged by `dx` pixels
+ * (already signed for the reading direction). Every column left of the pointer grows, so the divider moves
+ * `boundary` times the change; past the smallest or largest size the width gives a fifth as much.
+ */
+export function dragWidth(start: number, dx: number, boundary: number, min: number, max: number): number {
+  const raw = start + dx / Math.max(1, boundary);
+  const held = Math.min(max, Math.max(min, raw));
+  return Math.max(min / 2, held + (raw - held) * 0.2);
+}
+
 /** Pixels moved to percent of the room the panels share (the group minus its handles). */
 export function pxToPercent(px: number, room: number): number {
   return room > 0 ? (px / room) * 100 : 0;

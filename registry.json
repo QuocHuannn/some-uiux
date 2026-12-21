@@ -2454,14 +2454,17 @@
       "name": "template-docs-site",
       "type": "registry:block",
       "title": "Docs site",
-      "description": "A docs site in one component: a home with search and category cards, then pages with the docs sidebar, page header, install steps, callouts, table of contents and previous/next links. Demo pages for a fictional product, replace them.",
+      "description": "A docs site in one component: a home with search and category cards, then pages with the docs sidebar, page header, install steps, callouts, table of contents and previous/next links, and API reference pages: the verb beside each endpoint in the sidebar, a copyable request line, parameters, a request sample in three languages and an example response. Demo pages for a fictional product, replace them.",
       "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/code-block.json",
         "https://someuiux.ventrarocket.vn/r/docs-install.json",
         "https://someuiux.ventrarocket.vn/r/docs-layout.json",
         "https://someuiux.ventrarocket.vn/r/docs-page-header.json",
         "https://someuiux.ventrarocket.vn/r/docs-toc.json",
         "https://someuiux.ventrarocket.vn/r/sidebar-docs.json",
-        "https://someuiux.ventrarocket.vn/r/site-header.json"
+        "https://someuiux.ventrarocket.vn/r/site-header.json",
+        "https://someuiux.ventrarocket.vn/r/tabs.json"
       ],
       "files": [
         {
@@ -17977,6 +17980,830 @@
           }
         }
       }
+    },
+    {
+      "name": "agent-playground",
+      "type": "registry:block",
+      "title": "Agent Playground",
+      "description": "Try an agent in one card: edit the prompt, pick the model, set the temperature on a ruler slider, run and stop it, read the step trace, compare two runs and restore the last good settings.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/agent-loader.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/combobox.json",
+        "https://someuiux.ventrarocket.vn/r/dialog.json",
+        "https://someuiux.ventrarocket.vn/r/kbd.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/slider.json",
+        "https://someuiux.ventrarocket.vn/r/textarea.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/agents/agent-playground.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/agents/agent-playground.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/agents/agent-playground-utils.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/agents/agent-playground-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "transfer-modal",
+      "type": "registry:block",
+      "title": "Transfer Modal",
+      "description": "Review one outgoing payment and send it: amount, both accounts, rate and what arrives. Confirm stretches into a status line while the details soften, a wave of light sweeps up into the sent view, and a decline returns to review with the reason.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/checkout/transfer-modal.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/checkout/transfer-modal.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/checkout/transfer-modal-utils.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/checkout/transfer-modal-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "dither-gradient",
+      "type": "registry:block",
+      "title": "Dither Gradient",
+      "description": "A flowing gradient of up to eight colours printed as crisp ordered-dither cells (Bayer 2, 4 or 8, or halftone), leaning toward one edge and swirled by the pointer. WebGL2 with WebGL1 and Canvas 2D fallbacks, theme-token colours, a still frame under reduced motion.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/backgrounds-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/backgrounds/dither-gradient.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/backgrounds/dither-gradient.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/backgrounds/dither-gradient-shader.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/backgrounds/dither-gradient-shader.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/backgrounds/dither-gradient-utils.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/backgrounds/dither-gradient-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "checklist-tour",
+      "type": "registry:ui",
+      "title": "Checklist Tour",
+      "description": "Guided setup that lives inside your app. A list of setup tasks waits in a corner; asked for help, it travels to the right control and becomes the hint beside it while the rest of the app dims. Using that control checks the task off and the hint moves on. Open any task on its own, fold the list into a pill, and pick an interrupted walkthrough up again.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/checklist-tour/checklist-tour.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/checklist-tour/checklist-tour.tsx"
+        }
+      ]
+    },
+    {
+      "name": "template-canvas-editor",
+      "type": "registry:block",
+      "title": "Canvas Editor",
+      "description": "A layered artboard editor: a page that always fits its stage, layers you select, drag and resize with eight handles and snapping guides, a layer rail with show, lock and reorder, an inspector for position, size, text, fill, radius and opacity, keyboard nudging and undo and redo; on a phone the panels become tabs under the artboard.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/scrub-input.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/textarea.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/canvas-editor/canvas-editor.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/canvas-editor/canvas-editor.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/canvas-editor/canvas-editor-parts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/canvas-editor/canvas-editor-parts.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/canvas-editor/canvas-editor-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/canvas-editor/canvas-editor-data.ts"
+        }
+      ]
+    },
+    {
+      "name": "film-gradient",
+      "type": "registry:block",
+      "title": "Film Gradient",
+      "description": "Slow sweeps of light under a fine film grain on a seamless loop: a diagonal halo, curtain folds, a falling veil or a horizon ribbon, coloured from theme tokens on a dark or light ground. WebGL2 with a WebGL1 fallback, a 2D still without WebGL, a still frame under reduced motion.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/backgrounds-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/backgrounds/film-gradient.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/backgrounds/film-gradient.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/backgrounds/film-gradient-shader.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/backgrounds/film-gradient-shader.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/backgrounds/film-gradient-utils.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/backgrounds/film-gradient-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "field-trace",
+      "type": "registry:ui",
+      "title": "Field Trace",
+      "description": "Shows where a blocked form still needs work: thin lines draw from the submit button around the edge of the form to each field that is wrong, end in a small dot beside it, pull back as soon as the field is fixed and follow the field when the layout moves.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/field-trace/field-trace.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/field-trace/field-trace.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pinned-list",
+      "type": "registry:ui",
+      "title": "Pinned List",
+      "description": "A list where pinning a row lifts it out of the flow and glides it up into a pinned group at the top, landing with a small settle while the rows below close the gap; unpinning glides it back. One Tab stop with arrow keys and P to pin, a cap on the pinned group, and polite announcements.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/pinned-list/pinned-list.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/pinned-list/pinned-list.tsx"
+        }
+      ]
+    },
+    {
+      "name": "download-fold",
+      "type": "registry:ui",
+      "title": "Download Fold",
+      "description": "A download link drawn as a small folded document that fetches the file itself to show real progress: the page tilts, a ring fills on its corner badge and a percentage counts up, with Cancel underneath. A saved file turns the card into a short receipt; a failure offers Try again.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/download-fold/download-fold.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/download-fold/download-fold.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-dl-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(3px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "tab-folders",
+      "type": "registry:ui",
+      "title": "Tab Folders",
+      "description": "A compact tab strip where open tabs can be gathered into coloured folders: pick several with Shift or Ctrl/Cmd click (Space from the keyboard), press Group or Ctrl/Cmd+G, and they glide together behind a named chip that folds them away and opens them again.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/tab-folders/tab-folders.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/tab-folders/tab-folders.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ink-filters",
+      "type": "registry:ui",
+      "title": "Ink Filters",
+      "description": "A results count and a row of filter chips where every chip you turn on slides up beside the count and flows into it like ink, so the count and the active filters read as one joined pill. The count rolls to its new value; turning a chip off drops it out of the ink and back to its place.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ink-filters/ink-filters.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ink-filters/ink-filters.tsx"
+        }
+      ]
+    },
+    {
+      "name": "invoice-pleat",
+      "type": "registry:ui",
+      "title": "Invoice Pleat",
+      "description": "A billing row that opens its invoice as paper: a small folded slip leaves the row, grows toward the middle of the screen and unfolds panel by panel in 3D into a readable sheet with Download and Close, then folds back into the row. A modal dialog with a focus trap, Escape and focus return.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/invoice-pleat/invoice-pleat.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/invoice-pleat/invoice-pleat.tsx"
+        }
+      ]
+    },
+    {
+      "name": "squircle",
+      "type": "registry:ui",
+      "title": "Squircle",
+      "description": "Superellipse corners for any element: a clip-path traced from the element's own size and redrawn on resize, smoothing from a plain rounded corner to a full squircle, and an optional hairline along the same curve.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/squircle/squircle.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/squircle/squircle.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ratio-frame",
+      "type": "registry:ui",
+      "title": "Ratio Frame",
+      "description": "A compact size panel for exports and canvases: a preview frame that glides to the shape, preset ratios that preview on hover, scrubbable width and height fields, and a lock that keeps the ratio exact.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/scrub-input.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/ratio-frame/ratio-frame.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/ratio-frame/ratio-frame.tsx"
+        }
+      ]
+    },
+    {
+      "name": "dimension-frame",
+      "type": "registry:ui",
+      "title": "Dimension Frame",
+      "description": "A selection frame on a canvas with eight resize handles and width and height pills beside its edges: drag a handle, use the arrow keys on it, or click a pill and type the exact size. Escape during a drag puts the frame back.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/dimension-frame/dimension-frame.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/dimension-frame/dimension-frame.tsx"
+        }
+      ]
+    },
+    {
+      "name": "measure-lens",
+      "type": "registry:ui",
+      "title": "Measure Lens",
+      "description": "Inspect mode for a live layout: drag a box across it and every marked element it touches shows its real size, corner radius, padding and gap, read from the DOM. Enter measures everything and the arrow keys step through the elements, each read aloud.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/measure-lens/measure-lens.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/measure-lens/measure-lens.tsx"
+        }
+      ]
+    },
+    {
+      "name": "folder-cascade",
+      "type": "registry:ui",
+      "title": "Folder Cascade",
+      "description": "Drag a file onto a folder and hold: it springs open into a menu of subfolders, and holding over one opens the next level, so a file travels down a tree in one drag. Drop on any row to move it there; from the keyboard the same cascade is a menu with Move here at each level.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/folder-cascade/folder-cascade.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/folder-cascade/folder-cascade.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-cascade-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateX(-6px)"
+          }
+        },
+        "@keyframes su-cascade-load": {
+          "from": {
+            "transform": "scaleX(0)"
+          },
+          "to": {
+            "transform": "scaleX(1)"
+          }
+        }
+      }
+    },
+    {
+      "name": "emboss-surface",
+      "type": "registry:ui",
+      "title": "Emboss Surface",
+      "description": "A material surface whose content is pressed into it or raised out of it: emboss, deboss, plaster with a soft sheen, or a crisp metal stamp. Light and shade are mixed from the surface colour, so the relief follows any theme; the light can turn towards the pointer.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/emboss-surface/emboss-surface.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/emboss-surface/emboss-surface.tsx"
+        }
+      ]
+    },
+    {
+      "name": "mail-pocket",
+      "type": "registry:ui",
+      "title": "Mail Pocket",
+      "description": "An envelope with a card tucked inside: press it and the card slides up out of the pocket with a slight tilt, press again and it slips back. The envelope colour is a theme token and the state is a real disclosure button.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/mail-pocket/mail-pocket.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/mail-pocket/mail-pocket.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tidal-gauge",
+      "type": "registry:ui",
+      "title": "Tidal Gauge",
+      "description": "A round glass vessel that fills with liquid to show how full something is: two slow waves drift on the surface, the level glides to each new value and the liquid sloshes when it changes. The liquid colour is a theme token.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/tidal-gauge/tidal-gauge.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/tidal-gauge/tidal-gauge.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-tidal-drift": {
+          "from": {
+            "transform": "translateX(0)"
+          },
+          "to": {
+            "transform": "translateX(-50%)"
+          }
+        }
+      }
+    },
+    {
+      "name": "step-layers",
+      "type": "registry:ui",
+      "title": "Step Layers",
+      "description": "Steps drawn as an isometric stack of plates beside a numbered list. Picking a step, in the list or on its plate, lifts that plate, tints it in the accent and opens the step note; arrow keys walk the list.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/step-layers/step-layers.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/step-layers/step-layers.tsx"
+        }
+      ]
+    },
+    {
+      "name": "voucher-drift",
+      "type": "registry:ui",
+      "title": "Voucher Drift",
+      "description": "Coupon chips on an order summary: press one and it dissolves into a trail of coloured grains that drifts down to the total, which then rolls to the lower price. The applied code can be removed again; the grains take their colours from the chart tokens.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/voucher-drift/voucher-drift.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/voucher-drift/voucher-drift.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-voucher-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(5px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "paper-toss",
+      "type": "registry:ui",
+      "title": "Paper Toss",
+      "description": "Delete a file by throwing it away: drag the document and it crumples into a paper ball, flick it up and it flies under gravity into a bin, or drop it straight in. A miss comes back; a hit swaps to a deleted row with Undo. A press or the keyboard throws a clean shot.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/paper-toss/paper-toss.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/paper-toss/paper-toss.tsx"
+        }
+      ],
+      "css": {
+        "@keyframes su-paper-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(6px)"
+          }
+        }
+      }
+    },
+    {
+      "name": "box-plot-chart",
+      "type": "registry:ui",
+      "title": "Box Plot Chart",
+      "description": "Distributions side by side: a box for the middle half, a median bar, whiskers to the last point within 1.5 IQR and outlier dots. Raw values or ready quartiles, upright or sideways.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/box-plot-chart/box-plot-chart.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/box-plot-chart/box-plot-chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "candlestick-chart",
+      "type": "registry:ui",
+      "title": "Candlestick Chart",
+      "description": "Open, high, low and close per period: a wick for the range, a body hollow when the price rose and solid when it fell, an optional volume strip and a dashed moving average.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/candlestick-chart/candlestick-chart.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/candlestick-chart/candlestick-chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "bump-chart",
+      "type": "registry:ui",
+      "title": "Bump Chart",
+      "description": "Rank over time: a row per place and a smooth line per item through its rank in each period, worked out from values highest or lowest first, with ringed points and names at the line ends.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/bump-chart/bump-chart.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/bump-chart/bump-chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "likert-chart",
+      "type": "registry:ui",
+      "title": "Likert Chart",
+      "description": "Survey answers as diverging bars around a neutral line, any odd or even scale, the question above each bar and negative and positive totals beside it; mirrors in right-to-left layouts.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/likert-chart/likert-chart.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/likert-chart/likert-chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "quadrant-chart",
+      "type": "registry:ui",
+      "title": "Quadrant Chart",
+      "description": "A scatter split into four named quadrants at the medians or your thresholds, points coloured by quadrant and sized by a third measure, with names placed so they never overlap.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/quadrant-chart/quadrant-chart.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/quadrant-chart/quadrant-chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "marimekko-chart",
+      "type": "registry:ui",
+      "title": "Marimekko Chart",
+      "description": "Two-way shares: columns as wide as their share of the total, cells as tall as each category's share inside, percentages where they fit, and legend toggles that re-split the columns.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/marimekko-chart/marimekko-chart.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/marimekko-chart/marimekko-chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "parallel-chart",
+      "type": "registry:ui",
+      "title": "Parallel Coordinates Chart",
+      "description": "Many measures per item: one axis per measure with its own scale (flip it when lower is better) and one line per item across them; point at a line to read every value.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/parallel-chart/parallel-chart.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/parallel-chart/parallel-chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "venn-chart",
+      "type": "registry:ui",
+      "title": "Venn Chart",
+      "description": "Overlap between two or three sets: tinted circles with a count in every region and the set totals beside them; point at a region to light its exact shape.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/venn-chart/venn-chart.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/venn-chart/venn-chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "xy-pad",
+      "type": "registry:ui",
+      "title": "XY Pad",
+      "description": "Two numbers on one surface: press anywhere to put the point there and drag it, Shift for fine moves, Escape to give the drag up, Alt+click or Delete to reset. Each axis is a real slider for keyboards and screen readers, with the arrows moving on both axes, Page and Home/End on the focused one.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/xy-pad/xy-pad.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/xy-pad/xy-pad.tsx"
+        }
+      ]
+    },
+    {
+      "name": "angle-field",
+      "type": "registry:ui",
+      "title": "Angle Field",
+      "description": "An angle as a settings row: a dial that goes all the way round and an input in degrees. Press the dial to point it, drag around it (Shift for fine turns), Escape to give the drag up; the keys step past 359° back to 0°. Compass or maths convention.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/angle-field/angle-field.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/angle-field/angle-field.tsx"
+        }
+      ]
+    },
+    {
+      "name": "vector-field",
+      "type": "registry:ui",
+      "title": "Vector Field",
+      "description": "Two to four numbers as one settings row (an offset, a size, a scale, a colour channel set): one scrubbable field per axis, and a link that keeps their proportions so scaling one axis scales the rest.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/scrub-input.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/vector-field/vector-field.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/vector-field/vector-field.tsx"
+        }
+      ]
+    },
+    {
+      "name": "monitor-field",
+      "type": "registry:ui",
+      "title": "Monitor Field",
+      "description": "A live value as a settings row: its name, the latest reading and the last few seconds plotted behind them. Reads a getter on the animation frame without re-rendering, rests off screen and in hidden tabs, slows down under reduced motion, and can be paused.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/monitor-field/monitor-field.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/monitor-field/monitor-field.tsx"
+        }
+      ]
+    },
+    {
+      "name": "control-panel",
+      "type": "registry:ui",
+      "title": "Control Panel",
+      "description": "A tweak panel drawn from a settings object: numbers, switches, choices, text, colours, vectors, XY pads, angles, live monitors and action buttons, nested in folding groups. Its values are one flat object keyed like the settings, with change and commit callbacks, Reset to defaults and Copy as JSON.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/slider.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/tooltip.json",
+        "https://someuiux.ventrarocket.vn/r/color-picker.json",
+        "https://someuiux.ventrarocket.vn/r/scrub-input.json",
+        "https://someuiux.ventrarocket.vn/r/vector-field.json",
+        "https://someuiux.ventrarocket.vn/r/xy-pad.json",
+        "https://someuiux.ventrarocket.vn/r/angle-field.json",
+        "https://someuiux.ventrarocket.vn/r/monitor-field.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/control-panel/control-panel.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/control-panel/control-panel.tsx"
+        }
+      ]
+    },
+    {
+      "name": "decision-matrix",
+      "type": "registry:ui",
+      "title": "Decision Matrix",
+      "description": "A transposed comparison table: options as columns, criteria in grouped rows, a criteria column pinned while the options scroll, a picker in each column header, Add and Remove column, best-in-row marks among the columns on screen and an Only differences filter.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/decision-matrix/decision-matrix.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/decision-matrix/decision-matrix.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/decision-matrix/decision-matrix-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/decision-matrix/decision-matrix-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "template-incident-console",
+      "type": "registry:block",
+      "title": "Incident Console",
+      "description": "An on-call console: incidents as dense rows grouped by status with severity marks, search, severity and service filters and a status switch, an inspector beside the list (resizable) or in a bottom sheet on a phone to move an incident on, raise its severity, take command and post timeline updates, and a Declare incident form.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/badge.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/sheet.json",
+        "https://someuiux.ventrarocket.vn/r/textarea.json",
+        "https://someuiux.ventrarocket.vn/r/toast.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/incident-console/incident-console.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/incident-console/incident-console.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/incident-console/incident-console-parts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/incident-console/incident-console-parts.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/incident-console/incident-console-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/incident-console/incident-console-data.ts"
+        }
+      ]
+    },
+    {
+      "name": "template-course-detail",
+      "type": "registry:block",
+      "title": "Course Detail",
+      "description": "A course sales page: a drawn poster with a fact row, about and skills, a syllabus that opens module by module with free preview lessons, the teacher, reviews filtered by star from a rating breakdown, a FAQ, and a sticky enrol rail with the price, a self-paced or cohort start, a pace slider that works out the finish date and an enrolled state.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/accordion.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/badge.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/radio-group.json",
+        "https://someuiux.ventrarocket.vn/r/rating.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/slider.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/course-detail/course-detail.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/course-detail/course-detail.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/course-detail/course-detail-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/course-detail/course-detail-data.ts"
+        }
+      ]
     },
     {
       "name": "streamgraph",

@@ -29,6 +29,13 @@ const meta: ItemMeta = {
       registry: [
         "conversation-list"
       ],
+    },
+    {
+      title: "Archive and restore",
+      controls: [],
+      registry: [
+        "conversation-list"
+      ],
     }
   ],
   registry: [
@@ -39,8 +46,8 @@ const meta: ItemMeta = {
       rows: [
         {
           name: "conversations",
-          type: "{ id, title, updatedAt, pinned? }[]",
-          description: "updatedAt is a Date, a timestamp or an ISO string. Order does not matter: groups are sorted newest first."
+          type: "{ id, title, updatedAt, pinned?, archived? }[]",
+          description: "updatedAt is a Date, a timestamp or an ISO string. Order does not matter: groups are sorted newest first. An archived chat leaves the day groups for the Archived section."
         },
         {
           name: "activeId / onSelect",
@@ -61,6 +68,11 @@ const meta: ItemMeta = {
           name: "onPin",
           type: "(id, pinned) => void",
           description: "Adds Pin or Unpin. Pinned chats sit in a group at the top."
+        },
+        {
+          name: "onArchive",
+          type: "(id, archived) => void",
+          description: "Adds Archive, or Unarchive on an archived chat, to the row menu. Archived chats sit in a folded Archived section under the day groups, with or without this prop; the section appears only once there is one."
         },
         {
           name: "search / searchPlaceholder",
@@ -89,6 +101,7 @@ const meta: ItemMeta = {
     "Renames in place with F2 or the row menu, trims the new title to 120 characters, and keeps it only when it differs from the old one.",
     "Asks the host to delete with the Delete key or the row menu, then moves focus to the next row, or the previous one, after the row goes.",
     "Keeps the list to one tab stop, with Up, Down, Home and End moving between rows and Enter opening a chat.",
+    "Folds the Archived section away with its count, opens it while a search is running so matches there are not hidden, and keeps focus on a chat that moves between the day groups and the archive.",
     "Marks the open chat with aria-current, and shows your empty content or a \"No chats match\" line when nothing is listed."
   ],
   states: [
@@ -106,6 +119,11 @@ const meta: ItemMeta = {
       state: "Row actions",
       moves: "The more button fades in on hover or focus",
       timing: "120ms, ease out"
+    },
+    {
+      state: "Archived section opens",
+      moves: "The chevron turns and the archived chats fold open",
+      timing: "200ms"
     },
     {
       state: "Rename starts",

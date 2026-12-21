@@ -36,6 +36,13 @@ const meta: ItemMeta = {
       registry: [
         "scrub-slider"
       ],
+    },
+    {
+      title: "Ruler",
+      controls: [],
+      registry: [
+        "slider"
+      ],
     }
   ],
   registry: [
@@ -83,6 +90,12 @@ const meta: ItemMeta = {
           name: "marks",
           type: "(number | { value, label? })[]",
           description: "Ticks on the track; labelled ones show their label underneath."
+        },
+        {
+          name: "ruler",
+          type: "boolean",
+          default: "false",
+          description: "A graduated scale instead of the track, with a ridged handle: 51 ticks (every fifth taller), or your marks (the labelled ones taller). Ticks up to the value take the primary colour, and those near a hovering mouse or the held handle stretch a little."
         },
         {
           name: "tooltip",

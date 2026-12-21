@@ -102,6 +102,12 @@ export interface SliderProps<T extends SliderValue = number> {
   disabled?: boolean;
   /** Ticks on the track; give a label to show it underneath. */
   marks?: (number | SliderMark)[];
+  /**
+   * A graduated scale in place of the track, with a ridged handle: 51 ticks (every fifth taller), or `marks` when given
+   * (the labelled ones taller).
+   * Ticks up to the value take the primary colour; ticks near the pointer or the held handle stretch a little.
+   */
+  ruler?: boolean;
   /** Value bubble over the thumb: while dragging or focused from the keyboard (true), or all the time. */
   tooltip?: boolean | "always";
   /** Turns a value into text for the bubble, the readout and screen readers. */
@@ -126,6 +132,8 @@ const SIZE = {
   sm: { track: "h-1", thumb: "size-3.5", pad: "px-[7px]", half: 7, height: "h-4", tick: "size-[3px]" },
   md: { track: "h-1.5", thumb: "size-4.5", pad: "px-[9px]", half: 9, height: "h-5", tick: "size-1" },
 };
+/** `ruler`: a taller box for the scale, and a ridged handle (16 × 28) whatever the size. */
+const RULER = { thumb: "grid h-7 w-4 place-items-center rounded-[6px]!", pad: "px-2", half: 8, height: "h-9 pointer-coarse:h-11" };
 
 const EASE = "duration-(--su-dur) ease-(--su-ease-out) motion-reduce:transition-none";
 /** The track's width: measured on the client; in server HTML, the track is still a size container (`100cqw`). */
@@ -152,6 +160,7 @@ export function Slider<T extends SliderValue = number>({
   size = "md",
   disabled = false,
   marks,
+  ruler = false,
   tooltip = false,
   formatValue = String,
   label,
@@ -174,7 +183,7 @@ export function Slider<T extends SliderValue = number>({
   });
 
   const big = largeStep ?? step * 10;
-  const s = SIZE[size];
+  const s = ruler ? { ...SIZE[size], ...RULER } : SIZE[size];
   const base = useId();
   const labelId = `${base}-label`;
   const track = useRef<HTMLDivElement>(null);
@@ -182,6 +191,8 @@ export function Slider<T extends SliderValue = number>({
   const active = useRef(-1);
   const [dragging, setDragging] = useState(-1);
   const [keyFocus, setKeyFocus] = useState(-1);
+  // Ruler only: where a hovering mouse is along the track, in whole percent, so the ticks near it can stretch.
+  const [hoverAt, setHoverAt] = useState<number | null>(null);
 
   // The track's width as `--su-track-w`, for the value bubble's clamp. Server HTML clamps against the track as a size
   // container (`@container`, `100cqw`), so a bubble shown all the time sits inside the slider from the first paint. On
@@ -225,6 +236,7 @@ export function Slider<T extends SliderValue = number>({
     const hit = thumbs.current.findIndex((t) => t && t.contains(e.target as Node));
     const i = hit >= 0 ? hit : closestThumb(latest.current, v);
     active.current = i;
+    if (ruler) setHoverAt(null);
     setDragging(i);
     setKeyFocus(-1);
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -233,6 +245,10 @@ export function Slider<T extends SliderValue = number>({
   };
 
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (ruler && !disabled && active.current < 0 && e.pointerType === "mouse") {
+      const r = track.current!.getBoundingClientRect();
+      setHoverAt(Math.round(clamp((e.clientX - r.left) / Math.max(1, r.width), 0, 1) * 100));
+    }
     if (active.current < 0) return;
     update(active.current, fromPointer(e.clientX));
   };
@@ -256,7 +272,10 @@ export function Slider<T extends SliderValue = number>({
     if (list !== before) onValueCommit?.(out(list));
   };
 
-  const ticks = (marks ?? []).map((m) => (typeof m === "number" ? { value: m } : m)).filter((m) => m.value >= min && m.value <= max);
+  const scale = ruler && !marks ? Array.from({ length: 51 }, (_, i) => min + ((max - min) * i) / 50) : marks;
+  const ticks = (scale ?? []).map((m) => (typeof m === "number" ? { value: m } : m)).filter((m) => m.value >= min && m.value <= max);
+  // Ruler ticks stretch toward the held handle, else toward a hovering mouse.
+  const nearAt = dragging >= 0 ? percent(values[dragging] ?? min, min, max) : disabled ? null : hoverAt;
   const labelled = ticks.some((m) => m.label !== undefined);
   const lo = isRange ? (values[0] ?? min) : min;
   const hi = isRange ? (values[1] ?? max) : (values[0] ?? min);
@@ -282,6 +301,7 @@ export function Slider<T extends SliderValue = number>({
         id={id}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
+        onPointerLeave={ruler ? () => setHoverAt(null) : undefined}
         onPointerUp={end}
         onPointerCancel={end}
         className={cn(
@@ -293,14 +313,34 @@ export function Slider<T extends SliderValue = number>({
           disabled ? "cursor-not-allowed" : "cursor-pointer",
         )}
       >
-        <div ref={track} className={cn("@container relative w-full rounded-full bg-[color-mix(in_srgb,var(--foreground)_11%,transparent)]", s.track)}>
-          <span
-            aria-hidden="true"
-            className="absolute inset-y-0 rounded-full bg-primary"
-            style={{ left: `${percent(lo, min, max)}%`, width: `${percent(hi, min, max) - percent(lo, min, max)}%` }}
-          />
-          {ticks.map((m) => {
+        <div ref={track} className={cn("@container relative w-full", ruler ? "h-6" : ["rounded-full bg-[color-mix(in_srgb,var(--foreground)_11%,transparent)]", s.track])}>
+          {!ruler && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-0 rounded-full bg-primary"
+              style={{ left: `${percent(lo, min, max)}%`, width: `${percent(hi, min, max) - percent(lo, min, max)}%` }}
+            />
+          )}
+          {ticks.map((m, n) => {
             const inside = m.value >= lo && m.value <= hi;
+            if (ruler) {
+              const x = percent(m.value, min, max);
+              const near = nearAt === null ? 0 : Math.max(0, 1 - Math.abs(x - nearAt) / 10);
+              return (
+                <span
+                  key={m.value}
+                  aria-hidden="true"
+                  className={cn(
+                    "pointer-events-none absolute top-1/2 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full",
+                    "transition-[scale,background-color] duration-(--su-dur-fast) ease-(--su-ease-out) motion-reduce:transition-none",
+                    // Taller ticks: the labelled marks when you pass marks, else every fifth of the default scale.
+                    (marks ? m.label !== undefined : n % 5 === 0) ? "h-5" : "h-3",
+                    inside ? "bg-primary" : "bg-[color-mix(in_srgb,var(--foreground)_22%,transparent)]",
+                  )}
+                  style={{ left: `${x}%`, scale: near ? `1 ${1 + near * 0.5}` : undefined }}
+                />
+              );
+            }
             return (
               <span
                 key={m.value}
@@ -354,6 +394,7 @@ export function Slider<T extends SliderValue = number>({
                 )}
                 style={{ left: `${pct}%` }}
               >
+                {ruler && <span aria-hidden="true" className="h-3 w-[5px] border-x border-[color-mix(in_srgb,var(--foreground)_45%,transparent)]" />}
                 {thumbName && (
                   <span id={`${base}-t${i}`} className="sr-only">
                     {thumbName}

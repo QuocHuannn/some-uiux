@@ -15,7 +15,8 @@ const meta: ItemMeta = {
     "Magic link step",
     "Email-first password sign-in",
     "Full-bleed photo login page",
-    "OAuth buttons"
+    "OAuth buttons",
+    "Company single sign-on by email domain"
   ],
   examples: [
     {
@@ -53,6 +54,16 @@ const meta: ItemMeta = {
         "auth-page",
         "auth-card"
       ],
+    },
+    {
+      title: "Single sign-on by domain",
+      controls: [
+        "Address",
+        "SSO only SSO or password No SSO"
+      ],
+      registry: [
+        "auth-card"
+      ],
     }
   ],
   registry: [
@@ -77,8 +88,13 @@ const meta: ItemMeta = {
         },
         {
           name: "onLookup",
-          type: "(email) => Promise<{ ok: true, account?: { name?, avatar? } } | AuthResult>",
-          description: "Password delivery (sign-in only; mode is ignored): find the account behind the email. For privacy resolve { ok: true } with no account for unknown addresses, so the card shows the neutral password step, and return the name and photo only for a remembered device. Left out, the password step shows the email alone."
+          type: "(email) => Promise<{ ok: true, account?: { name?, avatar? }, sso?: { name, detail?, allowPassword? } } | AuthResult>",
+          description: "Password delivery (sign-in only; mode is ignored): find the account behind the email. For privacy resolve { ok: true } with no account for unknown addresses, so the card shows the neutral password step, and return the name and photo only for a remembered device. Resolve sso for a domain that signs in through its company's identity provider: a single sign-on step replaces the password step. Left out, the password step shows the email alone."
+        },
+        {
+          name: "onSso",
+          type: "(email, sso) => Promise<AuthResult | void>",
+          description: "Start the identity provider's redirect from the single sign-on step's Continue button. The button spins until the page navigates; resolve an error to show it above the button. With sso.allowPassword and onPassword, a Use a password instead link leads to the password step; leave allowPassword out when the domain enforces single sign-on."
         },
         {
           name: "onPassword / onForgotPassword",
@@ -162,7 +178,8 @@ const meta: ItemMeta = {
     "Seals the magic link in an envelope once it is sent: the letter drops in and the flap folds shut, drawn sealed with reduced motion",
     "Looks the account up before asking for a password, so people see the name and photo they are signing in as",
     "Keeps the email and password fields focusable while a request runs, so a failure hands focus straight back for the fix",
-    "Pairs the hidden username with the password field for password managers"
+    "Pairs the hidden username with the password field for password managers",
+    "Routes a company email to its identity provider: a single sign-on step names the provider, keeps the email chip to change it, and offers a password only when the domain allows one"
   ],
   states: [
     { state: "Step change", moves: "The new step fades in with a 12px slide from its side", timing: "180ms ease-out; 120ms fade with reduced motion" },

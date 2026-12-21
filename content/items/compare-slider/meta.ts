@@ -11,6 +11,7 @@ const meta: ItemMeta = {
     { title: "Compare Slider", controls: ["Interaction", "Drag anywhere Handle only Follow mouse", "Labels", "On Off", "State", "Enabled Disabled"], registry: ["compare-slider"] },
     { title: "Vertical", controls: [], registry: ["compare-slider"] },
     { title: "Controlled, any content", controls: [], registry: ["compare-slider"] },
+    { title: "Snap to steps, controls inside", controls: [], registry: ["compare-slider"] },
   ],
   registry: ["compare-slider"],
   props: [
@@ -22,7 +23,8 @@ const meta: ItemMeta = {
         { name: "onValueCommit", type: "(value) => void", description: "Once per gesture: when the pointer is released, or after each key press." },
         { name: "orientation", type: "\"horizontal\" | \"vertical\"", default: "\"horizontal\"", description: "Vertical puts before on top and after below, with a horizontal line." },
         { name: "interaction", type: "\"drag\" | \"handle\" | \"hover\"", default: "\"drag\"", description: "drag: press anywhere and drag. handle: only the line and the knob start a drag. hover: the divider follows the mouse; touch still drags." },
-        { name: "step / largeStep", type: "number", default: "1 / 10", description: "How far the arrow keys move the divider, and PageUp, PageDown or Shift with an arrow." },
+        { name: "step / largeStep", type: "number", default: "1 / 10", description: "How far the arrow keys move the divider, and PageUp, PageDown or Shift with an arrow. Key presses land on multiples of step, wherever a drag left the divider." },
+        { name: "snap", type: "boolean", default: "false", description: "Dragging and clicking round to step too, so the divider only stops on its multiples (0, 25, 50… with step 25). 100 stays reachable when step does not divide it." },
         { name: "disabled", type: "boolean", default: "false", description: "Dims the frame and takes no input." },
         { name: "aria-label", type: "string", default: "\"Divider\"", description: "Name of the knob for screen readers." },
         { name: "getValueText", type: "(value) => string", default: "\"Before 40%, After 60%\"", description: "What a screen reader hears as the divider moves." },
@@ -37,6 +39,7 @@ const meta: ItemMeta = {
     "Lets a finger scroll the page across the divider: a horizontal slider only takes sideways swipes, and waits for the first sideways move before jumping to the finger.",
     "Keeps tracking a drag that leaves the frame, and leaves the divider where it was when the browser takes the touch for scrolling.",
     "Stops text selection and the browser's own image drag while you drag.",
+    "Leaves presses on links, buttons and fields inside a layer to them, so they focus and click as usual instead of moving the divider.",
   ],
   states: [
     { state: "Dragging", moves: "The knob grows to 110%", timing: "fast (120ms)" },

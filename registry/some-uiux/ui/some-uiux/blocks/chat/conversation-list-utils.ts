@@ -10,6 +10,8 @@ export interface ChatConversationLike {
   updatedAt: ChatTime;
   /** Kept at the top in its own "Pinned" group. */
   pinned?: boolean;
+  /** Out of the day groups, in the Archived section at the bottom. Pinned is ignored while archived. */
+  archived?: boolean;
 }
 
 export type ConversationGroupLabel = "Pinned" | "Today" | "Yesterday" | "Earlier";
@@ -39,9 +41,14 @@ export function groupLabel(time: ChatTime, now: ChatTime = Date.now()): Exclude<
 
 const ORDER: ConversationGroupLabel[] = ["Pinned", "Today", "Yesterday", "Earlier"];
 
-/** Newest first: pinned ones in their own group, the rest grouped Today / Yesterday / Earlier. Empty groups are left out. */
+/** Archived conversations, newest first. */
+export function archivedConversations<T extends ChatConversationLike>(conversations: T[]): T[] {
+  return conversations.filter((c) => c.archived).sort((a, b) => toTime(b.updatedAt) - toTime(a.updatedAt));
+}
+
+/** Newest first: pinned ones in their own group, the rest grouped Today / Yesterday / Earlier. Empty groups are left out. Archived ones are left out entirely. */
 export function groupConversations<T extends ChatConversationLike>(conversations: T[], now: ChatTime = Date.now()): ConversationGroup<T>[] {
-  const sorted = [...conversations].sort((a, b) => toTime(b.updatedAt) - toTime(a.updatedAt));
+  const sorted = conversations.filter((c) => !c.archived).sort((a, b) => toTime(b.updatedAt) - toTime(a.updatedAt));
   const by = new Map<ConversationGroupLabel, T[]>();
   for (const c of sorted) {
     const label = c.pinned ? "Pinned" : groupLabel(c.updatedAt, now);

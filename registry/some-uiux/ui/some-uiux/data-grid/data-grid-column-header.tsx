@@ -1,6 +1,6 @@
 "use client";
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-column-header.tsx @6254143.
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-column-header.tsx @ce1f2da.
 
 import { ownerDocument } from "./data-grid-dom";
 import { activeElement } from "./data-grid-dom";
@@ -25,6 +25,7 @@ import {
   getColumnVariantLabel,
   getIsEventOnScrollbar,
   getIsFileCellData,
+  pinColumn,
 } from "./data-grid-utils";
 import { Menu, type MenuItem, type MenuSection } from "@/components/ui/some-uiux/menu";
 import { Tooltip } from "@/components/ui/some-uiux/tooltip";
@@ -100,7 +101,7 @@ function DataGridColumnHeaderContent<TData extends RowData, TValue>({
             data-column-drag={canDrag ? column.id : undefined}
             className={cn(
               "flex size-full items-center justify-between gap-2 px-3 py-2 text-[13px] font-medium text-foreground/90 outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-expanded:bg-muted/60 [&_svg]:size-4",
-              canDrag && "cursor-grab select-none data-dragging:bg-muted data-dragging:opacity-50",
+              canDrag && "select-none",
               isAnyColumnResizing && "pointer-events-none",
               className,
             )}
@@ -213,7 +214,7 @@ function runColumnMenuItem<TData extends RowData, TValue>(column: MenuColumn<TDa
     case "pin-start":
     case "pin-end": {
       const position = item.id === "pin-start" ? "start" : "end";
-      return column.pin(column.getIsPinned() === position ? false : position);
+      return pinColumn(column, column.getIsPinned() === position ? false : position);
     }
     case "move-left":
       return column.move(leftStep);

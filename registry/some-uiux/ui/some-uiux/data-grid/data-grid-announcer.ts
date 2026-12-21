@@ -1,5 +1,5 @@
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/lib/data-grid-announcer.ts @6254143.
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/lib/data-grid-announcer.ts @ce1f2da.
 import type { SortingState } from "@tanstack/react-table";
 
 import type { PasteResult } from "./data-grid-types";
@@ -149,15 +149,6 @@ export function getRowSelectionMessage(
   return messages.rowsSelected(selectedCount);
 }
 
-export function getIsSameCellValue(a: unknown, b: unknown) {
-  if (Object.is(a, b)) return true;
-  if (getIsEmptyCellValue(a) && getIsEmptyCellValue(b)) return true;
-  if (!Array.isArray(a) || !Array.isArray(b)) return false;
-  return (
-    a.length === b.length && a.every((item, index) => Object.is(item, b[index]))
-  );
-}
-
 export function getSortingKey(sorting: SortingState) {
   return sorting.map(({ id, desc }) => `${id}:${desc ? "d" : "a"}`).join(",");
 }
@@ -231,13 +222,4 @@ function getSortedMessage(sorting: SortDescription[]) {
 
 function pluralize(count: number, noun: string) {
   return `${count.toLocaleString()} ${noun}${count === 1 ? "" : "s"}`;
-}
-
-function getIsEmptyCellValue(value: unknown) {
-  return (
-    value === null ||
-    value === undefined ||
-    value === "" ||
-    (Array.isArray(value) && value.length === 0)
-  );
 }

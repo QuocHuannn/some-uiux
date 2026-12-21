@@ -2,7 +2,8 @@
 /** @registry name="relative-time" type="ui" title="Relative time" description="A timestamp that reads \"3 min ago\" and keeps itself current, with a card on hover or focus that gives the exact time in your zone and any others you list. One shared clock for every timestamp on the page, paused in a hidden tab; hydration-safe." */
 
 /**
- * Adapted from sadmann7/diceui (MIT, © 2024 Sadman Sakib) docs/registry/bases/radix/ui/relative-time-card.tsx @9e4685e.
+ * Adapted from sadmann7/diceui (MIT, © 2024 Sadman Sakib) docs/registry/bases/radix/ui/relative-time-card.tsx @9e4685e;
+ * zone rows that wrap on narrow phones from @f8a0bcd.
  *
  * RelativeTime: the label comes from Intl.RelativeTimeFormat ("now", "12 seconds ago", "yesterday", "in 3 hours"), and after
  * `absoluteAfter` it turns into a short date. Every live timestamp reads one shared clock that ticks once a second while any
@@ -145,12 +146,13 @@ function ZoneRow({ date, zone, label, locale }: { date: number; zone?: string; l
     };
   }, [date, zone, locale]);
   return (
-    <li className="flex items-baseline justify-between gap-3">
+    // On a narrow phone the day and time wrap under the zone instead of cutting its name short.
+    <li className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
       <span className="flex min-w-0 items-baseline gap-1.5">
-        <span className="truncate text-foreground">{label}</span>
+        <span className="min-w-0 text-foreground [overflow-wrap:anywhere]">{label}</span>
         {offset && offset !== label && <span className="flex-none text-[11.5px] text-muted-foreground tabular-nums">{offset}</span>}
       </span>
-      <span className="flex-none text-muted-foreground tabular-nums">
+      <span className="ms-auto flex-none text-muted-foreground tabular-nums">
         {day}
         <span aria-hidden="true"> · </span>
         <span className="sr-only">, </span>
