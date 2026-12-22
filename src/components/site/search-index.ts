@@ -27,6 +27,8 @@ export interface SearchEntry {
   install?: string;
   /** A category page; `description` then says how many pages it holds. */
   group?: boolean;
+  /** A kind of template: a website or an app. */
+  side?: "site" | "app";
   /** A category's page count and first page titles. */
   count?: number;
   titles?: string[];

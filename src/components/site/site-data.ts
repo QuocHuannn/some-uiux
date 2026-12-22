@@ -6,6 +6,7 @@
 import { EXAMPLES, PAGES, RELEASES } from "@/content/index.generated";
 import { loadMeta } from "@/content/loaders.generated";
 import { isDoc, visibleNav, visiblePages } from "@/lib/docs";
+import { kindHref, templateGroups } from "@/lib/templates";
 import type { SearchEntry, SearchIndex } from "./search-index";
 
 export type { SearchEntry, SearchIndex } from "./search-index";
@@ -15,6 +16,8 @@ export interface NavCount {
   label: string;
   href: string;
   count: number;
+  /** A kind of template: a website or an app (the Templates menu's two columns). */
+  side?: "site" | "app";
   /** The first few pages (slug, title, whether it has a gallery picture), for the menu's preview pane. */
   pages?: { slug: string; title: string; picture: boolean }[];
 }
@@ -60,9 +63,30 @@ export async function buildSearchIndex(): Promise<SearchIndex> {
       ...(install ? { install } : {}),
     };
   });
-  // Category pages, so "landing" or "dashboards" also lead to the whole category.
+  // The kinds of template, so "restaurant", "shop" or "crm" lead to the templates for that kind of site.
+  for (const g of templateGroups()) {
+    const pictures = g.items.map((i) => i.slug).filter(hasPicture).slice(0, 4);
+    entries.push({
+      slug: `templates/${g.id}`,
+      href: kindHref(g.id),
+      title: g.label,
+      section: "Templates",
+      category: "",
+      description: `${g.items.length} ${g.items.length === 1 ? "template" : "templates"}: ${g.blurb}`,
+      keywords: g.words,
+      uses: g.words.length,
+      group: true,
+      side: g.side,
+      count: g.items.length,
+      titles: g.items.slice(0, 3).map((i) => i.title),
+      ...(pictures[0] ? { picture: pictures[0] } : {}),
+      ...(pictures.length > 1 ? { pictures } : {}),
+    });
+  }
+  // Category pages, so "forms" or "charts" also lead to the whole category. Templates are listed by kind above.
   for (const s of nav)
     for (const c of s.categories) {
+      if (s.id === "templates") continue;
       if (!c.href.startsWith("/docs/group/")) continue;
       const titles = c.pages.slice(0, 3).map((slug) => PAGES[slug].title);
       const pictures = c.pages.filter(hasPicture).slice(0, 4);
@@ -83,13 +107,14 @@ export async function buildSearchIndex(): Promise<SearchIndex> {
   return { entries, groups: nav.map((s) => s.label), ...(RELEASES[0] ? { release: RELEASES[0].version } : {}) };
 }
 
-/** The template categories, with their page counts and their first four pages for the menu's preview. */
+/** The kinds of template (/templates/<kind>), with their counts and first four templates for the menu's preview. */
 export function templateNav(): NavCount[] {
-  return (visibleNav().find((s) => s.id === "templates")?.categories ?? []).map((c) => ({
-    label: c.label,
-    href: c.href,
-    count: c.pages.length,
-    pages: c.pages.slice(0, 4).map((slug) => ({ slug, title: PAGES[slug].title, picture: hasPicture(slug) })),
+  return templateGroups().map((g) => ({
+    label: g.label,
+    href: kindHref(g.id),
+    count: g.items.length,
+    side: g.side,
+    pages: g.items.slice(0, 4).map((i) => ({ slug: i.slug, title: i.title, picture: hasPicture(i.slug) })),
   }));
 }
 

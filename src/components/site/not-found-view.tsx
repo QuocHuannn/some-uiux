@@ -10,7 +10,8 @@ import { closeMatches, type SearchEntry, type SearchIndex } from "./search-index
 import { SiteFooterView } from "./site-footer-client";
 import type { NavCount, SiteCounts } from "./site-data";
 import { siteFooterColumns } from "./site-links";
-import { SearchOpener, SiteSearch, SiteTopBar, useSearchIndex } from "./site-top-bar";
+import { SiteSearch, SiteTopBar } from "./site-top-bar";
+import { SearchOpener, useSearchIndex } from "./search-state";
 
 /** Shown when nothing is a close match: the first page to read, and two of the kit's centrepieces. */
 const START_HERE = ["introduction", "chat-composer", "agent-plan"];
@@ -56,7 +57,7 @@ function PageCard({ entry }: { entry?: SearchEntry }) {
       </div>
     );
   return (
-    <Link href={`/docs/${entry.slug}`} className={cardLink}>
+    <Link href={entry.href ?? `/docs/${entry.slug}`} className={cardLink}>
       {picture}
       <span className="flex flex-col gap-0.5 p-3">
         <span className="text-[13.5px] font-medium text-foreground">{entry.title}</span>
@@ -187,23 +188,21 @@ export function NotFoundBody() {
   );
 }
 
-/** The template categories, the groups' counts and the newest release's from the search index (the root 404 has no server data of its own). */
+/** The kinds of template, the groups' counts and the newest release's from the search index (the root 404 has no server data of its own). */
 function navOf(index: SearchIndex): { templates: NavCount[]; counts: SiteCounts } {
-  const pages = index.entries.filter((e) => !e.group);
+  const pages = new Map(index.entries.filter((e) => !e.group).map((e) => [e.slug, e]));
   const sum = (section: string) => index.entries.filter((e) => e.group && e.section === section).reduce((n, e) => n + (e.count ?? 0), 0);
   return {
     templates: index.entries
       .filter((e) => e.group && e.section === "Templates")
       .map((e) => ({
         label: e.title,
-        href: `/docs/${e.slug}`,
+        href: e.href ?? `/docs/${e.slug}`,
         count: e.count ?? 0,
-        pages: pages
-          .filter((p) => p.section === "Templates" && p.category === e.title)
-          .slice(0, 4)
-          .map((p) => ({ slug: p.slug, title: p.title, picture: Boolean(p.picture) })),
+        side: e.side,
+        pages: (e.pictures ?? (e.picture ? [e.picture] : [])).map((slug) => ({ slug, title: pages.get(slug)?.title ?? slug, picture: true })),
       })),
-    counts: { components: sum("Components"), blocks: sum("Blocks"), templates: sum("Templates"), new: pages.filter((p) => p.isNew).length },
+    counts: { components: sum("Components"), blocks: sum("Blocks"), templates: sum("Templates"), new: [...pages.values()].filter((p) => p.isNew).length },
   };
 }
 

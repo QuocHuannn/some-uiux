@@ -10,6 +10,8 @@ import { installCommand } from "@/lib/handoff";
 export const metadata: Metadata = {
   title: "Gallery",
   description: "Every component, block and template on one page, each with a live preview.",
+  // The filters live in the query string: every filtered address is this page.
+  alternates: { canonical: "/docs/gallery" },
 };
 
 /**

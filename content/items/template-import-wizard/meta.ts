@@ -6,7 +6,7 @@ const meta: ItemMeta = {
   description: "A spreadsheet into the CRM, on its App Shell: upload, map columns, review problems and duplicates, set owners, confirm, then a real job with progress, a result with an error file, and an undo that tells you what it will do.",
   section: "Templates",
   category: "CRM apps",
-  usedFor: [],
+  usedFor: ["Importing contacts from a spreadsheet", "Column mapping with duplicate review", "Moving a team from spreadsheets to a CRM", "A long import job with progress and undo"],
   examples: [
     {
       title: "Import Wizard",

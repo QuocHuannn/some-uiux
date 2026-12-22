@@ -21,6 +21,7 @@ const eslintConfig = defineConfig([
     "public/r/**",
     "content/index.generated.ts",
     "content/examples.generated.tsx",
+    "content/examples.generated/**",
   ]),
 ]);
 

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NextLink } from "./next-link";
 import { PicFallback, Thumb } from "@/components/landing/wall/thumb";
 import { cn } from "@/lib/some-uiux/utils";
 
@@ -63,6 +63,9 @@ const CSS = `
 }
 .su-pc-f .su-pc-t { font-size: 16px; letter-spacing: -0.01em; }
 .su-pc-f .su-pc-d { -webkit-line-clamp: 3; }
+@container (min-width: 56rem) {
+  .su-pc-f .su-pc-d { -webkit-line-clamp: 6; }
+}
 .su-pc-u { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .su-pc-u > span { border-radius: 999px; background: color-mix(in oklab, var(--foreground) 6%, transparent); padding: 2px 9px; font-size: 12px; line-height: 18px; color: var(--muted-foreground); }
 @media (prefers-reduced-motion: reduce) {
@@ -86,7 +89,7 @@ export function PageCard({ item, featured = false, priority = false }: { item: C
       <style href="su-page-card" precedence="default">
         {CSS}
       </style>
-      <Link href={`/docs/${slug}`} prefetch={false} className="su-pc">
+      <NextLink href={`/docs/${slug}`} className="su-pc">
         {n !== null && (
           <span className="su-pc-pic">
             <Thumb slug={slug} n={n} small={!featured} priority={priority} fallback={<PicFallback category={category} />} />
@@ -112,7 +115,7 @@ export function PageCard({ item, featured = false, priority = false }: { item: C
             </span>
           )}
         </span>
-      </Link>
+      </NextLink>
     </li>
   );
 }

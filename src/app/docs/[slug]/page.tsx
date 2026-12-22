@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: PageProps<"/docs/[slug]">): P
   if (!page) return {};
   const { title, description } = page;
   // openGraph replaces the layout's whole object, so it carries the site name and picture again.
-  return { title, description, openGraph: { type: "article", siteName: SITE_NAME, url: `/docs/${page.slug}`, title, description, images: [SOCIAL_IMAGE] } };
+  return { title, description, alternates: { canonical: `/docs/${page.slug}` }, openGraph: { type: "article", siteName: SITE_NAME, url: `/docs/${page.slug}`, title, description, images: [SOCIAL_IMAGE] } };
 }
 
 export default async function DocsPage({ params }: PageProps<"/docs/[slug]">) {

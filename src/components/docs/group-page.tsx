@@ -1,8 +1,9 @@
-import Link from "next/link";
 import { DocsLayout } from "@/components/ui/some-uiux/blocks/docs/docs-layout";
 import { DocsPageHeader } from "@/components/ui/some-uiux/blocks/docs/docs-page-header";
 import type { PageEntry } from "@/content/index.generated";
-import type { VisibleGroup } from "@/lib/docs";
+import { visibleNav, type VisibleGroup } from "@/lib/docs";
+import { TEMPLATES_HREF } from "@/lib/templates";
+import { NextLink } from "./next-link";
 import { PageCard } from "./page-card";
 import { toCard } from "./page-card-data";
 
@@ -15,7 +16,7 @@ const SECTION_PREVIEW = 6;
  */
 function CardGrid({ pages, eager = false, label }: { pages: PageEntry[]; eager?: boolean; label?: string }) {
   const featured = pages.length > 2 && toCard(pages[0]).n !== null;
-  const cards = pages.map((p, i) => (featured && i === 0 ? { ...toCard(p), usedFor: p.usedFor.slice(0, 3) } : toCard(p)));
+  const cards = pages.map((p, i) => (featured && i === 0 ? { ...toCard(p, 420), usedFor: p.usedFor.slice(0, 3) } : toCard(p)));
   return (
     <div className="@container">
       <ul aria-label={label} className="grid grid-flow-row-dense gap-4 @xl:grid-cols-2 @4xl:grid-cols-3">
@@ -43,10 +44,12 @@ function Arrow() {
 export function GroupPage({ group }: { group: VisibleGroup }) {
   const sections = group.childGroups;
   const total = sections.length ? sections.reduce((n, c) => n + c.pages.length, 0) : group.pages.length;
+  const inTemplates = visibleNav().some((s) => s.id === "templates" && s.categories.some((c) => c.id === group.slug));
+  const parent = inTemplates ? { label: "Templates", href: TEMPLATES_HREF } : group.parent && { label: group.parent.title, href: `/docs/group/${group.parent.slug}` };
   return (
     <DocsLayout width="wide">
       <div className="flex min-w-0 flex-col gap-10">
-        <DocsPageHeader title={group.title} lead={`${group.description} ${total} page${total === 1 ? "" : "s"}.`} breadcrumb={group.parent ? [{ label: group.parent.title, href: `/docs/group/${group.parent.slug}` }, { label: group.title }] : undefined} />
+        <DocsPageHeader title={group.title} lead={`${group.description} ${total} page${total === 1 ? "" : "s"}.`} breadcrumb={parent ? [parent, { label: group.title }] : undefined} />
         {sections.length > 0 ? (
           <>
             {sections.length > 3 && (
@@ -74,33 +77,33 @@ export function GroupPage({ group }: { group: VisibleGroup }) {
                   <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-b pb-3">
                     <div className="flex min-w-0 flex-col gap-1">
                       <h2 id={c.slug} className="scroll-mt-24 text-[19px] font-semibold tracking-tight">
-                        <Link href={`/docs/group/${c.slug}`} className="hover:underline hover:underline-offset-4 focus-visible:rounded-sm focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring">
+                        <NextLink href={`/docs/group/${c.slug}`} className="hover:underline hover:underline-offset-4 focus-visible:rounded-sm focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring">
                           {c.title}
-                        </Link>
+                        </NextLink>
                         <span className="ml-2 text-[13px] font-normal text-muted-foreground tabular-nums">{c.pages.length}</span>
                       </h2>
                       <p className="max-w-[72ch] text-[13.5px] leading-snug text-muted-foreground">{c.description}</p>
                     </div>
                     {more > 0 && (
-                      <Link
+                      <NextLink
                         href={`/docs/group/${c.slug}`}
                         className="group/more inline-flex h-8 flex-none items-center gap-1.5 rounded-lg px-2 text-[13px] font-medium text-foreground hover:bg-muted focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:h-10"
                       >
                         View all {c.pages.length}
                         <span className="sr-only"> in {c.title}</span>
                         <Arrow />
-                      </Link>
+                      </NextLink>
                     )}
                   </div>
                   <CardGrid pages={c.pages.slice(0, SECTION_PREVIEW)} eager={i === 0} label={c.title} />
                   {more > 0 && (
-                    <Link
+                    <NextLink
                       href={`/docs/group/${c.slug}`}
                       className="group/more inline-flex h-10 items-center justify-center gap-1.5 self-start rounded-xl border border-dashed px-4 text-[13px] text-muted-foreground transition-colors hover:border-solid hover:bg-muted/50 hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring"
                     >
                       {more} more in {c.title}
                       <Arrow />
-                    </Link>
+                    </NextLink>
                   )}
                 </section>
               );

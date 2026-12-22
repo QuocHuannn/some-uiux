@@ -15,8 +15,11 @@ const EMPTY: ReadonlySet<string> = new Set();
 const listeners = new Set<() => void>();
 let raw: string | null = null;
 let cached: ReadonlySet<string> = EMPTY;
+/** The browser refused to store the list: it lives in `cached` until the page is left. */
+let memoryOnly = false;
 
 function snapshot(): ReadonlySet<string> {
+  if (memoryOnly) return cached;
   let now: string | null = null;
   try {
     now = localStorage.getItem(KEY);
@@ -52,25 +55,45 @@ export function useSaved(): ReadonlySet<string> {
   return useSyncExternalStore(subscribe, snapshot, () => EMPTY);
 }
 
-/** Saves or forgets an item; a browser that refuses storage keeps nothing. */
+/** Saves or forgets an item; a browser that refuses storage keeps the list for this visit only. */
 export function toggleSaved(slug: string) {
   const next = new Set(snapshot());
   if (next.has(slug)) next.delete(slug);
   else next.add(slug);
   try {
     localStorage.setItem(KEY, JSON.stringify([...next]));
+    memoryOnly = false;
   } catch {
-    return;
+    memoryOnly = true;
+    cached = next;
   }
   for (const l of listeners) l();
 }
 
 /**
  * A heart that saves the item in this browser: a toggle button (aria-pressed) named after the item. `className`
- * places it; it is not inside the item's link (a button in a link is not allowed), so put it beside or over the card.
+ * places it; `labelled` draws it as a button with the word beside the heart, for a page's own actions. It is not inside the item's link (a button in a link is not allowed), so put it beside or over the card.
  */
-export function SaveButton({ slug, title, className }: { slug: string; title: string; className?: string }) {
+export function SaveButton({ slug, title, labelled = false, className }: { slug: string; title: string; labelled?: boolean; className?: string }) {
   const on = useSaved().has(slug);
+  if (labelled)
+    return (
+      <button
+        type="button"
+        aria-pressed={on}
+        aria-label={`Save ${title}`}
+        title="Kept in this browser. Find it under Saved in the gallery or the search."
+        onClick={() => toggleSaved(slug)}
+        className={cn("inline-flex h-8 flex-none items-center gap-1.5 rounded-lg border bg-card px-2.5 text-[13px] font-medium transition-colors duration-(--su-dur-fast) hover:bg-muted/60 pointer-coarse:h-10", FOCUS, className)}
+      >
+        <Heart aria-hidden="true" className={cn("size-3.5", on ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground")} fill={on ? "currentColor" : "none"} />
+        {/* Both words hold the width, so saving moves nothing beside it. */}
+        <span aria-hidden="true" className="grid text-left">
+          <span className={cn("col-start-1 row-start-1", on && "invisible")}>Save</span>
+          <span className={cn("col-start-1 row-start-1", !on && "invisible")}>Saved</span>
+        </span>
+      </button>
+    );
   return (
     <button
       type="button"

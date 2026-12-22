@@ -145,7 +145,7 @@ export function ToggleChip({ on, onChange, children, count, icon, className }: {
  * The gallery's search box: a search icon, a styled clear button in place of the browser's own, Escape clears, and
  * "/" anywhere on the page (outside a text field) focuses it.
  */
-export function SearchField({ value, onChange, placeholder, inputRef, className }: { value: string; onChange: (value: string) => void; placeholder: string; inputRef: RefObject<HTMLInputElement | null>; className?: string }) {
+export function SearchField({ value, onChange, placeholder, inputRef, label = "Search the gallery", className }: { value: string; onChange: (value: string) => void; placeholder: string; /** Accessible name. */ label?: string; inputRef: RefObject<HTMLInputElement | null>; className?: string }) {
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
@@ -176,7 +176,7 @@ export function SearchField({ value, onChange, placeholder, inputRef, className 
           }
         }}
         placeholder={placeholder}
-        aria-label="Search the gallery"
+        aria-label={label}
         className={cn(
           "h-8 w-full rounded-lg border bg-background pr-9 pl-8 text-[13px] transition-[border-color,box-shadow] duration-(--su-dur-fast) outline-none placeholder:text-muted-foreground pointer-coarse:h-10 pointer-coarse:text-base",
           "focus-visible:border-foreground/40 focus-visible:ring-3 focus-visible:ring-ring/25",

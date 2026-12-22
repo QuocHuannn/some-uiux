@@ -6,7 +6,7 @@ const meta: ItemMeta = {
   description: "A whole chat screen: conversations with ⌘K search, a thread with thinking and answers, model picker, approvals inline, a side panel and a composer. It folds into sheets on narrow screens.",
   section: "Templates",
   category: "Chat apps",
-  usedFor: [],
+  usedFor: ["A whole chat app or AI assistant", "Internal assistant with cited answers", "Chat history with search beside the thread", "Agents that ask for approval inside a chat"],
   examples: [
     {
       title: "Chat App",

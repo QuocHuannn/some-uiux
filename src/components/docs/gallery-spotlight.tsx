@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Copy, Play, Square } from "lucide-react";
 import { buttonClass } from "@/components/ui/some-uiux/button";
 import { loadFrames, PicFallback, Thumb, ThumbClip, type ThumbFrame } from "@/components/landing/wall/thumb";
 import { cn } from "@/lib/utils";
 import { FOCUS } from "./gallery-controls";
+import { NextLink } from "./next-link";
 
 export interface SpotlightItem {
   slug: string;
@@ -91,16 +91,17 @@ export function GallerySpotlight({ spotlight, theme }: { spotlight: Spotlight; t
         </button>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-3 p-4 sm:p-5 md:p-7">
+      <div className="flex min-w-0 flex-col gap-3 p-4 sm:p-5 lg:p-7">
         <p className="text-[12px] font-semibold tracking-wide text-muted-foreground uppercase">
           Spotlight · New in {spotlight.version}
         </p>
         <h2 className="flex items-center gap-2 text-[22px] leading-tight font-semibold tracking-tight md:text-[26px]">
           <span className="min-w-0">{item.title}</span>
         </h2>
-        <p className="line-clamp-2 max-w-[60ch] text-[14px] leading-relaxed text-muted-foreground sm:line-clamp-3">{item.description}</p>
+        <p className="line-clamp-2 max-w-[60ch] text-[14px] leading-relaxed text-muted-foreground lg:line-clamp-3">{item.description}</p>
         {item.install && (
-          <div className="mt-1 flex max-w-[60ch] min-w-0 items-center gap-1 rounded-lg border bg-muted/50 py-1 pr-1 pl-3">
+          // A phone gets the picture, the name and Open: the command is on the item's page.
+          <div className="mt-1 hidden sm:flex max-w-[60ch] min-w-0 items-center gap-1 rounded-lg border bg-muted/50 py-1 pr-1 pl-3">
             <code className="min-w-0 flex-1 truncate font-mono text-[12px] text-foreground" title={item.install}>
               {item.install}
             </code>
@@ -115,10 +116,10 @@ export function GallerySpotlight({ spotlight, theme }: { spotlight: Spotlight; t
           </div>
         )}
         <div className="mt-auto flex items-center gap-3 pt-1 sm:pt-2">
-          <Link href={`/docs/${item.slug}`} className={buttonClass("primary", "sm", false, "min-w-0 gap-1.5")}>
+          <NextLink href={`/docs/${item.slug}`} className={buttonClass("primary", "sm", false, "min-w-0 gap-1.5")}>
             Open<span className="max-sm:sr-only"> {item.title}</span>
             <ArrowRight aria-hidden="true" className="size-3.5" />
-          </Link>
+          </NextLink>
           {items.length > 1 && (
             <div className="ml-auto flex items-center gap-1">
               <button type="button" aria-label="Previous highlight" onClick={() => go(-1)} className={cn("grid size-8 place-items-center rounded-full border transition-colors hover:bg-muted pointer-coarse:size-10", FOCUS)}>

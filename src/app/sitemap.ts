@@ -1,23 +1,54 @@
+import fs from "node:fs";
+import path from "node:path";
 import type { MetadataRoute } from "next";
-import { visibleGroupSlugs, visiblePages } from "@/lib/docs";
+import { RELEASES } from "@/content/index.generated";
+import { getGroup, isDoc, visibleGroupSlugs, visiblePages } from "@/lib/docs";
 import { SITE_URL } from "@/lib/site";
+import { kindHref, templateGroups, TEMPLATES_HREF } from "@/lib/templates";
 import { listFlows } from "./flows/_lib/data";
 
 // Written once at build time (a static file in the export).
 export const dynamic = "force-static";
 
+/**
+ * When each item last changed, by the changelog: the date of the newest release with a line about it ("- **Slider**
+ * `slider` takes …", under Added, Changed or Fixed). An item no line names has no date;
+ * neither has a prose page, whose edits the changelog does not record.
+ */
+function changedOn(): Map<string, string> {
+  const out = new Map<string, string>();
+  let date: string | undefined;
+  for (const line of fs.readFileSync(path.join(process.cwd(), "CHANGELOG.md"), "utf8").split("\n")) {
+    if (line.startsWith("## ")) date = line.match(/^## \S+ \((\d{4}-\d{2}-\d{2})\)/)?.[1];
+    // Newest release first, so the first date found stands.
+    else if (date && line.startsWith("- ")) for (const [, slug] of line.matchAll(/\*\*[^*]+\*\* `([a-z0-9-]+)`/g)) if (!out.has(slug)) out.set(slug, date);
+  }
+  return out;
+}
+
+/** `lastmod` only where the changelog says it: an item's last line, a category's newest item, a release for What's new. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const paths = [
-    "/",
-    "/docs/gallery",
-    "/docs/whats-new",
-    "/flows",
-    "/wallpapers",
-    "/sponsor",
-    "/privacy",
-    ...visiblePages().map((p) => `/docs/${p.slug}`),
-    ...visibleGroupSlugs().map((g) => `/docs/group/${g}`),
-    ...(await listFlows()).map((f) => `/flows/${f.slug}`),
+  const changed = changedOn();
+  const added = new Map(RELEASES.flatMap((r) => r.added.map((slug) => [slug, r.date] as const)));
+  // Lists of items change when one is added.
+  const newest = (slugs: string[]) => slugs.map((s) => added.get(s)).reduce((a, b) => (b && (!a || b > a) ? b : a), undefined);
+  const pages = visiblePages();
+  const entries: [path: string, lastmod?: string][] = [
+    ["/"],
+    [TEMPLATES_HREF],
+    ...templateGroups().map((g): [string] => [kindHref(g.id)]),
+    ["/docs/gallery", newest(pages.map((p) => p.slug))],
+    ["/docs/whats-new", RELEASES[0]?.date],
+    ["/flows"],
+    ["/wallpapers"],
+    ["/sponsor"],
+    ["/privacy"],
+    ...pages.map((p): [string, string?] => [`/docs/${p.slug}`, isDoc(p) ? undefined : changed.get(p.slug)]),
+    ...visibleGroupSlugs().map((g): [string, string?] => {
+      const group = getGroup(g);
+      return [`/docs/group/${g}`, newest([...(group?.pages ?? []), ...(group?.childGroups.flatMap((c) => c.pages) ?? [])].map((p) => p.slug))];
+    }),
+    ...(await listFlows()).map((f): [string] => [`/flows/${f.slug}`]),
   ];
-  return paths.map((p) => ({ url: `${SITE_URL}${p}` }));
+  return entries.map(([p, lastModified]) => ({ url: `${SITE_URL}${p}`, ...(lastModified ? { lastModified } : {}) }));
 }

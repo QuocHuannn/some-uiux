@@ -6,7 +6,7 @@ const meta: ItemMeta = {
   description: "A whole operations page on one run, now the Agent Ops template under its original name: overview with the live graph, the trace with an agent rail, and the budget beside the board.",
   section: "Templates",
   category: "Agent ops",
-  usedFor: [],
+  usedFor: ["An operations page for one agent run", "Live view of a run with its graph, cost and board", "Internal console for an agent team"],
   examples: [
     {
       title: "Agent Ops Dashboard",

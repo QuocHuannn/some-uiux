@@ -1,8 +1,8 @@
 import type { FooterLinkColumn } from "@/components/ui/some-uiux/blocks/marketing/footer-parts";
 import { ISSUES_URL, REPO_URL, SUPPORT_EMAIL } from "@/lib/site";
 
-/** Where "All templates" leads, from the header menu and the footer: the gallery, showing the Templates section only. */
-export const ALL_TEMPLATES_HREF = "/docs/gallery?section=templates";
+/** Where "All templates" leads, from the header menu and the footer: the templates by kind of site. */
+export const ALL_TEMPLATES_HREF = "/templates";
 
 /**
  * The footer's columns: the kit's groups (with their counts once known; with no templates there is no Templates

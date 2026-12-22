@@ -7,7 +7,7 @@ const meta: ItemMeta = {
     "A landing page for a house rented by the week, set like an architect's sheet. A serif masthead sits beside an ink floor plan that tips up into a model with its walls raised, with a numbered pin to pick each room. A section through the house follows the sun through the glass and the tide up the bank for any hour of three seasons, and the stay form books a week and confirms it.",
   section: "Templates",
   category: "Landing pages",
-  usedFor: ["A holiday house, cabin or apartment rented by the week", "An architecture practice showing one project", "Any place whose plan is the selling point"],
+  usedFor: ["A holiday house, cabin or apartment rented by the week", "A guesthouse or small hotel with a few rooms", "An architecture practice showing one project", "Any place whose plan is the selling point"],
   examples: [{ title: "Floorplan Landing", controls: [], registry: ["template-floorplan-landing"] }],
   registry: ["template-floorplan-landing"],
   props: [

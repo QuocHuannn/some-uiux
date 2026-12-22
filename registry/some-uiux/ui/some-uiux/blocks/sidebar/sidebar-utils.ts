@@ -142,7 +142,7 @@ function collect(nodes: SidebarNode[], pick: (n: SidebarNode) => boolean): strin
 
 /** localStorage read that survives private mode and bad JSON. */
 export function loadJSON<T>(key: string | undefined, fallback: T): T {
-  if (!key || typeof localStorage === "undefined") return fallback;
+  if (!key || typeof window === "undefined") return fallback;
   try {
     const raw = localStorage.getItem(key);
     return raw == null ? fallback : (JSON.parse(raw) as T);
@@ -152,7 +152,7 @@ export function loadJSON<T>(key: string | undefined, fallback: T): T {
 }
 
 export function saveJSON(key: string | undefined, value: unknown) {
-  if (!key || typeof localStorage === "undefined") return;
+  if (!key || typeof window === "undefined") return;
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {

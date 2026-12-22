@@ -6,7 +6,7 @@ const meta: ItemMeta = {
   description: "A whole operations page for one run: the overview, the trace with its agent rail, and the budget beside the board, each under its own heading with room to breathe.",
   section: "Templates",
   category: "Agent ops",
-  usedFor: [],
+  usedFor: ["An operations page for one agent run, section by section", "Trace review after a run", "Run budget beside its task board"],
   examples: [
     {
       title: "Agent Ops Template",

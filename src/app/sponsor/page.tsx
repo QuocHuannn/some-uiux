@@ -60,7 +60,7 @@ export default function SponsorPage() {
               Keep the kit growing.
             </h1>
             <p className="max-w-[54ch] text-[15.5px] leading-7 text-muted-foreground text-pretty">
-              some-uiux is free and open source: every component, block, template and flow, under the MIT licence, with nothing held back. If this kit saves you time, you can buy me a coffee. It pays for the hours that go into keeping it working and making it bigger.
+              some-uiux is free and open source: every component, block, template and flow, under the MIT licence, with no paid tier. If this kit saves you time, you can buy me a coffee. It pays for the hours that go into keeping it working and making it bigger.
             </p>
             <div className="flex flex-wrap gap-2">
               <External href={SPONSORS_URL} className={cn(BUTTON, "bg-foreground text-background hover:bg-foreground/85")}>

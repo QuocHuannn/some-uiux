@@ -6,7 +6,7 @@ const meta: ItemMeta = {
   description: "A landing page for a Mac notch utility for AI agents: a CSS laptop in the hero with a live Notch Island cycling through a run, an approval and a finished task, then one feature per scene, pricing, FAQ and a download call to action.",
   section: "Templates",
   category: "Landing pages",
-  usedFor: [],
+  usedFor: ["A Mac notch or menu bar app's launch page", "A landing page with the product running live in the hero", "One feature per scene, each a state of the app"],
   examples: [
     {
       title: "Notch App Landing",

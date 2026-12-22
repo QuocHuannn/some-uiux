@@ -1,9 +1,9 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { DocsHelpCard, DocsLayout, DocsPager } from "@/components/ui/some-uiux/blocks/docs/docs-layout";
 import { DocsPageHeader, type DocsPageLink } from "@/components/ui/some-uiux/blocks/docs/docs-page-header";
 import { DocsToc } from "@/components/ui/some-uiux/blocks/docs/docs-toc";
 import { slugify, type TocItem } from "@/components/ui/some-uiux/blocks/docs/docs-utils";
+import { TemplateCard } from "@/components/templates/template-card";
 import { Tooltip } from "@/components/ui/some-uiux/tooltip";
 import { PicFallback, Thumb } from "@/components/landing/wall/thumb";
 import { Example } from "@/content/examples.generated";
@@ -13,6 +13,7 @@ import type { ExampleMeta } from "@/content/types";
 import { categoryOf, isDoc, neighbours, type Neighbour } from "@/lib/docs";
 import { exampleSource } from "@/lib/page-markdown";
 import { ISSUES_URL, REPO_URL, SITE_URL } from "@/lib/site";
+import { kindHref, kindOf, templateGroups, TEMPLATES_HREF, type TemplateItem } from "@/lib/templates";
 import { cn } from "@/lib/utils";
 import registry from "../../../registry.json";
 import { CopyPage } from "./copy-page";
@@ -21,9 +22,10 @@ import { ExampleCard, PreviewPending } from "./example-card";
 import type { HeroStageKind } from "./hero-stage";
 import { InstallBlock, InstallChip } from "./install-block";
 import { Inline } from "./inline";
-import { PhoneLead } from "./phone-lead";
+import { FoldedText, PhoneLead } from "./phone-lead";
 import { PropsTable } from "./props-table";
 import { TemplateShowcase } from "./template-showcase";
+import { SaveButton } from "./gallery-saved";
 
 const H2 = ({ id, children }: { id: string; children: ReactNode }) => (
   <h2 id={id} className="scroll-mt-24 text-[22px] font-semibold tracking-[-0.01em]">
@@ -144,6 +146,18 @@ function UseCard({ title, icon, tone, points }: { title: string; icon: ReactNode
   );
 }
 
+/** Templates to look at next: the rest of this one's kind, filled up from its side (websites or apps) to three. */
+function relatedTemplates(slug: string): TemplateItem[] {
+  const kind = kindOf(slug);
+  if (!kind) return [];
+  const others = kind.items.filter((i) => i.slug !== slug);
+  // After this one in its kind, so walking from page to page goes through all of them.
+  const at = kind.items.findIndex((i) => i.slug === slug);
+  const same = [...others.slice(at), ...others.slice(0, at)].slice(0, 3);
+  const near = templateGroups().filter((g) => g.side === kind.side && g.id !== kind.id).map((g) => g.items[0]);
+  return [...same, ...near].slice(0, 3);
+}
+
 export async function ItemPage({ slug }: { slug: string }) {
   const page = PAGES[slug];
   const meta = (await loadMeta[slug]()).default;
@@ -153,6 +167,9 @@ export async function ItemPage({ slug }: { slug: string }) {
   const afterProps = meta.notes.filter((n) => n.title !== "Usage");
   const hasInstall = !isDoc(page) && meta.registry.length > 0;
   const isTemplate = meta.section === "Templates";
+  // Templates are found by the kind of site they are for (/templates), not by their sidebar category.
+  const kind = isTemplate ? kindOf(slug) : undefined;
+  const related = isTemplate ? relatedTemplates(slug) : [];
 
   const ported = EXAMPLES[slug] ?? [];
   const slots: Slot[] = meta.examples
@@ -164,15 +181,16 @@ export async function ItemPage({ slug }: { slug: string }) {
   // A template shows its first example as the page's showcase; the rest (if any) follow as usual.
   const showcase = isTemplate ? slots.find((s) => s.entry) : undefined;
   const listed = showcase ? slots.filter((s) => s !== showcase) : slots;
-  // The rest of this page's category, one filter away in the gallery.
-  const moreLike = category ? (
-    <Link
-      href={`/docs/gallery?cat=${encodeURIComponent(category.id)}`}
+  // The rest of this page's category, one filter away in the gallery; a template's kind has a page.
+  const moreHref = kind ? kindHref(kind.id) : category && `/docs/gallery?cat=${encodeURIComponent(category.id)}`;
+  const moreLike = moreHref ? (
+    <NextLink
+      href={moreHref}
       className="inline-flex min-h-10 w-fit items-center gap-1.5 rounded-md text-[13px] font-medium text-muted-foreground underline-offset-4 transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:text-foreground hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11"
     >
-      More like this in {category.label}
+      More like this in {kind?.label ?? category?.label}
       <span aria-hidden="true">→</span>
-    </Link>
+    </NextLink>
   ) : null;
   const builtFrom = meta.worksWith.map((w) => ({ ...w, ok: Boolean(PAGES[w.slug]) }));
 
@@ -204,15 +222,31 @@ export async function ItemPage({ slug }: { slug: string }) {
   // under the first preview (a page with no preview keeps them under the title).
   const hasPreview = Boolean(showcase?.entry) || listed.length > 0;
   const copyPage = <CopyPage slug={slug} sourceUrl={sourceOf(meta.registry[0])} />;
+  const save = !isDoc(page) && <SaveButton slug={slug} title={meta.title} labelled />;
   const phoneMeta = hasPreview ? (
     <div className="flex flex-col gap-3 sm:hidden">
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         {hasInstall && <InstallChip name={meta.registry[0]} siteUrl={SITE_URL} className="min-w-0" />}
         {copyPage}
+        {save}
       </div>
       {meta.usedFor.length > 0 && <UsedForDisclosure items={meta.usedFor} />}
     </div>
   ) : null;
+
+  const usedFor = meta.usedFor.length > 0 && (
+    <div className={cn("flex flex-wrap items-baseline gap-x-3 gap-y-1.5", hasPreview && "max-sm:hidden")}>
+      <span className="text-[12.5px] font-medium">Used for</span>
+      <ul aria-label="Used for" className="contents">
+        {meta.usedFor.map((u) => (
+          <li key={u} className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground">
+            <span aria-hidden="true" className="size-1 rounded-full bg-muted-foreground/45" />
+            {u}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 
   return (
     <DocsLayout
@@ -253,8 +287,14 @@ export async function ItemPage({ slug }: { slug: string }) {
           <DocsPageHeader
             title={meta.title}
             // About three phone lines (15px on a 350px column) and more: clamped there, with Read more.
-            lead={<PhoneLead text={meta.description} clamp={hasPreview && meta.description.length > 150} />}
-            breadcrumb={[...(category ? [{ label: category.label, href: category.href }] : []), { label: meta.title }]}
+            // A template's lead is cut at every width: its first screen is the live template.
+            lead={
+              showcase?.entry && meta.description.length > 170 ? <FoldedText text={meta.description} lines={2} /> : <PhoneLead text={meta.description} clamp={hasPreview && meta.description.length > 150} />
+            }
+            breadcrumb={[
+              ...(kind ? [{ label: "Templates", href: TEMPLATES_HREF }, { label: kind.label, href: kindHref(kind.id) }] : category ? [{ label: category.label, href: category.href }] : []),
+              { label: meta.title },
+            ]}
             prev={pagerLink(prev)}
             next={pagerLink(next)}
             linkAs={NextLink}
@@ -263,20 +303,9 @@ export async function ItemPage({ slug }: { slug: string }) {
           <div className={cn("flex min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap", hasPreview && "max-sm:hidden")}>
             {hasInstall && <InstallChip name={meta.registry[0]} siteUrl={SITE_URL} className="min-w-0 sm:max-w-[min(100%,36rem)]" />}
             {copyPage}
+            {save}
           </div>
-          {meta.usedFor.length > 0 && (
-            <div className={cn("flex flex-wrap items-baseline gap-x-3 gap-y-1.5", hasPreview && "max-sm:hidden")}>
-              <span className="text-[12.5px] font-medium">Used for</span>
-              <ul aria-label="Used for" className="contents">
-                {meta.usedFor.map((u) => (
-                  <li key={u} className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground">
-                    <span aria-hidden="true" className="size-1 rounded-full bg-muted-foreground/45" />
-                    {u}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          {!showcase?.entry && usedFor}
         </div>
 
         {showcase?.entry && (
@@ -285,13 +314,14 @@ export async function ItemPage({ slug }: { slug: string }) {
               <Example id={`${slug}/${showcase.entry.file}`} />
             </TemplateShowcase>
             {phoneMeta}
+            {usedFor}
             {builtFrom.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">
                 <span className="mr-1 text-[12.5px] font-medium">Built from</span>
                 {builtFrom.map((w) =>
                   w.ok ? (
                     <Tooltip key={w.slug} content={w.note}>
-                      <Link
+                      <NextLink
                         href={`/docs/${w.slug}`}
                         className="inline-flex h-8 items-center gap-1.5 rounded-full border bg-card px-3 text-[13px] transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring pointer-coarse:h-10"
                       >
@@ -299,7 +329,7 @@ export async function ItemPage({ slug }: { slug: string }) {
                         <span aria-hidden="true" className="text-muted-foreground">
                           →
                         </span>
-                      </Link>
+                      </NextLink>
                     </Tooltip>
                   ) : (
                     <span key={w.slug} className="inline-flex h-8 items-center rounded-full border border-dashed px-3 text-[13px] text-muted-foreground">
@@ -416,12 +446,12 @@ export async function ItemPage({ slug }: { slug: string }) {
                 return (
                   <li key={w.slug}>
                     {w.ok ? (
-                      <Link
+                      <NextLink
                         href={`/docs/${w.slug}`}
                         className="group flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-[border-color,box-shadow] duration-(--su-dur-fast) ease-(--su-ease-out) hover:border-foreground/20 hover:shadow-[0_10px_28px_-18px_rgb(0_0_0/0.35)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:[&_img]:transition-transform motion-safe:[&_img]:duration-(--su-dur-slow) motion-safe:[&_img]:ease-(--su-ease-out) motion-safe:hover:[&_img]:scale-[1.03]"
                       >
                         {body}
-                      </Link>
+                      </NextLink>
                     ) : (
                       <div className="flex h-full flex-col overflow-hidden rounded-xl border bg-card">{body}</div>
                     )}
@@ -452,6 +482,25 @@ export async function ItemPage({ slug }: { slug: string }) {
               {meta.whenToUse.length > 0 && <UseCard title="Use it for" icon={CHECK} tone="bg-emerald-500/12 text-emerald-700 dark:text-emerald-400" points={meta.whenToUse} />}
               {meta.whenNotToUse.length > 0 && <UseCard title="Reach for something else" icon={CROSS} tone="bg-rose-500/12 text-rose-700 dark:text-rose-400" points={meta.whenNotToUse} />}
             </div>
+          </section>
+        )}
+
+        {related.length > 0 && (
+          <section aria-labelledby="more-templates" className="flex flex-col gap-4 border-t pt-8">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h2 id="more-templates" data-toc="false" className="text-[22px] font-semibold tracking-[-0.01em]">
+                More templates
+              </h2>
+              <NextLink href={TEMPLATES_HREF} className="inline-flex min-h-8 items-center gap-1.5 rounded-md text-[13.5px] font-medium underline-offset-4 hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11">
+                Every kind of site
+                <span aria-hidden="true">→</span>
+              </NextLink>
+            </div>
+            <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
+              {related.map((t, i) => (
+                <TemplateCard key={t.slug} item={t} className={i === 2 ? "sm:max-xl:hidden" : undefined} />
+              ))}
+            </ul>
           </section>
         )}
       </article>

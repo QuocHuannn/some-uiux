@@ -13,7 +13,7 @@ import { ALL_TEMPLATES_HREF } from "@/components/site/site-links";
 const SECTIONS: { id: string; href: string; description?: string }[] = [
   { id: "components", href: "/docs/group/components" },
   { id: "blocks", href: "/docs/group/blocks" },
-  // Templates has no section page; its whole set is one filter away in the gallery.
+  // Templates has a page of its own, by kind of site.
   { id: "templates", href: ALL_TEMPLATES_HREF, description: "Whole screens built from the blocks: landing pages, dashboards, admin, mail, chat and agent apps, ready to adapt." },
 ];
 

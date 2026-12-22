@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { NextLink } from "@/components/docs/next-link";
 import type { CardItem } from "@/components/docs/page-card";
 import { PicFallback, Thumb } from "@/components/landing/wall/thumb";
 import { cn } from "@/lib/some-uiux/utils";
@@ -115,10 +115,9 @@ export function ReleaseReel({ items, label, total, eager = false }: { items: Car
         className="-mx-1 flex snap-x snap-mandatory scroll-px-1 gap-4 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-3 [scrollbar-width:none] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-scrollbar]:hidden"
       >
         {items.map((it, i) => (
-          <Link
+          <NextLink
             key={it.slug}
             href={`/docs/${it.slug}`}
-            prefetch={false}
             data-reel-card=""
             className={cn(
               "group/reel w-[82%] flex-none snap-start rounded-[18px] bg-foreground/[0.03] p-1 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_8%,transparent)] sm:w-[360px] lg:w-[420px]",
@@ -139,7 +138,7 @@ export function ReleaseReel({ items, label, total, eager = false }: { items: Car
                 <span className="truncate text-[12.5px] text-muted-foreground">{it.category}</span>
               </span>
             </span>
-          </Link>
+          </NextLink>
         ))}
       </div>
     </div>

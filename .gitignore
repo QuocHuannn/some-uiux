@@ -46,6 +46,7 @@ next-env.d.ts
 /content/index.generated.ts
 /content/loaders.generated.ts
 /content/examples.generated.tsx
+/content/examples.generated/
 /content/motion.generated.ts
 /src/app/some-uiux.generated.css
 

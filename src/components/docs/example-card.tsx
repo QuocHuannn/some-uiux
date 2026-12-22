@@ -87,6 +87,7 @@ export function ExampleCard({ slug, n, title, code, flush, children, previewThem
           {shown === "preview" && (
             <CodePeek
               code={code}
+              locked={locked}
               onOpen={() =>
                 void view(() => {
                   setTab("code");
@@ -109,7 +110,7 @@ export function ExampleCard({ slug, n, title, code, flush, children, previewThem
  * The lines are a picture of the code (hidden from screen readers); the button is the way in. From sm only: on a
  * phone the install command comes right under the preview instead.
  */
-function CodePeek({ code, onOpen }: { code: string; onOpen: () => void }) {
+function CodePeek({ code, locked, onOpen }: { code: string; /** Signed out with the gate on: the button says that it asks for an account. */ locked: boolean; onOpen: () => void }) {
   const { lines, total } = useMemo(() => {
     const all = code.trim().split("\n");
     // Skip the directive and blank lines at the top: the peek starts at the first line that says something.
@@ -143,7 +144,7 @@ function CodePeek({ code, onOpen }: { code: string; onOpen: () => void }) {
             <path d="m5.5 4.5-3.5 3.5 3.5 3.5M10.5 4.5l3.5 3.5-3.5 3.5" />
           </svg>
           View code
-          <span className="font-normal text-muted-foreground tabular-nums">{total} lines</span>
+          <span className="font-normal text-muted-foreground tabular-nums">{locked ? "free account" : `${total} lines`}</span>
         </button>
       </div>
     </div>

@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { Suspense, useDeferredValue, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Check, Contrast, Heart, Link2, SearchX, SlidersHorizontal } from "lucide-react";
 import type { MotionTag } from "@/content/motion.generated";
 import { Button } from "@/components/ui/some-uiux/button";
@@ -15,6 +14,7 @@ import { CategoryIndex, ChoiceGroup, chipClass, FOCUS, SearchField, ToggleChip, 
 import { useSaved } from "./gallery-saved";
 import { GallerySpotlight, type Spotlight } from "./gallery-spotlight";
 import { Tile, TilePlaceholder } from "./gallery-tile";
+import { NextLink } from "./next-link";
 
 export interface GalleryItem {
   slug: string;
@@ -47,6 +47,24 @@ export interface GalleryGroup {
 
 /** Tiles drawn into the server HTML: the first categories up to about this many; the rest mount near the screen. */
 const FIRST_TILES = 24;
+/**
+ * Tiles a category shows before "Show more" while nothing narrows the gallery: two rows of four, or of three (the last
+ * two are hidden there, see CAPPED). The whole kit at once was a page of 78,000 px, 320,000 on a phone.
+ */
+const PER_CATEGORY = 8;
+const CAPPED = "[&>li:nth-child(n+7)]:hidden @min-[66rem]:[&>li:nth-child(n+7)]:block";
+
+/** How well an item answers a search, 0 best: its name, then what it is used for, then anywhere else. */
+function matchRank(i: GalleryItem, words: string[]): number {
+  const title = i.title.toLowerCase();
+  const q = words.join(" ");
+  if (title === q) return 0;
+  if (title.startsWith(q)) return 1;
+  if (words.every((w) => title.includes(w))) return 2;
+  if (i.usedFor.some((u) => u.toLowerCase().includes(q))) return 3;
+  return 4;
+}
+
 /** Searches the empty state offers, each shown only when it finds something under the other filters. */
 const SUGGEST = ["chat", "agent", "table", "chart", "form", "pricing", "login", "upload", "dashboard"];
 
@@ -75,7 +93,8 @@ function UrlQuery({ onChange }: { onChange: (search: string) => void }) {
 /**
  * Every item with a picture of its first example (the live preview on mouse rest, or its looping clip), filterable by
  * text, section, category, newness, motion (Animated, Scroll, Pointer, Canvas/WebGL, 3D) and the items saved in
- * this browser. The filters live in the URL (`q`, `section`, `cat`, `new`, `motion`, `saved`, `compare`):
+ * this browser. The filters live in the URL (`q`, `section`, `cat`, `new`, `motion`, `saved`, `compare`), and so do the
+ * categories opened past their first rows (`open`), so Back from an item returns to the tile it was opened from:
  * read after hydration so the first render matches the server's, and again whenever the address changes (a link with
  * other filters, Back, Forward). Desktop has the motion facets and a category index beside the results; narrower
  * screens get the filters in a sheet. Above them, the latest release's Spotlight.
@@ -91,6 +110,8 @@ export function Gallery({ groups, spotlight }: { groups: GalleryGroup[]; spotlig
   const [onlySaved, setOnlySaved] = useState(false);
   const saved = useSaved();
   const [compare, setCompare] = useState(false);
+  // Categories opened past their first rows. A search or any filter but the section shows everything it finds.
+  const [opened, setOpened] = useState<readonly string[]>([]);
   // False until the URL's filters were applied: writing the URL before that would wipe them.
   const [fromUrl, setFromUrl] = useState(false);
   // The query this page last wrote to the address bar: reading it back changes nothing (and would undo a trailing
@@ -126,6 +147,8 @@ export function Gallery({ groups, spotlight }: { groups: GalleryGroup[]; spotlig
     setOnlySaved(p.get("saved") === "1");
     setCompare(p.get("compare") === "1");
     setQuery(p.get("q") ?? "");
+    const open = p.get("open")?.split(",") ?? [];
+    setOpened(groups.map((g) => g.id).filter((id) => open.includes(id)));
     setFromUrl(true);
   };
 
@@ -139,6 +162,7 @@ export function Gallery({ groups, spotlight }: { groups: GalleryGroup[]; spotlig
     if (motion.length) p.set("motion", motion.join(","));
     if (onlySaved) p.set("saved", "1");
     if (compare) p.set("compare", "1");
+    if (opened.length) p.set("open", opened.join(","));
     return p.toString();
   };
   const params = () => {
@@ -156,7 +180,13 @@ export function Gallery({ groups, spotlight }: { groups: GalleryGroup[]; spotlig
     return () => window.clearTimeout(t);
     // params reads exactly these values.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fromUrl, query, section, category, onlyNew, motion, onlySaved, compare]);
+  }, [fromUrl, query, section, category, onlyNew, motion, onlySaved, compare, opened]);
+
+  // The layout's script hid the unfiltered page (html[data-filtered]) until the address's filters are read and drawn.
+  const settled = fromUrl && q === query.trim().toLowerCase();
+  useLayoutEffect(() => {
+    if (settled) delete document.documentElement.dataset.filtered;
+  }, [settled]);
 
   const words = useMemo(() => q.split(/\s+/).filter(Boolean), [q]);
   const inSection = useMemo(() => groups.filter((g) => section === "all" || g.sectionId === section), [groups, section]);
@@ -199,9 +229,26 @@ export function Gallery({ groups, spotlight }: { groups: GalleryGroup[]; spotlig
       .filter((g) => g.items.length > 0);
   }, [perCategory, cat]);
   const total = shown.reduce((n, g) => n + g.items.length, 0);
+  // A search puts the best answers first: the items by match, the categories by their best item.
+  const ranked = useMemo(() => {
+    if (!words.length) return shown;
+    const best = shown.map((g) => {
+      const items = g.items.map((i) => ({ i, rank: matchRank(i, words) })).sort((a, b) => a.rank - b.rank);
+      return { g: { ...g, items: items.map((x) => x.i) }, rank: items[0].rank };
+    });
+    return best.sort((a, b) => a.rank - b.rank).map((x) => x.g);
+  }, [shown, words]);
   const catLabel = groups.find((g) => g.id === cat)?.label;
   const narrowing = (section !== "all" ? 1 : 0) + (cat !== "all" ? 1 : 0) + (onlyNew ? 1 : 0) + (motion.length ? 1 : 0) + (onlySaved ? 1 : 0);
-  const filtered = narrowing > 0 || words.length > 0;
+  const filtered = narrowing > 0 || query.trim() !== "";
+  const capped = narrowing === (section !== "all" ? 1 : 0) && !words.length;
+  const openCategory = (id: string) => {
+    setOpened((o) => [...o, id]);
+    // The button goes away: focus moves on to the first tile it brought in (the seventh where two were hidden).
+    const tiles = [...document.querySelectorAll<HTMLElement>(`#gallery-${id} li`)];
+    const first = tiles.filter((t) => t.offsetParent !== null).length;
+    requestAnimationFrame(() => document.querySelectorAll<HTMLElement>(`#gallery-${id} li > a`)[first]?.focus({ preventScroll: true }));
+  };
 
   // The button pressed goes away with the filters, so focus moves on to the search box.
   const clearAll = () => {
@@ -354,6 +401,8 @@ export function Gallery({ groups, spotlight }: { groups: GalleryGroup[]; spotlig
     ...perCategory.filter((g) => g.items.length > 0 || g.id === cat).map((g) => ({ value: g.id, label: g.label, count: g.items.length })),
   ];
   const sectionOf = new Map(groups.map((g) => [g.id, g.section]));
+  // No heading over an empty row when nothing found moves.
+  const anyFacet = motion.length > 0 || FACETS.some((f) => facetCounts[f.id] > 0);
   // The motion facets as on/off chips with what each would show; a facet with nothing to show is left out unless on.
   const facetChips = (size?: string) => (
     <div className="flex flex-wrap gap-1.5">
@@ -397,16 +446,17 @@ export function Gallery({ groups, spotlight }: { groups: GalleryGroup[]; spotlig
         >
           Skip to results
         </a>
-        {spotlight && <GallerySpotlight spotlight={spotlight} theme={theme} />}
         <div className="xl:grid xl:grid-cols-[176px_minmax(0,1fr)] xl:gap-8">
-          <aside className="hidden xl:block">
+          <aside className="hidden xl:block [html[data-filtered]_&]:invisible">
             <div className="sticky top-20 flex flex-col gap-4">
-              <div role="group" aria-labelledby="gallery-motion-h" className="flex flex-col gap-2 px-0.5">
-                <p id="gallery-motion-h" className="px-2 text-[12px] font-semibold text-foreground">
-                  Motion
-                </p>
-                {facetChips("h-7 px-2.5 text-[12px] pointer-coarse:h-9")}
-              </div>
+              {anyFacet && (
+                <div role="group" aria-labelledby="gallery-motion-h" className="flex flex-col gap-2 px-0.5">
+                  <p id="gallery-motion-h" className="px-2 text-[12px] font-semibold text-foreground">
+                    Motion
+                  </p>
+                  {facetChips("h-7 px-2.5 text-[12px] pointer-coarse:h-9")}
+                </div>
+              )}
               <CategoryIndex
                 className="max-h-[calc(100dvh-15rem)]"
                 entries={shown.map((g) => ({ id: g.id, label: g.label, section: g.section, count: g.items.length }))}
@@ -507,9 +557,28 @@ export function Gallery({ groups, spotlight }: { groups: GalleryGroup[]; spotlig
               </span>
             </div>
 
+            {/* What is new, only while nothing narrows the page: whoever filters is after something else. */}
+            {spotlight && !filtered && (
+              <div className="mb-4 [html[data-filtered]_&]:hidden">
+                <GallerySpotlight spotlight={spotlight} theme={theme} />
+              </div>
+            )}
+            {section === "templates" && !empty && (
+              <p className="mb-2 text-[13.5px] text-muted-foreground">
+                Know what you are building?{" "}
+                <NextLink href="/templates" className={cn("rounded-sm font-medium text-foreground underline underline-offset-4 hover:no-underline", FOCUS)}>
+                  See the templates by kind of site
+                </NextLink>
+                , with larger pictures.
+              </p>
+            )}
+
             {/* scroll-mt clears the filter bar; the page's own scroll padding already clears the top bar. */}
-            <div id="gallery-results" ref={results} tabIndex={-1} className="@container flex scroll-mt-20 flex-col gap-10 outline-none">
-              {shown.map((g) => (
+            <div id="gallery-results" ref={results} tabIndex={-1} className="@container flex scroll-mt-20 flex-col gap-10 outline-none [html[data-filtered]_&]:invisible">
+              {ranked.map((g) => {
+                const some = capped && !opened.includes(g.id) && g.items.length > PER_CATEGORY;
+                const items = some ? g.items.slice(0, PER_CATEGORY) : g.items;
+                return (
                 <section key={g.id} id={`gallery-${g.id}`} data-gsec={g.id} aria-labelledby={`gallery-h-${g.id}`} className="flex scroll-mt-20 flex-col gap-3">
                   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                     <h2 id={`gallery-h-${g.id}`} tabIndex={-1} className="text-[17px] font-semibold tracking-tight outline-none">
@@ -518,20 +587,27 @@ export function Gallery({ groups, spotlight }: { groups: GalleryGroup[]; spotlig
                     <span className="text-[12.5px] text-muted-foreground">
                       {g.section} · <span className="tabular-nums">{g.items.length}</span>
                     </span>
-                    <Link
+                    <NextLink
                       href={g.href}
-                      aria-label={`View all ${g.total} in ${g.label}`}
+                      aria-label={`${g.label}, category page`}
                       className={cn("group/all ml-auto inline-flex items-center gap-1 rounded-md text-[12.5px] font-medium text-muted-foreground transition-colors hover:text-foreground pointer-coarse:py-2.5", FOCUS)}
                     >
-                      View all <span className="tabular-nums">{g.total}</span>
+                      Category page
                       <ArrowRight aria-hidden="true" className="size-3.5 transition-transform duration-(--su-dur-fast) group-hover/all:translate-x-0.5 motion-reduce:transition-none" />
-                    </Link>
+                    </NextLink>
                   </div>
-                  <ul className="grid gap-4 @xl:grid-cols-2 @min-[52rem]:grid-cols-3 @min-[66rem]:grid-cols-4">
-                    {mounted.has(g.id) ? g.items.map((i) => <Tile key={i.slug} item={i} theme={theme} compare={compare} />) : g.items.map((i) => <TilePlaceholder key={i.slug} />)}
+                  <ul className={cn("grid grid-cols-2 gap-3 @xl:gap-4 @min-[52rem]:grid-cols-3 @min-[66rem]:grid-cols-4", some && CAPPED)}>
+                    {mounted.has(g.id) ? items.map((i) => <Tile key={i.slug} item={i} theme={theme} compare={compare} />) : items.map((i) => <TilePlaceholder key={i.slug} />)}
                   </ul>
+                  {some && (
+                    <Button variant="secondary" size="sm" className="self-start pointer-coarse:h-11" onClick={() => openCategory(g.id)}>
+                      Show all {g.items.length}
+                      <span className="sr-only"> in {g.label}</span>
+                    </Button>
+                  )}
                 </section>
-              ))}
+                );
+              })}
               {empty && (
                 <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed px-6 py-14 text-center">
                   <span className="grid size-11 place-items-center rounded-full bg-muted text-muted-foreground">
@@ -629,10 +705,12 @@ export function Gallery({ groups, spotlight }: { groups: GalleryGroup[]; spotlig
                 </ToggleChip>
               </div>
             </fieldset>
-            <fieldset className="flex flex-col gap-2">
-              <legend className="mb-2 text-[12px] font-semibold text-muted-foreground">Motion</legend>
-              {facetChips()}
-            </fieldset>
+            {anyFacet && (
+              <fieldset className="flex flex-col gap-2">
+                <legend className="mb-2 text-[12px] font-semibold text-muted-foreground">Motion</legend>
+                {facetChips()}
+              </fieldset>
+            )}
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 text-[12px] font-semibold text-muted-foreground">Category</legend>
               <ChoiceGroup

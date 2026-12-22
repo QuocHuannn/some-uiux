@@ -163,11 +163,14 @@ export function StorefrontTemplate({ layout = "page", embedded, labelPrefix, def
       <header className="sticky top-0 z-20 border-b bg-background/90 backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
           <Button variant="ghost" size="md" aria-label="Menu" icon={glyph(ICON.menu, "size-[18px]")} onClick={() => setMenuOpen(true)} className="-ml-2 lg:hidden" aria-haspopup="dialog" />
-          <a href="#/" onClick={() => shop(null)} className={cn("flex items-center gap-2 rounded-lg", focusRing)} aria-label={`${STORE}, shop all`}>
+          <a href="#/" onClick={() => shop(null)} className={cn("flex items-center gap-2 rounded-lg", focusRing)}>
             <span aria-hidden="true" className="grid size-8 place-items-center rounded-[9px] bg-foreground text-[15px] font-semibold text-background">
               L
             </span>
-            <span className="text-[16px] font-semibold tracking-tight">{STORE}</span>
+            <span className="text-[16px] font-semibold tracking-tight">
+              {STORE}
+              <span className="sr-only">, shop all</span>
+            </span>
           </a>
           <nav aria-label={label("Shop")} className="ml-8 hidden items-center gap-6 lg:flex">
             {navLink("Shop all", shopAll, () => shop(null))}

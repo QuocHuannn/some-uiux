@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useHydrated } from "@/components/site/client-hooks";
 import { loadFrames, ThumbClip, type ThumbFrame } from "@/components/landing/wall/thumb";
@@ -8,6 +7,7 @@ import { thumbUrl } from "@/lib/thumbs";
 import { cn } from "@/lib/utils";
 import type { GalleryItem } from "./gallery";
 import { SaveButton } from "./gallery-saved";
+import { NextLink } from "./next-link";
 
 /** Width the preview is laid out at before it is scaled into the tile (close to a docs card's preview). */
 const FRAME_W = 720;
@@ -51,7 +51,7 @@ function takeSlot(start: () => void): () => void {
 const pic = (slug: string, n: number, t: "light" | "dark") => thumbUrl(`${slug}/${n}-${t}.jpg`);
 /** The 720px WebP beside the 1080px JPEG: a tile is 300-400px wide, so most screens take the WebP. */
 const picSet = (slug: string, n: number, t: "light" | "dark") => `${thumbUrl(`${slug}/${n}-${t}-sm.webp`)} 720w, ${pic(slug, n, t)} 1080w`;
-const TILE_SIZES = "(min-width: 1280px) 300px, (min-width: 640px) 45vw, 100vw";
+const TILE_SIZES = "(min-width: 1280px) 300px, 48vw";
 
 /** The picture zooms a touch while the tile is hovered (transform only; none with reduced motion). */
 const ZOOM = "transition-transform duration-500 ease-(--su-ease-out) group-hover/tile:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover/tile:scale-100";
@@ -260,10 +260,11 @@ function Thumb({ slug, n, theme, title, live, compare }: { slug: string; n: numb
 }
 
 /**
- * Height of a tile's text block. A placeholder tile (`TilePlaceholder`) reserves the picture box plus this, so a
+ * Height of a tile's text block: the name alone where the tiles are small (a phone's two columns), with the description
+ * under it from @xl. A placeholder tile (`TilePlaceholder`) reserves the picture box plus this, so a
  * section that mounts its tiles later moves nothing on the page.
  */
-const TEXT_H = "h-[84px]";
+const TEXT_H = "h-[54px] @xl:h-[84px]";
 
 export function Tile({ item, theme, compare }: { item: GalleryItem; theme: "light" | "dark"; compare: boolean }) {
   // The live preview replaces the picture once a mouse rests on the tile for 150ms (passing over starts nothing;
@@ -282,7 +283,7 @@ export function Tile({ item, theme, compare }: { item: GalleryItem; theme: "ligh
       }}
       className="group/li relative"
     >
-      <Link
+      <NextLink
         href={`/docs/${item.slug}`}
         className={cn(
           "group/tile relative flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-[translate,border-color] duration-(--su-dur-base) ease-(--su-ease-out)",
@@ -293,24 +294,25 @@ export function Tile({ item, theme, compare }: { item: GalleryItem; theme: "ligh
         )}
       >
         <Thumb slug={item.slug} n={item.example} theme={theme} title={item.title} live={live} compare={compare} />
-        <span className={cn("flex flex-col gap-1 overflow-hidden px-3.5 py-3", TEXT_H)}>
-          <span className="flex items-center gap-2 text-[14px] leading-5 font-medium">
-            <span className="truncate">{item.title}</span>
+        <span className={cn("flex flex-col justify-center gap-1 overflow-hidden px-2.5 py-2 @xl:justify-start @xl:px-3.5 @xl:py-3", TEXT_H)}>
+          <span className="flex items-start gap-1.5 text-[13px] leading-[18px] font-medium @xl:items-center @xl:gap-2 @xl:text-[14px] @xl:leading-5">
+            <span className="line-clamp-2 @xl:line-clamp-1">{item.title}</span>
             {item.isNew && (
-              <span className="flex-none rounded-full bg-emerald-500/12 px-1.5 text-[10.5px] leading-4 font-semibold text-emerald-700 dark:text-emerald-300">New</span>
+              <span className="flex-none rounded-full bg-emerald-500/12 px-1.5 text-[11px] leading-[18px] font-semibold text-emerald-700 dark:text-emerald-300">New</span>
             )}
-            <span className="ml-auto flex flex-none items-center gap-2 text-[11px] font-medium text-muted-foreground tabular-nums">
+            <span className="ml-auto hidden flex-none items-center gap-2 text-[11px] @xl:flex font-medium text-muted-foreground tabular-nums">
               {item.examples > 1 && <span>{item.examples} previews</span>}
             </span>
           </span>
-          <span className="line-clamp-2 text-[12.5px] leading-snug text-muted-foreground">{item.description}</span>
+          <span className="line-clamp-2 text-[12.5px] leading-snug text-muted-foreground @max-xl:sr-only">{item.description}</span>
         </span>
-      </Link>
-      {/* Beside the link, not in it: shown on hover or focus, always once saved and on touch screens. */}
+      </NextLink>
+      {/* Beside the link, not in it: shown on hover or focus, always once saved and on touch screens; on a phone's small
+          tiles only once saved (it would cover a quarter of the picture, and the item's page has Save). */}
       <SaveButton
         slug={item.slug}
         title={item.title}
-        className="absolute top-2 right-2 z-10 opacity-0 group-hover/li:opacity-100 focus-visible:opacity-100 aria-pressed:opacity-100 pointer-coarse:opacity-100"
+        className="absolute top-2 right-2 z-10 opacity-0 group-hover/li:opacity-100 focus-visible:opacity-100 aria-pressed:opacity-100 pointer-coarse:opacity-100 @max-xl:aria-[pressed=false]:hidden"
       />
     </li>
   );
@@ -322,5 +324,5 @@ export function Tile({ item, theme, compare }: { item: GalleryItem; theme: "ligh
  * height.
  */
 export function TilePlaceholder() {
-  return <li aria-hidden="true" className="box-content aspect-[16/10] rounded-xl border bg-card pb-[84px]" />;
+  return <li aria-hidden="true" className="box-content aspect-[16/10] rounded-xl border bg-card pb-[54px] @xl:pb-[84px]" />;
 }

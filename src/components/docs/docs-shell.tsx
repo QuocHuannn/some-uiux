@@ -1,13 +1,16 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { DocsSidebar, type DocsFilter, type DocsPage, type DocsSection } from "@/components/ui/some-uiux/blocks/sidebar/sidebar-docs";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarProvider, SidebarReveal, SidebarTrigger } from "@/components/ui/some-uiux/blocks/sidebar/sidebar";
 import { Mark } from "@/components/site/brand";
 import { useIsMac } from "@/components/site/client-hooks";
 import type { NavCount, SiteCounts } from "@/components/site/site-data";
-import { SearchOpener, SiteSearch, SiteTopBar } from "@/components/site/site-top-bar";
+import { rememberPage } from "@/components/site/recent-pages";
+import { ALL_TEMPLATES_HREF } from "@/components/site/site-links";
+import { SiteSearch, SiteTopBar } from "@/components/site/site-top-bar";
+import { SearchOpener } from "@/components/site/search-state";
 import { NextLink } from "./next-link";
 
 /**
@@ -38,6 +41,9 @@ const FILTERS: DocsFilter[] = [
   { id: "new", label: "New", match: (p) => Boolean(p.isNew), expand: true, dot: "#10b981" },
 ];
 
+/** The header link a sidebar section belongs to; the Docs section is the header's Docs. */
+const HEADER_HREF: Record<string, string> = { components: "/docs/group/components", blocks: "/docs/group/blocks", templates: ALL_TEMPLATES_HREF, flows: "/flows" };
+
 /** After a page's name in the sidebar: the New dot. */
 const sidebarMark = (p: DocsPage) => (
   <>
@@ -67,6 +73,15 @@ export function DocsShell({ nav, templates, counts, repoUrl, footer, children }:
       })),
     [nav],
   );
+  // A page slug, or the category id on a group page.
+  const current = pathname.replace(/^\/docs\/(group\/)?/, "").replace(/\/+$/, "");
+  const section = nav.find((s) => s.categories.some((c) => c.id === current || c.pages.some(([slug]) => slug === current)));
+  // An item page is a page under its section, so the header marks Components on /docs/date-picker, not Docs.
+  const headerHref = section && HEADER_HREF[section.id] ? `${HEADER_HREF[section.id]}/${current}` : pathname;
+  const isItem = section !== undefined && section.id !== "docs" && !pathname.startsWith("/docs/group/");
+  useEffect(() => {
+    if (isItem) rememberPage(current);
+  }, [isItem, current]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const mac = useIsMac();
@@ -97,7 +112,7 @@ export function DocsShell({ nav, templates, counts, repoUrl, footer, children }:
               <SidebarReveal />
             </>
           }
-          currentHref={pathname}
+          currentHref={headerHref}
           templates={templates}
           counts={counts}
           onSearch={() => setSearchOpen(true)}
@@ -110,8 +125,7 @@ export function DocsShell({ nav, templates, counts, repoUrl, footer, children }:
             <SidebarContent className="gap-0 p-0">
               <DocsSidebar
                 sections={sections}
-                // A page slug, or the category id on a group page.
-                current={pathname.replace(/^\/docs\/(group\/)?/, "").replace(/\/$/, "")}
+                current={current}
                 filters={FILTERS}
                 chips={4}
                 renderMark={sidebarMark}

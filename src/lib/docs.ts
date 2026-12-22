@@ -66,10 +66,12 @@ export interface ReleaseView extends Release {
 
 /** A release with its added pages, grouped as the sidebar groups them. */
 export function releaseView(r: Release): ReleaseView {
+  // A page listed in two categories shows under its first one only, so the counts add up to what the release added.
   const added = new Set(r.added);
+  const once = (slug: string) => added.delete(slug);
   const groups = visibleNav().flatMap((s) =>
     s.categories
-      .map((c) => ({ id: `${s.id}-${c.id}`, label: c.label, section: s.label, pages: c.pages.filter((slug) => added.has(slug)).map((slug) => PAGES[slug]) }))
+      .map((c) => ({ id: `${s.id}-${c.id}`, label: c.label, section: s.label, pages: c.pages.filter(once).map((slug) => PAGES[slug]) }))
       .filter((g) => g.pages.length > 0),
   );
   return { ...r, groups, count: groups.reduce((n, g) => n + g.pages.length, 0) };

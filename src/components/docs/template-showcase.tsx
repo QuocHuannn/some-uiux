@@ -119,7 +119,8 @@ export function TemplateShowcase({ slug, title, code, flush, children }: { slug:
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-4">
                   {d.icon}
                 </svg>
-                {d.label}
+                {/* On a tablet the icons alone, so the whole row fits on one line. */}
+                <span className="max-lg:sr-only">{d.label}</span>
               </button>
             );
           })}
@@ -129,13 +130,13 @@ export function TemplateShowcase({ slug, title, code, flush, children }: { slug:
           href={`/preview/${slug}/0?theme=${hydrated ? theme : "light"}`}
           target="_blank"
           rel="noopener"
-          // On a phone only the icon shows (the name stays for screen readers), so the link shares the theme pictures' row.
-          className={cn(chip, "border bg-card hover:bg-muted max-sm:size-11 max-sm:justify-center max-sm:px-0")}
+          // Below lg only the icon shows (the name stays for screen readers), so the link shares the theme pictures' row.
+          className={cn(chip, "border bg-card hover:bg-muted max-lg:size-11 max-lg:justify-center max-lg:px-0")}
         >
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-3.5">
             <path d="M9.5 2.5h4v4M13.5 2.5 7.5 8.5M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3" />
           </svg>
-          <span className="max-sm:sr-only">Open in new tab</span>
+          <span className="max-lg:sr-only">Open in new tab</span>
           <span className="sr-only">(opens a new tab)</span>
         </a>
       </div>

@@ -34,6 +34,11 @@ export function InstallBlock({ name, siteUrl }: { name: string; siteUrl: string 
           // A phone column is narrower than the command: wrap it at its spaces rather than hide its end.
           wrapCommand
         />
+        {locked && (
+          <p className="mt-2 text-[13px] text-muted-foreground">
+            The install command is free to copy and run, no account needed. Reading or copying the source on this page takes a free one.
+          </p>
+        )}
       </CodeGate>
     </CodeGate>
   );

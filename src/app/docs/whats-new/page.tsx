@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DocsLayout } from "@/components/ui/some-uiux/blocks/docs/docs-layout";
 import { DocsPageHeader } from "@/components/ui/some-uiux/blocks/docs/docs-page-header";
 import { toCard } from "@/components/docs/page-card-data";
+import { FoldedText } from "@/components/docs/phone-lead";
 import { RELEASES } from "@/content/index.generated";
 import { releaseDate, releaseView, type ReleaseView } from "@/lib/docs";
 import { REPO_URL } from "@/lib/site";
@@ -9,10 +10,12 @@ import { LazyRelease } from "./lazy-release";
 import { ReleaseBody, type ReleaseGroupData } from "./release-body";
 import { ReleaseRail } from "./release-rail";
 import { ReleaseReel } from "./release-reel";
+import { SinceLastVisit } from "./since-last-visit";
 
 export const metadata: Metadata = {
   title: "What's new",
   description: "Every release of the kit, newest first, with the components, blocks and templates each one added.",
+  alternates: { canonical: "/docs/whats-new" },
 };
 
 /** Changelog prose is Markdown: show inline code and links as plain text. */
@@ -54,13 +57,19 @@ export default function WhatsNewPage() {
   const [latest, ...older] = views;
   const rail = views.map((r) => ({ id: anchor(r.version), version: r.version, date: releaseDate(r.date), note: r.count ? `${r.count} new` : "Fixes" }));
   const latestGroups = latest ? groupsOf(latest, false) : [];
-  const reel = latestGroups.flatMap((g) => g.items);
+  // Whole sites lead the reel, then the rest in sidebar order.
+  const byWeight = [...latestGroups].sort((a, b) => Number(b.section === "Templates") - Number(a.section === "Templates"));
+  const reel = byWeight.flatMap((g) => g.items);
   return (
     <DocsLayout width="wide" toc={<ReleaseRail releases={rail} />}>
       <div className="flex min-w-0 flex-col gap-10">
         <DocsPageHeader
           title="What's new"
-          lead="Every release of the kit, newest first. Pages from the latest release carry a green dot in the sidebar, the search and the gallery."
+          lead={
+            <SinceLastVisit releases={views.map((v) => ({ version: v.version, count: v.count }))}>
+              Every release of the kit, newest first. Pages from the latest release carry a green dot in the sidebar, the search and the gallery.
+            </SinceLastVisit>
+          }
         />
         {latest && (
           <section id={anchor(latest.version)} aria-labelledby="release-latest" className="flex scroll-mt-24 flex-col gap-6">
@@ -68,7 +77,11 @@ export default function WhatsNewPage() {
               <span className="mt-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11.5px] font-medium text-emerald-700 dark:text-emerald-300">Latest</span>
               <ReleaseHeading r={latest} as="h2" />
             </div>
-            {latest.intro && <p className="max-w-[72ch] text-[14.5px] leading-relaxed text-muted-foreground">{plain(latest.intro)}</p>}
+            {latest.intro && (
+              <div className="max-w-[72ch] text-[14.5px] leading-relaxed text-muted-foreground">
+                <FoldedText text={plain(latest.intro)} lines={2} more="Read the full summary" />
+              </div>
+            )}
             {reel.length > 2 ? (
               <>
                 <ReleaseReel items={reel} label={`New in ${latest.version}`} eager />

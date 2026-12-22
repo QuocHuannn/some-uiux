@@ -6,7 +6,7 @@ const meta: ItemMeta = {
   description: "A spending app built from the six expense blocks on the App Shell. Home puts the month against the budget with today's pace, the insight that matters most and recent activity; then Activity, Budgets, Insights with a cited Ask, Subscriptions, a trip report to approve and Scan a receipt. A sidebar on a desktop, a bottom tab bar with a scan button on a phone.",
   section: "Templates",
   category: "Dashboards",
-  usedFor: [],
+  usedFor: ["A spending app for a person or a small team", "Monthly budget with today's pace", "Receipt scanning and trip reports to approve", "A phone-first finance app with a bottom tab bar"],
   examples: [
     {
       title: "Expense App",

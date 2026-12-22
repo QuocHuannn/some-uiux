@@ -114,7 +114,8 @@ export interface DocsSidebarProps {
 
 /** A category's pages, its groups' included. */
 export const categoryPages = (c: DocsCategory) => [...c.pages, ...(c.groups ?? []).flatMap((g) => g.pages)];
-const pagesOf = (s: DocsSection) => [...(s.pages ?? []), ...(s.categories ?? []).flatMap(categoryPages)];
+/** A section's pages, each once: a page listed in two categories counts once in the section's number. */
+const pagesOf = (s: DocsSection) => [...new Map([...(s.pages ?? []), ...(s.categories ?? []).flatMap(categoryPages)].map((p) => [p.id, p])).values()];
 /** Pages that count: everything but the upcoming ones. */
 export const liveCount = (pages: DocsPage[]) => pages.filter((p) => !p.soon).length;
 /** Live pages first, then the upcoming ones, each in the given order. */
