@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>Your agent's UI kit.</b><br />
-  Open-source React blocks and templates for landing pages, dashboards, stores, docs sites and AI apps, copied into your repo with the shadcn CLI by you or your coding agent.
+  Open-source React templates, blocks and components for restaurants, shops, portfolios, dashboards, docs sites and AI apps, copied into your repo with the shadcn CLI by you or your coding agent.
 </p>
 
 <p align="center">
@@ -23,13 +23,13 @@
   <a href="https://github.com/QuocHuannn/some-uiux/releases"><img src="https://img.shields.io/github/v/release/QuocHuannn/some-uiux?color=7c6cff" alt="Latest release" /></a>
   <a href="https://someuiux.ventrarocket.vn/docs/gallery"><img src="https://img.shields.io/badge/gallery-live%20demos-7c6cff" alt="Live gallery" /></a>
   <a href="https://ui.shadcn.com/docs/registry"><img src="https://img.shields.io/badge/shadcn-registry-111111?logo=shadcnui&logoColor=white" alt="shadcn registry" /></a>
-  <a href="https://github.com/QuocHuannn/some-uiux/stargazers"><img src="https://img.shields.io/github/stars/QuocHuannn/some-uiux?style=flat&logo=github" alt="GitHub stars" /></a>
+  <a href="https://github.com/QuocHuannn/some-uiux"><img src="https://img.shields.io/github/stars/QuocHuannn/some-uiux?style=flat&logo=github" alt="GitHub stars" /></a>
 </p>
 
 **some-uiux is a free UI kit for any site you build with a coding agent, and it goes deepest on the screens AI products need.** Pick a component on the website, or let your agent pick one, run one command, and its source lands in your project, ready to restyle. No package to upgrade, no paywall, no lock-in.
 
 - **Made for coding agents.** Agent skills for Claude Code, Codex and others, every docs page as Markdown listed in `/llms.txt`, and plain shadcn CLI commands an agent can run.
-- **Whole sites.** Templates for landing pages, dashboards, online stores, admin panels, docs sites and AI apps, built from the same components and blocks.
+- **Whole sites.** [72 templates sorted by kind of site](https://someuiux.ventrarocket.vn/templates): restaurants, clinics, portfolios, magazines, conferences, listings, stores, courses, landing pages, dashboards, admin panels, docs sites and AI apps, built from the same components and blocks.
 - **Deepest on AI.** Chat composers, streaming answers, agent plans, run graphs and traces, tool calls, approval queues, coding-agent terminals, voice, evals and model gateways.
 - **Everything in between.** Components, landing and pricing sections, forms, dashboards, charts and maps, WebGL backgrounds and text effects.
 - **Whole journeys.** Flows such as sign up and set up, buy a plan or approve a tool call, with every state and a phone layout.
@@ -37,9 +37,24 @@
 
 ## See it in action
 
-Every page of the website runs the kit itself. The homepage is a live agent run built from the chat composer, thinking state, tool call card and agent plan, over a moving wall of kit items:
+Pick a kind of site on the homepage and you get a real template, the prompt that builds it and the command that installs it:
 
-<a href="https://someuiux.ventrarocket.vn"><img src=".github/assets/homepage.webp" width="1200" alt="The some-uiux homepage in the dark theme: a live agent run built from the kit's own chat composer, thinking state, tool call card and agent plan, above a wall of items such as live metrics, eval score, kanban board and JSON inspector" /></a>
+<a href="https://someuiux.ventrarocket.vn"><img src=".github/assets/homepage.webp" width="1200" alt="The some-uiux homepage: the headline Your agent's UI kit for landing pages, a row of site kinds, a prompt with a Copy prompt button, and a window showing the template that prompt builds" /></a>
+
+Some of the templates, each a working site with its own idea:
+
+<p align="center">
+  <a href="https://someuiux.ventrarocket.vn/docs/template-restaurant"><img src=".github/assets/template-restaurant.webp" width="49%" alt="Restaurant template: the evening's fire drawn as a temperature curve with a knob at 19:30, and the dishes that hour allows" /></a>
+  <a href="https://someuiux.ventrarocket.vn/docs/template-property-listings"><img src=".github/assets/template-property-listings.webp" width="49%" alt="Property Listings template: two streets of drawn house fronts whose shutters open on the homes that fit the filters below" /></a>
+  <a href="https://someuiux.ventrarocket.vn/docs/template-conference"><img src=".github/assets/template-conference.webp" width="49%" alt="Conference template: the name Open Shed woven in three colours of thread over a two-day programme" /></a>
+  <a href="https://someuiux.ventrarocket.vn/docs/template-clinic-booking"><img src=".github/assets/template-clinic-booking.webp" width="49%" alt="Clinic Booking template: a waiting-room bench where every cushion is a twenty-minute appointment and animals sit on the taken ones" /></a>
+</p>
+
+<p align="center">
+  <a href="https://someuiux.ventrarocket.vn/templates"><b>See all 72 templates</b></a>
+</p>
+
+And the AI side, live on every page:
 
 <p align="center">
   <a href="https://someuiux.ventrarocket.vn/flows/approve-a-tool-call"><img src=".github/assets/flow.webp" width="49%" alt="The Approve a tool call flow: the steps from plan to approval to the run continuing, with the live screen below" /></a>
@@ -56,15 +71,15 @@ Every page of the website runs the kit itself. The homepage is a live agent run 
 
 | Section | Items | What you get |
 | --- | ---: | --- |
-| [Components](https://someuiux.ventrarocket.vn/docs/group/components) | 361 | Buttons, forms, overlays, navigation, data display, media, feedback, effects and text animation. |
-| [Blocks](https://someuiux.ventrarocket.vn/docs/group/blocks) | 557 | Composed sections for real screens, including the groups below. |
-| ↳ AI and agent UI | 238 | Chat, agent runs and traces, tool calls, approvals and review, coding agents, voice, evals, model gateways, trust and safety, answer cards, usage and billing. |
-| ↳ Charts, analytics and maps | 59 | Chart cards, pivots, funnels, maps and dashboards. |
+| [Components](https://someuiux.ventrarocket.vn/docs/group/components) | 372 | Buttons, forms, overlays, navigation, data display, media, feedback, effects and text animation. |
+| [Blocks](https://someuiux.ventrarocket.vn/docs/group/blocks) | 562 | Composed sections for real screens, including the groups below. |
+| ↳ AI and agent UI | 240 | Chat, agent runs and traces, tool calls, approvals and review, coding agents, voice, evals, model gateways, trust and safety, answer cards, usage and billing. |
+| ↳ Charts, analytics and maps | 60 | Chart cards, pivots, funnels, maps and dashboards. |
 | ↳ Backgrounds and shaders | 35 | WebGL shaders, dither fields, gradients and patterns that respect reduced motion. |
-| [Templates](https://someuiux.ventrarocket.vn/docs/gallery?section=templates) | 64 | Landing pages, dashboards and whole apps: admin, AI, mail, commerce, CRM, CMS, docs, chat, projects, agent ops. |
+| [Templates](https://someuiux.ventrarocket.vn/templates) | 72 | Everyday websites, landing pages, dashboards and whole apps: admin, AI, mail, commerce, CRM, CMS, docs, learning, projects, agent ops. |
 | [Flows](https://someuiux.ventrarocket.vn/flows) | 15 | Whole user journeys with every state and a phone layout. |
 
-That is 975 documented items (seven, such as Billing Toggle and a few charts, are listed under both Components and Blocks), served as 1,061 registry entries (shared libraries, styles and agent skills included). Counts as of v1.7.0; the [gallery](https://someuiux.ventrarocket.vn/docs/gallery) always has the current ones.
+That is 999 components, blocks and templates (seven, such as Billing Toggle and a few charts, are listed under both Components and Blocks) plus the 15 flows, served as 1,085 registry entries (shared libraries, styles and agent skills included). Counts as of v1.8.0; the [gallery](https://someuiux.ventrarocket.vn/docs/gallery) always has the current ones.
 
 <details>
 <summary><b>Features in detail</b></summary>
@@ -90,10 +105,16 @@ You need a React project with shadcn/ui set up (`components.json` in the project
 npx shadcn@latest init
 ```
 
-Add items by their registry URL:
+Add any item straight from this repository:
 
 ```bash
-npx shadcn@latest add https://someuiux.ventrarocket.vn/r/button.json
+npx shadcn@latest add QuocHuannn/some-uiux/agent-plan
+npx shadcn@latest add QuocHuannn/some-uiux/template-restaurant
+```
+
+Or by its registry URL, which is what each page of the website shows:
+
+```bash
 npx shadcn@latest add https://someuiux.ventrarocket.vn/r/agent-plan.json
 ```
 
@@ -132,7 +153,10 @@ npx shadcn@latest add @some-uiux/agent-graph @some-uiux/button @some-uiux/card
 <br />
 
 ```bash
-# Playbooks for coding agents: .claude/skills/ and .agents/skills/
+# Playbooks for coding agents, with the skills CLI: pick the ones you want
+npx skills add QuocHuannn/some-uiux
+
+# The same playbooks through the shadcn CLI: .claude/skills/ and .agents/skills/
 npx shadcn@latest add https://someuiux.ventrarocket.vn/r/some-uiux-skills.json
 
 # Let your assistant search and install items (also: cursor, vscode, codex, opencode)
@@ -150,7 +174,7 @@ General component libraries give you buttons and dialogs, and leave you, or your
 | | Build it yourself | General component library | Paid UI kit | **some-uiux** |
 |---|---|---|---|---|
 | **Works with coding agents** | n/a | Varies | Rarely | **Skills, MCP and Markdown docs** |
-| **Whole pages and templates** | Weeks of work | Few or none | Often | **Landing pages, dashboards, stores, docs and AI apps** |
+| **Whole pages and templates** | Weeks of work | Few or none | Often | **Everyday websites, landing pages, dashboards, stores, docs and AI apps** |
 | **Agent, chat and tool-call screens** | Weeks of work | Few or none | Some | **A full AI and agent set** |
 | **You own the code** | Yes | Usually a dependency | Depends on the licence | **Yes, copied into your repo** |
 | **Cost** | Your time | Free | One-off or yearly fee | **Free, MIT** |
@@ -181,7 +205,7 @@ Any React 19 project with Tailwind CSS v4 and shadcn/ui set up: Next.js, Vite, R
 <summary><b>Why does the website ask me to sign in to see or copy code?</b></summary>
 <br />
 
-Signing in (Google, GitHub or email) on the website helps me see who uses the kit and keeps the project going. You never need an account for the real thing: the shadcn CLI, the registry and this repository are open to everyone.
+Signing in (Google, GitHub or email) on the website helps me see who uses the kit and keeps the project going. Live previews and install commands need no account, and neither do the shadcn CLI, the registry and this repository.
 
 </details>
 
@@ -254,7 +278,7 @@ Bug reports, component requests and pull requests are welcome. Read [CONTRIBUTIN
 
 ## Star history
 
-<a href="https://github.com/QuocHuannn/some-uiux/stargazers">
+<a href="https://github.com/QuocHuannn/some-uiux">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/QuocHuannn/some-uiux/stats/stars-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/QuocHuannn/some-uiux/stats/stars-light.svg" />

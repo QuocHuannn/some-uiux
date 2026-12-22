@@ -2,6 +2,78 @@
 
 Every release of some-uiux, newest first.
 
+## 1.8.0 (2026-12-23) - Eight everyday websites, a homepage built around templates, photo pieces, and lighter pages
+
+Twenty-four new items. Eight are whole websites for everyday jobs: a restaurant, an illustrator's portfolio, a conference, a magazine, an estate agency, a job board, a clinic and a learning app, each built around one idea from its subject. Eight are for photos and video, and eight are product controls such as a currency swap, a week rail and a pixel editor. The homepage now shows a real template next to the prompt that builds it, templates have their own page sorted by kind of site, and most pages of the site load far less JavaScript.
+
+### Added
+
+- **Restaurant** `template-restaurant`
+  A restaurant that cooks on one fire a night: move a knob along the fire's temperature and the menu shows what is on at that hour, with allergens, a diet filter, opening hours on the restaurant's own clock and a reservation you can change or cancel.
+- **Illustrator Portfolio** `template-portfolio`
+  Work shown at its true size on a cutting mat, from a postage stamp to a gable wall: pull a tape measure to walk between pieces, open one at its own address, and send a commission that asks how big the thing is.
+- **Conference** `template-conference`
+  Two days in three rooms drawn as coloured warp: the sessions you pick become one thread through the programme, clashes come with ways out, times read in the venue's zone or yours, and the ticket that covers your picks is worked out for you.
+- **Magazine** `template-magazine`
+  An independent magazine held together by a handrail that carries the contents: reading paints it and keeps your place, with full articles, margin notes, a search that reads every word and a choice of paper, files or one copy.
+- **Property Listings** `template-property-listings`
+  An estate agency where every home is drawn as the front of its building and opens its shutters when it fits your filters, with a list and a drawn map in step, saved homes side by side, floor plans, monthly bills and viewings on real times.
+- **Job Board** `template-job-board`
+  Night work in one city, every job a strip on the same clock: two handles filter by start and finish, near misses stay below with how much they miss by, and an application keeps its draft through checks, a failed send and a job that closes.
+- **Clinic Booking** `template-clinic-booking`
+  A vet practice whose waiting-room bench is the calendar: every cushion is twenty minutes and you can see who sits beside you, with help choosing a visit, a short form and a visit you can move, cancel or save.
+- **Learning App** `template-learning-app`
+  What a learner opens after buying the course: birdsong in six mornings, five kinds of checked question, wrong answers put side by side with the right one, a review list, a streak and a dawn chorus that grows as you learn.
+- **Photo Reflow** `photo-reflow`
+  Two to eight photos in one frame that rearranges: switch between a mosaic, a feature and an even row, press a photo to give it the large place, and press the large one to fill the frame.
+- **Lenticular Print** `lenticular-print`
+  Two or more photos behind narrow ribs, like a postcard that changes as you tilt it: drag across it, or turn it from the arrow keys or the names under it.
+- **Photo Details** `photo-details`
+  A photo with its file details tucked under it: a sheet of facts rises over the lower half while the picture slides up, and nothing below the card moves.
+- **Attachment Fill** `attachment-fill`
+  Upload progress as the photo itself: each thumbnail fills with its own colours as the file goes up, and a failed one becomes a retry button that says why.
+- **Hover Image List** `hover-image-list`
+  An index of links in large type: point at a line and its picture trails the pointer; on touch every line carries its own thumbnail.
+- **Colour Brush** `color-brush`
+  A black and white photo whose colours come back in dry-brush strokes where you paint, with the mouse, a finger or the arrow keys.
+- **Inline Testimonials** `inline-testimonials`
+  Customer quotes woven into a paragraph: press a name and the text parts under that line to unfold what they said.
+- **Video Ambient** `video-ambient`
+  A soft glow around any video player in the colours of the picture playing, read only while it plays in view.
+- **Storage Sweep** `storage-sweep`
+  What fills a disk or a plan as a map of small blocks: tick the rows that can go and their blocks crumble out once your backend has really cleared them.
+- **Phase Ledger** `phase-ledger`
+  A day of phases, such as sleep or a driver's shift, along the hours; switch to the week or the month and the blocks drop into bars.
+- **Week Rail** `week-rail`
+  Seven days in a row, each with a ring for how much is done: swipe to other weeks without changing the chosen day.
+- **Currency Swap** `currency-swap`
+  Exchange money between two currencies from either side of the form, with a rate that runs out and renews, the fee, a balance check and the order's result.
+- **Route Compare** `route-compare`
+  Choose how work is split between models, carriers or providers by looking at the split: branches as wide as their share, and the cost against the one in use.
+- **Grip Textarea** `grip-textarea`
+  A text area whose resize corner works with a finger, a mouse and the arrow keys, and fits the text on a double press.
+- **Certificate Unroll** `certificate-unroll`
+  A certificate that arrives rolled up under a ribbon and opens from the middle, with a border and seal drawn to fit any size.
+- **Pixel Editor** `pixel-editor`
+  A small editor for icons, avatars and patterns: draw, erase, fill, lines and mirroring on a grid of any size, all of it from the keyboard too.
+
+### Changed
+
+- **Site**: the homepage opens on a real template beside the prompt that builds it: pick a kind of site and the picture, the prompt and the install command follow. Templates come second as a board of pictures, one page cut into eight themes shows the 22 looks, and the page is about a third shorter.
+- **Templates** have their own page, `/templates`, sorted by kind of site, with large pictures, search and a Live button; each kind has its own address.
+- **Gallery**: every group shows its first items with Show all, search ranks by how well an item matches, and what you opened stays when you come back.
+- **What's new** marks what changed since your last visit, search opens on the pages you viewed last, and any item page can be saved.
+- **Installation**: the docs and the README show the shortest install, straight from GitHub: `npx shadcn@latest add QuocHuannn/some-uiux/<item>`.
+- Pages load less JavaScript: links fetch the next page only when you point at them or focus them, and search, sign-in and the example code load when they are used.
+
+### Fixed
+
+- **Site**: dark mode no longer flashes white while a page loads, and a script that fails to load no longer takes the page down with it.
+- **Docs**: long inline code wraps on a phone, so Installation, Skills and AI and MCP no longer scroll sideways.
+- **Meeting Notes Landing** `template-meeting-notes-landing`: in dark mode the highlight sits behind the headline instead of covering the line above.
+- **Storefront** `template-storefront`: the brand link's accessible name matches what it shows.
+- **Sidebar** `sidebar`: an item listed in two groups is counted once.
+
 ## 1.7.0 (2026-12-22) - Eight chart types, design-tool and inspector controls, paper and tactile pieces, three templates, and a homepage for agents
 
 Thirty-nine new items: box plot, candlestick, bump, likert, quadrant, marimekko, parallel and venn charts; an agent playground, a transfer modal and a checklist tour; pinned lists, tab folders, ink filters, a download fold and field trace for forms; design-tool measures such as a squircle, ratio and dimension frames, a measure lens and a folder cascade; inspector controls (an XY pad, angle, vector and monitor fields and a control panel); paper, water and ticket pieces; dither and film gradients; a decision matrix; and incident console, course detail and canvas editor templates. Existing items gain a slider ruler, linked columns for resizable panels, snapping in compare slider, an Archived section in conversation list, folding in subagent list, a hue wheel in color picker, single sign-on in auth card, an inline setup wizard and an API reference page in the docs site template. The homepage now introduces the kit as your agent's UI kit, for every kind of site, and template pictures show the real page again.
