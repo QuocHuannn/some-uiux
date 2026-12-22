@@ -4,26 +4,33 @@ import { useEffect, useState } from "react";
 import type { NavCount, SiteCounts } from "@/components/site/site-data";
 import { SiteSearch, SiteTopBar } from "@/components/site/site-top-bar";
 
+/** What the early script leaves behind: call it to stop it listening; true when ⌘K was pressed meanwhile. */
+declare global {
+  interface Window {
+    __suEarlySearch?: () => boolean;
+  }
+}
+/** Runs as the HTML arrives: remembers a ⌘K or Ctrl+K pressed before the page has its own listener. */
+const EARLY_SEARCH = `(()=>{let hit=false;const on=e=>{if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==="k"){e.preventDefault();hit=true}};document.addEventListener("keydown",on);window.__suEarlySearch=()=>{document.removeEventListener("keydown",on);return hit}})()`;
+
 /**
- * The site header on the homepage: the same bar as the docs, with the search button and Get started. The search
- * palette is not in the server HTML (it fetches its index on first open): it mounts once the browser is idle, which also
- * arms its ⌘K shortcut, or at once when the search button is pressed.
+ * The site header on the homepage: the same bar as the docs, with the search button and Get started. SiteSearch only
+ * listens for ⌘K until it is opened (the palette is a chunk of its own), so it is here from the start.
  */
 export function LandingHeader({ templates, repoUrl, counts, currentHref = "/" }: { templates: NavCount[]; repoUrl?: string; counts?: SiteCounts; currentHref?: string }) {
   const [open, setOpen] = useState(false);
-  const [ready, setReady] = useState(false);
+  // SiteSearch is listening by now (a child's effects run first), so it gets the early press as if it came just now.
   useEffect(() => {
-    if (typeof requestIdleCallback === "function") {
-      const id = requestIdleCallback(() => setReady(true), { timeout: 4000 });
-      return () => cancelIdleCallback(id);
-    }
-    const id = window.setTimeout(() => setReady(true), 2000);
-    return () => clearTimeout(id);
+    const early = window.__suEarlySearch;
+    delete window.__suEarlySearch;
+    if (early?.()) document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, cancelable: true }));
   }, []);
   return (
     <>
+      {/* Only the server's HTML runs it; a page reached by a link has its listener already, so there it is inert data. */}
+      <script type={typeof window === "undefined" ? undefined : "text/plain"} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: EARLY_SEARCH }} />
       <SiteTopBar currentHref={currentHref} templates={templates} onSearch={() => setOpen(true)} repoUrl={repoUrl} counts={counts} cta={{ label: "Get started", href: "/docs/installation" }} />
-      {(ready || open) && <SiteSearch open={open} onOpenChange={setOpen} />}
+      <SiteSearch open={open} onOpenChange={setOpen} />
     </>
   );
 }

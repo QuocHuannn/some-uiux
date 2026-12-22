@@ -5,8 +5,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { EXAMPLES, PAGES, RELEASES, type PageEntry } from "@/content/index.generated";
-import { getGroup, isDoc, releaseDate, visibleNav } from "@/lib/docs";
+import { getGroup, isDoc, visibleNav } from "@/lib/docs";
 import { SITE_URL } from "@/lib/site";
+import { kindHref, templateGroups, TEMPLATES_HREF, type TemplateItem } from "@/lib/templates";
+import { installedWith } from "./registry-files";
 
 /** An item page with a gallery picture: `/thumbs/<slug>/<n>-<light|dark>.jpg` in deployed builds. */
 export interface PicItem {
@@ -25,21 +27,12 @@ export interface Counts {
   ai: number;
   /** Every item once: an item listed in two categories or sections (billing-toggle, ai-mascot) counts once. */
   total: number;
-  /** Item pages the gallery lists. */
-  gallery: number;
 }
 
 export interface ReleaseTeaser {
   version: string;
-  date: string;
-  iso: string;
-  title: string;
   /** How many items the release added. */
   count: number;
-  /** The categories the release added to, AI ones first, with how many items each got. */
-  areas: { id: string; label: string; href: string; count: number }[];
-  /** The items it added that have a clean picture, AI ones first (up to 16), for the release's picture strip. */
-  pics: PicItem[];
 }
 
 /** One item on the homepage's Motion band: its picture, its live demo (the page's first example) and its install line. */
@@ -68,15 +61,28 @@ export interface MotionData {
   total: number;
 }
 
-/** A kind of site the templates cover: the headline's rotating phrase, and its templates' category page and count. */
-export interface SiteType {
-  /** The phrase the headline ends with: "landing pages", "dashboards"… */
+/** A kind of site the hero can show: the headline's phrase, the template that proves it, and how to get that template. */
+export interface SiteType extends PicItem {
+  /** The phrase the headline ends with: "landing pages", "restaurants"… */
   phrase: string;
   /** The chip's label: "Landing pages". */
   label: string;
+  /** What a person asks their agent for: "landing page", "restaurant site". */
+  ask: string;
+  /** The template's install address. */
+  url: string;
+  /** Its page as Markdown, for an agent: what it needs and how it is used. */
+  guide: string;
+  /** What installing it brings in: kit items (itself included) and files. */
+  items: number;
+  files: number;
+}
+
+/** The templates section: a mixed first view, then every kind of site with its own templates. */
+export interface TemplateBoardData {
+  featured: TemplateItem[];
+  kinds: { id: string; label: string; href: string; items: TemplateItem[] }[];
   href: string;
-  /** Template pages of this kind the build lists. */
-  count: number;
 }
 
 export interface LandingData {
@@ -86,10 +92,9 @@ export interface LandingData {
   /** Agent skills the `some-uiux-skills` item installs. */
   skills: number;
   motion: MotionData;
-  /** Pictures for the UI wall, strongest first (up to 36), mixed categories. */
+  /** Pictures for the UI wall, strongest first (up to WALL_PICS), mixed categories. */
   wall: PicItem[];
-  /** Every template page with a clean picture, in sidebar order. */
-  templates: PicItem[];
+  board: TemplateBoardData;
   release?: ReleaseTeaser;
 }
 
@@ -97,23 +102,36 @@ export interface LandingData {
 const AI_CATEGORIES = ["chat", "agents", "runs-traces", "review", "operations", "gateway-models", "evals-data", "trust-safety", "answer-cards", "coding-agents", "voice", "billing"];
 
 /**
- * The kinds of site the headline rotates through, in order, each backed by one template category (its chip links
- * there and counts its pages). A kind with no template in the build drops out, so the headline only names what the
- * library has.
+ * The kinds of site the hero goes through, best first, each proven by one template (the first of `slugs` the build
+ * has). A kind whose template is not in the build drops out and the next one takes its place, so the headline only
+ * names what the library has, and a template on this list joins the hero the day its page is listed.
  */
-const SITE_TYPES: { phrase: string; label: string; category: string }[] = [
-  { phrase: "landing pages", label: "Landing pages", category: "landing-pages" },
-  { phrase: "dashboards", label: "Dashboards", category: "dashboards" },
-  { phrase: "online stores", label: "Online stores", category: "commerce-apps" },
-  { phrase: "admin panels", label: "Admin panels", category: "admin-apps" },
-  { phrase: "docs sites", label: "Docs sites", category: "docs-sites" },
-  { phrase: "AI apps", label: "AI apps", category: "ai-apps" },
+const SITE_TYPES: { phrase: string; ask: string; slugs: string[] }[] = [
+  { phrase: "landing pages", ask: "landing page", slugs: ["template-meeting-notes-landing"] },
+  { phrase: "restaurants", ask: "restaurant site", slugs: ["template-restaurant"] },
+  { phrase: "online stores", ask: "online store", slugs: ["template-storefront"] },
+  { phrase: "dashboards", ask: "dashboard", slugs: ["template-trading-desk", "template-finance-overview"] },
+  { phrase: "portfolios", ask: "portfolio", slugs: ["template-portfolio"] },
+  { phrase: "clinics", ask: "clinic site", slugs: ["template-clinic-booking"] },
+  { phrase: "conferences", ask: "conference site", slugs: ["template-conference"] },
+  { phrase: "AI apps", ask: "AI app", slugs: ["template-agent-ops", "template-agent-home"] },
+  { phrase: "courses", ask: "course site", slugs: ["template-learning-app", "template-course-detail"] },
+  { phrase: "guest houses", ask: "guest house site", slugs: ["template-floorplan-landing"] },
+  { phrase: "real estate", ask: "property site", slugs: ["template-property-listings"] },
+  { phrase: "job boards", ask: "job board", slugs: ["template-job-board"] },
+  { phrase: "magazines", ask: "magazine", slugs: ["template-magazine"] },
+  { phrase: "docs sites", ask: "docs site", slugs: ["template-docs-site"] },
 ];
+const HERO_SITES = 8;
+/** Templates the first view of the templates section shows. */
+const BOARD = 9;
 
 /**
- * Items for the UI wall, in order (three rows of twelve): the colourful, dense pictures first, with the sections a
- * product's site is made of (pricing, bento, stats, help, testimonials) mixed into every row; only the brand-free ones.
+ * Items for the UI wall, in order (two rows of twelve): the colourful, dense pictures first, with the sections a
+ * product's site is made of (pricing, bento, stats, help, testimonials) mixed into every row. Only the brand-free ones
+ * the build has are shown, so the list is longer than the wall.
  */
+const WALL_PICS = 24;
 const WALL = [
   "run-overview",
   "pricing-plans",
@@ -212,7 +230,7 @@ function brandFree(slug: string): boolean {
  * added appear once the index lists them). Each has a live demo in motion/motion-live.tsx, so every tile that comes to
  * the front runs live.
  */
-export const MOTION_RING = 8;
+const MOTION_RING = 5;
 const MOTION_SETS: { id: string; label: string; category?: string; slugs: string[] }[] = [
   {
     id: "backgrounds",
@@ -297,13 +315,13 @@ export function landingData(): LandingData {
   const nav = visibleNav();
   const section = (id: string) => nav.find((s) => s.id === id);
   // The visible pages of each sidebar category in the section, each page once (a few sit in two categories), as the
-  // category pages list them. Templates has no section page; the same rule applies.
+  // category pages list them. Templates are counted as /templates lists them, so every page gives the same number.
   const pagesOf = (id: string, which: (c: { id: string }) => boolean = () => true) => [
     ...new Map((section(id)?.categories ?? []).filter(which).flatMap((c) => getGroup(c.id)?.pages ?? []).map((p) => [p.slug, p])).values(),
   ];
   const components = pagesOf("components");
   const blocks = pagesOf("blocks");
-  const templates = pagesOf("templates");
+  const templates = templateGroups().flatMap((g) => g.items);
   const all = [...components, ...blocks, ...templates];
   const items = new Set(all.map((p) => p.slug));
   const ai = pagesOf("blocks", (c) => AI_CATEGORIES.includes(c.id)).length;
@@ -314,7 +332,6 @@ export function landingData(): LandingData {
     templates: templates.length,
     ai,
     total: items.size,
-    gallery: [...items].filter((s) => EXAMPLES[s]?.length).length,
   };
 
   /** The clean pictures of these items that the build lists, in order. */
@@ -324,40 +341,48 @@ export function landingData(): LandingData {
       .filter((p): p is PageEntry => Boolean(p) && items.has(p.slug))
       .map(pic)
       .filter((p): p is PicItem => Boolean(p));
-  const wall = pics(WALL).slice(0, 36);
-  const templatePics = pics(templates.map((p) => p.slug));
+  const wall = pics(WALL).slice(0, WALL_PICS);
 
   const r = RELEASES[0];
-  let release: ReleaseTeaser | undefined;
-  if (r) {
-    const added = new Set(r.added.filter((s) => items.has(s)));
-    const isAi = (cat: string) => AI_CATEGORIES.includes(cat);
-    const cats = nav
-      .filter((s) => s.id !== "docs")
-      .flatMap((s) => s.categories.map((c) => ({ id: c.id, label: c.label, href: c.href, pages: c.pages.filter((p) => added.has(p)) })))
-      .filter((c) => c.pages.length > 0);
-    // AI categories first, the biggest additions first within each half.
-    const byAi = <T extends { id: string; pages: string[] }>(list: T[]) => {
-      const big = (a: T, b: T) => b.pages.length - a.pages.length;
-      return [...list.filter((c) => isAi(c.id)).sort(big), ...list.filter((c) => !isAi(c.id)).sort(big)];
-    };
-    const addedInOrder = [...new Set(byAi(cats).flatMap((c) => c.pages))];
-    release = {
-      version: r.version,
-      date: releaseDate(r.date),
-      iso: r.date,
-      title: r.title,
-      count: added.size,
-      areas: byAi(cats).slice(0, 8).map((c) => ({ id: c.id, label: c.label, href: c.href, count: c.pages.length })),
-      pics: pics(addedInOrder).slice(0, 16),
-    };
+  const release: ReleaseTeaser | undefined = r && { version: r.version, count: new Set(r.added.filter((s) => items.has(s))).size };
+
+  const sites = SITE_TYPES.flatMap((t): SiteType[] => {
+    const [shot] = pics(t.slugs);
+    if (!shot) return [];
+    const name = registryName(shot.slug);
+    const { items: brings, files } = installedWith(name);
+    return [
+      {
+        ...shot,
+        // "the Agent Ops template", not "the Agent Ops Template template".
+        title: shot.title.replace(/ template$/i, ""),
+        phrase: t.phrase,
+        ask: t.ask,
+        label: t.phrase[0].toUpperCase() + t.phrase.slice(1),
+        url: `${SITE_URL}/r/${name}.json`,
+        guide: `${SITE_URL}/docs/md/${shot.slug}.md`,
+        items: brings,
+        files: files.length,
+      },
+    ];
+  }).slice(0, HERO_SITES);
+
+  return { counts, sites, skills: skillCount(), motion: motionData(items), wall, board: boardData(sites), release };
+}
+
+/**
+ * The templates section's data. The first view takes one template from each kind in turn, new ones first and never one
+ * the hero already shows; the filters hold every template with a clean picture.
+ */
+function boardData(shown: SiteType[]): TemplateBoardData {
+  const kinds = templateGroups()
+    .map((g) => ({ id: g.id, label: g.label, href: kindHref(g.id), items: g.items.filter((i) => i.n !== null && brandFree(i.slug)) }))
+    .filter((k) => k.items.length > 0);
+  const inHero = new Set(shown.map((s) => s.slug));
+  const queues = kinds.map((k) => k.items.filter((i) => !inHero.has(i.slug)).sort((a, b) => Number(b.isNew) - Number(a.isNew)));
+  const featured: TemplateItem[] = [];
+  for (let round = 0; featured.length < BOARD && queues.some((q) => q.length > round); round++) {
+    for (const q of queues) if (q[round] && featured.length < BOARD) featured.push(q[round]);
   }
-
-  const templateCats = section("templates")?.categories ?? [];
-  const sites = SITE_TYPES.map((t): SiteType => {
-    const cat = templateCats.find((c) => c.id === t.category);
-    return { phrase: t.phrase, label: t.label, href: cat?.href ?? "", count: cat ? (getGroup(cat.id)?.pages.length ?? 0) : 0 };
-  }).filter((s) => s.count > 0);
-
-  return { counts, sites, skills: skillCount(), motion: motionData(items), wall, templates: templatePics, release };
+  return { featured, kinds, href: TEMPLATES_HREF };
 }

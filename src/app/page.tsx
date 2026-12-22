@@ -8,8 +8,6 @@ import { PlaygroundSection, ThemeSection } from "@/components/landing/stage/sect
 import { ClosingCta } from "@/components/landing/wall/closing-cta";
 import { FaqBlock } from "@/components/landing/wall/faq";
 import { HowItWorksStory } from "@/components/landing/wall/how-story";
-import { MicroBento } from "@/components/landing/wall/micro-bento";
-import { ReleaseSection } from "@/components/landing/wall/release";
 import { TemplatesShowcase } from "@/components/landing/wall/templates-showcase";
 import { UiWall } from "@/components/landing/wall/ui-wall";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -31,7 +29,7 @@ export function generateMetadata(): Metadata {
 }
 
 export default function Home() {
-  const { counts, sites, skills, motion, wall, templates, release } = landingData();
+  const { counts, sites, skills, motion, wall, board, release } = landingData();
 
   return (
     <>
@@ -43,15 +41,13 @@ export default function Home() {
       </a>
       <LandingHeader templates={templateNav()} repoUrl={REPO_URL} counts={groupCounts()} />
       <main id="main" tabIndex={-1} className="overflow-x-clip outline-none">
-        <Hero counts={counts} sites={sites} skills={skills} release={release} />
-        <UiWall items={wall} total={counts.total} />
-        <TemplatesShowcase items={templates} count={counts.templates} sites={sites} />
-        <PlaygroundSection />
-        <MicroBento counts={counts} />
-        <MotionBand motion={motion} />
+        <Hero counts={counts} sites={sites} skills={skills} />
+        <TemplatesShowcase board={board} total={counts.templates} />
         <ThemeSection />
+        <UiWall items={wall} parts={counts.total - counts.templates} release={release} />
+        <PlaygroundSection counts={counts} />
+        <MotionBand motion={motion} />
         <HowItWorksStory />
-        <ReleaseSection release={release} />
         <FaqBlock counts={counts} sites={sites} />
         <ClosingCta counts={counts} />
       </main>

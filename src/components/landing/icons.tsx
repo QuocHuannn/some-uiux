@@ -9,3 +9,19 @@ export function ReplayGlyph({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/** Two sheets, or a tick once it is copied. */
+export function CopyGlyph({ copied, className }: { copied: boolean; className?: string }) {
+  return (
+    <svg {...GLYPH} className={className}>
+      {copied ? (
+        <path d="m3.5 8.5 3 3 6-7" strokeWidth={1.6} />
+      ) : (
+        <>
+          <rect x="5.25" y="5.25" width="8" height="8" rx="1.75" />
+          <path d="M10.75 5.25v-1.5a1.5 1.5 0 0 0-1.5-1.5h-5a1.5 1.5 0 0 0-1.5 1.5v5a1.5 1.5 0 0 0 1.5 1.5h1.5" />
+        </>
+      )}
+    </svg>
+  );
+}

@@ -75,8 +75,9 @@ const fmt = (s: number) => `${s.toFixed(1)}s`;
 
 export default function PlayAgents() {
   const reduced = useReducedMotion();
-  // Reduced motion opens on the finished run; otherwise it plays once from the start.
-  const [sec, setSec] = useState(reduced ? RUN_MS / 1000 : 0);
+  // Reduced motion opens on the finished run; otherwise it plays once from a third of the way in, so the first look
+  // has a run to see, not an empty trace.
+  const [sec, setSec] = useState(reduced ? RUN_MS / 1000 : 3);
   const [playing, setPlaying] = useState(!reduced);
   const clock = useRef(sec);
   useEffect(() => {

@@ -301,7 +301,7 @@ function Hero({ marked, onMark }: { marked: string[]; onMark: (l: TranscriptLine
       <div className="mx-auto max-w-[1440px] px-4 pt-10 pb-10 sm:px-8 sm:pt-14 lg:px-16 lg:pt-14 lg:pb-14">
         <Mono className="mb-5 text-muted-foreground">{CONFIG.hero.eyebrow}</Mono>
         <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
-          <DisplayHeading as="h1" size="2xl" accent="marker" highlight={CONFIG.hero.marker} className="max-w-[7.7em] font-medium [text-wrap:wrap] [--su-marker:var(--q-hl)] [&_mark]:px-[0.04em] dark:[&_mark]:bg-none dark:[&_mark]:bg-(--q-hl) dark:[&_mark]:text-[#17181a] max-sm:[&_mark]:inline-block">
+          <DisplayHeading as="h1" size="2xl" accent="marker" highlight={CONFIG.hero.marker} className="isolate max-w-[7.7em] font-medium [text-wrap:wrap] [--su-marker:var(--q-hl)] [&_mark]:px-[0.04em] dark:[&_mark]:relative dark:[&_mark]:-z-10 [--q-cut:0.19em] max-sm:[--q-cut:0em] dark:[&_mark]:bg-[linear-gradient(transparent_var(--q-cut),var(--q-hl)_var(--q-cut))] dark:[&_mark]:text-[#17181a] max-sm:[&_mark]:inline-block">
             {CONFIG.hero.title}
           </DisplayHeading>
           <div className="flex flex-col gap-5 lg:pb-3">

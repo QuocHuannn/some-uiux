@@ -192,6 +192,7 @@ export function Thumb({
   fallback,
   small = false,
   priority = false,
+  sizes = WALL_SIZES,
   theme: forced,
   clip = true,
   className,
@@ -201,6 +202,8 @@ export function Thumb({
   fallback: ReactNode;
   small?: boolean;
   priority?: boolean;
+  /** With `small`: how wide the box is drawn, when it is not a wall card. */
+  sizes?: string;
   theme?: "light" | "dark";
   clip?: boolean;
   className?: string;
@@ -231,7 +234,7 @@ export function Thumb({
       {state === "gone" && <div className="absolute inset-0 animate-in duration-(--su-dur-slow) fade-in motion-reduce:animate-none">{fallback}</div>}
       {state !== "gone" && (
         <picture key={state} className="absolute inset-0 block">
-          {!forced && <source srcSet={set(hydrated ? theme : "dark")} sizes={state === "small" ? WALL_SIZES : undefined} media={hydrated ? undefined : "(prefers-color-scheme: dark)"} />}
+          {!forced && <source srcSet={set(hydrated ? theme : "dark")} sizes={state === "small" ? sizes : undefined} media={hydrated ? undefined : "(prefers-color-scheme: dark)"} />}
           <img
             // It can fail before React attaches onError: check it on attach (currentSrc is set once it was requested).
             ref={(img) => {
@@ -241,7 +244,7 @@ export function Thumb({
             }}
             src={full(forced ?? "light")}
             srcSet={state === "small" ? set(forced ?? "light") : undefined}
-            sizes={state === "small" ? WALL_SIZES : undefined}
+            sizes={state === "small" ? sizes : undefined}
             alt=""
             width={1080}
             height={675}

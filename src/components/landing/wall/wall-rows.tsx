@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { NextLink as Link } from "@/components/docs/next-link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type PointerEvent } from "react";
 import { useLive, useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { MarqueeToggle } from "@/components/ui/some-uiux/marquee/marquee";
@@ -10,8 +10,6 @@ import type { PicItem } from "../data";
 import { FOCUS, TEXT_LINK } from "../section";
 import { PicFallback, Thumb } from "./thumb";
 
-/** Cards of the first row that load with the page and first (the row is on the first screen from 1024px); the rest load near the screen. */
-const EAGER = 4;
 /** Reduced motion: a still grid of this many (half on a one-column phone), then the gallery link. */
 const STILL = 12;
 /** Steady speed of every row, px per second. */
@@ -52,7 +50,7 @@ interface PeekHandlers {
  * One item: its picture in a fixed 16:10 box, its name and category under it. Lifts and leans toward the pointer.
  * A loop copy (`copy`) is the same live link for the pointer, but out of the tab order and hidden from screen readers.
  */
-function WallCard({ item, copy, priority, peek }: { item: PicItem; copy?: boolean; priority?: boolean; peek?: PeekHandlers }) {
+function WallCard({ item, copy, peek }: { item: PicItem; copy?: boolean; peek?: PeekHandlers }) {
   return (
     <Link
       href={`/docs/${item.slug}`}
@@ -69,7 +67,7 @@ function WallCard({ item, copy, priority, peek }: { item: PicItem; copy?: boolea
       className="lw-card"
     >
       <span>
-        <Thumb slug={item.slug} n={item.n} small priority={priority} fallback={<PicFallback category={item.category} />} className="aspect-[16/10] border-b" />
+        <Thumb slug={item.slug} n={item.n} small fallback={<PicFallback category={item.category} />} className="aspect-[16/10] border-b" />
         <span className="lw-cap">
           <b>{item.title}</b>
           <i>{item.category}</i>
@@ -118,7 +116,7 @@ const place = (r: RowState) => {
  * One row: the original group at the start of the track, in the same place before and after JavaScript. Once
  * hydrated a copy follows it and another sits before it (out of the flow, so nothing moves), so the loop has no seam
  * and a focused card can be centred even at the ends. Hover or focus holds the row; keyboard focus also brings the
- * focused card to the middle, so Tab never lands on a card out of sight. `eager` cards load with the page.
+ * focused card to the middle, so Tab never lands on a card out of sight.
  */
 function Row({
   items,
@@ -126,7 +124,6 @@ function Row({
   dir,
   looping,
   register,
-  eager = 0,
   peek,
 }: {
   items: PicItem[];
@@ -134,7 +131,6 @@ function Row({
   dir: 1 | -1;
   looping: boolean;
   register: (row: RowState) => () => void;
-  eager?: number;
   peek?: PeekHandlers;
 }) {
   const group = useRef<HTMLUListElement>(null);
@@ -172,9 +168,9 @@ function Row({
 
   const list = (copy: boolean, key: string, className?: string) => (
     <ul key={key} ref={copy ? undefined : group} aria-hidden={copy || undefined} aria-label={copy ? undefined : label} className={cn("lw-group", className)}>
-      {items.map((it, i) => (
+      {items.map((it) => (
         <li key={it.slug}>
-          <WallCard item={it} copy={copy} priority={!copy && i < eager} peek={peek} />
+          <WallCard item={it} copy={copy} peek={peek} />
         </li>
       ))}
     </ul>
@@ -270,8 +266,8 @@ export function WallRows({ items }: { items: PicItem[] }) {
   const [paused, setPaused] = useState(false);
   const { live } = useLive(root, paused);
 
-  const size = Math.ceil(items.length / 3);
-  const rows = [items.slice(0, size), items.slice(size, size * 2), items.slice(size * 2)].filter((r) => r.length > 0);
+  const size = Math.ceil(items.length / 2);
+  const rows = [items.slice(0, size), items.slice(size)].filter((r) => r.length > 0);
   const states = useRef<Set<RowState>>(new Set());
   const register = useCallback((row: RowState) => {
     states.current.add(row);
@@ -401,7 +397,7 @@ export function WallRows({ items }: { items: PicItem[] }) {
       <div className="[mask-image:linear-gradient(to_bottom,transparent,#000_8%,#000_92%,transparent)] lg:-mx-[4vw] lg:[perspective:2400px]">
         <div className="flex flex-col gap-1 sm:gap-2 lg:origin-center lg:[transform:rotateX(9deg)_rotateZ(-2.5deg)]">
           {rows.map((row, r) => (
-            <Row key={r} items={row} label={`Items, row ${r + 1} of ${rows.length}`} dir={r % 2 === 1 ? -1 : 1} looping={hydrated} register={register} eager={r === 0 ? EAGER : 0} peek={handlers} />
+            <Row key={r} items={row} label={`Items, row ${r + 1} of ${rows.length}`} dir={r % 2 === 1 ? -1 : 1} looping={hydrated} register={register} peek={handlers} />
           ))}
         </div>
       </div>

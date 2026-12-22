@@ -13,7 +13,7 @@
 export const RING_QUERY = "(min-width: 1024px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) and (scripting: enabled)";
 
 /** The scroll one step of the ring takes. */
-const RUN_PER_ITEM = "34svh";
+const RUN_PER_ITEM = "16svh";
 
 export const MOTION_CSS = `
 @media ${RING_QUERY} {

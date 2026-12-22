@@ -6,14 +6,12 @@ import { FOCUS } from "./section";
 
 /** The homepage's sections, in page order: the id of each <section> and the name the rail gives it. */
 const SECTIONS = [
-  { id: "wall", label: "Library" },
   { id: "templates", label: "Templates" },
-  { id: "playground", label: "Playground" },
-  { id: "details", label: "Details" },
+  { id: "theming", label: "Looks" },
+  { id: "wall", label: "Library" },
+  { id: "playground", label: "AI" },
   { id: "motion", label: "Motion & 3D" },
-  { id: "theming", label: "Theming" },
   { id: "how", label: "How it works" },
-  { id: "whats-new", label: "What’s new" },
   { id: "faq", label: "FAQ" },
 ];
 

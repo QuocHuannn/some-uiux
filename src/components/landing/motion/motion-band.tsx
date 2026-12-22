@@ -22,7 +22,6 @@ export function MotionBand({ motion }: { motion: MotionData }) {
       <div className={CONTAINER}>
         <SectionHeading
           align="start"
-          eyebrow="Motion & 3D"
           title={
             <TwoTone id="motion-h" muted="Shown moving, not as stills.">
               Motion, backgrounds and 3D.

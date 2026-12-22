@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { NextLink as Link } from "@/components/docs/next-link";
 import { createContext, use, useState, type PointerEvent, type ReactNode } from "react";
 import { AuroraText } from "@/components/ui/some-uiux/aurora-text/aurora-text";
 import { GradientFloor, pulseGradientFloors } from "@/components/ui/some-uiux/blocks/backgrounds/gradient-floor";

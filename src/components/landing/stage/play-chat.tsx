@@ -49,7 +49,7 @@ const SCRIPTS: Script[] = [
     text: `Items read the **shadcn/ui theme tokens**, so your colours, radius and dark mode carry over [1].
 
 - Pick a preset in the Theme Customizer, then copy its CSS into \`globals.css\` [2].
-- The theme playground further down this page shows it live.`,
+- The slices further up this page show it live.`,
   },
 ];
 
@@ -73,13 +73,7 @@ const WPS = 34;
 
 const FIRST: Turn = { id: 0, question: SUGGESTIONS[1], script: SCRIPTS[1], status: "done" };
 
-/** A question handed over from elsewhere on the page; a new `n` puts it in the composer again. */
-export interface Prefill {
-  text: string;
-  n: number;
-}
-
-export default function PlayChat({ prefill, onPrefilled }: { prefill?: Prefill; onPrefilled?: () => void }) {
+export default function PlayChat() {
   const [turns, setTurns] = useState<Turn[]>([FIRST]);
   const [value, setValue] = useState("");
   const [announce, setAnnounce] = useState("");
@@ -93,24 +87,6 @@ export default function PlayChat({ prefill, onPrefilled }: { prefill?: Prefill; 
   const busy = turns.some((t) => t.status === "thinking" || t.status === "streaming");
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
-
-  // A handed-over question lands in the composer once per hand-over, focused and selected so typing replaces it; the
-  // visitor sends it or types their own. The page is still scrolling to the playground, so focusing must not scroll.
-  // Once delivered the owner forgets it (onPrefilled), so coming back to this tab later never refills or refocuses.
-  const [placed, setPlaced] = useState(0);
-  if (prefill && prefill.n !== placed) {
-    setPlaced(prefill.n);
-    setValue(prefill.text);
-  }
-  useEffect(() => {
-    if (!prefill) return;
-    const box = root.current?.querySelector<HTMLTextAreaElement>("textarea");
-    if (box && document.activeElement !== box) {
-      box.focus({ preventScroll: true });
-      box.select();
-    }
-    onPrefilled?.();
-  }, [prefill, onPrefilled]);
 
   useEffect(() => {
     const el = list.current;

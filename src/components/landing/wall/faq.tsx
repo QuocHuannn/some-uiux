@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NextLink as Link } from "@/components/docs/next-link";
 import { FaqSection, type FaqItem } from "@/components/ui/some-uiux/blocks/marketing/faq-section";
 import { ISSUES_URL, REPO_URL } from "@/lib/site";
 import type { Counts, SiteType } from "../data";
@@ -18,9 +18,9 @@ export function FaqBlock({ counts, sites }: { counts: Counts; sites: SiteType[] 
             <>
               , and the templates include{" "}
               {sites.map((s, i) => (
-                <span key={s.href}>
+                <span key={s.slug}>
                   {i > 0 && (i === sites.length - 1 ? " and " : ", ")}
-                  <Link href={s.href} className={TEXT_LINK}>
+                  <Link href={`/docs/${s.slug}`} className={TEXT_LINK}>
                     {s.phrase}
                   </Link>
                 </span>
@@ -76,7 +76,8 @@ export function FaqBlock({ counts, sites }: { counts: Counts; sites: SiteType[] 
       question: "Does any of it cost money?",
       answer: (
         <>
-          No. All {counts.total} items are free and open source, with nothing held back. If the kit saves you time, you can{" "}
+          No. All {counts.total} items are free and open source, and there is no paid tier. Viewing or copying code on this site asks for a
+          free sign-in; the install command and the GitHub repository never do. If the kit saves you time, you can{" "}
           <Link href="/sponsor" className={TEXT_LINK}>
             sponsor it
           </Link>
@@ -129,7 +130,6 @@ export function FaqBlock({ counts, sites }: { counts: Counts; sites: SiteType[] 
       <Atmosphere tone="mesh" side="start" seam={false} />
       <FaqSection
         items={faq}
-        eyebrow="FAQ"
         title="Questions, answered"
         layout="split"
         search={false}
@@ -137,7 +137,7 @@ export function FaqBlock({ counts, sites }: { counts: Counts; sites: SiteType[] 
         idPrefix="faq-"
         contact={{ title: "Still deciding?", text: "The introduction shows how the pieces fit together.", action: { label: "Read the introduction", href: "/docs/introduction" } }}
         // The contact card stacks its button under the text: the split layout's column is too narrow for a row.
-        className="pt-8 pb-16 sm:pt-12 sm:pb-24 sm:[&_div.rounded-2xl.border.bg-card]:flex-col sm:[&_div.rounded-2xl.border.bg-card]:items-start [&_div.rounded-2xl.border.bg-card]:bg-card/80"
+        className="pt-8 pb-16 sm:pt-12 sm:pb-24 sm:[&_div.rounded-2xl.border.bg-card]:flex-col sm:[&_div.rounded-2xl.border.bg-card]:items-start [&_div.rounded-2xl.border.bg-card]:bg-card/80 pointer-coarse:[&_div.rounded-2xl.border.bg-card_a]:min-h-11"
       />
     </Section>
   );

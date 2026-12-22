@@ -1,30 +1,30 @@
-import { AuroraText } from "@/components/ui/some-uiux/aurora-text/aurora-text";
+import { NextLink } from "@/components/docs/next-link";
 import { SectionHeading } from "@/components/ui/some-uiux/blocks/marketing/section-heading";
 import { THEME_PRESETS } from "@/components/ui/some-uiux/theme-customizer/theme-presets";
-import { CONTAINER, Section, TwoTone } from "../section";
+import type { Counts } from "../data";
+import { CONTAINER, OldAnchor, Section, TEXT_LINK, TwoTone } from "../section";
 import { Atmosphere } from "../wall/atmosphere";
 import { Reveal } from "../wall/reveal";
 import { Playground } from "./playground";
 import { ThemeStage } from "./theme-stage";
 
-/** The interactive playground: five live compositions behind tabs. */
-export function PlaygroundSection() {
+/** Where the kit goes deepest, to use rather than read about: five live compositions behind tabs. */
+export function PlaygroundSection({ counts }: { counts: Counts }) {
   return (
     <Section id="playground" labelledBy="play-h" className="isolate">
       <Atmosphere tone="dusk" />
-      <div className={`${CONTAINER} flex flex-col gap-12`}>
+      <OldAnchor id="details" />
+      <div className={`${CONTAINER} flex flex-col gap-9`}>
+        <SectionHeading
+          align="start"
+          title={
+            <TwoTone id="play-h" muted="These run here.">
+              Building with AI inside?
+            </TwoTone>
+          }
+          lead={`${counts.ai} blocks for agents, chat, tool calls, reviews, voice and evals. Drag a run back and forth, approve a tool call, or call the voice agent.`}
+        />
         <Reveal>
-          <SectionHeading
-            eyebrow="Playground"
-            title={
-              <span id="play-h">
-                Don’t read about it. <AuroraText>Use it.</AuroraText>
-              </span>
-            }
-            lead="Five live compositions of kit components, not screenshots: type into the composer, scrub an agent run, approve a tool call, take a voice call and sort a table."
-          />
-        </Reveal>
-        <Reveal delay={80}>
           <Playground />
         </Reveal>
       </div>
@@ -32,23 +32,30 @@ export function PlaygroundSection() {
   );
 }
 
-/** The theme playground: the Theme Customizer re-themes a panel of real components. */
+/** One page in every look the kit ships, cut into slices. */
 export function ThemeSection() {
   return (
-    <Section id="theming" labelledBy="theme-h" className="isolate">
-      <Atmosphere tone="mesh" side="end" grain />
-      <div className={`${CONTAINER} flex flex-col gap-10`}>
-        <Reveal>
-          <SectionHeading
-            align="start"
-            eyebrow="Theming"
-            title={<TwoTone id="theme-h" muted="Your colours by default.">One kit, {THEME_PRESETS.length} looks.</TwoTone>}
-            lead="Every item reads the shadcn/ui tokens. Pick a preset, switch light and dark, set the radius, and copy the CSS into your globals.css."
-          />
-        </Reveal>
-        <Reveal delay={80}>
-          <ThemeStage />
-        </Reveal>
+    <Section id="theming" labelledBy="theme-h">
+      <div className={`${CONTAINER} flex flex-col gap-8`}>
+        <SectionHeading
+          align="start"
+          title={
+            <TwoTone id="theme-h" muted="Same code in every slice.">
+              One page, {THEME_PRESETS.length} looks.
+            </TwoTone>
+          }
+          lead="Every item reads your shadcn/ui tokens, so a site changes its look in one file. Open a slice, use it, take its CSS."
+        />
+        <ThemeStage names={THEME_PRESETS.map((p) => p.name)} />
+        <noscript>
+          <p className="text-[15px] leading-6 text-muted-foreground">
+            The slices need JavaScript.{" "}
+            <NextLink href="/docs/theming" className={TEXT_LINK}>
+              The theming guide
+            </NextLink>{" "}
+            shows the tokens they change.
+          </p>
+        </noscript>
       </div>
     </Section>
   );
