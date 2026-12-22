@@ -39,7 +39,7 @@
 
 Pick a kind of site on the homepage and you get a real template, the prompt that builds it and the command that installs it:
 
-<a href="https://someuiux.ventrarocket.vn"><img src=".github/assets/homepage.webp" width="1200" alt="The some-uiux homepage: the headline Your agent's UI kit for landing pages, a row of site kinds, a prompt with a Copy prompt button, and a window showing the template that prompt builds" /></a>
+<a href="https://someuiux.ventrarocket.vn"><img src=".github/assets/homepage.webp" width="1200" alt="The some-uiux homepage: the headline Your agent's UI kit for restaurants, a row of site kinds, a prompt with a Copy prompt button, and a window showing the restaurant template that prompt builds" /></a>
 
 Some of the templates, each a working site with its own idea:
 

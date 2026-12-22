@@ -14,7 +14,7 @@ const CROP_LIMIT = 1.15;
 
 /**
  * What each picture shows, per slug (`/thumbs/frames.json`, written by scripts/gen-thumbs.mjs): `[x, y, width, height]`
- * of the 720px frame, and a fifth value 1 when the item also has looping clips (`<n>-<theme>.webm|mp4`, the same box).
+ * of the 720px frame (a template's own wider one), and a fifth value 1 when the item also has looping clips (`<n>-<theme>.webm|mp4`, the same box).
  */
 export type ThumbFrame = [x: number, y: number, w: number, h: number, clip?: 1];
 let frames: Promise<Record<string, ThumbFrame>> | undefined;

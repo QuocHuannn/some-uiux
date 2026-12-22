@@ -16,13 +16,15 @@
  * component, counts as background), pads it and widens it to 16:10, at least MIN_W wide so a tiny component is not
  * blown up (240px for the Components section, whose controls are small, 360px for the rest), at most the frame (a
  * large demo then shows its top 450px, as before). A whole-page example (a template) is as tall as the window it is
- * shown in, so it gets a 720×450 window and its box is that whole window. The box is captured at the pixel
+ * shown in, so its box is the whole window: 1152×720 in the Templates section, where the picture has to show the page's
+ * desktop layout, 720×450 elsewhere. The box is captured at the pixel
  * density that makes it 1080px wide, so a small component is as sharp as a large one. Where the box reaches past the
  * page (a wide, short demo), the rest is filled with the page's corner colour, its background. The light picture sets
  * the box; the dark one uses the same, so the two line up.
  *
  * Every box is also written to `<out>/frames.json` as `{ "<slug>": [x, y, width, height] }` in CSS pixels of the
- * 720px frame, so the gallery can scale its live preview to exactly what the picture shows. With --only the file is
+ * 720px frame (of a frame as wide as the box when that is wider), so the gallery can scale its live preview to exactly
+ * what the picture shows. With --only the file is
  * updated, not replaced. Needs playwright's Chromium.
  *
  * Clips (`--clips` after the pictures, `--clips-only` from the pictures and frames.json already there): items that
@@ -62,6 +64,8 @@ const ROOT = path.resolve(args[0] ?? ".next-export");
 const OUT = path.resolve(outFlag ?? path.join(ROOT, "thumbs"));
 /** The docs card's frame width: demos are laid out as the docs show them. */
 const W = 720;
+/** The window of a Templates page: wide enough for its desktop layout, narrow enough to read at a card's size. */
+const TEMPLATE_W = 1152;
 /** The pictures' shape (16:10) and width in pixels. */
 const RATIO = 1.6;
 const OUT_W = 1080;
@@ -78,6 +82,7 @@ const sectionOf = (slug) => {
   const meta = path.join(REPO, "content/items", slug, "meta.ts");
   return fs.existsSync(meta) ? fs.readFileSync(meta, "utf8").match(/^\s*section: "([^"]*)"/m)?.[1] : undefined;
 };
+const frameW = (slug) => (sectionOf(slug) === "Templates" ? TEMPLATE_W : W);
 const minW = (slug) => (sectionOf(slug) === "Components" ? MIN_W_COMPONENTS : MIN_W_DEFAULT);
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".woff2": "font/woff2", ".mp4": "video/mp4", ".webm": "video/webm", ".txt": "text/plain", ".ico": "image/x-icon" };
@@ -213,7 +218,8 @@ async function worker() {
   const canvasPage = await ctx.newPage();
   // The viewport and pixel density through CDP alone: playwright's setViewportSize would reset the density.
   let dsf = 1;
-  const metrics = (height) => cdp.send("Emulation.setDeviceMetricsOverride", { width: W, height: Math.max(1, Math.ceil(height)), deviceScaleFactor: dsf, mobile: false });
+  let width = W;
+  const metrics = (height) => cdp.send("Emulation.setDeviceMetricsOverride", { width, height: Math.max(1, Math.ceil(height)), deviceScaleFactor: dsf, mobile: false });
   const frame = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   /**
    * Whether the page's rows the box reaches past (its first above, its last below) are each one flat colour across
@@ -254,10 +260,10 @@ async function worker() {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(400);
     // A whole-page example (a template) sizes to --su-showcase-h, which the preview sets to the window's height: in the
-    // short viewport it is a 120px strip. It gets the frame's 16:10 window instead (720×450), the height the gallery's
-    // live preview gives it once its box is that window, and the one the homepage's motion wall lays it out at.
-    const windowed = await page.evaluate(() => Boolean(document.querySelector('[class*="--su-showcase-h"]')));
-    const h = windowed ? W / RATIO : await page.evaluate(() => document.documentElement.scrollHeight);
+    // short viewport it is a 120px strip. It gets the frame's 16:10 window instead, the size the gallery's live preview
+    // gives it once its box is that window.
+    const windowed = width > W || (await page.evaluate(() => Boolean(document.querySelector('[class*="--su-showcase-h"]'))));
+    const h = windowed ? width / RATIO : await page.evaluate(() => document.documentElement.scrollHeight);
     await metrics(h);
     await page.waitForTimeout(250);
     // A demo that threw would be pictured as its error screen, and the picture would replace the live fallback.
@@ -271,6 +277,7 @@ async function worker() {
       cdp = await ctx.newCDPSession(page);
     }
     let box = null;
+    width = frameW(s.slug);
     for (const theme of ["light", "dark"]) {
       const out = path.join(OUT, s.slug, `${s.n}-${theme}.jpg`);
       const errors = [];
@@ -285,7 +292,7 @@ async function worker() {
         if (!box) {
           const content = windowed ? null : await page.evaluate(measureContent);
           // A whole page: the picture is its window, as a browser would show it.
-          box = windowed ? { x: 0, y: 0, w: W, h: docH } : frameBox(content, docH, minW(s.slug));
+          box = windowed ? { x: 0, y: 0, w: width, h: docH } : frameBox(content, docH, minW(s.slug));
           // Past an edge that is not one colour (a photo, a gradient) the fill would show as a band: keep the box inside
           // the page instead, unless that would cut much off the content's sides (a photo backdrop may lose a sliver; a
           // card ending at the page's edge keeps the fill rather than lose half its width).
@@ -469,6 +476,7 @@ if (clips && hasFfmpeg) {
         cdp = await ctx.newCDPSession(page);
       }
       const [bx, by, bw, bh] = frames[s.slug];
+      const width = frameW(s.slug);
       const recorded = {};
       try {
         for (const theme of detect ? ["light"] : ["light", "dark"]) {
@@ -478,20 +486,20 @@ if (clips && hasFfmpeg) {
           try {
             // Laid out as the picture was: in a short viewport first, then at the page's own height.
             await page.emulateMedia({ colorScheme: theme, reducedMotion: "no-preference" });
-            await cdp.send("Emulation.setDeviceMetricsOverride", { width: W, height: 120, deviceScaleFactor: 1, mobile: false });
+            await cdp.send("Emulation.setDeviceMetricsOverride", { width, height: 120, deviceScaleFactor: 1, mobile: false });
             const res = await page.goto(`${origin}/preview/${s.slug}/${s.n}?theme=${theme}`, { waitUntil: "networkidle", timeout: 30000 });
             if (!res?.ok()) throw new Error(`HTTP ${res?.status()}`);
             await page.evaluate(() => document.fonts.ready);
             await page.waitForTimeout(300);
-            // A whole page sized to the window gets the picture's 720×450 window, as in load().
-            const windowed = await page.evaluate(() => Boolean(document.querySelector('[class*="--su-showcase-h"]')));
-            const docH = windowed ? W / RATIO : await page.evaluate(() => document.documentElement.scrollHeight);
+            // A whole page sized to the window gets the picture's window, as in load().
+            const windowed = width > W || (await page.evaluate(() => Boolean(document.querySelector('[class*="--su-showcase-h"]'))));
+            const docH = windowed ? width / RATIO : await page.evaluate(() => document.documentElement.scrollHeight);
             // The part of the box on the page; the rest is filled with the page's colour, as in the picture.
             const top = Math.max(0, by);
             const bottom = Math.min(docH, by + bh);
             const scale = CLIP_W / bw;
             await cdp.send("Emulation.setDeviceMetricsOverride", {
-              width: W,
+              width,
               height: docH,
               deviceScaleFactor: 1,
               mobile: false,

@@ -250,7 +250,7 @@ function Thumb({ slug, n, theme, title, live, compare }: { slug: string; n: numb
               release.current = null;
             }}
             className={cn("absolute top-0 left-0 origin-top-left border-0 transition-opacity duration-300", loaded ? "opacity-100" : "opacity-0")}
-            style={{ width: FRAME_W, height: Math.max(contentH, shown ? shown[1] + shown[3] : 0), transform: place }}
+            style={{ width: Math.max(FRAME_W, shown?.[2] ?? 0), height: Math.max(contentH, shown ? shown[1] + shown[3] : 0), transform: place }}
           />
         </div>
       )}
