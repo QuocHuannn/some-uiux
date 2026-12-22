@@ -43,7 +43,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     ol: ({ className, ...p }) => <ol className={cn("my-4 list-decimal pl-5 text-[15px] leading-7 marker:text-muted-foreground", className)} {...p} />,
     a: ({ href = "", className, ...p }) =>
       href.startsWith("/") ? <Link href={href} className={cn("underline underline-offset-2", className)} {...p} /> : <a href={href} className={cn("underline underline-offset-2", className)} {...p} />,
-    code: ({ className, ...p }) => <code className={cn("rounded bg-muted px-1 py-px font-mono text-[0.88em]", className)} {...p} />,
+    code: ({ className, ...p }) => <code className={cn("rounded bg-muted box-decoration-clone px-1 py-px font-mono text-[0.88em] break-words", className)} {...p} />,
     // Fenced code: the kit's CodeBlock (colours, Copy, wrap toggle; focusable so a long line scrolls by keyboard).
     pre: ({ children, className, ...p }) => {
       const inner = isValidElement(children) ? (children as ReactElement<{ className?: string; children?: unknown }>).props : undefined;

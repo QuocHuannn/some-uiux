@@ -8,7 +8,7 @@ export function Inline({ text }: { text: string }): ReactNode {
   return text.split(TOKEN).map((part, i) => {
     if (part.startsWith("`") && part.endsWith("`") && part.length > 2)
       return (
-        <code key={i} className="rounded bg-muted px-1 py-px font-mono text-[0.88em]">
+        <code key={i} className="rounded bg-muted box-decoration-clone px-1 py-px font-mono text-[0.88em] break-words">
           {part.slice(1, -1)}
         </code>
       );

@@ -33,7 +33,7 @@ export function SiteFile({ target, lang, code }: { target: string; lang: string;
 
 /** A site address as inline code, e.g. <SiteUrl path="/r/<name>.json" />. */
 export function SiteUrl({ path = "" }: { path?: string }) {
-  return <code className="rounded bg-muted px-1 py-px font-mono text-[0.88em]">{`${SITE_URL}${path}`}</code>;
+  return <code className="rounded bg-muted box-decoration-clone px-1 py-px font-mono text-[0.88em] break-words">{`${SITE_URL}${path}`}</code>;
 }
 
 /**
@@ -141,7 +141,7 @@ export function StartHere() {
       </DocsStep>
       <DocsStep title={<span className="text-[15.5px] font-semibold">Match your theme</span>}>
         <p className="text-[14.5px] leading-relaxed text-foreground">
-          Components read your shadcn/ui tokens, in light and dark. Set <code className="rounded bg-muted px-1 py-px font-mono text-[0.88em]">--su-accent</code> to give them a highlight of their own.
+          Components read your shadcn/ui tokens, in light and dark. Set <code className="rounded bg-muted box-decoration-clone px-1 py-px font-mono text-[0.88em] break-words">--su-accent</code> to give them a highlight of their own.
         </p>
         <More href="/docs/theming">Theming</More>
       </DocsStep>
