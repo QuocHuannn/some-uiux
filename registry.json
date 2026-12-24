@@ -28420,9 +28420,11 @@
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/app-shell.json",
         "https://someuiux.ventrarocket.vn/r/command-menu.json",
+        "https://someuiux.ventrarocket.vn/r/user-menu.json",
         "https://someuiux.ventrarocket.vn/r/annunciator.json",
         "https://someuiux.ventrarocket.vn/r/data-table.json",
         "https://someuiux.ventrarocket.vn/r/chart.json",
+        "https://someuiux.ventrarocket.vn/r/badge.json",
         "https://someuiux.ventrarocket.vn/r/settings-layout.json",
         "https://someuiux.ventrarocket.vn/r/toggle-lever.json",
         "https://someuiux.ventrarocket.vn/r/font-jetbrains-mono.json",
@@ -28537,9 +28539,11 @@
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/app-shell.json",
         "https://someuiux.ventrarocket.vn/r/command-menu.json",
+        "https://someuiux.ventrarocket.vn/r/user-menu.json",
         "https://someuiux.ventrarocket.vn/r/annunciator.json",
         "https://someuiux.ventrarocket.vn/r/data-table.json",
         "https://someuiux.ventrarocket.vn/r/chart.json",
+        "https://someuiux.ventrarocket.vn/r/badge.json",
         "https://someuiux.ventrarocket.vn/r/settings-layout.json",
         "https://someuiux.ventrarocket.vn/r/toggle-lever.json"
       ],
@@ -28602,6 +28606,7 @@
       ],
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/site-header.json",
+        "https://someuiux.ventrarocket.vn/r/hero.json",
         "https://someuiux.ventrarocket.vn/r/dither-wave.json",
         "https://someuiux.ventrarocket.vn/r/split-flap-text.json",
         "https://someuiux.ventrarocket.vn/r/sdk-quickstart.json",
@@ -28727,6 +28732,7 @@
       ],
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/site-header.json",
+        "https://someuiux.ventrarocket.vn/r/hero.json",
         "https://someuiux.ventrarocket.vn/r/dither-wave.json",
         "https://someuiux.ventrarocket.vn/r/split-flap-text.json",
         "https://someuiux.ventrarocket.vn/r/sdk-quickstart.json",

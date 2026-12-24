@@ -24,11 +24,14 @@ export const INSTALL: QuickstartCommand[] = [
   { label: "pip", command: "pip install halfpast" },
 ];
 
+/** On a line of its own, so no tool takes the sample for an import of this file. */
+const TS_IMPORT = 'import { halfpast } from "halfpast";';
+
 export const SNIPPETS: QuickstartSnippet[] = [
   {
     label: "TypeScript",
     language: "ts",
-    code: `import { halfpast } from "halfpast";
+    code: `${TS_IMPORT}
 
 await halfpast.schedule({
   name: "invoices",

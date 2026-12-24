@@ -155,6 +155,7 @@ export const KITS: Kit[] = [
         sections: [
           { slot: "shell", pick: "app-shell", why: "The frame of every screen: pages on the left, search and account on top." },
           { slot: "nav", pick: "command-menu", why: "Every page and action one shortcut away." },
+          { slot: "nav", pick: "user-menu", why: "Who is signed in, and the way out." },
           { slot: "stats", pick: "annunciator", why: "A lamp panel shows a fault from across the room." },
         ],
       },
@@ -165,6 +166,7 @@ export const KITS: Kit[] = [
         sections: [
           { slot: "showcase", pick: "data-table", why: "Sort, filter and act on rows without leaving the page." },
           { slot: "stats", pick: "chart", why: "The trend above the rows it is made of." },
+          { slot: "text-accent", pick: "badge", why: "The state of a row in one word, coloured only when it needs someone." },
         ],
       },
       {
@@ -203,6 +205,7 @@ export const KITS: Kit[] = [
         capture: "full",
         sections: [
           { slot: "nav", pick: "site-header", why: "Its transparent bar sits over the wave." },
+          { slot: "hero", pick: "hero", why: "Left-aligned, so the headline reads like a line of output." },
           { slot: "background", pick: "dither-wave", why: "A wave in one ink sets the whole tone." },
           { slot: "text-accent", pick: "split-flap-text", why: "The headline's changing word on a departure board." },
           { slot: "features", pick: "sdk-quickstart", why: "Install, call, response: the product in three steps." },
