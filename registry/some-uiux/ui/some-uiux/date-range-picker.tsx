@@ -73,9 +73,9 @@ const CalIcon = () => (
 );
 
 const TRIGGER_SIZE = {
-  sm: "h-7 gap-1.5 rounded-[8px] px-2.5 text-[12.5px] [&_svg]:size-3.5 pointer-coarse:h-9",
-  md: "h-8 gap-2 rounded-[9px] px-3 text-[13.5px] [&_svg]:size-4 pointer-coarse:h-10",
-  lg: "h-9 gap-2 rounded-[10px] px-3.5 text-sm [&_svg]:size-[17px] pointer-coarse:h-11",
+  sm: "h-7 gap-1.5 rounded-[min(8px,calc(var(--radius,1rem)*99))] px-2.5 text-[12.5px] [&_svg]:size-3.5 pointer-coarse:h-9",
+  md: "h-8 gap-2 rounded-[min(9px,calc(var(--radius,1rem)*99))] px-3 text-[13.5px] [&_svg]:size-4 pointer-coarse:h-10",
+  lg: "h-9 gap-2 rounded-[min(10px,calc(var(--radius,1rem)*99))] px-3.5 text-sm [&_svg]:size-[17px] pointer-coarse:h-11",
 };
 
 export interface DateRangePickerProps {
@@ -229,7 +229,7 @@ export function DateRangePicker({
                       setOpen(false);
                     }}
                     className={cn(
-                      "w-full cursor-pointer whitespace-nowrap rounded-[8px] px-2.5 py-1.5 text-left text-[13px] text-muted-foreground transition-colors ease-(--su-ease-out) duration-(--su-dur-fast) hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40",
+                      "w-full cursor-pointer whitespace-nowrap rounded-[min(8px,calc(var(--radius,1rem)*99))] px-2.5 py-1.5 text-left text-[13px] text-muted-foreground transition-colors ease-(--su-ease-out) duration-(--su-dur-fast) hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40",
                       on && "bg-muted font-medium text-foreground",
                       focusRing,
                     )}
@@ -286,7 +286,7 @@ function PickerFooter({ text, onClear }: { text: ReactNode; onClear?: () => void
         <button
           type="button"
           onClick={onClear}
-          className={cn("flex-none cursor-pointer rounded-[6px] px-1.5 py-0.5 text-[12.5px] font-medium text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:text-foreground", focusRing)}
+          className={cn("flex-none cursor-pointer rounded-[min(6px,calc(var(--radius,1rem)*99))] px-1.5 py-0.5 text-[12.5px] font-medium text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:text-foreground", focusRing)}
         >
           Clear
         </button>

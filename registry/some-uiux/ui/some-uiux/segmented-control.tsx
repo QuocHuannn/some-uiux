@@ -27,7 +27,7 @@ export type SegmentedTone = "neutral" | "accent";
  * The thumb rides the glide spring to the chosen option (lib useIndicator): it retargets mid-flight when you pick again,
  * and stretches up to 15% along its travel while it moves fast. Before the first measure it sits by CSS.
  */
-export const segmentedThumbVariants = cva("absolute inset-y-0.5 left-0.5 rounded-[8px] will-change-transform", {
+export const segmentedThumbVariants = cva("absolute inset-y-0.5 left-0.5 rounded-[min(8px,calc(var(--radius,1rem)*99))] will-change-transform", {
   variants: {
     tone: {
       neutral: "bg-card shadow-[0_0_0_1px_var(--border),0_1px_3px_rgb(0_0_0/0.08)] dark:bg-[color-mix(in_srgb,var(--foreground)_12%,var(--card))]",
@@ -138,7 +138,7 @@ export function SegmentedControl({
       aria-label={label}
       aria-disabled={disabled || undefined}
       onKeyDown={onKeyDown}
-      className={cn("relative inline-grid auto-cols-fr grid-flow-col rounded-[10px] bg-muted p-0.5", disabled && "opacity-55", className)}
+      className={cn("relative inline-grid auto-cols-fr grid-flow-col rounded-[min(10px,calc(var(--radius,1rem)*99))] bg-muted p-0.5", disabled && "opacity-55", className)}
     >
       <span
         aria-hidden="true"
@@ -166,7 +166,7 @@ export function SegmentedControl({
             tabIndex={on || (found < 0 && i === 0) ? 0 : -1}
             onClick={() => set(o.value)}
             className={cn(
-              "relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[8px] font-medium whitespace-nowrap transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) [&_svg]:size-3.5",
+              "relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[min(8px,calc(var(--radius,1rem)*99))] font-medium whitespace-nowrap transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) [&_svg]:size-3.5",
               size === "sm" ? "h-6 px-2.5 text-xs pointer-coarse:h-8" : "h-7 px-3 text-[13px] pointer-coarse:h-9",
               on ? (tone === "accent" ? "text-[color:var(--su-accent-foreground,var(--primary-foreground))]" : "text-foreground") : "text-muted-foreground",
               !on && !disabled && "hover:text-foreground",

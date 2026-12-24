@@ -70,9 +70,9 @@ const CalIcon = () => (
 );
 
 const FIELD_SIZE = {
-  sm: "h-7 gap-2 rounded-[8px] pl-3 pr-1 text-[12.5px] pointer-coarse:h-9",
-  md: "h-8 gap-2 rounded-[9px] pl-3 pr-1 text-[13.5px] pointer-coarse:h-10",
-  lg: "h-9 gap-2 rounded-[10px] pl-3.5 pr-1 text-sm pointer-coarse:h-11",
+  sm: "h-7 gap-2 rounded-[min(8px,calc(var(--radius,1rem)*99))] pl-3 pr-1 text-[12.5px] pointer-coarse:h-9",
+  md: "h-8 gap-2 rounded-[min(9px,calc(var(--radius,1rem)*99))] pl-3 pr-1 text-[13.5px] pointer-coarse:h-10",
+  lg: "h-9 gap-2 rounded-[min(10px,calc(var(--radius,1rem)*99))] pl-3.5 pr-1 text-sm pointer-coarse:h-11",
 };
 
 const frame = cn(
@@ -161,7 +161,7 @@ function Panel({ value, onPick, onClear, picks, time, minuteStep, min, max, isDa
                 const [h = Number.NaN, m = Number.NaN] = e.target.value.split(":").map(Number);
                 if (Number.isFinite(h) && Number.isFinite(m)) onTime({ h, m });
               }}
-              className={cn("h-8 rounded-[9px] bg-card px-2 text-[13px] tabular-nums shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_14%,transparent)] outline-none", focusRing)}
+              className={cn("h-8 rounded-[min(9px,calc(var(--radius,1rem)*99))] bg-card px-2 text-[13px] tabular-nums shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_14%,transparent)] outline-none", focusRing)}
             />
           </div>
         )}
@@ -417,7 +417,7 @@ export function DatePicker({
       type="button"
       disabled={disabled}
       aria-label={popoverLabel}
-      className={cn("grid size-7 flex-none cursor-pointer place-items-center rounded-[8px] text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted hover:text-foreground", focusRing)}
+      className={cn("grid size-7 flex-none cursor-pointer place-items-center rounded-[min(8px,calc(var(--radius,1rem)*99))] text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted hover:text-foreground", focusRing)}
     >
       <CalIcon />
     </button>

@@ -17,7 +17,7 @@ export const SURFACE = cn(
 
 /** Shared field look: hairline ring, soft focus ring, red when invalid. Put it on a native input, select or textarea. */
 export const fieldClass = cn(
-  "w-full min-w-0 rounded-[9px] text-[13.5px] outline-none",
+  "w-full min-w-0 rounded-[min(9px,calc(var(--radius,1rem)*99))] text-[13.5px] outline-none",
   SURFACE,
   "placeholder:text-muted-foreground",
   "focus-visible:shadow-[0_0_0_1px_color-mix(in_srgb,var(--ring)_80%,transparent),0_0_0_4px_color-mix(in_srgb,var(--ring)_22%,transparent)]",

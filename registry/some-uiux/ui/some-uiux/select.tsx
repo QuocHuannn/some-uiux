@@ -20,9 +20,9 @@ export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement
 // `!` because fieldClass also sets a radius and font size, and cn() does not merge conflicts.
 // Same heights, padding, radius and type as Input; right padding leaves room for the chevron.
 const SIZE = {
-  sm: "h-7 rounded-[8px]! pl-2.5 pr-7 text-[12.5px]! pointer-coarse:h-9",
-  md: "h-8 rounded-[9px]! pl-3 pr-8 text-[13.5px]! pointer-coarse:h-10",
-  lg: "h-9 rounded-[10px]! pl-3.5 pr-9 text-sm! pointer-coarse:h-11",
+  sm: "h-7 rounded-[min(8px,calc(var(--radius,1rem)*99))]! pl-2.5 pr-7 text-[12.5px]! pointer-coarse:h-9",
+  md: "h-8 rounded-[min(9px,calc(var(--radius,1rem)*99))]! pl-3 pr-8 text-[13.5px]! pointer-coarse:h-10",
+  lg: "h-9 rounded-[min(10px,calc(var(--radius,1rem)*99))]! pl-3.5 pr-9 text-sm! pointer-coarse:h-11",
 };
 const WITH_ICON = { sm: "pl-7!", md: "pl-8.5!", lg: "pl-9.5!" };
 const ICON_AT = { sm: "left-2.5 [&_svg]:size-3.5", md: "left-3 [&_svg]:size-4", lg: "left-3.5 [&_svg]:size-[17px]" };

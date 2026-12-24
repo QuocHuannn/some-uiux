@@ -132,7 +132,7 @@ export function Toggle({
         if (pressedProp === undefined) setOwn(!pressed);
         onPressedChange?.(!pressed);
       }}
-      className={cn(BASE, "rounded-[8px]", SIZE[size], square && SQUARE[size], pressed ? LOOK[variant].on : LOOK[variant].off, className)}
+      className={cn(BASE, "rounded-[min(8px,calc(var(--radius,1rem)*99))]", SIZE[size], square && SQUARE[size], pressed ? LOOK[variant].on : LOOK[variant].off, className)}
       {...rest}
     >
       {icon && <span aria-hidden className="contents">{icon}</span>}
@@ -214,12 +214,12 @@ const EdgeCtx = createContext<Edge>("only");
 /* Joined segments: round only the outer corners; hairline dividers between items. */
 function edgeClass(edge: Edge, orientation: ToggleOrientation, variant: ToggleVariant): string {
   // Ghost segments sit inside a padded tray, so each keeps its own corners.
-  if (variant === "ghost") return "rounded-[7px]";
+  if (variant === "ghost") return "rounded-[min(7px,calc(var(--radius,1rem)*99))]";
   const h = orientation === "horizontal";
   const round = {
-    only: "rounded-[8px]",
-    first: h ? "rounded-l-[8px] rounded-r-none" : "rounded-t-[8px] rounded-b-none",
-    last: h ? "rounded-r-[8px] rounded-l-none" : "rounded-b-[8px] rounded-t-none",
+    only: "rounded-[min(8px,calc(var(--radius,1rem)*99))]",
+    first: h ? "rounded-l-[min(8px,calc(var(--radius,1rem)*99))] rounded-r-none" : "rounded-t-[min(8px,calc(var(--radius,1rem)*99))] rounded-b-none",
+    last: h ? "rounded-r-[min(8px,calc(var(--radius,1rem)*99))] rounded-l-none" : "rounded-b-[min(8px,calc(var(--radius,1rem)*99))] rounded-t-none",
     middle: "rounded-none",
   }[edge];
   // Each later segment paints over its neighbour's ring, so touching segments share one hairline;
@@ -261,7 +261,7 @@ export function ToggleGroupItem({ value, icon, tooltip, disabled, className, chi
         SIZE[g.size],
         square && SQUARE[g.size],
         on ? LOOK[g.variant].on : LOOK[g.variant].off,
-        g.attached ? edgeClass(edge, g.orientation, g.variant) : "rounded-[8px]",
+        g.attached ? edgeClass(edge, g.orientation, g.variant) : "rounded-[min(8px,calc(var(--radius,1rem)*99))]",
         g.attached && g.orientation === "vertical" && !square && "justify-start",
         className,
       )}
@@ -370,7 +370,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
           "inline-flex w-max",
           orientation === "vertical" ? "flex-col items-stretch" : "items-center",
           attached
-            ? variant === "ghost" && "gap-0.5 rounded-[10px] p-0.5 shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_10%,transparent)]"
+            ? variant === "ghost" && "gap-0.5 rounded-[min(10px,calc(var(--radius,1rem)*99))] p-0.5 shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_10%,transparent)]"
             : "gap-1",
           className,
         )}

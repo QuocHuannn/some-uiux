@@ -37,7 +37,7 @@ Agents take their colours from one palette, `AGENT_PALETTE` in `lib/some-uiux/st
 
 ## Radius and fonts
 
-Most components round with Tailwind’s `rounded-md`, `rounded-lg` and `rounded-xl`, which follow your `--radius` through shadcn’s radius scale; small parts such as chips and dots use fixed pixel radii. Text uses your page font, and code and numbers use Tailwind’s `font-mono`, so setting `--font-sans` and `--font-mono` in your theme is enough. Headings can have a font of their own: set `--font-heading`.
+Most components round with Tailwind’s `rounded-md`, `rounded-lg` and `rounded-xl`, which follow your `--radius` through shadcn’s radius scale; small parts such as chips and dots use fixed pixel radii. Buttons, form fields, tabs and code blocks keep their own corners too, until `--radius` is `0`: then they are square like the rest. Text uses your page font, and code and numbers use Tailwind’s `font-mono`, so setting `--font-sans` and `--font-mono` in your theme is enough. Headings can have a font of their own: set `--font-heading`.
 
 ## Logos
 

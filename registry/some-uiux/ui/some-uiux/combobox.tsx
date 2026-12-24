@@ -171,15 +171,15 @@ function useAutoDialog(presentation: ComboboxProps["presentation"]) {
 // `!` because fieldClass also sets a radius and font size, and cn() does not merge conflicts.
 // Same heights, padding, radius and type as Input (28 / 32 / 36px, taller on touch).
 const SIZE = {
-  sm: "h-7 gap-1.5 rounded-[8px]! px-2.5 text-[12.5px]! pointer-coarse:h-9",
-  md: "h-8 gap-2 rounded-[9px]! px-3 text-[13.5px]! pointer-coarse:h-10",
-  lg: "h-9 gap-2 rounded-[10px]! px-3.5 text-sm! pointer-coarse:h-11",
+  sm: "h-7 gap-1.5 rounded-[min(8px,calc(var(--radius,1rem)*99))]! px-2.5 text-[12.5px]! pointer-coarse:h-9",
+  md: "h-8 gap-2 rounded-[min(9px,calc(var(--radius,1rem)*99))]! px-3 text-[13.5px]! pointer-coarse:h-10",
+  lg: "h-9 gap-2 rounded-[min(10px,calc(var(--radius,1rem)*99))]! px-3.5 text-sm! pointer-coarse:h-11",
 };
 // Tags mode grows with its chips; the inner input matches the chip height.
 const TAGS_SIZE = {
-  sm: "min-h-7 gap-1 rounded-[8px]! py-0.5 pl-0.5 pr-2.5 text-[12.5px]! pointer-coarse:min-h-9",
-  md: "min-h-8 gap-1 rounded-[9px]! py-1 pl-1 pr-3 text-[13.5px]! pointer-coarse:min-h-10",
-  lg: "min-h-9 gap-1 rounded-[10px]! py-1 pl-1 pr-3.5 text-sm! pointer-coarse:min-h-11",
+  sm: "min-h-7 gap-1 rounded-[min(8px,calc(var(--radius,1rem)*99))]! py-0.5 pl-0.5 pr-2.5 text-[12.5px]! pointer-coarse:min-h-9",
+  md: "min-h-8 gap-1 rounded-[min(9px,calc(var(--radius,1rem)*99))]! py-1 pl-1 pr-3 text-[13.5px]! pointer-coarse:min-h-10",
+  lg: "min-h-9 gap-1 rounded-[min(10px,calc(var(--radius,1rem)*99))]! py-1 pl-1 pr-3.5 text-sm! pointer-coarse:min-h-11",
 };
 // The field's focus / invalid rings, lit from the inline input (written out in full so Tailwind sees them).
 const TAGS_RING = cn(
@@ -656,7 +656,7 @@ export function Combobox(props: ComboboxProps) {
                   onMouseDown={(e) => e.preventDefault()} // keep focus on the trigger / search field / inline input
                   onClick={() => choose(i)}
                   className={cn(
-                    "relative flex min-h-8 items-start gap-2.5 rounded-[8px] px-2.5 py-1.5 leading-5 select-none",
+                    "relative flex min-h-8 items-start gap-2.5 rounded-[min(8px,calc(var(--radius,1rem)*99))] px-2.5 py-1.5 leading-5 select-none",
                     o.disabled ? "cursor-default opacity-45" : "cursor-pointer",
                   )}
                 >
@@ -751,7 +751,7 @@ export function Combobox(props: ComboboxProps) {
                   type="button"
                   disabled={selected.length === 0}
                   onClick={() => commit([])}
-                  className="h-7 cursor-pointer rounded-[8px] px-2.5 text-[12.5px] text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-45 disabled:hover:bg-transparent"
+                  className="h-7 cursor-pointer rounded-[min(8px,calc(var(--radius,1rem)*99))] px-2.5 text-[12.5px] text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-45 disabled:hover:bg-transparent"
                 >
                   Clear
                 </button>
@@ -759,7 +759,7 @@ export function Combobox(props: ComboboxProps) {
                   type="button"
                   data-last=""
                   onClick={() => close(true)}
-                  className="h-7 cursor-pointer rounded-[8px] bg-foreground px-3 text-[12.5px] font-medium text-background transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) hover:opacity-90 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="h-7 cursor-pointer rounded-[min(8px,calc(var(--radius,1rem)*99))] bg-foreground px-3 text-[12.5px] font-medium text-background transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) hover:opacity-90 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   Done
                 </button>
@@ -803,7 +803,7 @@ export function Combobox(props: ComboboxProps) {
         >
           {open && asDialog && (
             <>
-              <div className="mx-5 mt-1 mb-2 flex flex-none items-center gap-2 rounded-[9px] bg-muted/60 px-3 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--foreground)_8%,transparent)] focus-within:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ring)_70%,transparent)] forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-solid forced-colors:outline-[CanvasText] forced-colors:focus-within:outline-2 forced-colors:focus-within:-outline-offset-2 forced-colors:focus-within:outline-[Highlight]">
+              <div className="mx-5 mt-1 mb-2 flex flex-none items-center gap-2 rounded-[min(9px,calc(var(--radius,1rem)*99))] bg-muted/60 px-3 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--foreground)_8%,transparent)] focus-within:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--ring)_70%,transparent)] forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-solid forced-colors:outline-[CanvasText] forced-colors:focus-within:outline-2 forced-colors:focus-within:-outline-offset-2 forced-colors:focus-within:outline-[Highlight]">
                 <SearchGlyph />
                 <input
                   ref={search}
