@@ -37,6 +37,8 @@ export interface CaseStudyStory {
   /** The customer's logo (an <img> or inline SVG). Without one, a monogram is drawn. */
   logo?: ReactNode;
   monogram?: string;
+  /** A picture of the work, across the top of the grid card at 3 / 2. */
+  image?: { src: string; alt: string };
   industry?: string;
   /** The outcome in one line, the card's title: "Cut first-response time from hours to minutes". */
   title: string;
@@ -187,6 +189,10 @@ function Grid({ stories, filter, readLabel }: { stories: CaseStudyStory[]; filte
           const headline = s.metrics?.[0];
           return (
             <li key={s.id} className="group/card relative flex min-w-0 flex-col rounded-xl border bg-card p-5 transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) has-[a:hover]:bg-muted/40 sm:p-6">
+              {s.image && (
+                // eslint-disable-next-line @next/next/no-img-element -- the kit is framework-neutral; a Next app can pass an optimized URL
+                <img src={s.image.src} alt={s.image.alt} loading="lazy" decoding="async" className="-mx-5 -mt-5 mb-5 aspect-[3/2] w-[calc(100%+2.5rem)] max-w-none rounded-t-[inherit] bg-muted object-cover sm:-mx-6 sm:-mt-6 sm:mb-6 sm:w-[calc(100%+3rem)]" />
+              )}
               <div className="flex items-center gap-3">
                 <CustomerMark story={s} size="sm" />
                 <span className="flex min-w-0 flex-col">
@@ -236,6 +242,10 @@ function Spotlight({ stories }: { stories: CaseStudyStory[] }) {
         <li key={s.id} className="grid gap-8 py-10 first:pt-0 last:pb-0 @4xl:grid-cols-3 @4xl:gap-16">
           <figure className="flex flex-col justify-between gap-8 @4xl:col-span-2 @4xl:border-r @4xl:pr-16">
             <div className="flex flex-col gap-4">
+              {s.image && (
+                // eslint-disable-next-line @next/next/no-img-element -- the kit is framework-neutral; a Next app can pass an optimized URL
+                <img src={s.image.src} alt={s.image.alt} loading="lazy" decoding="async" className="-mx-5 -mt-5 mb-5 aspect-[3/2] w-[calc(100%+2.5rem)] max-w-none rounded-t-[inherit] bg-muted object-cover sm:-mx-6 sm:-mt-6 sm:mb-6 sm:w-[calc(100%+3rem)]" />
+              )}
               <div className="flex items-center gap-3">
                 <CustomerMark story={s} size="sm" />
                 <span className="text-[14px] font-semibold">{s.customer}</span>

@@ -18,7 +18,7 @@ const meta: ItemMeta = {
     {
       title: "CaseStudies",
       rows: [
-        { name: "stories", type: "{ id, customer, logo?, monogram?, industry?, title, summary?, metrics?, quote?, href? }[]", description: "metrics[0] is the card's headline number. With href the whole card is one link." },
+        { name: "stories", type: "{ id, customer, logo?, monogram?, image?, industry?, title, summary?, metrics?, quote?, href? }[]", description: "metrics[0] is the card's headline number. image ({ src, alt }) puts a picture of the work across the top of the grid card. With href the whole card is one link." },
         { name: "variant", type: "\"grid\" | \"spotlight\"", default: "\"grid\"", description: "grid: cards in 1, 2 or 3 columns by container width. spotlight: each story's quote (or title) beside its first two metrics." },
         { name: "filter", type: "boolean", default: "true with 2+ industries", description: "Grid: industry chips with counts; the result count is announced." },
         { name: "readLabel", type: "string", default: "\"Read the story\"", description: "The link line at the foot of a linked card." },
