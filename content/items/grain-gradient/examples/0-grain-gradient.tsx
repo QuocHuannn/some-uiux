@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { GrainGradient, GRAIN_SHAPES, type GrainShape } from "@/components/ui/some-uiux/grain-gradient/grain-gradient";
+import { GRAIN_DEFAULT_COLORS, GrainGradient, GRAIN_SHAPES, type GrainShape } from "@/components/ui/some-uiux/grain-gradient/grain-gradient";
 import { Button } from "@/components/ui/some-uiux/button";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { Slider } from "@/components/ui/some-uiux/slider";
@@ -11,7 +11,7 @@ export const title = "Grain Gradient";
 export const flush = true;
 
 const PALETTES = {
-  theme: ["chart-1", "chart-5", "chart-4"],
+  theme: GRAIN_DEFAULT_COLORS,
   ocean: ["chart-1", "chart-3", "background"],
   ember: ["chart-5", "chart-4", "foreground"],
 } as const;

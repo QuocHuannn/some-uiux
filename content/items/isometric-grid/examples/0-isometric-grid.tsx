@@ -13,7 +13,7 @@ export const flush = true;
 const DENSITY = ["low", "medium", "high"] as const;
 const FOCI: BgFocus[] = ["center", "band", "none"];
 const ACCENTS = [
-  { value: "chart-1", label: "Chart 1", swatch: "var(--chart-1)" },
+  { value: "var(--su-brand, var(--chart-1))", label: "Default", swatch: "var(--su-brand, var(--chart-1))" },
   { value: "chart-3", label: "Chart 3", swatch: "var(--chart-3)" },
   { value: "#f97316", label: "#F97316", swatch: "#f97316" },
 ];

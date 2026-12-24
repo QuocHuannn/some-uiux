@@ -20,7 +20,7 @@ const meta: ItemMeta = {
     {
       rows: [
         { name: "children", type: "ReactNode", description: "The phrase. It stays real text: selectable, and read as written." },
-        { name: "colors", type: "string[]", default: "aurora set", description: "Two to five CSS colours or tokens for the light. The default indigo, cyan, violet and pink are darker in light mode and lighter in dark, so large text keeps at least 4.5:1." },
+        { name: "colors", type: "string[]", default: "aurora set", description: "Two to five CSS colours or tokens for the light. The default indigo, cyan, violet and pink are darker in light mode and lighter in dark, so large text keeps at least 4.5:1. A theme's --su-brand replaces the indigo." },
         { name: "speed", type: "number (s)", default: "10", description: "Seconds for the light to drift from one end of its path to the other (it then drifts back). At least 2." },
         { name: "motion", type: "\"loop\" | \"hover\" | \"none\"", default: "\"loop\"", description: "loop: drifts all the time. hover: drifts only while pointed at. none: holds still." },
         { name: "glow", type: "boolean", default: "true", description: "A soft glow round the letters in the first colour, a drop shadow that follows the phrase wherever it wraps." },

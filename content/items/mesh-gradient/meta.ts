@@ -24,7 +24,7 @@ const meta: ItemMeta = {
   props: [
     {
       rows: [
-        { name: "colors", type: "string[]", default: "[\"chart-1\", \"background\", \"chart-5\", \"chart-4\", \"chart-1\"]", description: "1 to 10 colours, one per spot: theme tokens, CSS variables or CSS colours. They follow the theme." },
+        { name: "colors", type: "string[]", default: "[\"var(--su-brand, var(--chart-1))\", \"background\", \"chart-5\", \"chart-4\", \"var(--su-brand, var(--chart-1))\"]", description: "1 to 10 colours, one per spot: theme tokens, CSS variables or CSS colours. They follow the theme." },
         { name: "strength", type: "number", default: "0.65", description: "How much of each colour shows, 0 to 1. Below 1 it is mixed into the page background: pastel in light mode, deep in dark mode." },
         { name: "distortion", type: "number", default: "0.8", description: "Organic wave distortion, 0 to 1." },
         { name: "swirl", type: "number", default: "0.1", description: "Vortex around the centre, 0 to 1." },

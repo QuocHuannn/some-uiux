@@ -13,7 +13,7 @@ const DENSITY = ["low", "medium", "high"] as const;
 const SPEED = { "1": 1, "0.5": 0.5, "0": 0 } as const;
 const FORCE = { "0.3": 0.3, "0.6": 0.6, "1": 1 } as const;
 const TINTS: { value: string; label: string; swatch: string }[] = [
-  { value: "chart-1", label: "Chart 1", swatch: "var(--chart-1)" },
+  { value: "var(--su-brand, var(--chart-1))", label: "Default", swatch: "var(--su-brand, var(--chart-1))" },
   { value: "chart-4", label: "Chart 4", swatch: "var(--chart-4)" },
   { value: "#0ea5e9", label: "#0EA5E9", swatch: "#0ea5e9" },
 ];

@@ -14,14 +14,14 @@ export interface FilmGradientPresetConfig {
   /** Shape index in the fragment shader. */
   readonly mode: number;
   readonly label: string;
-  /** The two theme tokens the ramp is mixed from: the body of the light, then its lit edge. */
+  /** The two colours the ramp is mixed from: the body of the light, then its lit edge. */
   readonly hues: readonly [string, string];
 }
 
 export const FILM_GRADIENT_PRESETS: readonly FilmGradientPresetConfig[] = [
   { id: "halo", mode: 0, label: "Halo", hues: ["chart-3", "chart-4"] },
-  { id: "drape", mode: 1, label: "Drape", hues: ["chart-1", "chart-5"] },
-  { id: "veil", mode: 2, label: "Veil", hues: ["chart-1", "chart-3"] },
+  { id: "drape", mode: 1, label: "Drape", hues: ["var(--su-brand, var(--chart-1))", "chart-5"] },
+  { id: "veil", mode: 2, label: "Veil", hues: ["var(--su-brand, var(--chart-1))", "chart-3"] },
   { id: "ribbon", mode: 3, label: "Ribbon", hues: ["chart-5", "chart-4"] },
 ];
 

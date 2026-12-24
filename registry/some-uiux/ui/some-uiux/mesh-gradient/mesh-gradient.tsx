@@ -19,7 +19,7 @@ import { GLSL_HASH21, GLSL_PI, GLSL_ROTATE, ShaderCanvas, cssColor, overBackgrou
 export const MESH_MAX_COLORS = 10;
 
 /** Default palette: theme tokens, so the field follows light and dark and any theme preset. */
-export const MESH_DEFAULT_COLORS = ["chart-1", "background", "chart-5", "chart-4", "chart-1"];
+export const MESH_DEFAULT_COLORS = ["var(--su-brand, var(--chart-1))", "background", "chart-5", "chart-4", "var(--su-brand, var(--chart-1))"];
 
 // language=GLSL
 const FRAGMENT = `#version 300 es

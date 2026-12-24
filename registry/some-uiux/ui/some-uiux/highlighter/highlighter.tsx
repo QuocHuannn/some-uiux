@@ -23,7 +23,7 @@ export interface HighlighterProps {
   children: ReactNode;
   /** The mark. Default "highlight". */
   action?: HighlighterAction;
-  /** Any CSS colour or variable. Default a marker yellow for highlight (tuned for light and dark), var(--chart-1) for the rest. */
+  /** Any CSS colour or variable. Default a marker yellow for highlight (tuned for light and dark), the theme's --su-brand, else var(--chart-1), for the rest. */
   color?: string;
   /** Stroke width in px for the line marks. Default 2. */
   strokeWidth?: number;
@@ -278,7 +278,7 @@ export function Highlighter({
     };
   }, [shown, action, pad, strokeWidth, iterations, seed, children]);
 
-  const ink = color ?? (action === "highlight" ? "var(--su-hl-mark)" : "var(--chart-1)");
+  const ink = color ?? (action === "highlight" ? "var(--su-hl-mark)" : "var(--su-brand, var(--chart-1))");
   let at = delay;
 
   return (

@@ -25,7 +25,7 @@ const meta: ItemMeta = {
         { name: "seed", type: "number", default: "9", description: "Where the beams sit. The same seed draws the same beams on the server and the client." },
         { name: "density", type: "\"low\" | \"medium\" | \"high\" | number", default: "\"medium\"", description: "How many beams." },
         { name: "speed", type: "number", default: "1", description: "Motion multiplier, up to 4. 0 holds a still frame." },
-        { name: "color", type: "string", default: "var(--su-accent, var(--chart-1))", description: "A theme token (\"primary\", \"chart-1\"…), a CSS variable (\"--brand\") or any CSS colour." },
+        { name: "color", type: "string", default: "var(--su-accent, var(--su-brand, var(--chart-1)))", description: "A theme token (\"primary\", \"chart-1\"…), a CSS variable (\"--brand\") or any CSS colour." },
         { name: "mask", type: "\"top\" | \"radial\" | \"bottom\" | \"edges\" | \"none\"", default: "\"top\"", description: "Where it stays visible; it fades out elsewhere." },
         { name: "focus", type: "\"center\" | \"band\" | \"none\"", default: "\"none\"", description: "A quiet zone behind your content. Stacks with mask." },
         { name: "intensity", type: "number", default: "1", description: "Overall strength, 0 to 1.5." },

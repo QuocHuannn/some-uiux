@@ -28,7 +28,7 @@ const meta: ItemMeta = {
         { name: "grain", type: "\"fine\" | \"medium\" | \"coarse\"", default: "\"medium\"", description: "Size of a grain." },
         { name: "animated", type: "boolean", default: "false", description: "Film grain: the texture jumps to a new position about 9 times a second." },
         { name: "overlay", type: "boolean", default: "false", description: "Draw the grain over the children instead of behind them, for a photo or media. Lift captions above it with z-20." },
-        { name: "inks", type: "string[]", default: "[\"chart-1\", \"chart-5\", \"chart-4\"]", description: "Riso spot colours: theme tokens, CSS variables or CSS colours. Shapes take them in turn." },
+        { name: "inks", type: "string[]", default: "[\"var(--su-brand, var(--chart-1))\", \"chart-5\", \"chart-4\"]", description: "Riso spot colours: theme tokens, CSS variables or CSS colours. Shapes take them in turn." },
         { name: "misregister", type: "number", default: "3", description: "How far the riso key line is printed out of register, in px (0 to 12)." },
         { name: "seed", type: "number", default: "9", description: "The grain pattern and the riso layout." },
         { name: "density", type: "\"low\" | \"medium\" | \"high\" | number", default: "\"medium\"", description: "How many strong specks the grain has." },

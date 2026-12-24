@@ -28,7 +28,7 @@ export interface GrainTextureProps extends Omit<BackgroundProps, "speed"> {
   animated?: boolean;
   /** Draw the grain over the children instead of behind them: for a photo or a gradient card. Default false. */
   overlay?: boolean;
-  /** Riso spot colours: theme tokens, CSS variables or CSS colours. Default ["chart-1", "chart-5", "chart-4"]. */
+  /** Riso spot colours: theme tokens, CSS variables or CSS colours. Default ["var(--su-brand, var(--chart-1))", "chart-5", "chart-4"]. */
   inks?: string[];
   /** How far the key line is printed out of register, in px. Default 3. */
   misregister?: number;
@@ -159,7 +159,7 @@ export function GrainTexture({
   grain = "medium",
   animated = false,
   overlay = false,
-  inks = ["chart-1", "chart-5", "chart-4"],
+  inks = ["var(--su-brand, var(--chart-1))", "chart-5", "chart-4"],
   misregister = 3,
   seed = 9,
   density,

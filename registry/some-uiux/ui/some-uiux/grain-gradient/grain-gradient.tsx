@@ -47,7 +47,7 @@ const SHAPE_SIZING: Record<GrainShape, { fit: ShaderFit; scale: number }> = {
   sphere: { fit: "contain", scale: 0.85 },
 };
 
-export const GRAIN_DEFAULT_COLORS = ["chart-1", "chart-5", "chart-4"];
+export const GRAIN_DEFAULT_COLORS = ["var(--su-brand, var(--chart-1))", "chart-5", "chart-4"];
 
 // language=GLSL
 const FRAGMENT = `#version 300 es

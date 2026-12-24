@@ -11,7 +11,7 @@ export const flush = true;
 
 const PALETTES: Record<string, string[] | undefined> = {
   aurora: undefined,
-  theme: ["var(--chart-1)", "color-mix(in oklab, var(--chart-3) 55%, var(--foreground))", "color-mix(in oklab, var(--chart-5) 70%, var(--foreground))"],
+  theme: ["var(--su-brand, var(--chart-1))", "color-mix(in oklab, var(--chart-3) 55%, var(--foreground))", "color-mix(in oklab, var(--chart-5) 70%, var(--foreground))"],
   dusk: ["#c2410c", "#be185d", "#7c3aed"],
 };
 

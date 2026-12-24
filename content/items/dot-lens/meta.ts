@@ -23,7 +23,7 @@ const meta: ItemMeta = {
         { name: "density", type: "\"low\" | \"medium\" | \"high\" | number", default: "\"medium\"", description: "How many dots. A number is a multiplier from 0.25 to 3." },
         { name: "speed", type: "number", default: "1", description: "Spring speed multiplier, up to 4. 0 holds the grid still." },
         { name: "color", type: "string", default: "\"foreground\"", description: "Resting dot colour: a theme token (\"muted-foreground\", \"chart-1\"…), a CSS variable (\"--brand\") or any CSS colour. Drawn faint, and it follows light and dark." },
-        { name: "activeColor", type: "string", default: "\"chart-1\"", description: "Colour of the dots inside the lens and under a ring. Same forms as color." },
+        { name: "activeColor", type: "string", default: "\"var(--su-brand, var(--chart-1))\"", description: "Colour of the dots inside the lens and under a ring. Same forms as color." },
         { name: "mask", type: "\"radial\" | \"top\" | \"bottom\" | \"edges\" | \"none\"", default: "\"radial\"", description: "Where the field stays visible; it fades out elsewhere." },
         { name: "focus", type: "\"center\" | \"band\" | \"none\"", default: "\"none\"", description: "A quiet zone behind your content so body copy keeps AA contrast. Stacks with mask. The demo uses \"center\"." },
         { name: "intensity", type: "number", default: "1", description: "Overall strength of the dots, 0 to 1.5." },

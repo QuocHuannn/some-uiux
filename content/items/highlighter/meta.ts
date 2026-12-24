@@ -20,7 +20,7 @@ const meta: ItemMeta = {
       rows: [
         { name: "children", type: "ReactNode", description: "The phrase. It stays real, selectable text: links and screen readers work as usual." },
         { name: "action", type: "\"highlight\" | \"underline\" | \"box\" | \"circle\" | \"strike\" | \"cross\" | \"bracket\"", default: "\"highlight\"", description: "The mark. Highlight, underline and strike follow each wrapped line; the others go around the whole phrase." },
-        { name: "color", type: "string", default: "marker yellow / var(--chart-1)", description: "Any CSS colour or variable. The default highlight is an opaque yellow tuned for each theme, so text on it keeps AA contrast." },
+        { name: "color", type: "string", default: "marker yellow / var(--su-brand, var(--chart-1))", description: "Any CSS colour or variable. The default highlight is an opaque yellow tuned for each theme, so text on it keeps AA contrast." },
         { name: "strokeWidth", type: "number (px)", default: "2", description: "Line width of the line marks (the highlight is as tall as the line)." },
         { name: "duration / delay", type: "number (ms)", default: "800 / 0", description: "Time to draw the whole mark (all passes and lines, by length); wait before drawing." },
         { name: "iterations", type: "number", default: "2", description: "Times the pen goes over the mark, each pass a little off the last." },

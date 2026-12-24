@@ -10,7 +10,7 @@ export const title = "Grain Texture";
 export const flush = true;
 
 const INKS = {
-  theme: ["chart-1", "chart-5", "chart-4"],
+  theme: ["var(--su-brand, var(--chart-1))", "chart-5", "chart-4"],
   warm: ["#ff5a7a", "#ffb000", "#ff7a00"],
   cool: ["#2f80ff", "chart-3", "#7c5cff"],
 } as const;

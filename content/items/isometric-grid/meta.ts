@@ -27,7 +27,7 @@ const meta: ItemMeta = {
         { name: "variant", type: "\"lines\" | \"triangles\" | \"dots\"", default: "\"lines\"", description: "lines: the two 30° families, a field of diamonds. triangles: adds the verticals, true isometric paper. dots: only the lattice points." },
         { name: "cell", type: "number", default: "26", description: "Edge of one lattice cell in px, before density." },
         { name: "blocks", type: "number | IsoBlock[]", default: "6", description: "How many blocks to place (seeded, at least two tiles apart, out of the focus zone), or your own list of { col, row, height, accent }. 0 for none. A list is painted back to front, so blocks may touch and stack." },
-        { name: "accent", type: "string", default: "\"chart-1\"", description: "Colour of the accent blocks: a theme token, a CSS variable or any CSS colour." },
+        { name: "accent", type: "string", default: "\"var(--su-brand, var(--chart-1))\"", description: "Colour of the accent blocks: a theme token, a CSS variable or any CSS colour." },
         { name: "lit", type: "number", default: "1", description: "How many placed blocks take the accent." },
         { name: "rotate", type: "boolean | number", default: "false", description: "Move one block to a new diamond every 3.5 s (or every n seconds), divided by speed." },
         { name: "strokeWidth", type: "number", default: "1", description: "Line width in px, for the lattice and the block edges." },

@@ -33,7 +33,7 @@ export interface IsometricGridProps extends BackgroundProps {
   variant?: IsoVariant;
   /** Blocks standing on the lattice: how many to place (seeded, kept clear of the focus zone), or your own list. 0 for none. Default 6. */
   blocks?: number | IsoBlock[];
-  /** Colour of the accent blocks, like `color`. Default "chart-1". */
+  /** Colour of the accent blocks, like `color`. Default the theme's `--su-brand`, else "chart-1". */
   accent?: string;
   /** How many of the placed blocks take the accent colour. Default 1. */
   lit?: number;
@@ -117,7 +117,7 @@ export function IsometricGrid({
   cell = 26,
   variant = "lines",
   blocks = 6,
-  accent = "chart-1",
+  accent = "var(--su-brand, var(--chart-1))",
   surface = "background",
   lit = 1,
   rotate = false,

@@ -15,7 +15,7 @@ const SPEED = { "1": 1, "2": 2, "0": 0 } as const;
 const MASKS: BgMask[] = ["top", "radial", "edges", "none"];
 const FOCI: BgFocus[] = ["center", "band", "none"];
 const COLOURS: { value: string | undefined; label: string; swatch: string }[] = [
-  { value: undefined, label: "Default", swatch: "var(--su-accent, var(--chart-1))" },
+  { value: undefined, label: "Default", swatch: "var(--su-accent, var(--su-brand, var(--chart-1)))" },
   { value: "primary", label: "Primary", swatch: "var(--primary)" },
   { value: "#38bdf8", label: "#38BDF8", swatch: "#38bdf8" },
 ];

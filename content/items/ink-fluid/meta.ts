@@ -23,7 +23,7 @@ const meta: ItemMeta = {
         { name: "density", type: "\"low\" | \"medium\" | \"high\" | number", default: "\"medium\"", description: "Simulation detail: medium solves about 112 cells across the shorter edge, and the ink is sampled three times finer. A number is a multiplier from 0.25 to 3." },
         { name: "speed", type: "number", default: "1", description: "Time multiplier, up to 4. 0 holds the last frame." },
         { name: "color", type: "string", default: "\"foreground\"", description: "Colour ink settles to: a theme token, a CSS variable (\"--brand\") or any CSS colour. Follows light and dark." },
-        { name: "tint", type: "string", default: "\"chart-1\"", description: "Colour fresh ink starts in. Same forms as color." },
+        { name: "tint", type: "string", default: "\"var(--su-brand, var(--chart-1))\"", description: "Colour fresh ink starts in. Same forms as color." },
         { name: "tintShare", type: "number", default: "0.7", description: "Share of fresh ink that carries the tint, 0 to 1. As ink ages the coloured part drains into the plain part, so fresh swirls show colour and older ones turn grey." },
         { name: "force", type: "number", default: "0.6", description: "How hard the pointer stirs, 0 to 1." },
         { name: "ambient", type: "boolean", default: "true", description: "A slow stir through the lower half while nobody interacts, starting 1.5s after the last pointer move. Off, the loop sleeps once the ink has faded." },

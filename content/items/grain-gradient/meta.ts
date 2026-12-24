@@ -25,7 +25,7 @@ const meta: ItemMeta = {
     {
       rows: [
         { name: "shape", type: "\"wave\" | \"dots\" | \"truchet\" | \"corners\" | \"ripple\" | \"blob\" | \"sphere\"", default: "\"wave\"", description: "The form. wave, dots and truchet are patterns that keep their size in CSS px; the others are fitted to the box." },
-        { name: "colors", type: "string[]", default: "[\"chart-1\", \"chart-5\", \"chart-4\"]", description: "1 to 7 colours, banded in order: theme tokens, CSS variables or CSS colours." },
+        { name: "colors", type: "string[]", default: "[\"var(--su-brand, var(--chart-1))\", \"chart-5\", \"chart-4\"]", description: "1 to 7 colours, banded in order: theme tokens, CSS variables or CSS colours." },
         { name: "colorBack", type: "string", default: "\"background\"", description: "Colour behind the form. \"transparent\" lets the page show through." },
         { name: "strength", type: "number", default: "0.85", description: "How much of each colour shows, 0 to 1. Below 1 it is mixed into the page background, so the same tokens are softer in light mode and deeper in dark mode." },
         { name: "softness", type: "number", default: "0.5", description: "Colour transitions: 0 hard bands, 1 smooth." },

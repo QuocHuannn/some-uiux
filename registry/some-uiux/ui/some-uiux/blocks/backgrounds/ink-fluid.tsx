@@ -10,7 +10,7 @@ import { densityScale, intensityScale, speedScale, tokenColor, type BackgroundPr
 import { createInkSim, type InkColors, type InkSim } from "./ink-fluid-sim";
 
 export interface InkFluidProps extends BackgroundProps {
-  /** Colour fresh ink starts in: a theme token, a CSS variable or any CSS colour. Default "chart-1". */
+  /** Colour fresh ink starts in: a theme token, a CSS variable or any CSS colour. Default the theme's `--su-brand`, else "chart-1". */
   tint?: string;
   /** Share of fresh ink that carries the tint, 0 to 1; it greys as it spreads. Default 0.7. */
   tintShare?: number;
@@ -45,7 +45,7 @@ export function InkFluid({
   focus,
   intensity,
   paused,
-  tint = "chart-1",
+  tint = "var(--su-brand, var(--chart-1))",
   tintShare = 0.7,
   force = 0.6,
   ambient = true,

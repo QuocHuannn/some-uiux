@@ -19,7 +19,7 @@ export interface DotLensProps extends BackgroundProps {
   strength?: number;
   /** Clicks and taps roll a ring through the grid. Default true. */
   ripple?: boolean;
-  /** Colour dots take inside the lens and under a ring: a theme token, a CSS variable or any CSS colour. Default "chart-1". */
+  /** Colour dots take inside the lens and under a ring: a theme token, a CSS variable or any CSS colour. Default the theme's `--su-brand`, else "chart-1". */
   activeColor?: string;
 }
 
@@ -60,7 +60,7 @@ export function DotLens({
   radius = 140,
   strength = 14,
   ripple = true,
-  activeColor = "chart-1",
+  activeColor = "var(--su-brand, var(--chart-1))",
   className,
   style,
   children,

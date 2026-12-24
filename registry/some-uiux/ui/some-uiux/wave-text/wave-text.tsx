@@ -70,7 +70,7 @@ const FLIP_CSS = `
 [data-su-text="wave-text"][data-variant="flip"] [data-su-wave-index]::after { content: attr(data-su-wave-char); position: absolute; inset: 0; transform-origin: 50% 50% -0.55em; transform: rotateX(-90deg); backface-visibility: hidden; }
 `;
 /** A letter in flight tints toward the lift colour; at rest it is plain text. */
-const LIFT: CSSProperties = { color: "color-mix(in oklab, var(--su-wave-color, var(--su-accent, var(--chart-1))) calc(var(--su-wave-lift, 0) * 100%), currentColor)" };
+const LIFT: CSSProperties = { color: "color-mix(in oklab, var(--su-wave-color, var(--su-accent, var(--su-brand, var(--chart-1)))) calc(var(--su-wave-lift, 0) * 100%), currentColor)" };
 
 /**
  * Text whose letters ride a travelling wave. Entering it with the pointer sends a ripple through the whole line; moving

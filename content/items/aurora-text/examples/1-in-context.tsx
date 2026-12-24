@@ -18,7 +18,7 @@ export default function AuroraTextInContext() {
       <div className="rounded-xl border border-border bg-card p-5">
         <p className="text-[13px] text-muted-foreground">Median cost per finished task</p>
         <p className="mt-1 text-[40px] leading-none font-semibold tracking-[-0.03em] tabular-nums">
-          <AuroraText colors={["var(--chart-1)", "color-mix(in oklab, var(--chart-3) 55%, var(--foreground))"]} speed={14}>
+          <AuroraText colors={["var(--su-brand, var(--chart-1))", "color-mix(in oklab, var(--chart-3) 55%, var(--foreground))"]} speed={14}>
             $0.18
           </AuroraText>
         </p>

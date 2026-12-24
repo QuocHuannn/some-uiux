@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MeshGradient } from "@/components/ui/some-uiux/mesh-gradient/mesh-gradient";
+import { MESH_DEFAULT_COLORS, MeshGradient } from "@/components/ui/some-uiux/mesh-gradient/mesh-gradient";
 import type { BgFocus } from "@/components/ui/some-uiux/blocks/backgrounds/bg-utils";
 import { Button } from "@/components/ui/some-uiux/button";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
@@ -12,7 +12,7 @@ export const title = "Mesh Gradient";
 export const flush = true;
 
 const PALETTES = {
-  theme: ["chart-1", "background", "chart-5", "chart-4", "chart-1"],
+  theme: MESH_DEFAULT_COLORS,
   warm: ["chart-5", "background", "chart-4", "chart-5", "chart-1"],
   mono: ["background", "muted-foreground", "background", "foreground", "background"],
 } as const;

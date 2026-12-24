@@ -11,7 +11,7 @@ export interface AuroraTextProps {
   children: ReactNode;
   /**
    * Two to five colours for the light, any CSS colours or theme tokens (var(--chart-1)…). Default an indigo, cyan,
-   * violet and pink set that keeps large text readable on light and dark pages.
+   * violet and pink set that keeps large text readable on light and dark pages; a theme's --su-brand replaces the indigo.
    */
   colors?: string[];
   /** Seconds for the light to drift from one end of its path to the other. Default 10. */
@@ -26,8 +26,8 @@ export interface AuroraTextProps {
   className?: string;
 }
 
-/** The default light: theme-aware CSS variables (defined with the item's CSS), darker shades in light mode, lighter in dark. */
-export const AURORA_COLORS = ["var(--su-aurora-1)", "var(--su-aurora-2)", "var(--su-aurora-3)", "var(--su-aurora-4)"];
+/** The default light: theme-aware CSS variables (defined with the item's CSS), darker shades in light mode, lighter in dark. A theme's `--su-brand` takes the first place. */
+export const AURORA_COLORS = ["var(--su-brand, var(--su-aurora-1))", "var(--su-aurora-2)", "var(--su-aurora-3)", "var(--su-aurora-4)"];
 
 /** Where each field sits in the text box and how big it is, in % of the box. Four fields; colours repeat to fill them. */
 const FIELDS = [

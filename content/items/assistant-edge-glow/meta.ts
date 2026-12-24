@@ -28,7 +28,7 @@ const meta: ItemMeta = {
         { name: "placement", type: "\"outside\" | \"inside\"", default: "\"outside\"", description: "outside: the light spills around the box, behind it (a prompt box, a card). inside: it stays within the edges, above the content (a panel, the whole screen)." },
         { name: "spread", type: "number", default: "22", description: "How far the light reaches from the edge, in px." },
         { name: "radius", type: "number", description: "Corner radius of the edge in px. Default: read from the wrapped element's border radius, and again when it resizes." },
-        { name: "colors", type: "{ thinking?, speaking?, done?: string[] }", default: "thinking chart-1 chart-3 · speaking chart-1 chart-5 chart-4 · done chart-3", description: "Up to 5 colours per state: theme tokens, CSS variables or CSS colours. They follow the theme." },
+        { name: "colors", type: "{ thinking?, speaking?, done?: string[] }", default: "thinking brand chart-3 · speaking brand chart-5 chart-4 · done chart-3", description: "Up to 5 colours per state: theme tokens, CSS variables or CSS colours. They follow the theme. Brand is --su-brand, or chart-1 when the theme does not set it." },
         { name: "labels", type: "Partial<Record<state, string>>", default: "\"Assistant is thinking\", \"Assistant is responding\", \"Response complete\"", description: "What screen readers hear for each state (\"\" says nothing)." },
         { name: "doneHold", type: "number", default: "1200", description: "Milliseconds the done contour stays before it fades." },
         { name: "children / className / style", type: "-", description: "The box the light runs around; the wrapper takes its size from it." },

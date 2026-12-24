@@ -43,8 +43,8 @@ export interface AssistantEdgeGlowProps {
 }
 
 export const EDGE_GLOW_COLORS: Record<ActiveState, string[]> = {
-  thinking: ["chart-1", "chart-3", "chart-1"],
-  speaking: ["chart-1", "chart-5", "chart-4"],
+  thinking: ["var(--su-brand, var(--chart-1))", "chart-3", "var(--su-brand, var(--chart-1))"],
+  speaking: ["var(--su-brand, var(--chart-1))", "chart-5", "chart-4"],
   done: ["chart-3"],
 };
 

@@ -91,7 +91,7 @@ export function LightRays({
   const s = speedScale(speed);
   const k = intensityScale(intensity);
   // Default: the accent, falling back to the chart accent token, so beams carry the theme on light and dark pages.
-  const ink = color ? tokenColor(color) : "var(--su-accent, var(--chart-1))";
+  const ink = color ? tokenColor(color) : "var(--su-accent, var(--su-brand, var(--chart-1)))";
   const rays = useMemo(() => lightRays(count * densityScale(density), seed), [count, density, seed]);
   const base = Math.max(1, cycle) / Math.max(0.05, s);
 

@@ -244,7 +244,7 @@ export function HeroAurora({
       data-paused={live ? undefined : ""}
       className={cn(
         "group/ha @container relative isolate flex min-h-svh flex-col overflow-hidden bg-background text-foreground",
-        "[--su-ha-a:var(--chart-4)] [--su-ha-b:var(--chart-5)] [--su-ha-c:var(--chart-1)] dark:[--su-ha-a:var(--chart-3)] dark:[--su-ha-b:var(--chart-1)] dark:[--su-ha-c:oklch(0.72_0.13_195)]",
+        "[--su-ha-a:var(--chart-4)] [--su-ha-b:var(--chart-5)] [--su-ha-c:var(--su-brand,var(--chart-1))] dark:[--su-ha-a:var(--chart-3)] dark:[--su-ha-b:var(--su-brand,var(--chart-1))] dark:[--su-ha-c:oklch(0.72_0.13_195)]",
         className,
       )}
     >
