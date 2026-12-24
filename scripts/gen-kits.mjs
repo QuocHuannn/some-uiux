@@ -122,7 +122,7 @@ function fontEntry(id, variable) {
 }
 /** npm packages the kit's own files import, besides React and Next.js. */
 function npmPackages(files) {
-  const specs = files.flatMap((f) => [...fs.readFileSync(path.join(ROOT, f), "utf8").matchAll(/^\s*(?:import|export)\s[^;]*?\bfrom\s*["']([^."'][^"']*)["']/gm)].map((m) => m[1]));
+  const specs = files.flatMap((f) => [...fs.readFileSync(path.join(ROOT, f), "utf8").matchAll(/^\s*(?:import|export)\s[^;"']*?\bfrom\s*["']([^."'][^"']*)["']/gm)].map((m) => m[1]));
   const names = specs.filter((s) => !s.startsWith("@/")).map((s) => s.split("/").slice(0, s[0] === "@" ? 2 : 1).join("/"));
   return [...new Set(names)].filter((n) => !["react", "react-dom", "next"].includes(n)).sort();
 }
