@@ -103,7 +103,7 @@ export const FEATURES: Feature[] = [
   { title: "Nothing to host", text: "We call your URL. No worker, no queue and no server that must stay awake." },
   { title: "Signed requests", text: "Each call carries a signature, so your endpoint knows who is knocking." },
   { title: "Catch-up, if you want it", text: "Your site was down at 02:00? Choose whether the run is skipped or made up." },
-  { title: "Every run on record", text: "When it was due, when it started, and what your server answered. For 90 days." },
+  { title: "Every run on record", text: "When it was due, when it started, and what your server answered. Kept for up to 90 days." },
 ];
 
 export const PLANS: PricingPlan[] = [

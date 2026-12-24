@@ -20,11 +20,11 @@ export const CITIES: HeroGlobeMarker[] = [
   { id: "lisbon", label: "Lisbon", location: [38.7, -9.1], size: 0.045 },
   { id: "stockholm", label: "Stockholm", location: [59.3, 18.1], size: 0.045 },
   { id: "nairobi", label: "Nairobi", location: [-1.3, 36.8], size: 0.045 },
-  { id: "mumbai", label: "Mumbai", location: [19.1, 72.9], size: 0.045 },
+  { id: "dubai", label: "Dubai", location: [25.2, 55.3], size: 0.045 },
   { id: "singapore", label: "Singapore", location: [1.35, 103.8], size: 0.045 },
   { id: "hanoi", label: "Hanoi", location: [21, 105.8], size: 0.045 },
   { id: "sydney", label: "Sydney", location: [-33.9, 151.2], size: 0.045 },
-  { id: "toronto", label: "Toronto", location: [43.7, -79.4], size: 0.045 },
+  { id: "halifax", label: "Halifax", location: [44.6, -63.6], size: 0.045 },
   { id: "sao-paulo", label: "São Paulo", location: [-23.6, -46.6], size: 0.045 },
 ];
 

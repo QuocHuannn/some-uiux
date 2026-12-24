@@ -82,19 +82,8 @@ export const KIT_FONTS: Record<FontId, KitFont> = {
   "space-grotesk": { family: "'Space Grotesk Variable', sans-serif", import: "Space_Grotesk", variable: "--font-heading", subsets: ["latin", "latin-ext", "vietnamese"], dependency: "@fontsource-variable/space-grotesk", license: "OFL-1.1" },
 };
 
-/** Code in the page's own ink instead of a colour per word, for a kit in one colour. */
-const ONE_INK_CODE = {
-  "su-code-string": "var(--muted-foreground)",
-  "su-code-number": "var(--muted-foreground)",
-  "su-code-attr": "var(--foreground)",
-  "su-code-keyword": "var(--foreground)",
-  "su-code-literal": "var(--muted-foreground)",
-  "su-code-type": "var(--foreground)",
-  "su-code-function": "var(--foreground)",
-  "su-code-tag": "var(--foreground)",
-  "su-code-variable": "var(--foreground)",
-};
-
+/** The main button in the page's ink, for a preset whose own colour is a middle grey. */
+const ONE_INK_BUTTON = { primary: "var(--foreground)", "primary-foreground": "var(--background)" };
 export const KITS: Kit[] = [
   {
     id: "clear-launch",
@@ -145,6 +134,8 @@ export const KITS: Kit[] = [
     preset: "graphite",
     bestMode: "light",
     modes: ["light", "dark"],
+    // The preset's mid-grey button reads as switched off beside the lamps.
+    tokens: { light: ONE_INK_BUTTON, dark: ONE_INK_BUTTON },
     fonts: { heading: "inter", mono: "jetbrains-mono" },
     hues: ["mono", "warm"],
     screens: [
@@ -195,7 +186,7 @@ export const KITS: Kit[] = [
     altPresets: ["terminal-green"],
     bestMode: "dark",
     modes: ["light", "dark"],
-    tokens: { light: ONE_INK_CODE, dark: ONE_INK_CODE },
+    tokens: { light: ONE_INK_BUTTON, dark: ONE_INK_BUTTON },
     fonts: { heading: "jetbrains-mono", body: "inter", mono: "jetbrains-mono" },
     hues: ["mono", "green"],
     screens: [
@@ -215,6 +206,7 @@ export const KITS: Kit[] = [
           { slot: "stats", pick: "dither-heatmap", why: "Uptime or load, in the same dots as the wave." },
           { slot: "pricing", pick: "pricing-plans", why: "Plans side by side with one of them marked." },
           { slot: "faq", pick: "faq-section", why: "Limits, regions and data, answered on the page." },
+          { slot: "cta", pick: "cta-section", why: "The same button once more, over the end of the wave." },
           { slot: "footer", pick: "footer-status", why: "Ends on the system's status." },
         ],
       },
@@ -233,6 +225,8 @@ export const KITS: Kit[] = [
     preset: "cosmic-night",
     bestMode: "dark",
     modes: ["light", "dark"],
+    // The preset's light muted is the page colour within a shade: chosen rows would not show.
+    tokens: { light: { muted: "#e8e5fb", "muted-foreground": "#5f5f7d" } },
     fonts: { heading: "space-grotesk", body: "inter" },
     hues: ["violet-blue"],
     screens: [

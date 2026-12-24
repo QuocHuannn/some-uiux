@@ -17,7 +17,7 @@ export function BackOfficeSettings() {
         <SettingsSection id="limits" title="When a lamp comes on" description="The same limits hold for every room and dock.">
           <div className="divide-y">
             {LIMITS.map((l) => (
-              <SettingsRow key={l.id} label={l.label} description={l.hint} htmlFor={l.id}>
+              <SettingsRow key={l.id} label={l.label} description={l.hint} htmlFor={l.id} className="grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
                 <Input id={l.id} defaultValue={l.value} suffix={l.unit} inputMode="numeric" className="w-28" />
               </SettingsRow>
             ))}

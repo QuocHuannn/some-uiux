@@ -22,14 +22,14 @@ const BRAND = <span className="font-heading text-[15px] font-semibold">Stillup</
 const SPACE = "py-14 sm:py-20";
 const TILE = "border bg-card ring-0 sm:p-6";
 
-/** The night as bars; the stretch without an answer is left hollow. */
+/** The night as bars; the stretch without an answer is the only solid one. */
 function NightChart() {
   const slowest = Math.max(...NIGHT_MS.map((ms) => ms ?? 0));
   return (
     <div className="flex flex-col justify-end gap-3">
       <div role="img" aria-label="Response time of the checkout from midnight to 8: about 200 ms, rising to 287 ms, no answer from 6:12 to 6:31, then 230 ms" className="flex h-32 items-end gap-px sm:gap-1">
         {NIGHT_MS.map((ms, i) => (
-          <span key={i} className={cn("flex-1 rounded-sm", ms === null ? "border border-dashed border-primary" : "bg-primary")} style={{ height: ms === null ? "100%" : `${(100 * ms) / slowest}%` }} />
+          <span key={i} className={cn("flex-1 rounded-sm", ms === null ? "bg-primary" : "bg-primary/25")} style={{ height: ms === null ? "100%" : `${(100 * ms) / slowest}%` }} />
         ))}
       </div>
       <div aria-hidden className="relative h-5 text-[13px] leading-5 text-muted-foreground tabular-nums">
@@ -57,10 +57,10 @@ export function ClearLaunchPage() {
         >
           {/* From a tablet up the globe rises over the edge of the section like a horizon. */}
           <div className="sm:h-[460px] sm:overflow-hidden sm:[mask-image:linear-gradient(black_72%,transparent)]">
-            <HeroGlobe markers={CITIES} label="Cities the checks run from" dots={22000} className="-my-[8%] max-w-none sm:mx-0 sm:left-1/2 sm:-my-[72px] sm:w-[1000px] sm:-translate-x-1/2" />
+            <HeroGlobe markers={CITIES} label="Cities the checks run from" dots={22000} longitude={-2} className="-my-[8%] max-w-none sm:mx-0 sm:left-1/2 sm:-my-[72px] sm:w-[1000px] sm:-translate-x-1/2" />
           </div>
         </HeroCentered>
-        <LogoCloud title="Watching over shops and products like these" logos={LOGOS} className={SPACE} />
+        <LogoCloud title="Watching over shops and products like these" logos={LOGOS} className={cn(SPACE, "max-sm:[&_ul]:gap-y-1")} />
         <div id="how-it-works" className="scroll-mt-16">
           <BentoSection
             title="What happened at 6:12 in the morning"
@@ -108,11 +108,11 @@ export function ClearLaunchPage() {
         <div id="what-it-watches" className="scroll-mt-16">
           <FeatureGrid title="A visitor that never sleeps" lead="Every check is a real visit, from a real place, looking for what your customers look for." features={FEATURES} marker="none" className={cn(SPACE, "pb-6 sm:pb-10")} />
         </div>
-        <StatsBand stats={STATS} tone="divided" className={cn(SPACE, "[&_dl]:grid-cols-1 sm:[&_dl]:grid-cols-3")} />
+        <StatsBand stats={STATS} tone="divided" className={cn(SPACE, "[&_dl]:grid-cols-1 sm:[&_dl]:grid-cols-3 [&_dl>div]:bg-card")} />
         <Testimonials title="Fewer surprises" items={QUOTES} className={SPACE} />
         <section id="pricing" className={cn("mx-auto flex max-w-6xl scroll-mt-16 flex-col gap-10 px-4 sm:px-6", SPACE)}>
           <SectionHeading title="One price for the whole team" lead="Every plan has unlimited people. Stop whenever you like." />
-          <PricingPlans plans={PLANS} accent="var(--primary)" ctaSize="lg" className="dark:[&_h3+span]:text-foreground" />
+          <PricingPlans plans={PLANS} accent="var(--primary)" ctaSize="lg" className="dark:[&_h3+span]:text-foreground dark:[&_[role=listitem]]:[background:var(--card)]" />
         </section>
         <div id="questions" className="scroll-mt-16">
           <FaqSection title="Before you start" items={QUESTIONS} search={false} contact={false} className={SPACE} />

@@ -21,7 +21,7 @@ export const BUDGETS: HeroAuroraBudget[] = [
   { id: "studio", name: "Studio", hue: 292 },
   { id: "software", name: "Software", hue: 272 },
   { id: "travel", name: "Travel", hue: 255 },
-  { id: "print", name: "Print", hue: 312 },
+  { id: "print", name: "Print", hue: 300 },
 ];
 
 export const INVOICES: HeroAuroraInvoice[] = [

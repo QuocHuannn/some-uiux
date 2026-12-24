@@ -41,6 +41,8 @@ export function BackOfficeFrame({ active, children }: { active: string; children
         nav={NAV}
         active={active}
         sidebarWidth={224}
+        // The search gets the outline every other field on these screens has.
+        className="[&_header_button.w-56]:bg-card [&_header_button.w-56]:shadow-[inset_0_0_0_1px_var(--border)]"
         breadcrumb={[{ label: SITES.find((s) => s.id === site)?.name ?? "", href: "#overview" }, { label: NAV.find((n) => n.id === active)?.label ?? "" }]}
         search={{ onOpen: () => setMenu(true) }}
         user={<UserMenu user={USER} items={[{ id: "profile", label: "Your profile" }, { id: "shifts", label: "Shifts" }]} onSignOut={() => {}} />}

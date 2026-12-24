@@ -24,12 +24,13 @@ const SECTION = cn("mx-auto w-full max-w-6xl scroll-mt-16 px-4 sm:px-6", SPACE);
 
 /** The page has one light, between blue and violet; every glowing piece takes its colours from here. */
 const LIGHT = ["var(--primary)", "var(--chart-3)", "var(--chart-2)"];
+const GLOW = "bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--primary)_26%,transparent),transparent)]";
 
 /** A picture of the product, lit from behind. */
 function Lit({ children }: { children: ReactNode }) {
   return (
     <div className="relative isolate sm:px-8">
-      <div aria-hidden className="absolute inset-x-0 -inset-y-14 -z-10 bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--primary)_26%,transparent),transparent)]" />
+      <div aria-hidden className={cn("absolute inset-x-0 -inset-y-14 -z-10", GLOW)} />
       <div className="rounded-2xl border bg-card p-5 sm:p-6">{children}</div>
     </div>
   );
@@ -74,6 +75,7 @@ export function NightGlowPage() {
           }
           description="Ledgerlight reads every bill as it lands, books it, and tells you where you stand when you ask."
           startLabel="Start free"
+          startDoneLabel="Done"
           sampleLabel="Send a sample bill"
           footnote="Free for 30 days on your own bills."
           product={NAME}
@@ -83,7 +85,7 @@ export function NightGlowPage() {
           incoming={INCOMING}
           bookedToday={9}
           buttons="standard"
-          className="-mt-16 pt-16 [&>div]:px-4 sm:[&>div]:px-6 [&>div>div]:max-w-[69rem] dark:[--su-ha-a:var(--chart-3)] dark:[--su-ha-b:var(--primary)] dark:[--su-ha-c:var(--chart-2)]"
+          className="-mt-16 pt-16 [&>div]:px-4 sm:[&>div]:px-6 max-sm:[&_kbd]:hidden [&>div>div]:max-w-[69rem] dark:[--su-ha-a:var(--chart-3)] dark:[--su-ha-b:var(--primary)] dark:[--su-ha-c:var(--chart-2)]"
         />
 
         <div id="what-it-does" className="scroll-mt-16">
@@ -104,12 +106,15 @@ export function NightGlowPage() {
                 </ul>
               )}
             </div>
-            <ChatComposer placeholder="Ask about your money" onSubmit={(m) => setAsked(m.text)} footer={false} attachMenu={false} modeMenu={false} maxRows={4} />
+            <div className="relative isolate">
+              <div aria-hidden className={cn("absolute -inset-y-14 inset-x-0 -z-10", GLOW)} />
+              <ChatComposer placeholder="Ask about your money" onSubmit={(m) => setAsked(m.text)} footer={false} attachMenu={false} modeMenu={false} maxRows={4} />
+            </div>
           </div>
         </section>
 
         <section className={cn(SECTION, "flex flex-col items-center gap-8 text-center")}>
-          <AuraOrb size={200} state="listening" amplitude={0.4} colors={["var(--primary)", "var(--chart-3)", "var(--chart-2)", "var(--primary)"]} base="var(--secondary)" label={`${NAME}, voice`} />
+          <AuraOrb size={200} state="listening" amplitude={0.4} colors={["var(--chart-2)", "color-mix(in oklab, var(--chart-3) 72%, white)", "color-mix(in oklab, var(--primary) 55%, var(--chart-3))", "var(--chart-3)"]} base="var(--secondary)" caption="Listening" label={`${NAME}, voice`} />
           <SectionHeading title="Or say it on the way home" />
           <div className="flex max-w-xl flex-col gap-2 text-[18px] leading-8 text-pretty">
             <p>{SPOKEN}</p>
@@ -119,19 +124,22 @@ export function NightGlowPage() {
 
         <Testimonials title="Shoebox, retired" items={QUOTES} className={SPACE} />
 
-        <section id="price" className={cn(SECTION, "grid items-center gap-10 md:grid-cols-2 md:gap-16")}>
-          <div>
-            <SectionHeading align="start" title="One price, all of it" />
-            <dl className="mt-8 flex flex-col divide-y border-y">
+        <section id="price" className={SECTION}>
+          <SectionHeading title="One price, all of it" className="mb-10 sm:mb-12" />
+          <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
+            <dl className="flex flex-col divide-y border-y">
               {PRICE_NOTES.map((n) => (
-                <div key={n.title} className="py-4">
-                  <dt className="font-heading text-[16px] font-semibold">{n.title}</dt>
+                <div key={n.title} className="py-5">
+                  <dt className="font-heading text-[18px] font-semibold">{n.title}</dt>
                   <dd className="mt-1 text-[15px] leading-6 text-muted-foreground">{n.text}</dd>
                 </div>
               ))}
             </dl>
+            <div className="relative isolate">
+              <div aria-hidden className={cn("absolute -inset-y-14 inset-x-0 -z-10", GLOW)} />
+              <PricingCard {...PLAN} cta={{ label: "Start free", href: "#start" }} ctaSize="lg" className="mx-auto max-w-none md:max-w-[440px]" />
+            </div>
           </div>
-          <PricingCard {...PLAN} cta={{ label: "Start free", href: "#start" }} ctaSize="lg" className="max-w-none md:max-w-[420px] md:justify-self-end" />
         </section>
 
         <CTASection

@@ -1,8 +1,9 @@
 "use client";
 
+import { cn } from "@/lib/some-uiux/utils";
 import { Annunciator } from "../../annunciator/annunciator";
 import { Button } from "../../button";
-import { DOCKS, FIGURES, LAMPS, TODO } from "./back-office-content";
+import { ALARM, DOCKS, FIGURES, LAMPS, TODO } from "./back-office-content";
 import { BackOfficeFrame, ScreenHeader } from "./back-office-frame";
 
 /** The overview: what is wrong, what to do about it, and who is at the docks. The words are in back-office-content.ts. */
@@ -35,7 +36,7 @@ export function BackOfficePage() {
         {FIGURES.map((f) => (
           <div key={f.label} className="flex min-w-0 flex-col gap-0.5 px-4 py-3 sm:px-5">
             <dt className="text-[12.5px] text-muted-foreground">{f.label}</dt>
-            <dd className="font-mono text-[22px] leading-8 font-medium tracking-[-0.03em] whitespace-nowrap tabular-nums">{f.value}</dd>
+            <dd className={cn("font-mono text-[22px] leading-8 font-medium tracking-[-0.03em] whitespace-nowrap tabular-nums", f.alarm && ALARM)}>{f.value}</dd>
             <dd className="text-[12.5px] text-muted-foreground">{f.note}</dd>
           </div>
         ))}
@@ -53,7 +54,7 @@ export function BackOfficePage() {
               <span className="truncate font-medium">{d.haulier}</span>
               <span className="truncate text-muted-foreground max-sm:hidden">{d.load}</span>
               <span className="text-right text-muted-foreground tabular-nums max-sm:hidden">{d.pallets} pallets</span>
-              <span className="text-right">{d.state}</span>
+              <span className={cn("text-right", d.alarm && cn("font-medium", ALARM))}>{d.state}</span>
             </li>
           ))}
         </ul>

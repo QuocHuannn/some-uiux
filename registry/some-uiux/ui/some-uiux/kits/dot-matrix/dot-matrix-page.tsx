@@ -1,6 +1,8 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { DitherWave } from "../../blocks/backgrounds/dither-wave";
+import { CTASection } from "../../blocks/marketing/cta-section";
 import { FaqSection } from "../../blocks/marketing/faq-section";
 import { FeatureGrid } from "../../blocks/marketing/feature-grid";
 import { FooterStatus } from "../../blocks/marketing/footer-status";
@@ -22,10 +24,18 @@ const BRAND = <span className="font-heading text-[15px] font-semibold tracking-[
 const SPACE = "py-14 sm:py-20";
 const SECTION = cn("mx-auto w-full max-w-6xl scroll-mt-16 px-4 sm:px-6", SPACE);
 
+/** Code in the page's one ink: values step back, everything else is ink. These are the colours the code block and the terminal write in. */
+const ONE_INK = Object.fromEntries([
+  ...["violet-700", "violet-300", "sky-700", "sky-300", "blue-700", "blue-300", "rose-700", "rose-300", "amber-800", "amber-200", "teal-700", "teal-300"].map((c) => [`--color-${c}`, "var(--foreground)"]),
+  ...["emerald-700", "emerald-400", "emerald-300", "amber-700", "amber-300"].map((c) => [`--color-${c}`, "var(--muted-foreground)"]),
+]) as CSSProperties;
+/** Code, terminal and cards share one corner, and a box inside a card has a smaller one; the prompt's button is as large as the page's. */
+const PANELS = "[&_[data-slot=code-block]]:rounded-2xl [&_figure>div:first-of-type]:rounded-2xl [&_aside]:rounded-2xl [&_aside_[class*=min(12px]]:rounded-lg [&_figcaption]:bg-muted/40 [&_aside_button[aria-live]]:h-9 [&_aside_button[aria-live]]:px-4.5 [&_aside_button[aria-live]]:text-sm [&_aside_button[aria-live]]:rounded-[min(10px,calc(var(--radius,1rem)*99))]";
+
 /** Dot Matrix: a page for an API in one ink, with the time on a departure board. The words are in dot-matrix-content.ts. */
 export function DotMatrixPage() {
   return (
-    <div className="bg-background text-foreground">
+    <div className={cn("bg-background text-foreground", PANELS)} style={ONE_INK}>
       <SiteHeader variant="wave" brand={BRAND} brandLabel="Halfpast" nav={NAV} signIn={{ href: "#sign-in" }} cta={{ label: "Get an API key", href: "#start" }} />
       <main>
         <HeroCentered
@@ -49,7 +59,7 @@ export function DotMatrixPage() {
 
         <section id="load" className={SECTION}>
           <SectionHeading align="start" title="Everyone wants midnight" lead="Runs last week, by the hour they started. The busiest one took 26,000, and they still began on time." className="mb-10" />
-          <DitherHeatmap rows={DAYS} columns={HOURS} values={LOAD} columnLabelEvery={6} cellHeight={36} label="Runs an hour, last week" color="var(--foreground)" />
+          <DitherHeatmap rows={DAYS} columns={HOURS} values={LOAD} columnLabelEvery={6} cellHeight={36} snap label="Runs an hour, last week" color="var(--foreground)" />
         </section>
 
         <section className={SECTION}>
@@ -70,6 +80,14 @@ export function DotMatrixPage() {
         <div id="limits" className="scroll-mt-16">
           <FaqSection layout="split" title="Limits, regions and data" items={QUESTIONS} search={false} contact={false} className={SPACE} />
         </div>
+
+        <CTASection
+          title="Your first job can run at half past"
+          lead="Ten thousand runs a month cost nothing."
+          primary={{ label: "Get an API key", href: "#start" }}
+          background={<DitherWave level={0.2} amplitude={0.1} fade={0.35} color="foreground" seed={3} />}
+          className={cn(SPACE, "[&>div]:pb-28 sm:[&>div]:pb-32")}
+        />
       </main>
       <FooterStatus brand={BRAND} brandLabel="Halfpast" blurb="Schedules as an API." columns={FOOTER} status={{ label: "Running on time", detail: "38 ms median delay", href: "#status" }} copyright="© 2026 Halfpast" />
     </div>
