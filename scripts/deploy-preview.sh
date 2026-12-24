@@ -41,6 +41,7 @@ if [ "${SKIP_BUILD:-}" != 1 ]; then
   node scripts/gen-index.mjs
   node scripts/gen-css.mjs
   node scripts/gen-motion-tags.mjs
+  node scripts/gen-style-tags.mjs
   rm -rf "$OUT"
   # The pages ask for /thumbs/* with ?v=<this deploy>: Cloudflare keeps those files (and their 404s) for weeks, and
   # every deploy re-takes the pictures under the same names.

@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "predev": "pnpm gen",
-    "gen": "node scripts/gen-index.mjs && node scripts/gen-css.mjs && node scripts/gen-motion-tags.mjs",
+    "gen": "node scripts/gen-index.mjs && node scripts/gen-css.mjs && node scripts/gen-motion-tags.mjs && node scripts/gen-style-tags.mjs",
     "prebuild": "pnpm gen && pnpm registry:build",
     "build": "next build",
     "start": "next start",
