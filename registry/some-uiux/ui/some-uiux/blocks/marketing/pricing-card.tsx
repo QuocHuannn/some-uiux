@@ -20,6 +20,8 @@ export interface PricingCardProps {
   /** Keep to about four. */
   features?: ReactNode[];
   cta?: { label: ReactNode; href?: string; onClick?: () => void };
+  /** Size of the button; "lg" matches the hero's and the call to action's. Default "md". */
+  ctaSize?: "md" | "lg";
   footnote?: ReactNode;
   pattern?: CardPattern;
   layout?: CardLayout;
@@ -69,6 +71,7 @@ export function PricingCard({
   billing,
   features,
   cta,
+  ctaSize = "md",
   footnote,
   pattern = "zigzag",
   layout = "plain",
@@ -120,11 +123,11 @@ export function PricingCard({
   const chipOnPattern = chip && (layout === "full" || layout === "band");
 
   const cardCta = cta && (cta.href ? (
-    <a href={cta.href} onClick={cta.onClick} className={buttonClass("primary", "md", false, "w-full")}>
+    <a href={cta.href} onClick={cta.onClick} className={buttonClass("primary", ctaSize, false, "w-full")}>
       {cta.label}
     </a>
   ) : (
-    <Button onClick={cta.onClick} className="w-full">
+    <Button size={ctaSize} onClick={cta.onClick} className="w-full">
       {cta.label}
     </Button>
   ));

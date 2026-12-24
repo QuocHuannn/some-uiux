@@ -29,6 +29,8 @@ export interface PricingPlansProps {
   layout?: "grid" | "split";
   /** CSS colour for the featured edge, glow, checks and badges. */
   accent?: string;
+  /** Size of the plan buttons; "lg" matches the hero's and the call to action's. Default "md". */
+  ctaSize?: "md" | "lg";
   className?: string;
   "aria-label"?: string;
 }
@@ -112,7 +114,7 @@ function FeatureItem({ f, rowClass }: { f: PlanFeature; rowClass?: string }) {
 
 /* ── Grid ── */
 
-function GridCard({ plan, billing }: { plan: PricingPlan; billing: string | undefined }) {
+function GridCard({ plan, billing, ctaSize }: { plan: PricingPlan; billing: string | undefined; ctaSize: "md" | "lg" }) {
   const price = resolvePrice(plan.price, billing);
   return (
     <div
@@ -128,7 +130,7 @@ function GridCard({ plan, billing }: { plan: PricingPlan; billing: string | unde
         <PriceBlock price={price} />
       </div>
       <div className="relative pb-6">
-        <PlanButton cta={plan.cta} featured={plan.featured} />
+        <PlanButton cta={plan.cta} featured={plan.featured} size={ctaSize} />
         {plan.cta.hint != null && <p className="mt-2 text-center text-[12.5px] leading-snug text-muted-foreground">{plan.cta.hint}</p>}
       </div>
       <div className="relative">
@@ -155,7 +157,7 @@ function GridCard({ plan, billing }: { plan: PricingPlan; billing: string | unde
 
 /* ── Split ── */
 
-function SplitCard({ plan, billing, switchNode }: { plan: PricingPlan; billing: string | undefined; switchNode: ReactNode }) {
+function SplitCard({ plan, billing, switchNode, ctaSize }: { plan: PricingPlan; billing: string | undefined; switchNode: ReactNode; ctaSize: "md" | "lg" }) {
   const price = resolvePrice(plan.price, billing);
   const wide = plan.featured === true;
   const head = (
@@ -170,7 +172,7 @@ function SplitCard({ plan, billing, switchNode }: { plan: PricingPlan; billing: 
   const buy = (
     <div className={cn("flex flex-col", wide ? "gap-4" : "gap-5")}>
       <PriceBlock price={price} size="lg" />
-      <PlanButton cta={plan.cta} featured={plan.featured} />
+      <PlanButton cta={plan.cta} featured={plan.featured} size={ctaSize} />
       {plan.cta.hint != null && <p className="text-[12.5px] leading-snug text-muted-foreground">{plan.cta.hint}</p>}
     </div>
   );
@@ -211,7 +213,7 @@ function SplitCard({ plan, billing, switchNode }: { plan: PricingPlan; billing: 
 }
 
 /** Pricing cards: a grid whose cards share one subgrid, or a split layout with one wide featured card. */
-export function PricingPlans({ plans, billing, audience, layout = "grid", accent = DEFAULT_ACCENT, className, "aria-label": label = "Plans" }: PricingPlansProps) {
+export function PricingPlans({ plans, billing, audience, layout = "grid", accent = DEFAULT_ACCENT, ctaSize = "md", className, "aria-label": label = "Plans" }: PricingPlansProps) {
   const [ownBilling, setOwnBilling] = useState(billing?.defaultValue ?? billing?.options[0]?.value);
   const [ownAudience, setOwnAudience] = useState(audience?.defaultValue ?? audience?.options[0]?.value);
   const billingValue = billing?.value ?? ownBilling;
@@ -265,7 +267,7 @@ export function PricingPlans({ plans, billing, audience, layout = "grid", accent
           style={{ "--split": visible.map((p) => (p.id === wideId ? "minmax(0,1.85fr)" : "minmax(0,1fr)")).join(" ") } as React.CSSProperties}
         >
           {visible.map((p) => (
-            <SplitCard key={p.id} plan={p.id === wideId ? p : { ...p, featured: false }} billing={billingValue} switchNode={p.id === wideId ? cardSwitch(p) : null} />
+            <SplitCard key={p.id} plan={p.id === wideId ? p : { ...p, featured: false }} billing={billingValue} switchNode={p.id === wideId ? cardSwitch(p) : null} ctaSize={ctaSize} />
           ))}
         </div>
       ) : (
@@ -276,7 +278,7 @@ export function PricingPlans({ plans, billing, audience, layout = "grid", accent
           style={{ "--cols": visible.length } as React.CSSProperties}
         >
           {visible.map((p) => (
-            <GridCard key={p.id} plan={p} billing={billingValue} />
+            <GridCard key={p.id} plan={p} billing={billingValue} ctaSize={ctaSize} />
           ))}
         </div>
       )}

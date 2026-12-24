@@ -61,6 +61,12 @@ const meta: ItemMeta = {
           description: "Featured edge, glow, checks and badges (also on PricingCompare)."
         },
         {
+          name: "ctaSize",
+          type: "\"md\" | \"lg\"",
+          default: "\"md\"",
+          description: "Size of the plan buttons; \"lg\" matches the hero's and the call to action's."
+        },
+        {
           name: "PricingCompare · plans / groups",
           type: "{ id, name, price?, cta?: { label, href? | onClick?, disabled? }, featured? }[] / { title, rows: { label, tooltip?, values } }[]",
           description: "values per plan id: true ✓, false –, or text. Wide (≥720px container): a table with a sticky plan header and the featured column tinted. Narrow: one accordion item per plan."

@@ -122,7 +122,7 @@ export function SeatMeter({ seats }: { seats: PlanSeats }) {
 }
 
 /** The plan button: a link with `href`, a button with `onClick`, or the same button without an action. */
-export function PlanButton({ cta, featured, size = "md", className }: { cta: PlanCta; featured?: boolean; size?: "sm" | "md"; className?: string }) {
+export function PlanButton({ cta, featured, size = "md", className }: { cta: PlanCta; featured?: boolean; size?: "sm" | "md" | "lg"; className?: string }) {
   const variant = cta.variant ?? (featured ? "primary" : "secondary");
   if (cta.disabled) {
     return (

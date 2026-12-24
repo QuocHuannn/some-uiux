@@ -81,6 +81,12 @@ const meta: ItemMeta = {
           description: "Accent ground and the colour its pattern is tinted from."
         },
         {
+          name: "ctaSize",
+          type: "\"md\" | \"lg\"",
+          default: "\"md\"",
+          description: "Size of the button; \"lg\" matches the hero's and the call to action's."
+        },
+        {
           name: "motion / speed",
           type: "\"hover\" | \"always\" | \"none\" / number",
           default: "\"hover\" / 3",
