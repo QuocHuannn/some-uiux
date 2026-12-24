@@ -23,8 +23,8 @@ const SECTION = cn("mx-auto w-full max-w-6xl scroll-mt-16 px-4 sm:px-6", SPACE);
 
 /** Every section heading at poster size, whichever item it comes from; one size for the red button, the bar's too. */
 const POSTER = "[&_h2]:text-[36px] [&_h2]:leading-[1.08] [&_h2]:tracking-[-0.03em] sm:[&_h2]:text-[48px] sm:[&_h2]:leading-[1.06] [&_dd]:[font-family:var(--font-heading,inherit)] [&_header_a.bg-primary]:h-9 [&_header_a.bg-primary]:px-4.5 [&_header_a.bg-primary]:text-sm";
-/** The form is square like the rest, and its button as large as the one at the top. */
-const SQUARE = "[&_form_*]:rounded-none [&_form_button]:h-9 [&_form_button]:px-4.5 [&_form_button]:text-sm";
+/** The form is square like the rest, its marks are the page's red, and its button as large as the one at the top. */
+const SQUARE = "[&_form_*]:rounded-none [&_form_label>span]:text-primary [&_form_button]:h-9 [&_form_button]:px-4.5 [&_form_button]:text-sm";
 
 /** Studio Wall: big type, square corners, and pictures that do the talking. The words are in studio-wall-content.ts. */
 export function StudioWallPage() {
@@ -39,7 +39,7 @@ export function StudioWallPage() {
               size="xl"
               lead="Plinth is four people in an old bakery. We build sets the size of a table and take pictures that look like a place."
               actions={
-                <a href="#work" className={buttonClass("primary", "lg")}>
+                <a href="#work" className={buttonClass("secondary", "lg")}>
                   See the work
                 </a>
               }
@@ -56,7 +56,7 @@ export function StudioWallPage() {
           <LightboxGallery label="Work" images={WORK} layout="masonry" columns={3} />
         </section>
 
-        <section className={cn(SECTION, "border-y")}>
+        <section className={cn(SECTION, "border-y xl:max-w-[69rem] xl:px-0")}>
           <MediaBetweenText as="p" trigger="view" before="A desert in" after="one afternoon" src={DESERT} alt="" className="font-heading text-[clamp(34px,7vw,88px)] leading-[1.05] font-semibold tracking-[-0.035em]" mediaClassName="h-[0.8em] w-[1.5em] rounded-none" />
         </section>
 
@@ -67,8 +67,8 @@ export function StudioWallPage() {
         <section className={SECTION}>
           <SectionHeading align="start" title="The wall" lead="What we look at when we are stuck. Drag it around." className="mb-8 sm:mb-10" />
           {/* Two sizes of the same wall: a phone would show one picture of the large one. */}
-          <InfiniteMoodboard photos={WALL} label="Pictures over the workbench" aspectRatio="16 / 9" cellSize={270} className="max-sm:hidden" />
-          <InfiniteMoodboard photos={WALL} label="Pictures over the workbench" aspectRatio="1" cellSize={172} className="sm:hidden" />
+          <InfiniteMoodboard photos={WALL} label="Pictures over the workbench" aspectRatio="16 / 9" cellSize={270} className="max-sm:hidden [&_button]:shadow-none" />
+          <InfiniteMoodboard photos={WALL} label="Pictures over the workbench" aspectRatio="1" cellSize={172} className="sm:hidden [&_button]:shadow-none" />
         </section>
 
         <div id="people" className="scroll-mt-16">

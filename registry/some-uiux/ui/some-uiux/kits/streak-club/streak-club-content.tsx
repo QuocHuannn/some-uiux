@@ -102,6 +102,8 @@ export const POLL: { question: string; options: PollOption[] } = {
     { id: "y", label: "Y", votes: 38 },
     { id: "x", label: "X", votes: 27 },
     { id: "f", label: "F", votes: 18 },
+    { id: "l", label: "L", votes: 14 },
+    { id: "p", label: "P", votes: 11 },
   ],
 };
 

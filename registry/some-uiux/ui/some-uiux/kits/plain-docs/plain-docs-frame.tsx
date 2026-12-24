@@ -20,7 +20,7 @@ export function PlainDocsFrame({ active, wide = false, children }: { active: str
   const [query, setQuery] = useState<string | null>(null);
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground" style={ONE_INK}>
-      <SiteHeader variant="minimal" solid brand={BRAND} brandLabel={NAME} nav={NAV} currentHref={active} search={{ onOpen: () => setQuery("") }} onNavigate={() => setQuery(null)} containerClassName={wide ? "max-w-[1440px] px-5 sm:px-5 lg:px-10" : undefined} />
+      <SiteHeader variant="minimal" solid brand={BRAND} brandLabel={NAME} nav={NAV} currentHref={active} search={{ onOpen: () => setQuery("") }} onNavigate={() => setQuery(null)} containerClassName={wide ? "max-w-[1440px] lg:px-10" : undefined} />
       <main className="flex-1">
         {query === null ? (
           children
@@ -34,7 +34,7 @@ export function PlainDocsFrame({ active, wide = false, children }: { active: str
           </div>
         )}
       </main>
-      <FooterMinimal brand={BRAND} brandLabel={NAME} links={FOOTER} copyright={`© 2026 ${NAME}`} className={wide ? "[&>div]:max-w-[1440px] [&>div]:px-5 lg:[&>div]:px-10" : undefined} />
+      <FooterMinimal brand={BRAND} brandLabel={NAME} links={FOOTER} copyright={`© 2026 ${NAME}`} className={wide ? "[&>div]:max-w-[1440px] lg:[&>div]:px-10" : undefined} />
     </div>
   );
 }

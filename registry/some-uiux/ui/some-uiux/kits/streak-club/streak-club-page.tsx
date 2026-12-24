@@ -25,7 +25,7 @@ const SPACE = "py-12 sm:py-16";
 const SECTION = cn("mx-auto w-full max-w-6xl scroll-mt-16 px-4 sm:px-6", SPACE);
 const CARD = "rounded-3xl border bg-card p-5 text-card-foreground sm:p-6";
 /** Everything here is round and speaks up: heavy headings, pill buttons, and small labels in the page's own font. */
-const ROUND = "[&_.font-heading]:font-extrabold [&_[class*='min(8px']]:rounded-full [&_[class*='min(9px']]:rounded-full [&_[class*='min(10px']]:rounded-full [&_button.bg-primary]:rounded-full [&_header_a.bg-primary]:h-9 [&_header_a.bg-primary]:px-4.5 [&_header_a.bg-primary]:text-sm [&_.question-card]:rounded-3xl [&_.font-mono]:[font-family:inherit]!";
+const ROUND = "[&_.font-heading]:font-extrabold [&_[class*='min(8px']]:rounded-full [&_[class*='min(9px']]:rounded-full [&_[class*='min(10px']]:rounded-full [&_button.bg-primary]:rounded-full [&_header_a.bg-primary]:h-9 [&_header_a.bg-primary]:px-4.5 [&_header_a.bg-primary]:text-sm [&_[data-slot=question-card]]:rounded-3xl [&_.font-mono]:[font-family:inherit]!";
 /** Coins for one day off. */
 const DAY_OFF = 10;
 
@@ -93,7 +93,7 @@ export function StreakClubPage() {
               </svg>
             </TapCoin>
             <div>
-              <SectionHeading align="start" title="A coin for every right answer" lead="Ten coins buy a day off, and your run stays alive. Take a few now, they are free today." className="max-sm:text-center" />
+              <SectionHeading align="start" title="A coin for every right answer" lead="Ten coins buy a day off, and your run stays alive. Tap it and take a few, they are free today." className="max-sm:text-center" />
               <p aria-live="polite" className="mt-4 text-[17px] font-bold tabular-nums">{`${coins} coins. ${left} more to a day off.`}</p>
             </div>
           </div>

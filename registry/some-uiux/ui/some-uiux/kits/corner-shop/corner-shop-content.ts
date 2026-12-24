@@ -17,6 +17,12 @@ export const NAV = [
 
 export const HERO = { src: "/demo/workspace/kitchen-table.webp", alt: "A wooden kitchen table by a window with herbs on the sill and a stoneware bowl of pears and apples" };
 
+/** Two things from the shelf beside it. */
+export const HERO_LAMPS = [
+  { src: "/demo/commerce-app/moth.webp", alt: "A wall lamp with four pale green wings" },
+  { src: "/demo/commerce-app/halo.webp", alt: "A dark ring that lights the wall behind it" },
+];
+
 export interface Product {
   id: string;
   name: string;

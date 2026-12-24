@@ -12,7 +12,7 @@ export function PlainDocsHelp() {
         <h1 className="sr-only">{NAME} help</h1>
         <HelpCenter
           // The question stands on the page itself; only what can be opened is a card, with the docs page's edge.
-          className="[&>header]:bg-transparent [&>header]:py-8 [&>header]:shadow-none [&_:is(ul,aside,li>button)]:border-border [&>aside]:border [&>aside]:shadow-none [&_ul.bg-card]:border [&_ul.bg-card]:shadow-none [&_li>button.bg-card]:border [&_li>button.bg-card]:shadow-none"
+          className="[&>header]:bg-transparent [&>header]:py-8 [&>header]:shadow-none [&_:is(ul,aside,li>button)]:border-border [&>aside]:rounded-[12px] [&>aside]:border [&>aside]:px-4 [&>aside]:shadow-none [&_h3.font-heading]:text-[20px] [&_ul.bg-card]:border [&_ul.bg-card]:shadow-none [&_li>button.bg-card]:border [&_li>button.bg-card]:shadow-none"
           title="What went wrong?"
           description="Paste the line from the email or the terminal. Most of them are answered here."
           placeholder="Search the help pages"

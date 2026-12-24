@@ -37,9 +37,9 @@ export const DESERT = set("desert");
 export const TRAIL: TrailImage[] = WORK.map((w) => ({ src: w.src, alt: w.alt }));
 
 export const CLIENTS: CaseStudyStory[] = [
-  { id: "brask", customer: "Brask", monogram: "B", title: "A winter campaign shot on a kitchen table", summary: "Nine glasshouses, built in three weeks, for a maker of garden glass.", metrics: [{ value: "9", label: "sets built" }], href: "#brask" },
-  { id: "loma", customer: "Loma Press", monogram: "L", title: "Twelve book covers from one kilo of sand", summary: "The same hills, moved and lit again for every title in the series.", metrics: [{ value: "12", label: "covers from one set" }], href: "#loma" },
-  { id: "fennick", customer: "Fennick", monogram: "F", title: "A fox that had to look good from both sides", summary: "The mascot of a children's museum, first in clay, later in bronze.", metrics: [{ value: "2.1 m", label: "tall, the bronze one" }], href: "#fennick" },
+  { id: "brask", customer: "Brask", monogram: "B", image: { src: set("greenhouse"), alt: "One of the nine glasshouses, lit from inside" }, title: "A winter campaign shot on a kitchen table", summary: "Nine glasshouses, built in three weeks, for a maker of garden glass.", metrics: [{ value: "9", label: "sets built" }], href: "#brask" },
+  { id: "loma", customer: "Loma Press", monogram: "L", image: { src: set("desert"), alt: "The sand hills, as on the first cover" }, title: "Twelve book covers from one kilo of sand", summary: "The same hills, moved and lit again for every title in the series.", metrics: [{ value: "12", label: "covers from one set" }], href: "#loma" },
+  { id: "fennick", customer: "Fennick", monogram: "F", image: { src: set("fox"), alt: "The fox in clay, glazed" }, title: "A fox that had to look good from both sides", summary: "The mascot of a children's museum, first in clay, later in bronze.", metrics: [{ value: "2.1 m", label: "tall, the bronze one" }], href: "#fennick" },
 ];
 
 const scrap = (file: string, alt: string, width: number, height: number): MoodboardPhoto => ({ src: `/demo/${file}.webp`, alt, width, height });
@@ -56,6 +56,10 @@ export const WALL: MoodboardPhoto[] = [
   scrap("catalogue/cabinet-light", "A wall of small wooden drawers", 1536, 1024),
   scrap("frontdesk/trade-salon", "A round mirror among plants", 1200, 800),
   scrap("auth/glass-arches-dark", "Three glass arches at night", 880, 1320),
+  scrap("workspace/window-light", "A desk in the light of a tall window", 1200, 800),
+  scrap("marketing/template-analytics-landing/window", "A chair by a window in blue light", 1344, 768),
+  scrap("workspace/notebook-flatlay", "An open notebook on linen", 1200, 800),
+  scrap("marketing/template-meeting-notes-landing/night", "A glass room at night with one lamp on", 1344, 768),
 ];
 
 const face = (file: string) => `/demo/team/${file}.jpg`;

@@ -31,6 +31,7 @@ export function PlainDocsPage() {
   return (
     <PlainDocsFrame active="/docs" wide>
       <DocsLayout
+        className="px-4 sm:px-6 lg:px-10 [&_[role=note]]:border-foreground/45"
         sidebar={<DocsSidebar layout="flat" sections={LIST_OF_PAGES} current="restore" label="Docs" className="[&_h3]:text-muted-foreground" />}
         toc={
           <aside className="sticky top-22 hidden h-fit xl:block">
@@ -40,7 +41,12 @@ export function PlainDocsPage() {
         footer={<DocsPager prev={{ title: "Nightly checks", href: "#checks" }} next={{ title: "Restore one table", href: "#one-table" }} />}
       >
         <details className="mb-6 rounded-xl border bg-card lg:hidden">
-          <summary className="cursor-pointer rounded-xl px-4 py-3 text-[14px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring">All pages</summary>
+          <summary className="flex cursor-pointer list-none items-center justify-between rounded-xl px-4 py-3 text-[14px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+            All pages
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-4 text-muted-foreground in-open:rotate-180">
+              <path d="M4 6l4 4 4-4" />
+            </svg>
+          </summary>
           <div className="border-t p-3">
             <DocsSidebar layout="flat" sections={LIST_OF_PAGES} current="restore" label="Docs, all pages" className="[&_h3]:text-muted-foreground" />
           </div>

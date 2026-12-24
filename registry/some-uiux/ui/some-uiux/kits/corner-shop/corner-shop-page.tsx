@@ -8,7 +8,7 @@ import { ProductGallery } from "../../product-gallery/product-gallery";
 import { QuantityMorph } from "../../quantity-morph/quantity-morph";
 import { Rating, RatingBreakdown } from "../../rating/rating";
 import { cn } from "@/lib/some-uiux/utils";
-import { HERO, PRODUCTS, REVIEWS, SHOP, STARS, TEAPOT } from "./corner-shop-content";
+import { HERO, HERO_LAMPS, PRODUCTS, REVIEWS, SHOP, STARS, TEAPOT } from "./corner-shop-content";
 import { CornerShopFrame, PAPER, pounds, SECTION, SPACE } from "./corner-shop-frame";
 
 /** The form's field and button at the size of the page's other buttons. */
@@ -31,8 +31,14 @@ export function CornerShopPage() {
               See the lamps
             </a>
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element -- the kit is framework-neutral */}
-          <img src={HERO.src} alt={HERO.alt} width={1200} height={800} className="aspect-[4/3] w-full rounded-2xl object-cover" />
+          <div className="grid grid-cols-[2fr_1fr] gap-3 sm:gap-4">
+            {/* eslint-disable-next-line @next/next/no-img-element -- the kit is framework-neutral */}
+            <img src={HERO.src} alt={HERO.alt} width={1200} height={800} className="row-span-2 size-full min-h-0 rounded-2xl object-cover object-[62%_50%]" />
+            {HERO_LAMPS.map((l) => (
+              // eslint-disable-next-line @next/next/no-img-element -- the kit is framework-neutral
+              <img key={l.src} src={l.src} alt={l.alt} width={320} height={320} className="aspect-square w-full rounded-2xl object-cover" />
+            ))}
+          </div>
         </section>
 
         <section id="lamps" className={SECTION}>
@@ -47,7 +53,7 @@ export function CornerShopPage() {
                 <div className="mt-auto flex items-center justify-between gap-2 pt-3">
                   <span className="text-[15px] font-medium tabular-nums">
                     {pounds(p.price)}
-                    {p.left ? <span className="block text-[12.5px] leading-4 font-normal text-muted-foreground">{p.left === 1 ? "Last one" : `${p.left} left`}</span> : null}
+                    {p.left ? <span className="font-normal text-muted-foreground max-sm:text-[13px]">{`, ${p.left} left`}</span> : null}
                   </span>
                   <QuantityMorph name={p.name} value={basket[p.id] ?? 0} onValueChange={(n) => put(p.id, n)} max={p.left ?? 9} className="[&>div]:rounded-[9px] [&_button]:after:rounded-[6px]" />
                 </div>
@@ -113,7 +119,7 @@ export function CornerShopPage() {
           </ul>
         </section>
 
-        <Newsletter title="One letter a month" text="What came out of the kiln, and what we learned to mend." placeholder="you@example.com" submitLabel="Send it to me" note={false} onSubscribe={() => {}} className={cn(SPACE, FULL_SIZE, "border-b-0")} />
+        <Newsletter title="One letter a month" text="What came out of the kiln, and what we learned to mend." placeholder="you@example.com" submitLabel="Send it to me" note={false} onSubscribe={() => {}} className={cn(SPACE, FULL_SIZE, "border-b-0 xl:max-w-[69rem] xl:px-0")} />
       </CornerShopFrame>
     </CartFly>
   );
