@@ -15,12 +15,12 @@ const ONE_INK = Object.fromEntries(
   ["violet-700", "violet-300", "sky-700", "sky-300", "blue-700", "blue-300", "rose-700", "rose-300", "amber-800", "amber-200", "teal-700", "teal-300", "emerald-700", "emerald-400", "emerald-300", "amber-700", "amber-300"].map((c) => [`--color-${c}`, "var(--foreground)"]),
 ) as CSSProperties;
 
-/** What both screens share: the bar, the search over docs and help, and the last line. */
-export function PlainDocsFrame({ active, children }: { active: string; children: ReactNode }) {
+/** What both screens share: the bar, the search over docs and help, and the last line. `wide` lines the bar and the last line up with a docs page. */
+export function PlainDocsFrame({ active, wide = false, children }: { active: string; wide?: boolean; children: ReactNode }) {
   const [query, setQuery] = useState<string | null>(null);
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground" style={ONE_INK}>
-      <SiteHeader variant="minimal" solid brand={BRAND} brandLabel={NAME} nav={NAV} currentHref={active} search={{ onOpen: () => setQuery("") }} onNavigate={() => setQuery(null)} containerClassName="max-w-[1440px] lg:px-10" />
+      <SiteHeader variant="minimal" solid brand={BRAND} brandLabel={NAME} nav={NAV} currentHref={active} search={{ onOpen: () => setQuery("") }} onNavigate={() => setQuery(null)} containerClassName={wide ? "max-w-[1440px] px-5 sm:px-5 lg:px-10" : undefined} />
       <main className="flex-1">
         {query === null ? (
           children
@@ -34,7 +34,7 @@ export function PlainDocsFrame({ active, children }: { active: string; children:
           </div>
         )}
       </main>
-      <FooterMinimal brand={BRAND} brandLabel={NAME} links={FOOTER} copyright={`© 2026 ${NAME}`} />
+      <FooterMinimal brand={BRAND} brandLabel={NAME} links={FOOTER} copyright={`© 2026 ${NAME}`} className={wide ? "[&>div]:max-w-[1440px] [&>div]:px-5 lg:[&>div]:px-10" : undefined} />
     </div>
   );
 }

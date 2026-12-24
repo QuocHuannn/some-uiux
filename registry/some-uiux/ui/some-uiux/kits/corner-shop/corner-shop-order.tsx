@@ -22,7 +22,7 @@ export function CornerShopOrder() {
           <h1 className="font-heading text-[34px] leading-[42px] font-semibold tracking-[-0.02em]">Thank you, Imogen</h1>
           <p className="mt-2 text-[16px] leading-7 text-muted-foreground">Your lamp and your teapot are on their way.</p>
           <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-8">
-            <DeliveryTracker status={STATUS} stages={STAGES} order={ORDER} courier={RIDER} startGlyph={LAMP} quickReplies={REPLIES} onMessage={async () => {}} onCall={async () => {}} className="max-w-none" />
+            <DeliveryTracker status={STATUS} stages={STAGES} order={ORDER} courier={RIDER} startGlyph={LAMP} quickReplies={REPLIES} onMessage={async () => {}} onCall={async () => {}} className="max-w-none rounded-2xl border shadow-none" />
             <ReceiptCard
               lines={LINES}
               tax={VAT}
@@ -34,7 +34,7 @@ export function CornerShopOrder() {
               email="imogen@example.com"
               onDownload={() => window.print()}
               onEmail={async () => {}}
-              className="max-w-none shadow-none [&_.font-mono]:[font-family:inherit]! [&_.font-mono]:text-[12.5px]"
+              className="max-w-none shadow-none [&_img]:bg-[#d9d3c9] [&_.font-mono]:[font-family:inherit]! [&_.font-mono]:text-[12.5px]"
             />
           </div>
         </div>

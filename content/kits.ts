@@ -398,6 +398,8 @@ export const KITS: Kit[] = [
     preset: "soft-clay",
     bestMode: "light",
     modes: ["light", "dark"],
+    // The preset's dark lines and empty tracks are within a shade of the cards: free days and unfilled bars would not show.
+    tokens: { dark: { muted: "#42344f", border: "#514161" } },
     fonts: { heading: "nunito" },
     // The coin is gold and the medals are bronze, silver and gold in every theme.
     hues: ["warm", "violet-blue", "green"],

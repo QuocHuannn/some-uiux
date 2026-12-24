@@ -12,6 +12,9 @@ export const BRAND = <span className="font-heading text-[18px] font-semibold tra
 export const SPACE = "py-12 sm:py-16";
 export const SECTION = `mx-auto w-full max-w-6xl scroll-mt-16 px-4 sm:px-6 ${SPACE}`;
 
+/** The teapot is cut out: it gets the ground of the other pictures, in both modes. */
+export const PAPER = "[&_img]:bg-[#d9d3c9]";
+
 export const pounds = (pence: number) => new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", minimumFractionDigits: pence % 100 ? 2 : 0 }).format(pence / 100);
 
 /** What every screen shares: the shop's bar with the basket in it, and the footer. Goes inside a CartFly; open your basket in `onBasket`. */

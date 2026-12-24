@@ -25,7 +25,7 @@ const SPACE = "py-12 sm:py-16";
 const SECTION = cn("mx-auto w-full max-w-6xl scroll-mt-16 px-4 sm:px-6", SPACE);
 const CARD = "rounded-3xl border bg-card p-5 text-card-foreground sm:p-6";
 /** Everything here is round and speaks up: heavy headings, pill buttons, and small labels in the page's own font. */
-const ROUND = "[&_.font-heading]:font-extrabold [&_[class*='min(8px']]:rounded-full [&_[class*='min(9px']]:rounded-full [&_[class*='min(10px']]:rounded-full [&_button.bg-primary]:rounded-full [&_.font-mono]:[font-family:inherit]!";
+const ROUND = "[&_.font-heading]:font-extrabold [&_[class*='min(8px']]:rounded-full [&_[class*='min(9px']]:rounded-full [&_[class*='min(10px']]:rounded-full [&_button.bg-primary]:rounded-full [&_header_a.bg-primary]:h-9 [&_header_a.bg-primary]:px-4.5 [&_header_a.bg-primary]:text-sm [&_.question-card]:rounded-3xl [&_.font-mono]:[font-family:inherit]!";
 /** Coins for one day off. */
 const DAY_OFF = 10;
 
@@ -36,9 +36,9 @@ function Alphabet() {
       {ALPHABET.map(([letter, code]) => (
         <li key={letter} className="flex flex-col items-center gap-2.5">
           <span className="font-heading text-[19px] leading-6">{letter}</span>
-          <span role="img" aria-label={[...code].map((c) => (c === "." ? "dot" : "dash")).join(" ")} className="flex h-1.5 items-center gap-1">
+          <span role="img" aria-label={[...code].map((c) => (c === "." ? "dot" : "dash")).join(" ")} className="flex h-1.5 items-center gap-[3px] sm:gap-1">
             {[...code].map((c, i) => (
-              <span key={i} className={cn("h-1.5 rounded-full bg-primary", c === "." ? "w-1.5" : "w-4")} />
+              <span key={i} className={cn("h-1 rounded-full bg-primary sm:h-1.5", c === "." ? "w-1 sm:w-1.5" : "w-2.5 sm:w-4")} />
             ))}
           </span>
         </li>
@@ -74,9 +74,9 @@ export function StreakClubPage() {
         </section>
 
         <section id="run" className={SECTION}>
-          <SectionHeading title="A little every day" lead="Miss one and a rest day covers for you." className="mb-8" />
-          <div className="grid items-start gap-5 md:grid-cols-2">
-            <StreakCard active={ACTIVE_DAYS} rest={REST_DAYS} today={TODAY} title="Your run" total={{ value: 23, label: "Letters learned" }} freezes={{ left: 1, max: 2, note: "Ten coins buy another one." }} guide={false} className="max-w-none" />
+          <SectionHeading title="A little every day" lead="Noor's page after 24 days. When she misses one, a rest day covers for her." className="mb-8" />
+          <div className="grid items-stretch gap-5 md:grid-cols-2">
+            <StreakCard active={ACTIVE_DAYS} rest={REST_DAYS} today={TODAY} title="Your run" total={{ value: 23, label: "Letters learned" }} freezes={{ left: 1, max: 2, note: "Ten coins buy another one." }} guide={false} className="max-w-none rounded-3xl" />
             <div className={CARD}>
               <h3 className="font-heading mb-3 text-[15px] font-semibold">This week in the club</h3>
               <LeaderboardRankings entries={BOARD} label="Points this week" unit="points" you="you" className="[&_[class*='leading-[18px]']]:text-foreground" />
@@ -100,30 +100,30 @@ export function StreakClubPage() {
         </section>
 
         <section className={SECTION}>
-          <SectionHeading title="From listener to operator" lead="Points only go up." className="mb-8" />
-          <div className="grid items-start gap-5 md:grid-cols-2">
+          <SectionHeading title="From listener to operator" lead="Points only go up. Noor is on her third level." className="mb-8" />
+          <div className="grid items-stretch gap-5 md:grid-cols-2">
             <div className={CARD}>
               <PointsLevelsTimeline levels={LEVELS} points={POINTS} unit="points" />
             </div>
             <div className={CARD}>
-              <MilestoneGrid milestones={MILESTONES} label="Your medals" filters={false} minColumnWidth={136} />
+              <MilestoneGrid className="[&_p:first-child>span:first-child]:text-[15px] [&_p:first-child>span:first-child]:font-extrabold" milestones={MILESTONES} label="Your medals" filters={false} minColumnWidth={136} />
             </div>
           </div>
         </section>
 
         <section id="club" className={SECTION}>
           <SectionHeading title="Ask the club" lead="Someone else mixed up U and V before you." className="mb-8" />
-          <div className="grid items-start gap-5 md:grid-cols-2">
+          <div className="grid items-stretch gap-5 md:grid-cols-2">
             <div className={cn(CARD, "p-2 sm:p-2.5")}>
               <CommentThread bare title="U and V" comments={replies} me="you" onReply={(body) => setReplies((r) => [...r, { id: `r${r.length}`, author: { id: "you", name: "Noor Haddad" }, time: "now", body }])} />
             </div>
             <div className={CARD}>
-              <PollResults question={POLL.question} options={POLL.options} defaultValue="q" changeable className="max-w-none" />
+              <PollResults question={POLL.question} options={POLL.options} defaultValue="q" changeable className="[&>p:first-child]:text-[15px] [&>p:first-child]:font-extrabold [&_button.group]:rounded-full [&_button.group>span:first-child>span]:rounded-full" />
             </div>
           </div>
         </section>
 
-        <CTASection title="E is one dot. You are one letter in." primary={{ label: "Start with E", href: "#lesson" }} className={SPACE} />
+        <CTASection title="E is one dot. You are one letter in." primary={{ label: "Start with E", href: "#lesson" }} className={cn(SPACE, "[&_.rounded-2xl]:rounded-3xl")} />
       </main>
       <FooterMinimal brand={BRAND} brandLabel={NAME} links={FOOTER} copyright={`© 2026 ${NAME}`} />
     </div>

@@ -26,11 +26,13 @@ export const WORK: LightboxImage[] = [
   { id: "fox", src: set("fox"), width: 1000, height: 1000, alt: "A glazed brown fox sitting on a green shelf", caption: "Fox on a shelf", description: "Fired clay, eleven coats of glaze" },
   { id: "ridges", src: set("ridges"), width: 778, height: 1000, alt: "Rows of soft pink and violet ridges fading into white", caption: "Range", description: "Folded felt under two coloured lamps" },
   { id: "desert", src: set("desert"), width: 801, height: 1000, alt: "Low sand hills lit from the side against a pale sky", caption: "Desert, one kilo", description: "Sand, a hairdryer, a white wall" },
-  { id: "boat", src: set("boat"), width: 1000, height: 737, alt: "A white paper boat on dark blue water", caption: "Boat", description: "Printer paper in the studio sink" },
   { id: "globe", src: set("globe"), width: 778, height: 1000, alt: "A glass ball with a tiny white house inside, throwing a long shadow", caption: "House in a ball", description: "Glass, plaster, a torch at ten centimetres" },
   { id: "marble", src: set("marble"), width: 778, height: 1000, alt: "Grey and white marble with one gold crack", caption: "Fault line", description: "Ink on milk, gold leaf" },
+  { id: "boat", src: set("boat"), width: 1000, height: 737, alt: "A white paper boat on dark blue water", caption: "Boat", description: "Printer paper in the studio sink" },
   { id: "prism", src: set("prism"), width: 1344, height: 768, alt: "A prism on white splitting a beam of light into colours", caption: "Prism", description: "Sunlight, half past nine, no lamps" },
 ];
+
+export const DESERT = set("desert");
 
 export const TRAIL: TrailImage[] = WORK.map((w) => ({ src: w.src, alt: w.alt }));
 
@@ -40,17 +42,20 @@ export const CLIENTS: CaseStudyStory[] = [
   { id: "fennick", customer: "Fennick", monogram: "F", title: "A fox that had to look good from both sides", summary: "The mascot of a children's museum, first in clay, later in bronze.", metrics: [{ value: "2.1 m", label: "tall, the bronze one" }], href: "#fennick" },
 ];
 
-const shelf = (file: string, alt: string, width = 1200, height = 800): MoodboardPhoto => ({ src: `/demo/workspace/${file}.webp`, alt, width, height });
+const scrap = (file: string, alt: string, width: number, height: number): MoodboardPhoto => ({ src: `/demo/${file}.webp`, alt, width, height });
+/** Other things than the work above, so the wall is not the same pictures again. */
 export const WALL: MoodboardPhoto[] = [
-  shelf("harbour-morning", "Fishing boats tied up in morning mist"),
-  { src: set("marble"), alt: "Grey and white marble with a gold crack", width: 778, height: 1000 },
-  shelf("bridge-dusk", "A stone bridge at dusk with lamps in the water"),
-  { src: set("fox"), alt: "A glazed fox on a green shelf", width: 1000, height: 1000 },
-  shelf("kitchen-table", "A bowl of pears on a kitchen table"),
-  { src: set("desert"), alt: "Low sand hills lit from the side", width: 801, height: 1000 },
-  shelf("market-stalls", "Vegetables on a market stall"),
-  { src: set("globe"), alt: "A glass ball with a small house inside", width: 778, height: 1000 },
-  { src: set("boat"), alt: "A paper boat on dark water", width: 1000, height: 737 },
+  scrap("workspace/harbour-morning", "Fishing boats tied up in morning mist", 1200, 800),
+  scrap("auth/glass-arches-light", "Three glass arches in green light", 880, 1320),
+  scrap("workspace/kitchen-table", "A bowl of pears on a kitchen table", 1200, 800),
+  scrap("catalogue/drawer", "An open card drawer with handwritten tabs", 1400, 933),
+  scrap("workspace/bridge-dusk", "A stone bridge at dusk with lamps in the water", 1200, 800),
+  scrap("workspace/launch-cover", "Folds of violet silk", 1200, 800),
+  scrap("workspace/market-stalls", "Vegetables on a market stall", 1200, 800),
+  scrap("frontdesk/bench-phone", "An old telephone on a wooden bench", 1600, 1067),
+  scrap("catalogue/cabinet-light", "A wall of small wooden drawers", 1536, 1024),
+  scrap("frontdesk/trade-salon", "A round mirror among plants", 1200, 800),
+  scrap("auth/glass-arches-dark", "Three glass arches at night", 880, 1320),
 ];
 
 const face = (file: string) => `/demo/team/${file}.jpg`;

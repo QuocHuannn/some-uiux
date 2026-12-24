@@ -13,7 +13,7 @@ import { InfiniteMoodboard } from "../../infinite-moodboard/infinite-moodboard";
 import { LightboxGallery } from "../../lightbox/lightbox";
 import { MediaBetweenText } from "../../media-between-text/media-between-text";
 import { cn } from "@/lib/some-uiux/utils";
-import { CLIENTS, FOOTER, NAME, NAV, PEOPLE, ROOM, TRAIL, WALL, WORK } from "./studio-wall-content";
+import { CLIENTS, DESERT, FOOTER, NAME, NAV, PEOPLE, ROOM, TRAIL, WALL, WORK } from "./studio-wall-content";
 
 const BRAND = <span className="font-heading text-[17px] font-semibold tracking-[-0.02em]">{NAME}</span>;
 
@@ -21,8 +21,8 @@ const BRAND = <span className="font-heading text-[17px] font-semibold tracking-[
 const SPACE = "py-14 sm:py-20";
 const SECTION = cn("mx-auto w-full max-w-6xl scroll-mt-16 px-4 sm:px-6", SPACE);
 
-/** Every section heading at poster size, whichever item it comes from. */
-const POSTER = "[&_h2]:text-[36px] [&_h2]:leading-[1.08] [&_h2]:tracking-[-0.03em] sm:[&_h2]:text-[48px] sm:[&_h2]:leading-[1.06]";
+/** Every section heading at poster size, whichever item it comes from; one size for the red button, the bar's too. */
+const POSTER = "[&_h2]:text-[36px] [&_h2]:leading-[1.08] [&_h2]:tracking-[-0.03em] sm:[&_h2]:text-[48px] sm:[&_h2]:leading-[1.06] [&_dd]:font-heading [&_header_a.bg-primary]:h-9 [&_header_a.bg-primary]:px-4.5 [&_header_a.bg-primary]:text-sm";
 /** The form is square like the rest, and its button as large as the one at the top. */
 const SQUARE = "[&_form_*]:rounded-none [&_form_button]:h-9 [&_form_button]:px-4.5 [&_form_button]:text-sm";
 
@@ -39,8 +39,8 @@ export function StudioWallPage() {
               size="xl"
               lead="Plinth is four people in an old bakery. We build sets the size of a table and take pictures that look like a place."
               actions={
-                <a href="#contact" className={buttonClass("primary", "lg")}>
-                  Write to us
+                <a href="#work" className={buttonClass("primary", "lg")}>
+                  See the work
                 </a>
               }
             >
@@ -49,7 +49,7 @@ export function StudioWallPage() {
           </div>
         </ImageTrail>
         {/* eslint-disable-next-line @next/next/no-img-element -- the kit is framework-neutral */}
-        <img src={ROOM.src} alt={ROOM.alt} width={1344} height={768} className="mx-auto aspect-[2/1] w-full max-w-6xl object-cover sm:px-6" />
+        <img src={ROOM.src} alt={ROOM.alt} width={1344} height={768} className="mx-auto mb-14 sm:mb-20 aspect-[2/1] w-full max-w-6xl object-cover sm:px-6" />
 
         <section id="work" className={SECTION}>
           <SectionHeading align="start" title="Work" lead="Every one of these fits on a table. Open one to see what it is made of." className="mb-8 sm:mb-10" />
@@ -57,7 +57,7 @@ export function StudioWallPage() {
         </section>
 
         <section className={cn(SECTION, "border-y")}>
-          <MediaBetweenText as="p" trigger="view" before="A desert in" after="one afternoon" src={WORK[3]!.src} alt="" className="font-heading text-[clamp(34px,7vw,88px)] leading-[1.05] font-semibold tracking-[-0.035em]" mediaClassName="h-[0.8em] w-[1.5em] rounded-none" />
+          <MediaBetweenText as="p" trigger="view" before="A desert in" after="one afternoon" src={DESERT} alt="" className="font-heading text-[clamp(34px,7vw,88px)] leading-[1.05] font-semibold tracking-[-0.035em]" mediaClassName="h-[0.8em] w-[1.5em] rounded-none" />
         </section>
 
         <div id="clients" className="scroll-mt-16">
@@ -65,8 +65,10 @@ export function StudioWallPage() {
         </div>
 
         <section className={SECTION}>
-          <SectionHeading align="start" title="The wall" lead="What hangs over the workbench at the moment. Drag it around." className="mb-8 sm:mb-10" />
-          <InfiniteMoodboard photos={WALL} label="Pictures over the workbench" aspectRatio="16 / 8" />
+          <SectionHeading align="start" title="The wall" lead="What we look at when we are stuck. Drag it around." className="mb-8 sm:mb-10" />
+          {/* Two sizes of the same wall: a phone would show one picture of the large one. */}
+          <InfiniteMoodboard photos={WALL} label="Pictures over the workbench" aspectRatio="16 / 9" cellSize={270} className="max-sm:hidden" />
+          <InfiniteMoodboard photos={WALL} label="Pictures over the workbench" aspectRatio="1" cellSize={172} className="sm:hidden" />
         </section>
 
         <div id="people" className="scroll-mt-16">
@@ -88,7 +90,7 @@ export function StudioWallPage() {
           />
         </div>
       </main>
-      <FooterWordmark word={NAME} fill={1.5} tagline="Small sets, large pictures." links={FOOTER} copyright={`© 2026 ${NAME}`} />
+      <FooterWordmark word={NAME} fill={1.6} className="[&_p.whitespace-nowrap]:-mx-[0.1em] [&_p.whitespace-nowrap]:-translate-x-[0.045em]" tagline="Small sets, large pictures." links={FOOTER} copyright={`© 2026 ${NAME}`} />
     </div>
   );
 }

@@ -29,7 +29,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 /** Plain Docs: a page people read with a problem on their hands. The words are in plain-docs-content.ts. */
 export function PlainDocsPage() {
   return (
-    <PlainDocsFrame active="/docs">
+    <PlainDocsFrame active="/docs" wide>
       <DocsLayout
         sidebar={<DocsSidebar layout="flat" sections={LIST_OF_PAGES} current="restore" label="Docs" className="[&_h3]:text-muted-foreground" />}
         toc={

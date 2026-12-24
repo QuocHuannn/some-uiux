@@ -129,6 +129,6 @@ export const STATUS: DeliveryStatus = {
   updates: [
     { id: "left", at: "10:52", title: "Left the shop" },
     { id: "packed", at: "09:30", title: "Packed in paper and straw", note: "By Marta" },
-    { id: "paid", at: "Tue 17:42", title: "Paid" },
+    { id: "paid", at: "Tue", title: "Paid" },
   ],
 };

@@ -9,7 +9,7 @@ import { QuantityMorph } from "../../quantity-morph/quantity-morph";
 import { Rating, RatingBreakdown } from "../../rating/rating";
 import { cn } from "@/lib/some-uiux/utils";
 import { HERO, PRODUCTS, REVIEWS, SHOP, STARS, TEAPOT } from "./corner-shop-content";
-import { CornerShopFrame, pounds, SECTION, SPACE } from "./corner-shop-frame";
+import { CornerShopFrame, PAPER, pounds, SECTION, SPACE } from "./corner-shop-frame";
 
 /** The form's field and button at the size of the page's other buttons. */
 const FULL_SIZE = "[&_form_button]:h-9 [&_form_button]:rounded-[10px] [&_form_button]:px-4.5 [&_form_button]:text-sm [&_form_span:has(>input)]:h-9 [&_form_span:has(>input)]:rounded-[10px]";
@@ -25,14 +25,14 @@ export function CornerShopPage() {
       <CornerShopFrame>
         <section className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 pt-8 pb-12 sm:px-6 sm:pt-12 sm:pb-16 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-14">
           <div>
-            <h1 className="font-heading text-[42px] leading-[1.06] font-semibold tracking-[-0.025em] text-balance sm:text-[56px]">Good light for the table you already have</h1>
+            <h1 className="font-heading text-[42px] leading-[1.06] font-semibold tracking-[-0.025em] text-balance sm:text-[56px]">Good things for the table you already have</h1>
             <p className="mt-5 max-w-md text-[17px] leading-7 text-pretty text-muted-foreground">Lamps and teapots from eleven makers. If one breaks, we mend it.</p>
             <a href="#lamps" className={buttonClass("primary", "lg", false, "mt-7")}>
               See the lamps
             </a>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element -- the kit is framework-neutral */}
-          <img src={HERO.src} alt={HERO.alt} width={1200} height={800} className="aspect-[4/3] w-full rounded-lg object-cover" />
+          <img src={HERO.src} alt={HERO.alt} width={1200} height={800} className="aspect-[4/3] w-full rounded-2xl object-cover" />
         </section>
 
         <section id="lamps" className={SECTION}>
@@ -41,7 +41,7 @@ export function CornerShopPage() {
             {PRODUCTS.map((p) => (
               <li key={p.id} className="flex min-w-0 flex-col">
                 {/* eslint-disable-next-line @next/next/no-img-element -- the kit is framework-neutral */}
-                <img src={p.image} alt="" width={320} height={320} loading="lazy" className="aspect-square w-full rounded-lg bg-muted object-cover" />
+                <img src={p.image} alt="" width={320} height={320} loading="lazy" className="aspect-square w-full rounded-2xl bg-muted object-cover" />
                 <h3 className="font-heading mt-3.5 text-[17px] leading-6 font-semibold">{p.name}</h3>
                 <p className="mt-0.5 text-[13.5px] leading-5 text-muted-foreground">{p.note}</p>
                 <div className="mt-auto flex items-center justify-between gap-2 pt-3">
@@ -61,7 +61,7 @@ export function CornerShopPage() {
             colors={TEAPOT.glazes}
             label={TEAPOT.name}
             aspectRatio={1}
-            className="[&_img]:bg-[#d9d3c9]"
+            className={PAPER}
             header={
               <div>
                 <h2 className={H2}>{TEAPOT.name}</h2>
@@ -113,7 +113,7 @@ export function CornerShopPage() {
           </ul>
         </section>
 
-        <Newsletter title="One letter a month" text="What came out of the kiln, and what we learned to mend." placeholder="you@example.com" submitLabel="Send it to me" note={false} onSubscribe={() => {}} className={cn(SPACE, FULL_SIZE)} />
+        <Newsletter title="One letter a month" text="What came out of the kiln, and what we learned to mend." placeholder="you@example.com" submitLabel="Send it to me" note={false} onSubscribe={() => {}} className={cn(SPACE, FULL_SIZE, "border-b-0")} />
       </CornerShopFrame>
     </CartFly>
   );

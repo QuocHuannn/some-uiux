@@ -71,10 +71,10 @@ const GLYPHS = {
 };
 
 export const MILESTONES: MilestoneItem[] = [
-  { id: "first", name: "First letter", description: "You learned E.", icon: GLYPHS.dot, tier: "bronze", earnedAt: "2026-12-01" },
-  { id: "week", name: "Seven in a row", description: "A whole week.", icon: GLYPHS.week, tier: "bronze", earnedAt: "2026-12-07" },
-  { id: "sos", name: "SOS", description: "You could call for help.", icon: GLYPHS.sos, tier: "silver", earnedAt: "2026-12-12" },
-  { id: "ear", name: "By ear", description: "Ten letters without looking.", icon: GLYPHS.ear, tier: "silver", earnedAt: "2026-12-19" },
+  { id: "first", name: "First letter", description: "You learned E.", icon: GLYPHS.dot, tier: "accent", earnedAt: "2026-12-01" },
+  { id: "week", name: "Seven in a row", description: "A whole week.", icon: GLYPHS.week, tier: "accent", earnedAt: "2026-12-07" },
+  { id: "sos", name: "SOS", description: "You could call for help.", icon: GLYPHS.sos, tier: "gold", earnedAt: "2026-12-12" },
+  { id: "ear", name: "By ear", description: "Ten letters without looking.", icon: GLYPHS.ear, tier: "gold", earnedAt: "2026-12-19" },
   { id: "abc", name: "The whole alphabet", description: "All 26 letters.", icon: GLYPHS.book, tier: "gold", progress: { value: 23, goal: 26, unit: "letters" } },
   { id: "night", name: "Night owl", description: "A lesson after midnight.", icon: GLYPHS.moon, tier: "gold", progress: { value: 0, goal: 1, unit: "lesson" } },
 ];

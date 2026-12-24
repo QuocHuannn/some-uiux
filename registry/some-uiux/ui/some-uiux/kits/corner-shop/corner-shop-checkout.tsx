@@ -6,7 +6,8 @@ import { OrderSummary } from "../../blocks/checkout/order-summary";
 import { PaymentForm } from "../../blocks/checkout/payment-form";
 import { CartFly } from "../../cart-fly/cart-fly";
 import { ADDRESS, CUSTOMER, LINES, TOTAL, VAT } from "./corner-shop-content";
-import { CornerShopFrame, SECTION } from "./corner-shop-frame";
+import { cn } from "@/lib/some-uiux/utils";
+import { CornerShopFrame, PAPER, SECTION } from "./corner-shop-frame";
 
 /** The checkout: where it goes, how it is paid, what is in it. Start the payment in onSubmit and go to the order. */
 export function CornerShopCheckout() {
@@ -49,7 +50,7 @@ export function CornerShopCheckout() {
                 className="max-w-none shadow-none"
               />
             </div>
-            <OrderSummary lines={LINES} currency="gbp" locale="en-GB" tax={VAT} totalLabel="Total" title="Your basket" note="Free delivery in town from £60." className="shadow-none" />
+            <OrderSummary lines={LINES} currency="gbp" locale="en-GB" tax={VAT} totalLabel="Total" title="Your basket" note="Free delivery in town from £60." className={cn("shadow-none", PAPER)} />
           </div>
         </div>
       </CornerShopFrame>
