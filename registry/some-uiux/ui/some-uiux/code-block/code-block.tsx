@@ -74,7 +74,7 @@ const WrapIcon = () => (
 );
 
 const toolbar = cn(
-  "inline-flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] px-2 text-[12.5px] font-medium text-muted-foreground transition-[background-color,color,transform] duration-(--su-dur-fast) ease-(--su-ease-out) active:scale-[.97]",
+  "inline-flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-[min(8px,calc(var(--radius,1rem)*99))] px-2 text-[12.5px] font-medium text-muted-foreground transition-[background-color,color,transform] duration-(--su-dur-fast) ease-(--su-ease-out) active:scale-[.97]",
   "[@media(hover:hover)_and_(pointer:fine)]:hover:bg-foreground/[0.06] [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground aria-pressed:bg-foreground/[0.08] aria-pressed:text-foreground pointer-coarse:h-9 [&_svg]:size-3.5 [&_svg]:shrink-0",
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70",
 );
@@ -190,7 +190,7 @@ export function CodeBlock({
   };
 
   return (
-    <figure data-slot="code-block" className={cn("m-0 min-w-0 overflow-hidden text-foreground", !flush && "rounded-[12px] border border-border bg-muted/50 shadow-[0_1px_2px_rgb(0_0_0/0.04),inset_0_1px_0_color-mix(in_srgb,white_4%,transparent)] dark:bg-muted/30", className)}>
+    <figure data-slot="code-block" className={cn("m-0 min-w-0 overflow-hidden text-foreground", !flush && "rounded-[min(12px,calc(var(--radius,1rem)*99))] border border-border bg-muted/50 shadow-[0_1px_2px_rgb(0_0_0/0.04),inset_0_1px_0_color-mix(in_srgb,white_4%,transparent)] dark:bg-muted/30", className)}>
       {animateFold && <MotionStyle />}
       {hasHeader && (
         <figcaption className={cn("flex items-center gap-2 py-1 pr-1.5", flush ? "min-h-8 pl-3.5" : "min-h-10 border-b border-border pl-3.5")}>

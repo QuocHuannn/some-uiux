@@ -455,7 +455,7 @@ export function TypewriterTerminal({ script, title = "Terminal", cwd = "~", prom
 
   const { rows } = screenAt(compiled, frame);
   const atEnd = frame >= total;
-  const btn = cn("inline-flex size-8 flex-none cursor-pointer items-center justify-center rounded-[8px] text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) [@media(hover:hover)_and_(pointer:fine)]:hover:bg-foreground/[0.06] [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground pointer-coarse:size-11", focusRing);
+  const btn = cn("inline-flex size-8 flex-none cursor-pointer items-center justify-center rounded-[min(8px,calc(var(--radius,1rem)*99))] text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) [@media(hover:hover)_and_(pointer:fine)]:hover:bg-foreground/[0.06] [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground pointer-coarse:size-11", focusRing);
 
   return (
     <figure
@@ -468,7 +468,7 @@ export function TypewriterTerminal({ script, title = "Terminal", cwd = "~", prom
       className={cn("@container m-0 min-w-0 text-foreground", className)}
       style={style}
     >
-      <div className="overflow-hidden rounded-[12px] border border-border bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)] dark:shadow-none">
+      <div className="overflow-hidden rounded-[min(12px,calc(var(--radius,1rem)*99))] border border-border bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)] dark:shadow-none">
         <div className="flex min-h-10 items-center gap-2 border-b border-border bg-muted/40 py-1 pr-1.5 pl-3.5 dark:bg-muted/25">
           <svg {...svg} className="size-3.5 flex-none text-muted-foreground">
             <rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2" />
@@ -501,7 +501,7 @@ export function TypewriterTerminal({ script, title = "Terminal", cwd = "~", prom
               if (r.kind === "prompt")
                 return (
                   <div key={r.key} className={cn("break-all whitespace-pre-wrap", r.key !== "p0" && "mt-[0.5em]")}>
-                    <span className="text-sky-700 dark:text-sky-300">{r.cwd}</span> <span className="text-emerald-700 dark:text-emerald-400">{prompt}</span> <Command input={r.input} typed={r.typed} />
+                    <span className="text-[color:var(--su-code-type,var(--color-sky-700))] dark:text-[color:var(--su-code-type,var(--color-sky-300))]">{r.cwd}</span> <span className="text-[color:var(--su-code-string,var(--color-emerald-700))] dark:text-[color:var(--su-code-string,var(--color-emerald-400))]">{prompt}</span> <Command input={r.input} typed={r.typed} />
                     {r.caret && (
                       <span
                         className={cn(
@@ -573,7 +573,7 @@ export function TypewriterTerminal({ script, title = "Terminal", cwd = "~", prom
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
-            className={cn("group/scrub relative flex h-8 min-w-0 flex-1 cursor-pointer touch-pan-y items-center rounded-[6px] px-2 pointer-coarse:h-11", focusRing)}
+            className={cn("group/scrub relative flex h-8 min-w-0 flex-1 cursor-pointer touch-pan-y items-center rounded-[min(6px,calc(var(--radius,1rem)*99))] px-2 pointer-coarse:h-11", focusRing)}
           >
             <div ref={trackRef} className="relative h-1 w-full rounded-full bg-foreground/10">
               <div ref={fillRef} className="absolute inset-0 origin-left rounded-full bg-foreground/55" style={{ transform: "scaleX(0)" }} />

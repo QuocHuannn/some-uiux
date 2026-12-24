@@ -26,10 +26,10 @@ const VARIANT: Record<ButtonVariant, string> = {
 
 // 24 / 28 / 32 / 36px high with generous side padding; taller on touch screens.
 const SIZE: Record<ButtonSize, string> = {
-  xs: "h-6 gap-1 rounded-[7px] px-2 text-[12px] [&_svg]:size-3.5 pointer-coarse:h-8",
-  sm: "h-7 gap-1.5 rounded-[8px] px-3 text-[12.5px] [&_svg]:size-3.5 pointer-coarse:h-9",
-  md: "h-8 gap-2 rounded-[9px] px-3.5 text-[13.5px] [&_svg]:size-4 pointer-coarse:h-10",
-  lg: "h-9 gap-2 rounded-[10px] px-4.5 text-sm [&_svg]:size-[17px] pointer-coarse:h-11",
+  xs: "h-6 gap-1 rounded-[min(7px,calc(var(--radius,1rem)*99))] px-2 text-[12px] [&_svg]:size-3.5 pointer-coarse:h-8",
+  sm: "h-7 gap-1.5 rounded-[min(8px,calc(var(--radius,1rem)*99))] px-3 text-[12.5px] [&_svg]:size-3.5 pointer-coarse:h-9",
+  md: "h-8 gap-2 rounded-[min(9px,calc(var(--radius,1rem)*99))] px-3.5 text-[13.5px] [&_svg]:size-4 pointer-coarse:h-10",
+  lg: "h-9 gap-2 rounded-[min(10px,calc(var(--radius,1rem)*99))] px-4.5 text-sm [&_svg]:size-[17px] pointer-coarse:h-11",
 };
 const SQUARE: Record<ButtonSize, string> = {
   xs: "w-6 px-0 pointer-coarse:w-8",
@@ -42,8 +42,8 @@ const SQUARE: Record<ButtonSize, string> = {
 const QUIET_SIZE: Record<ButtonSize, string> = {
   xs: "gap-1 rounded-[5px] px-0.5 text-[12px] [&_svg]:size-3",
   sm: "gap-1 rounded-[5px] px-0.5 text-[12.5px] [&_svg]:size-3.5",
-  md: "gap-1.5 rounded-[6px] px-0.5 text-[13.5px] [&_svg]:size-4",
-  lg: "gap-1.5 rounded-[6px] px-0.5 text-sm [&_svg]:size-[17px]",
+  md: "gap-1.5 rounded-[min(6px,calc(var(--radius,1rem)*99))] px-0.5 text-[13.5px] [&_svg]:size-4",
+  lg: "gap-1.5 rounded-[min(6px,calc(var(--radius,1rem)*99))] px-0.5 text-sm [&_svg]:size-[17px]",
 };
 
 const SIZES = ["xs", "sm", "md", "lg"] as const;

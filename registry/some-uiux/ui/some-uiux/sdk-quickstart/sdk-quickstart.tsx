@@ -148,7 +148,7 @@ function KeyFile({ filename, code, keyText, isPlaceholder }: { filename: string;
     }
   };
   return (
-    <div className="min-w-0 overflow-hidden rounded-[12px] border border-border bg-muted/50 shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:bg-muted/30">
+    <div className="min-w-0 overflow-hidden rounded-[min(12px,calc(var(--radius,1rem)*99))] border border-border bg-muted/50 shadow-[0_1px_2px_rgb(0_0_0/0.04)] dark:bg-muted/30">
       <div className="flex min-h-10 items-center justify-between gap-2 border-b border-border py-1 pr-1.5 pl-3.5">
         <span className="min-w-0 truncate font-mono text-[12.5px] text-foreground">{filename}</span>
         <Button variant="ghost" size="sm" className="flex-none text-muted-foreground [&_svg]:size-3.5" icon={<CopyIcon />} onClick={copy} aria-label={copied ? "Copied" : `Copy ${filename}`}>

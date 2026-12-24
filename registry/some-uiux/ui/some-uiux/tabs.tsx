@@ -176,10 +176,10 @@ const EASE = "ease-(--su-ease-out)";
 
 const WRAP: Record<TabsVariant, Record<TabsOrientation, string>> = {
   underline: { horizontal: "w-full", vertical: "" },
-  pill: { horizontal: "max-w-full rounded-[10px] bg-muted p-0.5", vertical: "rounded-[12px] bg-muted p-1" },
+  pill: { horizontal: "max-w-full rounded-[min(10px,calc(var(--radius,1rem)*99))] bg-muted p-0.5", vertical: "rounded-[min(12px,calc(var(--radius,1rem)*99))] bg-muted p-1" },
   button: {
-    horizontal: "max-w-full rounded-[9px] bg-card shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_14%,transparent),0_1px_2px_rgb(0_0_0/0.04)]",
-    vertical: "rounded-[10px] bg-card shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_14%,transparent),0_1px_2px_rgb(0_0_0/0.04)]",
+    horizontal: "max-w-full rounded-[min(9px,calc(var(--radius,1rem)*99))] bg-card shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_14%,transparent),0_1px_2px_rgb(0_0_0/0.04)]",
+    vertical: "rounded-[min(10px,calc(var(--radius,1rem)*99))] bg-card shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_14%,transparent),0_1px_2px_rgb(0_0_0/0.04)]",
   },
 };
 
@@ -189,14 +189,14 @@ const TRACK: Record<TabsVariant, Record<TabsOrientation, string>> = {
   pill: { horizontal: "gap-0.5", vertical: "gap-0.5" },
   // Hairline dividers between joined segments.
   button: {
-    horizontal: "rounded-[9px] [&>[data-value]+[data-value]]:shadow-[inset_1px_0_0_color-mix(in_srgb,var(--foreground)_12%,transparent)]",
-    vertical: "overflow-hidden rounded-[10px] [&>[data-value]+[data-value]]:shadow-[inset_0_1px_0_color-mix(in_srgb,var(--foreground)_12%,transparent)]",
+    horizontal: "rounded-[min(9px,calc(var(--radius,1rem)*99))] [&>[data-value]+[data-value]]:shadow-[inset_1px_0_0_color-mix(in_srgb,var(--foreground)_12%,transparent)]",
+    vertical: "overflow-hidden rounded-[min(10px,calc(var(--radius,1rem)*99))] [&>[data-value]+[data-value]]:shadow-[inset_0_1px_0_color-mix(in_srgb,var(--foreground)_12%,transparent)]",
   },
 };
 
 const INDICATOR: Record<TabsVariant, string> = {
   underline: "rounded-full bg-foreground",
-  pill: "rounded-[8px] bg-card shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_8%,transparent),0_1px_3px_rgb(0_0_0/0.08)] dark:bg-[color-mix(in_srgb,var(--foreground)_12%,var(--card))]",
+  pill: "rounded-[min(8px,calc(var(--radius,1rem)*99))] bg-card shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_8%,transparent),0_1px_3px_rgb(0_0_0/0.08)] dark:bg-[color-mix(in_srgb,var(--foreground)_12%,var(--card))]",
   button: "bg-[color-mix(in_srgb,var(--foreground)_7%,transparent)] dark:bg-[color-mix(in_srgb,var(--foreground)_10%,transparent)]",
 };
 
@@ -357,8 +357,8 @@ const VERTICAL_SIZE: Record<TabsSize, string> = {
   md: "h-9 px-3 text-[13.5px] gap-2.5 [&_svg]:size-4",
 };
 const TRIGGER_SHAPE: Record<TabsVariant, string> = {
-  underline: "rounded-[7px]",
-  pill: "rounded-[8px]",
+  underline: "rounded-[min(7px,calc(var(--radius,1rem)*99))]",
+  pill: "rounded-[min(8px,calc(var(--radius,1rem)*99))]",
   button: "",
 };
 
@@ -402,7 +402,7 @@ export function TabsTrigger({ value, children, disabled, icon, badge, href, onCl
       className={cn(
         "relative z-10 inline-flex cursor-pointer items-center font-medium whitespace-nowrap select-none",
         `transition-colors duration-(--su-dur-fast) ${EASE}`,
-        vertical ? cn("w-full justify-start text-left", VERTICAL_SIZE[t.size], t.variant === "button" ? "" : "rounded-[8px]") : cn(TRIGGER_SIZE[t.variant][t.size], TRIGGER_SHAPE[t.variant], "justify-center"),
+        vertical ? cn("w-full justify-start text-left", VERTICAL_SIZE[t.size], t.variant === "button" ? "" : "rounded-[min(8px,calc(var(--radius,1rem)*99))]") : cn(TRIGGER_SIZE[t.variant][t.size], TRIGGER_SHAPE[t.variant], "justify-center"),
         t.fullWidth && !vertical ? "min-w-0 flex-1" : "flex-none",
         selected ? "text-foreground" : "text-muted-foreground hover:text-foreground",
         // Unselected rows get a faint hover wash (the indicator marks the selected one).

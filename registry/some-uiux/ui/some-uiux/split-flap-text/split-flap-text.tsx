@@ -115,7 +115,7 @@ function Tile({ target, delay, flip, animate, className }: { target: string; del
     <span
       aria-hidden="true"
       className={cn(
-        "relative inline-block h-[1.2em] w-[.74em] shrink-0 rounded-[.12em] bg-foreground font-mono text-background shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--background)_10%,transparent),0_1px_2px_rgb(0_0_0/0.18)] [perspective:5em]",
+        "relative inline-block h-[1.2em] w-[.74em] shrink-0 rounded-[min(.12em,calc(var(--radius,1rem)*99))] bg-foreground font-mono text-background shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--background)_10%,transparent),0_1px_2px_rgb(0_0_0/0.18)] [perspective:5em]",
         className,
       )}
     >
