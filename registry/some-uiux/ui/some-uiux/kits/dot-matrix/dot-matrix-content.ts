@@ -74,6 +74,10 @@ const HOUR_LOAD = [25, 6, 7, 5, 4, 6, 11, 13, 17, 20, 12, 9, 15, 10, 8, 9, 8, 11
 const DAY_SHARE = [1, 0.94, 0.9, 0.93, 0.88, 0.42, 0.36];
 export const LOAD = DAY_SHARE.map((share, d) => HOUR_LOAD.map((n, h) => Math.round((h === 0 ? n * Math.max(share, 0.8) : n * share) + ((d * 5 + h * 3) % 4) * share) * 1000));
 
+/** The same week in steps of two hours, for a phone. */
+export const HOURS_BY_TWO = HOURS.filter((_, h) => h % 2 === 0);
+export const LOAD_BY_TWO = LOAD.map((day) => HOURS_BY_TWO.map((_, i) => (day[2 * i] ?? 0) + (day[2 * i + 1] ?? 0)));
+
 /* ── A failed run ── */
 
 export const SESSION: TerminalCommand[] = [

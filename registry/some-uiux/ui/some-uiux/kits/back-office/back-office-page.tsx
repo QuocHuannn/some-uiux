@@ -6,6 +6,9 @@ import { Button } from "../../button";
 import { ALARM, DOCKS, FIGURES, LAMPS, TODO } from "./back-office-content";
 import { BackOfficeFrame, ScreenHeader } from "./back-office-frame";
 
+/** The panel sits flat like the cards beside it, and its two buttons are quiet and round like the page's, so the page keeps one main button. */
+const PANEL = "max-w-none shadow-none [&>div:first-child]:flex-1 [&>div:last-of-type_button]:h-8 [&>div:last-of-type_button]:rounded-[9px] [&>div:last-of-type_button]:bg-white/12 [&>div:last-of-type_button]:bg-none [&>div:last-of-type_button]:font-medium [&>div:last-of-type_button]:text-white/90 [&>div:last-of-type_button]:shadow-none";
+
 /** The overview: what is wrong, what to do about it, and who is at the docks. The words are in back-office-content.ts. */
 export function BackOfficePage() {
   return (
@@ -13,7 +16,7 @@ export function BackOfficePage() {
       <ScreenHeader title="Wednesday, day shift" text="Chiller 2 is down. Room 4 is warming up." action={<Button>Book a delivery</Button>} />
 
       <div className="grid items-stretch gap-4 lg:grid-cols-2">
-        <Annunciator lamps={LAMPS} label="Plant alarms" columns={4} className="max-w-none [&>div:first-child]:flex-1" />
+        <Annunciator lamps={LAMPS} label="Plant alarms" columns={4} className={PANEL} />
         <section aria-labelledby="todo" className="flex flex-col rounded-xl border bg-card">
           <h2 id="todo" className="font-heading px-4 pt-4 pb-1 text-[15px] font-semibold sm:px-5">
             To do

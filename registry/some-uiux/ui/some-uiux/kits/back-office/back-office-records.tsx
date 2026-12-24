@@ -37,7 +37,7 @@ export function BackOfficeRecords() {
             { key: "out", label: "Out", color: "var(--chart-4)" },
           ]}
           label="Pallets in and out a day, 1 to 14 October"
-          height={130}
+          height={150}
         />
       </section>
       <DataTable rows={CONSIGNMENTS} columns={COLUMNS} getRowId={(r) => r.id} aria-label="Consignments" noun={["consignment", "consignments"]} selectable search={false} filterBar controls={false} pageSize={10} defaultDensity="compact" className="[&_thead_th:first-child]:text-start max-sm:[&_table]:w-max max-sm:[&_table]:min-w-full" />

@@ -29,7 +29,7 @@ const GLOW = "bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--primary)
 /** A picture of the product, lit from behind. */
 function Lit({ children }: { children: ReactNode }) {
   return (
-    <div className="relative isolate sm:px-8">
+    <div className="relative isolate">
       <div aria-hidden className={cn("absolute inset-x-0 -inset-y-14 -z-10", GLOW)} />
       <div className="rounded-2xl border bg-card p-5 sm:p-6">{children}</div>
     </div>
@@ -85,7 +85,7 @@ export function NightGlowPage() {
           incoming={INCOMING}
           bookedToday={9}
           buttons="standard"
-          className="-mt-16 pt-16 [&>div]:px-4 sm:[&>div]:px-6 max-sm:[&_kbd]:hidden [&>div>div]:max-w-[69rem] dark:[--su-ha-a:var(--chart-3)] dark:[--su-ha-b:var(--primary)] dark:[--su-ha-c:var(--chart-2)]"
+          className="-mt-16 pt-16 [&>div]:px-4 sm:[&>div]:px-6 max-sm:[&_kbd]:hidden [&_p.text-xs]:text-[13px] [&_p.text-xs]:text-foreground/75 [&>div>div]:max-w-[69rem] dark:[--su-ha-a:var(--chart-3)] dark:[--su-ha-b:var(--primary)] dark:[--su-ha-c:var(--chart-2)]"
         />
 
         <div id="what-it-does" className="scroll-mt-16">
@@ -137,7 +137,7 @@ export function NightGlowPage() {
             </dl>
             <div className="relative isolate">
               <div aria-hidden className={cn("absolute -inset-y-14 inset-x-0 -z-10", GLOW)} />
-              <PricingCard {...PLAN} cta={{ label: "Start free", href: "#start" }} ctaSize="lg" className="mx-auto max-w-none md:max-w-[440px]" />
+              <PricingCard {...PLAN} cta={{ label: "Start free", href: "#start" }} ctaSize="lg" className="max-w-none" />
             </div>
           </div>
         </section>

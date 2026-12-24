@@ -16,7 +16,7 @@ import { SdkQuickstart } from "../../sdk-quickstart/sdk-quickstart";
 import { SplitFlapText } from "../../split-flap-text/split-flap-text";
 import { TypewriterTerminal } from "../../typewriter-terminal/typewriter-terminal";
 import { cn } from "@/lib/some-uiux/utils";
-import { AGENT_PROMPT, DAYS, EVENT, FEATURES, FOOTER, HOURS, INSTALL, LOAD, NAV, PLANS, QUESTIONS, SESSION, SNIPPETS, TIMES } from "./dot-matrix-content";
+import { AGENT_PROMPT, DAYS, EVENT, FEATURES, FOOTER, HOURS, HOURS_BY_TWO, INSTALL, LOAD, LOAD_BY_TWO, NAV, PLANS, QUESTIONS, SESSION, SNIPPETS, TIMES } from "./dot-matrix-content";
 
 const BRAND = <span className="font-heading text-[15px] font-semibold tracking-[-0.03em]">halfpast</span>;
 
@@ -29,8 +29,8 @@ const ONE_INK = Object.fromEntries([
   ...["violet-700", "violet-300", "sky-700", "sky-300", "blue-700", "blue-300", "rose-700", "rose-300", "amber-800", "amber-200", "teal-700", "teal-300"].map((c) => [`--color-${c}`, "var(--foreground)"]),
   ...["emerald-700", "emerald-400", "emerald-300", "amber-700", "amber-300"].map((c) => [`--color-${c}`, "var(--muted-foreground)"]),
 ]) as CSSProperties;
-/** Code, terminal and cards share one corner, and a box inside a card has a smaller one; the prompt's button is as large as the page's. */
-const PANELS = "[&_[data-slot=code-block]]:rounded-2xl [&_figure>div:first-of-type]:rounded-2xl [&_aside]:rounded-2xl [&_aside_[class*=min(12px]]:rounded-lg [&_figcaption]:bg-muted/40 [&_aside_button[aria-live]]:h-9 [&_aside_button[aria-live]]:px-4.5 [&_aside_button[aria-live]]:text-sm [&_aside_button[aria-live]]:rounded-[min(10px,calc(var(--radius,1rem)*99))]";
+/** Code, terminal and cards share one corner and one flat surface, and a box inside a card has a smaller one; the prompt's button is as large as the page's. */
+const PANELS = "[&_[data-slot=code-block]]:rounded-2xl [&_[data-slot=code-block]]:bg-card [&_[data-slot=code-block]]:shadow-none [&_figure>div:first-of-type]:rounded-2xl [&_figure>div:first-of-type]:shadow-none [&_aside]:rounded-2xl [&_aside_[class*=min(12px]]:rounded-lg [&_figcaption]:bg-muted/40 [&_aside_button[aria-live]]:h-9 [&_aside_button[aria-live]]:px-4.5 [&_aside_button[aria-live]]:text-sm [&_aside_button[aria-live]]:rounded-[min(10px,calc(var(--radius,1rem)*99))]";
 
 /** Dot Matrix: a page for an API in one ink, with the time on a departure board. The words are in dot-matrix-content.ts. */
 export function DotMatrixPage() {
@@ -54,19 +54,20 @@ export function DotMatrixPage() {
         />
 
         <div id="quickstart" className="scroll-mt-16">
-          <SdkQuickstart title="Three steps to the first run" lead="A name, a time, a zone and a URL. That is the whole of it." install={INSTALL} snippets={SNIPPETS} agentPrompt={AGENT_PROMPT} agentTitle="Or hand it to your coding agent" agentLead="It finds the timers you already have and moves them over." className={SPACE} />
+          <SdkQuickstart title="Three steps to the first run" lead="A name, a time, a zone and a URL. That is the whole of it." install={INSTALL} snippets={SNIPPETS} agentPrompt={AGENT_PROMPT} agentTitle="Or hand it to your coding agent" agentLead="It finds the timers you already have and moves them over." className={cn(SPACE, "pt-20 sm:pt-28")} />
         </div>
 
         <section id="load" className={SECTION}>
           <SectionHeading align="start" title="Everyone wants midnight" lead="Runs last week, by the hour they started. The busiest one took 26,000, and they still began on time." className="mb-10" />
-          <DitherHeatmap rows={DAYS} columns={HOURS} values={LOAD} columnLabelEvery={6} cellHeight={36} snap label="Runs an hour, last week" color="var(--foreground)" />
+          <DitherHeatmap rows={DAYS} columns={HOURS} values={LOAD} columnLabelEvery={6} cellHeight={36} snap label="Runs an hour, last week" color="var(--foreground)" className="max-sm:hidden" />
+          <DitherHeatmap rows={DAYS} columns={HOURS_BY_TWO} values={LOAD_BY_TWO} columnLabelEvery={3} cellHeight={36} snap label="Runs in two hours, last week" color="var(--foreground)" className="sm:hidden" />
         </section>
 
         <section className={SECTION}>
           <SectionHeading align="start" title="When it goes wrong, you can see it" lead="Ask from the terminal, or let us post the event to you." className="mb-10" />
           <div className="grid gap-4 lg:grid-cols-2">
             <TypewriterTerminal script={SESSION} title="halfpast" lines={13} className="min-w-0" />
-            <CodeBlock code={EVENT} language="json" filename="Sent to your URL" wrapToggle={false} className="min-w-0 bg-card" />
+            <CodeBlock code={EVENT} language="json" filename="Sent to your URL" wrapToggle={false} className="min-w-0" />
           </div>
         </section>
 
@@ -86,7 +87,7 @@ export function DotMatrixPage() {
           lead="Ten thousand runs a month cost nothing."
           primary={{ label: "Get an API key", href: "#start" }}
           background={<DitherWave level={0.2} amplitude={0.1} fade={0.35} color="foreground" seed={3} />}
-          className={cn(SPACE, "[&>div]:pb-28 sm:[&>div]:pb-32")}
+          className={cn(SPACE, "max-sm:pt-8 [&>div]:pb-28 sm:[&>div]:pb-32")}
         />
       </main>
       <FooterStatus brand={BRAND} brandLabel="Halfpast" blurb="Schedules as an API." columns={FOOTER} status={{ label: "Running on time", detail: "38 ms median delay", href: "#status" }} copyright="© 2026 Halfpast" />

@@ -15,8 +15,8 @@ export const USER = { name: "Marit Osei", email: "marit@kelda.example" };
 export const FIGURES = [
   { label: "Pallets in store", value: "1,842", note: "of 2,400" },
   { label: "Warmest room", value: "−17.4 °C", note: "Room 4, limit −18 °C", alarm: true },
-  { label: "Coming in today", value: "14", note: "9 unloaded" },
-  { label: "Going out today", value: "11", note: "6 loaded" },
+  { label: "Lorries in today", value: "14", note: "9 unloaded" },
+  { label: "Lorries out today", value: "11", note: "6 loaded" },
 ];
 
 export const LAMPS: AnnunciatorLamp[] = [
