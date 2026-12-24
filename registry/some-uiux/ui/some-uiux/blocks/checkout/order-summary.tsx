@@ -116,7 +116,7 @@ export function OrderSummary({
 
   return (
     <section aria-label={typeof title === "string" ? title : "Order summary"} className={cn("min-w-0 text-[13px]", surface && "rounded-2xl border border-border bg-card px-5 py-4 text-card-foreground shadow-xs", className)}>
-      {title !== null && <h3 className="mb-3 text-[15px] font-semibold tracking-tight">{title}</h3>}
+      {title !== null && <h3 className="font-heading mb-3 text-[15px] font-semibold tracking-tight">{title}</h3>}
       <ul className="flex flex-col gap-3">
         {lines.map((l) => (
           <li key={l.id} className="flex items-start justify-between gap-4">

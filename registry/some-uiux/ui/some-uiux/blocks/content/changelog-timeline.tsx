@@ -118,7 +118,7 @@ function TimelineEntry({ e, open, onToggle, locale }: { e: ChangelogEntry; open:
         ))}
       </div>
       <div className="mt-2 flex items-start justify-between gap-3">
-        <h4 id={`${e.id}-title`} className="min-w-0 text-[22px] leading-snug font-semibold tracking-tight text-balance text-foreground">
+        <h4 id={`${e.id}-title`} className="font-heading min-w-0 text-[22px] leading-snug font-semibold tracking-tight text-balance text-foreground">
           {e.title}
           {e.badge && <span className="ml-2 inline-flex translate-y-[-0.08em] align-middle">{e.badge}</span>}
         </h4>
@@ -319,7 +319,7 @@ export function ChangelogTimeline({
     <section ref={rootRef} aria-label={label} className={cn("@container w-full", className)}>
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
-          {title && <h2 className="text-[32px] leading-tight font-semibold text-foreground">{title}</h2>}
+          {title && <h2 className="font-heading text-[32px] leading-tight font-semibold text-foreground">{title}</h2>}
           {description && <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{description}</p>}
           {latest && first && (
             <p className="mt-2 text-[13.5px] text-muted-foreground">
@@ -373,7 +373,7 @@ export function ChangelogTimeline({
         <div className="min-w-0">
           {months.length > 0 && (
             <div ref={barRef} className="sticky z-10 -mx-1 flex items-center justify-between gap-3 bg-background/90 px-1 py-2 backdrop-blur @[720px]:hidden" style={{ top: stickyTop }}>
-              <h3 className="text-[15px] font-semibold text-foreground">{current ? monthLabel(current, locale) : null}</h3>
+              <h3 className="font-heading text-[15px] font-semibold text-foreground">{current ? monthLabel(current, locale) : null}</h3>
               <label className="flex min-w-0 items-center gap-2 text-[13px] text-muted-foreground">
                 <span className="shrink-0">Jump to</span>
                 <select
@@ -392,7 +392,7 @@ export function ChangelogTimeline({
           )}
           {months.map((m) => (
             <section key={m.key} data-month={m.key} aria-labelledby={`su-ct-m-${m.key}`} className="mb-10 last:mb-0">
-              <h3 id={`su-ct-m-${m.key}`} className="mb-2 hidden border-b pb-2 text-[15px] font-semibold text-foreground @[720px]:block">
+              <h3 id={`su-ct-m-${m.key}`} className="font-heading mb-2 hidden border-b pb-2 text-[15px] font-semibold text-foreground @[720px]:block">
                 {monthLabel(m.key, locale)}
               </h3>
               <ol className="flex flex-col">

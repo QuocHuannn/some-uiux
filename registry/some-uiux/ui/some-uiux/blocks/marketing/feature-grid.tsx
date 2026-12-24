@@ -84,7 +84,7 @@ export function FeatureGrid({ eyebrow, title, lead, features, variant = "grid", 
             >
               {f.visual && <div className={cn("relative mx-2 mt-2 flex-none overflow-hidden rounded-lg bg-muted/60", VISUAL_H[f.size ?? "sm"], f.visualClassName)}>{f.visual}</div>}
               <div className={cn("flex flex-col gap-1.5 px-6 pt-5 pb-6", !f.visual ? "flex-1 justify-end" : f.size === "lg" || f.size === "tall" ? "" : "flex-1")}>
-                <h3 className="flex items-center gap-2 text-[16px] leading-6 font-semibold">
+                <h3 className="font-heading flex items-center gap-2 text-[16px] leading-6 font-semibold">
                   {f.icon && <Mark>{f.icon}</Mark>}
                   {f.title}
                   {f.badge}
@@ -104,7 +104,7 @@ export function FeatureGrid({ eyebrow, title, lead, features, variant = "grid", 
         <ol className={cn("grid grid-cols-1 gap-x-8 @xl:grid-cols-2 @4xl:gap-x-10", columns === 4 ? "@5xl:grid-cols-4" : "@4xl:grid-cols-3")}>
           {features.map((f, i) => (
             <li key={f.title} className="flex flex-col border-t pt-5 pb-8 sm:pb-10">
-              <h3 className="flex items-center gap-2.5 text-[16px] leading-6 font-semibold">
+              <h3 className="font-heading flex items-center gap-2.5 text-[16px] leading-6 font-semibold">
                 {lead_ === "number" && (
                   <span aria-hidden="true" className="font-mono text-[12.5px] font-normal text-muted-foreground tabular-nums">
                     {String(i + 1).padStart(2, "0")}

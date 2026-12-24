@@ -63,7 +63,7 @@ export function LegalPage({ title, updated, version, history, intro, sections, c
   return (
     <article data-slot="legal-page" className={cn("@container mx-auto w-full max-w-5xl px-4 py-12 sm:px-6 sm:py-16", className)}>
       <header className="flex max-w-2xl flex-col gap-3">
-        <h1 className="text-[32px] leading-10 font-semibold text-balance sm:text-[36px] sm:leading-[44px]">{title}</h1>
+        <h1 className="font-heading text-[32px] leading-10 font-semibold text-balance sm:text-[36px] sm:leading-[44px]">{title}</h1>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-muted-foreground">
           <span>
             Last updated <time dateTime={updated.slice(0, 10)}>{legalDate(updated)}</time>
@@ -103,7 +103,7 @@ export function LegalPage({ title, updated, version, history, intro, sections, c
         <div className="flex min-w-0 flex-col gap-12">
           {sections.map((s, i) => (
             <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`} className="flex scroll-mt-4 flex-col gap-4">
-              <h2 id={`${s.id}-title`} className="text-[20px] leading-7 font-semibold">
+              <h2 id={`${s.id}-title`} className="font-heading text-[20px] leading-7 font-semibold">
                 <span className="mr-2 text-muted-foreground tabular-nums">{i + 1}.</span>
                 {s.title}
               </h2>

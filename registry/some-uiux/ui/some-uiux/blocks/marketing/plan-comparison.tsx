@@ -304,7 +304,7 @@ export function PlanComparison({
       <MotionStyle />
       <header className="flex flex-col gap-4 px-4 pt-5 pb-5 @xl:px-6 @xl:pt-6 @3xl:flex-row @3xl:items-end @3xl:justify-between">
         <div className="flex max-w-xl min-w-0 flex-col gap-1.5">
-          <h2 id={`${uid}-title`} className="text-[22px] leading-7 font-semibold tracking-tight text-balance">
+          <h2 id={`${uid}-title`} className="font-heading text-[22px] leading-7 font-semibold tracking-tight text-balance">
             {title}
           </h2>
           {description != null && <p className="leading-6 text-pretty text-muted-foreground">{description}</p>}

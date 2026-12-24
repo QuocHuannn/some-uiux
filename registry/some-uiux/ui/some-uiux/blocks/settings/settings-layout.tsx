@@ -81,7 +81,7 @@ export function SettingsLayout({ title = "Settings", description, sections, acti
     <div className={cn("w-full", className)}>
       <header className="mb-5 flex flex-wrap items-start justify-between gap-3 lg:mb-7">
         <div className="min-w-0">
-          <h1 className="text-[22px] font-semibold tracking-[-0.015em]">{title}</h1>
+          <h1 className="font-heading text-[22px] font-semibold tracking-[-0.015em]">{title}</h1>
           {description && <p className="mt-1 text-[13.5px] text-muted-foreground">{description}</p>}
         </div>
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
@@ -141,7 +141,7 @@ export function SettingsSection({ title, description, actions, children, footer,
     <section id={id} aria-labelledby={headingId} className={cn("rounded-xl border bg-card text-card-foreground", tone === "danger" && "border-red-500/35 dark:border-red-400/30", className)}>
       <div className="flex flex-wrap items-start justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
         <div className="min-w-0">
-          <h2 id={headingId} className={cn("text-[15px] font-semibold", tone === "danger" && "text-red-700 dark:text-red-400")}>
+          <h2 id={headingId} className={cn("font-heading text-[15px] font-semibold", tone === "danger" && "text-red-700 dark:text-red-400")}>
             {title}
           </h2>
           {description && <p className="mt-1 max-w-[60ch] text-[13px] leading-relaxed text-muted-foreground">{description}</p>}

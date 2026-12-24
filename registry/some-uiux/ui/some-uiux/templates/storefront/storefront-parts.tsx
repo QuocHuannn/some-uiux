@@ -87,7 +87,7 @@ export function ProductCard({ product, onOpen, families = [], className }: { pro
         )}
       </div>
       <div className="flex min-w-0 flex-col gap-1 px-0.5">
-        <h3 className="text-[14px] leading-snug font-medium">
+        <h3 className="font-heading text-[14px] leading-snug font-medium">
           <a href={`#/product/${product.id}`} onClick={open} className={cn("rounded-[4px] outline-none after:absolute after:inset-0 after:rounded-xl after:content-['']", "focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring")}>
             {product.name}
           </a>

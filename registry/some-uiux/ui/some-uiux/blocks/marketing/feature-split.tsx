@@ -56,7 +56,7 @@ export function FeatureSplit({ rows, start = "right", spacing = "default", eyebr
               <div key={row.title} className="grid items-center gap-8 md:grid-cols-2 md:gap-16">
                 <div className={cn("flex min-w-0 flex-col items-start gap-4", side === "left" && "md:order-2")}>
                   {row.eyebrow && <p className="text-[14px] font-semibold">{row.eyebrow}</p>}
-                  <h3 className="text-balance text-[24px] leading-8 font-semibold">{row.title}</h3>
+                  <h3 className="font-heading text-balance text-[24px] leading-8 font-semibold">{row.title}</h3>
                   <p className="text-pretty text-[16px] leading-7 text-muted-foreground">{row.text}</p>
                   {row.checklist && row.checklist.length > 0 && (
                     <ul className="mt-2 flex flex-col gap-3 text-[15px] leading-6">

@@ -340,7 +340,7 @@ export function DeliveryTracker({
 
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
           <div className="min-w-0 flex-1 basis-56">
-            <h2 id={`${uid}-h`} className="text-lg leading-6 font-semibold tracking-tight break-words">
+            <h2 id={`${uid}-h`} className="font-heading text-lg leading-6 font-semibold tracking-tight break-words">
               <SwapText value={status.headline}>{status.headline}</SwapText>
             </h2>
             {status.detail && <p className="mt-0.5 text-[13.5px] leading-5 text-muted-foreground break-words">{status.detail}</p>}

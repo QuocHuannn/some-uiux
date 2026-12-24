@@ -61,7 +61,7 @@ export function StudentProgress({ student, students, assignments, book, recent =
   return (
     <section aria-labelledby={`${uid}-t`} className={cn("flex w-full min-w-0 max-w-[880px] flex-col gap-5 rounded-2xl border border-border bg-card p-5 text-[13px] text-card-foreground", className)}>
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <h3 id={`${uid}-t`} className="min-w-0 text-[15px] font-semibold">
+        <h3 id={`${uid}-t`} className="font-heading min-w-0 text-[15px] font-semibold">
           <AvatarLabel label={student.name} description={student.email} size="lg" />
         </h3>
         <dl className="flex gap-6">

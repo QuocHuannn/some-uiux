@@ -44,7 +44,7 @@ export function OrdersView({ orders, fresh, onOpenOrder, onBuyAgain, onShop }: O
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <header className="flex flex-col gap-1.5">
-        <h1 className="text-[26px] font-semibold tracking-tight sm:text-[30px]">Orders</h1>
+        <h1 className="font-heading text-[26px] font-semibold tracking-tight sm:text-[30px]">Orders</h1>
         <p className="text-[14px] text-muted-foreground">Track what is on its way and buy your favourites again.</p>
       </header>
 
@@ -141,7 +141,7 @@ export function OrderDetail({ order, onBack, onBuyAgain, onOpenProduct }: OrderD
         </a>
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-1.5">
-            <h1 className="flex flex-wrap items-center gap-3 text-[26px] font-semibold tracking-tight sm:text-[30px]">
+            <h1 className="font-heading flex flex-wrap items-center gap-3 text-[26px] font-semibold tracking-tight sm:text-[30px]">
               Order #{order.number}
               <Badge tone={TONE[order.status]} dot size="lg">
                 {order.status}
@@ -189,7 +189,7 @@ export function OrderDetail({ order, onBack, onBuyAgain, onOpenProduct }: OrderD
 
       <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_240px]">
         <section aria-labelledby={`${uid}-items`} className="rounded-2xl border bg-card">
-          <h2 id={`${uid}-items`} className="border-b px-4 py-3 text-[14px] font-semibold sm:px-5">
+          <h2 id={`${uid}-items`} className="font-heading border-b px-4 py-3 text-[14px] font-semibold sm:px-5">
             Items
           </h2>
           <ul className="flex flex-col px-4 sm:px-5">
@@ -216,7 +216,7 @@ export function OrderDetail({ order, onBack, onBuyAgain, onOpenProduct }: OrderD
 
         <div className="flex flex-col gap-6">
           <section aria-labelledby={`${uid}-pay`} className="rounded-2xl border bg-card p-4 sm:p-5">
-            <h2 id={`${uid}-pay`} className="mb-3 text-[14px] font-semibold">
+            <h2 id={`${uid}-pay`} className="font-heading mb-3 text-[14px] font-semibold">
               Payment
             </h2>
             <dl className="grid gap-1.5 text-[13px] tabular-nums">
@@ -245,7 +245,7 @@ export function OrderDetail({ order, onBack, onBuyAgain, onOpenProduct }: OrderD
             </p>
           </section>
           <section aria-labelledby={`${uid}-ship`} className="rounded-2xl border bg-card p-4 sm:p-5">
-            <h2 id={`${uid}-ship`} className="mb-3 text-[14px] font-semibold">
+            <h2 id={`${uid}-ship`} className="font-heading mb-3 text-[14px] font-semibold">
               Shipping to
             </h2>
             <address className="text-[13px] leading-relaxed text-foreground/80 not-italic">

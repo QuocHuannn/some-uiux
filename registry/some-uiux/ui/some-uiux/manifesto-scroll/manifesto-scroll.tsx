@@ -237,7 +237,7 @@ export function ManifestoScroll({ sentences = manifestoSample, signatory = SAMPL
   const stage = (
     <div ref={stageEl} className="@container sticky top-0 flex flex-col justify-center overflow-hidden px-6 py-8 sm:px-12 sm:py-10" style={{ height: stageH }}>
       <div ref={contentEl} className="flex flex-col">
-      <p ref={textEl} className="max-w-[22ch] text-[clamp(24px,6.2cqw,64px)] leading-[1.12] font-semibold tracking-[-0.025em] text-foreground @3xl:max-w-[24ch]">
+      <p ref={textEl} className="max-w-[22ch] font-heading text-[clamp(24px,6.2cqw,64px)] leading-[1.12] font-semibold tracking-[-0.025em] text-foreground @3xl:max-w-[24ch]">
         {list.map((s, si) => (
           <Fragment key={si}>
             {si > 0 && " "}

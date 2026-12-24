@@ -228,7 +228,7 @@ export function HelpCenter({
     <div className={cn("@container w-full scroll-mt-20", className)}>
       {view.type === "home" || searching ? (
         <header className={cn("flex flex-col items-center gap-3 rounded-2xl bg-card px-5 py-12 text-center", card)}>
-          <h2 className="text-[32px] leading-tight font-semibold text-foreground @[640px]:text-[48px] @[640px]:tracking-tight">{title}</h2>
+          <h2 className="font-heading text-[32px] leading-tight font-semibold text-foreground @[640px]:text-[48px] @[640px]:tracking-tight">{title}</h2>
           {description && <p className="max-w-xl text-[15px] text-muted-foreground">{description}</p>}
           <div className="mt-3 flex w-full justify-center">{search}</div>
         </header>
@@ -304,7 +304,7 @@ export function HelpCenter({
           </section>
           {articles.some((a) => a.popular) && (
             <section aria-labelledby="su-help-pop" className="mt-10">
-              <h3 id="su-help-pop" className="mb-3 text-[16px] font-semibold text-foreground">
+              <h3 id="su-help-pop" className="font-heading mb-3 text-[16px] font-semibold text-foreground">
                 Popular articles
               </h3>
               <ul className={list}>
@@ -319,7 +319,7 @@ export function HelpCenter({
         </>
       ) : view.type === "category" && category ? (
         <section aria-labelledby="su-help-cat" className="mt-8">
-          <h2 id="su-help-cat" className="text-[24px] leading-tight font-semibold text-foreground">
+          <h2 id="su-help-cat" className="font-heading text-[24px] leading-tight font-semibold text-foreground">
             {category.title}
           </h2>
           {category.description && <p className="mt-1 text-[14px] text-muted-foreground">{category.description}</p>}
@@ -336,7 +336,7 @@ export function HelpCenter({
       ) : article ? (
         <div className="mt-8 grid gap-10 @[900px]:grid-cols-[minmax(0,1fr)_240px]">
           <article aria-labelledby="su-help-title" className="min-w-0">
-            <h1 id="su-help-title" className="text-[32px] leading-tight font-semibold text-foreground">
+            <h1 id="su-help-title" className="font-heading text-[32px] leading-tight font-semibold text-foreground">
               {article.title}
             </h1>
             <p className="mt-2 text-[13px] text-muted-foreground">

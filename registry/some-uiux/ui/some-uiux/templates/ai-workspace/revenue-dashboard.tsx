@@ -100,7 +100,7 @@ export function RevenueDashboardScreen({ defaultRange = "12", onNavigate }: Reve
   return (
     <div className="flex w-full flex-col gap-5 px-4 pt-6 pb-12 sm:px-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-[21px] leading-7 font-semibold tracking-[-0.01em]">Dashboard</h1>
+        <h1 className="font-heading text-[21px] leading-7 font-semibold tracking-[-0.01em]">Dashboard</h1>
         <div className="flex items-center gap-2">
           <Button variant="secondary" size="sm" icon={glyph(GLYPHS.pencil)}>
             Edit cards
@@ -132,7 +132,7 @@ export function RevenueDashboardScreen({ defaultRange = "12", onNavigate }: Reve
 
       {view === "renewals" ? (
         <section aria-labelledby="renewals-h" className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
-          <h2 id="renewals-h" className="text-[15px] font-semibold">
+          <h2 id="renewals-h" className="font-heading text-[15px] font-semibold">
             Contracts that renew in the next 60 days
           </h2>
           <ul className="divide-y">

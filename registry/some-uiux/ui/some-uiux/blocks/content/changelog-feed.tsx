@@ -91,7 +91,7 @@ export function ChangelogFeed({ entries, title = "Changelog", description, filte
     <section aria-label={typeof title === "string" ? title : "Changelog"} className={cn("@container w-full", className)}>
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
-          {title && <h2 className="text-[32px] leading-tight font-semibold text-foreground">{title}</h2>}
+          {title && <h2 className="font-heading text-[32px] leading-tight font-semibold text-foreground">{title}</h2>}
           {description && <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{description}</p>}
         </div>
         <div className="flex items-center gap-2">
@@ -143,7 +143,7 @@ export function ChangelogFeed({ entries, title = "Changelog", description, filte
                   <TagPill key={t} tag={t} />
                 ))}
               </div>
-              <h3 id={`${e.id}-title`} className="text-[20px] leading-snug font-semibold text-balance text-foreground">
+              <h3 id={`${e.id}-title`} className="font-heading text-[20px] leading-snug font-semibold text-balance text-foreground">
                 {e.title}
                 {e.badge && <span className="ml-2 inline-flex translate-y-[-0.08em] align-middle">{e.badge}</span>}
               </h3>
@@ -329,7 +329,7 @@ function NameList({ links, max }: { links: { label: string; href: string }[]; ma
 function ReleaseEntryRow({ e, maxLinks }: { e: ChangelogEntry; maxLinks: number }) {
   return (
     <li id={e.id} className="scroll-mt-[calc(var(--su-cl-top,0px)+88px)]">
-      <h4 className="text-[15px] leading-snug font-semibold text-foreground">
+      <h4 className="font-heading text-[15px] leading-snug font-semibold text-foreground">
         {e.title}
         {e.badge && <span className="ml-1.5 inline-flex translate-y-[-0.06em] align-middle">{e.badge}</span>}
       </h4>
@@ -393,7 +393,7 @@ function ReleasesStack({ releases, title = "Changelog", description, filter = tr
           return (
             <section key={r.version} id={id} aria-labelledby={`${id}-h`} className="grid scroll-mt-24 gap-5 @[880px]:grid-cols-[168px_minmax(0,720px)] @[880px]:gap-14">
               <header className="@[880px]:sticky @[880px]:top-24 @[880px]:self-start">
-                <h2 id={`${id}-h`} className="text-[28px] leading-none font-semibold tracking-[-0.02em] text-foreground tabular-nums">
+                <h2 id={`${id}-h`} className="font-heading text-[28px] leading-none font-semibold tracking-[-0.02em] text-foreground tabular-nums">
                   {r.version}
                 </h2>
                 <p className="mt-2 flex flex-wrap gap-x-2 text-[13px] text-muted-foreground @[880px]:flex-col">
@@ -435,7 +435,7 @@ function ReleasesStack({ releases, title = "Changelog", description, filter = tr
 function ReleasesHeader({ title, description, stats, chips, actions, rssHref }: { title?: ReactNode; description?: ReactNode; stats?: ChangelogReleasesProps["stats"]; chips: ReactNode[] | null; actions?: ReactNode; rssHref?: string }) {
   return (
     <header className="mb-14">
-      {title && <h1 className="text-[32px] leading-tight font-semibold tracking-[-0.02em] text-foreground">{title}</h1>}
+      {title && <h1 className="font-heading text-[32px] leading-tight font-semibold tracking-[-0.02em] text-foreground">{title}</h1>}
       {description && <p className="mt-2 max-w-[60ch] text-[15px] leading-relaxed text-muted-foreground">{description}</p>}
       {stats && stats.length > 0 && (
         <p className="mt-4 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-[13.5px] text-muted-foreground">
@@ -695,7 +695,7 @@ function ReleasesTimeline({ releases, title = "Changelog", description, filter =
                     <span aria-hidden="true" className="text-foreground/25">·</span>
                     <time dateTime={isoDay(r.date)}>{formatDate(r.date, locale)}</time>
                   </p>
-                  <h2 id={`${id}-h`} className="mt-2 max-w-[38ch] text-[26px] leading-[1.15] font-semibold tracking-[-0.02em] text-balance text-foreground">
+                  <h2 id={`${id}-h`} className="font-heading mt-2 max-w-[38ch] text-[26px] leading-[1.15] font-semibold tracking-[-0.02em] text-balance text-foreground">
                     {r.title ?? r.version}
                   </h2>
                   {r.summary && <p className="mt-3 line-clamp-2 max-w-[65ch] text-[15px] leading-relaxed text-pretty text-muted-foreground">{leadSentence(r.summary)}</p>}

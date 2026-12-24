@@ -117,7 +117,7 @@ function Card({ m, className }: { m: TeamMember; className?: string }) {
       <Portrait m={m} className="aspect-[4/5] rounded-xl text-[28px]" />
       <div className="flex items-start gap-2 px-1.5 pb-1">
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[15px] leading-5 font-semibold">{m.name}</h3>
+          <h3 className="font-heading truncate text-[15px] leading-5 font-semibold">{m.name}</h3>
           <p className="truncate text-[13.5px] leading-5 text-muted-foreground">{sub(m)}</p>
         </div>
         <button
@@ -190,7 +190,7 @@ function DirectoryRow({ m }: { m: TeamMember }) {
         <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} className={cn("flex w-full cursor-pointer items-center gap-4 py-3 text-left", focusRing)}>
           <Portrait m={m} className="size-12 flex-none rounded-xl text-[15px]" />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[16px] font-semibold">{m.name}</span>
+            <span className="block truncate font-heading text-[16px] font-semibold">{m.name}</span>
             <span className="block truncate text-[14px] text-muted-foreground">{m.role}</span>
           </span>
           {m.meta && <span className="hidden text-[14px] text-muted-foreground @[560px]:block">{m.meta}</span>}
@@ -236,7 +236,7 @@ function Spotlight({ members }: { members: TeamMember[] }) {
       <div className="flex min-w-0 flex-col justify-between gap-8">
         <div role="tabpanel" id={`${uid}-panel`} aria-labelledby={`${uid}-tab-${i}`} aria-live="polite" className="flex flex-col gap-4">
           <div>
-            <h3 className="text-[28px] leading-9 font-semibold">{m.name}</h3>
+            <h3 className="font-heading text-[28px] leading-9 font-semibold">{m.name}</h3>
             <p className="text-[16px] text-muted-foreground">{sub(m)}</p>
           </div>
           <Profile m={m} />

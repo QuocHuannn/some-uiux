@@ -285,9 +285,9 @@ export function ProseBlocks({ blocks, className }: { blocks: ProseBlock[]; class
       {blocks.map((b, i) => {
         switch (b.type) {
           case "h2":
-            return <h2 key={i} id={ids.get(i)}>{b.text}</h2>;
+            return <h2 key={i} id={ids.get(i)} className="font-heading">{b.text}</h2>;
           case "h3":
-            return <h3 key={i} id={ids.get(i)}>{b.text}</h3>;
+            return <h3 key={i} id={ids.get(i)} className="font-heading">{b.text}</h3>;
           case "p":
             return <p key={i}>{b.text}</p>;
           case "ul":

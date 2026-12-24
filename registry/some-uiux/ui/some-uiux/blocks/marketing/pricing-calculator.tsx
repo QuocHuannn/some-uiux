@@ -313,7 +313,7 @@ export function PricingCalculator({
               </button>
               <div className="hidden flex-col @[34rem]/plans:flex p-5 @xl:p-6">
                 <div aria-hidden="true" className="h-5" />
-                <h4 className="text-[15px] leading-6 font-medium tracking-[-0.01em]">{p.name}</h4>
+                <h4 className="font-heading text-[15px] leading-6 font-medium tracking-[-0.01em]">{p.name}</h4>
                 <p className="mt-1 min-h-10 text-[13.5px] leading-5 text-muted-foreground">{p.description}</p>
                 <p className="mt-4 flex items-baseline gap-1.5">
                   <span className="text-[32px] leading-none font-normal tracking-[-0.025em] tabular-nums">{money$(q.monthly)}</span>
@@ -410,7 +410,7 @@ export function PricingCalculator({
           ))}
         </div>
       </div>
-      <h4 className="mt-6 text-[16px] leading-6 font-medium tracking-[-0.01em]">{selPlan.name}</h4>
+      <h4 className="font-heading mt-6 text-[16px] leading-6 font-medium tracking-[-0.01em]">{selPlan.name}</h4>
       <p className="mt-1 text-[13.5px] leading-5 text-muted-foreground">
         {recId === null
           ? `No plan takes ${count(cur.seats, locale)} ${unitName(cur.seats)}.`
@@ -474,7 +474,7 @@ export function PricingCalculator({
           <div className="min-w-0 p-5 @xl:p-6">
             {(showTitle || description) && (
               <div className="mb-6">
-                {showTitle && <h3 className="text-[15px] font-medium tracking-[-0.01em]">{title}</h3>}
+                {showTitle && <h3 className="font-heading text-[15px] font-medium tracking-[-0.01em]">{title}</h3>}
                 {description && <p className="mt-1 text-[13.5px] leading-5 text-muted-foreground">{description}</p>}
               </div>
             )}
@@ -495,7 +495,7 @@ export function PricingCalculator({
         <>
           <div className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b px-5 py-4 @xl:px-6", RULE)}>
             <div>
-              {showTitle && <h3 className="text-[15px] leading-6 font-medium tracking-[-0.01em]">{title}</h3>}
+              {showTitle && <h3 className="font-heading text-[15px] leading-6 font-medium tracking-[-0.01em]">{title}</h3>}
               {description && <p className="mt-1 text-[13.5px] leading-5 text-muted-foreground">{description}</p>}
             </div>
             {billingSwitch}

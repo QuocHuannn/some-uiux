@@ -258,7 +258,7 @@ export function RevisionHistory({
             <>
               <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
                 <div className="min-w-0">
-                  <h3 className="truncate text-[15px] font-semibold tracking-tight">{when(selected.createdAt)}</h3>
+                  <h3 className="font-heading truncate text-[15px] font-semibold tracking-tight">{when(selected.createdAt)}</h3>
                   <p className="text-[12.5px] text-muted-foreground">Saved by {selected.author}</p>
                 </div>
                 <div className="flex flex-none items-center gap-2">
@@ -296,7 +296,7 @@ export function RevisionHistory({
               <div className="su-scroll-auto min-h-40 min-w-0 flex-1 overflow-y-auto">
                 <div className="w-full text-[14px] leading-relaxed">
                   {(titleOps || (selected?.title && !baseRevision)) && (
-                    <h3 className="mb-2 text-[17px] leading-snug font-semibold tracking-tight">
+                    <h3 className="font-heading mb-2 text-[17px] leading-snug font-semibold tracking-tight">
                       {titleOps
                         ? titleOps.map((o, i) =>
                             o.type === "equal" ? (

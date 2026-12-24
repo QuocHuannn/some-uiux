@@ -242,7 +242,7 @@ export const DISPLAY = "text-[48px] leading-[1.04] sm:text-[56px] lg:text-[64px]
 
 export function Title({ title, rotate, rotateAuto = false, as: H = "h1", className }: { title: ReactNode; rotate?: string[]; rotateAuto?: boolean; as?: "h1" | "h2" | "h3"; className?: string }) {
   return (
-    <H className={cn("text-balance font-semibold tracking-[-0.035em]", className)}>
+    <H className={cn("font-heading text-balance font-semibold tracking-[-0.035em]", className)}>
       {title}
       {rotate && rotate.length > 0 && (
         <>

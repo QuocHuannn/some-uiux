@@ -134,7 +134,7 @@ export function PaymentForm({
       }}
       className={cn("@container flex min-w-0 flex-col gap-4 text-[13px]", surface && "rounded-2xl border border-border bg-card px-5 py-5 text-card-foreground shadow-xs", className)}
     >
-      {title !== null && <h3 className="text-[15px] font-semibold tracking-tight">{title}</h3>}
+      {title !== null && <h3 className="font-heading text-[15px] font-semibold tracking-tight">{title}</h3>}
 
       {wallets && (
         <div className="flex flex-col gap-3">

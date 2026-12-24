@@ -122,7 +122,7 @@ export function CTASection({ title, lead, primary, secondary, capture, tone = "p
         )}
         <div className={cn("flex flex-col gap-8", split ? "lg:flex-row lg:items-center lg:justify-between" : "items-center text-center")}>
           <div className={cn("flex max-w-2xl flex-col gap-4", !split && "items-center")}>
-            <h2 className="text-balance text-[32px] leading-10 font-semibold sm:text-[36px] sm:leading-[44px]">{title}</h2>
+            <h2 className="font-heading text-balance text-[32px] leading-10 font-semibold sm:text-[36px] sm:leading-[44px]">{title}</h2>
             {lead && <p className={cn("text-pretty text-[16px] leading-7", onDark ? "opacity-80" : "text-muted-foreground")}>{lead}</p>}
           </div>
           <div className={cn("flex flex-col gap-4", split ? "lg:items-end" : "items-center", "w-full lg:w-auto")}>

@@ -52,7 +52,7 @@ export function FeatureTrio({ cards, eyebrow, title, lead, align = "start", clas
             )}
           >
             {c.mark && <p className="font-mono text-[11px] tracking-[0.04em] text-muted-foreground uppercase">{c.mark}</p>}
-            <h3 className="max-w-[44ch] text-[19px] leading-[1.35] font-semibold tracking-[-0.01em] text-pretty text-foreground">
+            <h3 className="font-heading max-w-[44ch] text-[19px] leading-[1.35] font-semibold tracking-[-0.01em] text-pretty text-foreground">
               {c.lead}
               {c.text && <span className="font-normal text-muted-foreground"> {c.text}</span>}
             </h3>

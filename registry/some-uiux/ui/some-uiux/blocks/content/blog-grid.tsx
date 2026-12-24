@@ -166,7 +166,7 @@ export function BlogGrid({
     <section aria-label={typeof title === "string" ? title : "Blog"} className={cn("@container w-full", className)}>
       {(title || description) && (
         <header className="mb-8 max-w-2xl">
-          {title && <h2 className="text-[32px] leading-tight font-semibold text-foreground">{title}</h2>}
+          {title && <h2 className="font-heading text-[32px] leading-tight font-semibold text-foreground">{title}</h2>}
           {description && <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{description}</p>}
         </header>
       )}

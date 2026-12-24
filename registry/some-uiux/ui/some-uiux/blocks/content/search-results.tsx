@@ -137,7 +137,7 @@ export function SearchResults({
 
   return (
     <section aria-label="Search" className={cn("@container w-full", className)}>
-      {title && <h2 className="mb-4 text-[32px] leading-tight font-semibold text-foreground">{title}</h2>}
+      {title && <h2 className="font-heading mb-4 text-[32px] leading-tight font-semibold text-foreground">{title}</h2>}
       <form role="search" onSubmit={(e) => e.preventDefault()} className="max-w-2xl">
         <Input
           ref={input}

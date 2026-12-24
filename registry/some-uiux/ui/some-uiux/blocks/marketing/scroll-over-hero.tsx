@@ -112,7 +112,7 @@ export function ScrollOverHero({ eyebrow, title, description, actions, media, wi
         <div ref={titleRef} className="su-soh-title px-6 pt-20 pb-12 sm:pt-24">
           <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
             {eyebrow && <p className="text-[14px] font-semibold text-[color:var(--su-accent,var(--color-indigo-600))] dark:text-[color:var(--su-accent,var(--color-indigo-400))]">{eyebrow}</p>}
-            <h1 className="text-balance text-[36px] leading-[1.1] font-semibold tracking-tight sm:text-[56px]">{title}</h1>
+            <h1 className="font-heading text-balance text-[36px] leading-[1.1] font-semibold tracking-tight sm:text-[56px]">{title}</h1>
             {description && <p className="max-w-xl text-pretty text-[16px] leading-7 text-muted-foreground">{description}</p>}
             {actions && actions.length > 0 && (
               <div className="mt-2 flex flex-wrap items-center justify-center gap-3">

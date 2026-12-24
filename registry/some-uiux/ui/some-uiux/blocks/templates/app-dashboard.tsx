@@ -120,7 +120,7 @@ export function AppDashboardTemplate({ layout = "page", embedded, labelPrefix, c
           <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
             <div className="flex min-w-0 flex-col gap-1.5">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-[24px] leading-8 font-semibold tracking-[-0.01em]">Good afternoon, Noor</h1>
+                <h1 className="font-heading text-[24px] leading-8 font-semibold tracking-[-0.01em]">Good afternoon, Noor</h1>
                 <Badge tone="success" dot>
                   Live
                 </Badge>
@@ -143,14 +143,14 @@ export function AppDashboardTemplate({ layout = "page", embedded, labelPrefix, c
             ))}
           </dl>
           <section aria-labelledby="dash-agents" className="flex flex-col gap-3">
-            <h2 id="dash-agents" className="text-[15px] font-semibold">
+            <h2 id="dash-agents" className="font-heading text-[15px] font-semibold">
               Agents
             </h2>
             <AgentFleet agents={AGENTS} now={NOW} title={null} aria-label="Agents on this workspace" />
           </section>
           <section aria-labelledby="dash-activity" className="flex flex-col gap-1">
             <div className="flex items-center justify-between">
-              <h2 id="dash-activity" className="text-[15px] font-semibold">
+              <h2 id="dash-activity" className="font-heading text-[15px] font-semibold">
                 Recent activity
               </h2>
               <Badge>Today</Badge>

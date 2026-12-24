@@ -390,7 +390,7 @@ function HelpArticles({
   const list = (
     <section aria-label={`${pageLabel} list`} className={cn("flex min-h-0 min-w-0 flex-col", mode === "phone" ? "flex-1" : "w-[min(320px,40%)] shrink-0 border-r border-border")}>
       <div className="space-y-2 border-b border-border/70 p-3">
-        <h1 className="truncate text-[15px] font-semibold">
+        <h1 className="font-heading truncate text-[15px] font-semibold">
           {pageLabel} <span className="font-normal text-muted-foreground tabular-nums">{visible.length}</span>
         </h1>
         <label className="flex h-8 items-center gap-2 rounded-[9px] border border-border bg-background px-2.5 focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-ring">
@@ -503,7 +503,7 @@ function HelpArticles({
   const missingPage = (
     <div ref={pageRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
       <div className="mx-auto max-w-[44rem]">
-        <h1 className="text-[16px] font-semibold">Missing answers</h1>
+        <h1 className="font-heading text-[16px] font-semibold">Missing answers</h1>
         <p className="mt-1 text-[13px] text-muted-foreground">What readers searched for in the last 30 days and found nothing. Start a draft from any of them.</p>
         {missed.length ? (
           <ul className="mt-4 divide-y divide-border/70 rounded-[14px] border border-border bg-card">
@@ -542,7 +542,7 @@ function HelpArticles({
     <div ref={pageRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
       <div className="mx-auto max-w-[44rem]">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-[16px] font-semibold">Reader comments</h1>
+          <h1 className="font-heading text-[16px] font-semibold">Reader comments</h1>
           <SegmentedControl
             size="sm"
             aria-label="Show"

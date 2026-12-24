@@ -218,7 +218,7 @@ export function InlineObjectHeadline({ parts, swap, as = "h1", objectSize = "0.8
   });
   const Tag = as as "h1";
   return (
-    <Tag ref={root as RefObject<HTMLHeadingElement | null>} data-slot="inline-object-headline" data-knoh-pop={on ? "on" : undefined} className={cn("text-balance", className)}>
+    <Tag ref={root as RefObject<HTMLHeadingElement | null>} data-slot="inline-object-headline" data-knoh-pop={on ? "on" : undefined} className={cn("font-heading text-balance", className)}>
       {on && <style>{POP_CSS}</style>}
       {children}
       {swap && swap.items.length > 0 && (

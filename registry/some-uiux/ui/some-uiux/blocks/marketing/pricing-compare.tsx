@@ -238,7 +238,7 @@ export function PricingFaq({ items, title, description, defaultOpen, className }
       {title != null || description != null ? (
         <div className="grid gap-6 @[720px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] @[720px]:gap-12">
           <div className="flex flex-col gap-2">
-            {title != null && <h2 className="text-[22px] font-semibold tracking-[-0.02em]">{title}</h2>}
+            {title != null && <h2 className="font-heading text-[22px] font-semibold tracking-[-0.02em]">{title}</h2>}
             {description != null && <p className="text-[14px] leading-relaxed text-muted-foreground">{description}</p>}
           </div>
           {list}

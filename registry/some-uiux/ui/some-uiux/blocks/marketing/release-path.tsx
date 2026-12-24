@@ -194,7 +194,7 @@ function Exhibit({ entry, index, total }: { entry: ReleasePathEntry; index: numb
           <time dateTime={isoDay(entry.date)}>{formatDate(entry.date)}</time>
         </p>
         {entry.version && <p className="mt-2 text-[48px] leading-none font-semibold tracking-[-0.04em] tabular-nums" style={{ color: ACCENT }}>{entry.version}</p>}
-        <h3 className="mt-3 text-[22px] leading-7 font-semibold tracking-[-0.01em] text-balance">{entry.title}</h3>
+        <h3 className="font-heading mt-3 text-[22px] leading-7 font-semibold tracking-[-0.01em] text-balance">{entry.title}</h3>
         {entry.summary && entry.artifact && <p className="mt-2 text-[15px] leading-6 text-muted-foreground">{entry.summary}</p>}
         <div className="mt-3">
           <Tags entry={entry} />
@@ -286,7 +286,7 @@ export function ReleasePath({ entries, title, description, metric, scrollLength 
 
   const head = (title || description) && (
     <div className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 sm:pt-24">
-      {title && <Heading className="max-w-[18ch] text-[34px] leading-[1.02] font-semibold tracking-[-0.03em] text-balance sm:text-[48px]">{title}</Heading>}
+      {title && <Heading className="font-heading max-w-[18ch] text-[34px] leading-[1.02] font-semibold tracking-[-0.03em] text-balance sm:text-[48px]">{title}</Heading>}
       {description && <p className="mt-4 max-w-[52ch] text-[15px] leading-6 text-muted-foreground sm:text-[16px]">{description}</p>}
     </div>
   );

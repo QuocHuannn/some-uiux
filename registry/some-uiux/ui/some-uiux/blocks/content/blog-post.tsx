@@ -181,7 +181,7 @@ export function BlogPost({
             ))}
           </div>
         )}
-        <h1 className="text-[32px] leading-[1.15] font-semibold text-foreground @[640px]:text-[48px] @[640px]:tracking-tight">{title}</h1>
+        <h1 className="font-heading text-[32px] leading-[1.15] font-semibold text-foreground @[640px]:text-[48px] @[640px]:tracking-tight">{title}</h1>
         {lead && <p className="mt-4 text-[16px] leading-relaxed text-muted-foreground">{lead}</p>}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
           <span className="flex flex-wrap items-center gap-3 text-[13px] text-muted-foreground">
@@ -253,7 +253,7 @@ export function BlogPost({
 
       {related && related.length > 0 && (
         <section aria-labelledby="sucn-related" className="mx-auto mt-14 max-w-5xl">
-          <h2 id="sucn-related" className="mb-6 text-[20px] font-semibold text-foreground">
+          <h2 id="sucn-related" className="font-heading mb-6 text-[20px] font-semibold text-foreground">
             Related posts
           </h2>
           <ul className="grid gap-8 @[560px]:grid-cols-2 @[900px]:grid-cols-3">

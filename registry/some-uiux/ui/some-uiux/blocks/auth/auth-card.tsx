@@ -442,7 +442,7 @@ export function AuthCard({
           <div className="grid gap-4 text-center">
             <SealingEnvelope />
             <div>
-              <h1 ref={linkHeading} tabIndex={-1} className="text-[19px] font-semibold tracking-[-0.01em] outline-none">
+              <h1 ref={linkHeading} tabIndex={-1} className="font-heading text-[19px] font-semibold tracking-[-0.01em] outline-none">
                 Check your inbox
               </h1>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted-foreground">
@@ -466,14 +466,14 @@ export function AuthCard({
           </div>
         ) : step === "password" || step === "sso" ? (
           <div className="grid justify-items-center gap-3 text-center">
-            <h1 className="text-[19px] font-semibold tracking-[-0.01em] break-words">
+            <h1 className="font-heading text-[19px] font-semibold tracking-[-0.01em] break-words">
               {step === "sso" && sso ? `Continue with ${sso.name}` : greeting ? `Hello again, ${greeting}` : "Sign in with your password"}
             </h1>
             {emailChip}
           </div>
         ) : hideHeading ? null : (
           <div className="text-center">
-            <h1 className="text-[19px] font-semibold tracking-[-0.01em]">{title ?? (signUp ? "Create your account" : "Sign in")}</h1>
+            <h1 className="font-heading text-[19px] font-semibold tracking-[-0.01em]">{title ?? (signUp ? "Create your account" : "Sign in")}</h1>
             {description && <p className="mt-1.5 text-[13.5px] text-muted-foreground">{description}</p>}
           </div>
         )}

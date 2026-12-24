@@ -298,7 +298,7 @@ function RequestLine({ endpoint }: { endpoint: Endpoint }) {
   );
 }
 
-const H2 = "scroll-mt-20 text-[22px] font-semibold tracking-[-0.01em]";
+const H2 = "scroll-mt-20 font-heading text-[22px] font-semibold tracking-[-0.01em]";
 
 /** One API reference page: parameters, a request sample in the reader's language, the response. */
 function ApiPage({ endpoint, lang, onLang, uid }: { endpoint: Endpoint; lang: Lang; onLang: (lang: Lang) => void; uid: string }) {
@@ -425,7 +425,7 @@ export function DocsSiteTemplate({ scrollRoot, defaultView = "home", className }
       {view === "home" ? (
         <main className="mx-auto w-full max-w-5xl px-5 py-16 sm:py-24">
           <div className="mx-auto max-w-2xl text-center">
-            <h1 className="text-balance text-[36px] leading-[44px] font-semibold tracking-[-0.02em] sm:text-[48px] sm:leading-[56px]">How can we help?</h1>
+            <h1 className="font-heading text-balance text-[36px] leading-[44px] font-semibold tracking-[-0.02em] sm:text-[48px] sm:leading-[56px]">How can we help?</h1>
             <p className="mt-4 text-balance text-[16px] leading-7 text-muted-foreground">Guides and references for Northwind Flow, from the first install to webhooks.</p>
             <button
               type="button"
@@ -464,12 +464,12 @@ export function DocsSiteTemplate({ scrollRoot, defaultView = "home", className }
             <ApiPage key={view} endpoint={API[view]} lang={lang} onLang={setLang} uid={uid} />
           ) : (
             <article className="flex flex-col gap-6 pt-8 text-[15px] leading-7">
-              <h2 id={`${uid}-before`} className="text-[22px] font-semibold tracking-[-0.01em]">Before you start</h2>
+              <h2 id={`${uid}-before`} className="font-heading text-[22px] font-semibold tracking-[-0.01em]">Before you start</h2>
               <p>You need a Northwind workspace and an API key. Create both from the dashboard in a minute.</p>
               <DocsCallout tone="info" title="Using a test workspace?">
                 Keys from a test workspace only work against test flows. Nothing reaches real people.
               </DocsCallout>
-              <h2 id={`${uid}-steps`} className="text-[22px] font-semibold tracking-[-0.01em]">Steps</h2>
+              <h2 id={`${uid}-steps`} className="font-heading text-[22px] font-semibold tracking-[-0.01em]">Steps</h2>
               <DocsSteps>
                 <DocsStep title="Install the SDK">
                   <CommandBlock commands={{ npm: "npm install @northwind/flow", pnpm: "pnpm add @northwind/flow", yarn: "yarn add @northwind/flow", bun: "bun add @northwind/flow" }} />
@@ -481,7 +481,7 @@ export function DocsSiteTemplate({ scrollRoot, defaultView = "home", className }
                   <p>Open the flow in the dashboard. Each step shows its owner, state and history.</p>
                 </DocsStep>
               </DocsSteps>
-              <h2 id={`${uid}-next`} className="text-[22px] font-semibold tracking-[-0.01em]">Next steps</h2>
+              <h2 id={`${uid}-next`} className="font-heading text-[22px] font-semibold tracking-[-0.01em]">Next steps</h2>
               <p>Read about approvals to route a step to a person, or add a webhook to follow a flow from your own app.</p>
             </article>
           )}

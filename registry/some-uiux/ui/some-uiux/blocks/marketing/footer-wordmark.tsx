@@ -77,7 +77,7 @@ export function FooterWordmark({ word, tagline, links = [], socials = [], copyri
         <div ref={clip} className="overflow-hidden" style={{ fontSize: wordmarkSize(word, fill), height: px === null ? "0.76em" : `${px}px` }}>
           <p
             ref={line}
-            className="text-center leading-[0.9] font-semibold tracking-[-0.045em] whitespace-nowrap text-transparent [-webkit-background-clip:text] bg-clip-text"
+            className="text-center font-heading leading-[0.9] font-semibold tracking-[-0.045em] whitespace-nowrap text-transparent [-webkit-background-clip:text] bg-clip-text"
             style={{ backgroundImage: "linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 88%, transparent) 20%, color-mix(in srgb, var(--foreground) 6%, transparent) 100%)" }}
           >
             {word}

@@ -207,7 +207,7 @@ export function QuizPlayer({ quiz, feedback = "instant", studentId = "student", 
       <div data-slot="quiz-player" data-phase="summary" className={cn("w-full", className)}>
         <section data-slot="quiz-player" data-phase="summary" aria-labelledby="quiz-summary-title" className="w-full rounded-xl border border-border bg-card p-6 text-card-foreground sm:p-8">
           <p className="font-mono text-[11px] tracking-wide text-muted-foreground uppercase">{quiz.title}</p>
-          <h2 id="quiz-summary-title" className="mt-2 text-[16px] font-semibold">
+          <h2 id="quiz-summary-title" className="font-heading mt-2 text-[16px] font-semibold">
             {passed === null ? "Quiz complete" : passed ? "Passed" : "Not passed"}
           </h2>
           <p className="mt-3 flex items-baseline gap-1 font-semibold tabular-nums" aria-label={`Score ${score.percent} percent`}>

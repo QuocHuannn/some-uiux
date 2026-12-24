@@ -55,7 +55,7 @@ export function EditorialCalendar({ posts, now, onOpen, onChange }: EditorialCal
           Today
         </Button>
         <Button size="sm" variant="ghost" aria-label="Next month" onClick={() => shift(1)} icon={<Chevron dir="right" />} />
-        <h3 className="ml-2 text-[15px] font-semibold tracking-tight" aria-live="polite">
+        <h3 className="font-heading ml-2 text-[15px] font-semibold tracking-tight" aria-live="polite">
           {MONTH_NAMES[month]} {year}
         </h3>
         <span className="ml-auto text-[12px] text-muted-foreground">UTC</span>

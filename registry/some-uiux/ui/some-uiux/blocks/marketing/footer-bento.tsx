@@ -204,7 +204,7 @@ function NewsletterTile({ cfg }: { cfg: FooterBentoNewsletter }) {
   return (
     <section data-slot="footer-bento-newsletter" aria-labelledby={`${id}-title`} className={cn(TILE_SURFACE, "flex flex-col justify-between gap-6")}>
       <div>
-        <h2 id={`${id}-title`} className="text-[18px] leading-snug font-semibold tracking-[-0.02em] text-foreground">
+        <h2 id={`${id}-title`} className="font-heading text-[18px] leading-snug font-semibold tracking-[-0.02em] text-foreground">
           {cfg.title}
         </h2>
         {cfg.description && <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">{cfg.description}</p>}

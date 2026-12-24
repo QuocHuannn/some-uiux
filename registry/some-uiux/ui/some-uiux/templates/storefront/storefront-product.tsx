@@ -119,7 +119,7 @@ export function ProductView({ product, related, onAdd, onOpenProduct, onBack, in
 
           <div className="flex min-w-0 flex-col gap-6 lg:pt-2">
             <div className="flex flex-col gap-3">
-              <h1 className="text-[26px] leading-tight font-semibold tracking-tight sm:text-[30px]">{product.name}</h1>
+              <h1 className="font-heading text-[26px] leading-tight font-semibold tracking-tight sm:text-[30px]">{product.name}</h1>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 <Price price={product.price} compareAt={product.compareAt} size="lg" />
                 <span className="h-4 w-px bg-border" aria-hidden="true" />
@@ -205,7 +205,7 @@ export function ProductView({ product, related, onAdd, onOpenProduct, onBack, in
 
       {related.length > 0 && (
         <section aria-labelledby={relatedId} className="flex flex-col gap-5 border-t pt-10">
-          <h2 id={relatedId} className="text-[18px] font-semibold tracking-tight">
+          <h2 id={relatedId} className="font-heading text-[18px] font-semibold tracking-tight">
             You may also like
           </h2>
           <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 sm:gap-x-5">

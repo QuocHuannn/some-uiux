@@ -205,7 +205,7 @@ function Grid({ stories, filter, readLabel }: { stories: CaseStudyStory[]; filte
                   </div>
                 </dl>
               )}
-              <h3 className="mt-4 text-[16px] leading-6 font-semibold text-pretty">
+              <h3 className="font-heading mt-4 text-[16px] leading-6 font-semibold text-pretty">
                 {s.href ? (
                   <a href={s.href} className={cn("rounded-sm outline-none after:absolute after:inset-0 after:rounded-xl", "focus-visible:after:outline-solid focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring")}>
                     {s.title}
@@ -316,7 +316,7 @@ export function CaseStudy({ story, sections, facts, back, action, media, classNa
           <span className="text-[14px] font-semibold">{story.customer}</span>
           {story.industry && <span className="text-[13px] text-muted-foreground">· {story.industry}</span>}
         </div>
-        <h1 className="text-[32px] leading-10 font-semibold text-balance sm:text-[40px] sm:leading-[48px]">{story.title}</h1>
+        <h1 className="font-heading text-[32px] leading-10 font-semibold text-balance sm:text-[40px] sm:leading-[48px]">{story.title}</h1>
         {story.summary && <p className="text-[16px] leading-7 text-pretty text-muted-foreground sm:text-[18px] sm:leading-8">{story.summary}</p>}
       </header>
 
@@ -335,7 +335,7 @@ export function CaseStudy({ story, sections, facts, back, action, media, classNa
           {sections.map((sec, i) => (
             <div key={sec.title} className="flex flex-col gap-10">
               <section className="flex flex-col gap-3">
-                <h2 className="text-[22px] leading-8 font-semibold">{sec.title}</h2>
+                <h2 className="font-heading text-[22px] leading-8 font-semibold">{sec.title}</h2>
                 <div className="flex flex-col gap-4 text-[16px] leading-7 text-pretty text-muted-foreground [&_li]:ml-5 [&_li]:list-disc [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-foreground [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-2">{sec.body}</div>
               </section>
               {i === quoteAfter && story.quote && (

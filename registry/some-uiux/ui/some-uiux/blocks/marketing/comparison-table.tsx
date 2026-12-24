@@ -296,7 +296,7 @@ export function ComparisonTable({
       <MotionStyle />
       <header className="flex flex-col gap-4 pb-6 @3xl:flex-row @3xl:items-end @3xl:justify-between">
         <div className="flex max-w-xl min-w-0 flex-col gap-2">
-          <h2 id={`${uid}-title`} className="text-[26px] leading-8 font-semibold tracking-tight text-balance">
+          <h2 id={`${uid}-title`} className="font-heading text-[26px] leading-8 font-semibold tracking-tight text-balance">
             {title}
           </h2>
           {description != null && <p className="text-[15px] leading-6 text-pretty text-muted-foreground">{description}</p>}

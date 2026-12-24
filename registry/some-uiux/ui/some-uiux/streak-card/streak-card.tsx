@@ -148,7 +148,7 @@ export function StreakCard({ active, rest = NO_DAYS, today: todayProp, title = "
     <section aria-labelledby={`${uid}-title`} className={cn("w-full min-w-0 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04)] sm:p-5", className)}>
       <MotionStyle />
       <header className="flex min-h-8 items-center justify-between gap-3">
-        <h3 id={`${uid}-title`} className="flex min-w-0 items-center gap-1.5 text-[14px] font-semibold">
+        <h3 id={`${uid}-title`} className="font-heading flex min-w-0 items-center gap-1.5 text-[14px] font-semibold">
           <span key={state ?? "none"} data-su-m={state === "done" ? "pop" : undefined} className={cn("size-[18px] flex-none", state === "done" ? "text-orange-500 dark:text-orange-400" : state === "rest" ? "text-sky-600 dark:text-sky-300" : "text-muted-foreground/70")}>
             {state === "rest" ? <MoonGlyph className="size-full" /> : <FlameGlyph className="size-full" />}
           </span>

@@ -490,7 +490,7 @@ export function PhotoGrid({ photos, title, zoomLevels = DEFAULT_LEVELS, defaultC
     >
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-2.5">
         <div className="min-w-0">
-          <h3 id={titleId} className="truncate text-sm font-semibold">
+          <h3 id={titleId} className="font-heading truncate text-sm font-semibold">
             {title}
           </h3>
           <p className="flex items-center gap-2 text-xs text-muted-foreground tabular-nums">

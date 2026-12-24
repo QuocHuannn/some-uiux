@@ -50,7 +50,7 @@ export function SectionHeading({
 }) {
   if (!eyebrow && !title && !lead) return null;
   const eyebrowNode = eyebrow && <p className={EYEBROW[eyebrowStyle]}>{eyebrow}</p>;
-  const titleNode = title && <Tag className={cn("text-balance font-semibold", TITLE[size])}>{title}</Tag>;
+  const titleNode = title && <Tag className={cn("font-heading text-balance font-semibold", TITLE[size])}>{title}</Tag>;
   const leadNode = lead && <p className="text-pretty text-[16px] leading-7 text-muted-foreground">{lead}</p>;
   if (layout === "split" && align === "start")
     return (

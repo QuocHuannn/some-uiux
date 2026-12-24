@@ -891,7 +891,7 @@ export function CommentThread({
       <section data-slot="comment-thread" data-empty="" aria-label={typeof title === "string" ? title : "Comment thread"} className={cn(!bare && "rounded-2xl bg-card ring-1 ring-foreground/10", className)}>
         {(title || actions) && (
           <header className="flex items-start gap-2 px-3.5 pt-3 pb-1">
-            <div className="min-w-0 flex-1">{title && <h3 className="truncate text-[13.5px] leading-5 font-semibold">{title}</h3>}</div>
+            <div className="min-w-0 flex-1">{title && <h3 className="font-heading truncate text-[13.5px] leading-5 font-semibold">{title}</h3>}</div>
             {actions}
           </header>
         )}
@@ -968,7 +968,7 @@ export function CommentThread({
       {(title || onResolve || actions) && (
         <header className="flex items-start gap-2 px-3.5 pt-3 pb-1">
           <div className="min-w-0 flex-1">
-            {title && <h3 className="truncate text-[13.5px] leading-5 font-semibold">{title}</h3>}
+            {title && <h3 className="font-heading truncate text-[13.5px] leading-5 font-semibold">{title}</h3>}
             <p className="text-[12px] leading-4 text-muted-foreground">
               {countLabel(comments.length)}
               {cast(comments) && ` · ${cast(comments)}`}

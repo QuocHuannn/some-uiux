@@ -252,7 +252,7 @@ export function HeroAurora({
       <Aurora reduced={reduced} />
 
       <div className="relative mx-auto w-full max-w-6xl px-5 pt-16 text-center @3xl:px-10 @3xl:pt-24 @5xl:text-left">
-        <Heading id={`${uid}-h`} className="mx-auto max-w-[14ch] text-4xl leading-[1.05] font-semibold tracking-tight text-balance @lg:text-5xl @3xl:text-6xl @5xl:mx-0">
+        <Heading id={`${uid}-h`} className="font-heading mx-auto max-w-[14ch] text-4xl leading-[1.05] font-semibold tracking-tight text-balance @lg:text-5xl @3xl:text-6xl @5xl:mx-0">
           {words
             ? words.map((w, i) => (
                 <span key={i} className="inline-block whitespace-pre" style={rise(i)}>

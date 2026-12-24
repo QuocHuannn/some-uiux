@@ -143,7 +143,7 @@ export function SeoPanel({ input, onSuggest, onApply, siteUrl, siteName = "Examp
       <header className="flex items-center gap-4">
         <ScoreRing score={score} />
         <div className="flex min-w-0 flex-col gap-0.5">
-          <h3 className="text-[15px] font-semibold tracking-tight">SEO score</h3>
+          <h3 className="font-heading text-[15px] font-semibold tracking-tight">SEO score</h3>
           <p className="text-[13px] text-muted-foreground">{verdict}</p>
         </div>
         <p className="sr-only" role="status" aria-live="polite">

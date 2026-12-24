@@ -90,7 +90,7 @@ function Step({ n, title, children, last }: { n: number; title: ReactNode; child
         {!last && <span className="absolute top-8 -bottom-7 w-px bg-border" />}
       </span>
       <div className="flex min-w-0 flex-col gap-3">
-        <h3 className="flex min-h-7 items-center text-[16px] leading-6 font-semibold">
+        <h3 className="font-heading flex min-h-7 items-center text-[16px] leading-6 font-semibold">
           <span className="sr-only">Step {n}: </span>
           {title}
         </h3>
@@ -367,7 +367,7 @@ export function SdkQuickstart({
         {agentPrompt && (
           <aside aria-labelledby={agentId} className="flex h-fit min-w-0 flex-col gap-4 rounded-xl border bg-card p-5 @4xl:sticky @4xl:top-6 sm:p-6">
             <div className="flex flex-col gap-1.5">
-              <h3 id={agentId} className="text-[16px] leading-6 font-semibold">
+              <h3 id={agentId} className="font-heading text-[16px] leading-6 font-semibold">
                 {agentTitle}
               </h3>
               {agentLead && <p className="text-[14px] leading-6 text-pretty text-muted-foreground">{agentLead}</p>}

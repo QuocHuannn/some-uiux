@@ -192,7 +192,7 @@ export function CollectionView({ products, filters, onFiltersChange, sort, onSor
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1.5">
-        <h1 className="text-[26px] font-semibold tracking-tight sm:text-[30px]">{title}</h1>
+        <h1 className="font-heading text-[26px] font-semibold tracking-tight sm:text-[30px]">{title}</h1>
         <p className="max-w-xl text-[14px] text-pretty text-muted-foreground">
           {only ? `Everything in ${only.toLowerCase()}, made to be used every day and to last.` : "Everyday goods for the kitchen, the desk and the road, made in small batches by people we know."}
         </p>

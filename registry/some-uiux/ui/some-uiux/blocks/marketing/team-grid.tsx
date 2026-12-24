@@ -87,7 +87,7 @@ function Card({ m }: { m: TeamMember }) {
       <div className="flex items-center gap-4">
         <Avatar label={m.name} src={m.avatar} size="xl" shape="circle" decorative />
         <div className="min-w-0">
-          <h3 className="truncate text-[16px] font-medium">{m.name}</h3>
+          <h3 className="font-heading truncate text-[16px] font-medium">{m.name}</h3>
           <p className="truncate text-[14px] text-muted-foreground">{m.role}</p>
           {m.meta && <p className="truncate text-[13px] text-muted-foreground">{m.meta}</p>}
         </div>

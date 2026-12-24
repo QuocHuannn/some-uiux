@@ -145,7 +145,7 @@ export function Newsletter({ onSubscribe, variant = "inline", title = "Get the c
   if (variant === "plain")
     return (
       <section data-slot="newsletter" className={cn("flex w-full flex-col gap-2", className)} aria-labelledby={`${id}-title`}>
-        <h2 id={`${id}-title`} className="text-[15px] leading-snug font-semibold">
+        <h2 id={`${id}-title`} className="font-heading text-[15px] leading-snug font-semibold">
           {title}
         </h2>
         {text && <p className="text-pretty text-[14px] leading-relaxed text-muted-foreground">{text}</p>}
@@ -160,7 +160,7 @@ export function Newsletter({ onSubscribe, variant = "inline", title = "Get the c
         <span className="mb-4 grid size-10 place-items-center rounded-xl border border-border bg-background text-muted-foreground">
           <Mail />
         </span>
-        <h2 id={`${id}-title`} className="text-[20px] font-semibold">
+        <h2 id={`${id}-title`} className="font-heading text-[20px] font-semibold">
           {title}
         </h2>
         {text && <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">{text}</p>}
@@ -173,7 +173,7 @@ export function Newsletter({ onSubscribe, variant = "inline", title = "Get the c
     return (
       <section data-slot="newsletter" className={cn("mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-24", className)} aria-labelledby={`${id}-title`}>
         <div className="mx-auto flex max-w-xl flex-col items-center gap-3 text-center">
-          <h2 id={`${id}-title`} className="text-balance text-[28px] leading-tight font-semibold sm:text-[32px]">
+          <h2 id={`${id}-title`} className="font-heading text-balance text-[28px] leading-tight font-semibold sm:text-[32px]">
             {title}
           </h2>
           {text && <p className="text-pretty text-[16px] leading-relaxed text-muted-foreground">{text}</p>}
@@ -187,7 +187,7 @@ export function Newsletter({ onSubscribe, variant = "inline", title = "Get the c
     <section data-slot="newsletter" className={cn("@container mx-auto w-full max-w-6xl border-y px-4 py-12 sm:px-6 [border-color:color-mix(in_srgb,var(--foreground)_8%,transparent)]", className)} aria-labelledby={`${id}-title`}>
       <div className="grid items-start gap-x-10 gap-y-5 @[720px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div className="flex flex-col gap-2">
-          <h2 id={`${id}-title`} className="text-balance text-[24px] leading-tight font-semibold">
+          <h2 id={`${id}-title`} className="font-heading text-balance text-[24px] leading-tight font-semibold">
             {title}
           </h2>
           {text && <p className="text-pretty text-[15px] leading-relaxed text-muted-foreground">{text}</p>}

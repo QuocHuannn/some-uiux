@@ -133,7 +133,7 @@ export function PricingCard({
     <div className="flex flex-col gap-6">
       {chip && !chipOnPattern && <div className="-mb-1 flex">{chip}</div>}
       <header className="flex flex-col gap-1.5">
-        <h3 id={id} className="text-[16px] font-semibold tracking-tight">
+        <h3 id={id} className="font-heading text-[16px] font-semibold tracking-tight">
           {name}
         </h3>
         {description != null && <p className="text-[14px] leading-relaxed text-muted-foreground">{description}</p>}

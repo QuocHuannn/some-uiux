@@ -246,8 +246,8 @@ const SIZE = {
   xl: "text-[52px] sm:text-[76px] lg:text-[96px]",
   "2xl": "text-[60px] sm:text-[84px] lg:text-[124px] tracking-[-0.04em]",
 } as const;
-/** Same face and spacing as Display heading: `--su-display-font` when the page sets it. */
-const BASE = "font-[family-name:var(--su-display-font,inherit)] text-balance font-semibold [line-height:1.02] tracking-[-0.035em]";
+/** Same face and spacing as Display heading: `--su-display-font` when the page sets it, else `--font-heading`. */
+const BASE = "font-[family-name:var(--su-display-font,var(--font-heading,inherit))] text-balance font-semibold [line-height:1.02] tracking-[-0.035em]";
 
 export interface MarkedHeadingProps {
   /** The heading: a string with `[words]{select}` style marks, or your own nodes with `<Mark>`. */

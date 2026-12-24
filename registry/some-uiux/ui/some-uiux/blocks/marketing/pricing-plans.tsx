@@ -64,7 +64,7 @@ function BillingSwitch({ billing, value, onChange, size }: { billing: PricingBil
 function PlanName({ plan, size }: { plan: PricingPlan; size: "sm" | "md" }) {
   return (
     <div className="flex items-center gap-2">
-      <h3 id={`${plan.id}-name`} className={cn("font-semibold tracking-tight", size === "sm" ? "text-[15px]" : "text-[16px]")}>
+      <h3 id={`${plan.id}-name`} className={cn("font-heading font-semibold tracking-tight", size === "sm" ? "text-[15px]" : "text-[16px]")}>
         {plan.name}
       </h3>
       {plan.badge != null && (

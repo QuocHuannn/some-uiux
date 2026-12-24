@@ -83,7 +83,7 @@ const meta: ItemMeta = {
     "Sets a headline at up to 72, 88 or 96px with tight tracking, and 44 to 52px on a phone.",
     "Marks one word with a highlighter band, or colours it, or ends the headline with a coloured full stop; the accent is the theme primary.",
     "Puts the headline left and a short paragraph with the buttons right from 1024px, bottom aligned, and stacks them on a phone.",
-    "Takes the page's display font from the --su-display-font variable and inherits it otherwise.",
+    "Takes the page's display font from the --su-display-font variable, else the theme's --font-heading, and inherits it otherwise.",
     "Renders any heading level through the as prop, h1 by default.",
     "Keeps the accent maths in a utils file with tests."
   ],

@@ -30,8 +30,8 @@ const SIZE = {
   "2xl": "text-[60px] sm:text-[84px] lg:text-[124px] tracking-[-0.04em]",
 } as const;
 
-/** The font follows `--su-display-font` when a page sets it (a serif, say), and inherits otherwise. The marker takes `--su-marker` when set (a solid highlighter), else the accent at 38%. */
-const BASE = "font-[family-name:var(--su-display-font,inherit)] text-balance font-semibold [line-height:0.96] tracking-[-0.035em]";
+/** The font follows `--su-display-font` when a page sets it (a serif, say), else the theme's `--font-heading`, and inherits without either. The marker takes `--su-marker` when set (a solid highlighter), else the accent at 38%. */
+const BASE = "font-[family-name:var(--su-display-font,var(--font-heading,inherit))] text-balance font-semibold [line-height:0.96] tracking-[-0.035em]";
 
 /** The marker device on its own: a soft accent band behind the lower half of the words (a solid highlighter when the page sets `--su-marker`). Use it to repeat the page's accent in body copy (a key number, a phrase), so the device stays one device. */
 export function Marker({ children, className }: { children: ReactNode; className?: string }) {
