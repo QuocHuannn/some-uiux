@@ -37,12 +37,12 @@
  * only, printing every item's moving share (to check the tags). Without ffmpeg on the PATH the clips are skipped.
  */
 import fs from "node:fs";
-import http from "node:http";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import os from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright";
+import { serveDir } from "./shots-lib.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name) => {
@@ -85,27 +85,7 @@ const sectionOf = (slug) => {
 const frameW = (slug) => (sectionOf(slug) === "Templates" ? TEMPLATE_W : W);
 const minW = (slug) => (sectionOf(slug) === "Components" ? MIN_W_COMPONENTS : MIN_W_DEFAULT);
 
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".woff2": "font/woff2", ".mp4": "video/mp4", ".webm": "video/webm", ".txt": "text/plain", ".ico": "image/x-icon" };
-// The same lookup as the preview's caddy: the path, then .html, then /index.html.
-const server = http.createServer((req, res) => {
-  let url;
-  try {
-    url = decodeURIComponent(new URL(req.url, "http://x").pathname);
-  } catch {
-    res.writeHead(400).end();
-    return;
-  }
-  const base = path.join(ROOT, path.normalize(url).replace(/^(\.\.[/\\])+/, ""));
-  const file = [base, `${base}.html`, path.join(base, "index.html")].find((f) => f.startsWith(ROOT) && fs.existsSync(f) && fs.statSync(f).isFile());
-  if (!file) {
-    res.writeHead(404).end();
-    return;
-  }
-  res.writeHead(200, { "content-type": TYPES[path.extname(file)] ?? "application/octet-stream" });
-  fs.createReadStream(file).pipe(res);
-});
-await new Promise((r) => server.listen(0, "127.0.0.1", r));
-const origin = `http://127.0.0.1:${server.address().port}`;
+const { origin, close: closeServer } = await serveDir(ROOT);
 
 // The example a gallery tile shows: the first one the export has, preview/<slug>/<lowest n>.html. A flow (`flow-*`)
 // shows every step as a picture, so all its examples are taken; only the first one's box goes to frames.json.
@@ -617,7 +597,7 @@ if (clips && hasFfmpeg) {
 }
 
 await browser.close();
-server.close();
+closeServer();
 if (!clipsOnly) console.log(`thumbs: ${shot}/${total} written to ${path.relative(process.cwd(), OUT)} in ${seconds.toFixed(0)}s (${shot ? ((seconds * 1000 * jobs) / shot).toFixed(0) : 0} ms per picture per job, ${jobs} jobs)`);
 // A missing picture or clip is not fatal: that tile falls back to the live preview, or keeps its picture.
 for (const f of failed) console.warn(`thumbs: failed ${f}`);

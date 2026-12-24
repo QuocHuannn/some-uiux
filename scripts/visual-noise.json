@@ -1,0 +1,4 @@
+{
+  "agent-cursors": { "maxPx": 20000, "why": "The cursors' path is stepped on animation frames that start a frame earlier or later between runs." },
+  "agent-globe": { "maxPx": 326000, "why": "The still globe is drawn once and is now and then missing from the picture." }
+}
