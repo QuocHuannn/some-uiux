@@ -291,7 +291,7 @@ export function HeroAurora({
             onClick={runStart}
             aria-busy={start === "busy" || undefined}
             className={cn(
-              "inline-grid h-11 cursor-pointer place-items-center rounded-full bg-foreground px-6 text-sm font-medium text-background shadow-sm transition-[opacity,scale] duration-(--su-dur-fast) hover:opacity-90 active:scale-[0.98]",
+              "inline-grid h-11 cursor-pointer place-items-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground shadow-sm transition-[opacity,scale] duration-(--su-dur-fast) hover:opacity-90 active:scale-[0.98]",
               focusRing,
             )}
           >
