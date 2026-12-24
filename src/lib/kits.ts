@@ -52,7 +52,7 @@ const SLOT_NAMES: Partial<Record<StyleSlot, string>> = {
   "social-proof": "Quotes",
   faq: "Questions",
   cta: "Last call",
-  docs: "Code",
+  docs: "Docs and code",
 };
 /** A place on the page as people call it. */
 export const slotName = (slot: StyleSlot) => SLOT_NAMES[slot] ?? `${slot[0].toUpperCase()}${slot.slice(1).replaceAll("-", " ")}`;
@@ -65,6 +65,8 @@ export const signedKits = (): Kit[] => KITS.filter(isSigned);
 export const isListed = (kit: Kit) => KITS_LIVE && isSigned(kit);
 /** The signature, for a kit that shows. */
 export const signatureOf = (kit: Kit) => (isSigned(kit) ? LOCK[kit.id] : undefined);
+/** Whether its pages show photos of this site, which an install does not bring. */
+export const hasDemoPictures = (kit: Kit) => Boolean(KIT_STATES[kit.id].demoPictures);
 export const signedOn = (kit: Kit) => releaseDate(signatureOf(kit)?.signedAt ?? "1970-01-01");
 
 interface RegistryItem {

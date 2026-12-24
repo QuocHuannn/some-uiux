@@ -5,7 +5,7 @@ import { PAGES } from "@/content/index.generated";
 import type { Kit } from "@/content/kits";
 import { kitInstall, kitPrompt, labelText } from "@/lib/kit-markdown";
 import { kitPicturePath, kitPromptPath, kitTypePath, START_HREF } from "@/lib/kit-paths";
-import { cardOf, FAMILY_NAMES, fontsOf, labelOf, shotsOf, signatureOf, signedKits, signedOn, SITE_TYPES, slotName, themeOf } from "@/lib/kits";
+import { cardOf, FAMILY_NAMES, fontsOf, hasDemoPictures, labelOf, shotsOf, signatureOf, signedKits, signedOn, SITE_TYPES, slotName, themeOf } from "@/lib/kits";
 import { REPO_URL, SITE_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { KitBench } from "./kit-bench";
@@ -14,7 +14,7 @@ import { KitLabel } from "./kit-label";
 import { KitShare } from "./kit-share";
 
 /** Who signs, by the name in the lock (SIGNERS in scripts/kits-sign.mjs). */
-const SIGNERS: Record<string, string> = { huan: "Huân, the maintainer" };
+const SIGNERS: Record<string, string> = { huan: "Huân, the maintainer," };
 
 /** The ten points of the check (RUBRIC in scripts/kits-lib.mjs), in a visitor's words. */
 const POINTS = ["One set of colours", "One voice in the type", "One main button", "One set of shapes", "Dark is as good as light", "Clean on a phone", "Accents kept in check", "Even spacing", "Content that fits the site", "Reads as one site at a glance"];
@@ -76,7 +76,7 @@ export function KitPage({ kit }: { kit: Kit }) {
         modes={kit.modes}
         themes={[kit.preset, ...(kit.altPresets ?? [])].map((p) => themeOf(kit, p))}
         extras={extras}
-        use={signature && { prompt: kitPrompt(kit), promptUrl: `${SITE_URL}${kitPromptPath(kit.id)}`, install: kitInstall(kit), fonts: fontsOf(kit), fontKb: Math.round(signature.fontBytes / 1024) }}
+        use={signature && { prompt: kitPrompt(kit), promptUrl: `${SITE_URL}${kitPromptPath(kit.id)}`, install: kitInstall(kit), fonts: fontsOf(kit), fontKb: Math.round(signature.fontBytes / 1024), demoPictures: hasDemoPictures(kit) }}
       >
         <Part id="in-the-kit" heading="What is in the kit">
           {kit.screens.map((s) => (
@@ -101,7 +101,7 @@ export function KitPage({ kit }: { kit: Kit }) {
               </ul>
             </div>
           ))}
-          <p className="text-[13.5px] text-muted-foreground">An accent has a look of its own. A kit has two at most.</p>
+          <p className="text-[13.5px] text-muted-foreground">{kit.accents.length ? "An accent has a look of its own. A kit has two at most." : "This kit has no accent, on purpose."}</p>
         </Part>
 
         <Part id="do-not-mix" heading="Do not mix with">

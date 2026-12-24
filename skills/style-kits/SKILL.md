@@ -1,6 +1,6 @@
 ---
 name: some-uiux-style-kits
-description: Start a new site or restyle a page from a some-uiux style kit, a finished page whose items, colours and fonts were chosen together and checked by eye. Use when someone asks for a landing page, an AI product site, a dashboard, a developer tool site or another whole site, or describes a look ("clean", "dark and glowing", "terminal"), before picking single items.
+description: Start a new site or restyle a page from a some-uiux style kit, a finished page whose items, colours and fonts were chosen together and checked by eye. Use when someone asks for a whole site (a landing page, an AI product, a dashboard, a developer tool, docs, a shop, a portfolio, a course) or describes a look ("clean", "dark and glowing", "terminal"), before picking single items.
 ---
 
 # Building from a some-uiux style kit
@@ -36,11 +36,11 @@ The project needs shadcn/ui (`components.json`). Ask before running `npx shadcn@
 
 ## 4. Change the words, keep the look
 
-- Replace every demo text, number, name and picture with the user's own. Ask for what you do not have; do not invent customers, quotes or figures.
+- Replace every demo text, number, name and picture with the user's own. Ask for what you do not have; do not invent customers, quotes or figures. Photos whose address starts with `/demo/` are not installed and stay broken until you replace them.
 - Use theme tokens only (`bg-primary`, `text-muted-foreground`), never raw colours. Add no fonts.
 - Never mix two kits, and do not put a new kit together yourself.
 - An item that is not in the kit's table: ask first, and say why it is needed. Never use one from its "Do not mix with" list.
-- The accents are the one or two loud items of a kit. Do not add a third.
+- The accents are the one or two loud items of a kit; some kits have none on purpose. Do not add another.
 
 ## 5. Compare with the checked pictures
 

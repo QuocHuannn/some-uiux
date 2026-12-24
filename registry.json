@@ -8303,7 +8303,7 @@
       "name": "skill-style-kits",
       "type": "registry:item",
       "title": "Skill: Building from a some-uiux style kit",
-      "description": "Start a new site or restyle a page from a some-uiux style kit, a finished page whose items, colours and fonts were chosen together and checked by eye. Use when someone asks for a landing page, an AI product site, a dashboard, a developer tool site or another whole site, or describes a look (\"clean\", \"dark and glowing\", \"terminal\"), before picking single items.",
+      "description": "Start a new site or restyle a page from a some-uiux style kit, a finished page whose items, colours and fonts were chosen together and checked by eye. Use when someone asks for a whole site (a landing page, an AI product, a dashboard, a developer tool, docs, a shop, a portfolio, a course) or describes a look (\"clean\", \"dark and glowing\", \"terminal\"), before picking single items.",
       "categories": [
         "skill"
       ],

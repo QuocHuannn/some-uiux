@@ -20,7 +20,7 @@ export interface KitBenchProps {
   /** Items that come with the kit without being on its page. */
   extras: { slug: string; title: string; why: string }[];
   /** What a visitor can take; none for a draft, which is not published. */
-  use?: { prompt: string; promptUrl: string; install: { newProject: string; existingTheme: string }; fonts: { name: string; license: string }[]; fontKb: number };
+  use?: { prompt: string; promptUrl: string; install: { newProject: string; existingTheme: string }; fonts: { name: string; license: string }[]; fontKb: number; /** Its photos stay on this site. */ demoPictures: boolean };
   /** The rest of the page, beside the card. */
   children: ReactNode;
 }
@@ -95,6 +95,7 @@ export function KitBench({ id, name, screens, modes, themes, extras, use, childr
                 <p className={NOTE}>
                   {target === "newProject" ? "One command in Next.js or Vite with shadcn/ui set up. It adds the pages, items, colours and fonts, and replaces the project's theme." : "Adds the pages and items only. Your colours and fonts stay, so it will look different from the pictures."}
                 </p>
+                {use.demoPictures && <p className={NOTE}>The photos are samples and are not installed. Those places stay empty until you put your own in.</p>}
                 {locked && <p className={NOTE}>Copying takes a free account. The prompt&rsquo;s address is open to everyone, and to your agent.</p>}
               </div>
               <div className="flex flex-col gap-1.5 border-t pt-5">

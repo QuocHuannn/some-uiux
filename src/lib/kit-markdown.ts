@@ -6,7 +6,7 @@ import type { Kit } from "@/content/kits";
 import { PAGES } from "@/content/index.generated";
 import { installCommand, markdownPath } from "./handoff";
 import { kitFramePath, kitMarkdownPath, kitPath, kitPicturePath, kitPromptPath } from "./kit-paths";
-import { FAMILY_NAMES, fontsOf, getKit, isSigned, kitTargets, labelOf, oneOf, screenImport, shotsOf, signatureOf, signedKits, signedOn, SITE_TYPES, slotName } from "./kits";
+import { FAMILY_NAMES, fontsOf, getKit, hasDemoPictures, isSigned, kitTargets, labelOf, oneOf, screenImport, shotsOf, signatureOf, signedKits, signedOn, SITE_TYPES, slotName } from "./kits";
 import { SITE_NAME, SITE_URL } from "./site";
 
 const url = (path: string) => `${SITE_URL}${path}`;
@@ -56,7 +56,7 @@ export function kitPrompt(kit: Kit): string {
   const install = kitInstall(kit);
   const type = SITE_TYPES[kit.siteType];
   const screens = kit.screens.map((s) => ({ title: s.title, ...screenImport(kit, s) }));
-  const [home] = screens;
+  const [home, ...others] = screens;
   return [
     `Build my ${type.ask} with the ${kit.name} style kit from ${SITE_NAME} (a React, Tailwind and shadcn/ui kit).`,
     "",
@@ -83,14 +83,15 @@ export function kitPrompt(kit: Kit): string {
     "",
     ...kitTargets(kit).map((t) => `- ${t}`),
     "",
-    `Render the first screen on the home page${screens.length > 1 ? " and give each other screen its own route" : ""}:`,
+    `Render the first screen${others.length ? `, ${home.title},` : ""} on the home page:`,
     "",
     "```tsx",
-    ...screens.map((s) => `import { ${s.component} } from "@/${s.file}";${screens.length > 1 ? ` // ${s.title}` : ""}`),
+    `import { ${home.component} } from "@/${home.file}";`,
     "",
     `export default function Page() {\n  return <${home.component} />;\n}`,
     "```",
     "",
+    ...(others.length ? ["Give each other screen a route of its own, and point the links between them there:", "", ...others.map((s) => `- ${s.title}: \`${s.component}\` from \`@/${s.file}\``), ""] : []),
     `The kit looks best in ${kit.bestMode} mode${kit.modes.length > 1 ? " and works in both" : ""}. Dark mode is the \`dark\` class on <html>.`,
     "",
     "## 3. What is in it",
@@ -100,7 +101,7 @@ export function kitPrompt(kit: Kit): string {
     "",
     "- Use only the items in the table. If the site needs another one, ask me first and say why.",
     "- Colours come from theme tokens only (bg-primary, text-muted-foreground), never raw values. Add no fonts.",
-    `- The accents are ${kit.accents.map((a) => `\`${a}\``).join(" and ")}. Do not add another.`,
+    kit.accents.length ? `- The accents are ${kit.accents.map((a) => `\`${a}\``).join(" and ")}. Do not add another.` : "- The kit has no accent, on purpose. Do not add one.",
     `- ${avoid(kit)}`,
     ...(kit.gaps?.length ? [`- The kit does not cover: ${kit.gaps.join("; ")}. Ask me before you design these.`] : []),
     "",
@@ -108,6 +109,7 @@ export function kitPrompt(kit: Kit): string {
     "",
     "Every word, number, name, link and picture in the kit is a demo about an invented business. Ask me for mine and replace all of it, page titles and image descriptions included. Leave out a section I have nothing for; never invent customers, quotes or figures. When you are done, search the kit's files for what is left of the demo.",
     "",
+    ...(hasDemoPictures(kit) ? [`The photos do not come with the install: their addresses start with /demo/, a folder only ${SITE_NAME}'s own site has, so they are broken until you replace them. Put mine in public/ and change the addresses in the kit's content file.`, ""] : []),
     "## 6. Check your work",
     "",
     `Run the project and take screenshots in light and dark, ${kit.screens[0].capture === "full" ? "of the whole page at 1280 px and 390 px wide" : "of one window at 1280 × 800 and 390 × 844"}. Compare them with the checked pictures:`,
