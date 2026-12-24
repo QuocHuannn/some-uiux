@@ -81,7 +81,7 @@ const DARK: PaletteVars = {
  */
 const SLAB_FACES = "Rockwell,'Rockwell Nova','Roboto Slab',Cambria,'Noto Serif','DejaVu Serif',serif";
 const CSS = `${paletteCss("magazine", LIGHT, DARK)}
-[data-palette="magazine"] :is([class*="rounded-[8px]"],[class*="rounded-[9px]"],[class*="rounded-[10px]"]){border-radius:2px}
+[data-palette="magazine"] :is([class*="rounded-[8px]"],[class*="rounded-[9px]"],[class*="rounded-[10px]"],[class*="rounded-[min(8px"],[class*="rounded-[min(9px"],[class*="rounded-[min(10px"]){border-radius:2px}
 [data-su-name]{line-height:1.05;margin-bottom:-.16em}
 @supports (text-box:trim-both cap alphabetic){[data-su-name]{text-box:trim-both cap alphabetic;margin-bottom:0}}
 [data-su-initial]::first-letter{float:left;margin:.31em .07em 0 0;font-size:5.6em;line-height:.54;font-weight:700;font-family:${SLAB_FACES}}

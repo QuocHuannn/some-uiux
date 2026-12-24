@@ -102,7 +102,7 @@ const roomVars = (conf: Conference) => Object.fromEntries(conf.rooms.flatMap((r,
 
 const CSS = `${paletteCss("conference", { ...LIGHT, ...pick("day") }, { ...DARK, ...pick("night") })}
 @keyframes su-conference-weave{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0% 0)}}
-[data-palette="conference"] :is([class*="rounded-[8px]"],[class*="rounded-[9px]"],[class*="rounded-[10px]"]){border-radius:3px}
+[data-palette="conference"] :is([class*="rounded-[8px]"],[class*="rounded-[9px]"],[class*="rounded-[10px]"],[class*="rounded-[min(8px"],[class*="rounded-[min(9px"],[class*="rounded-[min(10px"]){border-radius:3px}
 @media (prefers-reduced-motion:no-preference){[data-su-weave]{animation:su-conference-weave 1.1s steps(18,end) backwards}}`;
 
 /**
