@@ -28200,6 +28200,169 @@
           "target": "components/ui/some-uiux/template-timetable-landing/timetable-landing-data.ts"
         }
       ]
+    },
+    {
+      "name": "font-inter",
+      "type": "registry:font",
+      "title": "Inter",
+      "description": "Inter for body text, with Vietnamese.",
+      "categories": [
+        "font"
+      ],
+      "font": {
+        "family": "'Inter Variable', sans-serif",
+        "provider": "google",
+        "import": "Inter",
+        "variable": "--font-sans",
+        "subsets": [
+          "latin",
+          "latin-ext",
+          "vietnamese"
+        ],
+        "dependency": "@fontsource-variable/inter"
+      }
+    },
+    {
+      "name": "kit-clear-launch",
+      "type": "registry:theme",
+      "title": "Clear Launch",
+      "description": "A calm blue and white landing page for a product you can explain in one line. The pages, their items, the theme and its fonts, for a new project.",
+      "categories": [
+        "kit"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/site-header.json",
+        "https://someuiux.ventrarocket.vn/r/hero.json",
+        "https://someuiux.ventrarocket.vn/r/hero-globe.json",
+        "https://someuiux.ventrarocket.vn/r/dot-spotlight.json",
+        "https://someuiux.ventrarocket.vn/r/logo-cloud.json",
+        "https://someuiux.ventrarocket.vn/r/feature-grid.json",
+        "https://someuiux.ventrarocket.vn/r/bento-section.json",
+        "https://someuiux.ventrarocket.vn/r/stats-band.json",
+        "https://someuiux.ventrarocket.vn/r/testimonials.json",
+        "https://someuiux.ventrarocket.vn/r/pricing-plans.json",
+        "https://someuiux.ventrarocket.vn/r/faq-section.json",
+        "https://someuiux.ventrarocket.vn/r/cta-section.json",
+        "https://someuiux.ventrarocket.vn/r/footer-columns.json",
+        "https://someuiux.ventrarocket.vn/r/font-inter.json"
+      ],
+      "cssVars": {
+        "light": {
+          "radius": "0.375rem",
+          "background": "#ffffff",
+          "foreground": "#333333",
+          "card": "#ffffff",
+          "card-foreground": "#333333",
+          "popover": "#ffffff",
+          "popover-foreground": "#333333",
+          "primary": "#186df6",
+          "primary-foreground": "#ffffff",
+          "secondary": "#f3f4f6",
+          "secondary-foreground": "#4b5563",
+          "muted": "#f9fafb",
+          "muted-foreground": "#6b7280",
+          "accent": "#e0f2fe",
+          "accent-foreground": "#1e3a8a",
+          "destructive": "#e71010",
+          "border": "#e5e7eb",
+          "input": "#e5e7eb",
+          "ring": "#3b82f6",
+          "chart-1": "#3b82f6",
+          "chart-2": "#2563eb",
+          "chart-3": "#1d4ed8",
+          "chart-4": "#1e40af",
+          "chart-5": "#1e3a8a",
+          "sidebar": "#f9fafb",
+          "sidebar-foreground": "#333333",
+          "sidebar-primary": "#186df6",
+          "sidebar-primary-foreground": "#ffffff",
+          "sidebar-accent": "#e0f2fe",
+          "sidebar-accent-foreground": "#1e3a8a",
+          "sidebar-border": "#e5e7eb",
+          "sidebar-ring": "#3b82f6"
+        },
+        "dark": {
+          "background": "#171717",
+          "foreground": "#e5e5e5",
+          "card": "#262626",
+          "card-foreground": "#e5e5e5",
+          "popover": "#262626",
+          "popover-foreground": "#e5e5e5",
+          "primary": "#186df6",
+          "primary-foreground": "#ffffff",
+          "secondary": "#262626",
+          "secondary-foreground": "#e5e5e5",
+          "muted": "#1f1f1f",
+          "muted-foreground": "#a3a3a3",
+          "accent": "#1e3a8a",
+          "accent-foreground": "#bfdbfe",
+          "destructive": "#ef5d5d",
+          "border": "#404040",
+          "input": "#404040",
+          "ring": "#3b82f6",
+          "chart-1": "#60a5fa",
+          "chart-2": "#3b82f6",
+          "chart-3": "#2563eb",
+          "chart-4": "#1d4ed8",
+          "chart-5": "#1e40af",
+          "sidebar": "#171717",
+          "sidebar-foreground": "#e5e5e5",
+          "sidebar-primary": "#186df6",
+          "sidebar-primary-foreground": "#ffffff",
+          "sidebar-accent": "#1e3a8a",
+          "sidebar-accent-foreground": "#bfdbfe",
+          "sidebar-border": "#404040",
+          "sidebar-ring": "#3b82f6"
+        }
+      },
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/clear-launch/clear-launch-content.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/clear-launch/clear-launch-content.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/clear-launch/clear-launch-page.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/clear-launch/clear-launch-page.tsx"
+        }
+      ]
+    },
+    {
+      "name": "kit-clear-launch-items",
+      "type": "registry:block",
+      "title": "Clear Launch, without the theme",
+      "description": "A calm blue and white landing page for a product you can explain in one line. The pages and their items only, for a project that has a theme.",
+      "categories": [
+        "kit"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/site-header.json",
+        "https://someuiux.ventrarocket.vn/r/hero.json",
+        "https://someuiux.ventrarocket.vn/r/hero-globe.json",
+        "https://someuiux.ventrarocket.vn/r/dot-spotlight.json",
+        "https://someuiux.ventrarocket.vn/r/logo-cloud.json",
+        "https://someuiux.ventrarocket.vn/r/feature-grid.json",
+        "https://someuiux.ventrarocket.vn/r/bento-section.json",
+        "https://someuiux.ventrarocket.vn/r/stats-band.json",
+        "https://someuiux.ventrarocket.vn/r/testimonials.json",
+        "https://someuiux.ventrarocket.vn/r/pricing-plans.json",
+        "https://someuiux.ventrarocket.vn/r/faq-section.json",
+        "https://someuiux.ventrarocket.vn/r/cta-section.json",
+        "https://someuiux.ventrarocket.vn/r/footer-columns.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/clear-launch/clear-launch-content.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/clear-launch/clear-launch-content.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/clear-launch/clear-launch-page.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/clear-launch/clear-launch-page.tsx"
+        }
+      ]
     }
   ]
 }
