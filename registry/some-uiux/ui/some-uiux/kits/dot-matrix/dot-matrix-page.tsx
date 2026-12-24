@@ -60,7 +60,7 @@ export function DotMatrixPage() {
         <section id="load" className={SECTION}>
           <SectionHeading align="start" title="Everyone wants midnight" lead="Runs last week, by the hour they started. The busiest one took 26,000, and they still began on time." className="mb-10" />
           <DitherHeatmap rows={DAYS} columns={HOURS} values={LOAD} columnLabelEvery={6} cellHeight={36} snap label="Runs an hour, last week" color="var(--foreground)" className="max-sm:hidden" />
-          <DitherHeatmap rows={DAYS} columns={HOURS_BY_TWO} values={LOAD_BY_TWO} columnLabelEvery={3} cellHeight={36} snap label="Runs in two hours, last week" color="var(--foreground)" className="sm:hidden" />
+          <DitherHeatmap rows={DAYS} columns={HOURS_BY_TWO} values={LOAD_BY_TWO} columnLabelEvery={3} cellHeight={36} snap label="Runs an hour, last week, the busier hour of every two" color="var(--foreground)" className="sm:hidden" />
         </section>
 
         <section className={SECTION}>
