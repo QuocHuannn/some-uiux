@@ -1,6 +1,5 @@
 import { NextLink } from "@/components/docs/next-link";
-import { FOCUS } from "@/components/docs/gallery-controls";
-import { buttonClass } from "@/components/ui/some-uiux/button";
+import { FOCUS } from "@/components/landing/section";
 import type { SiteType } from "@/content/kits";
 import { cardOf, signedKits, SITE_TYPE_IDS, SITE_TYPES } from "@/lib/kits";
 import { REPO_URL, SITE_URL } from "@/lib/site";
@@ -42,7 +41,7 @@ export function StartPage({ type }: { type?: SiteType }) {
             <h2 className="text-[17px] font-semibold tracking-tight">No kit is published here yet</h2>
             <p className="max-w-[56ch] text-[14px] leading-relaxed text-muted-foreground">Each one has to pass its check first. Until then, the templates are whole sites you can copy today.</p>
           </div>
-          <NextLink href={TEMPLATES_HREF} className={buttonClass("primary", "md")}>
+          <NextLink href={TEMPLATES_HREF} className={cn("inline-flex h-10 items-center rounded-full bg-foreground px-4.5 text-[14px] font-medium text-background pointer-coarse:h-11", FOCUS)}>
             See the templates
           </NextLink>
         </div>

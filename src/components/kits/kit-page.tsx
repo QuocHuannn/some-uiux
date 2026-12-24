@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { FOCUS } from "@/components/docs/gallery-controls";
+import { FOCUS } from "@/components/landing/section";
 import { NextLink } from "@/components/docs/next-link";
 import { PAGES } from "@/content/index.generated";
 import type { Kit } from "@/content/kits";
