@@ -501,7 +501,7 @@ export function TypewriterTerminal({ script, title = "Terminal", cwd = "~", prom
               if (r.kind === "prompt")
                 return (
                   <div key={r.key} className={cn("break-all whitespace-pre-wrap", r.key !== "p0" && "mt-[0.5em]")}>
-                    <span className="text-[color:var(--su-code-type,var(--color-sky-700))] dark:text-[color:var(--su-code-type,var(--color-sky-300))]">{r.cwd}</span> <span className="text-[color:var(--su-code-string,var(--color-emerald-700))] dark:text-[color:var(--su-code-string,var(--color-emerald-400))]">{prompt}</span> <Command input={r.input} typed={r.typed} />
+                    <span className="text-sky-700 dark:text-sky-300">{r.cwd}</span> <span className="text-emerald-700 dark:text-emerald-400">{prompt}</span> <Command input={r.input} typed={r.typed} />
                     {r.caret && (
                       <span
                         className={cn(

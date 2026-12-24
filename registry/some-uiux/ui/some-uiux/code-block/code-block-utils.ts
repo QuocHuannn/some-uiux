@@ -230,15 +230,15 @@ export function tokenize(code: string, language?: string): CodeLines {
 /** Colours for each token kind. Tailwind palette steps picked for 4.5:1 text on the muted code surface in light and dark. */
 export const TOKEN_CLASS: Record<Exclude<TokenKind, "plain" | "inserted" | "deleted">, string> = {
   comment: "text-muted-foreground italic",
-  string: "text-[color:var(--su-code-string,var(--color-emerald-700))] dark:text-[color:var(--su-code-string,var(--color-emerald-300))]",
-  number: "text-[color:var(--su-code-number,var(--color-amber-700))] dark:text-[color:var(--su-code-number,var(--color-amber-300))]",
-  keyword: "text-[color:var(--su-code-keyword,var(--color-violet-700))] dark:text-[color:var(--su-code-keyword,var(--color-violet-300))]",
-  literal: "text-[color:var(--su-code-literal,var(--color-violet-700))] dark:text-[color:var(--su-code-literal,var(--color-violet-300))]",
-  type: "text-[color:var(--su-code-type,var(--color-sky-700))] dark:text-[color:var(--su-code-type,var(--color-sky-300))]",
-  function: "text-[color:var(--su-code-function,var(--color-blue-700))] dark:text-[color:var(--su-code-function,var(--color-blue-300))]",
-  tag: "text-[color:var(--su-code-tag,var(--color-rose-700))] dark:text-[color:var(--su-code-tag,var(--color-rose-300))]",
-  attr: "text-[color:var(--su-code-attr,var(--color-amber-800))] dark:text-[color:var(--su-code-attr,var(--color-amber-200))]",
-  variable: "text-[color:var(--su-code-variable,var(--color-teal-700))] dark:text-[color:var(--su-code-variable,var(--color-teal-300))]",
+  string: "text-emerald-700 dark:text-emerald-300",
+  number: "text-amber-700 dark:text-amber-300",
+  keyword: "text-violet-700 dark:text-violet-300",
+  literal: "text-violet-700 dark:text-violet-300",
+  type: "text-sky-700 dark:text-sky-300",
+  function: "text-blue-700 dark:text-blue-300",
+  tag: "text-rose-700 dark:text-rose-300",
+  attr: "text-amber-800 dark:text-amber-200",
+  variable: "text-teal-700 dark:text-teal-300",
 };
 
 /**
