@@ -28904,6 +28904,684 @@
           "target": "components/ui/some-uiux/kits/night-glow/night-glow-page.tsx"
         }
       ]
+    },
+    {
+      "name": "font-fraunces",
+      "type": "registry:font",
+      "title": "Fraunces",
+      "description": "Fraunces for headings, with Vietnamese.",
+      "categories": [
+        "font"
+      ],
+      "font": {
+        "family": "'Fraunces Variable', serif",
+        "provider": "google",
+        "import": "Fraunces",
+        "variable": "--font-heading",
+        "subsets": [
+          "latin",
+          "latin-ext",
+          "vietnamese"
+        ],
+        "dependency": "@fontsource-variable/fraunces"
+      }
+    },
+    {
+      "name": "kit-plain-docs",
+      "type": "registry:theme",
+      "title": "Plain Docs",
+      "description": "Black on white docs and help pages, with nothing between the reader and the answer. The pages, their items, the theme and its fonts, for a new project.",
+      "categories": [
+        "kit"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/site-header.json",
+        "https://someuiux.ventrarocket.vn/r/template-docs-site.json",
+        "https://someuiux.ventrarocket.vn/r/code-block.json",
+        "https://someuiux.ventrarocket.vn/r/toc-progress.json",
+        "https://someuiux.ventrarocket.vn/r/search-results.json",
+        "https://someuiux.ventrarocket.vn/r/footer-minimal.json",
+        "https://someuiux.ventrarocket.vn/r/help-center.json",
+        "https://someuiux.ventrarocket.vn/r/changelog-feed.json",
+        "https://someuiux.ventrarocket.vn/r/legal-page.json",
+        "https://someuiux.ventrarocket.vn/r/error-pages.json",
+        "https://someuiux.ventrarocket.vn/r/font-jetbrains-mono.json",
+        "https://someuiux.ventrarocket.vn/r/font-inter.json",
+        "https://someuiux.ventrarocket.vn/r/skill-style-kits.json"
+      ],
+      "cssVars": {
+        "light": {
+          "radius": "0.625rem",
+          "background": "oklch(1 0 0)",
+          "foreground": "oklch(0.145 0 0)",
+          "card": "oklch(1 0 0)",
+          "card-foreground": "oklch(0.145 0 0)",
+          "popover": "oklch(1 0 0)",
+          "popover-foreground": "oklch(0.145 0 0)",
+          "primary": "oklch(0.205 0 0)",
+          "primary-foreground": "oklch(0.985 0 0)",
+          "secondary": "oklch(0.97 0 0)",
+          "secondary-foreground": "oklch(0.205 0 0)",
+          "muted": "oklch(0.97 0 0)",
+          "muted-foreground": "oklch(0.52 0 0)",
+          "accent": "oklch(0.97 0 0)",
+          "accent-foreground": "oklch(0.205 0 0)",
+          "destructive": "oklch(0.577 0.245 27.325)",
+          "border": "oklch(0.922 0 0)",
+          "input": "oklch(0.922 0 0)",
+          "ring": "oklch(0.708 0 0)",
+          "chart-1": "oklch(0.585 0.2 277)",
+          "chart-2": "oklch(0.62 0 0)",
+          "chart-3": "oklch(0.66 0.14 160)",
+          "chart-4": "oklch(0.74 0.15 75)",
+          "chart-5": "oklch(0.62 0.19 20)",
+          "sidebar": "oklch(0.985 0 0)",
+          "sidebar-foreground": "oklch(0.145 0 0)",
+          "sidebar-primary": "oklch(0.205 0 0)",
+          "sidebar-primary-foreground": "oklch(0.985 0 0)",
+          "sidebar-accent": "oklch(0.97 0 0)",
+          "sidebar-accent-foreground": "oklch(0.205 0 0)",
+          "sidebar-border": "oklch(0.922 0 0)",
+          "sidebar-ring": "oklch(0.708 0 0)"
+        },
+        "dark": {
+          "background": "oklch(0.145 0 0)",
+          "foreground": "oklch(0.985 0 0)",
+          "card": "oklch(0.187 0 0)",
+          "card-foreground": "oklch(0.985 0 0)",
+          "popover": "oklch(0.187 0 0)",
+          "popover-foreground": "oklch(0.985 0 0)",
+          "primary": "oklch(0.922 0 0)",
+          "primary-foreground": "oklch(0.205 0 0)",
+          "secondary": "oklch(0.269 0 0)",
+          "secondary-foreground": "oklch(0.985 0 0)",
+          "muted": "oklch(0.269 0 0)",
+          "muted-foreground": "oklch(0.708 0 0)",
+          "accent": "oklch(0.269 0 0)",
+          "accent-foreground": "oklch(0.985 0 0)",
+          "destructive": "oklch(0.704 0.191 22.216)",
+          "border": "oklch(1 0 0 / 10%)",
+          "input": "oklch(1 0 0 / 15%)",
+          "ring": "oklch(0.556 0 0)",
+          "chart-1": "oklch(0.585 0.2 277)",
+          "chart-2": "oklch(0.62 0 0)",
+          "chart-3": "oklch(0.66 0.14 160)",
+          "chart-4": "oklch(0.74 0.15 75)",
+          "chart-5": "oklch(0.62 0.19 20)",
+          "sidebar": "oklch(0.205 0 0)",
+          "sidebar-foreground": "oklch(0.985 0 0)",
+          "sidebar-primary": "oklch(0.488 0.243 264.376)",
+          "sidebar-primary-foreground": "oklch(0.985 0 0)",
+          "sidebar-accent": "oklch(0.269 0 0)",
+          "sidebar-accent-foreground": "oklch(0.985 0 0)",
+          "sidebar-border": "oklch(1 0 0 / 10%)",
+          "sidebar-ring": "oklch(0.556 0 0)"
+        }
+      },
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/plain-docs/plain-docs-content.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/plain-docs/plain-docs-content.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/plain-docs/plain-docs-frame.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/plain-docs/plain-docs-frame.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/plain-docs/plain-docs-help.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/plain-docs/plain-docs-help.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/plain-docs/plain-docs-page.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/plain-docs/plain-docs-page.tsx"
+        }
+      ]
+    },
+    {
+      "name": "kit-plain-docs-items",
+      "type": "registry:block",
+      "title": "Plain Docs, without the theme",
+      "description": "Black on white docs and help pages, with nothing between the reader and the answer. The pages and their items only, for a project that has a theme.",
+      "categories": [
+        "kit"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/site-header.json",
+        "https://someuiux.ventrarocket.vn/r/template-docs-site.json",
+        "https://someuiux.ventrarocket.vn/r/code-block.json",
+        "https://someuiux.ventrarocket.vn/r/toc-progress.json",
+        "https://someuiux.ventrarocket.vn/r/search-results.json",
+        "https://someuiux.ventrarocket.vn/r/footer-minimal.json",
+        "https://someuiux.ventrarocket.vn/r/help-center.json",
+        "https://someuiux.ventrarocket.vn/r/changelog-feed.json",
+        "https://someuiux.ventrarocket.vn/r/legal-page.json",
+        "https://someuiux.ventrarocket.vn/r/error-pages.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/plain-docs/plain-docs-content.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/plain-docs/plain-docs-content.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/plain-docs/plain-docs-frame.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/plain-docs/plain-docs-frame.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/plain-docs/plain-docs-help.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/plain-docs/plain-docs-help.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/plain-docs/plain-docs-page.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/plain-docs/plain-docs-page.tsx"
+        }
+      ]
+    },
+    {
+      "name": "kit-corner-shop",
+      "type": "registry:theme",
+      "title": "Corner Shop",
+      "description": "A small shop in sage and paper, with a serif that sounds like a person. The pages, their items, the theme and its fonts, for a new project.",
+      "categories": [
+        "kit"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/site-header.json",
+        "https://someuiux.ventrarocket.vn/r/quantity-morph.json",
+        "https://someuiux.ventrarocket.vn/r/product-gallery.json",
+        "https://someuiux.ventrarocket.vn/r/cart-fly.json",
+        "https://someuiux.ventrarocket.vn/r/rating.json",
+        "https://someuiux.ventrarocket.vn/r/newsletter.json",
+        "https://someuiux.ventrarocket.vn/r/footer-columns.json",
+        "https://someuiux.ventrarocket.vn/r/payment-form.json",
+        "https://someuiux.ventrarocket.vn/r/order-summary.json",
+        "https://someuiux.ventrarocket.vn/r/delivery-tracker.json",
+        "https://someuiux.ventrarocket.vn/r/receipt-card.json",
+        "https://someuiux.ventrarocket.vn/r/font-fraunces.json",
+        "https://someuiux.ventrarocket.vn/r/font-inter.json",
+        "https://someuiux.ventrarocket.vn/r/skill-style-kits.json"
+      ],
+      "cssVars": {
+        "light": {
+          "radius": "0.35rem",
+          "background": "#f8f7f4",
+          "foreground": "#1a1f2e",
+          "card": "#ffffff",
+          "card-foreground": "#1a1f2e",
+          "popover": "#ffffff",
+          "popover-foreground": "#1a1f2e",
+          "primary": "#67776d",
+          "primary-foreground": "#ffffff",
+          "secondary": "#ced4bf",
+          "secondary-foreground": "#1a1f2e",
+          "muted": "#e8e6e1",
+          "muted-foreground": "#5f646e",
+          "accent": "#bfc9bb",
+          "accent-foreground": "#1a1f2e",
+          "destructive": "#c73e3a",
+          "border": "#e8e6e1",
+          "input": "#ffffff",
+          "ring": "#7c9082",
+          "chart-1": "#7c9082",
+          "chart-2": "#a0aa88",
+          "chart-3": "#8b9d83",
+          "chart-4": "#6b7280",
+          "chart-5": "#e8e6e1",
+          "sidebar": "#fafaf8",
+          "sidebar-foreground": "#1a1f2e",
+          "sidebar-primary": "#67776d",
+          "sidebar-primary-foreground": "#ffffff",
+          "sidebar-accent": "#e8e6e1",
+          "sidebar-accent-foreground": "#1a1f2e",
+          "sidebar-border": "#e8e6e1",
+          "sidebar-ring": "#7c9082"
+        },
+        "dark": {
+          "background": "#0a0a0a",
+          "foreground": "#f5f5f5",
+          "card": "#121212",
+          "card-foreground": "#f5f5f5",
+          "popover": "#121212",
+          "popover-foreground": "#f5f5f5",
+          "primary": "#7c9082",
+          "primary-foreground": "#000000",
+          "secondary": "#1a1a1a",
+          "secondary-foreground": "#f5f5f5",
+          "muted": "#1a1a1a",
+          "muted-foreground": "#a0a0a0",
+          "accent": "#36443a",
+          "accent-foreground": "#f5f5f5",
+          "destructive": "#ef4444",
+          "border": "#2a2a2a",
+          "input": "#121212",
+          "ring": "#7c9082",
+          "chart-1": "#7c9082",
+          "chart-2": "#a0aa88",
+          "chart-3": "#8b9d83",
+          "chart-4": "#6b7280",
+          "chart-5": "#5a6b5e",
+          "sidebar": "#0f0f0f",
+          "sidebar-foreground": "#f5f5f5",
+          "sidebar-primary": "#67776d",
+          "sidebar-primary-foreground": "#ffffff",
+          "sidebar-accent": "#1a1a1a",
+          "sidebar-accent-foreground": "#f5f5f5",
+          "sidebar-border": "#2a2a2a",
+          "sidebar-ring": "#7c9082"
+        }
+      },
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/corner-shop/corner-shop-checkout.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/corner-shop/corner-shop-checkout.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/corner-shop/corner-shop-content.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/corner-shop/corner-shop-content.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/corner-shop/corner-shop-frame.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/corner-shop/corner-shop-frame.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/corner-shop/corner-shop-order.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/corner-shop/corner-shop-order.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/corner-shop/corner-shop-page.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/corner-shop/corner-shop-page.tsx"
+        }
+      ]
+    },
+    {
+      "name": "kit-corner-shop-items",
+      "type": "registry:block",
+      "title": "Corner Shop, without the theme",
+      "description": "A small shop in sage and paper, with a serif that sounds like a person. The pages and their items only, for a project that has a theme.",
+      "categories": [
+        "kit"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/site-header.json",
+        "https://someuiux.ventrarocket.vn/r/quantity-morph.json",
+        "https://someuiux.ventrarocket.vn/r/product-gallery.json",
+        "https://someuiux.ventrarocket.vn/r/cart-fly.json",
+        "https://someuiux.ventrarocket.vn/r/rating.json",
+        "https://someuiux.ventrarocket.vn/r/newsletter.json",
+        "https://someuiux.ventrarocket.vn/r/footer-columns.json",
+        "https://someuiux.ventrarocket.vn/r/payment-form.json",
+        "https://someuiux.ventrarocket.vn/r/order-summary.json",
+        "https://someuiux.ventrarocket.vn/r/delivery-tracker.json",
+        "https://someuiux.ventrarocket.vn/r/receipt-card.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/corner-shop/corner-shop-checkout.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/corner-shop/corner-shop-checkout.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/corner-shop/corner-shop-content.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/corner-shop/corner-shop-content.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/corner-shop/corner-shop-frame.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/corner-shop/corner-shop-frame.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/corner-shop/corner-shop-order.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/corner-shop/corner-shop-order.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/corner-shop/corner-shop-page.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/corner-shop/corner-shop-page.tsx"
+        }
+      ]
+    },
+    {
+      "name": "font-archivo",
+      "type": "registry:font",
+      "title": "Archivo",
+      "description": "Archivo for headings, with Vietnamese.",
+      "categories": [
+        "font"
+      ],
+      "font": {
+        "family": "'Archivo Variable', sans-serif",
+        "provider": "google",
+        "import": "Archivo",
+        "variable": "--font-heading",
+        "subsets": [
+          "latin",
+          "latin-ext",
+          "vietnamese"
+        ],
+        "dependency": "@fontsource-variable/archivo"
+      }
+    },
+    {
+      "name": "font-nunito",
+      "type": "registry:font",
+      "title": "Nunito",
+      "description": "Nunito for body text, with Vietnamese.",
+      "categories": [
+        "font"
+      ],
+      "font": {
+        "family": "'Nunito Variable', sans-serif",
+        "provider": "google",
+        "import": "Nunito",
+        "variable": "--font-sans",
+        "subsets": [
+          "latin",
+          "latin-ext",
+          "vietnamese"
+        ],
+        "dependency": "@fontsource-variable/nunito"
+      }
+    },
+    {
+      "name": "kit-studio-wall",
+      "type": "registry:theme",
+      "title": "Studio Wall",
+      "description": "Big type, square corners and one red, for people whose pictures do the talking. The pages, their items, the theme and its fonts, for a new project.",
+      "categories": [
+        "kit"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/site-header.json",
+        "https://someuiux.ventrarocket.vn/r/display-heading.json",
+        "https://someuiux.ventrarocket.vn/r/image-trail.json",
+        "https://someuiux.ventrarocket.vn/r/lightbox.json",
+        "https://someuiux.ventrarocket.vn/r/media-between-text.json",
+        "https://someuiux.ventrarocket.vn/r/case-studies.json",
+        "https://someuiux.ventrarocket.vn/r/infinite-moodboard.json",
+        "https://someuiux.ventrarocket.vn/r/team-grid.json",
+        "https://someuiux.ventrarocket.vn/r/contact-section.json",
+        "https://someuiux.ventrarocket.vn/r/footer-wordmark.json",
+        "https://someuiux.ventrarocket.vn/r/photo-grid.json",
+        "https://someuiux.ventrarocket.vn/r/manifesto-scroll.json",
+        "https://someuiux.ventrarocket.vn/r/font-archivo.json",
+        "https://someuiux.ventrarocket.vn/r/font-inter.json",
+        "https://someuiux.ventrarocket.vn/r/skill-style-kits.json"
+      ],
+      "cssVars": {
+        "light": {
+          "radius": "0rem",
+          "background": "#ffffff",
+          "foreground": "#111111",
+          "card": "#ffffff",
+          "card-foreground": "#111111",
+          "popover": "#ffffff",
+          "popover-foreground": "#111111",
+          "primary": "#d7000f",
+          "primary-foreground": "#ffffff",
+          "secondary": "#f0f0f0",
+          "secondary-foreground": "#111111",
+          "muted": "#f2f2f2",
+          "muted-foreground": "#555555",
+          "accent": "#ebebeb",
+          "accent-foreground": "#111111",
+          "destructive": "#9e0010",
+          "border": "#d6d6d6",
+          "input": "#9a9a9a",
+          "ring": "#111111",
+          "chart-1": "#e30613",
+          "chart-2": "#111111",
+          "chart-3": "#555555",
+          "chart-4": "#8c8c8c",
+          "chart-5": "#a30410",
+          "sidebar": "#f5f5f5",
+          "sidebar-foreground": "#111111",
+          "sidebar-primary": "#111111",
+          "sidebar-primary-foreground": "#ffffff",
+          "sidebar-accent": "#e4e4e4",
+          "sidebar-accent-foreground": "#111111",
+          "sidebar-border": "#d6d6d6",
+          "sidebar-ring": "#111111"
+        },
+        "dark": {
+          "background": "#0d0d0d",
+          "foreground": "#f5f5f5",
+          "card": "#161616",
+          "card-foreground": "#f5f5f5",
+          "popover": "#181818",
+          "popover-foreground": "#f5f5f5",
+          "primary": "#ff4a3d",
+          "primary-foreground": "#0d0d0d",
+          "secondary": "#262626",
+          "secondary-foreground": "#f5f5f5",
+          "muted": "#1f1f1f",
+          "muted-foreground": "#a3a3a3",
+          "accent": "#2a2a2a",
+          "accent-foreground": "#f5f5f5",
+          "destructive": "#ff8a80",
+          "border": "#333333",
+          "input": "#5a5a5a",
+          "ring": "#f5f5f5",
+          "chart-1": "#ff4a3d",
+          "chart-2": "#f5f5f5",
+          "chart-3": "#bdbdbd",
+          "chart-4": "#8c8c8c",
+          "chart-5": "#ffb0a8",
+          "sidebar": "#0d0d0d",
+          "sidebar-foreground": "#f5f5f5",
+          "sidebar-primary": "#f5f5f5",
+          "sidebar-primary-foreground": "#0d0d0d",
+          "sidebar-accent": "#262626",
+          "sidebar-accent-foreground": "#f5f5f5",
+          "sidebar-border": "#2a2a2a",
+          "sidebar-ring": "#f5f5f5"
+        }
+      },
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/studio-wall/studio-wall-content.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/studio-wall/studio-wall-content.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/studio-wall/studio-wall-page.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/studio-wall/studio-wall-page.tsx"
+        }
+      ]
+    },
+    {
+      "name": "kit-studio-wall-items",
+      "type": "registry:block",
+      "title": "Studio Wall, without the theme",
+      "description": "Big type, square corners and one red, for people whose pictures do the talking. The pages and their items only, for a project that has a theme.",
+      "categories": [
+        "kit"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/site-header.json",
+        "https://someuiux.ventrarocket.vn/r/display-heading.json",
+        "https://someuiux.ventrarocket.vn/r/image-trail.json",
+        "https://someuiux.ventrarocket.vn/r/lightbox.json",
+        "https://someuiux.ventrarocket.vn/r/media-between-text.json",
+        "https://someuiux.ventrarocket.vn/r/case-studies.json",
+        "https://someuiux.ventrarocket.vn/r/infinite-moodboard.json",
+        "https://someuiux.ventrarocket.vn/r/team-grid.json",
+        "https://someuiux.ventrarocket.vn/r/contact-section.json",
+        "https://someuiux.ventrarocket.vn/r/footer-wordmark.json",
+        "https://someuiux.ventrarocket.vn/r/photo-grid.json",
+        "https://someuiux.ventrarocket.vn/r/manifesto-scroll.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/studio-wall/studio-wall-content.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/studio-wall/studio-wall-content.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/studio-wall/studio-wall-page.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/studio-wall/studio-wall-page.tsx"
+        }
+      ]
+    },
+    {
+      "name": "kit-streak-club",
+      "type": "registry:theme",
+      "title": "Streak Club",
+      "description": "Soft, round and a little silly, for something people should come back to tomorrow. The pages, their items, the theme and its fonts, for a new project.",
+      "categories": [
+        "kit"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/site-header.json",
+        "https://someuiux.ventrarocket.vn/r/hero.json",
+        "https://someuiux.ventrarocket.vn/r/ai-mascot.json",
+        "https://someuiux.ventrarocket.vn/r/quiz-player.json",
+        "https://someuiux.ventrarocket.vn/r/streak-card.json",
+        "https://someuiux.ventrarocket.vn/r/leaderboard-rankings.json",
+        "https://someuiux.ventrarocket.vn/r/tap-coin.json",
+        "https://someuiux.ventrarocket.vn/r/points-levels-timeline.json",
+        "https://someuiux.ventrarocket.vn/r/student-progress.json",
+        "https://someuiux.ventrarocket.vn/r/milestone-grid.json",
+        "https://someuiux.ventrarocket.vn/r/comment.json",
+        "https://someuiux.ventrarocket.vn/r/poll-results.json",
+        "https://someuiux.ventrarocket.vn/r/cta-section.json",
+        "https://someuiux.ventrarocket.vn/r/footer-minimal.json",
+        "https://someuiux.ventrarocket.vn/r/font-nunito.json",
+        "https://someuiux.ventrarocket.vn/r/skill-style-kits.json"
+      ],
+      "cssVars": {
+        "light": {
+          "radius": "1.25rem",
+          "background": "#f5eefa",
+          "foreground": "#3b2c4a",
+          "card": "#fffaf6",
+          "card-foreground": "#3b2c4a",
+          "popover": "#fffdfa",
+          "popover-foreground": "#3b2c4a",
+          "primary": "#7650b8",
+          "primary-foreground": "#ffffff",
+          "secondary": "#ffe3d1",
+          "secondary-foreground": "#5a3a24",
+          "muted": "#eee3f5",
+          "muted-foreground": "#66567a",
+          "accent": "#d8f2e6",
+          "accent-foreground": "#1f5a45",
+          "destructive": "#b8304a",
+          "border": "#e5d8ee",
+          "input": "#dccbe8",
+          "ring": "#8a68cc",
+          "chart-1": "#8b6cd1",
+          "chart-2": "#d8693a",
+          "chart-3": "#2e8f69",
+          "chart-4": "#d44d72",
+          "chart-5": "#3b82c4",
+          "sidebar": "#efe5f7",
+          "sidebar-foreground": "#3b2c4a",
+          "sidebar-primary": "#7650b8",
+          "sidebar-primary-foreground": "#ffffff",
+          "sidebar-accent": "#e2d3f0",
+          "sidebar-accent-foreground": "#3b2c4a",
+          "sidebar-border": "#e0d0ec",
+          "sidebar-ring": "#8a68cc"
+        },
+        "dark": {
+          "background": "#211a2a",
+          "foreground": "#f3eaf9",
+          "card": "#2c2337",
+          "card-foreground": "#f3eaf9",
+          "popover": "#30263c",
+          "popover-foreground": "#f3eaf9",
+          "primary": "#c4a9f5",
+          "primary-foreground": "#24163a",
+          "secondary": "#3c3447",
+          "secondary-foreground": "#f3eaf9",
+          "muted": "#33283f",
+          "muted-foreground": "#b9a9c7",
+          "accent": "#1e3c32",
+          "accent-foreground": "#c9f0de",
+          "destructive": "#f2879a",
+          "border": "#3d3149",
+          "input": "#4a3c56",
+          "ring": "#b195ea",
+          "chart-1": "#b69af0",
+          "chart-2": "#f7a985",
+          "chart-3": "#6fcca5",
+          "chart-4": "#f08da4",
+          "chart-5": "#8ab8ec",
+          "sidebar": "#1c1624",
+          "sidebar-foreground": "#f3eaf9",
+          "sidebar-primary": "#c4a9f5",
+          "sidebar-primary-foreground": "#24163a",
+          "sidebar-accent": "#352a42",
+          "sidebar-accent-foreground": "#f3eaf9",
+          "sidebar-border": "#33283f",
+          "sidebar-ring": "#b195ea"
+        }
+      },
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/streak-club/streak-club-content.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/streak-club/streak-club-content.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/streak-club/streak-club-page.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/streak-club/streak-club-page.tsx"
+        }
+      ]
+    },
+    {
+      "name": "kit-streak-club-items",
+      "type": "registry:block",
+      "title": "Streak Club, without the theme",
+      "description": "Soft, round and a little silly, for something people should come back to tomorrow. The pages and their items only, for a project that has a theme.",
+      "categories": [
+        "kit"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/site-header.json",
+        "https://someuiux.ventrarocket.vn/r/hero.json",
+        "https://someuiux.ventrarocket.vn/r/ai-mascot.json",
+        "https://someuiux.ventrarocket.vn/r/quiz-player.json",
+        "https://someuiux.ventrarocket.vn/r/streak-card.json",
+        "https://someuiux.ventrarocket.vn/r/leaderboard-rankings.json",
+        "https://someuiux.ventrarocket.vn/r/tap-coin.json",
+        "https://someuiux.ventrarocket.vn/r/points-levels-timeline.json",
+        "https://someuiux.ventrarocket.vn/r/student-progress.json",
+        "https://someuiux.ventrarocket.vn/r/milestone-grid.json",
+        "https://someuiux.ventrarocket.vn/r/comment.json",
+        "https://someuiux.ventrarocket.vn/r/poll-results.json",
+        "https://someuiux.ventrarocket.vn/r/cta-section.json",
+        "https://someuiux.ventrarocket.vn/r/footer-minimal.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/streak-club/streak-club-content.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/streak-club/streak-club-content.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/streak-club/streak-club-page.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/streak-club/streak-club-page.tsx"
+        }
+      ]
     }
   ]
 }
