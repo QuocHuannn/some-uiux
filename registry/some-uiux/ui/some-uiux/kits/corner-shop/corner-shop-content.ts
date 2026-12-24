@@ -42,8 +42,8 @@ export const PRODUCTS: Product[] = [
   { id: "twist", name: "Twist lamp", note: "Pleated porcelain", price: 7400, image: lamp("ripple") },
   { id: "coral", name: "Coral lamp", note: "Fired clay on an iron foot", price: 9600, image: lamp("coral") },
   { id: "dune", name: "Dune pendant", note: "Carved ash, 40 cm", price: 11000, image: lamp("dune") },
-  { id: "fold", name: "Fold pendant", note: "Linen paper, packs flat", price: 5400, image: lamp("fold") },
-  { id: "tide", name: "Tide pendant", note: "Ribbed clay, slate blue", price: 9200, image: lamp("tide"), left: 1 },
+  { id: "fold", name: "Fold pendant", note: "Linen paper, packs flat", price: 5400, image: lamp("fold"), left: 1 },
+  { id: "bulb", name: "Spiral bulb", note: "Dims to candlelight", price: 1400, image: lamp("globe-bulb") },
   { id: "comb", name: "Honeycomb lamp", note: "Cherry wood, cut by hand", price: 12800, image: lamp("lattice") },
 ];
 
