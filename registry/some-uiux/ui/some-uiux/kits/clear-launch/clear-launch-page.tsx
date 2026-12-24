@@ -112,7 +112,7 @@ export function ClearLaunchPage() {
         <Testimonials title="Fewer surprises" items={QUOTES} className={SPACE} />
         <section id="pricing" className={cn("mx-auto flex max-w-6xl scroll-mt-16 flex-col gap-10 px-4 sm:px-6", SPACE)}>
           <SectionHeading title="One price for the whole team" lead="Every plan has unlimited people. Stop whenever you like." />
-          <PricingPlans plans={PLANS} accent="var(--primary)" ctaSize="lg" />
+          <PricingPlans plans={PLANS} accent="var(--primary)" ctaSize="lg" className="dark:[&_h3+span]:text-foreground" />
         </section>
         <div id="questions" className="scroll-mt-16">
           <FaqSection title="Before you start" items={QUESTIONS} search={false} contact={false} className={SPACE} />

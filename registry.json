@@ -24399,6 +24399,7 @@
       "description": "A full-screen hero where slow aurora curtains rise behind the headline and light the rim of a glass product window; inside, a live invoice inbox reads each new bill with a progress line, then books it to a budget with its purchase order, approver and reasons, and visitors send more from the secondary action or a single key.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
         "https://someuiux.ventrarocket.vn/r/motion.json",
         "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
         "https://someuiux.ventrarocket.vn/r/kbd.json",
@@ -28384,6 +28385,530 @@
           "path": "registry/some-uiux/ui/some-uiux/kits/clear-launch/clear-launch-page.tsx",
           "type": "registry:component",
           "target": "components/ui/some-uiux/kits/clear-launch/clear-launch-page.tsx"
+        }
+      ]
+    },
+    {
+      "name": "font-jetbrains-mono",
+      "type": "registry:font",
+      "title": "JetBrains Mono",
+      "description": "JetBrains Mono for code, with Vietnamese.",
+      "categories": [
+        "font"
+      ],
+      "font": {
+        "family": "'JetBrains Mono Variable', monospace",
+        "provider": "google",
+        "import": "JetBrains_Mono",
+        "variable": "--font-mono",
+        "subsets": [
+          "latin",
+          "latin-ext",
+          "vietnamese"
+        ],
+        "dependency": "@fontsource-variable/jetbrains-mono"
+      }
+    },
+    {
+      "name": "kit-back-office",
+      "type": "registry:theme",
+      "title": "Back Office",
+      "description": "A grey, dense admin that people can work in all day. The pages, their items, the theme and its fonts, for a new project.",
+      "categories": [
+        "kit"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/app-shell.json",
+        "https://someuiux.ventrarocket.vn/r/command-menu.json",
+        "https://someuiux.ventrarocket.vn/r/annunciator.json",
+        "https://someuiux.ventrarocket.vn/r/data-table.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json",
+        "https://someuiux.ventrarocket.vn/r/settings-layout.json",
+        "https://someuiux.ventrarocket.vn/r/toggle-lever.json",
+        "https://someuiux.ventrarocket.vn/r/font-jetbrains-mono.json",
+        "https://someuiux.ventrarocket.vn/r/font-inter.json",
+        "https://someuiux.ventrarocket.vn/r/skill-style-kits.json"
+      ],
+      "cssVars": {
+        "light": {
+          "radius": "0.35rem",
+          "background": "#f0f0f0",
+          "foreground": "#333333",
+          "card": "#f5f5f5",
+          "card-foreground": "#333333",
+          "popover": "#f5f5f5",
+          "popover-foreground": "#333333",
+          "primary": "#606060",
+          "primary-foreground": "#ffffff",
+          "secondary": "#e0e0e0",
+          "secondary-foreground": "#333333",
+          "muted": "#d9d9d9",
+          "muted-foreground": "#5d5d5d",
+          "accent": "#c0c0c0",
+          "accent-foreground": "#333333",
+          "destructive": "#c83232",
+          "border": "#d0d0d0",
+          "input": "#e0e0e0",
+          "ring": "#606060",
+          "chart-1": "#606060",
+          "chart-2": "#476666",
+          "chart-3": "#909090",
+          "chart-4": "#a8a8a8",
+          "chart-5": "#c0c0c0",
+          "sidebar": "#eaeaea",
+          "sidebar-foreground": "#333333",
+          "sidebar-primary": "#606060",
+          "sidebar-primary-foreground": "#ffffff",
+          "sidebar-accent": "#c0c0c0",
+          "sidebar-accent-foreground": "#333333",
+          "sidebar-border": "#d0d0d0",
+          "sidebar-ring": "#606060"
+        },
+        "dark": {
+          "background": "#1a1a1a",
+          "foreground": "#d9d9d9",
+          "card": "#202020",
+          "card-foreground": "#d9d9d9",
+          "popover": "#202020",
+          "popover-foreground": "#d9d9d9",
+          "primary": "#a0a0a0",
+          "primary-foreground": "#1a1a1a",
+          "secondary": "#303030",
+          "secondary-foreground": "#d9d9d9",
+          "muted": "#2a2a2a",
+          "muted-foreground": "#929292",
+          "accent": "#404040",
+          "accent-foreground": "#d9d9d9",
+          "destructive": "#e06666",
+          "border": "#353535",
+          "input": "#303030",
+          "ring": "#a0a0a0",
+          "chart-1": "#a0a0a0",
+          "chart-2": "#7e9ca0",
+          "chart-3": "#707070",
+          "chart-4": "#585858",
+          "chart-5": "#404040",
+          "sidebar": "#1f1f1f",
+          "sidebar-foreground": "#d9d9d9",
+          "sidebar-primary": "#a0a0a0",
+          "sidebar-primary-foreground": "#1a1a1a",
+          "sidebar-accent": "#404040",
+          "sidebar-accent-foreground": "#d9d9d9",
+          "sidebar-border": "#353535",
+          "sidebar-ring": "#a0a0a0"
+        }
+      },
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/back-office/back-office-content.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/back-office/back-office-content.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/back-office/back-office-frame.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/back-office/back-office-frame.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/back-office/back-office-page.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/back-office/back-office-page.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/back-office/back-office-records.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/back-office/back-office-records.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/back-office/back-office-settings.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/back-office/back-office-settings.tsx"
+        }
+      ]
+    },
+    {
+      "name": "kit-back-office-items",
+      "type": "registry:block",
+      "title": "Back Office, without the theme",
+      "description": "A grey, dense admin that people can work in all day. The pages and their items only, for a project that has a theme.",
+      "categories": [
+        "kit"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/app-shell.json",
+        "https://someuiux.ventrarocket.vn/r/command-menu.json",
+        "https://someuiux.ventrarocket.vn/r/annunciator.json",
+        "https://someuiux.ventrarocket.vn/r/data-table.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json",
+        "https://someuiux.ventrarocket.vn/r/settings-layout.json",
+        "https://someuiux.ventrarocket.vn/r/toggle-lever.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/back-office/back-office-content.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/back-office/back-office-content.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/back-office/back-office-frame.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/back-office/back-office-frame.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/back-office/back-office-page.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/back-office/back-office-page.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/back-office/back-office-records.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/back-office/back-office-records.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/back-office/back-office-settings.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/back-office/back-office-settings.tsx"
+        }
+      ]
+    },
+    {
+      "name": "font-jetbrains-mono-heading",
+      "type": "registry:font",
+      "title": "JetBrains Mono",
+      "description": "JetBrains Mono for headings, with Vietnamese.",
+      "categories": [
+        "font"
+      ],
+      "font": {
+        "family": "'JetBrains Mono Variable', monospace",
+        "provider": "google",
+        "import": "JetBrains_Mono",
+        "variable": "--font-heading",
+        "subsets": [
+          "latin",
+          "latin-ext",
+          "vietnamese"
+        ],
+        "dependency": "@fontsource-variable/jetbrains-mono"
+      }
+    },
+    {
+      "name": "kit-dot-matrix",
+      "type": "registry:theme",
+      "title": "Dot Matrix",
+      "description": "Mono type and dithered greys for a developer tool or an API. The pages, their items, the theme and its fonts, for a new project.",
+      "categories": [
+        "kit"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/site-header.json",
+        "https://someuiux.ventrarocket.vn/r/dither-wave.json",
+        "https://someuiux.ventrarocket.vn/r/split-flap-text.json",
+        "https://someuiux.ventrarocket.vn/r/sdk-quickstart.json",
+        "https://someuiux.ventrarocket.vn/r/code-block.json",
+        "https://someuiux.ventrarocket.vn/r/typewriter-terminal.json",
+        "https://someuiux.ventrarocket.vn/r/feature-grid.json",
+        "https://someuiux.ventrarocket.vn/r/dither-heatmap.json",
+        "https://someuiux.ventrarocket.vn/r/pricing-plans.json",
+        "https://someuiux.ventrarocket.vn/r/faq-section.json",
+        "https://someuiux.ventrarocket.vn/r/footer-status.json",
+        "https://someuiux.ventrarocket.vn/r/font-jetbrains-mono.json",
+        "https://someuiux.ventrarocket.vn/r/font-jetbrains-mono-heading.json",
+        "https://someuiux.ventrarocket.vn/r/font-inter.json",
+        "https://someuiux.ventrarocket.vn/r/skill-style-kits.json"
+      ],
+      "cssVars": {
+        "light": {
+          "radius": "0.35rem",
+          "background": "#f0f0f0",
+          "foreground": "#333333",
+          "card": "#f5f5f5",
+          "card-foreground": "#333333",
+          "popover": "#f5f5f5",
+          "popover-foreground": "#333333",
+          "primary": "#606060",
+          "primary-foreground": "#ffffff",
+          "secondary": "#e0e0e0",
+          "secondary-foreground": "#333333",
+          "muted": "#d9d9d9",
+          "muted-foreground": "#5d5d5d",
+          "accent": "#c0c0c0",
+          "accent-foreground": "#333333",
+          "destructive": "#c83232",
+          "border": "#d0d0d0",
+          "input": "#e0e0e0",
+          "ring": "#606060",
+          "chart-1": "#606060",
+          "chart-2": "#476666",
+          "chart-3": "#909090",
+          "chart-4": "#a8a8a8",
+          "chart-5": "#c0c0c0",
+          "sidebar": "#eaeaea",
+          "sidebar-foreground": "#333333",
+          "sidebar-primary": "#606060",
+          "sidebar-primary-foreground": "#ffffff",
+          "sidebar-accent": "#c0c0c0",
+          "sidebar-accent-foreground": "#333333",
+          "sidebar-border": "#d0d0d0",
+          "sidebar-ring": "#606060",
+          "su-code-string": "var(--muted-foreground)",
+          "su-code-number": "var(--muted-foreground)",
+          "su-code-attr": "var(--foreground)",
+          "su-code-keyword": "var(--foreground)",
+          "su-code-literal": "var(--muted-foreground)",
+          "su-code-type": "var(--foreground)",
+          "su-code-function": "var(--foreground)",
+          "su-code-tag": "var(--foreground)",
+          "su-code-variable": "var(--foreground)"
+        },
+        "dark": {
+          "background": "#1a1a1a",
+          "foreground": "#d9d9d9",
+          "card": "#202020",
+          "card-foreground": "#d9d9d9",
+          "popover": "#202020",
+          "popover-foreground": "#d9d9d9",
+          "primary": "#a0a0a0",
+          "primary-foreground": "#1a1a1a",
+          "secondary": "#303030",
+          "secondary-foreground": "#d9d9d9",
+          "muted": "#2a2a2a",
+          "muted-foreground": "#929292",
+          "accent": "#404040",
+          "accent-foreground": "#d9d9d9",
+          "destructive": "#e06666",
+          "border": "#353535",
+          "input": "#303030",
+          "ring": "#a0a0a0",
+          "chart-1": "#a0a0a0",
+          "chart-2": "#7e9ca0",
+          "chart-3": "#707070",
+          "chart-4": "#585858",
+          "chart-5": "#404040",
+          "sidebar": "#1f1f1f",
+          "sidebar-foreground": "#d9d9d9",
+          "sidebar-primary": "#a0a0a0",
+          "sidebar-primary-foreground": "#1a1a1a",
+          "sidebar-accent": "#404040",
+          "sidebar-accent-foreground": "#d9d9d9",
+          "sidebar-border": "#353535",
+          "sidebar-ring": "#a0a0a0",
+          "su-code-string": "var(--muted-foreground)",
+          "su-code-number": "var(--muted-foreground)",
+          "su-code-attr": "var(--foreground)",
+          "su-code-keyword": "var(--foreground)",
+          "su-code-literal": "var(--muted-foreground)",
+          "su-code-type": "var(--foreground)",
+          "su-code-function": "var(--foreground)",
+          "su-code-tag": "var(--foreground)",
+          "su-code-variable": "var(--foreground)"
+        }
+      },
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/dot-matrix/dot-matrix-content.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/dot-matrix/dot-matrix-content.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/dot-matrix/dot-matrix-page.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/dot-matrix/dot-matrix-page.tsx"
+        }
+      ]
+    },
+    {
+      "name": "kit-dot-matrix-items",
+      "type": "registry:block",
+      "title": "Dot Matrix, without the theme",
+      "description": "Mono type and dithered greys for a developer tool or an API. The pages and their items only, for a project that has a theme.",
+      "categories": [
+        "kit"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/site-header.json",
+        "https://someuiux.ventrarocket.vn/r/dither-wave.json",
+        "https://someuiux.ventrarocket.vn/r/split-flap-text.json",
+        "https://someuiux.ventrarocket.vn/r/sdk-quickstart.json",
+        "https://someuiux.ventrarocket.vn/r/code-block.json",
+        "https://someuiux.ventrarocket.vn/r/typewriter-terminal.json",
+        "https://someuiux.ventrarocket.vn/r/feature-grid.json",
+        "https://someuiux.ventrarocket.vn/r/dither-heatmap.json",
+        "https://someuiux.ventrarocket.vn/r/pricing-plans.json",
+        "https://someuiux.ventrarocket.vn/r/faq-section.json",
+        "https://someuiux.ventrarocket.vn/r/footer-status.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/dot-matrix/dot-matrix-content.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/dot-matrix/dot-matrix-content.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/dot-matrix/dot-matrix-page.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/dot-matrix/dot-matrix-page.tsx"
+        }
+      ]
+    },
+    {
+      "name": "font-space-grotesk",
+      "type": "registry:font",
+      "title": "Space Grotesk",
+      "description": "Space Grotesk for headings, with Vietnamese.",
+      "categories": [
+        "font"
+      ],
+      "font": {
+        "family": "'Space Grotesk Variable', sans-serif",
+        "provider": "google",
+        "import": "Space_Grotesk",
+        "variable": "--font-heading",
+        "subsets": [
+          "latin",
+          "latin-ext",
+          "vietnamese"
+        ],
+        "dependency": "@fontsource-variable/space-grotesk"
+      }
+    },
+    {
+      "name": "kit-night-glow",
+      "type": "registry:theme",
+      "title": "Night Glow",
+      "description": "Violet light on a deep night sky, for an AI product. The pages, their items, the theme and its fonts, for a new project.",
+      "categories": [
+        "kit"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/site-header.json",
+        "https://someuiux.ventrarocket.vn/r/hero-aurora.json",
+        "https://someuiux.ventrarocket.vn/r/aurora-text.json",
+        "https://someuiux.ventrarocket.vn/r/feature-split.json",
+        "https://someuiux.ventrarocket.vn/r/chat-composer.json",
+        "https://someuiux.ventrarocket.vn/r/aura-orb.json",
+        "https://someuiux.ventrarocket.vn/r/pricing-card.json",
+        "https://someuiux.ventrarocket.vn/r/testimonials.json",
+        "https://someuiux.ventrarocket.vn/r/cta-section.json",
+        "https://someuiux.ventrarocket.vn/r/gradient-floor.json",
+        "https://someuiux.ventrarocket.vn/r/footer-minimal.json",
+        "https://someuiux.ventrarocket.vn/r/font-space-grotesk.json",
+        "https://someuiux.ventrarocket.vn/r/font-inter.json",
+        "https://someuiux.ventrarocket.vn/r/skill-style-kits.json"
+      ],
+      "cssVars": {
+        "light": {
+          "radius": "0.5rem",
+          "background": "#f5f5ff",
+          "foreground": "#2a2a4a",
+          "card": "#ffffff",
+          "card-foreground": "#2a2a4a",
+          "popover": "#ffffff",
+          "popover-foreground": "#2a2a4a",
+          "primary": "#6e56cf",
+          "primary-foreground": "#ffffff",
+          "secondary": "#e4dfff",
+          "secondary-foreground": "#4a4080",
+          "muted": "#f0f0fa",
+          "muted-foreground": "#6a6a87",
+          "accent": "#d8e6ff",
+          "accent-foreground": "#2a2a4a",
+          "destructive": "#e00027",
+          "border": "#e0e0f0",
+          "input": "#e0e0f0",
+          "ring": "#6e56cf",
+          "chart-1": "#6e56cf",
+          "chart-2": "#9e8cfc",
+          "chart-3": "#5d5fef",
+          "chart-4": "#7c75fa",
+          "chart-5": "#4740b3",
+          "sidebar": "#f0f0fa",
+          "sidebar-foreground": "#2a2a4a",
+          "sidebar-primary": "#6e56cf",
+          "sidebar-primary-foreground": "#ffffff",
+          "sidebar-accent": "#d8e6ff",
+          "sidebar-accent-foreground": "#2a2a4a",
+          "sidebar-border": "#e0e0f0",
+          "sidebar-ring": "#6e56cf"
+        },
+        "dark": {
+          "background": "#0f0f1a",
+          "foreground": "#e2e2f5",
+          "card": "#1a1a2e",
+          "card-foreground": "#e2e2f5",
+          "popover": "#1a1a2e",
+          "popover-foreground": "#e2e2f5",
+          "primary": "#a48fff",
+          "primary-foreground": "#0f0f1a",
+          "secondary": "#2d2b55",
+          "secondary-foreground": "#c4c2ff",
+          "muted": "#222244",
+          "muted-foreground": "#a0a0c0",
+          "accent": "#303060",
+          "accent-foreground": "#e2e2f5",
+          "destructive": "#ff5470",
+          "border": "#303052",
+          "input": "#303052",
+          "ring": "#a48fff",
+          "chart-1": "#a48fff",
+          "chart-2": "#7986cb",
+          "chart-3": "#64b5f6",
+          "chart-4": "#4db6ac",
+          "chart-5": "#ff79c6",
+          "sidebar": "#1a1a2e",
+          "sidebar-foreground": "#e2e2f5",
+          "sidebar-primary": "#a48fff",
+          "sidebar-primary-foreground": "#0f0f1a",
+          "sidebar-accent": "#303060",
+          "sidebar-accent-foreground": "#e2e2f5",
+          "sidebar-border": "#303052",
+          "sidebar-ring": "#a48fff"
+        }
+      },
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/night-glow/night-glow-content.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/night-glow/night-glow-content.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/night-glow/night-glow-page.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/night-glow/night-glow-page.tsx"
+        }
+      ]
+    },
+    {
+      "name": "kit-night-glow-items",
+      "type": "registry:block",
+      "title": "Night Glow, without the theme",
+      "description": "Violet light on a deep night sky, for an AI product. The pages and their items only, for a project that has a theme.",
+      "categories": [
+        "kit"
+      ],
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/site-header.json",
+        "https://someuiux.ventrarocket.vn/r/hero-aurora.json",
+        "https://someuiux.ventrarocket.vn/r/aurora-text.json",
+        "https://someuiux.ventrarocket.vn/r/feature-split.json",
+        "https://someuiux.ventrarocket.vn/r/chat-composer.json",
+        "https://someuiux.ventrarocket.vn/r/aura-orb.json",
+        "https://someuiux.ventrarocket.vn/r/pricing-card.json",
+        "https://someuiux.ventrarocket.vn/r/testimonials.json",
+        "https://someuiux.ventrarocket.vn/r/cta-section.json",
+        "https://someuiux.ventrarocket.vn/r/gradient-floor.json",
+        "https://someuiux.ventrarocket.vn/r/footer-minimal.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/night-glow/night-glow-content.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/night-glow/night-glow-content.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/kits/night-glow/night-glow-page.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/kits/night-glow/night-glow-page.tsx"
         }
       ]
     }

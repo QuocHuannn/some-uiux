@@ -13,6 +13,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type 
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { MotionStyle, Odometer, useFlip } from "@/lib/some-uiux/motion";
 import { useInView, usePageVisible, useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
+import { buttonClass } from "../button";
 import { Kbd } from "../kbd";
 import { Spinner } from "../spinner";
 import { SAMPLE_BUDGETS, SAMPLE_INCOMING, SAMPLE_INVOICES, type HeroAuroraBudget, type HeroAuroraIncoming, type HeroAuroraInvoice } from "./hero-aurora-data";
@@ -48,6 +49,8 @@ export interface HeroAuroraProps {
   readDelay?: number;
   /** Key that drops in a sample bill. Ignored when the section is out of view, inside text fields, with modifiers held or on auto-repeat. Pass null to disable. */
   shortcut?: string | null;
+  /** "pill" (default): the hero's own round, taller buttons. "standard": the look and size of the kit's large Button, to match the rest of a page. */
+  buttons?: "pill" | "standard";
   /** Runs on the primary action. Resolve for the done state; reject with an Error to show its message and Try again. Leave it out and a 0.9 s fake request runs. */
   onStart?: () => void | Promise<void>;
   /** Called when an invoice is booked, with the invoice it became. */
@@ -83,6 +86,7 @@ export function HeroAurora({
   bookedToday = 23,
   readDelay = 1.6,
   shortcut = "i",
+  buttons = "pill",
   onStart,
   onBook,
   className,
@@ -291,7 +295,9 @@ export function HeroAurora({
             onClick={runStart}
             aria-busy={start === "busy" || undefined}
             className={cn(
-              "inline-grid h-11 cursor-pointer place-items-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground shadow-sm transition-[opacity,scale] duration-(--su-dur-fast) hover:opacity-90 active:scale-[0.98]",
+              buttons === "standard"
+                ? buttonClass("primary", "lg", false, "inline-grid")
+                : "inline-grid h-11 cursor-pointer place-items-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground shadow-sm transition-[opacity,scale] duration-(--su-dur-fast) hover:opacity-90 active:scale-[0.98]",
               focusRing,
             )}
           >
@@ -322,7 +328,9 @@ export function HeroAurora({
             onClick={() => send(true)}
             aria-keyshortcuts={shortcut ? shortcut.toUpperCase() : undefined}
             className={cn(
-              "inline-flex h-11 cursor-pointer items-center justify-center gap-2.5 rounded-full border bg-background/60 px-5 text-sm font-medium backdrop-blur-md transition-colors duration-(--su-dur-fast) hover:bg-background/90",
+              buttons === "standard"
+                ? buttonClass("secondary", "lg")
+                : "inline-flex h-11 cursor-pointer items-center justify-center gap-2.5 rounded-full border bg-background/60 px-5 text-sm font-medium backdrop-blur-md transition-colors duration-(--su-dur-fast) hover:bg-background/90",
               focusRing,
             )}
           >

@@ -36,6 +36,12 @@ const meta: ItemMeta = {
           default: '"Send a sample invoice" / "i"',
           description: "The second button and its key. The key is ignored when the section is out of view, inside text fields, with modifiers held and on auto-repeat. null switches it off.",
         },
+        {
+          name: "buttons",
+          type: '"pill" | "standard"',
+          default: '"pill"',
+          description: "The hero's own round buttons, or the look and size of the large Button, to match the rest of a page.",
+        },
         { name: "footnote", type: "ReactNode", description: "Small print below the buttons. Success or failure text replaces it without shifting the layout." },
         { name: "product / workspace", type: "string", default: '"Ferrule" / "Harbor & Co"', description: "Used in the window's screen-reader name and its title bar." },
         { name: "budgets", type: "{ id, name, hue }[]", default: "SAMPLE_BUDGETS", description: "The buckets bills land in; hue tints each bucket's dot." },

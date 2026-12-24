@@ -82,6 +82,19 @@ export const KIT_FONTS: Record<FontId, KitFont> = {
   "space-grotesk": { family: "'Space Grotesk Variable', sans-serif", import: "Space_Grotesk", variable: "--font-heading", subsets: ["latin", "latin-ext", "vietnamese"], dependency: "@fontsource-variable/space-grotesk", license: "OFL-1.1" },
 };
 
+/** Code in the page's own ink instead of a colour per word, for a kit in one colour. */
+const ONE_INK_CODE = {
+  "su-code-string": "var(--muted-foreground)",
+  "su-code-number": "var(--muted-foreground)",
+  "su-code-attr": "var(--foreground)",
+  "su-code-keyword": "var(--foreground)",
+  "su-code-literal": "var(--muted-foreground)",
+  "su-code-type": "var(--foreground)",
+  "su-code-function": "var(--foreground)",
+  "su-code-tag": "var(--foreground)",
+  "su-code-variable": "var(--foreground)",
+};
+
 export const KITS: Kit[] = [
   {
     id: "clear-launch",
@@ -140,9 +153,9 @@ export const KITS: Kit[] = [
         title: "Overview",
         capture: "viewport",
         sections: [
-          { slot: "page", pick: "template-app-dashboard", why: "The frame: sidebar, top bar, numbers and what needs you." },
+          { slot: "shell", pick: "app-shell", why: "The frame of every screen: pages on the left, search and account on top." },
           { slot: "nav", pick: "command-menu", why: "Every page and action one shortcut away." },
-          { slot: "stats", pick: "annunciator", why: "A lamp panel shows a fault across the room." },
+          { slot: "stats", pick: "annunciator", why: "A lamp panel shows a fault from across the room." },
         ],
       },
       {
@@ -180,8 +193,9 @@ export const KITS: Kit[] = [
     altPresets: ["terminal-green"],
     bestMode: "dark",
     modes: ["light", "dark"],
+    tokens: { light: ONE_INK_CODE, dark: ONE_INK_CODE },
     fonts: { heading: "jetbrains-mono", body: "inter", mono: "jetbrains-mono" },
-    hues: ["mono"],
+    hues: ["mono", "green"],
     screens: [
       {
         id: "home",
