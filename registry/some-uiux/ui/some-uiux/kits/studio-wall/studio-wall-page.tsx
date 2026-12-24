@@ -22,7 +22,7 @@ const SPACE = "py-14 sm:py-20";
 const SECTION = cn("mx-auto w-full max-w-6xl scroll-mt-16 px-4 sm:px-6", SPACE);
 
 /** Every section heading at poster size, whichever item it comes from; one size for the red button, the bar's too. */
-const POSTER = "[&_h2]:text-[36px] [&_h2]:leading-[1.08] [&_h2]:tracking-[-0.03em] sm:[&_h2]:text-[48px] sm:[&_h2]:leading-[1.06] [&_dd]:font-heading [&_header_a.bg-primary]:h-9 [&_header_a.bg-primary]:px-4.5 [&_header_a.bg-primary]:text-sm";
+const POSTER = "[&_h2]:text-[36px] [&_h2]:leading-[1.08] [&_h2]:tracking-[-0.03em] sm:[&_h2]:text-[48px] sm:[&_h2]:leading-[1.06] [&_dd]:[font-family:var(--font-heading,inherit)] [&_header_a.bg-primary]:h-9 [&_header_a.bg-primary]:px-4.5 [&_header_a.bg-primary]:text-sm";
 /** The form is square like the rest, and its button as large as the one at the top. */
 const SQUARE = "[&_form_*]:rounded-none [&_form_button]:h-9 [&_form_button]:px-4.5 [&_form_button]:text-sm";
 

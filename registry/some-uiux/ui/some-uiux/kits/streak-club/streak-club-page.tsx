@@ -115,7 +115,7 @@ export function StreakClubPage() {
           <SectionHeading title="Ask the club" lead="Someone else mixed up U and V before you." className="mb-8" />
           <div className="grid items-stretch gap-5 md:grid-cols-2">
             <div className={cn(CARD, "p-2 sm:p-2.5")}>
-              <CommentThread bare title="U and V" comments={replies} me="you" onReply={(body) => setReplies((r) => [...r, { id: `r${r.length}`, author: { id: "you", name: "Noor Haddad" }, time: "now", body }])} />
+              <CommentThread bare className="[&_h3]:text-[15px]" title="U and V" comments={replies} me="you" onReply={(body) => setReplies((r) => [...r, { id: `r${r.length}`, author: { id: "you", name: "Noor Haddad" }, time: "now", body }])} />
             </div>
             <div className={CARD}>
               <PollResults question={POLL.question} options={POLL.options} defaultValue="q" changeable className="[&>p:first-child]:text-[15px] [&>p:first-child]:font-extrabold [&_button.group]:rounded-full [&_button.group>span:first-child>span]:rounded-full" />
