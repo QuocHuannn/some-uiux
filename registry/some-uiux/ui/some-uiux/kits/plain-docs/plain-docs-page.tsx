@@ -29,7 +29,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 /** Plain Docs: a page people read with a problem on their hands. The words are in plain-docs-content.ts. */
 export function PlainDocsPage() {
   return (
-    <PlainDocsFrame active="/docs" wide>
+    <PlainDocsFrame active="#/docs" wide>
       <DocsLayout
         className="px-4 sm:px-6 lg:px-10 [&_[role=note]]:border-foreground/45"
         sidebar={<DocsSidebar layout="flat" sections={LIST_OF_PAGES} current="restore" label="Docs" className="[&_h3]:text-muted-foreground" />}
@@ -51,7 +51,7 @@ export function PlainDocsPage() {
             <DocsSidebar layout="flat" sections={LIST_OF_PAGES} current="restore" label="Docs, all pages" className="[&_h3]:text-muted-foreground" />
           </div>
         </details>
-        <DocsPageHeader breadcrumb={[{ label: "Docs", href: "/docs" }, { label: "Restores", href: "#restores" }, { label: "Restore a database" }]} title="Restore a database" lead="Bring a database back as it was at any second of the last thirty days, next to the one that is running." />
+        <DocsPageHeader breadcrumb={[{ label: "Docs", href: "#/docs" }, { label: "Restores", href: "#restores" }, { label: "Restore a database" }]} title="Restore a database" lead="Bring a database back as it was at any second of the last thirty days, next to the one that is running." />
 
         <article className="flex flex-col gap-12 pt-8 text-[15px] leading-7">
           <Section id="before" title="Before you start">
@@ -64,7 +64,7 @@ export function PlainDocsPage() {
             <DocsSteps className="[&>li]:pb-9 [&>li:last-child]:pb-0 [&>li>div]:text-[15px] [&>li>div]:leading-7">
               <DocsStep title="Find a moment before it broke">
                 <p>
-                  Any second after the oldest backup works. The list tells you how far back you can go, and that each backup was restored once as a test.
+                  Any second after the oldest backup works, and the last line tells you when that was. Every backup has been restored once as a test.
                 </p>
                 <CodeBlock code={LIST} language="bash" label="Terminal" />
               </DocsStep>

@@ -25,8 +25,8 @@ export const BUDGETS: HeroAuroraBudget[] = [
 ];
 
 export const INVOICES: HeroAuroraInvoice[] = [
-  { id: "INV-412", vendor: "Halden Paper", ref: "HP-2291", amount: "€684.00", budget: "print", po: "Order 118", approver: "Lena Forsberg", age: "4m", reasons: ["Same price as order 118", "Print is at 41% of its quarter", "Paid to the account you used last time"] },
-  { id: "INV-411", vendor: "Osterby Rail", ref: "T-58820", amount: "€42.00", budget: "travel", approver: "Nobody, under €250", age: "31m", reasons: ["You said it on the way home", "Matches the Lund meeting in your calendar"] },
+  { id: "INV-412", vendor: "Halden Paper", ref: "HP-2291", amount: "€684.00", budget: "print", po: "Order 118", approver: "Lena Forsberg", age: "4m", reasons: ["Same price as order 118", "Print is at 41% of its quarter", "Same bank account as last time"] },
+  { id: "INV-411", vendor: "Osterby Rail", ref: "T-58820", amount: "€42.00", budget: "travel", approver: "Nobody, under €250", age: "31m", reasons: ["You said it on the way home", "Matches the Turku meeting in your calendar"] },
   { id: "INV-410", vendor: "Kiln Street Studios", ref: "0619", amount: "€1,150.00", budget: "studio", approver: "Lena Forsberg", age: "1h", reasons: ["The rent, same day every month", "Up €50 from May, as the lease says"] },
   { id: "INV-409", vendor: "Fontaine Type", ref: "FT-771", amount: "€96.00", budget: "software", approver: "Nobody, under €250", age: "2h", reasons: ["One licence, for the museum project"] },
   { id: "INV-408", vendor: "Brae Couriers", ref: "B-3107", amount: "€27.50", budget: "print", approver: "Nobody, under €250", age: "3h", reasons: ["Delivered the proofs on Monday"] },
@@ -37,7 +37,7 @@ export const INVOICES: HeroAuroraInvoice[] = [
 
 export const INCOMING: HeroAuroraIncoming[] = [
   { vendor: "Marlow & Reed", ref: "MR-0088", amount: "€310.00", budget: "print", approver: "Lena Forsberg", reasons: ["New supplier, so a person looks first", "Their VAT number is valid"] },
-  { vendor: "Osterby Rail", ref: "T-58874", amount: "€42.00", budget: "travel", approver: "Nobody, under €250", reasons: ["The way back from Lund"] },
+  { vendor: "Osterby Rail", ref: "T-58874", amount: "€42.00", budget: "travel", approver: "Nobody, under €250", reasons: ["The way back from Turku"] },
 ];
 
 /* ── What it does ── */
@@ -61,16 +61,16 @@ export const DOUBT = {
 
 export const ROWS: Omit<FeatureRow, "media">[] = [
   { title: "It reads the bill, so you don’t", text: "Forward the email or take a photo. Ledgerlight finds the order it belongs to, the budget and the day it is due.", checklist: ["Paper, PDF or a photo of a receipt", "Every number links to where it was read"] },
-  { title: "It asks when it is not sure", text: "New supplier, odd amount, no order: it stops and says why. You decide, and it remembers for next time.", checklist: ["Never pays without a yes", "A limit you set for each budget"] },
+  { title: "It asks when it is not sure", text: "New supplier, odd amount, no order: it stops and says why. You decide, and it remembers for next time.", checklist: ["Pays by itself up to a limit you set", "Above it, never without your yes"] },
 ];
 
 /* ── Ask it ── */
 
 export const QUESTION = "Can we afford the big press in July?";
-export const ANSWER = "Yes, if the museum pays on time. You have €9,420 today and €3,100 of bills until the end of June. The press is €4,800, which leaves €1,520.";
-export const SOURCES = ["Bank, this morning", "7 open bills", "Offer from Halden Paper"];
+export const ANSWER = "Yes, if the museum pays its €3,000 on time. You have €6,420 today and €3,100 of bills until the end of June. The press is €4,800, which leaves €1,520.";
+export const SOURCES = ["Bank, this morning", "7 open bills", "Your invoice to the museum", "Offer for the press"];
 
-export const SPOKEN = "“Train to Lund, forty-two euros, for the museum.”";
+export const SPOKEN = "“Train to Turku, forty-two euros, for the museum.”";
 export const REPLY = "Booked to Travel. That leaves €318 for this month.";
 
 /* ── The rest ── */

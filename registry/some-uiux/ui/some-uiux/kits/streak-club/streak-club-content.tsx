@@ -41,7 +41,7 @@ export const LESSON: QuizPlayerProps["quiz"] = {
 
 export const TODAY = "2026-12-24";
 const daysBack = (n: number) => new Date(Date.parse(`${TODAY}T00:00:00Z`) - n * 86_400_000).toISOString().slice(0, 10);
-/** One day off a week ago, covered by a rest day. */
+/** One day off this week, covered by a rest day. */
 export const REST_DAYS = [daysBack(3)];
 export const ACTIVE_DAYS = Array.from({ length: 24 }, (_, i) => daysBack(i)).filter((d) => !REST_DAYS.includes(d));
 

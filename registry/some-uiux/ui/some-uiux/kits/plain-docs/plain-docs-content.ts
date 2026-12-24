@@ -9,10 +9,11 @@ import type { TocProgressItem } from "../../toc-progress/toc-progress";
 
 export const NAME = "Dunlin";
 
+/** Point these at your routes, here and in what each screen gives PlainDocsFrame as `active`. */
 export const NAV = [
-  { label: "Docs", href: "/docs" },
-  { label: "Help", href: "/help" },
-  { label: "Releases", href: "/releases" },
+  { label: "Docs", href: "#/docs" },
+  { label: "Help", href: "#/help" },
+  { label: "Releases", href: "#/releases" },
 ];
 
 export const PAGES: DocsCategory[] = [
@@ -70,7 +71,8 @@ export const LIST = `$ dunlin list shop
 BACKUP  TAKEN (UTC)       SIZE
 b_0412  2026-12-24 02:00  3.1 GB
 b_0411  2026-12-23 02:00  3.1 GB
-b_0410  2026-12-22 02:00  3.0 GB`;
+b_0410  2026-12-22 02:00  3.0 GB
+27 more, back to 2026-11-25`;
 
 export const RESTORE = `$ dunlin restore shop \\
     --at "2026-12-24 06:10" \\

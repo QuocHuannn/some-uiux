@@ -85,7 +85,7 @@ export function NightGlowPage() {
           incoming={INCOMING}
           bookedToday={9}
           buttons="standard"
-          className="-mt-16 pt-16 [&>div]:px-4 sm:[&>div]:px-6 max-sm:[&_kbd]:hidden [&_[class*=rounded-t-]]:rounded-t-2xl [&_p.text-xs]:text-[13px] [&_p.text-xs]:text-foreground/75 [&>div>div]:max-w-[69rem] dark:[--su-ha-a:var(--chart-3)] dark:[--su-ha-b:var(--primary)] dark:[--su-ha-c:var(--chart-2)]"
+          className="-mt-16 pt-16 [&>div]:px-4 sm:[&>div]:px-6 max-sm:[&_kbd]:hidden [&_[class*=rounded-t-]]:rounded-t-2xl [&_p.text-xs]:text-[13px] [&_p.text-xs]:text-foreground/75 [&_p.text-base]:text-foreground/80 [&>div>div]:max-w-[69rem] dark:[--su-ha-a:var(--chart-3)] dark:[--su-ha-b:var(--primary)] dark:[--su-ha-c:var(--chart-2)]"
         />
 
         <div id="what-it-does" className="scroll-mt-16">

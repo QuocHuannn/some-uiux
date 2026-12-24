@@ -125,7 +125,7 @@ export function ClearLaunchPage() {
           className={SPACE}
         />
       </main>
-      <FooterColumns brand={BRAND} brandLabel="Stillup" blurb="A second pair of eyes on your website." columns={FOOTER} copyright="© 2027 Stillup" />
+      <FooterColumns brand={BRAND} brandLabel="Stillup" blurb="A second pair of eyes on your website." columns={FOOTER} copyright="© 2026 Stillup" />
     </div>
   );
 }

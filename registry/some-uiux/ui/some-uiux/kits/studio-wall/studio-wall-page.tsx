@@ -32,7 +32,8 @@ export function StudioWallPage() {
     <div className={cn("bg-background text-foreground", POSTER)}>
       <SiteHeader brand={BRAND} brandLabel={NAME} nav={NAV} cta={{ label: "Write to us", href: "#contact" }} />
       <main>
-        <ImageTrail images={TRAIL} size={170}>
+        {/* The pictures pass behind the headline: thinned, so it can be read over every one of them. */}
+        <ImageTrail images={TRAIL} size={170} className="[&>[aria-hidden]]:opacity-50">
           <div className="mx-auto w-full max-w-6xl px-4 pt-14 pb-12 sm:px-6 sm:pt-24 sm:pb-16">
             <DisplayIntro
               accent="stop"
