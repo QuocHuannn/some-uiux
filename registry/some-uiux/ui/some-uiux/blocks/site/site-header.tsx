@@ -154,7 +154,7 @@ const PILL_INSET = 14;
 const PILL_GLIDE = "transition-[translate] duration-[420ms] ease-(--su-ease-out) motion-reduce:transition-none";
 
 const iconButton = cn(
-  "grid size-8 flex-none cursor-pointer place-items-center rounded-[9px] text-muted-foreground transition-colors ease-(--su-ease-out) duration-(--su-dur-fast) hover:bg-muted hover:text-foreground pointer-coarse:size-11",
+  "grid size-8 flex-none cursor-pointer place-items-center rounded-[min(9px,calc(var(--radius,1rem)*99))] text-muted-foreground transition-colors ease-(--su-ease-out) duration-(--su-dur-fast) hover:bg-muted hover:text-foreground pointer-coarse:size-11",
   focusRing,
 );
 
@@ -198,7 +198,7 @@ function SearchButton({ search, wide }: { search: NonNullable<SiteHeaderProps["s
       type="button"
       onClick={search.onOpen}
       className={cn(
-        "inline-flex h-8 w-44 cursor-pointer items-center gap-2 rounded-[9px] bg-card px-2.5 text-[13px] text-muted-foreground shadow-[0_0_0_1px_var(--border)] transition-colors ease-(--su-ease-out) duration-(--su-dur-fast) hover:text-foreground",
+        "inline-flex h-8 w-44 cursor-pointer items-center gap-2 rounded-[min(9px,calc(var(--radius,1rem)*99))] bg-card px-2.5 text-[13px] text-muted-foreground shadow-[0_0_0_1px_var(--border)] transition-colors ease-(--su-ease-out) duration-(--su-dur-fast) hover:text-foreground",
         focusRing,
       )}
     >
@@ -241,10 +241,10 @@ function MegaLink({ item, onNavigate, current, onPick, onHot, compact }: { item:
         onNavigate?.(item.href, e);
         onPick();
       }}
-      className={cn("group/link flex gap-3 rounded-[10px] transition-colors ease-(--su-ease-out) duration-(--su-dur-fast) hover:bg-muted", compact ? "items-center px-2.5 py-1.5" : "p-2.5", focusRing, here && "bg-muted/60")}
+      className={cn("group/link flex gap-3 rounded-[min(10px,calc(var(--radius,1rem)*99))] transition-colors ease-(--su-ease-out) duration-(--su-dur-fast) hover:bg-muted", compact ? "items-center px-2.5 py-1.5" : "p-2.5", focusRing, here && "bg-muted/60")}
     >
       {item.icon && (
-        <span aria-hidden="true" className={cn("grid flex-none place-items-center bg-card text-muted-foreground shadow-[0_0_0_1px_var(--border)] transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) group-hover/link:text-foreground", compact ? "size-6 rounded-[6px] [&_svg]:size-3.5" : "size-8 rounded-[8px] [&_svg]:size-4")}>
+        <span aria-hidden="true" className={cn("grid flex-none place-items-center bg-card text-muted-foreground shadow-[0_0_0_1px_var(--border)] transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) group-hover/link:text-foreground", compact ? "size-6 rounded-[min(6px,calc(var(--radius,1rem)*99))] [&_svg]:size-3.5" : "size-8 rounded-[min(8px,calc(var(--radius,1rem)*99))] [&_svg]:size-4")}>
           {item.icon}
         </span>
       )}
@@ -274,7 +274,7 @@ function PanelFooter({ footer, onNavigate, onPick }: { footer: NavMegaFooter; on
             onNavigate?.(footer.link!.href, e);
             onPick();
           }}
-          className={cn("flex-none rounded-[6px] px-1 font-medium text-foreground underline-offset-4 transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:underline", focusRing)}
+          className={cn("flex-none rounded-[min(6px,calc(var(--radius,1rem)*99))] px-1 font-medium text-foreground underline-offset-4 transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:underline", focusRing)}
         >
           {footer.link.label} <span aria-hidden="true">→</span>
         </a>
@@ -295,9 +295,9 @@ function NavCardLink({ card, onNavigate, onPick }: { card: NavCard; onNavigate?:
         onNavigate?.(card.href, e);
         onPick();
       }}
-      className={cn("group/card flex flex-col gap-1.5 rounded-[10px] p-1.5 transition-colors ease-(--su-ease-out) duration-(--su-dur-fast) hover:bg-muted", focusRing)}
+      className={cn("group/card flex flex-col gap-1.5 rounded-[min(10px,calc(var(--radius,1rem)*99))] p-1.5 transition-colors ease-(--su-ease-out) duration-(--su-dur-fast) hover:bg-muted", focusRing)}
     >
-      <span className="block aspect-[16/10] overflow-hidden rounded-[7px] bg-muted shadow-[0_0_0_1px_var(--border)]">
+      <span className="block aspect-[16/10] overflow-hidden rounded-[min(7px,calc(var(--radius,1rem)*99))] bg-muted shadow-[0_0_0_1px_var(--border)]">
         {/* eslint-disable-next-line @next/next/no-img-element -- the kit is framework-neutral; a Next app can pass an optimized URL */}
         <img src={card.image} alt="" loading="lazy" decoding="async" className={cn("size-full object-cover object-top", card.imageDark && "dark:hidden")} />
         {/* eslint-disable-next-line @next/next/no-img-element -- the kit is framework-neutral; a Next app can pass an optimized URL */}
@@ -766,7 +766,7 @@ export function SiteHeader({
 
   const topClass = (on: boolean, isActive: boolean) =>
     cn(
-      "relative inline-flex h-8 cursor-pointer items-center gap-1 rounded-[8px] px-3 text-[13.5px] whitespace-nowrap transition-colors ease-(--su-ease-out) duration-(--su-dur-fast)",
+      "relative inline-flex h-8 cursor-pointer items-center gap-1 rounded-[min(8px,calc(var(--radius,1rem)*99))] px-3 text-[13.5px] whitespace-nowrap transition-colors ease-(--su-ease-out) duration-(--su-dur-fast)",
       on || isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground",
       on && "bg-muted",
       focusRing,
@@ -813,7 +813,7 @@ export function SiteHeader({
             href={signIn.href}
             onClick={signIn.onClick}
             onNavigate={onNavigate}
-            className={cn("hidden h-8 cursor-pointer items-center rounded-[9px] px-3 text-[13.5px] text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:text-foreground sm:inline-flex", focusRing)}
+            className={cn("hidden h-8 cursor-pointer items-center rounded-[min(9px,calc(var(--radius,1rem)*99))] px-3 text-[13.5px] text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:text-foreground sm:inline-flex", focusRing)}
           >
             {signIn.label ?? "Sign in"}
           </LinkOrButton>
@@ -893,7 +893,7 @@ export function SiteHeader({
             href={brandHref}
             aria-label={brandLabel ? `${brandLabel} home` : undefined}
             onClick={(e) => (onNavigate?.(brandHref, e), home(e))}
-            className={cn("flex flex-none items-center gap-2 rounded-[8px] text-[15px] font-semibold tracking-tight", focusRing)}
+            className={cn("flex flex-none items-center gap-2 rounded-[min(8px,calc(var(--radius,1rem)*99))] text-[15px] font-semibold tracking-tight", focusRing)}
           >
             {brand}
           </a>
@@ -1019,7 +1019,7 @@ export function SiteHeader({
                   const featured: ReactNode = !hasFeatured || !seen.includes(i) ? null : typeof entry.featured === "function" ? entry.featured(hot?.panel === i ? hot.item : undefined) : (entry.featured as ReactNode);
                   const pickHot = (item: NavMegaItem) => () => setHot((h) => (h?.panel === i && h.item === item ? h : { panel: i, item }));
                   const featuredCard = hasFeatured && (
-                    <div data-panel-featured="" className="min-w-0 rounded-[12px] bg-muted/50 p-1">
+                    <div data-panel-featured="" className="min-w-0 rounded-[min(12px,calc(var(--radius,1rem)*99))] bg-muted/50 p-1">
                       {featured}
                     </div>
                   );
@@ -1166,7 +1166,7 @@ function MoreList({ entries, onNavigate, current, onPick }: { entries: NavEntry[
 
 function buttonLook(variant: "primary" | "secondary") {
   return cn(
-    "inline-flex h-7 items-center rounded-[8px] px-3 text-[12.5px] font-medium whitespace-nowrap transition-[background-color,box-shadow,transform] ease-(--su-ease-out) duration-(--su-dur-fast) active:scale-[.97] motion-reduce:transform-none pointer-coarse:h-9",
+    "inline-flex h-7 items-center rounded-[min(8px,calc(var(--radius,1rem)*99))] px-3 text-[12.5px] font-medium whitespace-nowrap transition-[background-color,box-shadow,transform] ease-(--su-ease-out) duration-(--su-dur-fast) active:scale-[.97] motion-reduce:transform-none pointer-coarse:h-9",
     variant === "primary" ? "bg-primary text-primary-foreground hover:bg-primary/90" : "bg-card text-foreground shadow-[0_0_0_1px_var(--border)] hover:bg-muted",
     focusRing,
   );
@@ -1226,7 +1226,7 @@ export function SiteDrawer({ id, open, onClose, brand, nav, currentHref, onNavig
   };
   const activeIdx = activeEntry(nav, currentHref);
   const linkClass = (on: boolean) =>
-    cn("flex min-h-11 items-center rounded-[10px] px-3 text-[15px] transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted", on ? "font-medium text-foreground" : "text-foreground/85", focusRing);
+    cn("flex min-h-11 items-center rounded-[min(10px,calc(var(--radius,1rem)*99))] px-3 text-[15px] transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted", on ? "font-medium text-foreground" : "text-foreground/85", focusRing);
 
   return (
     <dialog
@@ -1265,7 +1265,7 @@ export function SiteDrawer({ id, open, onClose, brand, nav, currentHref, onNavig
                 onClose();
                 search.onOpen();
               }}
-              className={cn("mb-3 flex h-10 w-full items-center gap-2 rounded-[10px] bg-card px-3 text-[14px] text-muted-foreground shadow-[0_0_0_1px_var(--border)]", focusRing)}
+              className={cn("mb-3 flex h-10 w-full items-center gap-2 rounded-[min(10px,calc(var(--radius,1rem)*99))] bg-card px-3 text-[14px] text-muted-foreground shadow-[0_0_0_1px_var(--border)]", focusRing)}
             >
               <SearchIcon />
               {search.label ?? "Search"}
@@ -1299,9 +1299,9 @@ export function SiteDrawer({ id, open, onClose, brand, nav, currentHref, onNavig
                             const here = item.href === currentHref;
                             return (
                               <li key={item.href + item.label}>
-                                <a href={item.href} aria-current={here ? "page" : undefined} onClick={pick(item.href)} className={cn("flex min-h-12 items-center gap-3 rounded-[10px] px-3 text-[15px] transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted", here ? "font-medium text-foreground" : "text-foreground/85", focusRing)}>
+                                <a href={item.href} aria-current={here ? "page" : undefined} onClick={pick(item.href)} className={cn("flex min-h-12 items-center gap-3 rounded-[min(10px,calc(var(--radius,1rem)*99))] px-3 text-[15px] transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted", here ? "font-medium text-foreground" : "text-foreground/85", focusRing)}>
                                   {item.icon && (
-                                    <span aria-hidden="true" className="grid size-7 flex-none place-items-center rounded-[8px] bg-card text-muted-foreground shadow-[0_0_0_1px_var(--border)] [&_svg]:size-4">
+                                    <span aria-hidden="true" className="grid size-7 flex-none place-items-center rounded-[min(8px,calc(var(--radius,1rem)*99))] bg-card text-muted-foreground shadow-[0_0_0_1px_var(--border)] [&_svg]:size-4">
                                       {item.icon}
                                     </span>
                                   )}
@@ -1320,7 +1320,7 @@ export function SiteDrawer({ id, open, onClose, brand, nav, currentHref, onNavig
                     {entry.footer?.link && (
                       <p className="flex items-center justify-between gap-3 px-3 pt-1 text-[13px] text-muted-foreground">
                         <span className="min-w-0">{entry.footer.text}</span>
-                        <a href={entry.footer.link.href} onClick={pick(entry.footer.link.href)} className={cn("flex min-h-9 flex-none items-center rounded-[8px] px-1 font-medium text-foreground", focusRing)}>
+                        <a href={entry.footer.link.href} onClick={pick(entry.footer.link.href)} className={cn("flex min-h-9 flex-none items-center rounded-[min(8px,calc(var(--radius,1rem)*99))] px-1 font-medium text-foreground", focusRing)}>
                           {entry.footer.link.label} <span aria-hidden="true">&nbsp;→</span>
                         </a>
                       </p>
@@ -1332,7 +1332,7 @@ export function SiteDrawer({ id, open, onClose, brand, nav, currentHref, onNavig
               const more = entry.footer?.link;
               return (
                 <AccordionItem key={entry.label} value={String(i)} className="border-b-0">
-                  <AccordionTrigger className="min-h-11 rounded-[10px] px-3 py-0 text-[15px] font-normal hover:bg-muted">
+                  <AccordionTrigger className="min-h-11 rounded-[min(10px,calc(var(--radius,1rem)*99))] px-3 py-0 text-[15px] font-normal hover:bg-muted">
                     <span className="flex items-center gap-2">
                       {entry.label}
                       <ItemMeta item={entry} />
@@ -1346,7 +1346,7 @@ export function SiteDrawer({ id, open, onClose, brand, nav, currentHref, onNavig
                             href={item.href}
                             aria-current={item.href === currentHref ? "page" : undefined}
                             onClick={pick(item.href)}
-                            className={cn("flex min-h-10 flex-col justify-center rounded-[8px] px-3 py-1.5 transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted", focusRing)}
+                            className={cn("flex min-h-10 flex-col justify-center rounded-[min(8px,calc(var(--radius,1rem)*99))] px-3 py-1.5 transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted", focusRing)}
                           >
                             <span className={cn("flex items-center gap-2", item.href === currentHref ? "font-medium text-foreground" : "text-foreground/85")}>
                               {item.label}
@@ -1358,7 +1358,7 @@ export function SiteDrawer({ id, open, onClose, brand, nav, currentHref, onNavig
                       ))}
                       {more && (
                         <li>
-                          <a href={more.href} onClick={pick(more.href)} className={cn("flex min-h-10 items-center rounded-[8px] px-3 py-1.5 font-medium text-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted", focusRing)}>
+                          <a href={more.href} onClick={pick(more.href)} className={cn("flex min-h-10 items-center rounded-[min(8px,calc(var(--radius,1rem)*99))] px-3 py-1.5 font-medium text-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted", focusRing)}>
                             {more.label}
                             <span aria-hidden="true">&nbsp;→</span>
                           </a>
