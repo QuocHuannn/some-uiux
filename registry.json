@@ -8052,12 +8052,12 @@
         {
           "path": "skills/accessibility/SKILL.md",
           "type": "registry:file",
-          "target": ".claude/skills/some-uiux-accessibility/SKILL.md"
+          "target": "~/.claude/skills/some-uiux-accessibility/SKILL.md"
         },
         {
           "path": "skills/accessibility/SKILL.md",
           "type": "registry:file",
-          "target": ".agents/skills/some-uiux-accessibility/SKILL.md"
+          "target": "~/.agents/skills/some-uiux-accessibility/SKILL.md"
         }
       ]
     },
@@ -8073,12 +8073,12 @@
         {
           "path": "skills/agent-run-views/SKILL.md",
           "type": "registry:file",
-          "target": ".claude/skills/some-uiux-agent-run-views/SKILL.md"
+          "target": "~/.claude/skills/some-uiux-agent-run-views/SKILL.md"
         },
         {
           "path": "skills/agent-run-views/SKILL.md",
           "type": "registry:file",
-          "target": ".agents/skills/some-uiux-agent-run-views/SKILL.md"
+          "target": "~/.agents/skills/some-uiux-agent-run-views/SKILL.md"
         }
       ]
     },
@@ -8094,12 +8094,12 @@
         {
           "path": "skills/chat-ui/SKILL.md",
           "type": "registry:file",
-          "target": ".claude/skills/some-uiux-chat-ui/SKILL.md"
+          "target": "~/.claude/skills/some-uiux-chat-ui/SKILL.md"
         },
         {
           "path": "skills/chat-ui/SKILL.md",
           "type": "registry:file",
-          "target": ".agents/skills/some-uiux-chat-ui/SKILL.md"
+          "target": "~/.agents/skills/some-uiux-chat-ui/SKILL.md"
         }
       ]
     },
@@ -8115,12 +8115,12 @@
         {
           "path": "skills/choose-components/SKILL.md",
           "type": "registry:file",
-          "target": ".claude/skills/some-uiux-choose-components/SKILL.md"
+          "target": "~/.claude/skills/some-uiux-choose-components/SKILL.md"
         },
         {
           "path": "skills/choose-components/SKILL.md",
           "type": "registry:file",
-          "target": ".agents/skills/some-uiux-choose-components/SKILL.md"
+          "target": "~/.agents/skills/some-uiux-choose-components/SKILL.md"
         }
       ]
     },
@@ -8136,12 +8136,12 @@
         {
           "path": "skills/evals-dashboards/SKILL.md",
           "type": "registry:file",
-          "target": ".claude/skills/some-uiux-evals-dashboards/SKILL.md"
+          "target": "~/.claude/skills/some-uiux-evals-dashboards/SKILL.md"
         },
         {
           "path": "skills/evals-dashboards/SKILL.md",
           "type": "registry:file",
-          "target": ".agents/skills/some-uiux-evals-dashboards/SKILL.md"
+          "target": "~/.agents/skills/some-uiux-evals-dashboards/SKILL.md"
         }
       ]
     },
@@ -8157,12 +8157,12 @@
         {
           "path": "skills/kit/SKILL.md",
           "type": "registry:file",
-          "target": ".claude/skills/some-uiux-kit/SKILL.md"
+          "target": "~/.claude/skills/some-uiux-kit/SKILL.md"
         },
         {
           "path": "skills/kit/SKILL.md",
           "type": "registry:file",
-          "target": ".agents/skills/some-uiux-kit/SKILL.md"
+          "target": "~/.agents/skills/some-uiux-kit/SKILL.md"
         }
       ]
     },
@@ -8178,12 +8178,12 @@
         {
           "path": "skills/landing-pages/SKILL.md",
           "type": "registry:file",
-          "target": ".claude/skills/some-uiux-landing-pages/SKILL.md"
+          "target": "~/.claude/skills/some-uiux-landing-pages/SKILL.md"
         },
         {
           "path": "skills/landing-pages/SKILL.md",
           "type": "registry:file",
-          "target": ".agents/skills/some-uiux-landing-pages/SKILL.md"
+          "target": "~/.agents/skills/some-uiux-landing-pages/SKILL.md"
         }
       ]
     },
@@ -8199,12 +8199,12 @@
         {
           "path": "skills/motion/SKILL.md",
           "type": "registry:file",
-          "target": ".claude/skills/some-uiux-motion/SKILL.md"
+          "target": "~/.claude/skills/some-uiux-motion/SKILL.md"
         },
         {
           "path": "skills/motion/SKILL.md",
           "type": "registry:file",
-          "target": ".agents/skills/some-uiux-motion/SKILL.md"
+          "target": "~/.agents/skills/some-uiux-motion/SKILL.md"
         }
       ]
     },
@@ -8220,12 +8220,12 @@
         {
           "path": "skills/shader-backgrounds/SKILL.md",
           "type": "registry:file",
-          "target": ".claude/skills/some-uiux-shader-backgrounds/SKILL.md"
+          "target": "~/.claude/skills/some-uiux-shader-backgrounds/SKILL.md"
         },
         {
           "path": "skills/shader-backgrounds/SKILL.md",
           "type": "registry:file",
-          "target": ".agents/skills/some-uiux-shader-backgrounds/SKILL.md"
+          "target": "~/.agents/skills/some-uiux-shader-backgrounds/SKILL.md"
         }
       ]
     },
@@ -8241,12 +8241,12 @@
         {
           "path": "skills/theming/SKILL.md",
           "type": "registry:file",
-          "target": ".claude/skills/some-uiux-theming/SKILL.md"
+          "target": "~/.claude/skills/some-uiux-theming/SKILL.md"
         },
         {
           "path": "skills/theming/SKILL.md",
           "type": "registry:file",
-          "target": ".agents/skills/some-uiux-theming/SKILL.md"
+          "target": "~/.agents/skills/some-uiux-theming/SKILL.md"
         }
       ]
     },
@@ -8262,12 +8262,12 @@
         {
           "path": "skills/voice-ui/SKILL.md",
           "type": "registry:file",
-          "target": ".claude/skills/some-uiux-voice-ui/SKILL.md"
+          "target": "~/.claude/skills/some-uiux-voice-ui/SKILL.md"
         },
         {
           "path": "skills/voice-ui/SKILL.md",
           "type": "registry:file",
-          "target": ".agents/skills/some-uiux-voice-ui/SKILL.md"
+          "target": "~/.agents/skills/some-uiux-voice-ui/SKILL.md"
         }
       ]
     },
@@ -8275,7 +8275,7 @@
       "name": "some-uiux-skills",
       "type": "registry:item",
       "title": "some-uiux agent skills",
-      "description": "Every some-uiux agent skill (11): playbooks that teach a coding agent to build with the kit.",
+      "description": "Every some-uiux agent skill (12): playbooks that teach a coding agent to build with the kit.",
       "categories": [
         "skill"
       ],
@@ -8290,10 +8290,32 @@
         "https://someuiux.ventrarocket.vn/r/skill-landing-pages.json",
         "https://someuiux.ventrarocket.vn/r/skill-motion.json",
         "https://someuiux.ventrarocket.vn/r/skill-shader-backgrounds.json",
+        "https://someuiux.ventrarocket.vn/r/skill-style-kits.json",
         "https://someuiux.ventrarocket.vn/r/skill-theming.json",
         "https://someuiux.ventrarocket.vn/r/skill-voice-ui.json"
       ],
       "files": []
+    },
+    {
+      "name": "skill-style-kits",
+      "type": "registry:item",
+      "title": "Skill: Building from a some-uiux style kit",
+      "description": "Start a new site or restyle a page from a some-uiux style kit, a finished page whose items, colours and fonts were chosen together and checked by eye. Use when someone asks for a landing page, an AI product site, a dashboard, a developer tool site or another whole site, or describes a look (\"clean\", \"dark and glowing\", \"terminal\"), before picking single items.",
+      "categories": [
+        "skill"
+      ],
+      "files": [
+        {
+          "path": "skills/style-kits/SKILL.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/some-uiux-style-kits/SKILL.md"
+        },
+        {
+          "path": "skills/style-kits/SKILL.md",
+          "type": "registry:file",
+          "target": "~/.agents/skills/some-uiux-style-kits/SKILL.md"
+        }
+      ]
     },
     {
       "name": "agent-cli-core",
@@ -28244,7 +28266,8 @@
         "https://someuiux.ventrarocket.vn/r/faq-section.json",
         "https://someuiux.ventrarocket.vn/r/cta-section.json",
         "https://someuiux.ventrarocket.vn/r/footer-columns.json",
-        "https://someuiux.ventrarocket.vn/r/font-inter.json"
+        "https://someuiux.ventrarocket.vn/r/font-inter.json",
+        "https://someuiux.ventrarocket.vn/r/skill-style-kits.json"
       ],
       "cssVars": {
         "light": {

@@ -15,6 +15,10 @@ Docs site: https://someuiux.ventrarocket.vn (every page also as Markdown, see "R
 - A shadcn project (`components.json` at the root). If there is none, ask the user before running `npx shadcn@latest init`.
 - Dark mode through a `.dark` class, as shadcn sets it up: `@custom-variant dark (&:is(.dark *));` in the global CSS.
 
+## A whole site: start from a style kit
+
+A style kit is a finished page whose items, colours and fonts were chosen together and checked by eye. Before building a site from single items, fetch `https://someuiux.ventrarocket.vn/kits.json` and follow the `some-uiux-style-kits` skill if a kit for that kind of site is listed. An empty list means no kit is out yet: carry on below.
+
 ## Read before you build
 
 Do not guess props. Each page has a Markdown twin that is cheaper to read than the HTML:

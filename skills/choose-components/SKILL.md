@@ -14,6 +14,10 @@ How to choose:
 3. Prefer one kit item over a hand-built copy of it; prefer a block over assembling its parts.
 4. Check the item's page for "when not to use".
 
+## A whole site? Look for a kit first
+
+For a new site or a whole page, fetch `https://someuiux.ventrarocket.vn/kits.json`. If it lists a style kit for that kind of site, use the `some-uiux-style-kits` skill: its items, colours and fonts already go together. If the list is empty or has nothing for that kind of site, go on here.
+
 ## Agents and runs
 
 All read the run store (`some-uiux-agent-run-views` skill).
