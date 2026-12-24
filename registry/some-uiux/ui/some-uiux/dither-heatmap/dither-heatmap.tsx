@@ -38,6 +38,8 @@ export interface DitherHeatmapProps {
   label?: string;
   /** Cell size in CSS px, a whole number of device pixels. Default 4. */
   pitch?: number;
+  /** Snap every cell to whole dots, so the gaps are all one dot wide; cells may then differ by one dot. Default false. */
+  snap?: boolean;
   className?: string;
 }
 
@@ -71,7 +73,7 @@ function fillCells(s: NonNullable<ReturnType<typeof prepareCanvas>>, color: stri
   for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) if (lit(c, rowCount - 1 - r, d)) ctx.fillRect(c * p, r * p, p, p);
 }
 
-export function DitherHeatmap({ rows, columns, values, min, max, cellHeight = 28, color = ACCENT, onCellSelect, columnLabelEvery = 1, legend = true, format = defaultFormat, label = "Heatmap", pitch = 4, className }: DitherHeatmapProps) {
+export function DitherHeatmap({ rows, columns, values, min, max, cellHeight = 28, color = ACCENT, onCellSelect, columnLabelEvery = 1, legend = true, format = defaultFormat, label = "Heatmap", pitch = 4, snap = false, className }: DitherHeatmapProps) {
   const uid = useId();
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -87,10 +89,14 @@ export function DitherHeatmap({ rows, columns, values, min, max, cellHeight = 28
   const summary = useMemo(() => summaryText(rows, columns, values, format), [rows, columns, values, format]);
   const nC = columns.length;
   const labelW = Math.ceil(Math.max(2, ...rows.map((r) => r.length)) * 7.5) + 17;
-  const cw = nC ? Math.max(0, (w - labelW - GAP * (nC - 1)) / nC) : 0;
-  const gridH = rows.length * cellHeight + Math.max(0, rows.length - 1) * GAP;
-  const cx = (c: number) => c * (cw + GAP);
-  const cy = (r: number) => r * (cellHeight + GAP);
+  const gap = snap ? pitch : GAP;
+  const toDots = (px: number) => (snap ? Math.round(px / pitch) * pitch : px);
+  const step = nC ? Math.max(0, (w - labelW + gap) / nC) : 0;
+  const cellH = toDots(cellHeight);
+  const gridH = rows.length * cellH + Math.max(0, rows.length - 1) * gap;
+  const cx = (c: number) => toDots(c * step);
+  const cw = (c: number) => Math.max(0, cx(c + 1) - gap - cx(c));
+  const cy = (r: number) => r * (cellH + gap);
 
   // Levels ease, not raw values: a pinned max change eases too. NaN is no data.
   const target = values.flatMap((row) => columns.map((_, c) => {
@@ -110,7 +116,7 @@ export function DitherHeatmap({ rows, columns, values, min, max, cellHeight = 28
       columns.forEach((__, c) => {
         const t = eased[r * nC + c];
         if (t === undefined || Number.isNaN(t)) return;
-        fillCells(s, ink, { x0: cx(c), x1: cx(c) + cw, y0: cy(r), y1: cy(r) + cellHeight }, density(t));
+        fillCells(s, ink, { x0: cx(c), x1: cx(c) + cw(c), y0: cy(r), y1: cy(r) + cellH }, density(t));
       }),
     );
     const rs = ramp.current ? prepareCanvas(ramp.current, RAMP_W, 12, pitch) : null;
@@ -118,7 +124,7 @@ export function DitherHeatmap({ rows, columns, values, min, max, cellHeight = 28
       rs.ctx.fillStyle = ink;
       RAMP_BITS.forEach((bits, r) => [...bits].forEach((ch, c) => ch === "#" && rs.ctx.fillRect(c * rs.p, r * rs.p, rs.p, rs.p)));
     }
-  }, [eased, w, gridH, pitch, theme, color, cellHeight, cw, nC, labelW, legend]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [eased, w, gridH, pitch, theme, color, cellH, snap, nC, labelW, legend]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const valueAt = (c: HeatCell) => values[c.row]?.[c.col];
   const focusCell = (cell: HeatCell) => {
@@ -140,7 +146,7 @@ export function DitherHeatmap({ rows, columns, values, min, max, cellHeight = 28
   };
 
   const tipText = active ? describeCell(rows[active.row] ?? "", columns[active.col] ?? "", valueAt(active), format) : "";
-  const tipLeft = active ? labelW + cx(active.col) + cw / 2 : 0;
+  const tipLeft = active ? labelW + cx(active.col) + cw(active.col) / 2 : 0;
 
   return (
     <div className={cn("w-full min-w-0", className)}>
@@ -166,7 +172,7 @@ export function DitherHeatmap({ rows, columns, values, min, max, cellHeight = 28
                 <span
                   role="rowheader"
                   className={cn("absolute left-0 flex items-center justify-end pr-2 text-[11.5px] leading-none text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out)", active?.row === ri && "text-foreground")}
-                  style={{ top: cy(ri), height: cellHeight, width: labelW }}
+                  style={{ top: cy(ri), height: cellH, width: labelW }}
                 >
                   {r}
                 </span>
@@ -184,7 +190,7 @@ export function DitherHeatmap({ rows, columns, values, min, max, cellHeight = 28
                       data-c={ci}
                       data-active={on || undefined}
                       className={cn("absolute rounded-[3px] outline-2 outline-offset-1 outline-solid outline-transparent transition-[outline-color] duration-(--su-dur-fast) ease-(--su-ease-out) focus:outline-transparent data-[active]:outline-foreground", onCellSelect && "cursor-pointer")}
-                      style={{ left: labelW + cx(ci), top: cy(ri), width: cw, height: cellHeight }}
+                      style={{ left: labelW + cx(ci), top: cy(ri), width: cw(ci), height: cellH }}
                       onPointerEnter={() => setHover(cell)}
                       onFocus={() => {
                         setTab(cell);
@@ -216,7 +222,7 @@ export function DitherHeatmap({ rows, columns, values, min, max, cellHeight = 28
                 role="columnheader"
                 aria-label={c}
                 className={cn("absolute top-0 whitespace-nowrap text-center transition-colors duration-(--su-dur-fast) ease-(--su-ease-out)", active?.col === ci && "text-foreground")}
-                style={{ left: labelW + cx(ci), width: cw }}
+                style={{ left: labelW + cx(ci), width: cw(ci) }}
               >
                 {ci % Math.max(1, columnLabelEvery) === 0 ? c : null}
               </span>

@@ -70,6 +70,12 @@ const meta: ItemMeta = {
           description: "Cell size in CSS px. A whole number of device pixels, so it stays crisp at 1x and 2x."
         },
         {
+          name: "snap",
+          type: "boolean",
+          default: "false",
+          description: "Snap every cell to whole dots, so the gaps are all one dot wide; cells may then differ by one dot."
+        },
+        {
           name: "Motion",
           type: "-",
           description: "A data change eases for 280ms (slow) with the in-out curve. The first render, a resize and reduced motion are instant."
