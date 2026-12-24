@@ -21,6 +21,7 @@ const meta: ItemMeta = {
         { name: "order", type: "{ id, merchant, items, total, address }", description: "Named in the header and listed behind the disclosure. items are { id, name, qty, note? }; total is preformatted text." },
         { name: "courier", type: "{ name, vehicle, avatar? } | null", default: "Idris Mensah on an e-bike", description: "The courier row with Message and Call. null hides it, for orders that have no courier yet." },
         { name: "route", type: "[x, y][]", description: "The path in units of a 320 × 128 map, merchant first. The marker walks it by length, so uneven legs move at an even pace." },
+        { name: "startGlyph", type: "ReactNode", default: "a fork and knife", description: "The mark where the route starts, as SVG shapes in a box of 18 around 0 0. Set it when what travels is not food." },
         { name: "quickReplies", type: "string[]", description: "One-press messages under the thread." },
         { name: "onMessage", type: "(text, signal) => Promise<string | void>", description: "Sends a message. Resolve with the courier's reply to show it in the thread, or with nothing. A rejection marks the message Not sent. Without it replies are simulated." },
         { name: "onCall / onHangUp", type: "(signal) => Promise<void> / (seconds) => void", description: "onCall starts your masked call and resolves once connected; Cancel call aborts the signal and a rejection reads as no answer. onHangUp gets the call length. Without onCall the call is simulated." },

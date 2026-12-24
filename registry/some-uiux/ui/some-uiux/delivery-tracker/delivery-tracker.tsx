@@ -10,7 +10,7 @@
  * simulated so the preview works. Replies that settle after unmount are dropped; the call timer only runs during a call.
  */
 
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { STATE_TEXT } from "@/lib/some-uiux/status";
 import { createSpring, Fold, MotionStyle, Odometer, RowShell, SwapText, useMotionList, type SpringHandle } from "@/lib/some-uiux/motion";
@@ -32,6 +32,8 @@ export interface DeliveryTrackerProps {
   courier?: DeliveryCourier | null;
   /** The route in map units of a 320 × 128 map, merchant first. */
   route?: Point[];
+  /** The mark where the route starts: SVG shapes in a box of 18 around 0 0, in currentColor. Default a fork and knife. */
+  startGlyph?: ReactNode;
   /** One-press replies in the message panel. */
   quickReplies?: string[];
   /** Sends a message. Resolve with the courier's reply to show it, or with nothing. Reject to mark it unsent. */
@@ -114,6 +116,7 @@ export function DeliveryTracker({
   order = SAMPLE_ORDER,
   courier = SAMPLE_COURIER,
   route = SAMPLE_ROUTE,
+  startGlyph,
   quickReplies = SAMPLE_QUICK_REPLIES,
   onMessage,
   onCall,
@@ -379,7 +382,7 @@ export function DeliveryTracker({
             {/* Merchant and home pins */}
             <g transform={`translate(${shop[0]} ${shop[1]})`}>
               <rect x="-9" y="-9" width="18" height="18" rx="5" className="fill-card stroke-border" />
-              <path d="M-3.5 -4.5v4M-1.5 -4.5v4M-3.5 -0.5h2M-2.5 -0.5v5M2.5 -4.5c1.4 0 1.6 2.4 1.6 3.6S3 1 2.5 1v3.5" className="stroke-foreground" strokeWidth="1.1" fill="none" strokeLinecap="round" />
+              {startGlyph ?? <path d="M-3.5 -4.5v4M-1.5 -4.5v4M-3.5 -0.5h2M-2.5 -0.5v5M2.5 -4.5c1.4 0 1.6 2.4 1.6 3.6S3 1 2.5 1v3.5" className="stroke-foreground" strokeWidth="1.1" fill="none" strokeLinecap="round" />}
             </g>
             <g transform={`translate(${home[0]} ${home[1]})`}>
               <rect x="-9" y="-9" width="18" height="18" rx="5" className={cn(delivered ? "fill-primary stroke-primary" : "fill-card stroke-border")} />
