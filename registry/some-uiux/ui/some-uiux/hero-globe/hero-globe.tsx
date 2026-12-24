@@ -231,9 +231,11 @@ export function HeroGlobe({
       setFallback(!renderer);
       markerKey = "";
     };
+    // A new size empties the canvas, so it is drawn again before the browser paints: no blank frame while a window is resized.
     const resize = () => {
       fitCanvas(cv, el, 2);
-      kick.current();
+      cancelAnimationFrame(raf);
+      frame(performance.now());
     };
     const onLost = (e: Event) => {
       e.preventDefault();
@@ -244,8 +246,9 @@ export function HeroGlobe({
       kick.current();
     };
 
-    resize();
+    fitCanvas(cv, el, 2);
     start();
+    kick.current();
     const ro = new ResizeObserver(resize);
     ro.observe(el);
     const unwatch = watchTheme(() => {
