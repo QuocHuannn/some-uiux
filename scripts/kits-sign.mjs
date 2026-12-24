@@ -3,7 +3,7 @@
  * Signs a style kit: writes its pictures, as hashes, into content/kits.lock.json, and publishes them as WebP.
  *
  *   pnpm kits:sign <id>         for the maintainer, once .kits-shots/<id>/review.md is filled in
- *   pnpm kits:sign <id> --dry   a rehearsal: no review and no signer needed, and everything lands in .kits-shots/
+ *   pnpm kits:sign <id> --dry   a rehearsal: everything lands in .kits-shots/, and it says what a signature still lacks
  *
  * Refuses when the kit changed since its pictures were taken, when its fonts are over budget, or when the review is of
  * other pictures, misses a mark, has a `fail`, or lacks the maintainer's tick. The check of who signs only prevents a
@@ -13,7 +13,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { changedSince, DRY_LOCK_FILE, FONT_BUDGET, hashesOf, kitsNamed, LOCK_FILE, readJson, readRegistry, ROOT, RUBRIC, SHOTS, shotsOf, SPECIMEN, writeJson } from "./kits-lib.mjs";
+import { changedSince, DRY_LOCK_FILE, FONT_BUDGET, hashesOf, kitsNamed, LOCK_FILE, publicName, readJson, readRegistry, ROOT, RUBRIC, SHOTS, shotsOf, SPECIMEN, writeJson } from "./kits-lib.mjs";
 import { launch, sha256 } from "./shots-lib.mjs";
 
 const SIGNERS = { "truonghuan0709@gmail.com": "huan" };
@@ -66,25 +66,25 @@ function reviewProblems(text) {
   if (!/^- \[x\] I looked at/im.test(text)) problems.push("the signature box is not ticked");
   return problems;
 }
-let signer = "rehearsal";
-if (!opt.dry) {
-  let email = "";
-  try {
-    email = execFileSync("git", ["config", "user.email"], { cwd: ROOT, encoding: "utf8" }).trim();
-  } catch {
-    // No address set: not a signer.
-  }
-  signer = SIGNERS[email];
-  if (!signer) stop(`only the maintainer signs, and git's user.email is "${email}". To rehearse: --dry`);
-  const review = path.join(dir, "review.md");
-  const problems = fs.existsSync(review) ? reviewProblems(fs.readFileSync(review, "utf8")) : ["not written yet"];
-  if (problems.length) stop(`${path.relative(ROOT, review)} does not pass:\n${problems.slice(0, 20).map((p) => `  ${p}`).join("\n")}${problems.length > 20 ? `\n  and ${problems.length - 20} more` : ""}`);
+let email = "";
+try {
+  email = execFileSync("git", ["config", "user.email"], { cwd: ROOT, encoding: "utf8" }).trim();
+} catch {
+  // No address set: not a signer.
 }
+const signer = opt.dry ? "rehearsal" : SIGNERS[email];
+if (!signer) stop(`only the maintainer signs, and git's user.email is "${email}". To rehearse: --dry`);
+const review = path.join(dir, "review.md");
+const problems = fs.existsSync(review) ? reviewProblems(fs.readFileSync(review, "utf8")) : ["not written yet"];
+const listed = `${problems.slice(0, 20).map((p) => `  ${p}`).join("\n")}${problems.length > 20 ? `\n  and ${problems.length - 20} more` : ""}`;
+if (problems.length && !opt.dry) stop(`${path.relative(ROOT, review)} does not pass:\n${listed}`);
 
 /* ── Publish and sign ── */
 const publicDir = opt.dry ? path.join(dir, "public") : path.join(ROOT, "public/kits", kit.id);
-fs.rmSync(publicDir, { recursive: true, force: true });
-fs.mkdirSync(publicDir, { recursive: true });
+// Made aside and moved in whole: a run that stops halfway leaves the published pictures as they were.
+const madeDir = path.join(dir, "making");
+fs.rmSync(madeDir, { recursive: true, force: true });
+fs.mkdirSync(madeDir, { recursive: true });
 const browser = await launch();
 const page = await browser.newPage();
 /** A PNG drawn onto a canvas and saved again: all of it, or its top at `size`. */
@@ -105,20 +105,26 @@ async function convert(from, to, type, size) {
   );
   // A canvas answers with a PNG when it cannot encode what was asked for: WebP ends at 16,383px a side.
   if (!data.startsWith(`data:${type};`)) stop(`${path.relative(ROOT, from)} is too tall for ${type}`);
-  fs.writeFileSync(path.join(publicDir, to), Buffer.from(data.split(",")[1], "base64"));
+  fs.writeFileSync(path.join(madeDir, to), Buffer.from(data.split(",")[1], "base64"));
 }
-for (const s of list) if (s.screen !== SPECIMEN) await convert(png(s.key), `${s.key.replace("/", "-")}.webp`, "image/webp");
+for (const s of list) if (s.screen !== SPECIMEN) await convert(png(s.key), publicName(s.key), "image/webp");
 const cover = list.find((s) => s.width === 1280 && s.theme === "light") ?? list[0];
 await convert(png(cover.key), "og.png", "image/png", [1200, 630]);
 await browser.close();
+fs.rmSync(publicDir, { recursive: true, force: true });
+fs.mkdirSync(path.dirname(publicDir), { recursive: true });
+fs.renameSync(madeDir, publicDir);
 
-// The signed pictures, to compare the next ones with.
-fs.rmSync(path.join(dir, "signed"), { recursive: true, force: true });
-fs.cpSync(path.join(dir, "shots"), path.join(dir, "signed"), { recursive: true });
+// The signed pictures, to compare the next ones with. A rehearsal leaves those of a real signature alone.
+if (!opt.dry || !readJson(LOCK_FILE, {})[kit.id]) {
+  fs.rmSync(path.join(dir, "signed"), { recursive: true, force: true });
+  fs.cpSync(path.join(dir, "shots"), path.join(dir, "signed"), { recursive: true });
+}
 const lockFile = opt.dry ? DRY_LOCK_FILE : LOCK_FILE;
 const { shots, items, theme, page: pageHash, browser: engine, fontBytes } = taken;
 const today = new Date();
 const signedAt = [today.getFullYear(), today.getMonth() + 1, today.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
 writeJson(lockFile, { ...readJson(lockFile, {}), [kit.id]: { rubric: RUBRIC.version, signedBy: signer, signedAt, shots, items, theme, page: pageHash, browser: engine, fontBytes } });
 console.log(`kits-sign: ${kit.id}: ${opt.dry ? "rehearsed" : `signed by ${signer}`}, ${list.length} pictures, in ${path.relative(ROOT, lockFile)}; pictures for the site in ${path.relative(ROOT, publicDir)}/`);
+if (opt.dry) console.log(problems.length || !SIGNERS[email] ? `kits-sign: ${kit.id}: to sign it for real:\n${[...(SIGNERS[email] ? [] : [`  git's user.email has to be the maintainer's, not "${email}"`]), ...(problems.length ? [listed] : [])].join("\n")}` : `kits-sign: ${kit.id}: nothing stands in the way of a signature`);
 if (!opt.dry && kit.status === "draft") console.log(`kits-sign: now set its status to "release" (or "beta") in content/kits.ts and run pnpm gen`);

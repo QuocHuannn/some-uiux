@@ -11,8 +11,9 @@
  *   same pictures as signed    the signature holds: the lock gets the new hashes. Exit 0.
  *   other pictures, or none    writes .kits-shots/<id>/review.md for two reviewers and a before|after|difference
  *                              picture per change. Exit 2.
- *   a page that throws, or more than 200 KB of fonts on a kit's pages    exit 1.
+ *   a page that throws or lacks a picture, or more than 200 KB of fonts on a kit's pages    exit 1.
  *
+ * A review of other pictures is not lost: it waits in .kits-shots/<id>/reviews/ and comes back with its pictures.
  * A kit signed as a rehearsal (kits-sign --dry) is compared with that.
  */
 import fs from "node:fs";
@@ -122,7 +123,7 @@ for (const kit of kits) {
   for (const folder of ["shots", "diff"]) fs.rmSync(path.join(dir, folder), { recursive: true, force: true });
   const problems = await shoot(
     browser,
-    list.map((s) => ({ url: frameUrl(kit, s.screen, `?theme=${s.theme}&preset=${s.preset}`), file: file("shots", s.key), width: s.width, height: s.height, theme: s.theme, fullPage: s.fullPage, ready: "[data-su-kit-ready]" })),
+    list.map((s) => ({ url: frameUrl(kit, s.screen, `?theme=${s.theme}&preset=${s.preset}`), file: file("shots", s.key), width: s.width, height: s.height, theme: s.theme, fullPage: s.fullPage, ready: "[data-su-kit-ready]", needsImages: true })),
     { jobs: Number(opt.jobs) },
   );
   if (problems.length) {
@@ -139,12 +140,28 @@ for (const kit of kits) {
     code = 1;
   }
 
+  const review = path.join(dir, "review.md");
+  /** The review of exactly these pictures: the one at hand, an earlier one put aside when the pictures changed, or a new one. */
+  function keepReview(reasons, differing) {
+    const about = fs.existsSync(review) && fs.readFileSync(review, "utf8").match(/<!-- pictures: (\w+) -->/)?.[1];
+    if (about === digest) return;
+    const aside = (of) => path.join(dir, "reviews", `${of}.md`);
+    if (about) {
+      fs.mkdirSync(path.dirname(aside(about)), { recursive: true });
+      fs.renameSync(review, aside(about));
+    }
+    if (fs.existsSync(aside(digest))) fs.renameSync(aside(digest), review);
+    else fs.writeFileSync(review, reviewText(kit, { digest, shots, bytes, reasons, differing }));
+  }
+
   const [where, entries] = lock[kit.id] ? [LOCK_FILE, lock] : [DRY_LOCK_FILE, dryLock];
   const signed = entries[kit.id];
-  if (signed && digestOf(signed.shots) === digest && !kit.noisy?.length) {
+  if (signed && digestOf(signed.shots) === digest && !kit.noisy?.length && bytes <= FONT_BUDGET) {
     entries[kit.id] = { ...signed, items: now.items, theme: now.theme, page: now.page, fontBytes: bytes };
     writeJson(where, entries);
     say(`${list.length} pictures, the same as signed on ${signed.signedAt}: the ${where === LOCK_FILE ? "signature" : "rehearsal signature"} holds, ${path.relative(ROOT, where)} is up to date`);
+    // A rehearsal is not a signature: its review still has to be there.
+    if (where === DRY_LOCK_FILE) keepReview(["Not signed yet."], new Map());
     continue;
   }
 
@@ -168,9 +185,7 @@ for (const kit of kits) {
     if (signed.browser.chromium !== engine.chromium) reasons.push(`Signed with Chromium ${signed.browser.chromium}, now ${engine.chromium}: a browser update alone can change pictures.`);
     if (kit.noisy?.length) reasons.push(`Always looked at, as they differ between runs: ${kit.noisy.join(", ")}.`);
   }
-  const review = path.join(dir, "review.md");
-  // The same pictures again: the marks someone has made stay.
-  if (!(fs.existsSync(review) && fs.readFileSync(review, "utf8").includes(`<!-- pictures: ${digest} -->`))) fs.writeFileSync(review, reviewText(kit, { digest, shots, bytes, reasons, differing }));
+  keepReview(reasons, differing);
   say(`${list.length} pictures, ${(bytes / 1024).toFixed(0)} KB of fonts. ${reasons.join(" ")} To review: ${path.relative(ROOT, review)}`);
   code ||= 2;
 }

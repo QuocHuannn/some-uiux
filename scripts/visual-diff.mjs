@@ -13,7 +13,7 @@
  * --preset opens the pages under one of the theme customizer's presets (THEME_PRESETS, read from this checkout for
  * both sides). `neutral` is the site's own theme, so it adds nothing.
  *
- * Any differing pixel is a difference. A page that differs from itself (none so far) goes into the noise file as
+ * Any differing pixel is a difference. A page that differs from itself goes into the noise file as
  * `{ "<slug>": { "maxPx": <measured>, "why": "…" } }`: up to maxPx it does not fail the run, and it is always listed.
  *
  * Writes <out>/report.md, report.json, before/, after/ and one before|after|difference picture per difference in

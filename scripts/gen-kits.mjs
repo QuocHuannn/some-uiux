@@ -9,7 +9,8 @@
  *   node scripts/gen-kits.mjs --lock <file>         read the signatures from another file than content/kits.lock.json
  *
  * A kit that breaks a rule stops the build, with a message naming the kit and the rule. An item that changed since the
- * kit was signed does not: the kit's label becomes `recheck` until its pictures are taken again (pnpm kits:shoot).
+ * kit was signed does not: the kit's label becomes `recheck` until its pictures are taken again (pnpm kits:shoot). A kit
+ * that got a screen, a mode or a preset nobody has signed a picture of goes back to `draft` until it is signed again.
  *
  * Labels: `verified` (release, signature holds), `beta`, `recheck`, `draft` (shows nowhere).
  *
@@ -20,7 +21,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { changedSince, DRY_LOCK_FILE, fontRoles, hashesOf, ITEM_URL, kitFiles, KIT_FONTS, KITS, LOCK_FILE, picksOf, readJson, readRegistry, REGISTRY_FILE, remText, ROOT, screenFile, SPECIMEN, STYLE_TAGS, THEME_PRESETS, writeJson } from "./kits-lib.mjs";
+import { changedSince, DRY_LOCK_FILE, fontRoles, hashesOf, ITEM_URL, kitFiles, KIT_FONTS, KITS, LOCK_FILE, picksOf, publicName, readJson, readRegistry, REGISTRY_FILE, remText, ROOT, screenFile, shotsOf, SPECIMEN, STYLE_TAGS, THEME_PRESETS, writeJson } from "./kits-lib.mjs";
 
 const { values: opt } = parseArgs({
   options: { "write-registry": { type: "boolean" }, "remove-all": { type: "boolean" }, published: { type: "boolean" }, lock: { type: "string", default: LOCK_FILE } },
@@ -29,6 +30,7 @@ const registry = readRegistry();
 const registryNames = new Set(registry.items.map((i) => i.name));
 const { STYLE_MEASURES } = await import(path.join(ROOT, "content/style.generated.ts"));
 const lock = readJson(path.resolve(opt.lock), {});
+const isRealLock = path.resolve(opt.lock) === LOCK_FILE;
 
 /* ── Rules ── */
 /** Taken by addresses under /kits. */
@@ -88,6 +90,13 @@ for (const kit of KITS) {
     if (!lock[kit.id]) fail("status", `"${kit.status}" needs a signature in content/kits.lock.json (pnpm kits:sign ${kit.id})`);
   }
 }
+for (const [id, signed] of Object.entries(isRealLock ? lock : {})) {
+  const fail = (msg) => errors.push(`kit ${id}: signature: ${msg}`);
+  if (!KITS.some((k) => k.id === id)) fail("content/kits.ts has no such kit. A renamed kit is signed anew: take the old id out of content/kits.lock.json, and public/kits/<id> away");
+  if (signed.signedBy === "rehearsal") fail(`content/kits.lock.json holds a rehearsal, not a signature (pnpm kits:sign ${id})`);
+  const missing = ["og.png", ...Object.keys(signed.shots).filter((key) => !key.startsWith(`${SPECIMEN}/`)).map(publicName)].filter((f) => !fs.existsSync(path.join(ROOT, "public/kits", id, f)));
+  if (missing.length) fail(`its signed pictures are missing from public/kits/${id}: ${missing.join(", ")}`);
+}
 if (errors.length) {
   console.error(`gen-kits:\n${errors.map((e) => `  ${e}`).join("\n")}`);
   process.exit(1);
@@ -100,8 +109,12 @@ for (const kit of KITS) {
   const now = hashesOf(kit, registry);
   const signed = lock[kit.id];
   const changed = signed ? changedSince(signed, now) : [];
-  const label = kit.status === "draft" ? "draft" : changed.length ? "recheck" : kit.status === "beta" ? "beta" : "verified";
-  states[kit.id] = { label, build: now.build, ...(signed && kit.status !== "draft" ? { signedAt: signed.signedAt } : {}) };
+  const unsigned = signed ? shotsOf(kit).map((s) => s.key).filter((key) => !signed.shots[key]) : [];
+  const label = kit.status === "draft" || unsigned.length ? "draft" : changed.length ? "recheck" : kit.status === "beta" ? "beta" : "verified";
+  // Pictures under /demo are the site's own and do not come with an install.
+  const demoPictures = kitFiles(kit).some((f) => /["'`]\/demo\//.test(fs.readFileSync(path.join(ROOT, f), "utf8")));
+  states[kit.id] = { label, build: now.build, ...(label !== "draft" ? { signedAt: signed.signedAt } : {}), ...(demoPictures ? { demoPictures } : {}) };
+  if (unsigned.length) console.warn(`gen-kits: ${kit.id}: hidden, as nobody signed ${unsigned.join(", ")}. Build the export, then pnpm kits:shoot ${kit.id}`);
   const say = (what, names) => console.warn(`gen-kits: ${kit.id}: recheck${what}, changed since it was signed: ${names.join(", ")}. Build the export, then pnpm kits:shoot ${kit.id}`);
   if (changed.length) say("", changed);
   else if (!signed && rehearsals[kit.id]) {
@@ -197,11 +210,11 @@ fs.writeFileSync(
 /** \`verified\` and \`beta\` are signed; \`recheck\` was, and something in it changed since; \`draft\` shows nowhere. */
 export type KitLabel = "verified" | "beta" | "recheck" | "draft";
 
-/** Per kit: its label, a hash of what it is made of, and the day it was signed. */
-export const KIT_STATES: Record<string, { label: KitLabel; build: string; signedAt?: string }> = ${JSON.stringify(states, null, 2)};
+/** Per kit: its label, a hash of what it is made of, the day it was signed, and whether it shows pictures from /demo, which an install does not bring. */
+export const KIT_STATES: Record<string, { label: KitLabel; build: string; signedAt?: string; demoPictures?: true }> = ${JSON.stringify(states, null, 2)};
 
 /** Four signed release kits, one being checked again included: from then on the site links to the kits. */
-export const KITS_LIVE: boolean = ${KITS.filter((k) => k.status === "release").length >= 4};
+export const KITS_LIVE: boolean = ${KITS.filter((k) => k.status === "release" && isShown(k)).length >= 4};
 `,
 );
 const screenLines = packed.flatMap((kit) =>

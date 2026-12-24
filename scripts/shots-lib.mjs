@@ -110,6 +110,7 @@ async function take(browser, job, onError) {
     page.on("pageerror", onError);
     const loading = new Set();
     page.on("request", (req) => loading.add(req));
+    if (job.needsImages) page.on("response", (res) => res.status() >= 400 && res.request().resourceType() === "image" && onError(`no picture at ${res.url()}`));
     for (const end of ["requestfinished", "requestfailed"]) page.on(end, (req) => loading.delete(req));
     await page.addInitScript(prepare);
     // The page's clock and its animations stand still until the page has loaded; the steps below then move both.
@@ -152,8 +153,9 @@ async function take(browser, job, onError) {
 }
 
 /**
- * Takes one PNG per job, `{ url, file, width, height?, theme, fullPage?, ready? }`, `jobs` at a time: `fullPage: false` keeps
- * to the window, `ready` is a selector the page has to show by then. Returns what went wrong as
+ * Takes one PNG per job, `{ url, file, width, height?, theme, fullPage?, ready?, needsImages? }`, `jobs` at a time: `fullPage: false`
+ * keeps to the window, `ready` is a selector the page has to show by then, `needsImages` reports pictures the server does
+ * not have. Returns what went wrong as
  * `{ file, error }`: a page that threw is still pictured; one that could not be opened or captured is tried once more.
  */
 export async function shoot(browser, list, { jobs = 4 } = {}) {

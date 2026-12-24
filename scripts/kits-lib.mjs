@@ -82,7 +82,8 @@ export function hashesOf(kit, registry) {
   const items = Object.fromEntries(picksOf(kit).sort().map((p) => [p, itemHash(p, byName)]));
   const presets = [kit.preset, ...(kit.altPresets ?? [])].map((id) => THEME_PRESETS.find((p) => p.id === id));
   const theme = sha([JSON.stringify([presets, kit.tokens, fontRoles(kit).map(([variable, id]) => [variable, KIT_FONTS[id]])])]);
-  const page = sha(kitFiles(kit).flatMap((f) => [f, fs.readFileSync(path.join(ROOT, f))]));
+  // With what is pictured of it: another mode, or a whole page instead of one window, needs pictures too.
+  const page = sha([JSON.stringify([kit.modes, kit.screens.map((s) => [s.id, s.capture])]), ...kitFiles(kit).flatMap((f) => [f, fs.readFileSync(path.join(ROOT, f))])]);
   return { items, theme, page, build: sha([JSON.stringify([items, theme, page])]).slice(0, 16) };
 }
 /** What changed since a lock entry was written: item names, "theme", "page". Empty when nothing did. */
@@ -106,6 +107,8 @@ export function shotsOf(kit) {
     ...kit.modes.map((m) => shot(SPECIMEN, WIDTHS[0], m, kit.preset, true)),
   ];
 }
+/** The file kits-sign publishes a picture as, in public/kits/<id>/; src/lib/kit-paths.ts builds the same names. */
+export const publicName = (key) => `${key.replace("/", "-")}.webp`;
 /** One hash for a set of pictures: ties a review to exactly the pictures it was written about. */
 export const digestOf = (shots) => sha(Object.entries(shots).sort().flat()).slice(0, 16);
 
