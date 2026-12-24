@@ -190,7 +190,6 @@ export function InfiniteMoodboard({ photos, cellSize, onOpenChange, label = "Moo
 
   /* ── Drag, throw, wheel ── */
 
-
   const onDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if ((e.pointerType === "mouse" && e.button !== 0) || open) return;
     const c = cam.current;
