@@ -91,7 +91,9 @@ export function DitherHeatmap({ rows, columns, values, min, max, cellHeight = 28
   const labelW = Math.ceil(Math.max(2, ...rows.map((r) => r.length)) * 7.5) + 17;
   const gap = snap ? pitch : GAP;
   const toDots = (px: number) => (snap ? Math.round(px / pitch) * pitch : px);
-  const step = nC ? Math.max(0, (w - labelW + gap) / nC) : 0;
+  // Snapped, the grid ends on a whole dot too.
+  const across = snap ? Math.floor((w - labelW + gap) / pitch) * pitch : w - labelW + gap;
+  const step = nC ? Math.max(0, across / nC) : 0;
   const cellH = toDots(cellHeight);
   const gridH = rows.length * cellH + Math.max(0, rows.length - 1) * gap;
   const cx = (c: number) => toDots(c * step);
