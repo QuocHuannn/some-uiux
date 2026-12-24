@@ -1,5 +1,6 @@
 /** The style kits' addresses, for the server and the client. The kits themselves are read in kits.ts, on the server. */
 import type { KitMode } from "@/content/kits";
+import { KIT_STATES } from "@/content/kits.generated";
 import { REPO_URL } from "./site";
 
 /** Every kit on one page; the menus lead here. */
@@ -17,8 +18,12 @@ export interface KitShot {
   mode: KitMode;
   preset?: string;
 }
+/** Signed again, a kit has new pictures under the old names, which the CDN keeps for weeks: the address changes with the kit. */
+const versioned = (id: string, file: string) => `/kits/${id}/${file}?v=${KIT_STATES[id].build.slice(0, 8)}`;
 /** The names scripts/kits-sign.mjs publishes the pictures under. */
-export const kitPicturePath = (id: string, { screen, width, mode, preset }: KitShot) => `/kits/${id}/${screen}-${width}-${mode}${preset ? `-${preset}` : ""}.webp`;
+export const kitPicturePath = (id: string, { screen, width, mode, preset }: KitShot) => versioned(id, `${screen}-${width}-${mode}${preset ? `-${preset}` : ""}.webp`);
+/** The picture of a shared link, 1200 × 630. */
+export const kitSocialPath = (id: string) => versioned(id, "og.png");
 /** A screen of the kit running on its own. */
 export const kitFramePath = (id: string, screen: string, mode: KitMode, preset?: string) => `/kits/${id}/frame/${screen}?theme=${mode}${preset ? `&preset=${preset}` : ""}`;
 

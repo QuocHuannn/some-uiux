@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { KitPage } from "@/components/kits/kit-page";
-import { kitPath } from "@/lib/kit-paths";
+import { kitPath, kitSocialPath } from "@/lib/kit-paths";
 import { builtKits, getKit, isListed, isSigned, oneOf } from "@/lib/kits";
 import { SITE_NAME, SOCIAL_IMAGE } from "@/lib/site";
 
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/kits/[id]">): Pro
   const title = `${kit.name}, a style kit for ${oneOf(kit.siteType)}`;
   const url = kitPath(kit.id);
   // The kit's own picture, whatever the link's query says: a static export has one per page.
-  const images = isSigned(kit) ? [{ url: `${url}/og.png`, width: 1200, height: 630, alt: kit.name }] : [SOCIAL_IMAGE];
+  const images = isSigned(kit) ? [{ url: kitSocialPath(kit.id), width: 1200, height: 630, alt: kit.name }] : [SOCIAL_IMAGE];
   return {
     title,
     description: kit.tagline,
