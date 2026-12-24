@@ -13,6 +13,8 @@ Every token with its Tailwind class and its light and dark value is on [Color](/
 <tr><td>`--primary` / `--primary-foreground`</td><td>–</td><td>Primary buttons and checked controls.</td></tr>
 <tr><td>`--su-accent` / `--su-accent-foreground`</td><td>`--primary`</td><td>The single highlight of Button, Progress, Switch, Checkbox, Segmented Control and the `accent` tone. Set it on any element to recolour that region: see [Variants & colours](/docs/variants).</td></tr>
 <tr><td>`--chart-1` … `--chart-5`</td><td>built-in colours</td><td>Chart series. Set them on `:root` or a container to restyle every chart inside.</td></tr>
+<tr><td>`--su-brand`</td><td>`--chart-1`</td><td>The light in the glow items: Hero Aurora, Aurora Text and the shader and pattern backgrounds. Set it when your first chart colour is not your brand colour.</td></tr>
+<tr><td>`--font-heading`</td><td>your page font</td><td>The font of section and page headings. Set it on `:root` or on any container.</td></tr>
 <tr><td>`--ring`</td><td>–</td><td>Focus rings.</td></tr>
 </tbody>
 </ProseTable>
@@ -35,7 +37,7 @@ Agents take their colours from one palette, `AGENT_PALETTE` in `lib/some-uiux/st
 
 ## Radius and fonts
 
-Most components round with Tailwind’s `rounded-md`, `rounded-lg` and `rounded-xl`, which follow your `--radius` through shadcn’s radius scale; small parts such as chips and dots use fixed pixel radii. Text uses your page font, and code and numbers use Tailwind’s `font-mono`, so setting `--font-sans` and `--font-mono` in your theme is enough.
+Most components round with Tailwind’s `rounded-md`, `rounded-lg` and `rounded-xl`, which follow your `--radius` through shadcn’s radius scale; small parts such as chips and dots use fixed pixel radii. Text uses your page font, and code and numbers use Tailwind’s `font-mono`, so setting `--font-sans` and `--font-mono` in your theme is enough. Headings can have a font of their own: set `--font-heading`.
 
 ## Logos
 

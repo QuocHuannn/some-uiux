@@ -17,9 +17,11 @@ some-uiux reads the shadcn/ui theme tokens. Set your theme the shadcn way and ev
 | `--primary` / `--primary-foreground` | Primary buttons and checked controls. |
 | `--su-accent` / `--su-accent-foreground` | The one highlight of Button, Progress, Switch, Checkbox, Segmented Control and the `accent` tone. Falls back to `--primary`. |
 | `--chart-1` … `--chart-5` | Chart series and shader/background colours. |
+| `--su-brand` | The light in the glow items (Hero Aurora, Aurora Text, shader and pattern backgrounds). Falls back to `--chart-1`; set it when chart 1 is not the brand colour. |
 | `--ring` | Focus rings. |
 | `--radius` | `rounded-md/lg/xl` through shadcn's radius scale. |
 | `--font-sans` / `--font-mono` | Text, and code and numbers (`font-mono`). |
+| `--font-heading` | Section and page headings. Without it they use the surrounding font. |
 
 ## Dark mode
 
@@ -122,4 +124,4 @@ export function ThemePlayground() {
 - Keep text pairs at WCAG AA (4.5:1). When you change `--primary`, `--muted-foreground` or `--su-accent`, check the foreground on top of it in both modes.
 - Do not hard-code hex colours in components; use tokens so dark mode and presets keep working.
 - `ThemeScope` uses CSS `zoom` for its font scale; for the real app set the root font size (`themeCss` writes it when `scale` is not 1).
-- Fonts: set `--font-sans` / `--font-mono` in the theme. The kit never loads fonts itself.
+- Fonts: set `--font-sans` / `--font-mono` / `--font-heading` in the theme. The kit never loads fonts itself.
