@@ -199,6 +199,9 @@ export type KitLabel = "verified" | "beta" | "recheck" | "draft";
 
 /** Per kit: its label, a hash of what it is made of, and the day it was signed. */
 export const KIT_STATES: Record<string, { label: KitLabel; build: string; signedAt?: string }> = ${JSON.stringify(states, null, 2)};
+
+/** Four signed release kits, one being checked again included: from then on the site links to the kits. */
+export const KITS_LIVE: boolean = ${KITS.filter((k) => k.status === "release").length >= 4};
 `,
 );
 const screenLines = packed.flatMap((kit) =>
