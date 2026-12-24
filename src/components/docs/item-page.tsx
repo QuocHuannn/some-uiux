@@ -13,6 +13,8 @@ import type { ExampleMeta } from "@/content/types";
 import { categoryOf, isDoc, neighbours, type Neighbour } from "@/lib/docs";
 import { exampleSource } from "@/lib/page-markdown";
 import { ISSUES_URL, REPO_URL, SITE_URL } from "@/lib/site";
+import { kitPath } from "@/lib/kit-paths";
+import { kitsWith } from "@/lib/kits";
 import { kindHref, kindOf, templateGroups, TEMPLATES_HREF, type TemplateItem } from "@/lib/templates";
 import { cn } from "@/lib/utils";
 import registry from "../../../registry.json";
@@ -248,6 +250,21 @@ export async function ItemPage({ slug }: { slug: string }) {
     </div>
   );
 
+  const kits = kitsWith(slug);
+  const usedInKits = kits.length > 0 && (
+    <p className="text-[13px] text-muted-foreground">
+      <span className="font-medium text-foreground">Used in kits:</span>{" "}
+      {kits.map((k, i) => (
+        <span key={k.id}>
+          {i > 0 && ", "}
+          <NextLink href={kitPath(k.id)} className="rounded-sm text-foreground underline underline-offset-4 hover:no-underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            {k.name}
+          </NextLink>
+        </span>
+      ))}
+    </p>
+  );
+
   return (
     <DocsLayout
       width="wide"
@@ -306,6 +323,7 @@ export async function ItemPage({ slug }: { slug: string }) {
             {save}
           </div>
           {!showcase?.entry && usedFor}
+          {usedInKits}
         </div>
 
         {showcase?.entry && (

@@ -3,6 +3,8 @@ import path from "node:path";
 import type { MetadataRoute } from "next";
 import { RELEASES } from "@/content/index.generated";
 import { getGroup, isDoc, visibleGroupSlugs, visiblePages } from "@/lib/docs";
+import { kitPath, kitTypePath, START_HREF } from "@/lib/kit-paths";
+import { KITS_LIVE, signatureOf, signedKits } from "@/lib/kits";
 import { SITE_URL } from "@/lib/site";
 import { kindHref, templateGroups, TEMPLATES_HREF } from "@/lib/templates";
 import { listFlows } from "./flows/_lib/data";
@@ -33,10 +35,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Lists of items change when one is added.
   const newest = (slugs: string[]) => slugs.map((s) => added.get(s)).reduce((a, b) => (b && (!a || b > a) ? b : a), undefined);
   const pages = visiblePages();
+  // None until the kits are out; a draft never. A kit last changed when it was signed.
+  const kits = KITS_LIVE ? signedKits() : [];
   const entries: [path: string, lastmod?: string][] = [
     ["/"],
     [TEMPLATES_HREF],
     ...templateGroups().map((g): [string] => [kindHref(g.id)]),
+    ...(kits.length ? [[START_HREF] as [string]] : []),
+    ...[...new Set(kits.map((k) => k.siteType))].map((t): [string] => [kitTypePath(t)]),
+    ...kits.map((k): [string, string?] => [kitPath(k.id), signatureOf(k)?.signedAt]),
     ["/docs/gallery", newest(pages.map((p) => p.slug))],
     ["/docs/whats-new", RELEASES[0]?.date],
     ["/flows"],

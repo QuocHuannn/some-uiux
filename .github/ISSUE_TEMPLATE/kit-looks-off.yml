@@ -1,0 +1,44 @@
+name: A style kit looks off
+description: Something in a style kit does not look right, on its page or in your project.
+title: "[Kit]: "
+labels: ["kit-report"]
+body:
+  - type: input
+    id: kit
+    attributes:
+      label: Kit
+      placeholder: "Clear Launch"
+    validations:
+      required: true
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme
+      options:
+        - Light
+        - Dark
+        - Both
+    validations:
+      required: true
+  - type: input
+    id: width
+    attributes:
+      label: Width of the page
+      placeholder: "1280 px"
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where do you see it?
+      options:
+        - On the kit's page
+        - In my project, as installed
+        - In my project, after changes
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What looks off?
+      description: Which part of the page, and what you expected. A screenshot helps most.
+    validations:
+      required: true

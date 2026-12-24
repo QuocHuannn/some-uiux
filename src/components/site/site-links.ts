@@ -1,4 +1,6 @@
 import type { FooterLinkColumn } from "@/components/ui/some-uiux/blocks/marketing/footer-parts";
+import { KITS_LIVE } from "@/content/kits.generated";
+import { START_HREF } from "@/lib/kit-paths";
 import { ISSUES_URL, REPO_URL, SUPPORT_EMAIL } from "@/lib/site";
 
 /** Where "All templates" leads, from the header menu and the footer: the templates by kind of site. */
@@ -18,6 +20,7 @@ export function siteFooterColumns(counts: { components: number; blocks: number; 
         { label: n("Components", counts?.components), href: "/docs/group/components" },
         { label: n("Blocks", counts?.blocks), href: "/docs/group/blocks" },
         ...(counts?.templates !== 0 ? [{ label: n("Templates", counts?.templates), href: ALL_TEMPLATES_HREF }] : []),
+        ...(KITS_LIVE ? [{ label: "Style kits", href: START_HREF }] : []),
         { label: "Flows", href: "/flows" },
         { label: "Gallery", href: "/docs/gallery" },
         { label: "Wallpapers", href: "/wallpapers" },

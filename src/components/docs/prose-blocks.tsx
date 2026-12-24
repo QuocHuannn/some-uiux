@@ -4,6 +4,7 @@ import { CommandBlock, DocsCallout, DocsStep, DocsSteps, FileBlock, type Callout
 import { PACKAGE_MANAGERS, shadcnAdd, slugify } from "@/components/ui/some-uiux/blocks/docs/docs-utils";
 import { CodeBlock } from "@/components/ui/some-uiux/code-block/code-block";
 import { cn } from "@/lib/some-uiux/utils";
+import { KITS_LIVE } from "@/content/kits.generated";
 import { SITE_URL } from "@/lib/site";
 
 /*
@@ -11,6 +12,9 @@ import { SITE_URL } from "@/lib/site";
  * anything that shows SITE_URL goes through these. `{site}` in a string stands for SITE_URL.
  */
 const site = (s: string) => s.replaceAll("{site}", SITE_URL);
+
+/** Text about the style kits, shown once the kits are out. No code blocks inside: the page's Markdown is split at them. */
+export const KitsLive = ({ children }: { children: ReactNode }) => (KITS_LIVE ? children : null);
 
 /** `shadcn add` per package manager. `items` are item names (installed by URL); `targets` are used as given. */
 export function ShadcnAdd({ items = [], targets = [] }: { items?: string[]; targets?: string[] }) {

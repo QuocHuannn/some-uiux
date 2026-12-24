@@ -1,4 +1,4 @@
-import { ShadcnAdd, SiteFile, SiteUrl } from "@/components/docs/prose-blocks";
+import { KitsLive, ShadcnAdd, SiteFile, SiteUrl } from "@/components/docs/prose-blocks";
 
 export const registryConfig = `{
   "registries": {
@@ -22,6 +22,19 @@ Every docs page is also Markdown, which an agent reads faster and more reliably 
 - <SiteUrl path="/llms-full.txt" />: all the docs in one file, without component source.
 - <SiteUrl path="/docs/md/<slug>.md" />: one page: what it is, when to use it, props and examples.
 - <SiteUrl path="/docs/md/<slug>.prompt.md" />: for item pages, a ready prompt that installs the item and wires it to your data.
+
+<KitsLive>
+
+## Style kits
+
+A [style kit](/start) is a finished page for one kind of site, with items, colours and fonts that go together. An agent can choose one and install it by itself:
+
+- <SiteUrl path="/kits.json" />: every kit with its kind of site, install commands and checked pictures.
+- <SiteUrl path="/kits/md/<id>.prompt.md" />: the instructions for one kit, from the install to comparing the result with the pictures.
+
+The `some-uiux-style-kits` skill teaches the same steps.
+
+</KitsLive>
 
 ## Agent skills
 

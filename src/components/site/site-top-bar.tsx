@@ -7,6 +7,8 @@ import { ThemeToggle } from "@/components/ui/some-uiux/theme-toggle";
 import { Tooltip } from "@/components/ui/some-uiux/tooltip";
 import { PicFallback, Thumb } from "@/components/landing/wall/thumb";
 import { NextLink } from "@/components/docs/next-link";
+import { KITS_LIVE } from "@/content/kits.generated";
+import { START_HREF } from "@/lib/kit-paths";
 import { AuthUserMenu } from "@/components/auth/auth-user-menu";
 import { GithubIcon, Mark } from "./brand";
 import { setSiteTheme, useIsMac, useSiteTheme } from "./client-hooks";
@@ -156,6 +158,7 @@ export function SiteTopBar({ leading, currentHref, templates, counts, onSearch, 
             },
           ]
         : []),
+      ...(KITS_LIVE ? [{ label: "Kits", href: START_HREF }] : []),
       { label: "Flows", href: "/flows" },
       { label: "Gallery", href: "/docs/gallery" },
       { label: "What’s new", href: "/docs/whats-new", badge: counts?.new ? `${counts.new} new` : undefined },
@@ -164,9 +167,9 @@ export function SiteTopBar({ leading, currentHref, templates, counts, onSearch, 
     ];
   }, [templates, counts]);
   // The Templates menu holds the kinds, so /templates itself, or a template's page, counts as one under the first of
-  // them: the bar marks Templates, and no single kind is marked.
+  // them: the bar marks Templates, and no single kind is marked. The pages of the kits count as /start.
   const under = currentHref === ALL_TEMPLATES_HREF || currentHref.startsWith(`${ALL_TEMPLATES_HREF}/`);
-  const here = under && templates?.length && !templates.some((t) => t.href === currentHref) ? `${templates[0].href}/other` : currentHref;
+  const here = under && templates?.length && !templates.some((t) => t.href === currentHref) ? `${templates[0].href}/other` : currentHref === "/kits" || currentHref.startsWith("/kits/") ? START_HREF : currentHref;
   return (
     // A pointer or focus anywhere in the header fetches the search, so it opens at once.
     <div className="contents" onPointerOver={preloadSearch} onFocus={preloadSearch}>

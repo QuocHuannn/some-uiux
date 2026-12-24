@@ -11,6 +11,8 @@ import type { ItemMeta, PropRow } from "@/content/types";
 import registry from "../../registry.json";
 import { getPage, isDoc, visibleNav, visiblePages } from "./docs";
 import { installCommand, markdownPath } from "./handoff";
+import { kitLines } from "./kit-markdown";
+import { KITS_LIVE } from "./kits";
 import { SITE_NAME, SITE_URL } from "./site";
 
 interface RegistryItem {
@@ -394,6 +396,10 @@ function mdxToMarkdown(src: string, slug: string): string {
         // Inline code stays literal: park it while the tags are rewritten.
         .replace(/`[^`\n]+`/g, (m) => `\u0000${code.push(m) - 1}\u0000`)
         .replace(
+          /<KitsLive>([\s\S]*?)<\/KitsLive>/g,
+          (_, body: string) => (KITS_LIVE ? body : ""),
+        )
+        .replace(
           /<ProseTable\b[^>]*>([\s\S]*?)<\/ProseTable>/g,
           (_, body: string) => tableMarkdown(body),
         )
@@ -571,6 +577,15 @@ function llmsHeader(): string[] {
 /** /llms.txt: every listed page with a one-line description, grouped as the sidebar groups them. */
 export function llmsTxt(): string {
   const out = llmsHeader();
+  if (KITS_LIVE)
+    out.push(
+      "## Style kits",
+      "",
+      `For a whole new site, start here: finished pages whose items, colours and fonts go together. As data: ${SITE_URL}/kits.json`,
+      "",
+      ...kitLines(),
+      "",
+    );
   for (const g of listedGroups()) {
     out.push(`## ${g.heading}`, "");
     for (const p of g.pages) {

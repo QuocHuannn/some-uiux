@@ -9,6 +9,8 @@ import { DocsLayout } from "@/components/ui/some-uiux/blocks/docs/docs-layout";
 import { DocsPageHeader } from "@/components/ui/some-uiux/blocks/docs/docs-page-header";
 import { Sheet } from "@/components/ui/some-uiux/sheet";
 import { useSiteTheme } from "@/components/site/client-hooks";
+import { KITS_LIVE } from "@/content/kits.generated";
+import { START_HREF } from "@/lib/kit-paths";
 import { cn } from "@/lib/utils";
 import { CategoryIndex, ChoiceGroup, chipClass, FOCUS, SearchField, ToggleChip, type Choice } from "./gallery-controls";
 import { useSaved } from "./gallery-saved";
@@ -440,6 +442,17 @@ export function Gallery({ groups, spotlight }: { groups: GalleryGroup[]; spotlig
             </>
           }
         />
+        {KITS_LIVE && !filtered && (
+          <p className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-xl border bg-card px-4 py-3 text-[14px] [html[data-filtered]_&]:hidden">
+            <span>
+              <span className="font-medium">Not sure where to start?</span> <span className="text-muted-foreground">A style kit is a whole page whose items, colours and fonts already go together.</span>
+            </span>
+            <NextLink href={START_HREF} className={cn("inline-flex min-h-8 items-center gap-1.5 rounded-md font-medium underline-offset-4 hover:underline pointer-coarse:min-h-11", FOCUS)}>
+              Pick a kit
+              <ArrowRight aria-hidden="true" className="size-3.5" />
+            </NextLink>
+          </p>
+        )}
         <a
           href="#gallery-results"
           className="sr-only rounded-md bg-foreground px-3 py-1.5 text-[13px] font-medium text-background focus:not-sr-only focus:self-start focus:outline-2 focus:outline-offset-2 focus:outline-ring"
