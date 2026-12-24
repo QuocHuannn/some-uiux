@@ -64,7 +64,7 @@ export function industriesOf(stories: CaseStudyStory[]): string[] {
 
 /** A customer's mark: their logo, or a monogram on a neutral tile. Decorative; the name is always beside it. */
 export function CustomerMark({ story, size = "md", className }: { story: Pick<CaseStudyStory, "customer" | "logo" | "monogram">; size?: "sm" | "md" | "lg"; className?: string }) {
-  const box = { sm: "size-8 rounded-[8px] text-[11px]", md: "size-10 rounded-[10px] text-[13px]", lg: "size-12 rounded-[12px] text-[15px]" }[size];
+  const box = { sm: "size-8 rounded-[min(8px,calc(var(--radius,1rem)*99))] text-[11px]", md: "size-10 rounded-[min(10px,calc(var(--radius,1rem)*99))] text-[13px]", lg: "size-12 rounded-[min(12px,calc(var(--radius,1rem)*99))] text-[15px]" }[size];
   return (
     <span aria-hidden="true" className={cn("grid flex-none place-items-center border bg-background font-semibold tracking-[-0.01em] text-foreground shadow-xs [&>img]:size-3/5 [&>img]:object-contain [&>svg]:size-3/5", box, className)}>
       {story.logo ?? story.monogram ?? customerMonogram(story.customer)}
