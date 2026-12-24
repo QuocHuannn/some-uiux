@@ -49,6 +49,8 @@ next-env.d.ts
 /content/examples.generated/
 /content/motion.generated.ts
 /content/style.generated.ts
+/content/kits.generated.ts
+/content/kit-screens.generated.tsx
 /src/app/some-uiux.generated.css
 
 # visual-fidelity captures (local working files)

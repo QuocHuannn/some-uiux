@@ -42,6 +42,7 @@ if [ "${SKIP_BUILD:-}" != 1 ]; then
   node scripts/gen-css.mjs
   node scripts/gen-motion-tags.mjs
   node scripts/gen-style-tags.mjs
+  node scripts/gen-kits.mjs
   rm -rf "$OUT"
   # The pages ask for /thumbs/* with ?v=<this deploy>: Cloudflare keeps those files (and their 404s) for weeks, and
   # every deploy re-takes the pictures under the same names.
@@ -57,10 +58,11 @@ fi
 # site, so `npx shadcn add $URL/r/<item>.json` installs any item with its dependencies.
 rm -rf "$OUT/r"
 REG="$(mktemp -d)"
-sed "s#https://someuiux.ventrarocket.vn/r/#$URL/r/#g" registry.json > "$REG/registry.json"
+# Without the style kits that are not signed yet.
+node scripts/gen-kits.mjs --published | sed "s#https://someuiux.ventrarocket.vn/r/#$URL/r/#g" > "$REG/registry.json"
 pnpm exec shadcn build "$REG/registry.json" -o "$OUT/r" >/dev/null
+test "$(find "$OUT/r" -name '*.json' | wc -l)" -ge "$(node -p 'require(process.argv[1]).items.length' "$REG/registry.json")"
 rm -rf "$REG"
-test "$(find "$OUT/r" -name '*.json' | wc -l)" -ge "$(node -p 'require("./registry.json").items.length')"
 test -f "$OUT/index.html" && test -f "$OUT/docs/gallery.html" && test -f "$OUT/search-index.json" && test -f "$OUT/thumbs/frames.json"
 test -f "$OUT/llms.txt" && test -f "$OUT/docs/md/button.md" && test -f "$OUT/docs/md/button.prompt.md" && test -f "$OUT/r/button.json"
 # Every picture has its WebP, every clip listed in frames.json has its four files, and the clips stay within budget.

@@ -5,14 +5,16 @@
   "scripts": {
     "dev": "next dev",
     "predev": "pnpm gen",
-    "gen": "node scripts/gen-index.mjs && node scripts/gen-css.mjs && node scripts/gen-motion-tags.mjs && node scripts/gen-style-tags.mjs",
+    "gen": "node scripts/gen-index.mjs && node scripts/gen-css.mjs && node scripts/gen-motion-tags.mjs && node scripts/gen-style-tags.mjs && node scripts/gen-kits.mjs",
     "prebuild": "pnpm gen && pnpm registry:build",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "pnpm gen && next typegen && tsc --noEmit",
     "registry:build": "shadcn build registry.json -o public/r",
-    "registry:check": "node scripts/check-registry.mjs"
+    "registry:check": "node scripts/check-registry.mjs",
+    "kits:shoot": "node scripts/kits-shoot.mjs",
+    "kits:sign": "node scripts/kits-sign.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

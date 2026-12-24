@@ -1,5 +1,6 @@
 /**
- * Repeatable screenshots of a static export, and the pixel comparison between two of them. Used by visual-diff.mjs.
+ * Repeatable screenshots of a static export, and the pixel comparison between two of them. Used by visual-diff.mjs and
+ * kits-shoot.mjs.
  *
  * The same page of the same export gives the same PNG byte for byte, so equality is a sha256 and any difference is a
  * real one. What that rests on: Playwright's pinned Chromium on one machine, a fresh context per picture, reduced
@@ -139,18 +140,20 @@ async function take(browser, job, onError) {
       await inFrames(advanceAnimations, STEP_MS);
       await settle();
     }
+    if (job.ready && !(await page.locator(job.ready).count())) throw new Error(`the page never showed ${job.ready}`);
     await inFrames(resetLoops);
     await inFrames(loadPictures);
     await settle();
     fs.mkdirSync(path.dirname(job.file), { recursive: true });
-    await page.screenshot({ path: job.file, fullPage: true, caret: "hide" });
+    await page.screenshot({ path: job.file, fullPage: job.fullPage ?? true, caret: "hide" });
   } finally {
     await ctx.close();
   }
 }
 
 /**
- * Takes one PNG per job, `{ url, file, width, height?, theme }`, `jobs` at a time. Returns what went wrong as
+ * Takes one PNG per job, `{ url, file, width, height?, theme, fullPage?, ready? }`, `jobs` at a time: `fullPage: false` keeps
+ * to the window, `ready` is a selector the page has to show by then. Returns what went wrong as
  * `{ file, error }`: a page that threw is still pictured; one that could not be opened or captured is tried once more.
  */
 export async function shoot(browser, list, { jobs = 4 } = {}) {
