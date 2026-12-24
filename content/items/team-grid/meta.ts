@@ -64,9 +64,9 @@ const meta: ItemMeta = {
         },
         {
           name: "variant",
-          type: "\"grid\" | \"compact\"",
+          type: "\"grid\" | \"compact\" | \"portrait\"",
           default: "\"grid\"",
-          description: "Cards, or small centred tiles for larger teams (TeamGrid). TeamList shows rows with the bio behind a toggle."
+          description: "Cards, small centred tiles for larger teams, or large 4 / 5 photos with the name under them for a small team (TeamGrid). TeamList shows rows with the bio behind a toggle."
         },
         {
           name: "variant (Showcase)",

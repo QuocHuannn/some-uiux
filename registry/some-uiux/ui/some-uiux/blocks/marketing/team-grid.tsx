@@ -41,8 +41,8 @@ export interface TeamSectionProps {
 
 export interface TeamGridProps extends TeamSectionProps {
   members: TeamMember[];
-  /** "grid": cards with bio and links (default). "compact": centred photo, name and role tiles for larger teams. */
-  variant?: "grid" | "compact";
+  /** "grid": cards with bio and links (default). "compact": centred photo, name and role tiles for larger teams. "portrait": large photos at 4 / 5 with the name under them, for a small team with good pictures. */
+  variant?: "grid" | "compact" | "portrait";
   /** Columns at full width (grid). Default 3. */
   columns?: 2 | 3 | 4;
 }
@@ -134,6 +134,24 @@ export function TeamGrid({ members, variant = "grid", columns = 3, ...section }:
                 <p className="truncate text-[14px] text-muted-foreground">{m.role}</p>
               </div>
               <Socials m={m} className="-mt-1" />
+            </li>
+          ))}
+        </ul>
+      ) : variant === "portrait" ? (
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-8 @[880px]:grid-cols-4">
+          {members.map((m) => (
+            <li key={m.name} className="min-w-0">
+              {m.avatar ? (
+                // eslint-disable-next-line @next/next/no-img-element -- the kit is framework-neutral; the name is right under the photo
+                <img src={m.avatar} alt="" loading="lazy" decoding="async" className="aspect-[4/5] w-full rounded-2xl bg-muted object-cover" />
+              ) : (
+                <span aria-hidden className="grid aspect-[4/5] w-full place-items-center rounded-2xl bg-muted font-heading text-[40px] font-semibold text-muted-foreground">
+                  {m.name.charAt(0)}
+                </span>
+              )}
+              <h3 className="mt-4 font-heading text-[16px] leading-6 font-semibold">{m.name}</h3>
+              <p className="text-[14px] text-muted-foreground">{m.role}</p>
+              <Socials m={m} className="mt-1 -ml-2" />
             </li>
           ))}
         </ul>
