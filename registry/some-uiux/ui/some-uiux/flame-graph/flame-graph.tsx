@@ -2,7 +2,7 @@
 /** @registry name="flame-graph" type="ui" title="Flame Graph" description="A sampled call tree as stacked frames whose width is their total time: root on top (icicle) or at the bottom (flame), coloured by module, click or Enter to zoom into a frame with a breadcrumb back, search that highlights matching frames and their share, arrow keys between callers, callees and siblings, a tooltip with total and self time, and a self-time legend." */
 /* Adapted from klar-run/klar (MIT, © 2026 The Klar authors) src/components/charts/tech/FlameGraph.tsx @dff08d8. */
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { cn, focusRing, layoutScale } from "@/lib/some-uiux/utils";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Input } from "@/components/ui/some-uiux/input";
@@ -138,6 +138,7 @@ export function FlameGraph({
   const [width, setWidth] = useState(0);
   const { frames, depth: maxDepth } = useMemo(() => flameFrames(root), [root]);
   const rootTotal = frames[0]?.total ?? 0;
+  const drawn = rootTotal > 0;
   const [focusId, setFocusId] = useState(0);
   const [view, setView] = useState<[number, number]>([0, rootTotal || 1]);
   const [hover, setHover] = useState<number | null>(null);
@@ -156,8 +157,10 @@ export function FlameGraph({
     const ro = new ResizeObserver(read);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
-  useEffect(() => () => stopZoom.current?.(), []);
+    // The box is only there with samples to draw: a profile can start empty and fill in later.
+  }, [drawn]);
+  // A zoom under way belongs to the profile it started on.
+  useLayoutEffect(() => () => stopZoom.current?.(), [root]);
 
   // A new profile resets the zoom.
   const [seen, setSeen] = useState(root);
@@ -251,7 +254,7 @@ export function FlameGraph({
     setPos((p) => (p && p.x === x && p.y === y ? p : { x, y }));
   }, [active, hover, at, view, width, rowHeight, orientation, tipId]); // eslint-disable-line react-hooks/exhaustive-deps -- px and yOf derive from these
 
-  if (!rootTotal) {
+  if (!drawn) {
     return (
       <div role="img" aria-label={`${label}: no samples`} className={cn("grid min-h-32 place-items-center rounded-xl border border-dashed border-border text-[13px] text-muted-foreground", className)}>
         {empty}

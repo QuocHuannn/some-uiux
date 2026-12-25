@@ -214,14 +214,11 @@ const PHASE = {
 
 export function ResponseStats(props: ResponseStatsProps) {
   const root = useRef<HTMLElement>(null);
-  const sample = props.status === undefined && props.usage === undefined;
+  // The sample calls play when nothing of a call is given. Of a call that is given, what is missing stays blank.
+  const sample = [props.status, props.model, props.usage, props.pricing, props.timings, props.error].every((p) => p === undefined);
   const frame = useSampleRuns(sample, root);
-  const status = props.status ?? frame.status;
-  const model = props.model ?? RESPONSE_SAMPLE.model;
-  const usage = props.usage ?? frame.usage;
-  const pricing = props.pricing ?? RESPONSE_SAMPLE.pricing;
-  const timings = props.timings ?? (sample ? frame.timings : {});
-  const error = props.error ?? (sample ? frame.error : undefined);
+  const call: ResponseStatsProps = sample ? { ...frame, model: RESPONSE_SAMPLE.model, pricing: RESPONSE_SAMPLE.pricing } : props;
+  const { status, model, usage, pricing, timings = {}, error } = call;
   const { defaultExpanded = false, expanded, onExpandedChange, onRetry, icon, className } = props;
 
   const [ownOpen, setOwnOpen] = useState(defaultExpanded);
@@ -235,8 +232,15 @@ export function ResponseStats(props: ResponseStatsProps) {
   // Live speed while streaming when no series is given: the last second of counts.
   const [measured, setMeasured] = useState<number[]>([]);
   const hist = useRef<{ t: number; n: number }[]>([]);
-  const outSoFar = usage.output + (usage.reasoning ?? 0);
+  // Another call, or a retry, starts without the speed of the last one.
+  const [was, setWas] = useState(status);
+  if (was !== status) {
+    setWas(status);
+    if (status === "waiting" || status === "streaming") setMeasured([]);
+  }
+  const outSoFar = (usage?.output ?? 0) + (usage?.reasoning ?? 0);
   useEffect(() => {
+    if (status !== "streaming") hist.current = [];
     if (status !== "streaming" || timings.rates) return;
     const now = performance.now();
     hist.current = [...hist.current.filter((h) => now - h.t < 1000), { t: now, n: outSoFar }];
@@ -249,34 +253,37 @@ export function ResponseStats(props: ResponseStatsProps) {
 
   const settled = status === "done" || status === "stopped" || status === "failed";
   const rates = timings.rates ?? measured;
-  const exact = settled ? responseSpeed(usage, timings.firstToken, timings.total) : undefined;
-  const speed = exact ?? (status === "streaming" ? (rates.length ? rates[rates.length - 1] : responseSpeed(usage, timings.firstToken, timings.total)) : undefined);
-  const costs = responseCosts(usage, pricing);
+  const average = usage && responseSpeed(usage, timings.firstToken, timings.total);
+  const speed = status === "waiting" ? undefined : status === "streaming" && rates.length ? rates[rates.length - 1] : average;
+  const costs = usage && pricing && responseCosts(usage, pricing);
   const end = timings.total;
 
   const statusText =
     status === "waiting" ? "Waiting" : status === "streaming" ? "Streaming" : status === "done" ? `Done${end !== undefined ? ` in ${secs(end)}` : ""}` : status === "stopped" ? `Stopped${end !== undefined ? ` at ${secs(end)}` : ""}` : `Failed${end !== undefined ? ` at ${secs(end)}` : ""}`;
-  const announce = settled ? `${model}: ${statusText}.${error ? ` ${error}.` : ""} ${int(usage.output)} output tokens${speed ? ` at ${Math.round(speed)} tokens per second` : ""}, ${usd(costs.total)}.` : "";
+  const spent = [usage && `${int(usage.output)} output tokens${speed ? ` at ${Math.round(speed)} tokens per second` : ""}`, costs && usd(costs.total)].filter(Boolean).join(", ");
+  const announce = settled ? `${model ? `${model}: ` : ""}${statusText}.${error ? ` ${error}.` : ""}${spent && ` ${spent}.`}` : "";
 
   const cell = "min-w-0 px-3 py-2.5 sm:px-3.5";
   const label = "text-[12.5px] leading-4 text-muted-foreground";
   const value = "mt-1 flex items-center gap-1.5 text-[15px] leading-5 font-medium tabular-nums text-foreground";
 
   return (
-    <section ref={root} aria-label={`${model} response stats`} className={cn("w-full overflow-hidden rounded-[14px] border border-border bg-card text-foreground", className)}>
+    <section ref={root} aria-label={model ? `${model} response stats` : "Response stats"} className={cn("w-full overflow-hidden rounded-[14px] border border-border bg-card text-foreground", className)}>
       <MotionStyle />
       <span role="status" aria-live="polite" className="sr-only">
         {announce}
       </span>
       <div className="flex min-h-11 items-center gap-2 px-3 py-2 sm:px-3.5">
         <span aria-hidden className="grid size-[18px] flex-none place-items-center [&>svg]:size-full">
-          {icon ?? modelIcon(model) ?? <Spark />}
+          {icon ?? (model && modelIcon(model)) ?? <Spark />}
         </span>
-        <span className="truncate text-[14px] font-medium">{model}</span>
-        <span className="flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground">
-          <StatusGlyph status={status} />
-          <span className="truncate">{statusText}</span>
-        </span>
+        {model && <span className="truncate text-[14px] font-medium">{model}</span>}
+        {status && (
+          <span className="flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground">
+            <StatusGlyph status={status} />
+            <span className="truncate">{statusText}</span>
+          </span>
+        )}
         <span className="flex-1" />
         {status === "failed" && onRetry && (
           <Button variant="secondary" size="sm" onClick={onRetry} className="animate-[su-pop_var(--su-dur)_var(--su-ease-out)_both] motion-reduce:animate-none">
@@ -321,20 +328,20 @@ export function ResponseStats(props: ResponseStatsProps) {
         </div>
         <div className={cell}>
           <dt className={label}>Output tokens</dt>
-          <dd className={value}>{status === "waiting" ? <span className="text-muted-foreground">-</span> : <Odometer value={usage.output} format={int} />}</dd>
+          <dd className={value}>{status === "waiting" || !usage ? <span className="text-muted-foreground">-</span> : <Odometer value={usage.output} format={int} />}</dd>
         </div>
         <div className={cell}>
           <dt className={label}>Cost</dt>
           <dd className={value}>
-            <Odometer value={costs.total} format={usd} />
+            {costs ? <Odometer value={costs.total} format={usd} /> : <span className="text-muted-foreground">-</span>}
           </dd>
         </div>
       </dl>
 
       <Fold open={open}>
-        <div id={panelId} role="region" aria-label={`${model} call details`} className="border-t border-border px-3 pt-3 pb-3.5 sm:px-3.5">
+        <div id={panelId} role="region" aria-label={model ? `${model} call details` : "Call details"} className="border-t border-border px-3 pt-3 pb-3.5 sm:px-3.5">
           <PhaseRibbon timings={timings} rates={rates} status={status} />
-          <table className="mt-4 w-full text-[13px] tabular-nums">
+          {usage && <table className="mt-4 w-full text-[13px] tabular-nums">
             <caption className="sr-only">Tokens, price per million and cost</caption>
             <thead>
               <tr className="text-muted-foreground [&>th]:pb-1.5 [&>th]:font-normal">
@@ -347,10 +354,10 @@ export function ResponseStats(props: ResponseStatsProps) {
             <tbody className="[&>tr]:border-t [&>tr]:border-border [&_td]:py-1.5 [&_th]:py-1.5">
               {(
                 [
-                  ["Input", usage.input, pricing.input, costs.input],
-                  ["Cached input", usage.cached, pricing.cached ?? pricing.input, costs.cached],
-                  ["Output", usage.output, pricing.output, costs.output],
-                  ["Reasoning", usage.reasoning, pricing.reasoning ?? pricing.output, costs.reasoning],
+                  ["Input", usage.input, pricing?.input, costs?.input],
+                  ["Cached input", usage.cached, pricing?.cached ?? pricing?.input, costs?.cached],
+                  ["Output", usage.output, pricing?.output, costs?.output],
+                  ["Reasoning", usage.reasoning, pricing?.reasoning ?? pricing?.output, costs?.reasoning],
                 ] as const
               )
                 .filter(([, n]) => n !== undefined)
@@ -358,25 +365,25 @@ export function ResponseStats(props: ResponseStatsProps) {
                   <tr key={name}>
                     <th scope="row" className="text-left font-normal text-muted-foreground">{name}</th>
                     <td className="text-right">{int(n ?? 0)}</td>
-                    <td className="text-right text-muted-foreground">${rate.toFixed(2)} / M</td>
-                    <td className="text-right">{usd(cost)}</td>
+                    <td className="text-right text-muted-foreground">{rate === undefined ? "-" : `$${rate.toFixed(2)} / M`}</td>
+                    <td className="text-right">{cost === undefined ? "-" : usd(cost)}</td>
                   </tr>
                 ))}
               <tr className="font-semibold">
                 <th scope="row" className="text-left">Total</th>
                 <td className="text-right">{int(usage.input + (usage.cached ?? 0) + usage.output + (usage.reasoning ?? 0))}</td>
                 <td />
-                <td className="text-right">{usd(costs.total)}</td>
+                <td className="text-right">{costs ? usd(costs.total) : "-"}</td>
               </tr>
             </tbody>
-          </table>
+          </table>}
         </div>
       </Fold>
     </section>
   );
 }
 
-function PhaseRibbon({ timings, rates, status }: { timings: ResponseTimings; rates: number[]; status: ResponseStatus }) {
+function PhaseRibbon({ timings, rates, status }: { timings: ResponseTimings; rates: number[]; status?: ResponseStatus }) {
   const total = timings.total ?? timings.firstToken ?? timings.queue ?? 0;
   const queue = Math.min(timings.queue ?? 0, total);
   const ft = timings.firstToken;

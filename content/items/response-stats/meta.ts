@@ -18,7 +18,7 @@ const meta: ItemMeta = {
   props: [
     {
       rows: [
-        { name: "status", type: "\"waiting\" | \"streaming\" | \"done\" | \"stopped\" | \"failed\"", description: "Where the call is. Leave every prop out to play the sample runs." },
+        { name: "status", type: "\"waiting\" | \"streaming\" | \"done\" | \"stopped\" | \"failed\"", description: "Where the call is. Leave out this and the five props below to play the sample runs; of a call you do pass, what is missing shows as a dash or not at all." },
         { name: "model", type: "string", description: "The model's name. Its logo comes from the model icons when the name matches one." },
         { name: "usage", type: "{ input, output, cached?, reasoning? }", description: "Tokens so far. Cached is input read from a prompt cache; reasoning is thinking the model did not show." },
         { name: "pricing", type: "{ input, output, cached?, reasoning? }", description: "US dollars per million tokens. Cached falls back to input, reasoning to output." },

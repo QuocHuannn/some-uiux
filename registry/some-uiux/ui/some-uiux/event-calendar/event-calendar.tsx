@@ -282,10 +282,11 @@ export function EventCalendar({
   const say = (s: string) => setSaid(s);
   const describe = (title: string, start: Date, end: Date) => `${title}, ${fmtTime(start, tz, locale)} to ${fmtTime(end, tz, locale)}, ${fmtLong(start, tz, locale)}`;
 
-  /* Scroll to the hour when the grid opens. */
-  useEffect(() => {
-    if (scroller.current && (eff === "day" || eff === "week")) scroller.current.scrollTop = scrollToHour * hourHeight;
-  }, [eff, scrollToHour, hourHeight]);
+  /* Scroll to the hour when the grid opens: once there is a date, which can come after mount. */
+  const hasDate = !!anchor;
+  useLayoutEffect(() => {
+    if (hasDate && scroller.current && (eff === "day" || eff === "week")) scroller.current.scrollTop = scrollToHour * hourHeight;
+  }, [hasDate, eff, scrollToHour, hourHeight]);
 
   /* Close cards on a press outside, and on Escape. */
   useEffect(() => {
