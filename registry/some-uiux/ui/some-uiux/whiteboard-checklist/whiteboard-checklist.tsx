@@ -33,6 +33,8 @@ export const checklistHeight = (n: number) => HEAD + n * ROW + FOOT;
 export const checklistSpec: KindSpec<Checklist> = {
   type: "checklist",
   textField: "title",
+  // Its rows set the height.
+  resize: "width",
   create: (i) => ({ type: "checklist", id: newId("cl"), title: "Checklist", items: [], ...i, h: checklistHeight(i.items?.length ?? 0), w: i.w ?? 270 }) as Checklist,
   svg: (o, at) => {
     const rows = o.items

@@ -187,10 +187,53 @@ type Gesture =
   | { kind: "pan"; sx: number; sy: number; v: Viewport }
   | { kind: "move"; ids: string[]; start: Record<string, { x: number; y: number }>; sx: number; sy: number; moved: boolean; group: string }
   | { kind: "marquee"; sx: number; sy: number; base: string[] }
-  | { kind: "resize"; id: string; handle: string; box: Box; rel: { x: number; y: number }; points?: [number, number][]; sx: number; sy: number; group: string }
+  | { kind: "resize"; id: string; handle: string; box: Box; points?: [number, number][]; sx: number; sy: number; moved: boolean; group: string }
   | { kind: "create"; tool: KindTool; x: number; y: number }
   | { kind: "pen"; pts: [number, number][] }
-  | { kind: "connect"; from: ConnectorEnd };
+  | { kind: "connect"; from: ConnectorEnd; sx: number; sy: number };
+
+/**
+ * Moves what lies in a frame back by as much as the frame's corner moves, so it stays where it is on the board. No edit of
+ * those objects: they keep their AI mark, and a locked one is locked again.
+ */
+function keepInPlace(doc: BoardDoc, frameId: string, dx: number, dy: number): Op[] {
+  if (!dx && !dy) return [];
+  return doc.objects
+    .filter((c) => c.frameId === frameId)
+    .flatMap((c): Op[] => {
+      const patch = { x: c.x - dx, y: c.y - dy, ai: c.ai };
+      return c.locked
+        ? [
+            { op: "update", id: c.id, patch: { ...patch, locked: false } },
+            { op: "update", id: c.id, patch: { locked: true, ai: c.ai } },
+          ]
+        : [{ op: "update", id: c.id, patch }];
+    });
+}
+
+/** What a connector's line covers, or null when an end of it is gone. */
+function routeBox(doc: BoardDoc, c: Connector): Box | null {
+  const points = routeConnector(doc, c)?.points;
+  if (!points?.length) return null;
+  const xs = points.map((p) => p.x);
+  const ys = points.map((p) => p.y);
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+}
+
+/** How tall a text gets at a width: it wraps, and its outline has to follow. */
+function textHeight(board: HTMLElement, id: string, width: number): number | undefined {
+  const el = board.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`);
+  if (!el) return undefined;
+  const { width: w, minHeight } = el.style;
+  el.style.width = `${width}px`;
+  el.style.minHeight = "0";
+  const height = el.offsetHeight;
+  el.style.width = w;
+  el.style.minHeight = minHeight;
+  return height || undefined;
+}
 
 /** The whole board: canvas, tool dock, top bar, selection bar and minimap. */
 export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportChange, onSelectionChange, renderOverlay, kinds = builtinKinds, toolbar, onImageFile, readOnly = false, ref, className, style }: WhiteboardProps) {
@@ -382,7 +425,7 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
 
   const objs = doc.objects;
   const selObjs = selection.map((id) => byId(doc, id)).filter((o): o is BoardObject => !!o);
-  const selBoxes = selObjs.map((o) => boxOf(doc, o)).filter((b): b is Box => !!b);
+  const selBoxes = selObjs.map((o) => (o.type === "connector" ? routeBox(doc, o) : boxOf(doc, o))).filter((b): b is Box => !!b);
   const selBox: Box | null = selBoxes.length
     ? (() => {
         const x = Math.min(...selBoxes.map((b) => b.x));
@@ -464,14 +507,15 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
       return;
     }
     const w = toWorld(e);
-    if (handle && selection.length === 1) {
-      const o = byId(latest.current, selection[0]!)!;
-      const b = boxOf(latest.current, o)!;
-      gesture.current = { kind: "resize", id: o.id, handle: handle.dataset.handle!, box: b, rel: { x: o.x, y: o.y }, points: o.type === "pen" ? (o as { points: [number, number][] }).points : undefined, sx: w.x, sy: w.y, group: newId("rs") };
+    // The one selected object that is still on the board: someone else may have removed another.
+    const one = selObjs.length === 1 ? byId(latest.current, selObjs[0]!.id) : undefined;
+    const b = one && boxOf(latest.current, one);
+    if (handle && one && b) {
+      gesture.current = { kind: "resize", id: one.id, handle: handle.dataset.handle!, box: b, points: one.type === "pen" ? (one as { points: [number, number][] }).points : undefined, sx: w.x, sy: w.y, moved: false, group: newId("rs") };
       return;
     }
-    if (dot && selection.length === 1) {
-      gesture.current = { kind: "connect", from: { id: selection[0]!, side: dot.dataset.dot as Side } };
+    if (dot && one) {
+      gesture.current = { kind: "connect", from: { id: one.id, side: dot.dataset.dot as Side }, sx: w.x, sy: w.y };
       setGhost({ line: [toWorld(e), w] });
       return;
     }
@@ -485,7 +529,7 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
     const obj = id ? byId(latest.current, id) : undefined;
     if (t?.mode === "connect") {
       if (obj && obj.type !== "connector") {
-        gesture.current = { kind: "connect", from: { id: obj.id } };
+        gesture.current = { kind: "connect", from: { id: obj.id }, sx: w.x, sy: w.y };
         setGhost({ line: [w, w] });
       }
       return;
@@ -509,8 +553,19 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
     setGhost({ marquee: { x: w.x, y: w.y, w: 0, h: 0 } });
   };
 
-  const onPointerMove = (e: RPointerEvent<HTMLDivElement>) => {
+  /** The drag under way, ended when its object was removed or locked meanwhile: by a key, by another person or by the AI. */
+  const ongoing = (): Gesture | null => {
     const g = gesture.current;
+    const id = g?.kind === "resize" ? g.id : g?.kind === "connect" && "id" in g.from ? g.from.id : null;
+    const o = id === null ? undefined : byId(latest.current, id);
+    if (id === null || (o && !(g?.kind === "resize" && o.locked))) return g;
+    gesture.current = null;
+    setGhost(null);
+    return null;
+  };
+
+  const onPointerMove = (e: RPointerEvent<HTMLDivElement>) => {
+    const g = ongoing();
     if (!g) return;
     const r = canvas.current!.getBoundingClientRect();
     const w = toWorld(e);
@@ -537,6 +592,8 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
       const [hx, hy] = HANDLES.find(([n]) => n === g.handle)!.slice(1) as [number, number];
       const dx = w.x - g.sx;
       const dy = w.y - g.sy;
+      if (!g.moved && Math.hypot(dx, dy) * viewRef.current.k < 3) return;
+      g.moved = true;
       let { x, y, w: bw, h: bh } = g.box;
       if (hx === 0) {
         x += dx;
@@ -548,33 +605,46 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
         bh -= dy;
       }
       if (hy === 1) bh += dy;
-      if (bw < 24) {
-        if (hx === 0) x -= 24 - bw;
-        bw = 24;
+      // At least 24 across, or its own size when that is less: a flat pen stroke does not jump.
+      const minW = Math.min(24, g.box.w);
+      const minH = Math.min(24, g.box.h);
+      if (bw < minW) {
+        if (hx === 0) x -= minW - bw;
+        bw = minW;
       }
-      if (bh < 24) {
-        if (hy === 0) y -= 24 - bh;
-        bh = 24;
+      if (bh < minH) {
+        if (hy === 0) y -= minH - bh;
+        bh = minH;
       }
       const o = byId(latest.current, g.id)!;
-      const f = o.frameId ? boxOf(latest.current, byId(latest.current, o.frameId)!) : null;
-      const p: Record<string, unknown> = { x: x - (f?.x ?? 0), y: y - (f?.y ?? 0), w: bw, h: bh };
-      if (g.points) p.points = g.points.map(([px, py]) => [(px / g.box.w) * bw, (py / g.box.h) * bh]);
-      commit([{ op: "update", id: g.id, patch: p }], { groupId: g.group });
+      const at = absPos(latest.current, o);
+      if (o.type === "text") bh = textHeight(canvas.current!, o.id, bw) ?? bh;
+      // Placed from its frame's corner, when it lies in one.
+      const p: Record<string, unknown> = { x: x - (at.x - o.x), y: y - (at.y - o.y), w: bw, h: bh };
+      // A level or upright stroke has no height or width to scale by.
+      if (g.points) p.points = g.points.map(([px, py]) => [g.box.w ? (px / g.box.w) * bw : px, g.box.h ? (py / g.box.h) * bh : py]);
+      commit([{ op: "update", id: g.id, patch: p }, ...(o.type === "frame" ? keepInPlace(latest.current, o.id, x - at.x, y - at.y) : [])], { groupId: g.group });
     } else if (g.kind === "create") {
       setGhost({ box: { x: Math.min(g.x, w.x), y: Math.min(g.y, w.y), w: Math.abs(w.x - g.x), h: Math.abs(w.y - g.y) } });
     } else if (g.kind === "pen") {
       g.pts.push([w.x, w.y]);
       setGhost({ pen: g.pts.slice() });
     } else if (g.kind === "connect") {
-      const b = "id" in g.from ? boxOf(latest.current, byId(latest.current, g.from.id)!) : null;
+      const start = "id" in g.from ? byId(latest.current, g.from.id) : undefined;
+      const b = start ? boxOf(latest.current, start) : null;
       const from = b ? sidePoint(b, ("id" in g.from ? g.from.side : undefined) ?? facing(b, w)) : w;
       setGhost({ line: [from, w] });
     }
   };
 
+  const onPointerCancel = (e: RPointerEvent<HTMLDivElement>) => {
+    // The browser took the touch over: nobody let go on a target.
+    if (gesture.current?.kind === "connect") gesture.current = null;
+    onPointerUp(e);
+  };
+
   const onPointerUp = (e: RPointerEvent<HTMLDivElement>) => {
-    const g = gesture.current;
+    const g = ongoing();
     gesture.current = null;
     setGhost(null);
     setDropId(null);
@@ -607,9 +677,11 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
     } else if (g.kind === "connect") {
       const under = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-id]")?.getAttribute("data-id");
       const o = under ? byId(latest.current, under) : undefined;
-      const fromId = "id" in g.from ? g.from.id : null;
-      const to: ConnectorEnd = o && o.type !== "connector" && o.id !== fromId ? { id: o.id } : { x: w.x, y: w.y };
-      if ("id" in to || Math.hypot(w.x - (selBox?.x ?? w.x), w.y - (selBox?.y ?? w.y)) > 20) {
+      const start = "id" in g.from ? byId(latest.current, g.from.id) : undefined;
+      // Itself and the frame it lies in are the ground around it, not a target.
+      const to: ConnectorEnd = o && o.type !== "connector" && o.id !== start?.id && o.id !== start?.frameId ? { id: o.id } : { x: w.x, y: w.y };
+      // A press without a drag is not a connector.
+      if ("id" in to || Math.hypot(w.x - g.sx, w.y - g.sy) * viewRef.current.k > 20) {
         const object = kindMap.get("connector")!.create({ x: 0, y: 0, w: 0, h: 0, from: g.from, to });
         commit([{ op: "add", object }], { groupId: newId("conn") });
         select([object.id]);
@@ -767,6 +839,8 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
   const single = selObjs.length === 1 ? selObjs[0]! : null;
   const sKind = single ? kindMap.get(single.type) : undefined;
   const canResize = !!single && !readOnly && !single.locked && single.type !== "connector" && sKind?.resize !== "none";
+  // The dots a connector is dragged from; the bar above the selection leaves room for the top one.
+  const hasDots = !!single && !readOnly && single.type !== "connector" && single.type !== "pen";
   const screenBox = selBox ? { ...toScreen(selBox), w: selBox.w * k, h: selBox.h * k } : null;
   const actions = sKind?.actions ?? [];
   const noteSel = selObjs.length > 0 && selObjs.every((o) => o.type === "note");
@@ -776,7 +850,7 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
   const MW = 168;
   const MH = 108;
   const mm = (() => {
-    const boxes = objs.map((o) => boxOf(doc, o)).filter((b): b is Box => !!b);
+    const boxes = objs.map((o) => ({ ...boxOf(doc, o), frame: o.type === "frame" })).filter((b): b is Box & { frame: boolean } => b.w !== undefined);
     const vb = { x: -viewport.x / k, y: -viewport.y / k, w: size.w / k, h: size.h / k };
     const all = [...boxes, vb];
     const x0 = Math.min(...all.map((b) => b.x));
@@ -837,7 +911,7 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
+        onPointerCancel={onPointerCancel}
         onDoubleClick={onDoubleClick}
         onDragOver={(e) => e.preventDefault()}
         onDrop={onDrop}
@@ -869,24 +943,26 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
 
       {screenBox && !editing && (
         <>
-          <div className="pointer-events-none absolute top-0 left-0" style={{ transform: `translate(${screenBox.x}px, ${screenBox.y}px)`, width: screenBox.w, height: screenBox.h }}>
-            <div className="absolute inset-0 rounded-[3px] ring-1 ring-[color:var(--su-accent,var(--primary))]" />
+          {/* Beside the board, not in it: a press on a handle or a dot has to be handed to the board, which then follows the
+              drag. The board also keeps the focus, so undo and the arrow keys work after it. */}
+          <div onPointerDown={onPointerDown} onMouseDown={(e) => e.preventDefault()} className="pointer-events-none absolute top-0 left-0" style={{ transform: `translate(${screenBox.x}px, ${screenBox.y}px)`, width: screenBox.w, height: screenBox.h }}>
+            {single?.type !== "connector" && <div className="absolute inset-0 rounded-[3px] ring-1 ring-[color:var(--su-accent,var(--primary))]" />}
             {canResize &&
-              HANDLES.map(([name, fx, fy]) => (
-                <span key={name} data-handle={name} className="pointer-events-auto absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-[3px] bg-card ring-1 ring-[color:var(--su-accent,var(--primary))] pointer-coarse:size-4" style={{ left: fx * screenBox.w, top: fy * screenBox.h, cursor: `${name}-resize` }} />
+              HANDLES.filter(([, , fy]) => sKind?.resize !== "width" || fy === 0.5).map(([name, fx, fy]) => (
+                <span key={name} data-handle={name} className="pointer-events-auto absolute size-2.5 -translate-x-1/2 -translate-y-1/2 touch-none rounded-[3px] bg-card ring-1 ring-[color:var(--su-accent,var(--primary))] pointer-coarse:size-4" style={{ left: fx * screenBox.w, top: fy * screenBox.h, cursor: `${name}-resize` }} />
               ))}
-            {!readOnly && single && single.type !== "connector" && single.type !== "pen" && DOTS.map(([side, fx, fy]) => (
+            {hasDots && DOTS.map(([side, fx, fy]) => (
               <span
                 key={side}
                 data-dot={side}
                 title="Drag to connect"
-                className="pointer-events-auto absolute size-3.5 -translate-x-1/2 -translate-y-1/2 cursor-crosshair rounded-full bg-[color:var(--su-accent,var(--primary))] opacity-0 transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-70"
+                className="pointer-events-auto absolute size-3.5 -translate-x-1/2 -translate-y-1/2 cursor-crosshair touch-none rounded-full bg-[color:var(--su-accent,var(--primary))] opacity-0 transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-70"
                 style={{ left: fx * screenBox.w + (fx === 0 ? -16 : fx === 1 ? 16 : 0), top: fy * screenBox.h + (fy === 0 ? -16 : fy === 1 ? 16 : 0) }}
               />
             ))}
           </div>
           {!readOnly && (
-            <div role="toolbar" aria-label="Selection" className={cn("absolute z-10 flex items-center gap-1 rounded-xl border border-border bg-card p-1 shadow-sm", phone ? "inset-x-3 bottom-16 justify-center" : "-translate-y-full")} style={phone ? undefined : { left: screenBox.x, top: Math.max(screenBox.y - 12, 52) + (screenBox.y - 12 < 52 ? 0 : 0) }}>
+            <div role="toolbar" aria-label="Selection" className={cn("absolute z-10 flex items-center gap-1 rounded-xl border border-border bg-card p-1 shadow-sm", phone ? "inset-x-3 bottom-16 justify-center" : "-translate-y-full")} style={phone ? undefined : { left: screenBox.x, top: Math.max(screenBox.y - (hasDots ? 28 : 12), 52) }}>
               {noteSel && (
                 <div className="flex items-center gap-1 px-1.5">
                   {(Object.entries(NOTE_COLORS) as [NoteColor, (typeof NOTE_COLORS)[NoteColor]][]).map(([key, c]) => (
@@ -953,11 +1029,9 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
 
       {!phone && <div role="img" aria-label="Board overview" data-slot="whiteboard-minimap" onPointerDown={(e) => (e.currentTarget.setPointerCapture(e.pointerId), onMinimap(e))} onPointerMove={onMinimap} className={cn("absolute right-3 z-10 cursor-pointer touch-none overflow-hidden rounded-xl border border-border bg-card shadow-sm", phone ? "bottom-16" : "bottom-3")} style={{ width: MW, height: MH }}>
         <svg width={MW} height={MH} aria-hidden>
-          {mm.boxes.map((b, i) => {
-            const o = objs.find((x) => boxOf(doc, x) === b) ?? objs[i];
-            const frame = o?.type === "frame";
-            return <rect key={i} x={b.x * mm.s + mm.ox} y={b.y * mm.s + mm.oy} width={Math.max(2, b.w * mm.s)} height={Math.max(2, b.h * mm.s)} rx="1.5" fill={frame ? "none" : "color-mix(in srgb, var(--foreground) 38%, transparent)"} stroke={frame ? "color-mix(in srgb, var(--foreground) 22%, transparent)" : "none"} />;
-          })}
+          {mm.boxes.map((b, i) => (
+            <rect key={i} x={b.x * mm.s + mm.ox} y={b.y * mm.s + mm.oy} width={Math.max(2, b.w * mm.s)} height={Math.max(2, b.h * mm.s)} rx="1.5" fill={b.frame ? "none" : "color-mix(in srgb, var(--foreground) 38%, transparent)"} stroke={b.frame ? "color-mix(in srgb, var(--foreground) 22%, transparent)" : "none"} />
+          ))}
           <rect x={mm.vb.x * mm.s + mm.ox} y={mm.vb.y * mm.s + mm.oy} width={mm.vb.w * mm.s} height={mm.vb.h * mm.s} rx="2" fill="none" stroke="var(--border)" strokeWidth="1" />
         </svg>
       </div>}

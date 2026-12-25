@@ -116,7 +116,8 @@ export function absPos(doc: BoardDoc, o: BoardObject): { x: number; y: number } 
 
 /** Absolute box of a sized object, or null for a connector. */
 export function boxOf(doc: BoardDoc, o: BoardObject): { x: number; y: number; w: number; h: number } | null {
-  if (!isSized(o)) return null;
+  // A connector lies between its ends, whatever size it was made with.
+  if (!isSized(o) || o.type === "connector") return null;
   return { ...absPos(doc, o), w: o.w, h: o.h };
 }
 
