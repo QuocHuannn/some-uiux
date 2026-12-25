@@ -734,7 +734,7 @@
       "name": "approval-prompt",
       "type": "registry:ui",
       "title": "Approval prompt",
-      "description": "Requests waiting for a human decision with a preview and Approve / Deny.",
+      "description": "Requests waiting for a human decision with a preview and Approve / Deny, and an optional readback of a shell command in plain words.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
         "https://someuiux.ventrarocket.vn/r/some-uiux-icons.json",
@@ -747,6 +747,16 @@
           "path": "registry/some-uiux/ui/some-uiux/approval-prompt/approval-prompt.tsx",
           "type": "registry:ui",
           "target": "components/ui/some-uiux/approval-prompt/approval-prompt.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/approval-prompt/shell-readback.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/approval-prompt/shell-readback.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/approval-prompt/shell-reading.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/approval-prompt/shell-reading.ts"
         }
       ]
     },
@@ -2757,7 +2767,7 @@
       "name": "calendar",
       "type": "registry:ui",
       "title": "Calendar",
-      "description": "A month grid: single day, range or multiple days, one or two months, min/max and disabled days, controlled paging, a renderDay slot for dots and badges, full keyboard navigation. Intl only, no date library.",
+      "description": "A month grid: single day, range or multiple days, one or two months, min/max and disabled days, controlled paging, a renderDay slot for dots and badges, full keyboard navigation, and a today that can follow another time zone. Intl only, no date library.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
         "https://someuiux.ventrarocket.vn/r/motion.json"
@@ -2983,11 +2993,12 @@
       "name": "command-menu",
       "type": "registry:ui",
       "title": "Command menu",
-      "description": "⌘K palette: fuzzy search with highlights, groups, shortcuts, nested pages, recents and async results - all by keyboard.",
+      "description": "⌘K palette: fuzzy search with highlights, groups, shortcuts, nested pages, recents, async results and an optional ask mode that streams an answer with sources and next steps - all by keyboard.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
         "https://someuiux.ventrarocket.vn/r/kbd.json",
-        "https://someuiux.ventrarocket.vn/r/spinner.json"
+        "https://someuiux.ventrarocket.vn/r/spinner.json",
+        "https://someuiux.ventrarocket.vn/r/ai-answer.json"
       ],
       "files": [
         {
@@ -2999,6 +3010,11 @@
           "path": "registry/some-uiux/ui/some-uiux/command-menu/command-utils.ts",
           "type": "registry:ui",
           "target": "components/ui/some-uiux/command-menu/command-utils.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/command-menu/command-ask.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/command-menu/command-ask.tsx"
         }
       ]
     },
@@ -7330,10 +7346,11 @@
       "name": "fader",
       "type": "registry:ui",
       "title": "Fader",
-      "description": "A mixer-style linear control: vertical or horizontal, a cap you grab without a jump, Shift for fine moves, a fill that can grow from a centre, a scale of marks, an optional level meter beside the track, a double click to reset and a value you can type.",
+      "description": "A mixer-style linear control: vertical or horizontal, a cap you grab without a jump, Shift for fine moves, a fill that can grow from a centre, a scale of marks, an optional level meter beside the track, a double click to reset, a value you can type, and a motor that drives the cap to a recalled value and lets go when you grab it.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
-        "https://someuiux.ventrarocket.vn/r/knob.json"
+        "https://someuiux.ventrarocket.vn/r/knob.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
       ],
       "files": [
         {
@@ -8047,12 +8064,12 @@
         {
           "path": "skills/accessibility/SKILL.md",
           "type": "registry:file",
-          "target": ".claude/skills/some-uiux-accessibility/SKILL.md"
+          "target": "~/.claude/skills/some-uiux-accessibility/SKILL.md"
         },
         {
           "path": "skills/accessibility/SKILL.md",
           "type": "registry:file",
-          "target": ".agents/skills/some-uiux-accessibility/SKILL.md"
+          "target": "~/.agents/skills/some-uiux-accessibility/SKILL.md"
         }
       ]
     },
@@ -8068,12 +8085,12 @@
         {
           "path": "skills/agent-run-views/SKILL.md",
           "type": "registry:file",
-          "target": ".claude/skills/some-uiux-agent-run-views/SKILL.md"
+          "target": "~/.claude/skills/some-uiux-agent-run-views/SKILL.md"
         },
         {
           "path": "skills/agent-run-views/SKILL.md",
           "type": "registry:file",
-          "target": ".agents/skills/some-uiux-agent-run-views/SKILL.md"
+          "target": "~/.agents/skills/some-uiux-agent-run-views/SKILL.md"
         }
       ]
     },
@@ -8089,12 +8106,12 @@
         {
           "path": "skills/chat-ui/SKILL.md",
           "type": "registry:file",
-          "target": ".claude/skills/some-uiux-chat-ui/SKILL.md"
+          "target": "~/.claude/skills/some-uiux-chat-ui/SKILL.md"
         },
         {
           "path": "skills/chat-ui/SKILL.md",
           "type": "registry:file",
-          "target": ".agents/skills/some-uiux-chat-ui/SKILL.md"
+          "target": "~/.agents/skills/some-uiux-chat-ui/SKILL.md"
         }
       ]
     },
@@ -8110,12 +8127,12 @@
         {
           "path": "skills/choose-components/SKILL.md",
           "type": "registry:file",
-          "target": ".claude/skills/some-uiux-choose-components/SKILL.md"
+          "target": "~/.claude/skills/some-uiux-choose-components/SKILL.md"
         },
         {
           "path": "skills/choose-components/SKILL.md",
           "type": "registry:file",
-          "target": ".agents/skills/some-uiux-choose-components/SKILL.md"
+          "target": "~/.agents/skills/some-uiux-choose-components/SKILL.md"
         }
       ]
     },
@@ -8131,12 +8148,12 @@
         {
           "path": "skills/evals-dashboards/SKILL.md",
           "type": "registry:file",
-          "target": ".claude/skills/some-uiux-evals-dashboards/SKILL.md"
+          "target": "~/.claude/skills/some-uiux-evals-dashboards/SKILL.md"
         },
         {
           "path": "skills/evals-dashboards/SKILL.md",
           "type": "registry:file",
-          "target": ".agents/skills/some-uiux-evals-dashboards/SKILL.md"
+          "target": "~/.agents/skills/some-uiux-evals-dashboards/SKILL.md"
         }
       ]
     },
@@ -8152,12 +8169,12 @@
         {
           "path": "skills/kit/SKILL.md",
           "type": "registry:file",
-          "target": ".claude/skills/some-uiux-kit/SKILL.md"
+          "target": "~/.claude/skills/some-uiux-kit/SKILL.md"
         },
         {
           "path": "skills/kit/SKILL.md",
           "type": "registry:file",
-          "target": ".agents/skills/some-uiux-kit/SKILL.md"
+          "target": "~/.agents/skills/some-uiux-kit/SKILL.md"
         }
       ]
     },
@@ -8173,12 +8190,12 @@
         {
           "path": "skills/landing-pages/SKILL.md",
           "type": "registry:file",
-          "target": ".claude/skills/some-uiux-landing-pages/SKILL.md"
+          "target": "~/.claude/skills/some-uiux-landing-pages/SKILL.md"
         },
         {
           "path": "skills/landing-pages/SKILL.md",
           "type": "registry:file",
-          "target": ".agents/skills/some-uiux-landing-pages/SKILL.md"
+          "target": "~/.agents/skills/some-uiux-landing-pages/SKILL.md"
         }
       ]
     },
@@ -8194,12 +8211,12 @@
         {
           "path": "skills/motion/SKILL.md",
           "type": "registry:file",
-          "target": ".claude/skills/some-uiux-motion/SKILL.md"
+          "target": "~/.claude/skills/some-uiux-motion/SKILL.md"
         },
         {
           "path": "skills/motion/SKILL.md",
           "type": "registry:file",
-          "target": ".agents/skills/some-uiux-motion/SKILL.md"
+          "target": "~/.agents/skills/some-uiux-motion/SKILL.md"
         }
       ]
     },
@@ -8215,12 +8232,12 @@
         {
           "path": "skills/shader-backgrounds/SKILL.md",
           "type": "registry:file",
-          "target": ".claude/skills/some-uiux-shader-backgrounds/SKILL.md"
+          "target": "~/.claude/skills/some-uiux-shader-backgrounds/SKILL.md"
         },
         {
           "path": "skills/shader-backgrounds/SKILL.md",
           "type": "registry:file",
-          "target": ".agents/skills/some-uiux-shader-backgrounds/SKILL.md"
+          "target": "~/.agents/skills/some-uiux-shader-backgrounds/SKILL.md"
         }
       ]
     },
@@ -8236,12 +8253,12 @@
         {
           "path": "skills/theming/SKILL.md",
           "type": "registry:file",
-          "target": ".claude/skills/some-uiux-theming/SKILL.md"
+          "target": "~/.claude/skills/some-uiux-theming/SKILL.md"
         },
         {
           "path": "skills/theming/SKILL.md",
           "type": "registry:file",
-          "target": ".agents/skills/some-uiux-theming/SKILL.md"
+          "target": "~/.agents/skills/some-uiux-theming/SKILL.md"
         }
       ]
     },
@@ -8257,12 +8274,12 @@
         {
           "path": "skills/voice-ui/SKILL.md",
           "type": "registry:file",
-          "target": ".claude/skills/some-uiux-voice-ui/SKILL.md"
+          "target": "~/.claude/skills/some-uiux-voice-ui/SKILL.md"
         },
         {
           "path": "skills/voice-ui/SKILL.md",
           "type": "registry:file",
-          "target": ".agents/skills/some-uiux-voice-ui/SKILL.md"
+          "target": "~/.agents/skills/some-uiux-voice-ui/SKILL.md"
         }
       ]
     },
@@ -19513,7 +19530,7 @@
       "name": "elastic-slider",
       "type": "registry:ui",
       "title": "Elastic Slider",
-      "description": "A single value slider made of something that gives: the thumb swells under the finger, the track stretches like rubber past either end and springs back with the release speed, a value tag sways off the thumb and marks act as detents the thumb clicks into.",
+      "description": "A single value slider made of something that gives: the thumb swells under the finger, the track stretches like rubber past either end and springs back with the release speed, a value tag sways off the thumb and marks act as detents the thumb clicks into. Horizontal or vertical.",
       "registryDependencies": [
         "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
         "https://someuiux.ventrarocket.vn/r/motion.json"
@@ -25333,6 +25350,156 @@
       }
     },
     {
+      "name": "add-to-calendar",
+      "type": "registry:ui",
+      "title": "Add to Calendar",
+      "description": "One button that puts an event in any calendar: a calendar file that survives time zones, clock changes, whole days and long notes, links that open web calendars with the event filled in, and the details as text to copy. Takes one event or a set of dates, and the file can replace or cancel an entry saved earlier.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/dropdown.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/calendar.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/add-to-calendar/add-to-calendar.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/add-to-calendar/add-to-calendar.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/add-to-calendar/calendar-file.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/add-to-calendar/calendar-file.ts"
+        }
+      ]
+    },
+    {
+      "name": "opening-hours",
+      "type": "registry:ui",
+      "title": "Opening Hours",
+      "description": "Opening hours for visitors to read: whether the place is open right now and until when, on its own clock, the week with today marked, late hours that run past midnight, lunch breaks, holidays by name and a warning before closing. An optional strip draws each day to scale with a line for now.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/calendar.json",
+        "https://someuiux.ventrarocket.vn/r/weekly-hours.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/opening-hours/opening-hours.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/opening-hours/opening-hours.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/opening-hours/opening-hours-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/opening-hours/opening-hours-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "store-locator",
+      "type": "registry:block",
+      "title": "Store Locator",
+      "description": "Find the nearest shop: search by name, street or town, or press Near me, and the list sorts by distance next to a map with the same numbers. Each shop says whether it is open on its own clock, with its week, phone and directions. Handles location turned off, a place that is not found, nothing open and no match, and turns into list or map on a phone.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/chip-group.json",
+        "https://someuiux.ventrarocket.vn/r/empty.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/map-view.json",
+        "https://someuiux.ventrarocket.vn/r/opening-hours.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/store-locator/store-locator.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/store-locator/store-locator.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/store-locator/store-locator-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/store-locator/store-locator-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "product-reviews",
+      "type": "registry:block",
+      "title": "Product Reviews",
+      "description": "The reviews part of a product page: the average with a bar per score that filters the list, customers' photos in a viewer, sorting, a helpful vote that takes itself back when it fails, answers from the shop, and a form with stars, words and photos. A sent review waits at the top as being checked; one that did not get through keeps every word.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/alert.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/badge.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/dialog.json",
+        "https://someuiux.ventrarocket.vn/r/empty.json",
+        "https://someuiux.ventrarocket.vn/r/form-field.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/lightbox.json",
+        "https://someuiux.ventrarocket.vn/r/pagination.json",
+        "https://someuiux.ventrarocket.vn/r/rating.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/textarea.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/product-reviews/product-reviews.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/product-reviews/product-reviews.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/product-reviews/product-reviews-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/product-reviews/product-reviews-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "menu-board",
+      "type": "registry:ui",
+      "title": "Menu Board",
+      "description": "A menu to read from across the counter: dishes in groups with dotted leaders and prices in one column, one price or one per size, dietary marks with a key, notes and allergens. A dish that runs out is struck through where it stands. Painted tin, chalk on slate, or plain paper that follows your theme.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/menu-board/menu-board.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/menu-board/menu-board.tsx"
+        }
+      ]
+    },
+    {
+      "name": "reading-comfort",
+      "type": "registry:ui",
+      "title": "Reading Comfort",
+      "description": "Lets a reader set the text of an article to suit them: size, line spacing, column width and paper colour, remembered on the device. It changes one region and nothing around it, never the page's zoom, and keeps the line being read in place while the text reflows.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/popover.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/reading-comfort/reading-comfort.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/reading-comfort/reading-comfort.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/reading-comfort/reading-comfort-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/reading-comfort/reading-comfort-utils.ts"
+        }
+      ]
+    },
+    {
       "name": "sheet-stack",
       "type": "registry:ui",
       "title": "Sheet Stack",
@@ -27357,6 +27524,526 @@
       }
     },
     {
+      "name": "episode-player",
+      "type": "registry:ui",
+      "title": "Episode Player",
+      "description": "Plays one podcast episode from a real audio file: a waveform split into chapters that you drag, a chapter list, a transcript that follows along and jumps when you press a line, bookmarks, speed, skip and resume. Nothing loads until Play, a failed file keeps your place, and a hook lets the rest of the page drive it.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/menu.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/waveform.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/episode-player/episode-player.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/episode-player/episode-player.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/episode-player/episode-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/episode-player/episode-utils.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/episode-player/use-episode.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/episode-player/use-episode.ts"
+        }
+      ]
+    },
+    {
+      "name": "org-chart",
+      "type": "registry:ui",
+      "title": "Org Chart",
+      "description": "Who reports to whom, as a chart you drag and zoom or, on a phone, an indented list. Fold and unfold branches, find a person by name, job or team, and open a profile with contact details, local time and the way up to the manager and down to the reports. Open posts have a card of their own and are not counted as people.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/combobox.json",
+        "https://someuiux.ventrarocket.vn/r/canvas-kit.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/org-chart/org-chart.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/org-chart/org-chart.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/org-chart/org-chart-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/org-chart/org-chart-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "energy-flow",
+      "type": "registry:ui",
+      "title": "Energy Flow",
+      "description": "Where a home's power comes from and where it goes: panels, battery, grid and home with dots that run faster the more power there is, the day's solar and use to drag through, and what came in against what went out. Every figure comes from the same readings, so the two sides always match.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/energy-flow/energy-flow.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/energy-flow/energy-flow.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/energy-flow/energy-flow-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/energy-flow/energy-flow-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "interest-picker",
+      "type": "registry:ui",
+      "title": "Interest Picker",
+      "description": "A sign-up question with many small answers. Picking a chip sends it up into a tray, where empty places show how many are still needed; pressing it there sends it back. Set the fewest and the most, group long lists, and let the button save.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/interest-picker/interest-picker.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/interest-picker/interest-picker.tsx"
+        }
+      ]
+    },
+    {
+      "name": "email-composer",
+      "type": "registry:ui",
+      "title": "Email Composer",
+      "description": "Write and send an email from your own product: people as chips with suggestions, Cc and Bcc, files that show how far they are, and Send later. Send counts down for a few seconds and can be stopped, asks about a missing attachment or subject, and never loses the draft when something fails.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/menu.json",
+        "https://someuiux.ventrarocket.vn/r/grace-send.json",
+        "https://someuiux.ventrarocket.vn/r/snooze-picker.json",
+        "https://someuiux.ventrarocket.vn/r/uploader.json",
+        "https://someuiux.ventrarocket.vn/r/upload-queue.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/email-composer/email-composer.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/email-composer/email-composer.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/email-composer/recipient-field.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/email-composer/recipient-field.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/email-composer/email-composer-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/email-composer/email-composer-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "blocked-button",
+      "type": "registry:ui",
+      "title": "Blocked Button",
+      "description": "A button that is not ready yet, and says why. It stays focusable, shows the first reason on hover and focus, and when pressed takes you to the field that needs work and carries the reason there. The hint goes the moment it is fixed.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/some-uiux-floating.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocked-button/blocked-button.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/blocked-button/blocked-button.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocked-button/use-blockers.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/blocked-button/use-blockers.tsx"
+        }
+      ]
+    },
+    {
+      "name": "score-survey",
+      "type": "registry:ui",
+      "title": "Score Survey",
+      "description": "One question answered with a number, 0 to 10 in a row or a few steps on an arc, then a second question that depends on the score. The note stays when you change your mind, and a failed send keeps everything.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/textarea.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/score-survey/score-survey.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/score-survey/score-survey.tsx"
+        }
+      ]
+    },
+    {
+      "name": "outcome-button",
+      "type": "registry:ui",
+      "title": "Outcome Button",
+      "description": "A button that widens on hover or focus to say what a press will do: Send, to 214 guests. Its room is kept free, so nothing beside it moves. On touch screens and phones the outcome is always there, on a second line.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/outcome-button/outcome-button.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/outcome-button/outcome-button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "progress-submit",
+      "type": "registry:ui",
+      "title": "Progress Submit",
+      "description": "A submit button that fills up as its form does: two of four done is half a fill, with the label turning over at the edge. Pressed early it goes to the next thing to fill in; pressed when full it sends, and shows working, sent or failed in place.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/spinner.json",
+        "https://someuiux.ventrarocket.vn/r/blocked-button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/progress-submit/progress-submit.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/progress-submit/progress-submit.tsx"
+        }
+      ]
+    },
+    {
+      "name": "daylight-range",
+      "type": "registry:ui",
+      "title": "Daylight Range",
+      "description": "Pick a start and an end time on the sky of a real place and date. Night, twilight and day are drawn from where the sun is, the handles ride its path, and it says how long the range is and how much of it is in daylight. Nights past midnight, days without a sunset and clock changes come out right.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/time-picker.json",
+        "https://someuiux.ventrarocket.vn/r/calendar.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/daylight-range/daylight-range.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/daylight-range/daylight-range.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/daylight-range/daylight-range-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/daylight-range/daylight-range-utils.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/daylight-range/sun-times.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/daylight-range/sun-times.ts"
+        }
+      ]
+    },
+    {
+      "name": "scratch-reveal",
+      "type": "registry:ui",
+      "title": "Scratch Reveal",
+      "description": "A foil you rub off with a finger or the mouse to see what is under it: a code, a name, an answer. A plain button under it opens it without scratching, and until it is open the content cannot be reached, selected or read out.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/scratch-reveal/scratch-reveal.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/scratch-reveal/scratch-reveal.tsx"
+        }
+      ]
+    },
+    {
+      "name": "photo-accordion",
+      "type": "registry:ui",
+      "title": "Photo Accordion",
+      "description": "A row of tall photos cut to strips, where the chosen one opens to its full width with a caption and a link. Point, press, Tab or use the arrow keys. Photos are uncovered, never stretched or rescaled, the block keeps its size, and in a narrow column the strips stack.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/photo-accordion/photo-accordion.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/photo-accordion/photo-accordion.tsx"
+        }
+      ]
+    },
+    {
+      "name": "light-dimmer",
+      "type": "registry:ui",
+      "title": "Light Dimmer",
+      "description": "A photo of a room with a dimmer under it: the same picture taken with the lamps off and with them on, laid over each other, so the slider brings up the real light with its real shadows. A switch that remembers the last level, named levels to jump to, and a plain message when a photo is missing.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/slider.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/light-dimmer/light-dimmer.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/light-dimmer/light-dimmer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "video-lightbox",
+      "type": "registry:ui",
+      "title": "Video Lightbox",
+      "description": "A video cover that grows into a player and shrinks back into its place on the page. The film is only fetched when somebody presses it, starts with sound, and stops when it closes. Captions, speed, full screen and the usual keys come with the player; Escape, a press outside or a pull down closes it and focus returns to the cover.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/morphing-dialog.json",
+        "https://someuiux.ventrarocket.vn/r/video-player.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/video-lightbox/video-lightbox.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/video-lightbox/video-lightbox.tsx"
+        }
+      ]
+    },
+    {
+      "name": "clothesline",
+      "type": "registry:ui",
+      "title": "Clothesline",
+      "description": "Photo prints pegged to a line that drifts past. Pull it and every print swings behind your hand, let go and it runs on, stop and they settle. Buttons bring the next print, pause the line and do everything a pull does; a short set can hang still. Rests off screen and with reduced motion.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/clothesline/clothesline.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/clothesline/clothesline.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/clothesline/clothesline-physics.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/clothesline/clothesline-physics.ts"
+        }
+      ]
+    },
+    {
+      "name": "record-player",
+      "type": "registry:ui",
+      "title": "Record Player",
+      "description": "Plays a sound file as one side of a record. Lift the arm and put the needle down where you want to listen, press a groove, or use the plain slider and the list of tracks beside it. The gaps between tracks are where they are in the file, the arm creeps in as it plays, and nothing loads before the first play.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/illustrations-core.json",
+        "https://someuiux.ventrarocket.vn/r/episode-player.json",
+        "https://someuiux.ventrarocket.vn/r/slider.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/record-player/record-player.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/record-player/record-player.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/record-player/record-player-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/record-player/record-player-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "card-index",
+      "type": "registry:ui",
+      "title": "Card Index",
+      "description": "A box of cards standing behind each other, each with a tab cut in steps so every name shows. Pick a tab and the cards in between fall forward one after another; previous and next flip one, and on touch a sideways swipe does. Any content fits on a card: recipes, answers, notes, customers' words. Tabs pattern with arrow keys.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/card-index/card-index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/card-index/card-index.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/card-index/card-index-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/card-index/card-index-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "price-estimate",
+      "type": "registry:ui",
+      "title": "Price Estimate",
+      "description": "A price range that narrows with every answer. Each question says how much its answer can take off the range, and then how much it did; not knowing is an answer too, and the lines always add up to the range on show.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/radio-group.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/price-estimate/price-estimate.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/price-estimate/price-estimate.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/price-estimate/price-estimate-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/price-estimate/price-estimate-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "donation-form",
+      "type": "registry:ui",
+      "title": "Donation Form",
+      "description": "Give once or every month: set amounts that each say what they pay for, an amount of your own, and the card fee on top if you like. The sums show what is charged and what arrives, and a payment that fails keeps the choice.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/checkbox.json",
+        "https://someuiux.ventrarocket.vn/r/money-input.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/donation-form/donation-form.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/donation-form/donation-form.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/donation-form/donation-form-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/donation-form/donation-form-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "rsvp-form",
+      "type": "registry:ui",
+      "title": "RSVP Form",
+      "description": "One person answers an invitation for the whole household, event by event: who comes to what, a plate for those who do, a name for the guest they bring. What is missing is pointed out where it is, and the answer can be read back and changed later.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/form-field.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/radio-group.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/rsvp-form/rsvp-form.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/rsvp-form/rsvp-form.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/rsvp-form/rsvp-form-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/rsvp-form/rsvp-form-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "named-timers",
+      "type": "registry:ui",
+      "title": "Named Timers",
+      "description": "Several timers at once, each with a name, so the one that rings says what it is about. Pause, add a minute, take a removed one back. They are kept as the moment they end, so a reload, a closed tab or a sleeping phone does not make them late.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/number-field.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/named-timers/named-timers.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/named-timers/named-timers.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/named-timers/use-timers.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/named-timers/use-timers.ts"
+        }
+      ]
+    },
+    {
+      "name": "stay-calendar",
+      "type": "registry:ui",
+      "title": "Stay Calendar",
+      "description": "Several rooms side by side, night by night, to book a stay in one of them. Press a free night and the shortest stay that room allows is chosen; press another to make it longer. Weekend rates, taken nights and the sum are worked out, and on a phone the nights run down the page.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/stay-calendar/stay-calendar.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/stay-calendar/stay-calendar.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/stay-calendar/stay-calendar-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/stay-calendar/stay-calendar-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "tear-off-tabs",
+      "type": "registry:ui",
+      "title": "Tear-off Tabs",
+      "description": "A notice with a row of paper tabs along its foot, one for each place. Pull a tab and it stretches, rips and is yours; gaps are the ones other people have. A button does the same, a refused place puts the tab back, and yours can be returned.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/tear-off-tabs/tear-off-tabs.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/tear-off-tabs/tear-off-tabs.tsx"
+        }
+      ]
+    },
+    {
       "name": "template-restaurant",
       "type": "registry:block",
       "title": "Restaurant",
@@ -27464,6 +28151,396 @@
           "path": "registry/some-uiux/ui/some-uiux/blocks/templates/portfolio/project.tsx",
           "type": "registry:component",
           "target": "components/ui/some-uiux/blocks/templates/portfolio/project.tsx"
+        }
+      ]
+    },
+    {
+      "name": "template-forum",
+      "type": "registry:block",
+      "title": "Forum",
+      "description": "A forum about one machine, where marking the answer means saying which part it was, so every solved question adds to a drawing. Type what yours does and the machine goes to outline, except for the parts that turned out to be the cause before, each with how often. Search with synonyms, ask with a draft that survives, read a thread while new replies arrive, select words to quote them, mark what fixed it, and report, hide or restore a bad post.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json",
+        "https://someuiux.ventrarocket.vn/r/form-field.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/quote-reply.json",
+        "https://someuiux.ventrarocket.vn/r/radio-group.json",
+        "https://someuiux.ventrarocket.vn/r/relative-time.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/skeleton.json",
+        "https://someuiux.ventrarocket.vn/r/textarea.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/forum/forum.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/forum/forum.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/forum/ask.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/forum/ask.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/forum/forum-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/forum/forum-data.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/forum/forum-utils.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/forum/forum-utils.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/forum/machine.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/forum/machine.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/forum/moped.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/forum/moped.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/forum/shared.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/forum/shared.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/forum/thread.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/forum/thread.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/forum/use-kept.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/forum/use-kept.ts"
+        }
+      ]
+    },
+    {
+      "name": "template-podcast",
+      "type": "registry:block",
+      "title": "Podcast",
+      "description": "The site of a short independent podcast about strange noises, where every episode is its noise spelled across the page. The letters are the sound: the browser plays them, and each one lights when it is heard. Type the noise in your own house and hear it, get the episode that is closest, or find the second somebody said a word; play with chapters and a transcript, follow in any app, send in a noise, and chip in.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/card-input.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json",
+        "https://someuiux.ventrarocket.vn/r/email-input.json",
+        "https://someuiux.ventrarocket.vn/r/episode-player.json",
+        "https://someuiux.ventrarocket.vn/r/form-field.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/money-input.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/qr-code.json",
+        "https://someuiux.ventrarocket.vn/r/radio-group.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/skeleton.json",
+        "https://someuiux.ventrarocket.vn/r/spoiler-dust.json",
+        "https://someuiux.ventrarocket.vn/r/textarea.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/podcast/podcast.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/podcast/podcast.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/podcast/band.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/podcast/band.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/podcast/noise.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/podcast/noise.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/podcast/podcast-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/podcast/podcast-data.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/podcast/podcast-utils.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/podcast/podcast-utils.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/podcast/send.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/podcast/send.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/podcast/use-page.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/podcast/use-page.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/podcast/voices.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/podcast/voices.ts"
+        }
+      ]
+    },
+    {
+      "name": "template-guesthouse",
+      "type": "registry:block",
+      "title": "Guesthouse",
+      "description": "A small guesthouse's site where the quilt is the calendar: every strip is a room with its own pattern, every patch a night, and a missing patch is taken. Press a patch or give dates and who is coming, and a thread runs round what works: one room, two rooms for a family, or a move halfway. Fewest nights, lone nights, seasons, closed days and late arrivals follow the house's rules; the whole price is added up first, and the stay can be changed and cancelled by the terms.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/add-to-calendar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/calendar.json",
+        "https://someuiux.ventrarocket.vn/r/card-input.json",
+        "https://someuiux.ventrarocket.vn/r/chip-group.json",
+        "https://someuiux.ventrarocket.vn/r/confirm-popover.json",
+        "https://someuiux.ventrarocket.vn/r/date-range-picker.json",
+        "https://someuiux.ventrarocket.vn/r/email-input.json",
+        "https://someuiux.ventrarocket.vn/r/form-field.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/number-field.json",
+        "https://someuiux.ventrarocket.vn/r/product-reviews.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/textarea.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/guesthouse/guesthouse.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/guesthouse/guesthouse.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/guesthouse/booking.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/guesthouse/booking.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/guesthouse/guesthouse-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/guesthouse/guesthouse-data.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/guesthouse/guesthouse-utils.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/guesthouse/guesthouse-utils.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/guesthouse/quilt.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/guesthouse/quilt.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/guesthouse/use-focus-after.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/guesthouse/use-focus-after.ts"
+        }
+      ]
+    },
+    {
+      "name": "template-tool-library",
+      "type": "registry:block",
+      "title": "Tool Library",
+      "description": "A neighbourhood lending library whose catalogue is a shadow board: things that are home hang on it, things that are out leave a painted outline with the day they come back. Say what you want to do and the things it takes stay lit; pick a day and the wall changes. One bag with one day to fetch and one to return, a card with what is paid at the counter, and a stamped slip for every loan to renew, hand in, report late or broken.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/add-to-calendar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/calendar.json",
+        "https://someuiux.ventrarocket.vn/r/chip-group.json",
+        "https://someuiux.ventrarocket.vn/r/confirm-popover.json",
+        "https://someuiux.ventrarocket.vn/r/dialog.json",
+        "https://someuiux.ventrarocket.vn/r/email-input.json",
+        "https://someuiux.ventrarocket.vn/r/form-field.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/opening-hours.json",
+        "https://someuiux.ventrarocket.vn/r/radio-group.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/textarea.json",
+        "https://someuiux.ventrarocket.vn/r/weekly-hours.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/tool-library/tool-library.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/tool-library/tool-library.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/tool-library/bag.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/tool-library/bag.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/tool-library/loans.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/tool-library/loans.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/tool-library/thing-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/tool-library/thing-dialog.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/tool-library/things.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/tool-library/things.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/tool-library/tool-library-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/tool-library/tool-library-data.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/tool-library/tool-library-utils.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/tool-library/tool-library-utils.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/tool-library/use-focus-after.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/tool-library/use-focus-after.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/tool-library/wall.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/tool-library/wall.tsx"
+        }
+      ]
+    },
+    {
+      "name": "template-notary-office",
+      "type": "registry:block",
+      "title": "Notary Office",
+      "description": "A notary’s site where you read the last page first: a signature line and a “sign here” tab for everybody who has to be there, what each of them brings, and a dry seal that comes up out of the paper piece by piece as things get ready. Questions change who signs, how long it takes and what it costs, with taxes, public fees and rules linked to their source; the free times follow the second witness, and the visit can be booked, moved and cancelled.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/add-to-calendar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/calendar.json",
+        "https://someuiux.ventrarocket.vn/r/checkbox.json",
+        "https://someuiux.ventrarocket.vn/r/confirm-popover.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json",
+        "https://someuiux.ventrarocket.vn/r/email-input.json",
+        "https://someuiux.ventrarocket.vn/r/form-field.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/opening-hours.json",
+        "https://someuiux.ventrarocket.vn/r/phone-input.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/skeleton.json",
+        "https://someuiux.ventrarocket.vn/r/textarea.json",
+        "https://someuiux.ventrarocket.vn/r/weekly-hours.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/notary-office/notary-office.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/notary-office/notary-office.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/notary-office/booking.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/notary-office/booking.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/notary-office/notary-office-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/notary-office/notary-office-data.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/notary-office/notary-office-utils.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/notary-office/notary-office-utils.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/notary-office/seal.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/notary-office/seal.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/notary-office/signature-page.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/notary-office/signature-page.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/notary-office/use-focus-after.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/notary-office/use-focus-after.ts"
+        }
+      ]
+    },
+    {
+      "name": "template-personal-site",
+      "type": "registry:block",
+      "title": "Personal Site",
+      "description": "One person’s site built around writing: the introduction is made of the first sentences of their posts, and each opens in place, in the middle of the paragraph. An archive of a few hundred entries with search, filters and years, footnotes in the margin or under the line, code, drafts that say what they are missing, a feed, a mail list and a letter that is kept until it is sent.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/chip-group.json",
+        "https://someuiux.ventrarocket.vn/r/code-block.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json",
+        "https://someuiux.ventrarocket.vn/r/email-input.json",
+        "https://someuiux.ventrarocket.vn/r/form-field.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/reading-comfort.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/skeleton.json",
+        "https://someuiux.ventrarocket.vn/r/textarea.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/personal-site/personal-site.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/personal-site/personal-site.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/personal-site/archive.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/personal-site/archive.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/personal-site/contact.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/personal-site/contact.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/personal-site/moquette.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/personal-site/moquette.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/personal-site/personal-site-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/personal-site/personal-site-data.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/personal-site/personal-site-notes.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/personal-site/personal-site-notes.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/personal-site/personal-site-utils.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/personal-site/personal-site-utils.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/personal-site/post.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/personal-site/post.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/personal-site/use-focus-after.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/personal-site/use-focus-after.ts"
         }
       ]
     },
@@ -27811,6 +28888,600 @@
           "path": "registry/some-uiux/ui/some-uiux/blocks/templates/learning-app/sonogram.tsx",
           "type": "registry:component",
           "target": "components/ui/some-uiux/blocks/templates/learning-app/sonogram.tsx"
+        }
+      ]
+    },
+    {
+      "name": "template-walking-tours",
+      "type": "registry:block",
+      "title": "Walking Tours",
+      "description": "The website of a small operator of guided multi-day walks where every day is a strip map timed to the visitor's own legs: say how long 10 flat kilometres take and how long a day may be, and the hours slide along the roads, the stretch after sunset on the chosen date goes dark, and a day that is too long breaks off at the stop where a van can fetch you. Four walks with every stop on every day, dates with places, group size, guide and a waiting list, a booking with shared or own rooms, deposit and balance, and the booking afterwards to pay off, save or cancel by the terms.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/accordion.json",
+        "https://someuiux.ventrarocket.vn/r/add-to-calendar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/calendar.json",
+        "https://someuiux.ventrarocket.vn/r/confirm-popover.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json",
+        "https://someuiux.ventrarocket.vn/r/email-input.json",
+        "https://someuiux.ventrarocket.vn/r/form-field.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/number-field.json",
+        "https://someuiux.ventrarocket.vn/r/phone-input.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/slider.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/walking-tours/walking-tours.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/walking-tours/walking-tours.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/walking-tours/booking.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/walking-tours/booking.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/walking-tours/strip.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/walking-tours/strip.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/walking-tours/walking-tours-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/walking-tours/walking-tours-data.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/walking-tours/walking-tours-utils.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/walking-tours/walking-tours-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "template-fitness-studio",
+      "type": "registry:block",
+      "title": "Fitness Studio",
+      "description": "The website of a neighbourhood fitness studio where every class is a photocopied paper with a tear-off tab for every place: pull a tab and it rips, write your name in pencil when none are left. Mark when you are free and the timetable folds up everything else. Passes are cards that get punched, bought in the same step as the class, and a place is given back free until a set number of hours before, or late when somebody is waiting.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/accordion.json",
+        "https://someuiux.ventrarocket.vn/r/add-to-calendar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/calendar.json",
+        "https://someuiux.ventrarocket.vn/r/confirm-popover.json",
+        "https://someuiux.ventrarocket.vn/r/email-input.json",
+        "https://someuiux.ventrarocket.vn/r/form-field.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/radio-group.json",
+        "https://someuiux.ventrarocket.vn/r/responsive-dialog.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/weekly-hours.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/fitness-studio/fitness-studio.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/fitness-studio/fitness-studio.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/fitness-studio/class-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/fitness-studio/class-dialog.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/fitness-studio/flyer.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/fitness-studio/flyer.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/fitness-studio/fitness-studio-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/fitness-studio/fitness-studio-data.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/fitness-studio/fitness-studio-utils.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/fitness-studio/fitness-studio-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "template-wedding",
+      "type": "registry:block",
+      "title": "Wedding",
+      "description": "A couple's site for their guests, built around one group photograph with a hole in it: everybody who said yes stands in the picture, and the visitor's household is cut out until they answer. Find an invitation by name or code, answer for everyone in it (each event, plates, allergies), change it until midnight on the deadline, and see which boat still makes the ceremony and who has a bed. Every event is another photograph, in the clothes it asks for.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/animated-number.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/calendar.json",
+        "https://someuiux.ventrarocket.vn/r/chip-group.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json",
+        "https://someuiux.ventrarocket.vn/r/email-input.json",
+        "https://someuiux.ventrarocket.vn/r/form-field.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/radio-group.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/wedding/wedding.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/wedding/wedding.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/wedding/answer.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/wedding/answer.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/wedding/journey.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/wedding/journey.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/wedding/people.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/wedding/people.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/wedding/picture.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/wedding/picture.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/wedding/use-focus-after.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/wedding/use-focus-after.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/wedding/wedding-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/wedding/wedding-data.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/wedding/wedding-utils.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/wedding/wedding-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "template-charity",
+      "type": "registry:block",
+      "title": "Charity",
+      "description": "The site of a small charity where a washing line is the calculator: every piece of laundry on it is one load that a gift or a shift pays for, after the card fee. One-time and monthly gifts with fee cover, tax receipt and refused cards, a monthly gift to change, skip, repair or stop, a volunteer rota with real places by role, what a unit costs, last year's figures, and where people who need it find it.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/calendar.json",
+        "https://someuiux.ventrarocket.vn/r/card-input.json",
+        "https://someuiux.ventrarocket.vn/r/checkbox.json",
+        "https://someuiux.ventrarocket.vn/r/confirm-popover.json",
+        "https://someuiux.ventrarocket.vn/r/email-input.json",
+        "https://someuiux.ventrarocket.vn/r/form-field.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/money-input.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/number-field.json",
+        "https://someuiux.ventrarocket.vn/r/phone-input.json",
+        "https://someuiux.ventrarocket.vn/r/radio-group.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/skeleton.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/charity/charity.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/charity/charity.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/charity/charity-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/charity/charity-data.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/charity/charity-utils.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/charity/charity-utils.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/charity/give.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/charity/give.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/charity/shifts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/charity/shifts.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/charity/use-focus-after.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/charity/use-focus-after.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/charity/washing-line.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/charity/washing-line.tsx"
+        }
+      ]
+    },
+    {
+      "name": "template-museum",
+      "type": "registry:block",
+      "title": "Museum",
+      "description": "The website of a small museum where the calendar is a key cabinet: every day hangs as a key as long as the opening hours, with a tooth for each ticket time cut as deep as the places left, and a shut day is a bare hook. Pick a key and it lies on the counter with the day's programme under its hours; a dashed line shows how deep a tooth your party needs. Timed tickets with concessions, children, members and free days, a visit to move or cancel, and three locks to open by hand.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/add-to-calendar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/calendar.json",
+        "https://someuiux.ventrarocket.vn/r/card-input.json",
+        "https://someuiux.ventrarocket.vn/r/confirm-popover.json",
+        "https://someuiux.ventrarocket.vn/r/email-input.json",
+        "https://someuiux.ventrarocket.vn/r/form-field.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/number-field.json",
+        "https://someuiux.ventrarocket.vn/r/opening-hours.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/slider.json",
+        "https://someuiux.ventrarocket.vn/r/weekly-hours.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/museum/museum.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/museum/museum.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/museum/booking.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/museum/booking.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/museum/cabinet.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/museum/cabinet.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/museum/day-key.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/museum/day-key.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/museum/mechanisms.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/museum/mechanisms.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/museum/museum-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/museum/museum-data.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/museum/museum-utils.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/museum/museum-utils.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/museum/use-focus-after.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/museum/use-focus-after.ts"
+        }
+      ]
+    },
+    {
+      "name": "template-band",
+      "type": "registry:block",
+      "title": "Band",
+      "description": "The website of a working band where you hear the record from the place you would stand: the page is the floor plan of the room, every show to the same scale, and dragging your mark across the floor changes the mix. Shows sorted by distance from your town with their ticket state, sold-out rooms heard through the wall from the queue with a waiting list, and one basket for tickets, records and shirts. The music is played live by a small synthesiser in the browser, one part per player.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/add-to-calendar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/calendar.json",
+        "https://someuiux.ventrarocket.vn/r/card-input.json",
+        "https://someuiux.ventrarocket.vn/r/email-input.json",
+        "https://someuiux.ventrarocket.vn/r/form-field.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/number-field.json",
+        "https://someuiux.ventrarocket.vn/r/radio-group.json",
+        "https://someuiux.ventrarocket.vn/r/responsive-dialog.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/slider.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/band/band.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/band/band.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/band/band-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/band/band-data.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/band/band-utils.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/band/band-utils.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/band/basket.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/band/basket.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/band/merch.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/band/merch.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/band/music.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/band/music.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/band/room.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/band/room.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/band/shows.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/band/shows.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/band/use-focus-after.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/band/use-focus-after.ts"
+        }
+      ]
+    },
+    {
+      "name": "template-parcel-tracking",
+      "type": "registry:block",
+      "title": "Parcel Tracking",
+      "description": "A regional courier's tracking page drawn as one cutaway of the whole company: customs, the depot, the van, the shop where parcels wait, the neighbour and your door. The white box is yours. In the van every other box is a door before or after it, each bay of the depot's shelf is a day, and a choice shows as a dashed box where the parcel would go before it is sent. Look up a number with a check digit, change the day, leave it with a neighbour, collect it from a point, pay customs line by line, or report it missing.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/accordion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/calendar.json",
+        "https://someuiux.ventrarocket.vn/r/card-input.json",
+        "https://someuiux.ventrarocket.vn/r/checkbox.json",
+        "https://someuiux.ventrarocket.vn/r/form-field.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/phone-input.json",
+        "https://someuiux.ventrarocket.vn/r/radio-group.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/parcel-tracking/parcel-tracking.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/parcel-tracking/parcel-tracking.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/parcel-tracking/parcel-actions.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/parcel-tracking/parcel-actions.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/parcel-tracking/parcel-tracking-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/parcel-tracking/parcel-tracking-data.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/parcel-tracking/parcel-tracking-utils.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/parcel-tracking/parcel-tracking-utils.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/parcel-tracking/section-drawing.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/parcel-tracking/section-drawing.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/parcel-tracking/use-focus-after.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/parcel-tracking/use-focus-after.ts"
+        }
+      ]
+    },
+    {
+      "name": "template-household-budget",
+      "type": "registry:block",
+      "title": "Household Budget",
+      "description": "A money app for two adults sharing a household, where what is safe to spend is a loaf cut into one slice for every day until payday. Buy something and today's slice is bitten; plan a bill and every slice gets thinner; take money back from a pot and they get thicker. Sort new purchases, move money between pots, plan bills, cut one day thicker than the others, and settle up what one paid for both. Integer minor units, any currency.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/calendar.json",
+        "https://someuiux.ventrarocket.vn/r/confirm-popover.json",
+        "https://someuiux.ventrarocket.vn/r/date-picker.json",
+        "https://someuiux.ventrarocket.vn/r/form-field.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/money-input.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/responsive-dialog.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/skeleton.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/household-budget/household-budget.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/household-budget/household-budget.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/household-budget/budget-dialogs.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/household-budget/budget-dialogs.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/household-budget/household-budget-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/household-budget/household-budget-data.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/household-budget/household-budget-utils.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/household-budget/household-budget-utils.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/household-budget/loaf.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/household-budget/loaf.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/household-budget/pot.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/household-budget/pot.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/household-budget/use-focus-after.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/household-budget/use-focus-after.ts"
+        }
+      ]
+    },
+    {
+      "name": "template-recipes",
+      "type": "registry:block",
+      "title": "Recipes",
+      "description": "A cook's recipe site that is a two-ring hob seen from above. Every dinner is its pan, to scale: say how long you have, how many you are and what is in the house, and the best two stand on the rings; more people make the pan bigger, count more eggs into it, and turn into batches when it is full. Amounts in metric or US measures, minutes worked out from the steps, a cooking view with several timers that survive a reload and show as the rim of each pan, and one shopping list out of several dinners.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/chip-group.json",
+        "https://someuiux.ventrarocket.vn/r/confirm-popover.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json",
+        "https://someuiux.ventrarocket.vn/r/form-field.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/number-field.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/recipes/recipes.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/recipes/recipes.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/recipes/cook-mode.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/recipes/cook-mode.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/recipes/pan.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/recipes/pan.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/recipes/recipe-page.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/recipes/recipe-page.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/recipes/recipes-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/recipes/recipes-data.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/recipes/recipes-utils.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/recipes/recipes-utils.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/recipes/shopping-list.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/recipes/shopping-list.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/recipes/use-focus-after.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/recipes/use-focus-after.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/recipes/use-kitchen.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/recipes/use-kitchen.ts"
+        }
+      ]
+    },
+    {
+      "name": "template-home-repairs",
+      "type": "registry:block",
+      "title": "Home Repairs",
+      "description": "A small repair crew's site where the bucket is the calendar: tap along with the drip and it works out when the bucket is full and which visits come before that. Say what is wrong and answer a few questions, and a price range narrows with what each answer is worth; send photos, take a real arrival window, move or cancel it by the terms, and find what to do right now when it cannot wait.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/add-to-calendar.json",
+        "https://someuiux.ventrarocket.vn/r/attachment-fill.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/calendar.json",
+        "https://someuiux.ventrarocket.vn/r/confirm-popover.json",
+        "https://someuiux.ventrarocket.vn/r/form-field.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/number-field.json",
+        "https://someuiux.ventrarocket.vn/r/opening-hours.json",
+        "https://someuiux.ventrarocket.vn/r/phone-input.json",
+        "https://someuiux.ventrarocket.vn/r/radio-group.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/skeleton.json",
+        "https://someuiux.ventrarocket.vn/r/weekly-hours.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/home-repairs/home-repairs.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/home-repairs/home-repairs.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/home-repairs/booking.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/home-repairs/booking.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/home-repairs/bucket.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/home-repairs/bucket.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/home-repairs/estimate.tsx",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/home-repairs/estimate.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/home-repairs/home-repairs-data.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/home-repairs/home-repairs-data.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/home-repairs/home-repairs-utils.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/home-repairs/home-repairs-utils.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/blocks/templates/home-repairs/use-focus-after.ts",
+          "type": "registry:component",
+          "target": "components/ui/some-uiux/blocks/templates/home-repairs/use-focus-after.ts"
         }
       ]
     },
