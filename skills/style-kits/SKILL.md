@@ -29,8 +29,10 @@ Only what is in this list exists. If `kits` is empty, or none is for this kind o
 
 Fetch the kit's `prompt` and follow it. It has the command, the files, the reason for each item and the rules of that kit.
 
-- New project, or one whose theme may be replaced: `install.newProject`. It writes the pages, items, colours and fonts.
+- New project, or one whose theme may be replaced: `install.newProject`. It writes the pages, items, colours and fonts. Keep its `--yes`: without a terminal to answer in, the CLI's question about the theme ends the install with nothing written and no error.
 - A project with a theme to keep: `install.existingTheme`. It adds the pages and items only. Ask if you cannot tell which one the user wants.
+
+Check that the files the prompt lists exist before you go on.
 
 The project needs shadcn/ui (`components.json`). Ask before running `npx shadcn@latest init`.
 

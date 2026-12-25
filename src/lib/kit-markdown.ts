@@ -29,6 +29,15 @@ export function labelText(kit: Kit): string {
 /** The two ways to install a kit. */
 export const kitInstall = (kit: Kit) => ({ newProject: installCommand(`kit-${kit.id}`), existingTheme: installCommand(`kit-${kit.id}-items`) });
 
+/**
+ * The same for an agent. The shadcn CLI asks before it replaces a theme, and with no terminal to answer in it installs
+ * nothing and still exits 0; --yes answers. A person is asked, so the kit's page shows the plain command.
+ */
+const agentInstall = (kit: Kit) => {
+  const { newProject, existingTheme } = kitInstall(kit);
+  return { newProject: newProject.replace(" add ", " add --yes "), existingTheme };
+};
+
 const bash = (code: string) => `\`\`\`bash\n${code}\n\`\`\``;
 
 /** The kit's items as a table, screen by screen. */
@@ -53,7 +62,7 @@ const pictures = (kit: Kit) =>
 
 /** The instructions an agent follows to build a site with the kit. */
 export function kitPrompt(kit: Kit): string {
-  const install = kitInstall(kit);
+  const install = agentInstall(kit);
   const type = SITE_TYPES[kit.siteType];
   const screens = kit.screens.map((s) => ({ title: s.title, ...screenImport(kit, s) }));
   const [home, ...others] = screens;
@@ -75,15 +84,17 @@ export function kitPrompt(kit: Kit): string {
     "",
     bash(install.existingTheme),
     "",
-    "If you cannot tell which one I need, ask.",
+    "The first one replaces the theme without asking. If you cannot tell which one I need, ask.",
     "",
-    "## 2. Show the pages",
-    "",
-    `The kit's files are below, in a Vite project under src/:`,
+    "Then check that these files exist; without them nothing was installed, whatever the command said. The paths are from the project's root, or from src/ in a project that keeps its code there, as Vite does:",
     "",
     ...kitTargets(kit).map((t) => `- ${t}`),
     "",
-    `Render the first screen${others.length ? `, ${home.title},` : ""} on the home page:`,
+    "The first command also adds a skill about these kits for coding agents, some-uiux-style-kits, in .claude/skills and .agents/skills. Tell me; I may not want to keep it.",
+    "",
+    "## 2. Show the pages",
+    "",
+    `Render the first screen${others.length ? `, ${home.title},` : ""} on the home page (app/page.tsx in Next.js, src/App.tsx in Vite):`,
     "",
     "```tsx",
     `import { ${home.component} } from "@/${home.file}";`,
@@ -92,7 +103,7 @@ export function kitPrompt(kit: Kit): string {
     "```",
     "",
     ...(others.length ? ["Give each other screen a route of its own, and point the links between them there:", "", ...others.map((s) => `- ${s.title}: \`${s.component}\` from \`@/${s.file}\``), ""] : []),
-    `The kit looks best in ${kit.bestMode} mode${kit.modes.length > 1 ? " and works in both" : ""}. Dark mode is the \`dark\` class on <html>.`,
+    `The kit looks best in ${kit.bestMode} mode${kit.modes.length > 1 ? " and works in both" : ""}. Dark mode is the \`dark\` class on <html>. ${kit.modes.length > 1 ? `Start in ${kit.bestMode} mode, and ask me whether the site should follow the visitor's system or have a switch.` : ""}`.trim(),
     "",
     "## 3. What is in it",
     "",
@@ -107,23 +118,32 @@ export function kitPrompt(kit: Kit): string {
     "",
     "## 5. Replace the content",
     "",
-    "Every word, number, name, link and picture in the kit is a demo about an invented business. Ask me for mine and replace all of it, page titles and image descriptions included. Leave out a section I have nothing for; never invent customers, quotes or figures. When you are done, search the kit's files for what is left of the demo.",
+    "Every word, number, name, link and picture in the kit is a demo about an invented business. Ask me for mine and replace all of it; never invent customers, quotes, figures or promises. It is in four places:",
+    "",
+    "- The kit's own files above: most words in the content file, headings and button labels in the pages.",
+    "- The items the pages use. Some hold words or a drawn example of their own, such as an app window in a hero. The installed files are mine now: when a prop does not cover it, edit the item's file.",
+    "- Links and buttons. Addresses such as #start and #sign-in lead nowhere, and a button without an address may only pretend to work. Point each one to something real, or remove it.",
+    "- The app around the kit: the browser title, description and icon (app/layout.tsx in Next.js, index.html in Vite), and what the starter left behind, its unused fonts included.",
+    "",
+    "Leave out a section I have nothing for, and keep the others in their order. With fewer entries than the demo, such as one quote or two plans, show the ones I have in the middle of the row at their usual width; do not fill the gap. A drawn example about the demo's business becomes one about mine, in the same frame and colours.",
+    "",
+    "When you are done, search the kit's files and its items for the demo's names and words, then read the page once from top to bottom.",
     "",
     ...(hasDemoPictures(kit) ? [`The photos do not come with the install: their addresses start with /demo/, a folder only ${SITE_NAME}'s own site has, so they are broken until you replace them. Put mine in public/ and change the addresses in the kit's content file.`, ""] : []),
     "## 6. Check your work",
     "",
-    `Run the project and take screenshots in light and dark, ${kit.screens[0].capture === "full" ? "of the whole page at 1280 px and 390 px wide" : "of one window at 1280 × 800 and 390 × 844"}. Compare them with the checked pictures:`,
+    `Run the project and take screenshots in light and dark, ${kit.screens[0].capture === "full" ? "of the whole page at 1280 px and 390 px wide" : "of one window at 1280 × 800 and 390 × 844"}. Scroll through the page first: some parts are only drawn when they come into view. Compare them with the checked pictures:`,
     "",
     ...pictures(kit),
     "",
-    "The words will differ. Colours, fonts, spacing, corners and the order of the sections should not. Tell me what differs and where; do not put another item in its place.",
+    "The words will differ, and the page is shorter where I had less to say. Colours, fonts, spacing, corners and the order of the sections should not differ. Tell me what does and where; do not put another item in its place.",
     "",
   ].join("\n");
 }
 
 /** The kit's page as Markdown. */
 export function kitMarkdown(kit: Kit): string {
-  const install = kitInstall(kit);
+  const install = agentInstall(kit);
   const signature = signatureOf(kit);
   return [
     `# ${kit.name}`,
@@ -208,7 +228,7 @@ export function kitsJson() {
       bestMode: k.bestMode,
       page: url(kitPath(k.id)),
       prompt: url(kitPromptPath(k.id)),
-      install: kitInstall(k),
+      install: agentInstall(k),
       items: k.screens.flatMap((s) => s.sections.map((x) => ({ screen: s.id, place: x.slot, item: x.pick, title: PAGES[x.pick]?.title }))),
       shots: shotsOf(k).map((s) => ({ ...s, url: url(kitPicturePath(k.id, s)) })),
       fonts: fontsOf(k),
