@@ -16,10 +16,20 @@ import { useInView, usePageVisible, useReducedMotion } from "@/components/ui/som
 import { buttonClass } from "../button";
 import { Kbd } from "../kbd";
 import { Spinner } from "../spinner";
-import { SAMPLE_BUDGETS, SAMPLE_INCOMING, SAMPLE_INVOICES, type HeroAuroraBudget, type HeroAuroraIncoming, type HeroAuroraInvoice } from "./hero-aurora-data";
+import {
+  HERO_AURORA_LABELS,
+  SAMPLE_BUDGETS,
+  SAMPLE_INCOMING,
+  SAMPLE_INVOICES,
+  type HeroAuroraBudget,
+  type HeroAuroraIncoming,
+  type HeroAuroraInvoice,
+  type HeroAuroraLabels,
+  type HeroAuroraMenuItem,
+} from "./hero-aurora-data";
 
-export type { HeroAuroraBudget, HeroAuroraIncoming, HeroAuroraInvoice } from "./hero-aurora-data";
-export { SAMPLE_BUDGETS, SAMPLE_INCOMING, SAMPLE_INVOICES } from "./hero-aurora-data";
+export type { HeroAuroraBudget, HeroAuroraIncoming, HeroAuroraInvoice, HeroAuroraLabels, HeroAuroraMenuItem } from "./hero-aurora-data";
+export { HERO_AURORA_LABELS, SAMPLE_BUDGETS, SAMPLE_INCOMING, SAMPLE_INVOICES } from "./hero-aurora-data";
 
 export interface HeroAuroraProps {
   /** Main heading. Plain text animates in one word at a time. */
@@ -28,6 +38,8 @@ export interface HeroAuroraProps {
   as?: "h1" | "h2" | "h3";
   description?: ReactNode;
   startLabel?: string;
+  /** Makes the main button a link to this address. onStart is not used then. */
+  startHref?: string;
   /** Label shown beside a check mark after onStart succeeds. */
   startDoneLabel?: string;
   /** The secondary action that sends the next sample invoice into the window. */
@@ -38,8 +50,12 @@ export interface HeroAuroraProps {
   product?: string;
   /** Workspace name in the window's header. */
   workspace?: string;
+  /** The lines of the window's sidebar. Default Inbox, Approvals, Vendors and Budgets. */
+  menu?: HeroAuroraMenuItem[];
+  /** The window's words, for a product that does not book invoices. Default HERO_AURORA_LABELS. */
+  labels?: Partial<HeroAuroraLabels>;
   budgets?: HeroAuroraBudget[];
-  /** Invoices already booked, newest first. New ids continue after the highest INV number. */
+  /** Invoices already booked, newest first. New ids continue after the highest number, with the first id's prefix. */
   invoices?: HeroAuroraInvoice[];
   /** Bills waiting to come in, used in order and then from the top again. The first comes by itself about two seconds after the section is visible. */
   incoming?: HeroAuroraIncoming[];
@@ -70,16 +86,24 @@ const FIRST_ARRIVAL = 2200;
 /** The highest trailing number among the ids, so new invoices continue the sequence. */
 const highestNumber = (rows: HeroAuroraInvoice[]) => rows.reduce((m, r) => Math.max(m, Number(/(\d+)$/.exec(r.id)?.[1] ?? 0)), 0);
 
+/** Fills in the words in braces. */
+const fill = (text: string, words: Record<string, string>) => text.replace(/\{(\w+)\}/g, (all, k: string) => words[k] ?? all);
+
+const dotOf = (budget?: HeroAuroraBudget) => budget?.color ?? `oklch(0.68 0.14 ${budget?.hue ?? 0})`;
+
 export function HeroAurora({
   title = "Invoices that file themselves",
   as: Heading = "h1",
   description = "Ferrule reads every bill the moment it lands, finds the purchase order behind it and books it to the right budget. Approvers only see what needs a decision.",
   startLabel = "Get started",
+  startHref,
   startDoneLabel = "You're in",
   sampleLabel = "Send a sample invoice",
   footnote = "Free for 30 days on your own invoices. Cancel any time.",
   product = "Ferrule",
   workspace = "Harbor & Co",
+  menu,
+  labels,
   budgets = SAMPLE_BUDGETS,
   invoices = SAMPLE_INVOICES,
   incoming = SAMPLE_INCOMING,
@@ -91,6 +115,8 @@ export function HeroAurora({
   onBook,
   className,
 }: HeroAuroraProps) {
+  const text = { ...HERO_AURORA_LABELS, ...labels };
+  const idPrefix = invoices[0]?.id.replace(/\d+$/, "") ?? "INV-";
   const uid = useId();
   const root = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -153,6 +179,8 @@ export function HeroAurora({
     return () => ro.disconnect();
   }, []);
 
+  const arrived = labels?.arrived ?? HERO_AURORA_LABELS.arrived;
+  const bookedText = labels?.booked ?? HERO_AURORA_LABELS.booked;
   const send = useCallback(
     (byUser: boolean) => {
       if (!incoming.length) return;
@@ -161,22 +189,22 @@ export function HeroAurora({
       sent.current += 1;
       const key = `reading-${++seq.current}`;
       setRows((rs) => [{ ...item, id: key, age: "now", reading: true }, ...rs].slice(0, MAX_ROWS));
-      if (byUser) setAnnounce(`New invoice from ${item.vendor}, reading.`);
+      if (byUser) setAnnounce(fill(arrived, { vendor: item.vendor }));
       later(
         () => {
-          const id = `INV-${++lastNo.current}`;
+          const id = `${idPrefix}${++lastNo.current}`;
           const booked: HeroAuroraInvoice = { ...item, id, age: "now" };
           setRows((rs) => rs.map((r) => (r.id === key ? booked : r)));
           setCount((c) => c + 1);
           setSelected((s) => (byUser || s === key ? id : s));
           const budget = budgets.find((b) => b.id === item.budget)?.name ?? item.budget;
-          if (byUser) setAnnounce(`${item.vendor} booked to ${budget}${item.po ? `, ${item.po}` : ""}, for ${item.approver} to approve.`);
+          if (byUser) setAnnounce(fill(bookedText, { vendor: item.vendor, budget, approver: item.approver, po: item.po ? `, ${item.po}` : "" }));
           onBook?.(booked);
         },
         (reduced ? 0.6 : readDelay) * 1000,
       );
     },
-    [incoming, later, readDelay, reduced, budgets, onBook],
+    [incoming, later, readDelay, reduced, budgets, onBook, idPrefix, arrived, bookedText],
   );
 
   // The first invoice arrives on its own once the hero is seen, unless the visitor already sent one.
@@ -215,13 +243,13 @@ export function HeroAurora({
       else await new Promise<void>((r) => later(r, 900));
       if (!alive.current) return;
       setStart("done");
-      setAnnounce(onStart ? `${startDoneLabel}.` : `${startDoneLabel}. This is a demo, so nothing was set up.`);
+      setAnnounce(onStart ? `${startDoneLabel}.` : `${startDoneLabel}. ${text.demo}`);
     } catch (e) {
       if (!alive.current) return;
-      const msg = e instanceof Error && e.message ? e.message : "Something went wrong";
+      const msg = e instanceof Error && e.message ? e.message : text.failed;
       setStart("error");
       setError(msg);
-      setAnnounce(`${msg}. Try again.`);
+      setAnnounce(`${msg}. ${text.retry}.`);
     } finally {
       startBusy.current = false;
     }
@@ -238,8 +266,15 @@ export function HeroAurora({
   const after = (words?.length ?? 2) * 70;
   const shown = rows.find((r) => r.id === selected) ?? rows.find((r) => !r.reading) ?? null;
   const budgetOf = (id: string) => budgets.find((b) => b.id === id);
-  const confirm =
-    start === "done" ? (onStart ? `${startDoneLabel}. Check your inbox for the next step.` : "This is a demo, so nothing was set up.") : start === "error" ? `${error}. Try again.` : null;
+  const confirm = start === "done" ? (onStart ? `${startDoneLabel}. ${text.done}` : text.demo) : start === "error" ? `${error}. ${text.retry}.` : null;
+  const reading = rows.filter((r) => r.reading).length;
+  const lines: HeroAuroraMenuItem[] = menu ?? [{ label: "Inbox" }, { label: "Approvals", count: 4 }, { label: "Vendors" }, { label: "Budgets", count: budgets.length }];
+  const startLook = cn(
+    buttons === "standard"
+      ? buttonClass("primary", "lg", false, "inline-grid")
+      : "inline-grid h-11 cursor-pointer place-items-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground shadow-sm transition-[opacity,scale] duration-(--su-dur-fast) hover:opacity-90 active:scale-[0.98]",
+    focusRing,
+  );
 
   return (
     <section
@@ -290,38 +325,34 @@ export function HeroAurora({
                 }
           }
         >
-          <button
-            type="button"
-            onClick={runStart}
-            aria-busy={start === "busy" || undefined}
-            className={cn(
-              buttons === "standard"
-                ? buttonClass("primary", "lg", false, "inline-grid")
-                : "inline-grid h-11 cursor-pointer place-items-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground shadow-sm transition-[opacity,scale] duration-(--su-dur-fast) hover:opacity-90 active:scale-[0.98]",
-              focusRing,
-            )}
-          >
-            {/* Every label sits in the same cell, so the button keeps its width through busy and done. */}
-            {/* Only the visible label is exposed, so the button's name is the state it shows. */}
-            <span aria-hidden={start === "busy" || start === "done" || undefined} className={cn("col-start-1 row-start-1 transition-opacity", start === "idle" || start === "error" ? "" : "opacity-0")}>
-              {start === "error" ? "Try again" : startLabel}
-            </span>
-            <span aria-hidden="true" className="invisible col-start-1 row-start-1">
+          {startHref !== undefined ? (
+            <a href={startHref} className={startLook}>
               {startLabel}
-            </span>
-            <span aria-hidden={start !== "busy" || undefined} className={cn("col-start-1 row-start-1 transition-opacity", start === "busy" ? "" : "opacity-0")}>
-              <Spinner className="size-4" label="Starting" />
-            </span>
-            <span
-              aria-hidden={start !== "done" || undefined}
-              className={cn("col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-opacity", start === "done" ? "" : "opacity-0")}
-            >
-              <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
-              </svg>
-              {startDoneLabel}
-            </span>
-          </button>
+            </a>
+          ) : (
+            <button type="button" onClick={runStart} aria-busy={start === "busy" || undefined} className={startLook}>
+              {/* Every label sits in the same cell, so the button keeps its width through busy and done. */}
+              {/* Only the visible label is exposed, so the button's name is the state it shows. */}
+              <span aria-hidden={start === "busy" || start === "done" || undefined} className={cn("col-start-1 row-start-1 transition-opacity", start === "idle" || start === "error" ? "" : "opacity-0")}>
+                {start === "error" ? text.retry : startLabel}
+              </span>
+              <span aria-hidden="true" className="invisible col-start-1 row-start-1">
+                {startLabel}
+              </span>
+              <span aria-hidden={start !== "busy" || undefined} className={cn("col-start-1 row-start-1 transition-opacity", start === "busy" ? "" : "opacity-0")}>
+                <Spinner className="size-4" label={text.starting} />
+              </span>
+              <span
+                aria-hidden={start !== "done" || undefined}
+                className={cn("col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-opacity", start === "done" ? "" : "opacity-0")}
+              >
+                <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+                </svg>
+                {startDoneLabel}
+              </span>
+            </button>
+          )}
           <button
             ref={sampleBtn}
             type="button"
@@ -389,7 +420,7 @@ export function HeroAurora({
             <div
               ref={win}
               role="group"
-              aria-label={`${product} invoice inbox, sample`}
+              aria-label={fill(text.window, { product })}
               className="@container relative h-[480px] overflow-hidden rounded-t-[20.5px] bg-background/85 backdrop-blur-xl @3xl:h-[560px]"
             >
               <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
@@ -397,34 +428,31 @@ export function HeroAurora({
                   <span aria-hidden="true" className="size-2.5 flex-none rounded-full bg-[var(--su-ha-c)]" />
                   <span className="truncate font-medium">{workspace}</span>
                   <span className="text-muted-foreground">/</span>
-                  <span className="text-muted-foreground">Invoices</span>
+                  <span className="text-muted-foreground">{text.list}</span>
                 </div>
                 <p className="flex-none text-xs text-muted-foreground">
                   <span className="font-semibold text-foreground">
                     <Odometer value={count} />
                   </span>{" "}
-                  booked since 08:00
+                  {text.counter}
                 </p>
               </div>
               <div className="flex h-full">
                 <div aria-hidden="true" className="hidden w-44 flex-none flex-col gap-0.5 border-r p-2 text-[13px] @min-[620px]:flex">
-                  {[
-                    ["Inbox", rows.filter((r) => r.reading).length || ""],
-                    ["Approvals", 4],
-                    ["Vendors", ""],
-                    ["Budgets", budgets.length],
-                  ].map(([n, c], i) => (
-                    <span key={n} className={cn("flex items-center justify-between rounded-md px-2.5 py-1.5", i === 0 ? "bg-muted font-medium" : "text-muted-foreground")}>
-                      {n}
-                      <span className="text-xs text-muted-foreground tabular-nums">{c}</span>
+                  {lines.map((m, i) => (
+                    <span key={m.label} className={cn("flex items-center justify-between rounded-md px-2.5 py-1.5", i === 0 ? "bg-muted font-medium" : "text-muted-foreground")}>
+                      {m.label}
+                      <span className="text-xs text-muted-foreground tabular-nums">{m.count ?? (i === 0 && reading > 0 ? reading : "")}</span>
                     </span>
                   ))}
-                  <span className="mt-3 flex items-center gap-1.5 px-2.5 text-xs text-muted-foreground">
-                    <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--chart-3)]" />
-                    Auto-booking on
-                  </span>
+                  {text.status && (
+                    <span className="mt-3 flex items-center gap-1.5 px-2.5 text-xs text-muted-foreground">
+                      <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--chart-3)]" />
+                      {text.status}
+                    </span>
+                  )}
                 </div>
-                <ul ref={listRef} aria-label="Invoices" className="min-w-0 flex-1 overflow-hidden p-1.5">
+                <ul ref={listRef} aria-label={text.list} className="min-w-0 flex-1 overflow-hidden p-1.5">
                   {rows.map((r) => {
                     const b = budgetOf(r.budget);
                     const on = wide && shown?.id === r.id;
@@ -435,10 +463,10 @@ export function HeroAurora({
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[13px] font-medium">{r.vendor}</span>
-                          <span className="block truncate text-xs text-muted-foreground">{r.reading ? "Reading the invoice…" : `${r.id} · ${r.ref}`}</span>
+                          <span className="block truncate text-xs text-muted-foreground">{r.reading ? text.reading : `${r.id} · ${r.ref}`}</span>
                         </span>
                         {r.reading ? (
-                          <span className="hidden w-28 flex-none text-xs text-muted-foreground @min-[620px]:block">Matching</span>
+                          <span className="hidden w-28 flex-none text-xs text-muted-foreground @min-[620px]:block">{text.matching}</span>
                         ) : (
                           <span
                             key="b"
@@ -454,9 +482,7 @@ export function HeroAurora({
                             <span
                               aria-hidden="true"
                               className="size-2 flex-none rounded-full"
-                              style={{
-                                background: `oklch(0.68 0.14 ${b?.hue ?? 0})`,
-                              }}
+                              style={{ background: dotOf(b) }}
                             />
                             <span className="truncate">{b?.name ?? r.budget}</span>
                           </span>
@@ -516,7 +542,7 @@ export function HeroAurora({
                     );
                   })}
                 </ul>
-                {wide && shown ? <Detail invoice={shown} budget={budgetOf(shown.budget)} reduced={reduced} /> : null}
+                {wide && shown ? <Detail invoice={shown} budget={budgetOf(shown.budget)} labels={text} reduced={reduced} /> : null}
               </div>
             </div>
           </div>
@@ -527,23 +553,25 @@ export function HeroAurora({
   );
 }
 
-function Detail({ invoice, budget, reduced }: { invoice: Row; budget?: HeroAuroraBudget; reduced: boolean }) {
+function Detail({ invoice, budget, labels, reduced }: { invoice: Row; budget?: HeroAuroraBudget; labels: HeroAuroraLabels; reduced: boolean }) {
+  const po = invoice.po ?? labels.noPo;
+  const [before, after = ""] = labels.next.split("{approver}");
   return (
-    <section aria-label={`Selected invoice, ${invoice.vendor}`} className="w-72 flex-none border-l p-4">
+    <section aria-label={fill(labels.detail, { vendor: invoice.vendor })} className="w-72 flex-none border-l p-4">
       <div key={invoice.id} style={reduced ? undefined : { animation: "su-hero-aurora-in 240ms ease-out" }}>
         <p className="text-xs text-muted-foreground">
           {invoice.id} · {invoice.ref}
         </p>
         <p className="mt-1 truncate text-sm font-medium">{invoice.vendor}</p>
-        <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">{invoice.amount}</p>
+        {invoice.amount && <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">{invoice.amount}</p>}
         <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
           <span className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5">
-            <span aria-hidden="true" className="size-2 rounded-full" style={{ background: `oklch(0.68 0.14 ${budget?.hue ?? 0})` }} />
+            <span aria-hidden="true" className="size-2 rounded-full" style={{ background: dotOf(budget) }} />
             {budget?.name ?? invoice.budget}
           </span>
-          <span className="rounded-full border px-2 py-0.5 text-muted-foreground">{invoice.po ?? "No PO"}</span>
+          {po && <span className="rounded-full border px-2 py-0.5 text-muted-foreground">{po}</span>}
         </div>
-        <p className="mt-5 text-xs font-medium text-muted-foreground">Why it was booked here</p>
+        <p className="mt-5 text-xs font-medium text-muted-foreground">{labels.reasons}</p>
         <ul className="mt-2 space-y-2 text-[13px]">
           {invoice.reasons.map((r, i) => (
             <li
@@ -573,9 +601,13 @@ function Detail({ invoice, budget, reduced }: { invoice: Row; budget?: HeroAuror
             </li>
           ))}
         </ul>
-        <p className="mt-5 border-t pt-3 text-xs text-muted-foreground">
-          Next: <span className="font-medium text-foreground">{invoice.approver}</span> approves
-        </p>
+        {invoice.approver && (
+          <p className="mt-5 border-t pt-3 text-xs text-muted-foreground">
+            {before}
+            <span className="font-medium text-foreground">{invoice.approver}</span>
+            {after}
+          </p>
+        )}
       </div>
     </section>
   );

@@ -2,7 +2,9 @@ export interface HeroAuroraBudget {
   id: string;
   name: string;
   /** Hue in degrees for the budget's dot. */
-  hue: number;
+  hue?: number;
+  /** Any CSS colour or token for the dot, instead of a hue. */
+  color?: string;
 }
 
 export interface HeroAuroraInvoice {
@@ -10,13 +12,13 @@ export interface HeroAuroraInvoice {
   vendor: string;
   /** The vendor's own invoice number. */
   ref: string;
-  /** Preformatted, in the customer's currency. */
+  /** Preformatted, in the customer's currency. "" leaves it out. */
   amount: string;
   /** A budget id. */
   budget: string;
   /** The purchase order it matched, when there is one. */
   po?: string;
-  /** Who approves it next. */
+  /** Who approves it next. "" leaves the line out. */
   approver: string;
   /** Preformatted age: "4m", "1h". */
   age: string;
@@ -26,6 +28,71 @@ export interface HeroAuroraInvoice {
 
 /** An invoice on its way in: no id and no age yet. */
 export type HeroAuroraIncoming = Omit<HeroAuroraInvoice, "id" | "age">;
+
+/** A line of the window's sidebar, which is a picture of one: nothing in it can be pressed. */
+export interface HeroAuroraMenuItem {
+  label: string;
+  /** Shown at the end of the line. Left out on the first line, it counts the bills being read. */
+  count?: number | string;
+}
+
+/** Every word of the window and of the main button's outcome, shown or spoken. The words in braces are filled in. */
+export interface HeroAuroraLabels {
+  /** The window's name for screen readers. `{product}`. */
+  window: string;
+  /** What the list holds: in the title bar after the workspace, and the list's name for screen readers. */
+  list: string;
+  /** After the counter in the title bar. */
+  counter: string;
+  /** The line with a dot under the sidebar. "" leaves it out. */
+  status: string;
+  /** Under the name of a bill that has just come in. */
+  reading: string;
+  /** Where its budget will be. */
+  matching: string;
+  /** In the side pane, for a bill without a purchase order. "" leaves it out. */
+  noPo: string;
+  /** Over the reasons in the side pane. */
+  reasons: string;
+  /** Under them. `{approver}`. */
+  next: string;
+  /** The side pane's name for screen readers. `{vendor}`. */
+  detail: string;
+  /** Spoken when a visitor sends a bill. `{vendor}`. */
+  arrived: string;
+  /** Spoken once it is booked. `{vendor}`, `{budget}`, `{approver}`, and `{po}`, which brings its own comma. */
+  booked: string;
+  /** Spoken while onStart runs. */
+  starting: string;
+  /** After startDoneLabel once onStart has succeeded. */
+  done: string;
+  /** In place of the small print when there is no onStart. */
+  demo: string;
+  /** When onStart fails without a message of its own. */
+  failed: string;
+  /** The main button after a failure. */
+  retry: string;
+}
+
+export const HERO_AURORA_LABELS: HeroAuroraLabels = {
+  window: "{product} invoice inbox, sample",
+  list: "Invoices",
+  counter: "booked since 08:00",
+  status: "Auto-booking on",
+  reading: "Reading the invoice…",
+  matching: "Matching",
+  noPo: "No PO",
+  reasons: "Why it was booked here",
+  next: "Next: {approver} approves",
+  detail: "Selected invoice, {vendor}",
+  arrived: "New invoice from {vendor}, reading.",
+  booked: "{vendor} booked to {budget}{po}, for {approver} to approve.",
+  starting: "Starting",
+  done: "Check your inbox for the next step.",
+  demo: "This is a demo, so nothing was set up.",
+  failed: "Something went wrong",
+  retry: "Try again",
+};
 
 export const SAMPLE_BUDGETS: HeroAuroraBudget[] = [
   { id: "fac", name: "Facilities", hue: 160 },

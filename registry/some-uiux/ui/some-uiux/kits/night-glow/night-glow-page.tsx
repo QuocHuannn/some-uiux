@@ -14,7 +14,39 @@ import { Testimonials } from "../../blocks/marketing/testimonials";
 import { SiteHeader } from "../../blocks/site/site-header";
 import { ChatComposer } from "../../chat-composer/chat-composer";
 import { HeroAurora } from "../../hero-aurora/hero-aurora";
-import { ANSWER, BILL, BUDGETS, DOUBT, FOOTER, INCOMING, INVOICES, NAME, NAV, PLAN, PRICE_NOTES, QUESTION, QUOTES, REPLY, ROWS, SOURCES, SPOKEN } from "./night-glow-content";
+import {
+  ANSWER,
+  ASK,
+  BILL,
+  BUDGETS,
+  COPYRIGHT,
+  DOUBT,
+  FILED,
+  FOOTER,
+  HERO,
+  INCOMING,
+  INVOICES,
+  LAST_CALL,
+  MENU,
+  NAME,
+  NAV,
+  PLAN,
+  PRICE_NOTES,
+  PRICE_TITLE,
+  QUESTION,
+  QUOTES,
+  QUOTES_TITLE,
+  REPLY,
+  ROWS,
+  SIGN_IN,
+  SOURCES,
+  SPOKEN,
+  START,
+  VOICE,
+  WINDOW,
+  WORK,
+  WORKSPACE,
+} from "./night-glow-content";
 
 const BRAND = <span className="font-heading text-[16px] font-semibold tracking-[-0.01em]">{NAME}</span>;
 
@@ -73,46 +105,50 @@ const PICTURES = [
   </Lit>,
 ];
 
-/** Night Glow: an AI product's page under one violet light. The words are in night-glow-content.ts. */
+/** Night Glow: an AI product's page under one violet light. Every word is in night-glow-content.ts. */
 export function NightGlowPage() {
   const [asked, setAsked] = useState(QUESTION);
   return (
     <div className="bg-background text-foreground">
-      <SiteHeader brand={BRAND} brandLabel={NAME} nav={NAV} signIn={{ href: "#sign-in" }} cta={{ label: "Start free", href: "#start" }} className={cn("border-transparent", BAR_CTA)} />
+      <SiteHeader brand={BRAND} brandLabel={NAME} nav={NAV} signIn={SIGN_IN} cta={START} className={cn("border-transparent", BAR_CTA)} />
       <main>
         <HeroAurora
           title={
             <>
-              Talk to your books. <AuroraText colors={LIGHT}>They answer.</AuroraText>
+              {`${HERO.title} `}
+              <AuroraText colors={LIGHT}>{HERO.glow}</AuroraText>
             </>
           }
-          description="Ledgerlight reads every bill as it lands, books it, and tells you where you stand when you ask."
-          startLabel="Start free"
-          startDoneLabel="Done"
-          sampleLabel="Send a sample bill"
-          footnote="Free for 30 days on your own bills."
+          description={HERO.text}
+          startLabel={START.label}
+          startHref={START.href}
+          sampleLabel={HERO.sample}
+          shortcut={HERO.shortcut}
+          footnote={HERO.footnote}
           product={NAME}
-          workspace="Forsberg"
+          workspace={WORKSPACE}
+          menu={MENU}
+          labels={WINDOW}
           budgets={BUDGETS}
           invoices={INVOICES}
           incoming={INCOMING}
-          bookedToday={9}
+          bookedToday={FILED}
           buttons="standard"
           className="-mt-16 pt-16 [&>div]:px-4 sm:[&>div]:px-6 max-sm:[&_kbd]:hidden [&_[class*=rounded-t-]]:rounded-t-2xl [&_p.text-xs]:text-[13px] [&_p.text-xs]:text-foreground/75 [&_p.text-base]:text-foreground/80 [&>div>div]:max-w-[69rem] dark:[--su-ha-a:var(--chart-3)] dark:[--su-ha-b:var(--primary)] dark:[--su-ha-c:var(--chart-2)]"
         />
 
         <div id="what-it-does" className="scroll-mt-16">
-          <FeatureSplit rows={ROWS.map((row, i) => ({ ...row, media: PICTURES[i] }))} title="The dull part, done" lead="You keep the decisions. It keeps the drawer of receipts." className={cn("px-4 sm:px-6 [&>div]:max-w-[69rem]", SPACE)} />
+          <FeatureSplit rows={ROWS.map((row, i) => ({ ...row, media: PICTURES[i] }))} title={WORK.title} lead={WORK.lead} className={cn("px-4 sm:px-6 [&>div]:max-w-[69rem]", SPACE)} />
         </div>
 
         <section id="ask" className={SECTION}>
-          <SectionHeading title="Ask it like you would ask a person" lead="It answers from your bank and your bills, and shows which ones." className="mb-10 sm:mb-12" />
+          <SectionHeading title={ASK.title} lead={ASK.lead} className="mb-10 sm:mb-12" />
           <div className="mx-auto flex max-w-[640px] flex-col gap-5">
             <p className="ml-auto max-w-[85%] rounded-2xl bg-secondary px-4 py-2.5 text-[15px] leading-6 text-secondary-foreground">{asked}</p>
             <div className="flex flex-col gap-3">
-              <p className="text-[16px] leading-7 text-pretty">{asked === QUESTION ? ANSWER : "This page is a sample, so the books behind it are too. Start free to ask your own."}</p>
+              <p className="text-[16px] leading-7 text-pretty">{asked === QUESTION ? ANSWER : ASK.sample}</p>
               {asked === QUESTION && (
-                <ul aria-label="Where the answer comes from" className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
+                <ul aria-label={ASK.sources} className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
                   {SOURCES.map((s) => (
                     <li key={s}>{s}</li>
                   ))}
@@ -121,24 +157,24 @@ export function NightGlowPage() {
             </div>
             <div className="relative isolate">
               <div aria-hidden className={cn("absolute -inset-y-14 inset-x-0 -z-10", GLOW)} />
-              <ChatComposer placeholder="Ask about your money" onSubmit={(m) => setAsked(m.text)} footer={false} attachMenu={false} modeMenu={false} maxRows={4} />
+              <ChatComposer placeholder={ASK.placeholder} onSubmit={(m) => setAsked(m.text)} footer={false} attachMenu={false} modeMenu={false} maxRows={4} />
             </div>
           </div>
         </section>
 
         <section className={cn(SECTION, "flex flex-col items-center gap-8 text-center")}>
-          <AuraOrb size={200} state="listening" amplitude={0.4} colors={ORB_COLORS} className={ORB_HUE} base="var(--secondary)" caption="Listening" label={`${NAME}, voice`} />
-          <SectionHeading title="Or say it on the way home" />
+          <AuraOrb size={200} state="listening" amplitude={0.4} colors={ORB_COLORS} className={ORB_HUE} base="var(--secondary)" caption={VOICE.state} label={`${NAME}, voice`} />
+          <SectionHeading title={VOICE.title} />
           <div className="flex max-w-xl flex-col gap-2 text-[18px] leading-8 text-pretty">
             <p>{SPOKEN}</p>
             <p className="text-muted-foreground">{REPLY}</p>
           </div>
         </section>
 
-        <Testimonials title="Shoebox, retired" items={QUOTES} className={SPACE} />
+        <Testimonials title={QUOTES_TITLE} items={QUOTES} className={SPACE} />
 
         <section id="price" className={SECTION}>
-          <SectionHeading title="One price, all of it" className="mb-10 sm:mb-12" />
+          <SectionHeading title={PRICE_TITLE} className="mb-10 sm:mb-12" />
           <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
             <dl className="flex flex-col divide-y border-y">
               {PRICE_NOTES.map((n) => (
@@ -150,20 +186,20 @@ export function NightGlowPage() {
             </dl>
             <div className="relative isolate">
               <div aria-hidden className={cn("absolute -inset-y-14 inset-x-0 -z-10", GLOW)} />
-              <PricingCard {...PLAN} cta={{ label: "Start free", href: "#start" }} ctaSize="lg" className="max-w-none" />
+              <PricingCard {...PLAN} cta={START} ctaSize="lg" className="max-w-none" />
             </div>
           </div>
         </section>
 
         <CTASection
-          title="Send it one bill tonight"
-          lead="See it booked before you close the laptop."
-          primary={{ label: "Start free", href: "#start" }}
+          title={LAST_CALL.title}
+          lead={LAST_CALL.lead}
+          primary={START}
           background={<GradientFloor color={LIGHT.slice(0, 2)} height={0.8} />}
           className={SPACE}
         />
       </main>
-      <FooterMinimal brand={BRAND} brandLabel={NAME} links={FOOTER} copyright={`© 2026 ${NAME}`} />
+      <FooterMinimal brand={BRAND} brandLabel={NAME} links={FOOTER} copyright={COPYRIGHT} />
     </div>
   );
 }

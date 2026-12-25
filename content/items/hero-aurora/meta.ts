@@ -11,6 +11,7 @@ const meta: ItemMeta = {
   examples: [
     { title: "Hero Aurora", controls: [], registry: ["hero-aurora"] },
     { title: "Wired up", controls: ["onStart", "Rejects Resolves", "onBook"], registry: ["hero-aurora", "segmented-control"] },
+    { title: "Another product", controls: [], registry: ["hero-aurora"] },
   ],
   registry: ["hero-aurora"],
   props: [
@@ -30,6 +31,7 @@ const meta: ItemMeta = {
           description:
             "The main button's job. A spinner holds the button at its width meanwhile. Throw an Error to print its message under the buttons and relabel the button Try again. Without it, a short fake request runs and the result line admits it.",
         },
+        { name: "startHref", type: "string", description: "Makes the main button a plain link to this address. onStart is not used then." },
         {
           name: "sampleLabel / shortcut",
           type: "string / string | null",
@@ -44,12 +46,20 @@ const meta: ItemMeta = {
         },
         { name: "footnote", type: "ReactNode", description: "Small print below the buttons. Success or failure text replaces it without shifting the layout." },
         { name: "product / workspace", type: "string", default: '"Ferrule" / "Harbor & Co"', description: "Used in the window's screen-reader name and its title bar." },
-        { name: "budgets", type: "{ id, name, hue }[]", default: "SAMPLE_BUDGETS", description: "The buckets bills land in; hue tints each bucket's dot." },
+        {
+          name: "labels",
+          type: "Partial<HeroAuroraLabels>",
+          default: "HERO_AURORA_LABELS",
+          description:
+            "Every other word of the window, shown or spoken, so it can hold something else than invoices: list, counter, status, reading, matching, noPo, reasons, next, and the screen-reader sentences window, detail, arrived and booked. Words such as {vendor} are filled in. An empty status or noPo is left out. Also the main button's outcomes: starting, done, demo, failed and retry.",
+        },
+        { name: "menu", type: "{ label, count? }[]", default: "Inbox, Approvals, Vendors, Budgets", description: "The sidebar's lines. The first one counts the bills being read, unless it has a count of its own." },
+        { name: "budgets", type: "{ id, name, hue?, color? }[]", default: "SAMPLE_BUDGETS", description: "The buckets bills land in. hue tints each bucket's dot; color takes any CSS colour or token instead." },
         {
           name: "invoices",
           type: "HeroAuroraInvoice[]",
           default: "SAMPLE_INVOICES",
-          description: "Bills already booked, latest first: { id, vendor, ref, amount, budget, po?, approver, age, reasons }. New bills are numbered from the largest id here.",
+          description: "Bills already booked, latest first: { id, vendor, ref, amount, budget, po?, approver, age, reasons }. An empty amount or approver is left out. New bills are numbered from the largest id here, with the first one's prefix.",
         },
         {
           name: "incoming",
@@ -95,7 +105,8 @@ const meta: ItemMeta = {
     {
       title: "Wiring it",
       paragraphs: [
-        "Point onStart at your sign-up call and throw an Error carrying a short, plain message when it fails. Swap budgets, invoices and incoming for objects from your own product, and keep each item's reasons brief so the side pane stays easy to scan.",
+        "Point onStart at your sign-up call and throw an Error carrying a short, plain message when it fails, or give startHref the address of your sign-up page. Swap budgets, invoices and incoming for objects from your own product, and keep each item's reasons brief so the side pane stays easy to scan. The fields keep their invoice names whatever they hold: vendor is the bold line, ref the small one, amount the figure on the right.",
+        "For a product without invoices, set labels and menu too. The example Another product does it for a bike share's messages.",
       ],
     },
   ],
