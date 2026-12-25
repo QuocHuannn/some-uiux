@@ -15,7 +15,7 @@ const clamp01 = (v: number) => (Number.isFinite(v) ? (v < 0 ? 0 : v > 1 ? 1 : v)
 export type MicStatus = "idle" | "requesting" | "live" | "denied" | "unavailable" | "error";
 
 export interface MicrophoneOptions {
-  /** A device from enumerateDevices(); changing it while live reopens the microphone on that device. */
+  /** A device from enumerateDevices(); changing it while live reopens the microphone on that device. If that one cannot be opened, the microphone is closed and `status` says why. */
   deviceId?: string;
   /** Extra track constraints. Default echo cancellation, noise suppression and auto gain on. */
   constraints?: MediaTrackConstraints;
@@ -103,6 +103,9 @@ export function useMicrophone({ deviceId, constraints }: MicrophoneOptions = {})
         return { stream: null, status: "idle", error: null };
       }
       if (typeof s === "string") {
+        // The microphone that was open before must not stay on behind a status that says there is none.
+        release();
+        setStream(null);
         setStatus(s);
         return { stream: null, status: s, error: MESSAGES[s] };
       }
@@ -143,7 +146,12 @@ export function useMicrophone({ deviceId, constraints }: MicrophoneOptions = {})
   useEffect(() => {
     if (!live || (streamRef.current && openedOn === deviceId)) return;
     const mine = ++ticket.current;
-    void openMicrophone(opts.current).then((s) => settle(mine, deviceId, s));
+    // Another choice, or back to the open device, before the browser answers: this request is no longer wanted.
+    let wanted = true;
+    void openMicrophone(opts.current).then((s) => settle(wanted ? mine : -1, deviceId, s));
+    return () => {
+      wanted = false;
+    };
   }, [live, openedOn, deviceId, settle]);
 
   useEffect(

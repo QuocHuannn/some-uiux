@@ -135,10 +135,12 @@ export function VoiceForm({ title = "Your details", description, fields, default
     flashed.names.forEach((n, i) => flash.current.get(n)?.animate([{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 0 }], { duration: 900, delay: i * 70, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }));
   }, [flashed]);
 
-  // Stop everything if the form goes away mid-recording.
+  // The form goes away: the recording stops and is dropped, never handed to `transcribe`. The flag is set even when the
+  // recorder has stopped already, as its audio arrives after that.
   useEffect(
     () => () => {
       run.current++;
+      discard.current = true;
       if (recorder.current && recorder.current.state !== "inactive") recorder.current.stop();
     },
     [],
