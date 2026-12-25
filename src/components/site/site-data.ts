@@ -3,7 +3,7 @@
  * as /search-index.json, see src/app/search-index.json/route.ts), the Templates menu and the footer's counts. Client code
  * imports only types from here: this module pulls in the whole content index.
  */
-import { EXAMPLES, PAGES, RELEASES } from "@/content/index.generated";
+import { EXAMPLES, LATEST_ADDED, PAGES } from "@/content/index.generated";
 import { loadMeta } from "@/content/loaders.generated";
 import { isDoc, visibleNav, visiblePages } from "@/lib/docs";
 import { kindHref, templateGroups } from "@/lib/templates";
@@ -104,7 +104,7 @@ export async function buildSearchIndex(): Promise<SearchIndex> {
         ...(pictures.length > 1 ? { pictures } : {}),
       });
     }
-  return { entries, groups: nav.map((s) => s.label), ...(RELEASES[0] ? { release: RELEASES[0].version } : {}) };
+  return { entries, groups: nav.map((s) => s.label), ...(LATEST_ADDED ? { release: LATEST_ADDED.version } : {}) };
 }
 
 /** The kinds of template (/templates/<kind>), with their counts and first four templates for the menu's preview. */

@@ -1,10 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { NextLink } from "@/components/docs/next-link";
 import type { CardItem } from "@/components/docs/page-card";
+import { KitPicture } from "@/components/kits/kit-picture";
 import { PicFallback, Thumb } from "@/components/landing/wall/thumb";
+import { kitPath } from "@/lib/kit-paths";
+import type { KitCardData } from "@/lib/kits";
 import { cn } from "@/lib/some-uiux/utils";
+import { addedText } from "./added-text";
 
 /** How wide the fade is at an edge that has more to scroll to, px. */
 const FADE = 56;
@@ -15,13 +19,12 @@ const arrowBtn = cn(
 );
 
 /**
- * The latest release as a horizontal reel of its new items' pictures. It never moves on its own: the reader scrolls,
- * swipes, uses the arrow buttons, or the arrow keys (on the reel or on a card, which then moves focus card by card).
- * Cards snap to the start; the edges fade only where there is more to see. `total`: the release's full count, when
- * the reel shows only some of its items (e.g. those with a picture). `eager`: the reel sits near the top of its page,
- * so its first pictures load with the page and first.
+ * The latest release as a horizontal reel of pictures: its style kits, then its new items. It never moves on its own:
+ * the reader scrolls, swipes, uses the arrow buttons, or the arrow keys (on the reel or on a card, which then moves
+ * focus card by card). Cards snap to the start; the edges fade only where there is more to see. The reel sits near the
+ * top of its page, so its first pictures load with the page and first.
  */
-export function ReleaseReel({ items, label, total, eager = false }: { items: CardItem[]; label: string; total?: number; eager?: boolean }) {
+export function ReleaseReel({ kits, items, label }: { kits: KitCardData[]; items: CardItem[]; label: string }) {
   const view = useRef<HTMLDivElement>(null);
   const [ends, setEnds] = useState({ start: true, end: false });
 
@@ -85,7 +88,7 @@ export function ReleaseReel({ items, label, total, eager = false }: { items: Car
     <div className="flex min-w-0 flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
         <p className="text-[13px] text-muted-foreground">
-          <span className="font-medium text-foreground">{total && total > items.length ? `${items.length} of ${total} new` : `${items.length} new`}</span> in this release
+          <span className="font-medium text-foreground">{addedText({ kits: kits.length, pages: items.length })}</span> in this release
           <span className="hidden sm:inline"> · use the arrows or swipe</span>
         </p>
         <div className="flex gap-2">
@@ -114,33 +117,49 @@ export function ReleaseReel({ items, label, total, eager = false }: { items: Car
         }}
         className="-mx-1 flex snap-x snap-mandatory scroll-px-1 gap-4 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-3 [scrollbar-width:none] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-scrollbar]:hidden"
       >
-        {items.map((it, i) => (
-          <NextLink
-            key={it.slug}
-            href={`/docs/${it.slug}`}
-            data-reel-card=""
-            className={cn(
-              "group/reel w-[82%] flex-none snap-start rounded-[18px] bg-foreground/[0.03] p-1 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_8%,transparent)] sm:w-[360px] lg:w-[420px]",
-              "transition-[transform,box-shadow] duration-(--su-dur-slow) ease-(--su-ease-out) hover:-translate-y-1 hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_14%,transparent),0_24px_48px_-24px_rgb(0_0_0/0.35)]",
-              "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0",
-            )}
-          >
-            <span className="block overflow-hidden rounded-[14px] border bg-card">
-              {it.n !== null ? (
-                <Thumb slug={it.slug} n={it.n} small priority={eager && i < 3} fallback={<PicFallback category={it.category} />} className="aspect-[16/10] border-b" />
-              ) : (
-                <span aria-hidden="true" className="block aspect-[16/10] border-b">
-                  <PicFallback category={it.category} shape="page" />
-                </span>
-              )}
-              <span className="flex items-center gap-2 px-3.5 py-2.5">
-                <span className="truncate text-[14px] font-medium">{it.title}</span>
-                <span className="truncate text-[12.5px] text-muted-foreground">{it.category}</span>
-              </span>
+        {kits.map((k, i) => (
+          <ReelCard key={k.id} href={kitPath(k.id)} title={k.name} note={k.typeLabel}>
+            <span className="block aspect-[16/10] overflow-hidden border-b">
+              {/* The name under it says what it is. */}
+              <KitPicture id={k.id} screen={k.screen} width={1280} alt="" first={i < 3} className="h-full object-cover object-top" />
             </span>
-          </NextLink>
+          </ReelCard>
+        ))}
+        {items.map((it, i) => (
+          <ReelCard key={it.slug} href={`/docs/${it.slug}`} title={it.title} note={it.category}>
+            {it.n !== null ? (
+              <Thumb slug={it.slug} n={it.n} small priority={kits.length + i < 3} fallback={<PicFallback category={it.category} />} className="aspect-[16/10] border-b" />
+            ) : (
+              <span aria-hidden="true" className="block aspect-[16/10] border-b">
+                <PicFallback category={it.category} shape="page" />
+              </span>
+            )}
+          </ReelCard>
         ))}
       </div>
     </div>
+  );
+}
+
+/** A picture with a name and what kind of thing it is. */
+function ReelCard({ href, title, note, children }: { href: string; title: string; note: string; children: ReactNode }) {
+  return (
+    <NextLink
+      href={href}
+      data-reel-card=""
+      className={cn(
+        "group/reel w-[82%] flex-none snap-start rounded-[18px] bg-foreground/[0.03] p-1 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_8%,transparent)] sm:w-[360px] lg:w-[420px]",
+        "transition-[transform,box-shadow] duration-(--su-dur-slow) ease-(--su-ease-out) hover:-translate-y-1 hover:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_14%,transparent),0_24px_48px_-24px_rgb(0_0_0/0.35)]",
+        "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+      )}
+    >
+      <span className="block overflow-hidden rounded-[14px] border bg-card">
+        {children}
+        <span className="flex items-center gap-2 px-3.5 py-2.5">
+          <span className="truncate text-[14px] font-medium">{title}</span>
+          <span className="truncate text-[12.5px] text-muted-foreground">{note}</span>
+        </span>
+      </span>
+    </NextLink>
   );
 }

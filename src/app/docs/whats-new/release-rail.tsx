@@ -7,7 +7,7 @@ export interface RailRelease {
   id: string;
   version: string;
   date: string;
-  /** "16 new" or "Fixes". */
+  /** "16 new", "8 kits" or "Fixes". */
   note: string;
 }
 

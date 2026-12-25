@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import { DocsLayout } from "@/components/ui/some-uiux/blocks/docs/docs-layout";
 import { DocsPageHeader } from "@/components/ui/some-uiux/blocks/docs/docs-page-header";
+import { NextLink } from "@/components/docs/next-link";
 import { toCard } from "@/components/docs/page-card-data";
 import { FoldedText } from "@/components/docs/phone-lead";
-import { RELEASES } from "@/content/index.generated";
+import { FOCUS } from "@/components/landing/section";
+import { RELEASES, type Release } from "@/content/index.generated";
 import { releaseDate, releaseView, type ReleaseView } from "@/lib/docs";
+import { START_HREF } from "@/lib/kit-paths";
+import { cardOf, getKit, isListed, type KitCardData } from "@/lib/kits";
 import { REPO_URL } from "@/lib/site";
+import { addedText } from "./added-text";
 import { LazyRelease } from "./lazy-release";
 import { ReleaseBody, type ReleaseGroupData } from "./release-body";
 import { ReleaseRail } from "./release-rail";
@@ -24,9 +29,19 @@ const plain = (md: string) => md.replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)
 /** A release's anchor: `release-0-12-0`. */
 const anchor = (version: string) => `release-${version.replace(/\W+/g, "-")}`;
 
-function counts(r: ReleaseView) {
-  if (!r.count) return "Changes and fixes";
-  return `${r.count} new page${r.count === 1 ? "" : "s"}`;
+/** The style kits a release added that the site shows. */
+const kitsOf = (r: Release): KitCardData[] =>
+  r.kits.flatMap((id) => {
+    const kit = getKit(id);
+    return kit && isListed(kit) ? [cardOf(kit)] : [];
+  });
+
+const counts = (r: ReleaseView) => addedText({ kits: kitsOf(r).length, pages: r.count }) || "Changes and fixes";
+
+/** The same in the few letters the rail has room for. */
+function railNote(r: ReleaseView): string {
+  const kits = kitsOf(r).length;
+  return [kits && `${kits} ${kits === 1 ? "kit" : "kits"}`, r.count && `${r.count} new`].filter(Boolean).join(", ") || "Fixes";
 }
 
 /** Cards of a release. A folded release's descriptions are cut to what its two-line cards show, to keep the page light. */
@@ -48,15 +63,16 @@ function ReleaseHeading({ r, as: Tag }: { r: ReleaseView; as: "h2" | "span" }) {
 }
 
 /**
- * /docs/whats-new: the releases in CHANGELOG.md. The newest opens with a reel of its new items' pictures, then its
- * cards by category; earlier ones are folded and build their cards only when opened. A timeline in the rail jumps
- * between releases.
+ * /docs/whats-new: the releases in CHANGELOG.md. The newest opens with a reel of its style kits' and new items'
+ * pictures, then its cards by category; earlier ones are folded and build their cards only when opened. A timeline in
+ * the rail jumps between releases.
  */
 export default function WhatsNewPage() {
   const views = RELEASES.map(releaseView);
   const [latest, ...older] = views;
-  const rail = views.map((r) => ({ id: anchor(r.version), version: r.version, date: releaseDate(r.date), note: r.count ? `${r.count} new` : "Fixes" }));
+  const rail = views.map((r) => ({ id: anchor(r.version), version: r.version, date: releaseDate(r.date), note: railNote(r) }));
   const latestGroups = latest ? groupsOf(latest, false) : [];
+  const latestKits = latest ? kitsOf(latest) : [];
   // Whole sites lead the reel, then the rest in sidebar order.
   const byWeight = [...latestGroups].sort((a, b) => Number(b.section === "Templates") - Number(a.section === "Templates"));
   const reel = byWeight.flatMap((g) => g.items);
@@ -66,8 +82,8 @@ export default function WhatsNewPage() {
         <DocsPageHeader
           title="What's new"
           lead={
-            <SinceLastVisit releases={views.map((v) => ({ version: v.version, count: v.count }))}>
-              Every release of the kit, newest first. Pages from the latest release carry a green dot in the sidebar, the search and the gallery.
+            <SinceLastVisit releases={views.map((v) => ({ version: v.version, count: v.count, kits: kitsOf(v).length }))}>
+              Every release of the kit, newest first. The newest pages carry a green dot in the sidebar, the search and the gallery.
             </SinceLastVisit>
           }
         />
@@ -82,31 +98,41 @@ export default function WhatsNewPage() {
                 <FoldedText text={plain(latest.intro)} lines={2} more="Read the full summary" />
               </div>
             )}
-            {reel.length > 2 ? (
+            {latestKits.length + reel.length > 2 ? (
               <>
-                <ReleaseReel items={reel} label={`New in ${latest.version}`} eager />
+                <ReleaseReel kits={latestKits} items={reel} label={`New in ${latest.version}`} />
+                {latestKits.length > 0 && (
+                  <p>
+                    <NextLink href={START_HREF} className={`inline-flex h-10 items-center gap-1.5 rounded-full bg-foreground px-4.5 text-[14px] font-medium text-background pointer-coarse:h-11 ${FOCUS}`}>
+                      Pick a style kit
+                      <span aria-hidden="true">→</span>
+                    </NextLink>
+                  </p>
+                )}
                 {/* The reel is the summary; the same pages by category wait behind one click instead of repeating below it. */}
-                <details className="group/cat rounded-xl border bg-card">
-                  <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-2 rounded-xl px-4 py-3 hover:bg-muted/40 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:py-4 [&::-webkit-details-marker]:hidden">
-                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform duration-(--su-dur-fast) group-open/cat:rotate-90 motion-reduce:transition-none">
-                      <path d="M6 4l4 4-4 4" />
-                    </svg>
-                    <span className="text-[14px] font-medium">Browse by category</span>
-                    <span className="flex flex-wrap gap-1.5">
-                      {latestGroups.map((g) => (
-                        <span key={g.id} className="rounded-full border px-2 text-[12px] leading-[22px] text-muted-foreground">
-                          {g.label} <span className="tabular-nums">{g.items.length}</span>
-                        </span>
-                      ))}
-                    </span>
-                  </summary>
-                  <div className="border-t px-4 py-5">
-                    <ReleaseBody version={latest.version} groups={latestGroups} />
-                  </div>
-                </details>
+                {reel.length > 0 && (
+                  <details className="group/cat rounded-xl border bg-card">
+                    <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-2 rounded-xl px-4 py-3 hover:bg-muted/40 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:py-4 [&::-webkit-details-marker]:hidden">
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform duration-(--su-dur-fast) group-open/cat:rotate-90 motion-reduce:transition-none">
+                        <path d="M6 4l4 4-4 4" />
+                      </svg>
+                      <span className="text-[14px] font-medium">Browse by category</span>
+                      <span className="flex flex-wrap gap-1.5">
+                        {latestGroups.map((g) => (
+                          <span key={g.id} className="rounded-full border px-2 text-[12px] leading-[22px] text-muted-foreground">
+                            {g.label} <span className="tabular-nums">{g.items.length}</span>
+                          </span>
+                        ))}
+                      </span>
+                    </summary>
+                    <div className="border-t px-4 py-5">
+                      <ReleaseBody version={latest.version} groups={latestGroups} />
+                    </div>
+                  </details>
+                )}
               </>
             ) : (
-              <ReleaseBody version={latest.version} groups={latestGroups} />
+              <ReleaseBody version={latest.version} kits={latestKits} groups={latestGroups} />
             )}
           </section>
         )}
@@ -116,7 +142,7 @@ export default function WhatsNewPage() {
               Earlier releases
             </h2>
             {older.map((r) => (
-              <LazyRelease key={r.version} id={anchor(r.version)} version={r.version} summary={<ReleaseHeading r={r} as="span" />} intro={r.intro ? plain(r.intro) : undefined} groups={groupsOf(r, true)} />
+              <LazyRelease key={r.version} id={anchor(r.version)} version={r.version} summary={<ReleaseHeading r={r} as="span" />} intro={r.intro ? plain(r.intro) : undefined} kits={kitsOf(r)} groups={groupsOf(r, true)} />
             ))}
           </section>
         )}

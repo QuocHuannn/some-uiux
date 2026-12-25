@@ -4,7 +4,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { EXAMPLES, PAGES, RELEASES, type PageEntry } from "@/content/index.generated";
+import { EXAMPLES, LATEST_ADDED, PAGES, type PageEntry } from "@/content/index.generated";
 import { getGroup, isDoc, visibleNav } from "@/lib/docs";
 import { SITE_URL } from "@/lib/site";
 import { kindHref, templateGroups, TEMPLATES_HREF, type TemplateItem } from "@/lib/templates";
@@ -343,7 +343,7 @@ export function landingData(): LandingData {
       .filter((p): p is PicItem => Boolean(p));
   const wall = pics(WALL).slice(0, WALL_PICS);
 
-  const r = RELEASES[0];
+  const r = LATEST_ADDED;
   const release: ReleaseTeaser | undefined = r && { version: r.version, count: new Set(r.added.filter((s) => items.has(s))).size };
 
   const sites = SITE_TYPES.flatMap((t): SiteType[] => {

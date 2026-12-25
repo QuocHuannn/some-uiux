@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { KitCardData } from "@/lib/kits";
 import { ReleaseBody, type ReleaseGroupData } from "./release-body";
 
 /**
@@ -8,7 +9,7 @@ import { ReleaseBody, type ReleaseGroupData } from "./release-body";
  * is instant): the page's HTML carries the summaries, not hundreds of folded cards. Opening the page at `#<id>`, or a
  * jump from the release list (which sets `open` on the element), unfolds it.
  */
-export function LazyRelease({ id, version, summary, intro, groups }: { id: string; version: string; summary: ReactNode; intro?: string; groups: ReleaseGroupData[] }) {
+export function LazyRelease({ id, version, summary, intro, kits, groups }: { id: string; version: string; summary: ReactNode; intro?: string; kits?: KitCardData[]; groups: ReleaseGroupData[] }) {
   const ref = useRef<HTMLDetailsElement>(null);
   const [seen, setSeen] = useState(false);
 
@@ -29,7 +30,7 @@ export function LazyRelease({ id, version, summary, intro, groups }: { id: strin
           <path d="M6 4l4 4-4 4" />
         </svg>
       </summary>
-      <div className="border-t px-4 py-5">{seen ? <ReleaseBody version={version} intro={intro} groups={groups} /> : <div className="h-24" aria-hidden="true" />}</div>
+      <div className="border-t px-4 py-5">{seen ? <ReleaseBody version={version} intro={intro} kits={kits} groups={groups} /> : <div className="h-24" aria-hidden="true" />}</div>
     </details>
   );
 }

@@ -6,6 +6,8 @@ import { CommandMenu, type CommandAction, type CommandItem } from "@/components/
 import { rankItems } from "@/components/ui/some-uiux/command-menu/command-utils";
 import { PicFallback, Thumb } from "@/components/landing/wall/thumb";
 import { useCodeGate } from "@/components/auth/code-gate";
+import { KITS_LIVE } from "@/content/kits.generated";
+import { START_HREF } from "@/lib/kit-paths";
 import { cn } from "@/lib/utils";
 import { writeClipboard } from "@/lib/some-uiux/utils";
 import { copyPending, installCommand, promptPath } from "@/lib/handoff";
@@ -33,7 +35,7 @@ const QUICK: SearchEntry[] = [
     title: "What’s new",
     section: "Go to",
     category: "",
-    description: "The newest release: the pages it added and what changed.",
+    description: "Every release, newest first, with what each one added.",
     keywords: ["Changelog", "Release notes", "Latest release"],
     uses: 3,
   },
@@ -47,6 +49,20 @@ const QUICK: SearchEntry[] = [
     keywords: ["Whole sites", "Starter apps"],
     uses: 2,
   },
+  ...(KITS_LIVE
+    ? [
+        {
+          slug: "go-kits",
+          href: START_HREF,
+          title: "Style kits",
+          section: "Go to",
+          category: "",
+          description: "Finished pages for one kind of site each, with items, colours and fonts chosen together and checked by eye.",
+          keywords: ["Themes", "Pick a look", "Verified designs"],
+          uses: 3,
+        },
+      ]
+    : []),
   {
     slug: "go-saved",
     href: "/docs/gallery?saved=1",

@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 import { NextLink } from "@/components/docs/next-link";
+import { KITS_LIVE } from "@/content/kits.generated";
+import { START_HREF } from "@/lib/kit-paths";
 import { SITE_URL } from "@/lib/site";
 import { AgentSetup } from "../agent-setup";
 import type { Counts, SiteType } from "../data";
@@ -51,14 +53,26 @@ export function Hero({ counts, sites, skills }: { counts: Counts; sites: SiteTyp
 
         <div style={step(3)} className="su-rise mt-4 min-w-0 sm:mt-5">
           <AgentSetup skills={skills} llms={`${SITE_URL}/llms.txt`} skillsUrl={`${SITE_URL}/r/some-uiux-skills.json`} />
-          <div className="mt-2 flex flex-wrap gap-x-6">
+          <div className="mt-3 flex flex-wrap items-center gap-x-5">
+            {KITS_LIVE && (
+              <NextLink
+                href={START_HREF}
+                className={`group/l inline-flex h-10 items-center gap-1.5 rounded-full border bg-card px-4 text-[14px] font-medium shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-colors duration-(--su-dur-fast) hover:bg-muted pointer-coarse:h-11 ${FOCUS}`}
+              >
+                Pick a style kit
+                <span aria-hidden="true" className="text-muted-foreground transition-transform duration-(--su-dur) ease-(--su-ease-out) group-hover/l:translate-x-0.5">
+                  →
+                </span>
+              </NextLink>
+            )}
             <NextLink href="/docs/gallery" className={link}>
               Browse the gallery
               <span aria-hidden="true" className="text-muted-foreground transition-transform duration-(--su-dur) ease-(--su-ease-out) group-hover/l:translate-x-0.5">
                 →
               </span>
             </NextLink>
-            <NextLink href="/docs/installation" className={`${link} text-muted-foreground hover:text-foreground`}>
+            {/* Where the row has no room for it, the header or its menu has the same link. */}
+            <NextLink href="/docs/installation" className={`${link} text-muted-foreground hover:text-foreground max-sm:hidden lg:max-xl:hidden`}>
               Set up a project
             </NextLink>
           </div>

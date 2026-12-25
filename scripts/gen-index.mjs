@@ -29,7 +29,7 @@ for (const s of slugs) metas.set(s, (await load(`items/${s}/meta.ts`)).default);
 
 /* ── Releases from CHANGELOG.md: "## <version> (<date>) - <title>", an intro paragraph and the pages under "### Added"
    (every backticked slug on a "- **Title**" line). A page counts as added only in the oldest release that names it,
-   and only slugs that are pages count. ── */
+   and only slugs that are pages count. A style kit is named by its registry item, `kit-<id>`. ── */
 function readReleases() {
   const file = path.join(ROOT, "CHANGELOG.md");
   if (!fs.existsSync(file)) return [];
@@ -58,13 +58,15 @@ function readReleases() {
   for (const r of [...releases].reverse()) {
     const fresh = [...new Set(r.added)].filter((s) => !named.has(s));
     fresh.forEach((s) => named.add(s));
+    r.kits = fresh.filter((s) => s.startsWith("kit-") && !metas.has(s)).map((s) => s.slice("kit-".length));
     r.added = fresh.filter((s) => metas.has(s));
   }
   return releases;
 }
 const releases = readReleases();
-// "New" marks the pages added by the latest release that added any, so a fix-only release keeps the badges.
-const newSlugs = new Set(releases.find((r) => r.added.length)?.added ?? []);
+// "New" marks the pages added by the latest release that added any, so a release without new pages keeps the badges.
+const latestAdded = releases.find((r) => r.added.length);
+const newSlugs = new Set(latestAdded?.added ?? []);
 const exampleFiles = (slug) => {
   const dir = path.join(CONTENT, "items", slug, "examples");
   if (!fs.existsSync(dir)) return [];
@@ -180,6 +182,8 @@ export interface Release {
   intro: string;
   /** Pages added in this release that exist in this build. */
   added: string[];
+  /** Ids of the style kits added in this release. */
+  kits: string[];
 }
 
 export const PAGES: Record<string, PageEntry> = ${lit(pages)};
@@ -189,6 +193,9 @@ export const NAV: NavSection[] = ${lit(nav)};
 export const EXAMPLES: Record<string, ExampleEntry[]> = ${lit(examples)};
 
 export const RELEASES: Release[] = ${lit(releases)};
+
+/** The newest release that added pages: the one whose pages are marked New. */
+export const LATEST_ADDED: Release | undefined = RELEASES[${releases.indexOf(latestAdded)}];
 `;
 fs.writeFileSync(path.join(CONTENT, "index.generated.ts"), out);
 

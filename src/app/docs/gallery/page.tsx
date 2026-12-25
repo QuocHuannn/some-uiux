@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Gallery, type GalleryGroup } from "@/components/docs/gallery";
 import type { Spotlight } from "@/components/docs/gallery-spotlight";
-import { EXAMPLES, PAGES, RELEASES } from "@/content/index.generated";
+import { EXAMPLES, LATEST_ADDED, PAGES } from "@/content/index.generated";
 import { loadMeta } from "@/content/loaders.generated";
 import { MOTION } from "@/content/motion.generated";
 import { isDoc, visibleNav } from "@/lib/docs";
@@ -36,7 +36,7 @@ export default async function GalleryPage() {
     .filter((g) => g.items.length > 0);
 
   const listed = new Set(groups.flatMap((g) => g.items.map((i) => i.slug)));
-  const release = RELEASES[0];
+  const release = LATEST_ADDED;
   // The install command names the page's registry item (its meta's first).
   const spotlight: Spotlight | null = release
     ? {
