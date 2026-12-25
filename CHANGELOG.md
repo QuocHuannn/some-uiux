@@ -2,6 +2,69 @@
 
 Every release of some-uiux, newest first.
 
+## 1.11.0 (2026-12-26) - Items that hold up with real data, fifteen new ones, and style kits on the homepage
+
+Most of this release went into the items you already have. They now behave with data that comes late, comes in part or changes under them, they show nothing you did not give them, and the server and the browser agree on every date. Fifteen new items cover everyday jobs: a log you can read while it runs, a tournament, a bill to split, a trip, a floor plan, a form of your own.
+
+### Added
+
+- **Log Viewer** `log-viewer`
+  A live log that stays smooth with a hundred thousand lines: it follows the end until you scroll up, then counts what is new, with search, levels, terminal colours, and links and copies of a line or a range.
+- **Tournament Bracket** `tournament-bracket`
+  Single and double elimination for any number of teams, with byes, best-of scores and a live match. Point at a team to see its way through the rounds; a phone shows one round at a time.
+- **Flashcards** `flashcards`
+  A study deck with spaced repetition: turn a card, say how well you knew it, and every button tells you when you will see it again.
+- **Split Bill** `split-bill`
+  Who had what, who paid, and who owes whom, with tip and tax shared in proportion and every part adding up to the last cent.
+- **Price History** `price-history`
+  What a product has cost over time in several shops, whether today is a good price, said in words, and a target you drag or type to be told about.
+- **API Playground** `api-playground`
+  Try an endpoint inside your docs: fields built from its schema, the request as code while you type, and the answer with its status, time and body. The token stays out of the copied code unless asked.
+- **Mind Map** `mind-map`
+  Ideas that lay themselves out while you type: Enter for the next one, Tab for one below, drag to another branch, paste indented text to begin. On a phone it is an outline.
+- **World Clock** `world-clock`
+  Your cities on one line of time: drag across the day to see the hour everywhere at once, who is asleep, and when everybody is at work.
+- **Travel Ticket** `travel-ticket`
+  A boarding pass or train ticket that keeps up with its trip: gate changes, delays, times in both zones, a code that scans, a calendar entry and a print version.
+- **Tear-off Calendar** `tear-off-calendar`
+  A paper block on the wall: pull today's leaf and it tears, falls and shows tomorrow, with a line of your own for every day.
+- **Event Schedule** `event-schedule`
+  The programme of a conference or a festival by room and time, with a plan of your own that says in words where two sessions overlap.
+- **Product Configurator** `product-configurator`
+  Picture, price and delivery follow the choice. A combination that does not exist says why and offers the nearest one that does.
+- **Floor Plan** `floor-plan`
+  Rooms, desks or stands on several floors: find one by name, walk between them by keyboard, see what is free and book it.
+- **Trip Itinerary** `trip-itinerary`
+  A trip day by day in real lengths, across time zones: move an entry and see at once what no longer fits.
+- **Form Builder** `form-builder`
+  Ten kinds of question, "show if", a preview that works, JSON in and out, and the finished form as a component of its own.
+
+### Changed
+
+- **Sample data no longer mixes with yours**, in 64 items. An item shows its sample only while you give it none of its data. Pass any of it, and whatever is missing is left out, shown as a dash, or not worked out. When you reinstall, a section, name, price or button can disappear if it came from the sample: pass that prop to bring it back. Buttons whose result would have been invented, such as Run, Deliver, Message or Create issues, now need your handler. To avoid showing the sample while you load, pass an empty list. The props tables have a "Sample data" row that names the props that count. Three defaults changed with it: `seat-map` adds no booking fee unless you pass `fee`, `meeting-summary` shows your notes at once instead of playing a demo, and `prompt-cache` shows waits only with `firstToken`.
+- **Numbers without a `locale`** in `animated-number`, `number-ticker`, `progress`, `share-bar`, `time-slots` are written in US English. They used to follow the visitor's browser, which the server cannot know.
+- **Homepage**: say what you are building and see a finished style kit for it, with its colours, fonts, parts and prompt.
+
+### Fixed
+
+- **Data that comes late.** An item mounted before its data now looks and works like one mounted with it. 656 items were tried with data that comes late, comes in part, goes away and comes back; 110 of them had something wrong:
+  - Blank, unmeasured or out of view: `agent-orchestrator`, `agent-tree`, `ai-whiteboard`, `button-group`, `card-index`, `category-bar`, `chart`, `clothesline`, `confusion-matrix`, `decision-matrix`, `eval-run`, `experiment-compare`, `funnel-flow`, `grouped-list`, `infinite-moodboard`, `item-carousel`, `map-view`, `metric-ticker`, `node-graph-editor`, `org-chart`, `prize-wheel`, `range-histogram-slider`, `revenue-explorer`, `sankey-chart`, `trace-waterfall`, `waterfall-chart`.
+  - A default choice that was lost: `agent-globe`, `agent-run-pivot`, `agent-tasks`, `ai-setup-wizard`, `annotation-queue`, `comparison-table`, `cover-flow`, `credits-wallet`, `currency-swap`, `dataset-manager`, `donation-form`, `effort-control`, `eval-score`, `file-tree`, `fine-tune-job`, `glass-segmented`, `mrr-waterfall`, `offices-map`, `plan-comparison`, `pricing-card`, `pricing-plans`, `prompt-registry`, `prompt-studio`, `revision-history`, `sdk-quickstart`, `seat-map`, `segmented-control`, `semantic-zoom`, `storage-sweep`, `tree-view`, `window-chrome`.
+  - Data kept from the first render: `ai-search-bar`, `code-review`, `control-center`, `enrich-column`, `expense-report`, `export-dialog`, `feature-flag-rollout`, `goal-tracker`, `hero-aurora`, `lead-scoring`, `message-edit`, `permission-matrix`, `release-readiness`, `seat-manager`, `settings-command`, `smart-form-fill`, `spend-limits`, `usage-billing`, `wallet-card`, `webhook-tester`.
+  - A replay that never played: `agent-cli`, `agent-loop`, `agent-timeline`, `ai-workflow`, `line-replay`, `media-player`, `race-bar-chart`, `reasoning-tree`, `run-replay-stage`, `speculative-decoding`, `typewriter-terminal`.
+  - A crash when a list came empty or got shorter: `agent-checkpoints`, `checkout`, `mixture-of-experts`, `model-arena`, `model-pricing-table`, `model-training`, `office-walkthrough`, `orbit-menu`, `page-header`, `pricing-calculator`, `radar-chart`, `table-query-builder`.
+- **The same page on the server and in the browser.** Dates, times and numbers are now written the same on both sides, also in Safari and for visitors in another time zone or language. Before, React threw the server's HTML away in 48 of the examples and drew the page again.
+- **Days stay the same day.** A plain day such as `2026-12-08` in `usage-meter` no longer moves to the day before west of London, `booking-card` with only `defaultTime` opens on the right day in its own zone, and `page-header` writes a `due` day such as `2026-09-30` as "Sep 30".
+- **Leaving in the middle of something**, in 37 items:
+  - **Event Calendar** `event-calendar`: scrolling the month with a finger on an event no longer moves that event at the next tap.
+  - Nothing you did just before leaving is lost: `undo-toast`, `seat-manager` commit what was removed, and the invoice editor and the AI CMS save the last words typed.
+  - The microphone is let go when audio cannot start: `voice-orb`, `dictation-button`. Players and readers no longer start, or claim to play, after they were stopped: `click-wheel-player`, `media-player`, `speech-player`, `transcript-viewer`, `now-playing-mix`, `message-actions`, `writing-assistant`, `voice-recorder`, `pip-video-card`.
+  - A late answer no longer changes something you closed or moved on from: `ai-whiteboard`, `date-reel`, `integrations-directory`, `mcp-servers`, `rich-editor`, `settings-profile`, `skills-library`, `smart-scheduler`, `store-locator`.
+  - A drag that is cancelled or cut short changes nothing: `deal-pipeline`, `event-timeline`, `media-dock`, `node-graph-editor`, `org-chart`, `trace-waterfall`, `workflow-builder`, `code-magic-move`.
+- **Right-to-left pages**: code, diffs and JSON read from left to right wherever they stand, starting with `code-block`, `json-inspector`, `code-runner`. Swiping works in `product-gallery`, `booking-pill`, `voice-recorder`.
+- **Agent Timeline** `agent-timeline` fits a phone.
+- **Site Header** `site-header`: a long search label is cut on one line instead of breaking onto two.
+
 ## 1.10.5 (2026-12-26) - Data that arrives late, keys that go where you look
 
 If you use Response Stats with only some of its props, install it again: it filled the missing ones with sample numbers.
