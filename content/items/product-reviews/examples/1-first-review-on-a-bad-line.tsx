@@ -21,6 +21,7 @@ export default function FirstReviewExample() {
     <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
+          {/* eslint-disable-next-line @next/next/no-img-element -- must work outside Next.js */}
           <img src="/demo/stationery/washi-tape.webp" alt="Three rolls of paper tape in green, yellow and pink" width={72} height={72} className="size-18 rounded-[10px] border border-border object-cover" />
           <div>
             <p className="text-[16px] font-semibold tracking-[-0.01em]">Paper tape, set of three</p>

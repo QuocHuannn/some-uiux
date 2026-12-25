@@ -2,7 +2,7 @@
 /** @registry name="waterfall-chart" type="ui" title="Waterfall Chart" description="A value bridge: an opening total, increases and decreases that float from the running total, subtotals and a closing total, with dashed connectors, signed value labels, a running-total readout, a fitted or zero axis with a break mark, rows on a narrow card, and a tooltip on hover and keyboard focus." */
 /* Adapted from klar-run/klar (MIT, © 2026 The Klar authors) src/components/charts/basic/Waterfall.tsx @dff08d8. */
 
-import { useId, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent } from "react";
 import { cn, focusRing, layoutScale, localRect } from "@/lib/some-uiux/utils";
 import { niceTicks } from "@/components/ui/some-uiux/chart/chart-utils";
 
@@ -71,6 +71,16 @@ export function waterfallBars(steps: WaterfallStep[]): WaterfallBar[] {
   });
 }
 
+/** Text width in px for a CSS font, on one shared canvas made on first use; null before there is a document. */
+let measureCanvas: CanvasRenderingContext2D | null = null;
+function textWidth(text: string, cssFont: string): number | null {
+  if (typeof document === "undefined") return null;
+  measureCanvas ??= document.createElement("canvas").getContext("2d");
+  if (!measureCanvas) return null;
+  measureCanvas.font = cssFont;
+  return measureCanvas.measureText(text).width;
+}
+
 const compactFormat = (n: number) => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 const MINUS = "\u2212";
 const GOOD = "var(--chart-3, oklch(0.66 0.14 160))";
@@ -97,9 +107,7 @@ export function WaterfallChart({
 }: WaterfallChartProps) {
   const uid = useId();
   const root = useRef<HTMLDivElement>(null);
-  const plot = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
-  const ctx = useRef<CanvasRenderingContext2D | null>(null);
   const [width, setWidth] = useState(0);
   const [font, setFont] = useState("");
   const [hover, setHover] = useState<number | null>(null);
@@ -119,13 +127,7 @@ export function WaterfallChart({
     return () => ro.disconnect();
   }, []);
 
-  const measure = (text: string, weight = 400) => {
-    if (typeof document === "undefined" || !font) return text.length * FONT * 0.56;
-    ctx.current ??= document.createElement("canvas").getContext("2d");
-    if (!ctx.current) return text.length * FONT * 0.56;
-    ctx.current.font = `${weight} ${FONT}px ${font}`;
-    return ctx.current.measureText(text).width;
-  };
+  const measure = (text: string, weight = 400) => (font ? textWidth(text, `${weight} ${FONT}px ${font}`) : null) ?? text.length * FONT * 0.56;
 
   const bars = useMemo(() => waterfallBars(steps), [steps]);
   const n = bars.length;
@@ -247,12 +249,13 @@ export function WaterfallChart({
       }
       return fit;
     };
-    const pick = (clientX: number) => {
-      const el = plot.current;
+    // The step under the pointer, read against the box around the drawing.
+    const pick = (e: PointerEvent<SVGSVGElement>) => {
+      const el = e.currentTarget.parentElement;
       if (!el) return null;
       const R = el.getBoundingClientRect();
       const s = layoutScale(el);
-      const x = (clientX - R.left) / s.x - padL;
+      const x = (e.clientX - R.left) / s.x - padL;
       return x < 0 ? null : Math.max(0, Math.min(n - 1, Math.floor(x / band)));
     };
     return (
@@ -267,11 +270,11 @@ export function WaterfallChart({
         className={cn("block touch-pan-y overflow-visible rounded-md text-muted-foreground select-none", focusRing)}
         onPointerMove={(e) => {
           setHidden(false);
-          setHover(pick(e.clientX));
+          setHover(pick(e));
         }}
         onPointerDown={(e) => {
           setHidden(false);
-          setHover(pick(e.clientX));
+          setHover(pick(e));
         }}
         onPointerLeave={(e) => e.pointerType !== "touch" && setHover(null)}
         onFocus={(e) => {
@@ -383,7 +386,7 @@ export function WaterfallChart({
                   }}
                   onKeyDown={(e) => {
                     const nx = step(e, i, ["ArrowDown"], ["ArrowUp"]);
-                    if (nx !== null) root.current?.querySelector<HTMLElement>(`[data-row="${nx}"]`)?.focus();
+                    if (nx !== null) e.currentTarget.closest("ol")?.querySelector<HTMLElement>(`[data-row="${nx}"]`)?.focus();
                   }}
                 >
                   <span className={cn("truncate text-[12.5px]", total ? "font-medium text-foreground" : "text-muted-foreground")}>{b.label}</span>
@@ -446,7 +449,7 @@ export function WaterfallChart({
         </div>
       )}
 
-      <div ref={plot}>{width > 0 ? vertical ? columns() : rows() : <div style={{ height }} />}</div>
+      <div>{width > 0 ? vertical ? columns() : rows() : <div style={{ height }} />}</div>
 
       <div id={`${uid}-live`} className="sr-only" aria-live="polite">
         {vertical && focus !== null && bars[focus] ? describe(bars[focus]) : ""}

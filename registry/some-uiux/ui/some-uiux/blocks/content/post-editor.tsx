@@ -41,8 +41,10 @@ export function useAutosave<T>(value: T, save: (value: T) => Promise<unknown> | 
   const seq = useRef(0);
   const latest = useRef(value);
   const saveRef = useRef(save);
-  saveRef.current = save;
-  latest.current = value;
+  useEffect(() => {
+    saveRef.current = save;
+    latest.current = value;
+  });
 
   const run = useCallback(async () => {
     const mine = ++seq.current;
@@ -167,7 +169,10 @@ export function PostEditor({
   const [tagDraft, setTagDraft] = useState("");
   const slugTouched = useRef(draft.slug !== "" && draft.slug !== slugify(draft.title));
   const draftRef = useRef(draft);
-  draftRef.current = draft;
+  // Before paint: a key pressed right after a draft from the app must build on that draft.
+  useLayoutEffect(() => {
+    draftRef.current = draft;
+  });
   const update = (patch: Partial<PostDraft>) => onDraftChange({ ...draftRef.current, ...patch });
 
   // Clock for "Saved 2m ago".

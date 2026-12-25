@@ -160,13 +160,16 @@ export function FeedbackMorph({
   const heading = title ?? label;
   const [own, setOwn] = useState(defaultOpen);
   const open = openProp ?? own;
-  const [mounted, setMounted] = useState(open);
+  /** The box at its open size; false is the button's size, where it starts and ends. */
   const [grown, setGrown] = useState(open);
+  if (open ? !grown && prefersReducedMotion() : grown) setGrown(open);
   const [animate, setAnimate] = useState(false);
   const [status, setStatus] = useState<FeedbackStatus>("idle");
   const [mood, setMood] = useState<string | undefined>();
   const [message, setMessage] = useState("");
-  const [box, setBox] = useState({ bw: 0, bh: 0, w: width, h: 0 });
+  /** The sizes of the button and the open box, measured as it opens; null while the box is not on the page. */
+  const [box, setBox] = useState(open ? { bw: 0, bh: 0, w: width, h: 0 } : null);
+  const mounted = box !== null;
   const wrap = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const form = useRef<HTMLFormElement>(null);
@@ -187,31 +190,32 @@ export function FeedbackMorph({
     const b = btn.current;
     if (!b) return;
     const r = b.getBoundingClientRect();
-    setBox((p) => ({ ...p, bw: b.offsetWidth, bh: b.offsetHeight, w: clampWidth(width, roomBeside(r, window.innerWidth, align), b.offsetWidth) }));
+    setBox((p) => ({ h: p?.h ?? 0, bw: b.offsetWidth, bh: b.offsetHeight, w: clampWidth(width, roomBeside(r, window.innerWidth, align), b.offsetWidth) }));
   }, [width, align]);
 
   // Open: mount at the button's size, then grow on the next frame. Close: shrink, then unmount.
   useLayoutEffect(() => {
     if (open) {
       measure();
-      setMounted(true);
-      if (prefersReducedMotion()) return setGrown(true);
-      const f = requestAnimationFrame(() => requestAnimationFrame(() => setGrown(true)));
+      let f = requestAnimationFrame(() => {
+        f = requestAnimationFrame(() => setGrown(true));
+      });
       return () => cancelAnimationFrame(f);
     }
-    setGrown(false);
-    const t = setTimeout(() => setMounted(false), prefersReducedMotion() ? 0 : 420);
+    const t = setTimeout(() => setBox(null), prefersReducedMotion() ? 0 : 420);
     return () => clearTimeout(t);
   }, [open, measure]);
-  useEffect(() => setAnimate(true), []);
 
-  // The form's height drives the box.
+  // The form's height drives the box. Its size animates from the first report on, so a box open from the start does not grow in.
   useLayoutEffect(() => {
     const f = form.current;
     if (!f) return;
-    const read = () => setBox((p) => (p.h === f.offsetHeight ? p : { ...p, h: f.offsetHeight }));
+    const read = () => setBox((p) => (!p || p.h === f.offsetHeight ? p : { ...p, h: f.offsetHeight }));
     read();
-    const ro = new ResizeObserver(read);
+    const ro = new ResizeObserver(() => {
+      read();
+      setAnimate(true);
+    });
     ro.observe(f);
     return () => ro.disconnect();
   }, [mounted]);
@@ -285,8 +289,6 @@ export function FeedbackMorph({
   const sent = status === "sent";
   const anchor = { [side === "top" ? "bottom" : "top"]: 0, [align === "end" ? "right" : "left"]: 0 } as const;
   const sizeMs = animate && !prefersReducedMotion();
-  const w = grown ? box.w : box.bw;
-  const h = grown ? box.h : box.bh;
 
   return (
     <div ref={wrap} data-state={open ? "open" : "closed"} data-status={status} className={cn("relative inline-flex", className)}>
@@ -306,11 +308,11 @@ export function FeedbackMorph({
       >
         <Face label={label} icon={icon} sent={sent} sentLabel={sentLabel} />
       </Button>
-      {mounted && (
+      {box && (
         <div
           data-feedback-surface=""
           className="absolute z-30 overflow-hidden bg-card text-foreground shadow-[0_0_0_1px_var(--border),0_10px_28px_-14px_rgb(0_0_0/0.28),0_1px_2px_rgb(0_0_0/0.05)] dark:bg-[color-mix(in_srgb,var(--muted)_55%,var(--card))] dark:shadow-[0_0_0_1px_var(--border),0_12px_32px_-14px_rgb(0_0_0/0.7)]"
-          style={{ ...anchor, width: w, height: h, borderRadius: grown ? 12 : 9, transition: sizeMs ? `width 280ms var(--su-ease-inout), height 280ms var(--su-ease-inout), border-radius 280ms var(--su-ease-inout)${grown ? "" : ", opacity 0ms"}` : "none", transitionDelay: sizeMs && !grown ? "120ms" : "0ms" }}
+          style={{ ...anchor, width: grown ? box.w : box.bw, height: grown ? box.h : box.bh, borderRadius: grown ? 12 : 9, transition: sizeMs ? `width 280ms var(--su-ease-inout), height 280ms var(--su-ease-inout), border-radius 280ms var(--su-ease-inout)${grown ? "" : ", opacity 0ms"}` : "none", transitionDelay: sizeMs && !grown ? "120ms" : "0ms" }}
         >
           <div
             aria-hidden="true"

@@ -476,17 +476,19 @@ export function AgentBoard(props: AgentBoardProps) {
     title = "Board",
     actions,
     className,
+    cards: cardsProp,
+    onCardsChange,
   } = props;
   const snap = useAgentSnapshot(run);
 
   const [ownState, setOwnState] = useState<KanbanCard[]>(props.defaultCards ?? []);
-  const cards = props.cards ?? ownState;
+  const cards = cardsProp ?? ownState;
   const setCards = useCallback(
     (next: KanbanCard[]) => {
-      if (props.cards === undefined) setOwnState(next);
-      props.onCardsChange?.(next);
+      if (cardsProp === undefined) setOwnState(next);
+      onCardsChange?.(next);
     },
-    [props.cards, props.onCardsChange],
+    [cardsProp, onCardsChange],
   );
   const [groupState, setGroupState] = useState<GroupBy>(props.defaultGroupBy ?? "status");
   const groupBy = props.groupBy ?? groupState;

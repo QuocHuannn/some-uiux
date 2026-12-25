@@ -144,13 +144,20 @@ export function AgentRunPivot({
   const groups = columnGroupCount(model);
   const summary = `${model.recordCount.toLocaleString("en-US")} runs, ${model.rowCount} rows${groups ? `, ${groups} column groups` : ""}`;
 
-  useEffect(() => {
+  // Announce the table a drop would give, once per preview.
+  const [previewed, setPreviewed] = useState({ preview, rows: model.rowCount, groups });
+  if (previewed.preview !== preview || previewed.rows !== model.rowCount || previewed.groups !== groups) {
+    setPreviewed({ preview, rows: model.rowCount, groups });
     if (preview) setStatus(`Preview: ${model.rowCount} rows, ${groups} column groups.`);
-  }, [preview, model.rowCount, groups]);
+  }
 
   // Groups open again when the rows change.
   const rowsKey = layout.rows.join(",");
-  useEffect(() => setCollapsed(new Set()), [rowsKey]);
+  const [openedFor, setOpenedFor] = useState(rowsKey);
+  if (openedFor !== rowsKey) {
+    setOpenedFor(rowsKey);
+    setCollapsed(new Set());
+  }
   const groupKeys = useMemo(() => model.rows.filter((r) => !r.leaf).map((r) => r.key), [model.rows]);
 
   /* ── Ask ── */

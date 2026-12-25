@@ -123,7 +123,9 @@ export function WorkflowBuilder({ value, defaultValue, onChange, models = DEFAUL
   const mobile = rootSize.w > 0 && rootSize.w < mobileBelow;
   const [view, setViewState] = useState<View>({ x: 0, y: 0, k: 1 });
   const viewRef = useRef(view);
-  viewRef.current = view;
+  useEffect(() => {
+    viewRef.current = view;
+  });
   const setView = useCallback((fn: (v: View) => View) => setViewState((v) => fn(v)), []);
   const pz = usePanZoom(surface, { view, setView });
 

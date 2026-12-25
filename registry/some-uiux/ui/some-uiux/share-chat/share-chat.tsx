@@ -6,7 +6,7 @@
  * and miurla/morphic (Apache-2.0, © miurla/morphic contributors) components/chat-share.tsx @3962dfc (dialog copy-link flow). Modified by some-uiux.
  */
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { cn, writeClipboard } from "@/lib/some-uiux/utils";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Dialog } from "@/components/ui/some-uiux/dialog";
@@ -107,6 +107,10 @@ export function formatShareDate(iso: string): string {
   return Number.isNaN(d.getTime()) ? iso : new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(d);
 }
 
+// navigator.share exists only in some browsers; the server says no, so its render matches the first one here.
+const never = () => () => {};
+const hasShareSheet = () => typeof navigator.share === "function";
+
 const errorText = (e: unknown) => (e instanceof Error && e.message ? e.message : "Something went wrong. Try again.");
 
 /** Copy text, then show a check for a moment. One stable live region announces it. */
@@ -158,14 +162,9 @@ export function ShareChatDialog({ open, onOpenChange, title, messages, link, onC
     setConfirmRevoke(false);
   };
   const [qr, setQr] = useState(false);
-  const [canShare, setCanShare] = useState(false);
+  const canShare = useSyncExternalStore(never, hasShareSheet, () => false);
   const [copied, copy] = useCopied();
   const urlId = useId();
-  useEffect(() => {
-    // navigator.share exists only in some browsers; checked after mount so the server render matches.
-     
-    setCanShare(typeof navigator.share === "function");
-  }, []);
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);

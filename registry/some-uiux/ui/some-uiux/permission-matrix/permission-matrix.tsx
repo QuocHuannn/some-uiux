@@ -142,8 +142,9 @@ export function PermissionMatrix({
     return { added: d.added.filter((id) => known.has(id)), removed: d.removed.filter((id) => known.has(id)) };
   }, [all, baseline, value]);
   const dirty = diff.added.length + diff.removed.length > 0;
-  const lastDiff = useRef(diff);
-  if (dirty) lastDiff.current = diff;
+  // The changes stay listed while the panel folds away after a save.
+  const [shown, setShown] = useState(diff);
+  if (dirty && shown !== diff) setShown(diff);
 
   const dirtyRef = useRef(dirty);
   useEffect(() => {
@@ -293,7 +294,6 @@ export function PermissionMatrix({
 
   const editTint = "bg-[color-mix(in_srgb,var(--foreground)_2.5%,var(--card))]";
   const groupTint = "bg-[color-mix(in_srgb,var(--foreground)_4%,var(--card))]";
-  const shown = lastDiff.current;
 
   return (
     <div className={cn("min-w-0", className)}>

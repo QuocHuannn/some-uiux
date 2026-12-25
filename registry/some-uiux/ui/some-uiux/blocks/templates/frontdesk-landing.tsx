@@ -445,6 +445,7 @@ function CallCard({ trade }: { trade: Trade }) {
           <span className="font-mono tabular-nums text-muted-foreground">07:58 · 0:46</span>
         </div>
         <div className="mt-2.5 flex items-center gap-2">
+          {/* eslint-disable-next-line @next/next/no-img-element -- must work outside Next.js */}
           <img src={`/demo/avatars/${trade.avatar}.svg`} alt="" className="size-8 shrink-0 rounded-full bg-muted" />
           <div className="min-w-0 leading-tight">
             <p className="truncate text-[13px] font-semibold">{trade.caller}</p>
@@ -515,6 +516,7 @@ function SweepHeading({ text, className }: { text: string; className?: string })
 function Hero({ trade, onTrade }: { trade: Trade; onTrade: (id: TradeId) => void }) {
   return (
     <section id="top" className="relative overflow-hidden border-b border-border">
+      {/* eslint-disable-next-line @next/next/no-img-element -- must work outside Next.js */}
       <img src="/demo/frontdesk/bench-phone.webp" alt="A cream telephone on a worn wooden workbench, the receiver off the hook" className="absolute inset-0 size-full object-cover object-[68%_50%]" />
       <div className="relative mx-auto flex max-w-[1200px] items-stretch px-4 sm:px-8">
         <div className="my-8 w-full max-w-[680px] bg-background p-6 shadow-[0_30px_80px_-40px_rgb(0_0_0/.35)] sm:my-12 sm:p-10 lg:my-20 lg:px-10 lg:py-12">
@@ -620,6 +622,7 @@ function Queue({ trade }: { trade: Trade }) {
                 )}
               >
                 <span className="w-10 shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">{c.time}</span>
+                {/* eslint-disable-next-line @next/next/no-img-element -- must work outside Next.js */}
                 <img src={`/demo/avatars/${c.avatar}.svg`} alt="" className="size-7 shrink-0 rounded-full bg-muted" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[12.5px] font-medium">{c.caller}</span>
@@ -633,6 +636,7 @@ function Queue({ trade }: { trade: Trade }) {
 
         <div className="rounded-2xl border border-border bg-card p-5">
           <div className="flex flex-wrap items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element -- must work outside Next.js */}
             <img src={`/demo/avatars/${call.avatar}.svg`} alt="" className="size-9 rounded-full bg-muted" />
             <div className="leading-tight">
               <p className="text-[14px] font-semibold">{call.caller}</p>
@@ -876,6 +880,7 @@ function Trades({ trade, onTrade }: { trade: Trade; onTrade: (id: TradeId) => vo
       />
       <div className="mt-10 grid gap-4 lg:grid-cols-[1.35fr_1fr]">
         <figure data-rv="1" className="overflow-hidden rounded-2xl border border-border bg-card">
+          {/* eslint-disable-next-line @next/next/no-img-element -- must work outside Next.js */}
           <img key={trade.id} src={trade.photo} alt="" className="aspect-[3/2] w-full object-cover" />
           <figcaption className="flex flex-wrap items-baseline justify-between gap-3 p-4">
             <div>
@@ -896,6 +901,7 @@ function Trades({ trade, onTrade }: { trade: Trade; onTrade: (id: TradeId) => vo
                   focusRing,
                 )}
               >
+                {/* eslint-disable-next-line @next/next/no-img-element -- must work outside Next.js */}
                 <img src={t.photo} alt="" className="h-16 w-24 shrink-0 rounded-lg object-cover" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13.5px] font-semibold">{t.label}</span>
@@ -1068,6 +1074,7 @@ function Closing() {
   return (
     <section data-section="" className="border-t border-border">
       <div className="relative overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element -- must work outside Next.js */}
         <img src="/demo/frontdesk/trade-salon.webp" alt="" className="absolute inset-0 size-full object-cover object-[60%_45%]" />
         <div className="relative mx-auto flex max-w-[1200px] px-4 py-16 sm:px-8 sm:py-24">
           <div data-rv="0" className="w-full max-w-[560px] bg-background p-7 shadow-[0_30px_80px_-40px_rgb(0_0_0/.35)] sm:p-10">

@@ -3,7 +3,7 @@
    The audio devices of this browser, read without asking for anything; names appear once the page has microphone access,
    which you ask for on purpose (requestAccess, from a click). Never throws. */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 export interface AudioDevice {
   /** `MediaDeviceInfo.deviceId` (or a stand-in when the browser hides it before access). */
@@ -34,32 +34,42 @@ export function cleanDeviceLabel(label: string): string {
 
 const NOUN: Record<MediaDeviceKind, string> = { audioinput: "Microphone", audiooutput: "Speaker", videoinput: "Camera" };
 
+const canList = () => typeof navigator.mediaDevices?.enumerateDevices === "function";
+const never = () => () => {};
+
+async function readDevices(kind: MediaDeviceKind): Promise<{ devices: AudioDevice[]; labelled: boolean }> {
+  const all = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === kind);
+  return {
+    devices: all.map((d, i) => ({ id: d.deviceId || `${kind}-${i}`, label: cleanDeviceLabel(d.label) || `${NOUN[kind]} ${i + 1}`, groupId: d.groupId || undefined })),
+    labelled: all.some((d) => d.label),
+  };
+}
+
 /** Lists `kind` devices (default microphones) and follows plugging and unplugging. */
 export function useAudioDevices(kind: Extract<MediaDeviceKind, "audioinput" | "audiooutput"> = "audioinput"): AudioDevices {
   const [devices, setDevices] = useState<AudioDevice[]>([]);
   const [loading, setLoading] = useState(true);
-  const [supported, setSupported] = useState(true);
+  // Assumed on the server and for the first paint there.
+  const supported = useSyncExternalStore(never, canList, () => true);
   const [labelled, setLabelled] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const alive = useRef(true);
 
-  const refresh = useCallback(async () => {
-    const md = typeof navigator !== "undefined" ? navigator.mediaDevices : undefined;
-    if (!md || typeof md.enumerateDevices !== "function") {
-      setSupported(false);
-      setLoading(false);
-      return;
-    }
-    try {
-      const all = (await md.enumerateDevices()).filter((d) => d.kind === kind);
-      if (!alive.current) return;
-      setDevices(all.map((d, i) => ({ id: d.deviceId || `${kind}-${i}`, label: cleanDeviceLabel(d.label) || `${NOUN[kind]} ${i + 1}`, groupId: d.groupId || undefined })));
-      setLabelled(all.some((d) => d.label));
-    } catch {
-      if (alive.current) setError("The device list could not be read.");
-    } finally {
-      if (alive.current) setLoading(false);
-    }
+  const refresh = useCallback((): Promise<void> => {
+    if (!canList()) return Promise.resolve();
+    return readDevices(kind).then(
+      (read) => {
+        if (!alive.current) return;
+        setDevices(read.devices);
+        setLabelled(read.labelled);
+        setLoading(false);
+      },
+      () => {
+        if (!alive.current) return;
+        setError("The device list could not be read.");
+        setLoading(false);
+      },
+    );
   }, [kind]);
 
   const requestAccess = useCallback(async () => {
@@ -93,5 +103,5 @@ export function useAudioDevices(kind: Extract<MediaDeviceKind, "audioinput" | "a
     };
   }, [refresh]);
 
-  return { devices, loading, supported, labelled, error, requestAccess, refresh };
+  return { devices, loading: supported && loading, supported, labelled, error, requestAccess, refresh };
 }

@@ -315,7 +315,7 @@ export function FileTree({
               {e.kids.length ? (
                 renderList(e.kids, idx)
               ) : (
-                <li role="none" aria-hidden="true" className="flex h-7 items-center text-[12.5px] text-muted-foreground italic pointer-coarse:h-9" style={{ paddingLeft: pad + indent + 25 }}>
+                <li aria-hidden="true" className="flex h-7 items-center text-[12.5px] text-muted-foreground italic pointer-coarse:h-9" style={{ paddingLeft: pad + indent + 25 }}>
                   Empty
                 </li>
               )}

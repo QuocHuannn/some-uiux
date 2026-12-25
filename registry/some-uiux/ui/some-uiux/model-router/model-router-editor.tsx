@@ -2,7 +2,7 @@
 /** @registry part-of="model-router" */
 // Original some-uiux design.
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Checkbox } from "@/components/ui/some-uiux/checkbox";
 import { Input } from "@/components/ui/some-uiux/input";
@@ -45,25 +45,30 @@ const OUTCOME_TONE: Record<TestHop["outcome"], string> = {
   skipped: "border border-dashed border-muted-foreground/50 text-muted-foreground",
 };
 
+const REDUCED = "(prefers-reduced-motion: reduce)";
+const onMotionChange = (cb: () => void) => {
+  const mq = window.matchMedia(REDUCED);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+
 /** The result of a test request: one line per model tried, revealed one by one (all at once with reduced motion). */
 function TestTrace({ hops, models, running }: { hops: TestHop[] | null; models: RouterModel[]; running: boolean }) {
-  const [shown, setShown] = useState(0);
+  const reduced = useSyncExternalStore(onMotionChange, () => window.matchMedia(REDUCED).matches, () => false);
+  const linesAtStart = hops && reduced ? hops.length : 0;
+  const [shown, setShown] = useState(linesAtStart);
+  const [played, setPlayed] = useState(hops);
+  // A new result starts over; while the next one is awaited the count stays.
+  if (hops !== played) {
+    setPlayed(hops);
+    if (hops) setShown(linesAtStart);
+  }
+  const playing = hops != null && shown < hops.length;
   useEffect(() => {
-    if (!hops) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      setShown(hops.length);
-      return;
-    }
-    setShown(0);
-    let i = 0;
-    const id = window.setInterval(() => {
-      i += 1;
-      setShown(i);
-      if (i >= hops.length) window.clearInterval(id);
-    }, 380);
+    if (!playing) return;
+    const id = window.setInterval(() => setShown((n) => n + 1), 380);
     return () => window.clearInterval(id);
-  }, [hops]);
+  }, [hops, playing]);
   if (!hops && !running) return null;
   const answered = hops?.find((h) => h.outcome === "ok" || h.outcome === "cached");
   const tried = hops?.filter((h) => h.outcome !== "skipped") ?? [];
@@ -125,7 +130,7 @@ export interface RouteEditorProps {
 export function RouteEditor({ route, models, errors, showErrors, onChange, onDelete, onTest, testing, trace }: RouteEditorProps) {
   const uid = useId();
   const listRef = useRef<HTMLOListElement>(null);
-  const [focusAfterMove, setFocusAfterMove] = useState<{ index: number; dir: "up" | "down" } | null>(null);
+  const focusAfterMove = useRef<{ index: number; dir: "up" | "down" } | null>(null);
   const modelOf = (id: string) => models.find((m) => m.id === id) ?? { id, model: id, provider: "?" };
   const pct = shares(route.targets.map((t) => t.weight));
   const set = (next: Partial<ModelRoute>) => onChange({ ...route, ...next });
@@ -136,18 +141,19 @@ export function RouteEditor({ route, models, errors, showErrors, onChange, onDel
 
   // After a move the row re-renders at its new index; keep focus on the same move button there (or its twin at the ends).
   useEffect(() => {
-    if (!focusAfterMove) return;
-    const row = listRef.current?.querySelectorAll<HTMLElement>("[data-hop]")[focusAfterMove.index];
-    const btn = row?.querySelector<HTMLButtonElement>(`[data-move=${focusAfterMove.dir}]:not(:disabled)`) ?? row?.querySelector<HTMLButtonElement>("[data-move]:not(:disabled)");
+    const moved = focusAfterMove.current;
+    if (!moved) return;
+    focusAfterMove.current = null;
+    const row = listRef.current?.querySelectorAll<HTMLElement>("[data-hop]")[moved.index];
+    const btn = row?.querySelector<HTMLButtonElement>(`[data-move=${moved.dir}]:not(:disabled)`) ?? row?.querySelector<HTMLButtonElement>("[data-move]:not(:disabled)");
     btn?.focus();
-    setFocusAfterMove(null);
-  }, [focusAfterMove]);
+  }, [route.targets]);
 
   const moveHop = (i: number, dir: "up" | "down") => {
     const to = dir === "up" ? i - 1 : i + 1;
     if (to < 0 || to >= route.targets.length) return;
+    focusAfterMove.current = { index: to, dir };
     set({ targets: move(route.targets, i, to) });
-    setFocusAfterMove({ index: to, dir });
   };
   const onRowKey = (e: KeyboardEvent<HTMLLIElement>, i: number) => {
     if (!fallback || !e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;

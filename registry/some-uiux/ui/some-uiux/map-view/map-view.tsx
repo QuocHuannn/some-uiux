@@ -346,25 +346,32 @@ export function MapView({
 
   // Latest values for the one-time init.
   const init = useRef({ points, routes, center, zoom, pad, style: styleFor(dark), cooperativeGestures, workerUrl });
-  init.current = { points, routes, center, zoom, pad, style: styleFor(dark), cooperativeGestures, workerUrl };
   const selectRef = useRef(onSelect);
-  selectRef.current = onSelect;
+  useEffect(() => {
+    init.current = { points, routes, center, zoom, pad, style: styleFor(dark), cooperativeGestures, workerUrl };
+    selectRef.current = onSelect;
+  });
 
   // Load only when near the viewport.
   useEffect(() => {
     const el = hostRef.current;
     if (!el) return;
-    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setNear(true), { rootMargin: "300px" });
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        if (hasWebGL()) setNear(true);
+        else setState("nowebgl");
+      },
+      { rootMargin: "300px" },
+    );
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
   useEffect(() => {
     if (!near) return;
-    if (!hasWebGL()) {
-      setState("nowebgl");
-      return;
-    }
+    const markers = markersRef.current;
     let cancelled = false;
     let map: MlMap | null = null;
     import("maplibre-gl").then((lib) => {
@@ -402,12 +409,16 @@ export function MapView({
       map.on("rotate", () => setBearing(map!.getBearing()));
       map.on("style.load", () => setStyleTick((t) => t + 1));
       map.on("click", () => selectRef.current?.(null));
+      // One popup for the map's life; React renders the picked point into its element.
+      const el = document.createElement("div");
+      popupRef.current = new ml.Popup({ closeButton: false, closeOnClick: false, offset: 18, maxWidth: "280px", className: "su-mv-popup", focusAfterOpen: false }).setDOMContent(el);
+      setPopupEl(el);
       setState("ready");
     });
     return () => {
       cancelled = true;
-      markersRef.current.forEach((m) => m.remove());
-      markersRef.current.clear();
+      markers.forEach((m) => m.remove());
+      markers.clear();
       popupRef.current?.remove();
       popupRef.current = null;
       map?.remove();
@@ -577,8 +588,6 @@ export function MapView({
     const drop = late ? () => void map.off("resize", late) : undefined;
     if (!point) {
       popupRef.current?.remove();
-      popupRef.current = null;
-      setPopupEl(null);
       return drop;
     }
     const target = { center: [point.lng, point.lat] as [number, number], zoom: Math.max(map.getZoom(), selectZoom), padding: roomyPad(pad, host.clientWidth, host.clientHeight) };
@@ -586,13 +595,7 @@ export function MapView({
       if (reducedMotion()) map.jumpTo(target);
       else map.flyTo({ ...target, duration: 900, essential: false });
     }
-    if (!popup) return drop;
-    if (!popupRef.current) {
-      const el = document.createElement("div");
-      popupRef.current = new ml.Popup({ closeButton: false, closeOnClick: false, offset: 18, maxWidth: "280px", className: "su-mv-popup", focusAfterOpen: false }).setDOMContent(el);
-      setPopupEl(el);
-    }
-    popupRef.current.setLngLat([point.lng, point.lat]).addTo(map);
+    if (popup) popupRef.current?.setLngLat([point.lng, point.lat]).addTo(map);
     return drop;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, point?.id, point?.lat, point?.lng, frame, selectZoom, pad, !!popup]);

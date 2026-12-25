@@ -108,7 +108,9 @@ export function AgentGlobe({ regions = DEMO_REGIONS, events = [], selected = nul
 
   // Everything the loop reads lives in refs, so the loop never restarts for a prop change.
   const props = useRef({ regions, selected, spin, paused, onSelect });
-  props.current = { regions, selected, spin, paused, onSelect };
+  useEffect(() => {
+    props.current = { regions, selected, spin, paused, onSelect };
+  });
   const view = useRef({ lat: initialView.lat, lng: initialView.lon, vLng: 0, vLat: 0, fly: null as null | { lat: number; lng: number }, drag: null as null | { x: number; y: number; moved: number; id: number; t: number }, hover: false, hot: null as string | null });
   const flights = useRef<Flight[]>([]);
   const seen = useRef<Set<string> | null>(null);

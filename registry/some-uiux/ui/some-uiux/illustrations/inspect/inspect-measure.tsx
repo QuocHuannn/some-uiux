@@ -381,25 +381,31 @@ export function InspectMeasure({
   const seen = useFirstView(figureRef);
 
   const partsRef = useRef<MeasurePart[]>(parts ?? []);
-  partsRef.current = parts ?? [];
   const partsKey = (parts ?? []).map((p) => p.name).join("|");
 
   const [idx, setIdx] = useState(hold);
+  // Other parts or another hold: back to the held part.
+  const holdKey = `${hold}:${partsKey}`;
+  const [heldFor, setHeldFor] = useState(holdKey);
+  if (heldFor !== holdKey) {
+    setHeldFor(holdKey);
+    setIdx(hold);
+  }
   const idxRef = useRef(idx);
-  idxRef.current = idx;
   const [stopped, setStopped] = useState(false);
   const [view, setView] = useState<{ m: Measure; glide: number } | null>(null);
   const [layers, setLayers] = useState<Layer[]>([]);
   const [bounds, setBounds] = useState<Bounds>({ lo: -Infinity, hi: Infinity });
   const [announce, setAnnounce] = useState("");
-  const seq = useRef(0);
   const narrowRef = useRef(narrow);
-  narrowRef.current = narrow;
   const settled = useAfterFirst(view !== null);
 
+  // Before the layout effect below, which measures with these.
   useLayoutEffect(() => {
-    setIdx(hold);
-  }, [hold, partsKey]);
+    partsRef.current = parts ?? [];
+    idxRef.current = idx;
+    narrowRef.current = narrow;
+  });
 
   const refresh = useCallback(() => {
     const plane = planeRef.current;
@@ -452,17 +458,20 @@ export function InspectMeasure({
 
   // Crossfade the details (padding, gap, badges) when the measured part changes.
   const sig = view?.m.sig;
+  const [drawn, setDrawn] = useState<{ sig?: string; reduced: boolean }>({ reduced });
+  if (drawn.sig !== sig || drawn.reduced !== reduced) {
+    setDrawn({ sig, reduced });
+    if (!view) setLayers([]);
+    else
+      setLayers((ls) => {
+        const next: Layer = { id: (ls[ls.length - 1]?.id ?? 0) + 1, m: view.m, out: false };
+        return reduced ? [next] : [...ls.map((l) => ({ ...l, out: true })), next];
+      });
+  }
   useEffect(() => {
-    if (!view) {
-      setLayers([]);
-      return;
-    }
-    const id = ++seq.current;
-    setLayers((ls) => (reduced ? [{ id, m: view.m, out: false }] : [...ls.map((l) => ({ ...l, out: true })), { id, m: view.m, out: false }]));
-    if (reduced) return;
+    if (!sig || reduced) return;
     const t = setTimeout(() => setLayers((ls) => ls.filter((l) => !l.out)), 170);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sig, reduced]);
 
   // The cursor tour.

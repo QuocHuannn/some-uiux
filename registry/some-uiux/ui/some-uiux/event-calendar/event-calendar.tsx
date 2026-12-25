@@ -95,6 +95,12 @@ function colorOf(e: CalendarEvent, sources: CalendarSource[]) {
   return e.color ?? sources.find((s) => s.id === e.calendarId)?.color ?? FALLBACK_COLOR;
 }
 const tint = (c: string, pct: number, over = "var(--background)") => `color-mix(in srgb, ${c} ${pct}%, ${over})`;
+/** The map without one key. */
+function without<T>(map: Record<string, T>, id: string) {
+  const rest = { ...map };
+  delete rest[id];
+  return rest;
+}
 
 const Chevron = ({ dir }: { dir: "left" | "right" }) => (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-4">
@@ -188,7 +194,7 @@ export function EventCalendar({
   const root = useRef<HTMLElement>(null);
   const gridEl = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
+  const [{ width, height: rootH }, setSize] = useState({ width: 0, height: 0 });
   const narrow = agendaBelow > 0 && width > 0 && width < agendaBelow;
 
   /* The clock: pinned, or the real one each 30 seconds. The real one starts after mount, so the server render matches:
@@ -212,14 +218,12 @@ export function EventCalendar({
     if (viewProp === undefined) setOwnView(v);
     onViewChange?.(v);
   };
-  const opened = useRef(false);
-  useEffect(() => {
-    // Narrow on first sight and no view asked for: open on one day.
-    if (width > 0 && !opened.current) {
-      opened.current = true;
-      if (narrow && viewProp === undefined && defaultView === undefined) setOwnView("day");
-    }
-  }, [width, narrow, viewProp, defaultView]);
+  // Narrow on first sight and no view asked for: open on one day.
+  const [opened, setOpened] = useState(false);
+  if (width > 0 && !opened) {
+    setOpened(true);
+    if (narrow && viewProp === undefined && defaultView === undefined) setOwnView("day");
+  }
   // Without a date, default date or pinned clock the calendar opens on now, read after mount; until then the grid waits.
   const [ownDate, setOwnDate] = useState<Date | null>(defaultDate ?? nowProp ?? null);
   useEffect(() => {
@@ -239,8 +243,10 @@ export function EventCalendar({
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
-    setWidth(el.getBoundingClientRect().width);
-    const ro = new ResizeObserver(([entry]) => entry && setWidth(entry.contentRect.width));
+    const keep = (width: number, height: number) => setSize((s) => (s.width === width && s.height === height ? s : { width, height }));
+    const box = el.getBoundingClientRect();
+    keep(box.width, box.height);
+    const ro = new ResizeObserver(([entry]) => entry && keep(entry.contentRect.width, el.getBoundingClientRect().height));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -339,16 +345,10 @@ export function EventCalendar({
       (r) => r !== false && onEventChange !== undefined,
       () => false,
     ).then((ok) => {
-      setPending((p) => {
-        const { [ev.id]: _gone, ...rest } = p;
-        return rest;
-      });
+      setPending((p) => without(p, ev.id));
       if (ok) return say(`${ev.title} ${kind === "move" ? "moved" : "resized"}: ${describe(ev.title, next.start, next.end)}`);
       setSettling((s) => ({ ...s, [ev.id]: true }));
-      setTimeout(() => setSettling((s) => {
-        const { [ev.id]: _gone, ...rest } = s;
-        return rest;
-      }), 220);
+      setTimeout(() => setSettling((s) => without(s, ev.id)), 220);
       say(`The change was not accepted. ${describe(ev.title, ev.start, ev.end)}`);
     });
   };
@@ -652,230 +652,225 @@ export function EventCalendar({
   const selected = panel?.type === "detail" ? panel.id : undefined;
 
   /* ── Time grid ── */
-  const renderTimeGrid = () => {
-    const hours = Array.from({ length: Math.ceil(gridMinutes / 60) + (gridMinutes % 60 ? 0 : 0) }, (_, i) => i);
-    const first = dayStart(tz, days[0]!).getTime();
-    const cols = `${LABEL_W}px repeat(${days.length}, minmax(0, 1fr))`;
-    const nowCol = days.findIndex(isTodayYmd);
-    return (
-      <div className="flex min-h-0 flex-1 flex-col">
-        <div className="grid border-b border-border" style={{ gridTemplateColumns: cols }}>
-          <div />
-          {days.map((d) => {
-            const t = dayStart(tz, d);
-            const isToday = isTodayYmd(d);
-            return (
-              <div key={dayKey(d)} className="flex flex-col items-center gap-0.5 border-l border-border py-1.5">
-                <span className="text-[11.5px] font-medium text-muted-foreground">{fmtWeekday(new Date(t.getTime() + 12 * 60 * MIN), tz, locale)}</span>
-                <span className={cn("grid size-7 place-items-center rounded-full text-[13.5px] font-semibold tabular-nums", isToday && "bg-primary text-primary-foreground")} aria-label={`${fmtLong(new Date(t.getTime() + 12 * 60 * MIN), tz, locale)}${isToday ? ", today" : ""}`}>
-                  {d.d}
-                </span>
-              </div>
-            );
-          })}
-          <div className="px-2 py-1 text-right text-[11px] text-muted-foreground">all day</div>
-          {days.map((d) => (
-            <div key={dayKey(d)} className="flex min-h-7 flex-col gap-0.5 border-l border-border p-0.5">
-              {allDayOf(d).map((ev) => (
-                <button key={ev.id} type="button" data-ev={ev.id} aria-label={ev.tentative ? `${ev.title}, ${TENTATIVE}` : undefined} onClick={(e) => openDetail(ev, e.currentTarget)} className={cn("truncate rounded-[5px] px-1.5 py-0.5 text-left text-[11.5px] font-medium", ev.tentative && "border border-dashed", focusRing)} style={{ background: tint(colorOf(ev, calendars), ev.tentative ? 6 : 16), borderColor: ev.tentative ? colorOf(ev, calendars) : undefined, color: "var(--foreground)" }}>
-                  {ev.title}
-                </button>
-              ))}
+  const hours = Array.from({ length: Math.ceil(gridMinutes / 60) }, (_, i) => i);
+  const cols = `${LABEL_W}px repeat(${days.length}, minmax(0, 1fr))`;
+  const nowCol = days.findIndex(isTodayYmd);
+  const first = days[0] ? dayStart(tz, days[0]).getTime() : 0;
+  const timeGrid = days[0] && (eff === "day" || eff === "week") && (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="grid border-b border-border" style={{ gridTemplateColumns: cols }}>
+        <div />
+        {days.map((d) => {
+          const t = dayStart(tz, d);
+          const isToday = isTodayYmd(d);
+          return (
+            <div key={dayKey(d)} className="flex flex-col items-center gap-0.5 border-l border-border py-1.5">
+              <span className="text-[11.5px] font-medium text-muted-foreground">{fmtWeekday(new Date(t.getTime() + 12 * 60 * MIN), tz, locale)}</span>
+              <span className={cn("grid size-7 place-items-center rounded-full text-[13.5px] font-semibold tabular-nums", isToday && "bg-primary text-primary-foreground")} aria-label={`${fmtLong(new Date(t.getTime() + 12 * 60 * MIN), tz, locale)}${isToday ? ", today" : ""}`}>
+                {d.d}
+              </span>
             </div>
-          ))}
-        </div>
-        <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
-          <div
-            ref={gridEl}
-            role="group"
-            aria-roledescription="time grid"
-            aria-label={`${title}, time grid`}
-            aria-describedby={helpId}
-            tabIndex={0}
-            onPointerDown={onGridPointerDown}
-            onPointerMove={onGridPointerMove}
-            onPointerUp={(e) => endGesture(e)}
-            onPointerCancel={(e) => endGesture(e, true)}
-            onKeyDown={onGridKeyDown}
-            className={cn("relative grid touch-pan-y select-none outline-none", "focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring")}
-            style={{ height: gridH, gridTemplateColumns: cols }}
-          >
-            <div className="relative">
-              {hours.map((i) => (
-                <div key={i} className="absolute right-1.5 -translate-y-1/2 whitespace-nowrap text-[11px] leading-none text-muted-foreground tabular-nums" aria-hidden="true" style={{ top: (i * hourHeight) }}>
-                  {i === 0 ? "" : fmtHour(new Date(first + i * 60 * MIN), tz, locale)}
-                </div>
-              ))}
-            </div>
-            {days.map((d, col) => {
-              const dm = dayMinutes(tz, d);
-              const ds = dayStart(tz, d).getTime();
-              const placed = placeOverlaps(timed(d).map((ev) => ({ ev, start: Math.max(ev.start.getTime(), ds), end: Math.min(ev.end.getTime(), ds + dm * MIN) })));
-              return (
-                <div key={dayKey(d)} data-slotarea="" data-col={col} role="group" aria-label={fmtLong(new Date(ds + 12 * 60 * MIN), tz, locale)} className="relative border-l border-border">
-                  {hours.map((i) => (
-                    <div key={i} aria-hidden="true" className="pointer-events-none absolute inset-x-0 border-t border-border/60" style={{ top: i * hourHeight }} />
-                  ))}
-                  {dm < gridMinutes && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bg-muted/60" style={{ top: (dm * hourHeight) / 60, bottom: 0, backgroundImage: "repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--foreground) 6%, transparent) 5px 6px)" }} />}
-                  {placed.map(({ item, col: c, cols: n }) => {
-                    const ev = item.ev;
-                    const top = ((item.start - ds) / MIN) * hourHeight / 60;
-                    const h = Math.max(16, ((item.end - item.start) / MIN) * hourHeight / 60 - 1);
-                    const color = colorOf(ev, calendars);
-                    const locked = isLocked(ev);
-                    const isSel = selected === ev.id;
-                    const active = live?.id === ev.id;
-                    const tall = h >= 40;
-                    const sub = [fmtTime(ev.start, tz, locale), ev.agent].filter(Boolean).join(" · ");
-                    return (
-                      <div
-                        key={ev.id}
-                        data-ev={ev.id}
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`${ev.title}, ${[ev.kind, ev.status, ev.tentative && TENTATIVE].filter(Boolean).join(", ")}${ev.kind || ev.status || ev.tentative ? ", " : ""}${fmtLong(ev.start, tz, locale)}, ${fmtTime(ev.start, tz, locale)} to ${fmtTime(ev.end, tz, locale)}`}
-                        aria-roledescription="event"
-                        aria-pressed={lifted?.id === ev.id ? true : undefined}
-                        data-status={ev.status}
-                        onKeyDown={(e) => onEventKeyDown(e, ev)}
-                        className={cn(
-                          "group absolute overflow-hidden rounded-[7px] px-1.5 py-1 text-left text-[11.5px] leading-tight outline-none [animation:su-fade-in_120ms_var(--su-ease-out)_both] motion-reduce:[animation:none]",
-                          "transition-[background-color,color,opacity,outline-color] duration-(--su-dur-fast) ease-(--su-ease-out)",
-                          settling[ev.id] && "transition-[top,height,left,width] duration-(--su-dur) ease-(--su-ease-out) motion-reduce:transition-none",
-                          locked ? "cursor-not-allowed" : active ? "cursor-grabbing" : "cursor-grab",
-                          active && "z-20 shadow-lg",
-                          focusRing,
-                        )}
-                        style={
-                          {
-                            top,
-                            height: h,
-                            left: `calc(${(c / n) * 100}% + 2px)`,
-                            width: `calc(${100 / n}% - 4px)`,
-                            "--ec": color,
-                            background: isSel || active ? color : tint(color, ev.tentative ? 6 : 15),
-                            boxShadow: ev.tentative && !(isSel || active) ? undefined : `inset 0 0 0 1px ${tint(color, isSel || active ? 100 : 40)}`,
-                            border: ev.tentative && !(isSel || active) ? `1px dashed ${color}` : undefined,
-                            color: isSel || active ? "white" : undefined,
-                            touchAction: "none",
-                          } as CSSProperties
-                        }
-                      >
-                        {locked && <Lock className="pointer-events-none absolute top-1 right-1 size-3 text-muted-foreground opacity-0 transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) group-hover:opacity-100 group-focus-visible:opacity-100" />}
-                        {!locked && <span data-handle="top" aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 cursor-ns-resize" />}
-                        <span className={cn("flex items-start gap-1 font-medium", isSel || active ? "text-white" : "text-foreground")}>
-                          {ev.status && <StatusMark status={ev.status} className="mt-[3px]" />}
-                          <span className={cn("min-w-0", tall ? "line-clamp-2" : "truncate")}>{ev.title}</span>
-                        </span>
-                        {tall && <span className={cn("block truncate tabular-nums", isSel || active ? "text-white/85" : "text-foreground/80")}>{sub}</span>}
-                        {!locked && <span data-handle="bottom" aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1.5 cursor-ns-resize" style={{ touchAction: "none" }} />}
-                      </div>
-                    );
-                  })}
-                  {select?.col === col && <Ghost from={select.from} to={select.to} hh={hourHeight} title="" color={colorOf({ id: "", title: "", start: new Date(ds + select.from * MIN), end: new Date(ds + select.to * MIN), calendarId: calendars[0]?.id }, calendars)} label={`${fmtTime(new Date(ds + select.from * MIN), tz, locale)} - ${fmtTime(new Date(ds + select.to * MIN), tz, locale)}`} />}
-                  {panel?.type === "create" && sameDay(ymdOf(panel.draft.start, tz), d) && !panel.editing && (
-                    <Ghost
-                      from={minutesOf(panel.draft.start, d)}
-                      to={minutesOf(panel.draft.end, d)}
-                      hh={hourHeight}
-                      title={panel.draft.title || "New event"}
-                      color={colorOf({ id: "", title: "", start: panel.draft.start, end: panel.draft.end, calendarId: panel.draft.calendarId }, calendars)}
-                      label={`${fmtTime(panel.draft.start, tz, locale)} - ${fmtTime(panel.draft.end, tz, locale)}`}
-                    />
-                  )}
-                  {cursor?.col === col && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0.5 rounded-[5px] ring-2 ring-ring" style={{ top: (cursor.min * hourHeight) / 60, height: (snap * hourHeight) / 60 }} />}
-                  {nowCol === col && now && (
-                    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 z-10 h-px bg-red-500" style={{ top: (((now.getTime() - ds) / MIN) * hourHeight) / 60 }}>
-                      <span className="absolute -top-[2.5px] -left-1 size-1.5 rounded-full bg-red-500" />
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    );
-  };
-
-  /* ── Month ── */
-  const renderMonth = () => {
-    if (!anchor) return null;
-    const weeks = monthWeeks(anchor, weekStartsOn);
-    return (
-      <div>
-        <div className="grid grid-cols-7 border-b border-border">
-          {weeks[0]!.map((d) => (
-            <div key={dayKey(d)} className="py-1.5 text-center text-[11.5px] font-medium text-muted-foreground">
-              {fmtWeekday(new Date(dayStart(tz, d).getTime() + 12 * 60 * MIN), tz, locale)}
-            </div>
-          ))}
-        </div>
-        {weeks.map((week, wi) => (
-          <div key={wi} className="grid grid-cols-7">
-            {week.map((d) => {
-              const evs = anyOf(d);
-              const inMonth = d.m === anchor.m;
-              const isToday = isTodayYmd(d);
-              const limit = density === "dots" ? 99 : 3;
-              const key = dayKey(d);
-              return (
-                <div
-                  key={key}
-                  data-day={key}
-                  role="gridcell"
-                  onClick={(e) => e.target === e.currentTarget && bookDay(d, e.currentTarget)}
-                  className={cn("min-h-[92px] border-t border-l border-border p-1 first:border-l-0 [&:nth-child(7n+1)]:border-l-0", !inMonth && "bg-muted/30", hoverDay === key && "bg-muted/60")}
-                  style={{ minHeight: density === "dots" ? 64 : 92 }}
-                >
-                  <div className="flex pb-1" onClick={(e) => e.target === e.currentTarget && bookDay(d, e.currentTarget)}>
-                    <span className={cn("grid size-6 place-items-center rounded-full text-[12.5px] font-medium tabular-nums", isToday ? "bg-primary text-primary-foreground" : inMonth ? "text-foreground" : "text-muted-foreground")}>{d.d}</span>
-                  </div>
-                  {density === "dots" ? (
-                    <div className="flex flex-wrap gap-1 px-1">
-                      {evs.map((ev) => (
-                        <button key={ev.id} type="button" data-ev={ev.id} aria-label={`${ev.title}, ${ev.tentative ? `${TENTATIVE}, ` : ""}${fmtTime(ev.start, tz, locale)}`} onPointerDown={(e) => onChipPointerDown(e, ev)} onKeyDown={(e) => onChipKeyDown(e, ev)} className={cn("size-2 rounded-full", focusRing)} style={{ background: colorOf(ev, calendars) }} />
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="flex flex-col gap-0.5">
-                      {evs.slice(0, limit).map((ev) => {
-                        const color = colorOf(ev, calendars);
-                        return (
-                          <button
-                            key={ev.id}
-                            type="button"
-                            data-ev={ev.id}
-                            aria-label={`${ev.title}, ${ev.tentative ? `${TENTATIVE}, ` : ""}${ev.allDay ? "all day" : fmtTime(ev.start, tz, locale)}, ${fmtLong(ev.start, tz, locale)}`}
-                            onPointerDown={(e) => onChipPointerDown(e, ev)}
-                            onKeyDown={(e) => onChipKeyDown(e, ev)}
-                            className={cn("flex min-w-0 items-center gap-1 rounded-[5px] px-1.5 py-0.5 text-left text-[11.5px] font-medium", ev.tentative && "border border-dashed", isLocked(ev) ? "cursor-pointer" : "cursor-grab", focusRing)}
-                            style={{ background: tint(color, ev.tentative ? 6 : 16), boxShadow: ev.tentative ? undefined : `inset 0 0 0 1px ${tint(color, 40)}`, borderColor: ev.tentative ? color : undefined, touchAction: "none" }}
-                          >
-                            {ev.status && <StatusMark status={ev.status} />}
-                            <span className="min-w-0 flex-1 truncate">{ev.title}</span>
-                            {!ev.allDay && <span className="flex-none text-[11px] font-normal tabular-nums text-muted-foreground">{fmtTime(ev.start, tz, locale)}</span>}
-                          </button>
-                        );
-                      })}
-                      {evs.length > limit && (
-                        <button type="button" onClick={() => { setDate(new Date(dayStart(tz, d).getTime() + 12 * 60 * MIN)); setView("day"); }} className={cn("self-start rounded px-1.5 text-[11.5px] text-muted-foreground hover:text-foreground", focusRing)}>
-                          +{evs.length - limit} more
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+          );
+        })}
+        <div className="px-2 py-1 text-right text-[11px] text-muted-foreground">all day</div>
+        {days.map((d) => (
+          <div key={dayKey(d)} className="flex min-h-7 flex-col gap-0.5 border-l border-border p-0.5">
+            {allDayOf(d).map((ev) => (
+              <button key={ev.id} type="button" data-ev={ev.id} aria-label={ev.tentative ? `${ev.title}, ${TENTATIVE}` : undefined} onClick={(e) => openDetail(ev, e.currentTarget)} className={cn("truncate rounded-[5px] px-1.5 py-0.5 text-left text-[11.5px] font-medium", ev.tentative && "border border-dashed", focusRing)} style={{ background: tint(colorOf(ev, calendars), ev.tentative ? 6 : 16), borderColor: ev.tentative ? colorOf(ev, calendars) : undefined, color: "var(--foreground)" }}>
+                {ev.title}
+              </button>
+            ))}
           </div>
         ))}
       </div>
-    );
-  };
+      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
+        <div
+          ref={gridEl}
+          role="group"
+          aria-roledescription="time grid"
+          aria-label={`${title}, time grid`}
+          aria-describedby={helpId}
+          tabIndex={0}
+          onPointerDown={onGridPointerDown}
+          onPointerMove={onGridPointerMove}
+          onPointerUp={(e) => endGesture(e)}
+          onPointerCancel={(e) => endGesture(e, true)}
+          onKeyDown={onGridKeyDown}
+          className={cn("relative grid touch-pan-y select-none outline-none", "focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring")}
+          style={{ height: gridH, gridTemplateColumns: cols }}
+        >
+          <div className="relative">
+            {hours.map((i) => (
+              <div key={i} className="absolute right-1.5 -translate-y-1/2 whitespace-nowrap text-[11px] leading-none text-muted-foreground tabular-nums" aria-hidden="true" style={{ top: (i * hourHeight) }}>
+                {i === 0 ? "" : fmtHour(new Date(first + i * 60 * MIN), tz, locale)}
+              </div>
+            ))}
+          </div>
+          {days.map((d, col) => {
+            const dm = dayMinutes(tz, d);
+            const ds = dayStart(tz, d).getTime();
+            const placed = placeOverlaps(timed(d).map((ev) => ({ ev, start: Math.max(ev.start.getTime(), ds), end: Math.min(ev.end.getTime(), ds + dm * MIN) })));
+            return (
+              <div key={dayKey(d)} data-slotarea="" data-col={col} role="group" aria-label={fmtLong(new Date(ds + 12 * 60 * MIN), tz, locale)} className="relative border-l border-border">
+                {hours.map((i) => (
+                  <div key={i} aria-hidden="true" className="pointer-events-none absolute inset-x-0 border-t border-border/60" style={{ top: i * hourHeight }} />
+                ))}
+                {dm < gridMinutes && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bg-muted/60" style={{ top: (dm * hourHeight) / 60, bottom: 0, backgroundImage: "repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--foreground) 6%, transparent) 5px 6px)" }} />}
+                {placed.map(({ item, col: c, cols: n }) => {
+                  const ev = item.ev;
+                  const top = ((item.start - ds) / MIN) * hourHeight / 60;
+                  const h = Math.max(16, ((item.end - item.start) / MIN) * hourHeight / 60 - 1);
+                  const color = colorOf(ev, calendars);
+                  const locked = isLocked(ev);
+                  const isSel = selected === ev.id;
+                  const active = live?.id === ev.id;
+                  const tall = h >= 40;
+                  const sub = [fmtTime(ev.start, tz, locale), ev.agent].filter(Boolean).join(" · ");
+                  return (
+                    <div
+                      key={ev.id}
+                      data-ev={ev.id}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`${ev.title}, ${[ev.kind, ev.status, ev.tentative && TENTATIVE].filter(Boolean).join(", ")}${ev.kind || ev.status || ev.tentative ? ", " : ""}${fmtLong(ev.start, tz, locale)}, ${fmtTime(ev.start, tz, locale)} to ${fmtTime(ev.end, tz, locale)}`}
+                      aria-roledescription="event"
+                      aria-pressed={lifted?.id === ev.id ? true : undefined}
+                      data-status={ev.status}
+                      onKeyDown={(e) => onEventKeyDown(e, ev)}
+                      className={cn(
+                        "group absolute overflow-hidden rounded-[7px] px-1.5 py-1 text-left text-[11.5px] leading-tight outline-none [animation:su-fade-in_120ms_var(--su-ease-out)_both] motion-reduce:[animation:none]",
+                        "transition-[background-color,color,opacity,outline-color] duration-(--su-dur-fast) ease-(--su-ease-out)",
+                        settling[ev.id] && "transition-[top,height,left,width] duration-(--su-dur) ease-(--su-ease-out) motion-reduce:transition-none",
+                        locked ? "cursor-not-allowed" : active ? "cursor-grabbing" : "cursor-grab",
+                        active && "z-20 shadow-lg",
+                        focusRing,
+                      )}
+                      style={
+                        {
+                          top,
+                          height: h,
+                          left: `calc(${(c / n) * 100}% + 2px)`,
+                          width: `calc(${100 / n}% - 4px)`,
+                          "--ec": color,
+                          background: isSel || active ? color : tint(color, ev.tentative ? 6 : 15),
+                          boxShadow: ev.tentative && !(isSel || active) ? undefined : `inset 0 0 0 1px ${tint(color, isSel || active ? 100 : 40)}`,
+                          border: ev.tentative && !(isSel || active) ? `1px dashed ${color}` : undefined,
+                          color: isSel || active ? "white" : undefined,
+                          touchAction: "none",
+                        } as CSSProperties
+                      }
+                    >
+                      {locked && <Lock className="pointer-events-none absolute top-1 right-1 size-3 text-muted-foreground opacity-0 transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) group-hover:opacity-100 group-focus-visible:opacity-100" />}
+                      {!locked && <span data-handle="top" aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 cursor-ns-resize" />}
+                      <span className={cn("flex items-start gap-1 font-medium", isSel || active ? "text-white" : "text-foreground")}>
+                        {ev.status && <StatusMark status={ev.status} className="mt-[3px]" />}
+                        <span className={cn("min-w-0", tall ? "line-clamp-2" : "truncate")}>{ev.title}</span>
+                      </span>
+                      {tall && <span className={cn("block truncate tabular-nums", isSel || active ? "text-white/85" : "text-foreground/80")}>{sub}</span>}
+                      {!locked && <span data-handle="bottom" aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1.5 cursor-ns-resize" style={{ touchAction: "none" }} />}
+                    </div>
+                  );
+                })}
+                {select?.col === col && <Ghost from={select.from} to={select.to} hh={hourHeight} title="" color={colorOf({ id: "", title: "", start: new Date(ds + select.from * MIN), end: new Date(ds + select.to * MIN), calendarId: calendars[0]?.id }, calendars)} label={`${fmtTime(new Date(ds + select.from * MIN), tz, locale)} - ${fmtTime(new Date(ds + select.to * MIN), tz, locale)}`} />}
+                {panel?.type === "create" && sameDay(ymdOf(panel.draft.start, tz), d) && !panel.editing && (
+                  <Ghost
+                    from={minutesOf(panel.draft.start, d)}
+                    to={minutesOf(panel.draft.end, d)}
+                    hh={hourHeight}
+                    title={panel.draft.title || "New event"}
+                    color={colorOf({ id: "", title: "", start: panel.draft.start, end: panel.draft.end, calendarId: panel.draft.calendarId }, calendars)}
+                    label={`${fmtTime(panel.draft.start, tz, locale)} - ${fmtTime(panel.draft.end, tz, locale)}`}
+                  />
+                )}
+                {cursor?.col === col && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0.5 rounded-[5px] ring-2 ring-ring" style={{ top: (cursor.min * hourHeight) / 60, height: (snap * hourHeight) / 60 }} />}
+                {nowCol === col && now && (
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 z-10 h-px bg-red-500" style={{ top: (((now.getTime() - ds) / MIN) * hourHeight) / 60 }}>
+                    <span className="absolute -top-[2.5px] -left-1 size-1.5 rounded-full bg-red-500" />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+
+  /* ── Month ── */
+  const weeks = anchor && eff === "month" ? monthWeeks(anchor, weekStartsOn) : [];
+  const month = anchor && weeks[0] && (
+    <div>
+      <div className="grid grid-cols-7 border-b border-border">
+        {weeks[0].map((d) => (
+          <div key={dayKey(d)} className="py-1.5 text-center text-[11.5px] font-medium text-muted-foreground">
+            {fmtWeekday(new Date(dayStart(tz, d).getTime() + 12 * 60 * MIN), tz, locale)}
+          </div>
+        ))}
+      </div>
+      {weeks.map((week, wi) => (
+        <div key={wi} className="grid grid-cols-7">
+          {week.map((d) => {
+            const evs = anyOf(d);
+            const inMonth = d.m === anchor.m;
+            const isToday = isTodayYmd(d);
+            const limit = density === "dots" ? 99 : 3;
+            const key = dayKey(d);
+            return (
+              <div
+                key={key}
+                data-day={key}
+                role="gridcell"
+                onClick={(e) => e.target === e.currentTarget && bookDay(d, e.currentTarget)}
+                className={cn("min-h-[92px] border-t border-l border-border p-1 first:border-l-0 [&:nth-child(7n+1)]:border-l-0", !inMonth && "bg-muted/30", hoverDay === key && "bg-muted/60")}
+                style={{ minHeight: density === "dots" ? 64 : 92 }}
+              >
+                <div className="flex pb-1" onClick={(e) => e.target === e.currentTarget && bookDay(d, e.currentTarget)}>
+                  <span className={cn("grid size-6 place-items-center rounded-full text-[12.5px] font-medium tabular-nums", isToday ? "bg-primary text-primary-foreground" : inMonth ? "text-foreground" : "text-muted-foreground")}>{d.d}</span>
+                </div>
+                {density === "dots" ? (
+                  <div className="flex flex-wrap gap-1 px-1">
+                    {evs.map((ev) => (
+                      <button key={ev.id} type="button" data-ev={ev.id} aria-label={`${ev.title}, ${ev.tentative ? `${TENTATIVE}, ` : ""}${fmtTime(ev.start, tz, locale)}`} onPointerDown={(e) => onChipPointerDown(e, ev)} onKeyDown={(e) => onChipKeyDown(e, ev)} className={cn("size-2 rounded-full", focusRing)} style={{ background: colorOf(ev, calendars) }} />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-0.5">
+                    {evs.slice(0, limit).map((ev) => {
+                      const color = colorOf(ev, calendars);
+                      return (
+                        <button
+                          key={ev.id}
+                          type="button"
+                          data-ev={ev.id}
+                          aria-label={`${ev.title}, ${ev.tentative ? `${TENTATIVE}, ` : ""}${ev.allDay ? "all day" : fmtTime(ev.start, tz, locale)}, ${fmtLong(ev.start, tz, locale)}`}
+                          onPointerDown={(e) => onChipPointerDown(e, ev)}
+                          onKeyDown={(e) => onChipKeyDown(e, ev)}
+                          className={cn("flex min-w-0 items-center gap-1 rounded-[5px] px-1.5 py-0.5 text-left text-[11.5px] font-medium", ev.tentative && "border border-dashed", isLocked(ev) ? "cursor-pointer" : "cursor-grab", focusRing)}
+                          style={{ background: tint(color, ev.tentative ? 6 : 16), boxShadow: ev.tentative ? undefined : `inset 0 0 0 1px ${tint(color, 40)}`, borderColor: ev.tentative ? color : undefined, touchAction: "none" }}
+                        >
+                          {ev.status && <StatusMark status={ev.status} />}
+                          <span className="min-w-0 flex-1 truncate">{ev.title}</span>
+                          {!ev.allDay && <span className="flex-none text-[11px] font-normal tabular-nums text-muted-foreground">{fmtTime(ev.start, tz, locale)}</span>}
+                        </button>
+                      );
+                    })}
+                    {evs.length > limit && (
+                      <button type="button" onClick={() => { setDate(new Date(dayStart(tz, d).getTime() + 12 * 60 * MIN)); setView("day"); }} className={cn("self-start rounded px-1.5 text-[11.5px] text-muted-foreground hover:text-foreground", focusRing)}>
+                        +{evs.length - limit} more
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
 
   /* ── Agenda ── */
-  const renderAgenda = () => (
+  const agenda = anchor && eff === "agenda" && (
     <div className="min-h-0 flex-1 overflow-y-auto" style={{ maxHeight: height }}>
       {days.map((d) => {
         const evs = anyOf(d);
@@ -927,7 +922,7 @@ export function EventCalendar({
   /* ── Cards ── */
   const place = (a: DOMRect, h: number): CSSProperties => {
     const rw = width || 600;
-    const rh = root.current?.getBoundingClientRect().height ?? 600;
+    const rh = rootH || 600;
     if (narrow) return { left: 0, right: 0, bottom: 0 };
     let x = a.right + 8;
     if (x + CARD_W > rw - 4) x = a.left - CARD_W - 8;
@@ -993,7 +988,7 @@ export function EventCalendar({
       )}
 
       <div className={cn("flex flex-col overflow-hidden rounded-xl border border-border bg-background")} style={!anchor || eff === "day" || eff === "week" ? { height } : undefined} aria-busy={!anchor || undefined}>
-        {!anchor ? null : eff === "month" ? renderMonth() : eff === "agenda" ? renderAgenda() : renderTimeGrid()}
+        {timeGrid || month || agenda || null}
       </div>
 
       <p id={helpId} className="sr-only">

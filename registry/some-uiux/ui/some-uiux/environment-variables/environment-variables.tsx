@@ -128,10 +128,12 @@ export function EnvironmentVariables({
 
   // Masks come back after the timeout and when the tab is hidden.
   const hide = useRef(() => {});
-  hide.current = () => {
-    setShown(new Set());
-    if (all) setAll(false);
-  };
+  useEffect(() => {
+    hide.current = () => {
+      setShown(new Set());
+      if (all) setAll(false);
+    };
+  });
   useEffect(() => {
     if (!anyShown) return;
     const onVis = () => document.visibilityState === "hidden" && hide.current();

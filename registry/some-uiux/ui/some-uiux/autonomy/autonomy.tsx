@@ -89,8 +89,13 @@ export function AutonomyDial({ value, defaultValue = "risky", onValueChange, too
   const [own, setOwn] = useState<AutonomyLevel>(defaultValue);
   const level = value ?? own;
   const [overrides, setOverrides] = useState<Record<string, ToolAutonomy>>(() => Object.fromEntries(tools.map((t) => [t.id, t.autonomy ?? "inherit"])));
+  // Other tools, or other settings for them, replace what was picked here.
   const seed = tools.map((t) => `${t.id}:${t.autonomy ?? "inherit"}`).join("|");
-  useEffect(() => setOverrides(Object.fromEntries(tools.map((t) => [t.id, t.autonomy ?? "inherit"]))), [seed]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [shownSeed, setShownSeed] = useState(seed);
+  if (seed !== shownSeed) {
+    setShownSeed(seed);
+    setOverrides(Object.fromEntries(tools.map((t) => [t.id, t.autonomy ?? "inherit"])));
+  }
   const text = (l: AutonomyLevel) => ({ ...DEFAULT_COPY[l], ...copy?.[l] });
   const asking = tools.filter((t) => asksFirst(level, t.risk, overrides[t.id])).length;
   const summary = tools.length === 0 ? "" : asking === tools.length ? (tools.length === 1 ? "The tool asks first" : "Every tool asks first") : asking === 0 ? "No tool asks first" : `${asking} of ${tools.length} tools ask first`;
@@ -208,8 +213,11 @@ export function PermissionRequest({ agent, tool, command, cwd, reason, risk, ris
   const done = decision !== undefined ? decision : own;
   const id = useId();
   const card = useRef<HTMLDivElement>(null);
+  // Read by the buttons and the keys, also from the page-wide listener that outlives a render.
   const live = useRef({ scope, done, scopes, onDecide });
-  live.current = { scope, done, scopes, onDecide };
+  useEffect(() => {
+    live.current = { scope, done, scopes, onDecide };
+  });
   const decide = (d: PermissionDecision) => {
     const s = live.current;
     if (s.done) return;

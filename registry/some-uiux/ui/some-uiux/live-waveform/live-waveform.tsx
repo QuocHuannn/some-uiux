@@ -112,7 +112,9 @@ export function LiveWaveform({
 
   // Latest values for the loop, without restarting it on every pushed level.
   const src = useRef({ node, level, simulate, sensitivity, seed });
-  src.current = { node, level, simulate, sensitivity, seed };
+  useEffect(() => {
+    src.current = { node, level, simulate, sensitivity, seed };
+  });
   const data = useRef({ history: [] as number[], bars: [] as number[], shown: [] as number[], t: 0, wasActive: false });
 
   useEffect(() => {

@@ -118,6 +118,7 @@ export function DeployRun({ title, meta, steps, logs = [], status, fix, agent = 
   const [tick, setTick] = useState<number | null>(null);
   useEffect(() => {
     if (nowProp !== undefined) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
     setTick(Date.now());
     if (status !== "running") return;
     const t = setInterval(() => setTick(Date.now()), 1000);

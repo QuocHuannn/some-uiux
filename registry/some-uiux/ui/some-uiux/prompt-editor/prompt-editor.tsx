@@ -3,12 +3,12 @@
 
 import { EditorContent, Extension, Node, nodeInputRule, useEditor, type Editor, type UseEditorOptions } from "@tiptap/react";
 import { Markdown } from "@tiptap/markdown";
-import { Plugin, PluginKey, Selection } from "@tiptap/pm/state";
+import { Plugin, PluginKey, Selection, type EditorState } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import Placeholder from "@tiptap/extension-placeholder";
 import { Suggestion } from "@tiptap/suggestion";
 import StarterKit from "@tiptap/starter-kit";
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type DependencyList } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type DependencyList } from "react";
 import { createPortal } from "react-dom";
 import { Kbd } from "@/components/ui/some-uiux/kbd";
 import { cn } from "@/lib/some-uiux/utils";
@@ -63,24 +63,40 @@ const remainingGhost = (anchor: string, suggestion: string, value: string): stri
   return full.slice(value.length) || null;
 };
 
-interface GhostOptions {
-  get: () => string | null;
-  accept: (text: string, kind: AcceptKind) => void;
-  dismiss: () => void;
+const textOf = (editor: Editor) => editor.getText({ blockSeparator: "\n\n" });
+
+/** What the ghost needs from the component, kept in the editor's state. */
+interface GhostState {
+  suggestion: string | null;
+  /** The text the suggestion continues. */
+  anchor: string;
+  accept?: (text: string, kind: AcceptKind) => void;
+  dismiss?: () => void;
 }
-const ghostKey = new PluginKey("promptGhost");
-const Ghost = Extension.create<GhostOptions>({
+const ghostKey = new PluginKey<GhostState>("promptGhost");
+const setGhost = (editor: Editor, patch: Partial<GhostState>) => editor.view.dispatch(editor.state.tr.setMeta(ghostKey, patch));
+const Ghost = Extension.create({
   name: "promptGhost",
-  addOptions: () => ({ get: () => null, accept: () => {}, dismiss: () => {} }),
   addProseMirrorPlugins() {
-    const o = this.options;
-    const atEnd = (state: { selection: Selection; doc: Parameters<typeof Selection.atEnd>[0] }) => state.selection.empty && state.selection.from === Selection.atEnd(state.doc).from;
+    const editor = this.editor;
+    const ghostOf = (state: EditorState) => {
+      const s = ghostKey.getState(state);
+      return s?.suggestion ? remainingGhost(s.anchor, s.suggestion, textOf(editor)) : null;
+    };
+    const atEnd = (state: EditorState) => state.selection.empty && state.selection.from === Selection.atEnd(state.doc).from;
     return [
-      new Plugin({
+      new Plugin<GhostState>({
         key: ghostKey,
+        state: {
+          init: () => ({ suggestion: null, anchor: "" }),
+          apply: (tr, prev) => {
+            const patch: Partial<GhostState> | undefined = tr.getMeta(ghostKey);
+            return patch ? { ...prev, ...patch } : prev;
+          },
+        },
         props: {
           decorations(state) {
-            const g = o.get();
+            const g = ghostOf(state);
             if (!g || !atEnd(state)) return null;
             const pos = state.selection.from;
             return DecorationSet.create(state.doc, [
@@ -98,23 +114,23 @@ const Ghost = Extension.create<GhostOptions>({
             ]);
           },
           handleKeyDown(view, e) {
-            const g = o.get();
+            const g = ghostOf(view.state);
             if (!g || !atEnd(view.state) || !view.editable) return false;
             if (e.key === "Tab" && !e.shiftKey) {
               e.preventDefault();
               view.dispatch(view.state.tr.insertText(g));
-              o.accept(g, "all");
+              ghostKey.getState(view.state)?.accept?.(g, "all");
               return true;
             }
             if ((e.metaKey || e.ctrlKey) && e.key === "ArrowRight") {
               e.preventDefault();
               const w = nextWord(g);
               view.dispatch(view.state.tr.insertText(w));
-              o.accept(w, "word");
+              ghostKey.getState(view.state)?.accept?.(w, "word");
               return true;
             }
             if (e.key === "Escape") {
-              o.dismiss();
+              ghostKey.getState(view.state)?.dismiss?.();
               return true;
             }
             return false;
@@ -128,14 +144,14 @@ const Ghost = Extension.create<GhostOptions>({
 /* ── The {{variable}} chip ── */
 
 const NAME = "[A-Za-z_][\\w-]*";
-const varsKey = new PluginKey("promptVars");
-const PromptVariable = Node.create<{ known: () => string[] }>({
+/** The names you define, kept in the editor's state. */
+const varsKey = new PluginKey<string[]>("promptVars");
+const PromptVariable = Node.create({
   name: "promptVariable",
   group: "inline",
   inline: true,
   atom: true,
   selectable: true,
-  addOptions: () => ({ known: () => [] }),
   addAttributes: () => ({ name: { default: "" } }),
   parseHTML: () => [{ tag: "span[data-variable]", getAttrs: (el) => ({ name: (el as HTMLElement).getAttribute("data-variable") ?? "" }) }],
   renderHTML: ({ node }) => ["span", { "data-variable": node.attrs.name, class: "su-prompt-var", contenteditable: "false" }, `{{${node.attrs.name}}}`],
@@ -156,14 +172,17 @@ const PromptVariable = Node.create<{ known: () => string[] }>({
     return [nodeInputRule({ find: new RegExp(`\\{\\{(${NAME})\\}\\}$`), type: this.type, getAttributes: (m) => ({ name: m[1] }) })];
   },
   addProseMirrorPlugins() {
-    const known = this.options.known;
     return [
-      new Plugin({
+      new Plugin<string[]>({
         key: varsKey,
+        state: {
+          init: () => [],
+          apply: (tr, prev) => tr.getMeta(varsKey) ?? prev,
+        },
         props: {
           decorations(state) {
-            const list = known();
-            if (!list.length) return null;
+            const list = varsKey.getState(state);
+            if (!list?.length) return null;
             const out: Decoration[] = [];
             state.doc.descendants((node, pos) => {
               if (node.type.name === "promptVariable" && !list.includes(node.attrs.name)) out.push(Decoration.node(pos, pos + node.nodeSize, { "data-unknown": "", title: `No value named ${node.attrs.name}` }));
@@ -214,38 +233,18 @@ export function PromptEditor({
   const hintId = `${uid}-hint`;
   const listId = `${uid}-vars`;
   const [md, setMd] = useState(value ?? defaultValue);
-  const [plain, setPlain] = useState("");
   const [popup, setPopup] = useState<Popup | null>(null);
-  const [closing, setClosing] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const [announce, setAnnounce] = useState("");
 
-  // Latest props for the editor's long-lived extensions.
-  const live = useRef({ variables, suggestion, onChange, onAccept, onDismiss, anchor: "" });
-  live.current.variables = variables;
-  live.current.suggestion = suggestion;
-  live.current.onChange = onChange;
-  live.current.onAccept = onAccept;
-  live.current.onDismiss = onDismiss;
   const lastMd = useRef(value ?? defaultValue);
-  const popupRef = useRef<Popup | null>(null);
-  popupRef.current = popup;
-  useEffect(() => setMounted(true), []);
 
   const extensions = useMemo(
     () => [
       StarterKit.configure({ underline: false, link: { openOnClick: false, autolink: false, protocols: ["http", "https", "mailto"] } }),
       Markdown,
-      Placeholder.configure({ placeholder: () => live.current.variables.length ? placeholder : placeholder }),
-      PromptVariable.configure({ known: () => live.current.variables }),
-      Ghost.configure({
-        get: () => {
-          const s = live.current.suggestion;
-          return s ? remainingGhost(live.current.anchor, s, currentText.current()) : null;
-        },
-        accept: (t, k) => live.current.onAccept?.(t, k),
-        dismiss: () => live.current.onDismiss?.(),
-      }),
+      Placeholder.configure({ placeholder }),
+      PromptVariable,
+      Ghost,
       Extension.create({
         name: "promptVariableSuggestion",
         addProseMirrorPlugins() {
@@ -256,23 +255,27 @@ export function PromptEditor({
               char: "{{",
               allowSpaces: false,
               allowedPrefixes: null,
-              items: ({ query }) => {
+              items: ({ query, editor }) => {
                 const q = query.toLowerCase();
-                return live.current.variables.filter((v) => v.toLowerCase().includes(q));
+                return (varsKey.getState(editor.state) ?? []).filter((v) => v.toLowerCase().includes(q));
               },
               command: ({ editor, range, props }) => {
                 editor.chain().focus().insertContentAt(range, { type: "promptVariable", attrs: { name: props } }).run();
               },
               render: () => {
                 let index = 0;
+                let open: Popup | null = null;
+                const draw = (next: Popup | null) => {
+                  open = next;
+                  setPopup(next);
+                };
                 const show = (p: { items: string[]; clientRect?: (() => DOMRect | null) | null; command: (x: string) => void }) => {
                   if (!p.items.length) {
-                    setPopup(null);
+                    draw(null);
                     return;
                   }
                   index = Math.min(index, p.items.length - 1);
-                  setClosing(false);
-                  setPopup({ items: p.items, index, rect: p.clientRect?.() ?? null, pick: p.command });
+                  draw({ items: p.items, index, rect: p.clientRect?.() ?? null, pick: p.command });
                 };
                 return {
                   onStart: (p) => {
@@ -280,17 +283,16 @@ export function PromptEditor({
                     show(p);
                   },
                   onUpdate: (p) => show(p),
-                  onExit: () => setPopup(null),
+                  onExit: () => draw(null),
                   onKeyDown: ({ event }) => {
-                    const cur = popupRef.current;
-                    if (!cur) return false;
+                    if (!open) return false;
                     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-                      index = (index + (event.key === "ArrowDown" ? 1 : cur.items.length - 1)) % cur.items.length;
-                      setPopup({ ...cur, index });
+                      index = (index + (event.key === "ArrowDown" ? 1 : open.items.length - 1)) % open.items.length;
+                      draw({ ...open, index });
                       return true;
                     }
                     if (event.key === "Enter" || event.key === "Tab") {
-                      cur.pick(cur.items[index]);
+                      open.pick(open.items[index]);
                       return true;
                     }
                     return false;
@@ -302,20 +304,8 @@ export function PromptEditor({
         },
       }),
     ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [placeholder],
   );
-
-  const currentText = useRef<() => string>(() => "");
-  const emit = useCallback((ed: Editor) => {
-    const markdown = ed.getMarkdown();
-    const text = ed.getText({ blockSeparator: "\n\n" });
-    lastMd.current = markdown;
-    setMd(markdown);
-    setPlain(text);
-    const details: PromptDetails = { text, html: sanitizeHtml(ed.getHTML()), tokens: estimateTokens(markdown), variables: variablesIn(text) };
-    live.current.onChange?.(markdown, details);
-  }, []);
 
   const editor = useClientEditor({
     extensions,
@@ -332,13 +322,15 @@ export function PromptEditor({
         return !!t && !e.clipboardData?.getData("text/html") && /^\s*javascript:/i.test(t);
       },
     },
-    onCreate: ({ editor: ed }) => {
-      setMd(ed.getMarkdown());
-      setPlain(ed.getText({ blockSeparator: "\n\n" }));
+    onCreate: ({ editor: ed }) => setMd(ed.getMarkdown()),
+    onUpdate: ({ editor: ed }) => {
+      const markdown = ed.getMarkdown();
+      const text = textOf(ed);
+      lastMd.current = markdown;
+      setMd(markdown);
+      onChange?.(markdown, { text, html: sanitizeHtml(ed.getHTML()), tokens: estimateTokens(markdown), variables: variablesIn(text) });
     },
-    onUpdate: ({ editor: ed }) => emit(ed),
   });
-  currentText.current = () => editor?.getText({ blockSeparator: "\n\n" }) ?? "";
 
   // Controlled value.
   useEffect(() => {
@@ -346,25 +338,22 @@ export function PromptEditor({
     lastMd.current = value;
     editor.commands.setContent(value, { contentType: "markdown", emitUpdate: false });
     setMd(editor.getMarkdown());
-    setPlain(editor.getText({ blockSeparator: "\n\n" }));
   }, [editor, value]);
   useEffect(() => {
     editor?.setEditable(!readOnly);
   }, [editor, readOnly]);
 
-  // A new suggestion anchors at the text it continues.
-  useEffect(() => {
-    live.current.anchor = currentText.current();
-    if (suggestion) setAnnounce(`Suggestion: ${suggestion.trim()}. Press Tab to accept, Control or Command plus Right Arrow to accept a word, Escape to dismiss.`);
-    else if (loading) setAnnounce("Loading a suggestion.");
-    else setAnnounce("");
-    editor?.view.dispatch(editor.state.tr.setMeta(ghostKey, true));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [suggestion, loading, editor]);
-  // Chips re-check their names when the list changes; the ghost shrinks as the text follows it.
-  useEffect(() => {
-    editor?.view.dispatch(editor.state.tr.setMeta(varsKey, true));
+  // Chips re-check their names when the list changes, before the paint: no name shows up as unknown for a frame.
+  useLayoutEffect(() => {
+    editor?.view.dispatch(editor.state.tr.setMeta(varsKey, variables));
   }, [editor, variables]);
+  // A new suggestion anchors at the text it continues; the ghost shrinks as the text follows it.
+  useEffect(() => {
+    if (editor) setGhost(editor, { suggestion, anchor: textOf(editor) });
+  }, [suggestion, loading, editor]);
+  useEffect(() => {
+    if (editor) setGhost(editor, { accept: onAccept, dismiss: onDismiss });
+  }, [editor, onAccept, onDismiss]);
   useEffect(() => {
     if (!editor) return;
     editor.setOptions({
@@ -384,33 +373,27 @@ export function PromptEditor({
 
   // The variable list fades out in about 80ms.
   const [shown, setShown] = useState<Popup | null>(null);
+  if (popup && popup !== shown) setShown(popup);
   useEffect(() => {
-    if (popup) {
-      setShown(popup);
-      return;
-    }
-    if (!shown) return;
-    setClosing(true);
-    const t = setTimeout(() => {
-      setShown(null);
-      setClosing(false);
-    }, 80);
+    if (popup || !shown) return;
+    const t = setTimeout(() => setShown(null), 80);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [popup]);
+  }, [popup, shown]);
 
-  // Tokens count the markdown; the ghost remainder.
+  // Tokens count the markdown.
   const tokens = estimateTokens(md);
   const level = tokenLevel(tokens, contextLimit);
   const left = contextLimit ? contextLimit - tokens : null;
-  useEffect(() => {
-    if (level === "over") setAnnounce(`Over the context limit by ${formatNumber(tokens - (contextLimit ?? 0))} tokens.`);
-    else if (level === "warn") setAnnounce(`About ${formatNumber(left ?? 0)} tokens left.`);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [level]);
-  void plain;
 
-  const ghost = !readOnly && suggestion ? remainingGhost(live.current.anchor, suggestion, plain) : null;
+  // What changed is announced. The editor arrives after mount, so a suggestion there from the start is announced then.
+  const [told, setTold] = useState({ editor, suggestion, loading, level });
+  if (told.editor !== editor || told.suggestion !== suggestion || told.loading !== loading || told.level !== level) {
+    setTold({ editor, suggestion, loading, level });
+    if (told.level !== level && level === "over") setAnnounce(`Over the context limit by ${formatNumber(tokens - (contextLimit ?? 0))} tokens.`);
+    else if (told.level !== level && level === "warn") setAnnounce(`About ${formatNumber(left ?? 0)} tokens left.`);
+    else if (told.editor !== editor || told.suggestion !== suggestion || told.loading !== loading)
+      setAnnounce(suggestion ? `Suggestion: ${suggestion.trim()}. Press Tab to accept, Control or Command plus Right Arrow to accept a word, Escape to dismiss.` : loading ? "Loading a suggestion." : "");
+  }
   const hint = readOnly ? (
     "Read only"
   ) : suggestion ? (
@@ -424,7 +407,6 @@ export function PromptEditor({
       Type <code className="font-mono">{"{{"}</code> to insert a variable
     </>
   );
-  void ghost;
 
   const rect = shown?.rect;
   return (
@@ -458,15 +440,14 @@ export function PromptEditor({
       <span className="sr-only" role="status" aria-live="polite">
         {announce}
       </span>
-      {mounted &&
-        shown &&
+      {shown &&
         rect &&
         createPortal(
           <div
             id={listId}
             role="listbox"
             aria-label="Variables"
-            data-state={closing ? "closed" : "open"}
+            data-state={popup ? "open" : "closed"}
             style={{ position: "fixed", left: rect.left, top: rect.bottom + 4, zIndex: 60 }}
             className="min-w-44 max-w-72 p-1 rounded-xl bg-popover text-[13px] text-popover-foreground shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_12%,transparent),0_12px_32px_-12px_rgb(0_0_0/0.3),0_2px_6px_rgb(0_0_0/0.06)] transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) starting:opacity-0 data-[state=closed]:pointer-events-none data-[state=closed]:opacity-0 data-[state=closed]:duration-[calc(var(--su-dur-fast)*.67)] motion-reduce:transition-none"
           >

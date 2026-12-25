@@ -88,7 +88,11 @@ export function detectConflicts(touches: FileTouch[], files: string[]): Conflict
             if (!o) continue;
             lo = Math.min(lo, o[0]);
             hi = Math.max(hi, o[1]);
-            for (const id of [x.agent, y.agent]) if (!group.has(id)) (group.add(id), (grew = true));
+            for (const id of [x.agent, y.agent]) {
+              if (group.has(id)) continue;
+              group.add(id);
+              grew = true;
+            }
           }
       }
       if (group.size < 2) continue;

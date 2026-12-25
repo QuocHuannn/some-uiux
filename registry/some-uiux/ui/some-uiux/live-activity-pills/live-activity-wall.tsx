@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { ContextStripPill, DotMatrixBudgetPill, HealthRingPill, QuotaTrackPill, RegionMatrixPill, RunTimerPill, ThroughputWavePill } from "./live-activity-pills";
 
@@ -82,17 +82,17 @@ function DefaultColumns(): ReactNode[][] {
   ];
 }
 
-/** True while the user asks for reduced motion; false on the server and the first client render. */
+const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeReduced(on: () => void) {
+  const mq = window.matchMedia(REDUCED_QUERY);
+  mq.addEventListener("change", on);
+  return () => mq.removeEventListener("change", on);
+}
+
+/** True while the user asks for reduced motion; false on the server and while hydrating. */
 function useReducedMotion() {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(mq.matches);
-    const on = () => setReduced(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  return reduced;
+  return useSyncExternalStore(subscribeReduced, () => window.matchMedia(REDUCED_QUERY).matches, () => false);
 }
 
 /**

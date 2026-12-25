@@ -3,11 +3,11 @@
    sparkline, output tokens and cost on odometers, and Details: a phase ribbon and a token table with prices. With no props
    it plays three sample calls once it is on screen. */
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Sparkline } from "@/components/ui/some-uiux/chart/sparkline";
 import { modelIcon } from "@/lib/some-uiux/icons/model-icons";
-import { Fold, MotionStyle, Odometer, prefersReducedMotion, usePlay } from "@/lib/some-uiux/motion";
+import { Fold, MotionStyle, Odometer, usePlay } from "@/lib/some-uiux/motion";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 
 export type ResponseStatus = "waiting" | "streaming" | "done" | "stopped" | "failed";
@@ -121,16 +121,23 @@ const SAMPLES: ResponseSample[] = [
   { ...RESPONSE_SAMPLE, outcome: "failed", cutAt: 1600, error: "Connection reset by the provider" },
 ];
 
+/** The first sample call, finished. */
+const SETTLED = sampleAt(RESPONSE_SAMPLE, 1e9);
+
+const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
+function subscribeReduced(on: () => void) {
+  const mq = window.matchMedia(REDUCED_QUERY);
+  mq.addEventListener("change", on);
+  return () => mq.removeEventListener("change", on);
+}
+
 /** Plays the three sample calls in turn, once, after the strip comes on screen. Reduced motion: the first, settled. */
 function useSampleRuns(on: boolean, el: React.RefObject<HTMLElement | null>) {
+  const reduced = useSyncExternalStore(subscribeReduced, () => window.matchMedia(REDUCED_QUERY).matches, () => false);
   const [frame, setFrame] = useState(() => sampleAt(SAMPLES[0], 0));
   useEffect(() => {
     const node = el.current;
-    if (!on || !node) return;
-    if (prefersReducedMotion()) {
-      setFrame(sampleAt(SAMPLES[0], 1e9));
-      return;
-    }
+    if (!on || !node || reduced) return;
     let timer = 0;
     let started = false;
     const run = (i: number) => {
@@ -156,8 +163,8 @@ function useSampleRuns(on: boolean, el: React.RefObject<HTMLElement | null>) {
       io.disconnect();
       window.clearTimeout(timer);
     };
-  }, [on, el]);
-  return frame;
+  }, [on, el, reduced]);
+  return on && reduced ? SETTLED : frame;
 }
 
 /* ── Glyphs ── */

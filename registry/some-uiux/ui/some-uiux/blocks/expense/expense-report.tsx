@@ -150,7 +150,7 @@ export function ExpenseReport({
   };
 
   const decide = (a: Approval, d: ApprovalDecision) => {
-    setDecision({ approval: { ...a, decision: d, decidedAt: Date.now() } });
+    setDecision({ approval: answered(a, d) });
     setStatus(d === "approved" ? "approved" : "denied");
     onDecision?.({ decision: d, approved: kept, returned: out, total: approved });
   };
@@ -358,6 +358,9 @@ export function ExpenseReport({
     </section>
   );
 }
+
+/** The approval with the manager's answer and the time it was given. */
+const answered = (a: Approval, decision: ApprovalDecision): Approval => ({ ...a, decision, decidedAt: Date.now() });
 
 /** The sentence of a flag: how far over the limit, or why a receipt is needed. */
 function flagText(flag: ReportFlag, policy: ReportPolicy, fmt: (n: number) => string, fmt0: (n: number) => string): string {

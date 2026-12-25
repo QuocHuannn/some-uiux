@@ -56,7 +56,10 @@ export function useAnswerSubmit<A extends unknown[]>({
   const busy = useRef(false);
   const alive = useRef(true);
   const latest = useRef({ onSubmit, controlled: submitted !== undefined, done, disabled });
-  latest.current = { onSubmit, controlled: submitted !== undefined, done, disabled };
+  // In a layout effect: by the time a card on screen shows its receipt, a second click is already dropped.
+  useLayoutEffect(() => {
+    latest.current = { onSubmit, controlled: submitted !== undefined, done, disabled };
+  });
   useEffect(() => {
     alive.current = true;
     return () => {

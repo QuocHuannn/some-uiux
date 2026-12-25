@@ -9,7 +9,7 @@
  * line items, customer, shipping address and timeline, with Mark paid, Mark fulfilled and Refund (confirmed in a
  * dialog). Every change lands in the table at once and can be undone.
  */
-import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { useId, useMemo, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/some-uiux/avatar";
 import { Badge } from "@/components/ui/some-uiux/badge";
 import { Button } from "@/components/ui/some-uiux/button";
@@ -232,12 +232,14 @@ export function OrderSheet({ order, open, onOpenChange, customers, products, cus
 
   // A different order starts clean.
   const orderId = order?.id;
-  useEffect(() => {
+  const [shownId, setShownId] = useState(orderId);
+  if (orderId !== shownId) {
+    setShownId(orderId);
     setNotice(null);
     setConfirm(false);
     setReason(REASONS[0]);
     setRestock(true);
-  }, [orderId]);
+  }
 
   if (!order) return <Sheet open={false} onOpenChange={onOpenChange} label="Order" />;
   const c = customers.get(order.customerId);

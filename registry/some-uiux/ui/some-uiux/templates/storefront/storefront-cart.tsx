@@ -7,7 +7,7 @@
  * The cart drawer: progress to free shipping, each line with its quantity and a remove that leaves an Undo in
  * place, a discount code, the totals and Checkout. Empty, it offers to keep shopping.
  */
-import { useEffect, useId, useState, type SubmitEvent } from "react";
+import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Empty } from "@/components/ui/some-uiux/empty";
 import { Input } from "@/components/ui/some-uiux/input";
@@ -44,12 +44,12 @@ export function CartDrawer({ open, onOpenChange, lines, onQuantity, onRemove, on
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // After Remove focus goes to that line's Undo; after Undo, to the line's Remove. Both are found once rendered.
-  const [focusTo, setFocusTo] = useState<string | null>(null);
+  const focusTo = useRef<string | null>(null);
   useEffect(() => {
-    if (!focusTo) return;
-    document.querySelector<HTMLElement>(`[data-cart-focus="${CSS.escape(`${uid}${focusTo}`)}"]`)?.focus();
-    setFocusTo(null);
-  }, [focusTo, uid]);
+    if (!focusTo.current) return;
+    document.querySelector<HTMLElement>(`[data-cart-focus="${CSS.escape(`${uid}${focusTo.current}`)}"]`)?.focus();
+    focusTo.current = null;
+  });
   const t = cartTotals(lines, code);
   const toFree = Math.max(0, FREE_SHIPPING - (t.subtotal - t.discount));
   const progress = Math.min(1, (t.subtotal - t.discount) / FREE_SHIPPING);
@@ -69,13 +69,13 @@ export function CartDrawer({ open, onOpenChange, lines, onQuantity, onRemove, on
     if (index < 0) return;
     setRemoved((r) => [...r.filter((x) => x.line.key !== key), { line: lines[index], index }]);
     onRemove(key);
-    setFocusTo(`undo:${key}`);
+    focusTo.current = `undo:${key}`;
   };
 
   const undo = (r: Removed) => {
     setRemoved((all) => all.filter((x) => x !== r));
     onRestore(r.line, r.index);
-    setFocusTo(`remove:${r.line.key}`);
+    focusTo.current = `remove:${r.line.key}`;
   };
 
   const apply = (e: SubmitEvent) => {

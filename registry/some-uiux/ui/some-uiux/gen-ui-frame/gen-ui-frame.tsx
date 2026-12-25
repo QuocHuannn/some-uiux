@@ -280,23 +280,24 @@ export function GenUiFrame({
 
   const initial = useMemo(() => defaults(result.tree), [result.tree]);
   const [edits, setEdits] = useState<Record<string, unknown>>({});
+  // A new document (the spec restarted) forgets what was typed.
+  const source = typeof spec === "string" ? spec : "";
+  const [sawText, setSawText] = useState(source);
+  if (source !== sawText) {
+    setSawText(source);
+    if (typeof spec === "string" && !source.startsWith(sawText)) setEdits({});
+  }
   const values = useMemo(() => ({ ...initial, ...edits }), [initial, edits]);
   const lastValues = useRef<Record<string, unknown> | null>(null);
   const notify = useRef(onValuesChange);
-  notify.current = onValuesChange;
+  useEffect(() => {
+    notify.current = onValuesChange;
+  });
   useEffect(() => {
     if (lastValues.current && sameValues(lastValues.current, values)) return;
     lastValues.current = values;
     if (Object.keys(values).length) notify.current?.(values);
   }, [values]);
-
-  // A new document (the spec restarted) forgets what was typed.
-  const sawText = useRef("");
-  useEffect(() => {
-    const s = typeof spec === "string" ? spec : "";
-    if (typeof spec === "string" && (s.length < sawText.current.length || !s.startsWith(sawText.current))) setEdits({});
-    sawText.current = s;
-  }, [spec]);
 
   const setValue = useCallback((name: string, v: unknown) => setEdits((e) => ({ ...e, [name]: v })), []);
   const fire = useCallback(

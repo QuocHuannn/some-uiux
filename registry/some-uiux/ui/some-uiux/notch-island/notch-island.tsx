@@ -53,16 +53,30 @@ export function NotchElapsed({ startedAt, running = true, endedAt, now }: { star
 
 /** A check that draws once when `done` turns true. */
 export function NotchCheck({ done, className }: { done: boolean; className?: string }) {
-  const was = useRef(done);
-  const play = done && !was.current;
-  useEffect(() => {
-    was.current = done;
-  }, [done]);
+  const [was, setWas] = useState(done);
+  const [play, setPlay] = useState(false);
+  if (done !== was) {
+    setWas(done);
+    setPlay(done);
+  }
   return (
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={cn("size-4", className)}>
       <path d="m3.5 8.5 3 3 6-7" pathLength={1} strokeDasharray="1" strokeDashoffset={done ? 0 : 1} style={{ transition: play || !done ? `stroke-dashoffset ${MOTION.base}ms cubic-bezier(.22,1,.36,1)` : undefined }} />
     </svg>
   );
+}
+
+interface Box {
+  w: number;
+  h: number;
+}
+
+const sameBox = (a: Box, b: Box) => Object.is(a.w, b.w) && Object.is(a.h, b.h);
+
+/** The first of the two moves to `to`: growing takes the width first, closing the height. One move when only one side changes. */
+function firstMove(from: Box, to: Box, reduced: boolean): Box {
+  if (reduced || (from.w === 0 && from.h === 0) || from.w === to.w || from.h === to.h) return to;
+  return to.h > from.h ? { w: to.w, h: from.h } : { w: from.w, h: to.h };
 }
 
 /** Natural size of a node, kept current. */
@@ -121,27 +135,20 @@ export function NotchIsland({ shape = "notch", state: stateProp, defaultState = 
   const peekW = Math.min(maxW, Math.max(island ? wide : Math.max(compactW, expW), P.w + 2 * inset));
   const target = state === "expanded" ? { w: expW, h: top + ear + B.h } : state === "peek" ? { w: peekW, h: top + ear + P.h } : { w: compactW, h: top + ear };
 
-  // Width moves first, then height, as one change; closing plays it backwards.
-  const [box, setBox] = useState(target);
-  const boxRef = useRef(box);
-  boxRef.current = box;
   // A hook, not a media query read during render: the server cannot know it, so the first render must match the server's.
   const reduced = useReducedMotion();
+  // Width moves first, then height, as one change; closing plays it backwards.
+  const [box, setBox] = useState<Box>(target);
+  const [goal, setGoal] = useState<Box>(target);
+  if (!sameBox(goal, target)) {
+    setGoal(target);
+    setBox(firstMove(box, target, reduced));
+  }
   useEffect(() => {
-    const cur = boxRef.current;
-    if (cur.w === target.w && cur.h === target.h) return;
-    if (reduced || (cur.w === 0 && cur.h === 0)) return setBox(target);
-    if (cur.h === target.h || (cur.w === target.w)) return setBox(target);
-    if (target.h > cur.h) {
-      setBox({ w: target.w, h: cur.h });
-      const t = setTimeout(() => setBox(target), MS);
-      return () => clearTimeout(t);
-    }
-    setBox({ w: cur.w, h: target.h });
-    const t = setTimeout(() => setBox(target), MS);
+    if (sameBox(box, goal)) return;
+    const t = setTimeout(() => setBox(goal), MS);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [target.w, target.h]);
+  }, [box, goal]);
 
   const showPeek = state === "peek";
   const showPanel = state === "expanded";

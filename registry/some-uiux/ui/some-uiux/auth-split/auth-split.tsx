@@ -75,6 +75,7 @@ function SidePanel({ media, quote, visual, compact }: Pick<AuthSplitProps, "medi
     <div className="relative isolate flex size-full min-h-full flex-col justify-end overflow-hidden bg-muted">
       {media && (
         <>
+          {/* eslint-disable-next-line @next/next/no-img-element -- the kit is framework-neutral; a Next app can pass an optimized URL */}
           <img
             src={media.src}
             alt={media.alt ?? ""}
@@ -84,6 +85,7 @@ function SidePanel({ media, quote, visual, compact }: Pick<AuthSplitProps, "medi
             className={cn("absolute inset-0 -z-10 size-full object-cover", media.srcDark && "dark:hidden")}
           />
           {media.srcDark && (
+            // eslint-disable-next-line @next/next/no-img-element -- the kit is framework-neutral; a Next app can pass an optimized URL
             <img
               src={media.srcDark}
               alt={media.alt ?? ""}

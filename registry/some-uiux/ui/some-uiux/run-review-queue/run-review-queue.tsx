@@ -106,9 +106,7 @@ export function RunReviewQueue({ runs, reviews: controlled, defaultReviews, onRe
   const cases = useMemo(() => toEvalCases(runs, reviews, labels), [runs, reviews, labels]);
 
   // The run list changed under the selection: keep a valid one.
-  useEffect(() => {
-    if (runs.length && !runs.some((r) => r.id === activeId)) setActiveId(runs[0]!.id);
-  }, [runs, activeId]);
+  if (runs.length && !runs.some((r) => r.id === activeId)) setActiveId(runs[0]!.id);
 
   const rowId = (id: string) => `${uid}-r-${id}`;
 

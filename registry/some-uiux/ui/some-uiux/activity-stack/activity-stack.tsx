@@ -44,7 +44,7 @@ const Spin = () => (
 );
 
 /** A plain background operation: an import, a sync, an export. */
-export function OperationActivity({ title, message, state, progress, error, actions, onDismiss, onCancel, finished, startedAt, finishedAt, defaultExpanded, ...rest }: OperationActivityProps) {
+export function OperationActivity({ title, message, state, progress, error, actions, onDismiss, onCancel, startedAt, finishedAt, defaultExpanded, ...rest }: OperationActivityProps) {
   // The fallback start and end are read after mount: new Date() while rendering would not match the server HTML.
   const over = state === "done" || state === "failed" || state === "cancelled";
   const [mountedAt, setMountedAt] = useState<Date | null>(null);
@@ -217,13 +217,13 @@ export function ActivityStack({ items, max = 3, expandedId: expandedProp, defaul
   const rows = useMotionList([...shown], (i) => i.id);
 
   // Dismiss timers: one clock, each finished item accumulates time except while held.
-  const held = useRef(false);
   const [hold, setHold] = useState(false);
-  held.current = hold;
   const spent = useRef(new Map<string, number>());
   const fired = useRef(new Set<string>());
-  const latest = useRef({ items, expandedId, dismissAfterMs, onDismiss, pauseOnInteract });
-  latest.current = { items, expandedId, dismissAfterMs, onDismiss, pauseOnInteract };
+  const latest = useRef({ items, expandedId, dismissAfterMs, onDismiss, pauseOnInteract, hold });
+  useEffect(() => {
+    latest.current = { items, expandedId, dismissAfterMs, onDismiss, pauseOnInteract, hold };
+  });
   useEffect(() => {
     const STEP = 200;
     const t = setInterval(() => {
@@ -238,7 +238,7 @@ export function ActivityStack({ items, max = 3, expandedId: expandedProp, defaul
         }
         live.add(it.id);
         if (fired.current.has(it.id)) continue;
-        if (c.pauseOnInteract && (held.current || c.expandedId === it.id)) continue;
+        if (c.pauseOnInteract && (c.hold || c.expandedId === it.id)) continue;
         const next = (spent.current.get(it.id) ?? 0) + STEP;
         spent.current.set(it.id, next);
         if (next >= c.dismissAfterMs) {

@@ -109,8 +109,11 @@ export function BarVisualizer({
   const node = analyser ?? own;
   const n = Math.max(1, Math.floor(barCount));
 
+  // Latest values for the loop, without restarting it on every pushed level.
   const src = useRef({ node, bands, level, simulate, mirror });
-  src.current = { node, bands, level, simulate, mirror };
+  useEffect(() => {
+    src.current = { node, bands, level, simulate, mirror };
+  });
   const heights = useRef<number[]>([]);
   const since = useRef({ state, at: 0 });
 

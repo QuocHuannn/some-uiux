@@ -170,6 +170,7 @@ export function SessionsDevices({
   // Read the clock after mount, never during render, so server and client markup match.
   const [mountedAt, setMountedAt] = useState<number | null>(null);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
     if (nowProp === undefined) setMountedAt(Date.now());
   }, [nowProp]);
   const now = nowProp ?? mountedAt;

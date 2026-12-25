@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="issue-composer" type="ui" title="Issue Composer" description="A New issue dialog that keeps up with you: a large title, a rich description, a row of property pills, acceptance criteria, a kept draft, Create more and Cmd or Ctrl + Enter. Also a compact form for a popover." */
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type Ref } from "react";
+import { useEffect, useId, useImperativeHandle, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type Ref } from "react";
 import { Dialog } from "@/components/ui/some-uiux/dialog";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Kbd } from "@/components/ui/some-uiux/kbd";
@@ -240,7 +240,8 @@ export function IssueComposerForm({
   const pill = compact ? "sm" : "md";
 
   // Grow the title with its text.
-  const own = useRef<HTMLTextAreaElement | null>(null);
+  const own = useRef<HTMLTextAreaElement>(null);
+  useImperativeHandle<HTMLTextAreaElement | null, HTMLTextAreaElement | null>(titleRef, () => own.current, []);
   useEffect(() => {
     const t = own.current;
     if (!t) return;
@@ -284,11 +285,7 @@ export function IssueComposerForm({
       <textarea
         id={`${uid}-title`}
         data-autofocus
-        ref={(el) => {
-          own.current = el;
-          if (typeof titleRef === "function") titleRef(el);
-          else if (titleRef) titleRef.current = el;
-        }}
+        ref={own}
         rows={1}
         value={value.title}
         readOnly={busy}
@@ -431,15 +428,26 @@ export function IssueComposer({
     setResetKey((k) => k + 1);
   };
 
-  // Bring a kept draft back on open; a fresh one otherwise.
+  // Each opening starts without the last one's messages.
+  const [shown, setShown] = useState({ open: false, draftKey });
+  if (shown.open !== open || shown.draftKey !== draftKey) {
+    setShown({ open, draftKey });
+    if (open) {
+      setError(null);
+      setConfirm(false);
+      setNote("");
+    }
+  }
+
+  // Bring a kept draft back on open; a fresh one otherwise. Set at once, not later: a parent that fills the draft in when
+  // it opens the dialog does so in its own effect, which runs after this one and has the last word.
   useEffect(() => {
     if (!open) return;
-    setError(null);
-    setConfirm(false);
-    setNote("");
-    const kept = draftKey ? readDraft(draftKey) : null;
-    setRestored(!!kept && hasContent(kept));
-    if (kept && hasContent(kept)) reset(kept);
+    const stored = draftKey ? readDraft(draftKey) : null;
+    const kept = stored && hasContent(stored) ? stored : null;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the kept draft is read from storage after mount so the server render matches
+    setRestored(!!kept);
+    if (kept) reset(kept);
     else if (!hasContent(draft)) reset(emptyDraft(defaultValue));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, draftKey]);

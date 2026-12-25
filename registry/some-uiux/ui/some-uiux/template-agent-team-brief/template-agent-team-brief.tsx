@@ -357,7 +357,9 @@ export function TemplateAgentTeamBrief({
     onDecide?.(current, c);
   };
   const chooseRef = useRef(choose);
-  chooseRef.current = choose;
+  useEffect(() => {
+    chooseRef.current = choose;
+  });
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return;

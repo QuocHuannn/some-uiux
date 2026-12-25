@@ -171,8 +171,7 @@ export function applyChanges(items: GanttItem[], changes: GanttChange[] | undefi
   return items.map((i) => {
     const c = byId.get(i.id);
     if (!c) return i;
-    const { id: _id, ...rest } = c;
-    return { ...i, ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined)) };
+    return { ...i, ...Object.fromEntries(Object.entries(c).filter(([, v]) => v !== undefined)) };
   });
 }
 

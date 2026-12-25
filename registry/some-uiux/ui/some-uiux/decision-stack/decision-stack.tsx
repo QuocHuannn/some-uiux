@@ -605,35 +605,32 @@ export function DecisionStack({ decisions, onDecide, total: totalProp, title = "
   const [otherOpen, setOtherOpen] = useState(false);
   // The card that just left fades out while the next one rises.
   const [leaving, setLeaving] = useState<{ d: Decision; pos: number } | null>(null);
-  const prev = useRef<{ d: Decision; pos: number } | null>(top ? { d: top, pos } : null);
-  const first = useRef(true);
-  const initialId = useRef(top?.id);
-
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      prev.current = top ? { d: top, pos } : null;
-      return;
-    }
-    const was = prev.current;
-    if (was && was.d.id !== top?.id) {
-      setLeaving(was);
-      setOtherOpen(false);
-      setPressed(null);
-      const t = setTimeout(() => setLeaving(null), 120);
-      setSaid(top ? `Decision ${pos} of ${total}: ${top.title}` : "All decisions made.");
-      prev.current = top ? { d: top, pos } : null;
-      return () => clearTimeout(t);
-    }
-    prev.current = top ? { d: top, pos } : null;
-  }, [top, pos, total]);
+  const [shown, setShown] = useState(top ? { d: top, pos } : null);
+  const [initialId] = useState(top?.id);
 
   // A pending save says what it is doing.
+  const saving = top?.pending && pressed ? (typeof pressed === "string" ? PENDING_TEXT[pressed] : "Sending your answer…") : null;
+  const [wasSaving, setWasSaving] = useState<string | null>(null);
+  if (saving !== wasSaving) {
+    setWasSaving(saving);
+    if (saving) setSaid(saving);
+  }
+
+  // A new card on top: the old one leaves, and the new one is read out.
+  if (shown?.d !== top || (shown && shown.pos !== pos)) {
+    setShown(top ? { d: top, pos } : null);
+    if (shown && shown.d.id !== top?.id) {
+      setLeaving(shown);
+      setOtherOpen(false);
+      setPressed(null);
+      setSaid(top ? `Decision ${pos} of ${total}: ${top.title}` : "All decisions made.");
+    }
+  }
   useEffect(() => {
-    if (!top?.pending || !pressed) return;
-    if (typeof pressed === "string") setSaid(PENDING_TEXT[pressed]);
-    else setSaid("Sending your answer…");
-  }, [top?.pending, pressed]);
+    if (!leaving) return;
+    const t = setTimeout(() => setLeaving(null), 120);
+    return () => clearTimeout(t);
+  }, [leaving]);
 
   const next = () => {
     setHeld(null);
@@ -760,8 +757,8 @@ export function DecisionStack({ decisions, onDecide, total: totalProp, title = "
                   <Card d={leaving.d} pos={leaving.pos} total={total} noLater={noLater} onChoose={() => {}} ghost />
                 </div>
               )}
-              <div key={top.id} className={cn(top.id !== initialId.current && "motion-safe:animate-[su-rise_var(--su-dur)_var(--su-ease-out)_both]")}>
-                <div className={cn(top.id !== initialId.current && "motion-safe:animate-[su-fade-in_var(--su-dur)_var(--su-ease-out)_both]")}>
+              <div key={top.id} className={cn(top.id !== initialId && "motion-safe:animate-[su-rise_var(--su-dur)_var(--su-ease-out)_both]")}>
+                <div className={cn(top.id !== initialId && "motion-safe:animate-[su-fade-in_var(--su-dur)_var(--su-ease-out)_both]")}>
                   <Card
                     d={top}
                     pos={pos}

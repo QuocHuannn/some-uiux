@@ -9,7 +9,7 @@
  * Runs. Everything reads a fixed clock, so nothing ticks on first render; Deploy plays the run on a virtual clock, and
  * under reduced motion or `?still=1` it lands at once. All copy lives in CONFIG; light and dark go through paletteCss.
  */
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { cn, focusRing, paletteCss, type PaletteVars } from "@/lib/some-uiux/utils";
 import { createAgentRun, useAgentSnapshot, type AgentRun } from "@/lib/some-uiux/run";
 import type { Actor, Approval } from "@/lib/some-uiux/types";
@@ -110,12 +110,13 @@ const PALETTE_CSS = paletteCss("platform-landing", LIGHT, DARK);
 const PRICE = { input: 3, cached: 0.3, output: 15 };
 const ATLAS: Actor = { id: "refund-agent", type: "agent", label: "refund-agent", model: "Atlas 5" } as Actor;
 
-/** Still for shots and reduced motion: `?still=1` or prefers-reduced-motion. Read after mount so SSR matches. */
-function useStill() {
-  const [still, setStill] = useState(false);
-  useEffect(() => setStill(wantsStill()), []);
-  return still;
-}
+const onMotionChange = (cb: () => void) => {
+  const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  mq?.addEventListener("change", cb);
+  return () => mq?.removeEventListener("change", cb);
+};
+/** Still for shots and reduced motion: `?still=1` or prefers-reduced-motion. False on the server and while hydrating, so the HTML matches. */
+const useStill = () => useSyncExternalStore(onMotionChange, wantsStill, () => false);
 
 function Mark({ name }: { name: string }) {
   return (
@@ -178,6 +179,7 @@ export function PlatformLandingTemplate({ brand = CONFIG.brand, theme = "auto", 
   const [base, setBase] = useState(T0);
   useEffect(() => {
     const b = Date.now() - 40_000;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
     setBase(b);
     run.emit(runEvents(b));
   }, [run]);

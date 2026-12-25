@@ -103,6 +103,19 @@ const TIP =
   "pointer-events-none absolute left-0 top-0 z-20 w-max min-w-52 max-w-80 rounded-xl border border-border bg-popover px-3 py-2 text-[12.5px] text-popover-foreground shadow-md transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) motion-reduce:transition-none";
 const ease = (t: number) => 1 - (1 - t) ** 3;
 
+/** Eases one range into another over 360 ms and hands `draw` each step. Returns what stops it. */
+function glide([a0, b0]: [number, number], [a1, b1]: [number, number], draw: (view: [number, number]) => void) {
+  const t0 = performance.now();
+  const tick = (now: number) => {
+    // The first frame's time can be just before t0.
+    const k = ease(Math.max(0, Math.min(1, (now - t0) / 360)));
+    draw([a0 + (a1 - a0) * k, b0 + (b1 - b0) * k]);
+    if (k < 1) id = requestAnimationFrame(tick);
+  };
+  let id = requestAnimationFrame(tick);
+  return () => cancelAnimationFrame(id);
+}
+
 /** A flame graph. One tab stop: arrow keys walk the frames, Enter zooms in, Escape hides the tooltip and then zooms out. */
 export function FlameGraph({
   root,
@@ -121,13 +134,12 @@ export function FlameGraph({
   const uid = useId();
   const box = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
-  const raf = useRef(0);
+  const stopZoom = useRef<(() => void) | null>(null);
   const [width, setWidth] = useState(0);
   const { frames, depth: maxDepth } = useMemo(() => flameFrames(root), [root]);
   const rootTotal = frames[0]?.total ?? 0;
   const [focusId, setFocusId] = useState(0);
   const [view, setView] = useState<[number, number]>([0, rootTotal || 1]);
-  const viewRef = useRef(view);
   const [hover, setHover] = useState<number | null>(null);
   const [keyed, setKeyed] = useState<number | null>(null);
   const [hidden, setHidden] = useState(false);
@@ -145,7 +157,7 @@ export function FlameGraph({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  useEffect(() => () => cancelAnimationFrame(raf.current), []);
+  useEffect(() => () => stopZoom.current?.(), []);
 
   // A new profile resets the zoom.
   const [seen, setSeen] = useState(root);
@@ -153,7 +165,6 @@ export function FlameGraph({
     setSeen(root);
     setFocusId(0);
     setView([0, rootTotal || 1]);
-    viewRef.current = [0, rootTotal || 1];
     setKeyed(null);
     setHover(null);
   }
@@ -162,20 +173,9 @@ export function FlameGraph({
     const f = frames[id];
     if (!f) return;
     setFocusId(id);
-    cancelAnimationFrame(raf.current);
-    const [a0, b0] = viewRef.current;
-    const done = (v: [number, number]) => {
-      viewRef.current = v;
-      setView(v);
-    };
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return done([f.x0, f.x1]);
-    const t0 = performance.now();
-    const tick = (now: number) => {
-      const k = ease(Math.min(1, (now - t0) / 360));
-      done([a0 + (f.x0 - a0) * k, b0 + (f.x1 - b0) * k]);
-      if (k < 1) raf.current = requestAnimationFrame(tick);
-    };
-    raf.current = requestAnimationFrame(tick);
+    stopZoom.current?.();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setView([f.x0, f.x1]);
+    else stopZoom.current = glide(view, [f.x0, f.x1], setView);
   };
 
   const modules = useMemo(() => {

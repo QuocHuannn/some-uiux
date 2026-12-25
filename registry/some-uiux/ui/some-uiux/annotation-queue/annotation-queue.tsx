@@ -132,9 +132,14 @@ export function AnnotationQueue({ items, criteria, annotations: controlled, defa
   // The line the digit keys go to: the one with focus, else the first without a value.
   const active = (activeKey && scorable.find((c) => c.key === activeKey)) || scorable.find((c) => !isSet(values, c.key)) || scorable[0];
 
+  // Another item starts at its top, with the marker on its first line without a value.
+  const [markedFor, setMarkedFor] = useState(item?.id);
+  if (markedFor !== item?.id) {
+    setMarkedFor(item?.id);
+    setActiveKey(null);
+  }
   useEffect(() => {
     contentRef.current?.scrollTo?.({ top: 0 });
-    setActiveKey(null);
   }, [item?.id]);
 
   const patch = (change: Annotation) => {
@@ -576,14 +581,17 @@ function PushDialog({ open, onClose, datasets, progress, current, onPush }: { op
   const [dataset, setDataset] = useState(datasets[0]?.id ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    if (!open) return;
-    setScope(progress.done ? "done" : annotated ? "annotated" : "current");
-    setError(null);
-    setBusy(false);
+  // Null, so a dialog that starts open sets its scope too.
+  const [wasOpen, setWasOpen] = useState<boolean | null>(null);
+  if (open !== wasOpen) {
+    setWasOpen(open);
     // Only when the dialog opens: the counts are read once, then the person decides.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+    if (open) {
+      setScope(progress.done ? "done" : annotated ? "annotated" : "current");
+      setError(null);
+      setBusy(false);
+    }
+  }
   const count = scope === "done" ? progress.done : scope === "annotated" ? annotated : current ? 1 : 0;
   const go = async () => {
     if (!count || !dataset || busy) return;

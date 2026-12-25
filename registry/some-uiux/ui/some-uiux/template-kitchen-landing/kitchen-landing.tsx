@@ -10,7 +10,7 @@
  * darkens with the room. Nothing plays on first render; under reduced motion and `?still=1` the leaves hold, the rail
  * and the closing words stop, and timers show without counting.
  */
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { cn, paletteCss, type PaletteVars } from "@/lib/some-uiux/utils";
 import { SiteHeader } from "@/components/ui/some-uiux/blocks/site/site-header";
 import { wantsStill } from "@/components/ui/some-uiux/blocks/marketing/device-frame";
@@ -929,6 +929,14 @@ function Swap({ words, still }: { words: string[]; still: boolean }) {
 
 /* ── The page ── */
 
+const onMotionChange = (cb: () => void) => {
+  const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  mq?.addEventListener("change", cb);
+  return () => mq?.removeEventListener("change", cb);
+};
+/** Still for shots and reduced motion: `?still=1` or prefers-reduced-motion. False on the server and while hydrating, so the HTML matches. */
+const useStill = () => useSyncExternalStore(onMotionChange, wantsStill, () => false);
+
 export interface KitchenLandingTemplateProps {
   /** Product name in the header, the chat, the order and the footer. Default CONFIG.brand ("Simmer"). */
   brand?: string;
@@ -942,8 +950,7 @@ export function KitchenLandingTemplate({ brand = CONFIG.brand, theme = "auto", c
   const [prepDone, setPrepDone] = useState<number[]>([0]);
   const [tier, setTier] = useState(CONFIG.price.tiers[0].id);
   const [moved, setMoved] = useState(false);
-  const [still, setStill] = useState(false);
-  useEffect(() => setStill(wantsStill()), []);
+  const still = useStill();
   const anim = moved && !still;
   const r = planFor(have, CONFIG.recipes);
   const toggle = (i: Ingredient) => {

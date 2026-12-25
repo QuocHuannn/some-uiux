@@ -12,7 +12,7 @@
  * - A blocked agent is a button over its bubble and figure; it opens the approval as a dialog (floor) or under the
  *   floor (hero).
  */
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { ApprovalPrompt } from "@/components/ui/some-uiux/approval-prompt/approval-prompt";
 import { MotionStyle, SwapText, prefersReducedMotion } from "@/lib/some-uiux/motion";
 import { cn } from "@/lib/some-uiux/utils";
@@ -122,6 +122,17 @@ interface Walk {
   to: Placement;
 }
 
+/** Where an agent is at `t` on the walking clock: on its way, else where it rests. */
+function posAt(walk: Walk | undefined, rest: Placement | undefined, t: number): (Placement & { phase: number; walking: boolean }) | undefined {
+  if (!walk || t >= walk.end) return rest && { ...rest, phase: 0, walking: false };
+  const e = t - walk.t0;
+  const first = along(walk.line, 0);
+  if (e < TURN) return { x: first.pt[0], y: first.pt[1], facing: first.facing, pose: "stand", sitting: false, phase: 0, walking: true };
+  const s = walkDistance(e - TURN, walk.line.length, SPEED, RAMP);
+  const { pt, facing } = along(walk.line, s);
+  return { x: pt[0], y: pt[1], facing, pose: walk.to.pose === "carry" ? "carry" : "walk", sitting: false, phase: (s / STRIDE) * Math.PI * 2, walking: true };
+}
+
 const sameSpot = (a: Placement, b: Placement) => Math.hypot(a.x - b.x, a.y - b.y) < 0.05 && a.facing === b.facing && a.pose === b.pose;
 
 /** The latest event of each agent. */
@@ -164,67 +175,47 @@ export function AgentOffice({ rooms: roomsProp = DEMO_ROOMS, agents: agentsProp 
   }, [office, labels.approvalDesk]);
 
   /* ------------------------------------------------------------------------------------------------ walking */
-  const walks = useRef(new Map<string, Walk>());
-  const shown = useRef<{ office: unknown; at: Map<string, Placement> } | null>(null);
+  // The walking clock, in ms: it runs only while somebody walks.
   const [now, setNow] = useState(0);
-  const raf = useRef(0);
-  const posAt = (id: string, t: number): (Placement & { phase: number; walking: boolean }) | undefined => {
-    const w = walks.current.get(id);
-    const r = rest.get(id);
-    if (!w || t >= w.end) return r && { ...r, phase: 0, walking: false };
-    const e = t - w.t0;
-    const first = along(w.line, 0);
-    if (e < TURN) return { x: first.pt[0], y: first.pt[1], facing: first.facing, pose: "stand", sitting: false, phase: 0, walking: true };
-    const s = walkDistance(e - TURN, w.line.length, SPEED, RAMP);
-    const { pt, facing } = along(w.line, s);
-    return { x: pt[0], y: pt[1], facing, pose: w.to.pose === "carry" ? "carry" : "walk", sitting: false, phase: (s / STRIDE) * Math.PI * 2, walking: true };
-  };
-  const posRef = useRef(posAt);
-  useLayoutEffect(() => {
-    posRef.current = posAt;
-  });
-  useLayoutEffect(() => {
-    const prev = shown.current;
-    shown.current = { office, at: rest };
-    if (!prev || prev.office !== office || prev.at === rest) {
-      if (prev && prev.office !== office) walks.current.clear();
-      return;
+  const [shown, setShown] = useState<{ office: unknown; at: Map<string, Placement>; walks: Map<string, Walk> }>(() => ({ office, at: rest, walks: new Map() }));
+  if (shown.office !== office || shown.at !== rest) {
+    const walks = new Map<string, Walk>();
+    // Another floor plan or reduced motion: everyone is where they belong at once.
+    if (shown.office === office && !prefersReducedMotion()) {
+      for (const [id, to] of rest) {
+        const from = shown.at.get(id);
+        const walk = shown.walks.get(id);
+        const under = walk && now < walk.end ? walk : undefined;
+        if (under) walks.set(id, under);
+        if (!from || sameSpot(from, to)) continue;
+        // From where it is: mid-walk if it was walking, else where it rested.
+        const cur = posAt(under, from, now) ?? from;
+        const start: Pt = [cur.x, cur.y];
+        if (Math.hypot(start[0] - to.x, start[1] - to.y) < 0.05) continue;
+        const line = polyline(roundCorners(route(office.grid, start, [to.x, to.y]), 0.6));
+        walks.set(id, { line, t0: now, end: now + TURN + line.length / SPEED + RAMP, to });
+      }
     }
-    if (prefersReducedMotion()) {
-      walks.current.clear();
-      return;
-    }
-    const t = performance.now();
-    let started = false;
-    for (const [id, to] of rest) {
-      const from = prev.at.get(id);
-      if (!from || sameSpot(from, to)) continue;
-      // From where it is: mid-walk if it was walking, else where it rested.
-      const w = walks.current.get(id);
-      const cur = (w && t < w.end && posRef.current(id, t)) || from;
-      const start: Pt = [cur.x, cur.y];
-      if (Math.hypot(start[0] - to.x, start[1] - to.y) < 0.05) continue;
-      const line = polyline(roundCorners(route(office.grid, start, [to.x, to.y]), 0.6));
-      walks.current.set(id, { line, t0: t, end: t + TURN + line.length / SPEED + RAMP, to });
-      started = true;
-    }
-    for (const id of [...walks.current.keys()]) if (!rest.has(id)) walks.current.delete(id);
-    if (!started) return;
-    setNow(t);
+    setShown({ office, at: rest, walks });
+  }
+  const walking = [...shown.walks.values()].some((w) => now < w.end);
+  useEffect(() => {
+    if (!walking) return;
+    let last = performance.now();
     const tick = (time: number) => {
-      for (const [id, w] of walks.current) if (time >= w.end) walks.current.delete(id);
-      setNow(time);
-      raf.current = walks.current.size ? requestAnimationFrame(tick) : 0;
+      const dt = Math.max(0, time - last);
+      last = time;
+      setNow((t) => t + dt);
+      raf = requestAnimationFrame(tick);
     };
-    cancelAnimationFrame(raf.current);
-    raf.current = requestAnimationFrame(tick);
-  }, [office, rest]);
-  useEffect(() => () => cancelAnimationFrame(raf.current), []);
+    let raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [walking]);
 
   /* ------------------------------------------------------------------------------------------------ figures */
   const live = new Map<string, Placement & { phase: number; walking: boolean }>();
   for (const a of agents) {
-    const p = walks.current.size ? posAt(a.id, now) : rest.get(a.id) && { ...rest.get(a.id)!, phase: 0, walking: false };
+    const p = posAt(shown.walks.get(a.id), rest.get(a.id), now);
     if (p) live.set(a.id, p);
   }
   const groups: { key: string; boxes: Box[] }[] = [];
@@ -296,7 +287,7 @@ export function AgentOffice({ rooms: roomsProp = DEMO_ROOMS, agents: agentsProp 
   const [open, setOpen] = useState<string | null>(null);
   const heroOpen = variant === "hero" ? (blocked.find((a) => a.id === open) ?? blocked[0]) : undefined;
   const dialogAgent = variant === "floor" ? blocked.find((a) => a.id === open) : undefined;
-  const opener = useRef<HTMLElement | null>(null);
+  const [opener, setOpener] = useState<HTMLElement | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   // Read after mount so the server render matches; the approval prompt's own clock starts in the same commit.
   const [mountedAt, setMountedAt] = useState<number | null>(null);
@@ -308,12 +299,10 @@ export function AgentOffice({ rooms: roomsProp = DEMO_ROOMS, agents: agentsProp 
     if (dialogAgent) dialogRef.current?.focus();
   }, [dialogAgent]);
   // A request decided elsewhere (or its agent gone) closes the dialog.
-  useEffect(() => {
-    if (open && !blocked.some((a) => a.id === open) && variant === "floor") setOpen(null);
-  }, [open, blocked, variant]);
+  if (open && variant === "floor" && !dialogAgent) setOpen(null);
   const close = () => {
     setOpen(null);
-    opener.current?.focus();
+    opener?.focus();
   };
   const controls = (a: OfficeAgent): ApprovalControls => ({
     approve: () => {
@@ -342,7 +331,7 @@ export function AgentOffice({ rooms: roomsProp = DEMO_ROOMS, agents: agentsProp 
     );
   };
   const review = (a: OfficeAgent, el: HTMLElement) => {
-    opener.current = el;
+    setOpener(el);
     setOpen((o) => (variant === "floor" && o === a.id ? null : a.id));
   };
   const expanded = (a: OfficeAgent) => (variant === "hero" ? heroOpen?.id === a.id : dialogAgent?.id === a.id);

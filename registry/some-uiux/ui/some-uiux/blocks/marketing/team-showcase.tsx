@@ -47,7 +47,12 @@ function Chevron({ open }: { open?: boolean }) {
 function Portrait({ m, className }: { m: TeamMember; className?: string }) {
   return (
     <div className={cn("relative grid place-items-center overflow-hidden bg-muted font-semibold text-muted-foreground", className)}>
-      {m.avatar ? <img src={m.avatar} alt="" loading="lazy" decoding="async" className="size-full object-cover" /> : <span aria-hidden="true">{initials(m.name)}</span>}
+      {m.avatar ? (
+        // eslint-disable-next-line @next/next/no-img-element -- the kit is framework-neutral; a Next app can pass an optimized URL
+        <img src={m.avatar} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+      ) : (
+        <span aria-hidden="true">{initials(m.name)}</span>
+      )}
     </div>
   );
 }

@@ -64,7 +64,8 @@ export function QuoteReply({ children, actions = DEFAULT_QUOTE_ACTIONS, onAction
   const contentRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const [spot, setSpot] = useState<Spot | null>(null);
-  const [barSize, setBarSize] = useState<{ w: number; h: number } | null>(null);
+  /** The toolbar's size and the width of the message's box. */
+  const [fit, setFit] = useState<{ w: number; h: number; room: number } | null>(null);
   const dismissed = useRef<string | null>(null);
   const id = useId();
 
@@ -108,10 +109,18 @@ export function QuoteReply({ children, actions = DEFAULT_QUOTE_ACTIONS, onAction
   // Measure the toolbar so it can be kept inside the message's box.
   useLayoutEffect(() => {
     const el = barRef.current;
-    if (!spot || !el) return;
-    const w = el.offsetWidth;
-    const h = el.offsetHeight;
-    setBarSize((s) => (s && s.w === w && s.h === h ? s : { w, h }));
+    const root = rootRef.current;
+    if (!spot || !el || !root) return;
+    const measure = () => {
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      const room = root.clientWidth;
+      setFit((s) => (s && s.w === w && s.h === h && s.room === room ? s : { w, h, room }));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(root);
+    return () => ro.disconnect();
   }, [spot]);
 
   // Where focus was before it entered the toolbar, to give it back when the toolbar goes away.
@@ -156,9 +165,8 @@ export function QuoteReply({ children, actions = DEFAULT_QUOTE_ACTIONS, onAction
     return () => document.removeEventListener("keydown", onKey);
   });
 
-  const width = rootRef.current?.clientWidth ?? 0;
-  const left = spot && barSize ? Math.min(Math.max(spot.x - barSize.w / 2, 0), Math.max(0, width - barSize.w)) : 0;
-  const top = spot && barSize ? (spot.below ? spot.y : spot.y - barSize.h) : 0;
+  const left = spot && fit ? Math.min(Math.max(spot.x - fit.w / 2, 0), Math.max(0, fit.room - fit.w)) : 0;
+  const top = spot && fit ? (spot.below ? spot.y : spot.y - fit.h) : 0;
 
   return (
     <div ref={rootRef} data-slot="quote-reply" className={cn("relative", className)}>
@@ -180,7 +188,7 @@ export function QuoteReply({ children, actions = DEFAULT_QUOTE_ACTIONS, onAction
           }}
           // Keep the selection: a press on the toolbar must not collapse it.
           onMouseDown={(e) => e.preventDefault()}
-          style={{ left, top, visibility: barSize ? undefined : "hidden" }}
+          style={{ left, top, visibility: fit ? undefined : "hidden" }}
           className={cn(
             "absolute z-20 flex items-center gap-0.5 rounded-xl bg-popover p-1 text-popover-foreground",
             "shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_12%,transparent),0_12px_32px_-12px_rgb(0_0_0/0.3),0_2px_6px_rgb(0_0_0/0.06)]",

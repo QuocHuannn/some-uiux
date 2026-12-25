@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="computer-use-viewer" type="ui" title="Computer use viewer" description="Watch an agent work a browser or a desktop: a frame per step with its pointer and clicks, an action log, pause, take over, and approval before a risky step." */
 
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { ApprovalPrompt } from "@/components/ui/some-uiux/approval-prompt/approval-prompt";
 import { Button } from "@/components/ui/some-uiux/button";
 import { CodeBlock } from "@/components/ui/some-uiux/code-block/code-block";
@@ -153,6 +153,15 @@ function StepList({ actions, index, pendingId, onPick }: { actions: ViewerAction
   );
 }
 
+/** The pointer sits where the last step with a position put it. */
+function pointAt(actions: ViewerAction[], index: number): { x: number; y: number; kind: ViewerActionKind } | undefined {
+  for (let i = index; i >= 0; i--) {
+    const a = actions[i];
+    if (a && a.x !== undefined && a.y !== undefined) return { x: a.x, y: a.y, kind: i === index ? a.kind : "move" };
+  }
+  return undefined;
+}
+
 /** Watch an agent work a browser or a desktop: a frame per step, its pointer, an action log, pause, take over and approval. */
 export function ComputerUseViewer({
   frames,
@@ -197,14 +206,7 @@ export function ComputerUseViewer({
 
   const action = actions[index];
   const frame = frames.find((f) => f.id === action?.frame) ?? frames[0];
-  // The pointer sits where the last step with a position put it.
-  const point = useMemo(() => {
-    for (let i = index; i >= 0; i--) {
-      const a = actions[i];
-      if (a && a.x !== undefined && a.y !== undefined) return { x: a.x, y: a.y, kind: i === index ? a.kind : ("move" as const) };
-    }
-    return undefined;
-  }, [actions, index]);
+  const point = pointAt(actions, index);
   const pending = action?.risk === "high" && action.approval ? approvals?.find((a) => a.id === action.approval && !a.decision) : undefined;
   const dimmed = !!pending;
 

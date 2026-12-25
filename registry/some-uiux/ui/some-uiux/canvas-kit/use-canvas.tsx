@@ -44,7 +44,9 @@ export function usePanZoom(ref: RefObject<HTMLElement | null>, { view, setView, 
   const last = useRef<{ dist: number; cx: number; cy: number } | null>(null);
   const [panning, setPanning] = useState(false);
   const optsRef = useRef({ enabled, minK, maxK });
-  optsRef.current = { enabled, minK, maxK };
+  useEffect(() => {
+    optsRef.current = { enabled, minK, maxK };
+  });
 
   useEffect(() => {
     const el = ref.current;
@@ -163,14 +165,14 @@ export function ZoomControls({ view, onZoom, onFit, className, minK, maxK }: { v
   );
 }
 
-/** Persist a number under a storage key (the divider between canvas and inspector). */
+/** Persist a number under a storage key (the divider between canvas and inspector). Read after mount, so the server render matches. */
 export function useStoredNumber(key: string | undefined, initial: number): [number, (n: number) => void] {
   const [n, setN] = useState(initial);
   useEffect(() => {
     if (!key) return;
     try {
       const v = Number(window.localStorage.getItem(key));
-      if (Number.isFinite(v) && v > 0) setN(v);
+      if (Number.isFinite(v) && v > 0) queueMicrotask(() => setN(v));
     } catch {
       /* storage unavailable */
     }

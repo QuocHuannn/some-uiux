@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -34,19 +34,21 @@ export interface MicAmplitude {
   error: string | null;
 }
 
+const MIC_OFF: MicAmplitude = { amplitude: 0, active: false, error: null };
+const MIC_MISSING: MicAmplitude = { amplitude: 0, active: false, error: "Microphone is not available in this browser." };
+const never = () => () => {};
+const canRecord = () => !!navigator.mediaDevices?.getUserMedia;
+
 /** Loudness from the microphone while `on`. Asks once, stops the stream when off. Audio never leaves the page. */
 export function useMicAmplitude(on: boolean): MicAmplitude {
-  const [state, setState] = useState<MicAmplitude>({ amplitude: 0, active: false, error: null });
+  const [state, setState] = useState<MicAmplitude>(MIC_OFF);
+  const supported = useSyncExternalStore(never, canRecord, () => true);
   useEffect(() => {
-    if (!on) return;
+    if (!on || !canRecord()) return;
     let cancelled = false;
     let stream: MediaStream | null = null;
     let ctx: AudioContext | null = null;
     let timer = 0;
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setState({ amplitude: 0, active: false, error: "Microphone is not available in this browser." });
-      return;
-    }
     navigator.mediaDevices
       .getUserMedia({ audio: true })
       .then((s) => {
@@ -80,8 +82,9 @@ export function useMicAmplitude(on: boolean): MicAmplitude {
       window.clearInterval(timer);
       stream?.getTracks().forEach((t) => t.stop());
       void ctx?.close();
-      setState({ amplitude: 0, active: false, error: null });
+      setState(MIC_OFF);
     };
   }, [on]);
-  return on ? state : { amplitude: 0, active: false, error: null };
+  if (!on) return MIC_OFF;
+  return supported ? state : MIC_MISSING;
 }

@@ -329,14 +329,22 @@ function Meter({ label, used, limit, format, foot, over }: { label: string; used
   );
 }
 
+/** The first day whose running total is over the limit; -1 when no day is. */
+function firstDayOver(daily: number[], limit: number) {
+  let total = 0;
+  for (let i = 0; i < daily.length; i++) {
+    total += daily[i];
+    if (total > limit) return i;
+  }
+  return -1;
+}
+
 export function UsagePanel({ sub, className }: { sub: Subscription; className?: string }) {
   const [metric, setMetric] = useState<"api" | "storage">("api");
   const plan = planOf(sub.plan);
   const { over, cents } = overageOf(API_CALLS, plan.apiCalls);
   const gb = (n: number) => (n >= 1000 ? `${(n / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 })} TB` : `${n.toLocaleString("en-US")} GB`);
-  // The day the running total passed the limit, if it did.
-  let run = 0;
-  const passed = API_DAILY.findIndex((v) => (run += v) > plan.apiCalls);
+  const passed = firstDayOver(API_DAILY, plan.apiCalls);
   const left = daysBetween(NOW, USAGE_END);
   const data = USAGE_DAYS.map((d, i) => ({ d, api: API_DAILY[i], storage: STORAGE_DAILY[i] }));
   return (

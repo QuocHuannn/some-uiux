@@ -52,10 +52,10 @@ export function columnIndex(cards: KanbanCard[], id: string): number {
 export function placeCard(cards: KanbanCard[], id: string, column: string, lane: string, index: number, groupBy: KanbanGroupBy, people: KanbanPerson[]): KanbanCard[] {
   const card = cards.find((c) => c.id === id);
   if (!card) return cards;
-  let moved: KanbanCard = { ...card, column };
+  const moved: KanbanCard = { ...card, column };
   if (groupBy === "assignee" && laneOf(card, groupBy, people) !== lane) {
-    const { assignee: _drop, ...rest } = moved;
-    moved = lane === UNASSIGNED ? rest : { ...rest, assignee: lane };
+    if (lane === UNASSIGNED) delete moved.assignee;
+    else moved.assignee = lane;
   }
   const rest = cards.filter((c) => c.id !== id);
   const cell = cellCards(rest, column, lane, groupBy, people);

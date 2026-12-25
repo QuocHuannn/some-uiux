@@ -10,7 +10,7 @@
  * Light and dark go through paletteCss; the night section is black in both. Nothing plays on first render; under
  * reduced motion and `?still=1` the slides do not advance on their own and every change is instant.
  */
-import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { cn, paletteCss, type PaletteVars } from "@/lib/some-uiux/utils";
 import type { Actor, Approval, ApprovalDecision } from "@/lib/some-uiux/types";
 import { SiteHeader } from "@/components/ui/some-uiux/blocks/site/site-header";
@@ -872,6 +872,14 @@ function Night({ decision, onDecide }: { decision?: ApprovalDecision; onDecide: 
 
 /* ── The page ── */
 
+const onMotionChange = (cb: () => void) => {
+  const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  mq?.addEventListener("change", cb);
+  return () => mq?.removeEventListener("change", cb);
+};
+/** Still for shots and reduced motion: `?still=1` or prefers-reduced-motion. False on the server and while hydrating, so the HTML matches. */
+const useStill = () => useSyncExternalStore(onMotionChange, wantsStill, () => false);
+
 export interface PocketLandingTemplateProps {
   /** Product name in the header, the copy and the giant footer word. Default CONFIG.brand ("Lull"). */
   brand?: string;
@@ -886,8 +894,7 @@ export function PocketLandingTemplate({ brand = CONFIG.brand, theme = "auto", cl
   const [landed, setLanded] = useState<string | null>(null);
   const [decision, setDecision] = useState<ApprovalDecision | undefined>();
   const [moved, setMoved] = useState(false);
-  const [still, setStill] = useState(false);
-  useEffect(() => setStill(wantsStill()), []);
+  const still = useStill();
   const anim = moved && !still;
   const close = (id: string) => {
     setMoved(true);

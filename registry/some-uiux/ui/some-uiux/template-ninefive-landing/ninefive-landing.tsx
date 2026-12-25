@@ -10,7 +10,7 @@
  * dark go through paletteCss and the floor follows. Nothing plays on first render; under reduced motion and `?still=1`
  * the walk becomes the still floor with its stops as cards.
  */
-import { useEffect, useId, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { useId, useState, useSyncExternalStore, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { cn, paletteCss, type PaletteVars } from "@/lib/some-uiux/utils";
 import { Odometer } from "@/lib/some-uiux/motion";
 import { SiteHeader } from "@/components/ui/some-uiux/blocks/site/site-header";
@@ -541,6 +541,14 @@ function Tour({ anim }: { anim: boolean }) {
 
 /* ── The page ── */
 
+const onMotionChange = (cb: () => void) => {
+  const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  mq?.addEventListener("change", cb);
+  return () => mq?.removeEventListener("change", cb);
+};
+/** Still for shots and reduced motion: `?still=1` or prefers-reduced-motion. False on the server and while hydrating, so the HTML matches. */
+const useStill = () => useSyncExternalStore(onMotionChange, wantsStill, () => false);
+
 export interface NinefiveLandingTemplateProps {
   /** Product name in the header, the board and the footer. Default CONFIG.brand ("Ninebell"). */
   brand?: string;
@@ -556,8 +564,7 @@ export function NinefiveLandingTemplate({ brand = CONFIG.brand, theme = "auto", 
   const [decision, setDecision] = useState<"approved" | "denied" | null>(null);
   const [stop, setStop] = useState(0);
   const [moved, setMoved] = useState(false);
-  const [still, setStill] = useState(false);
-  useEffect(() => setStill(wantsStill()), []);
+  const still = useStill();
   const anim = moved && !still;
 
   const refund = picks.support !== "credit";

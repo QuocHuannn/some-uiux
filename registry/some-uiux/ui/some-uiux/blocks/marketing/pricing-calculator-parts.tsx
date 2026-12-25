@@ -117,7 +117,8 @@ export function CalcControl({ label, ariaLabel, unit, value, min, max, step, sca
   // A plan is named once per slider, and a label that would overlap the one before it stays hidden.
   let lastRight = -Infinity;
   const named = new Set<string>();
-  const marks = ticks.map((t) => {
+  const marks: { t: (typeof ticks)[number]; x: number; show: boolean; nearEnd: boolean }[] = [];
+  for (const t of ticks) {
     const x = toFraction(t.value, min, max, scale) * width;
     const w = typeof t.name === "string" ? t.name.length * 6.6 + 4 : 40;
     const nearEnd = x + w / 2 > width;
@@ -127,8 +128,8 @@ export function CalcControl({ label, ariaLabel, unit, value, min, max, step, sca
       named.add(t.planId);
       lastRight = left + w;
     }
-    return { t, x, show, nearEnd };
-  });
+    marks.push({ t, x, show, nearEnd });
+  }
 
   return (
     <div className={className}>

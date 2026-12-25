@@ -34,6 +34,7 @@ export default function ProductsExample() {
             <li key={g.id}>
               <Card className="flex h-full flex-col overflow-hidden">
                 <div className="relative">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- must work outside Next.js */}
                   <img src={`/demo/stationery/${g.id}.webp`} alt={g.photo} width={480} height={480} className="aspect-4/3 w-full object-cover sm:aspect-square" />
                   {g.left === 0 ? (
                     <Badge variant="overlay" className="absolute top-3 left-3">

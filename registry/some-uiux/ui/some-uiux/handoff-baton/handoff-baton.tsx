@@ -132,7 +132,7 @@ export function HandoffBaton({ agents, holder, task, carried = [], history = [],
         });
     };
     setSaid(`${agents[holderIndex]?.name} has ${task.title}`);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new holder passes the baton
   }, [holder]);
 
   // Keep the resting baton in its slot when the lanes reflow (resize, a layout switch).
@@ -145,7 +145,6 @@ export function HandoffBaton({ agents, holder, task, carried = [], history = [],
     });
     ro.observe(r);
     return () => ro.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [holderIndex, layout, agents.length]);
   useLayoutEffect(() => {
     const to = box(holderIndex);

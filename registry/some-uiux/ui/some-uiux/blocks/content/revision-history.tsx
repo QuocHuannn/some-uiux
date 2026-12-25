@@ -122,7 +122,13 @@ export function RevisionHistory({
   );
   const pieces = useMemo(() => foldUnchanged(ops), [ops]);
   const [open, setOpen] = useState<Record<string, boolean>>({});
-  useEffect(() => setOpen({}), [selected?.id, baseRevision?.id]);
+  // Another pair starts with its unchanged lines folded.
+  const pair = `${selected?.id} ${baseRevision?.id}`;
+  const [lastPair, setLastPair] = useState(pair);
+  if (pair !== lastPair) {
+    setLastPair(pair);
+    setOpen({});
+  }
 
   // Restore, confirm and undo.
   const [confirming, setConfirming] = useState(false);
@@ -178,7 +184,9 @@ export function RevisionHistory({
     const target = visible[next];
     if (!target) return;
     setSelected(target.id);
-    requestAnimationFrame(() => e.currentTarget.querySelector<HTMLElement>(`[data-revision-id="${CSS.escape(target.id)}"]`)?.focus());
+    // React clears currentTarget once the handler returns.
+    const list = e.currentTarget;
+    requestAnimationFrame(() => list.querySelector<HTMLElement>(`[data-revision-id="${CSS.escape(target.id)}"]`)?.focus());
   };
 
   const baseOptions = [

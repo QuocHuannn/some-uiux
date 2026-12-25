@@ -39,8 +39,13 @@ export function AskBar({ doc, selection, viewport, size, onAction, onPlace, acti
   const [dim, setDim] = useState({ w: 300, h: 38 });
   useLayoutEffect(() => {
     const el = ref.current;
-    if (el && (el.offsetWidth !== dim.w || el.offsetHeight !== dim.h)) setDim({ w: el.offsetWidth, h: el.offsetHeight });
-  });
+    if (!open || !el) return;
+    const read = () => setDim((d) => (d.w === el.offsetWidth && d.h === el.offsetHeight ? d : { w: el.offsetWidth, h: el.offsetHeight }));
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [open]);
 
   const spot = useMemo(() => {
     if (!open || !question) return null;
@@ -65,7 +70,9 @@ export function AskBar({ doc, selection, viewport, size, onAction, onPlace, acti
   const placed = spot ? { ...toBoard(viewport, spot), w: spot.w / viewport.k, h: spot.h / viewport.k } : null;
   const key = placed ? `${Math.round(placed.x)}:${Math.round(placed.y)}:${Math.round(placed.w)}:${Math.round(placed.h)}` : "";
   const report = useRef(onPlace);
-  report.current = onPlace;
+  useEffect(() => {
+    report.current = onPlace;
+  });
   useEffect(() => {
     if (!placed) return;
     report.current?.(placed);

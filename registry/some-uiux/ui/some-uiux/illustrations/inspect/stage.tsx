@@ -1,7 +1,7 @@
 "use client";
 /** Shared studio stage of Inspect and Showcase Stage (a pale studio in light, a dark one in dark): backdrop, 3D plane, geometry helpers and the glide clock. */
 
-import { useEffect, useLayoutEffect, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 
 /* ── Types ── */
@@ -117,16 +117,19 @@ export function useFitScale(figureRef: RefObject<HTMLElement | null>, planeRef: 
   return scale;
 }
 
-/** True once the figure has been on screen: tours start from first view, not from mount. */
+const never = () => () => {};
+
+/** True once the figure has been on screen: tours start from first view, not from mount. At once without IntersectionObserver. */
 export function useFirstView(ref: RefObject<Element | null>): boolean {
   const [seen, setSeen] = useState(false);
+  const blind = useSyncExternalStore(
+    never,
+    () => typeof IntersectionObserver === "undefined",
+    () => false,
+  );
   useEffect(() => {
     const el = ref.current;
-    if (!el || seen) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setSeen(true);
-      return;
-    }
+    if (!el || seen || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) {
         setSeen(true);
@@ -136,7 +139,7 @@ export function useFirstView(ref: RefObject<Element | null>): boolean {
     io.observe(el);
     return () => io.disconnect();
   }, [ref, seen]);
-  return seen;
+  return seen || blind;
 }
 
 /** True the first time `ready` flips true, so the very first placement does not glide in from the corner. */

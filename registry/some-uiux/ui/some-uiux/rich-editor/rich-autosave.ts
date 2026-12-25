@@ -4,7 +4,7 @@
  * of quiet, or at most every `maxWait` while edits go on; a newer save aborts the one in flight. A conflict holds until
  * the person chooses Keep mine (saves again with force) or Keep theirs (calls onKeepTheirs).
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { SaveChoice, SaveStatus } from "@/components/ui/some-uiux/save-state/save-state";
 
 export type RichSaveResult = void | { conflict: string };
@@ -49,17 +49,26 @@ export function useRichAutosave<T>(value: T, save: RichSaveFn<T>, options: RichA
   const [lastSavedAt, setLastSavedAt] = useState<number>();
   const [error, setError] = useState<string>();
   const [conflictBy, setConflictBy] = useState<string>();
-  const saved = useRef<T>(value);
-  const latest = useRef({ value, save, onKeepTheirs });
-  latest.current = { value, save, onKeepTheirs };
+  const [saved, setSaved] = useState<T>(() => value);
+  const latest = useRef({ value, saved, save, onKeepTheirs });
+  // Written in the commit: a flush() from a child's effect or the next event sends what is on screen.
+  useLayoutEffect(() => {
+    latest.current = { value, saved, save, onKeepTheirs };
+  });
   const inflight = useRef<AbortController | null>(null);
   const firstChange = useRef<number | null>(null);
   const holding = useRef(false);
-  const dirty = !Object.is(value, saved.current);
+  const dirty = !Object.is(value, saved);
+
+  const markSaved = useCallback((v: T) => {
+    // Now, not only on the next render: a flush() right after this one must find nothing left to save.
+    latest.current.saved = v;
+    setSaved(() => v);
+  }, []);
 
   const run = useCallback(async (force = false) => {
     const v = latest.current.value;
-    if (!force && Object.is(v, saved.current)) return;
+    if (!force && Object.is(v, latest.current.saved)) return;
     inflight.current?.abort();
     const ac = new AbortController();
     inflight.current = ac;
@@ -75,7 +84,7 @@ export function useRichAutosave<T>(value: T, save: RichSaveFn<T>, options: RichA
         setState("conflict");
         return;
       }
-      saved.current = v;
+      markSaved(v);
       holding.current = false;
       setLastSavedAt(Date.now());
       setState("saved");
@@ -84,10 +93,10 @@ export function useRichAutosave<T>(value: T, save: RichSaveFn<T>, options: RichA
       setError(e instanceof Error ? e.message : String(e));
       setState("failed");
     }
-  }, []);
+  }, [markSaved]);
 
   useEffect(() => {
-    if (!enabled || holding.current || Object.is(value, saved.current)) return;
+    if (!enabled || holding.current || Object.is(value, latest.current.saved)) return;
     const now = Date.now();
     firstChange.current ??= now;
     const wait = Math.max(0, Math.min(delay, firstChange.current + maxWait - now));
@@ -104,12 +113,12 @@ export function useRichAutosave<T>(value: T, save: RichSaveFn<T>, options: RichA
   useEffect(() => () => inflight.current?.abort(), []);
 
   const reset = useCallback((v: unknown) => {
-    saved.current = v as T;
+    markSaved(v as T);
     holding.current = false;
     setConflictBy(undefined);
     setLastSavedAt(Date.now());
     setState("saved");
-  }, []);
+  }, [markSaved]);
 
   return {
     props: {

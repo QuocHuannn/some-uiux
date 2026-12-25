@@ -243,6 +243,7 @@ const Thumb = ({ filled }: { filled: boolean }) => (
 function PhotoButton({ photo, label, onClick, className, more }: { photo: ReviewPhoto; label: string; onClick: () => void; className?: string; more?: string }) {
   return (
     <button type="button" aria-haspopup="dialog" aria-label={label} onClick={onClick} className={cn("group relative block overflow-hidden rounded-[min(10px,calc(var(--radius,1rem)*99))] border border-border bg-muted", focusRing, className)}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- the kit is framework-neutral; a Next app can pass an optimized URL */}
       <img src={photo.src} alt="" width={photo.width} height={photo.height} loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-(--su-dur-slow) ease-(--su-ease-out) group-hover:scale-[1.03] motion-reduce:transform-none" />
       {more && <span className="absolute inset-0 grid place-items-center bg-black/60 text-[13px] font-medium text-white">{more}</span>}
     </button>
@@ -370,6 +371,7 @@ function ReviewForm({ open, onOpenChange, draft, setDraft, onSend, t, minLength,
             <div className="flex flex-wrap gap-2">
               {draft.photos.map((p, i) => (
                 <span key={p.url} className="relative size-18 overflow-hidden rounded-[min(10px,calc(var(--radius,1rem)*99))] border border-border bg-muted">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a local object URL of the picked file */}
                   <img src={p.url} alt="" className="size-full object-cover" />
                   <button
                     type="button"

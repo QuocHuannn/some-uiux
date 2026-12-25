@@ -213,7 +213,7 @@ export function RequestLogs({
   const [hover, setHover] = useState<number | null>(null);
   const [sel, setSel] = useState<{ a: number; b: number } | null>(null);
   const [cursor, setCursor] = useState<number | null>(null);
-  const dragging = useRef<{ a: number; moved: boolean } | null>(null);
+  const [drag, setDrag] = useState<{ a: number; moved: boolean } | null>(null);
   const n = buckets.length;
 
   const indexAt = (clientX: number) => {
@@ -231,24 +231,25 @@ export function RequestLogs({
     if (e.button !== 0 || n === 0) return;
     const i = indexAt(e.clientX);
     e.currentTarget.setPointerCapture(e.pointerId);
-    dragging.current = { a: i, moved: false };
+    setDrag({ a: i, moved: false });
     setSel({ a: i, b: i });
     setCursor(i);
   };
   const onStripMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const i = indexAt(e.clientX);
     setHover(i);
-    const d = dragging.current;
-    if (!d) return;
-    if (i !== d.a) d.moved = true;
-    setSel({ a: d.a, b: i });
+    if (!drag) return;
+    if (i !== drag.a && !drag.moved) setDrag({ a: drag.a, moved: true });
+    setSel({ a: drag.a, b: i });
     setCursor(i);
   };
   const onStripUp = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const d = dragging.current;
-    dragging.current = null;
+    setDrag(null);
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
-    if (d?.moved && sel) zoomTo(sel.a, sel.b);
+    // The end is read here: the last move can arrive together with the release, before it is rendered. Without a selection,
+    // Escape or Enter has already ended the drag.
+    const end = indexAt(e.clientX);
+    if (drag && sel && (drag.moved || end !== drag.a)) zoomTo(drag.a, end);
     else setSel(null);
   };
   const onStripKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -288,12 +289,16 @@ export function RequestLogs({
   const viewH = Math.max(tableHeight - ROW_H, ROW_H);
   const first = Math.max(0, Math.floor(scrollTop / ROW_H) - OVERSCAN);
   const last = Math.min(rows.length, Math.ceil((scrollTop + viewH) / ROW_H) + OVERSCAN);
+  // A new range or filter starts at the top.
   const rowKey = rows.length ? rows[0]!.id + rows.length : "";
-  useLayoutEffect(() => {
-    // A new range or filter starts at the top.
-    scroller.current?.scrollTo({ top: 0 });
+  const [shownRowKey, setShownRowKey] = useState(rowKey);
+  if (rowKey !== shownRowKey) {
+    setShownRowKey(rowKey);
     setScrollTop(0);
     setFocusRow(0);
+  }
+  useLayoutEffect(() => {
+    scroller.current?.scrollTo({ top: 0 });
   }, [rowKey]);
   useEffect(() => {
     if (!pendingFocus.current) return;
@@ -372,18 +377,18 @@ export function RequestLogs({
           onPointerMove={onStripMove}
           onPointerUp={onStripUp}
           onPointerCancel={() => {
-            dragging.current = null;
+            setDrag(null);
             setSel(null);
           }}
           onPointerLeave={() => setHover(null)}
           onKeyDown={onStripKey}
           onBlur={() => {
             setCursor(null);
-            if (!dragging.current) setSel(null);
+            if (!drag) setSel(null);
           }}
           className={cn("relative h-[104px] cursor-crosshair touch-pan-y rounded-lg select-none", focusRing)}
         >
-          {hover !== null && !dragging.current && n > 0 && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 rounded-md bg-foreground/[0.06]" style={{ left: `${(hover / n) * 100}%`, width: `${100 / n}%` }} />}
+          {hover !== null && !drag && n > 0 && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 rounded-md bg-foreground/[0.06]" style={{ left: `${(hover / n) * 100}%`, width: `${100 / n}%` }} />}
           {/* The chart only draws the bars: the strip is the one control (pointer and keys) and reads out each bucket, so
               the chart's own tab stop and point readout stay out of reach. */}
           <div className="pointer-events-none absolute inset-0" inert>
@@ -551,9 +556,7 @@ type ReplayState = { phase: "idle" } | { phase: "running" } | { phase: "done"; m
 function LogSheet({ log, origin, onReplay, onClose }: { log: RequestLog | null; origin: string; onReplay?: RequestLogsProps["onReplay"]; onClose: () => void }) {
   // Keep the last log while the sheet slides out.
   const [shown, setShown] = useState<RequestLog | null>(log);
-  useEffect(() => {
-    if (log) setShown(log);
-  }, [log]);
+  if (log && log !== shown) setShown(log);
   const item = log ?? shown;
 
   const [replay, setReplay] = useState<ReplayState>({ phase: "idle" });
@@ -565,12 +568,16 @@ function LogSheet({ log, origin, onReplay, onClose }: { log: RequestLog | null; 
     ctrl.current?.abort();
     ctrl.current = null;
   }, []);
-  // Another log, a closed sheet or an unmount drops the replay in flight.
-  useEffect(() => {
-    cancel();
+  // Another log, a closed sheet or an unmount drops the replay in flight. The abort runs in the same commit as the
+  // reset, so an answer that lands right then cannot show under the next log.
+  const logId = log?.id;
+  const [replayFor, setReplayFor] = useState(logId);
+  if (logId !== replayFor) {
+    setReplayFor(logId);
     setReplay({ phase: "idle" });
     setCopied(false);
-  }, [log?.id, cancel]);
+  }
+  useLayoutEffect(() => cancel(), [logId, cancel]);
   useEffect(
     () => () => {
       cancel();

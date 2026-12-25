@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="node-graph-editor" type="ui" title="Node graph editor" description="A node graph for wiring AI pipelines: nodes carry parameter widgets and typed ports, wires take the colour of their type and refuse the wrong ones, and Run shows each node working, cached, failed or skipped, with a preview inside it." */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Select } from "@/components/ui/some-uiux/select";
@@ -99,8 +99,6 @@ export function NodeGraphEditor({ nodeTypes, value, defaultValue, onChange, run,
     },
     [value, onChange],
   );
-  const graphRef = useRef(graph);
-  graphRef.current = graph;
 
   const root = useRef<HTMLDivElement>(null);
   const surface = useRef<HTMLDivElement>(null);
@@ -109,8 +107,15 @@ export function NodeGraphEditor({ nodeTypes, value, defaultValue, onChange, run,
   const mobile = rootSize.w > 0 && rootSize.w < mobileBelow;
   const locked = readOnly;
   const [view, setViewState] = useState<View>({ x: 0, y: 0, k: 1 });
+  // What a drag, a wire and a run in progress read: written in the commit, so no event can act on an older graph.
+  const graphRef = useRef(graph);
   const viewRef = useRef(view);
-  viewRef.current = view;
+  const cbRef = useRef({ onRunStateChange, run });
+  useLayoutEffect(() => {
+    graphRef.current = graph;
+    viewRef.current = view;
+    cbRef.current = { onRunStateChange, run };
+  });
   const setView = useCallback((fn: (v: View) => View) => setViewState((v) => fn(v)), []);
   const pz = usePanZoom(surface, { view, setView });
 
@@ -163,8 +168,6 @@ export function NodeGraphEditor({ nodeTypes, value, defaultValue, onChange, run,
   const [counts, setCounts] = useState({ done: 0, cached: 0, error: 0, skipped: 0 });
   const cache = useRef(new Map<string, { key: string; outputs: Outputs }>());
   const abort = useRef<AbortController | null>(null);
-  const cbRef = useRef({ onRunStateChange, run });
-  cbRef.current = { onRunStateChange, run };
 
   const setRun = useCallback((id: string, r: NodeRun) => {
     setRuns((all) => ({ ...all, [id]: r }));

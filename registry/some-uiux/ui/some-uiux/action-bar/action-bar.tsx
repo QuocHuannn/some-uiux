@@ -125,14 +125,11 @@ export function ActionBar({
   });
 
   // Announce the selection as it changes (not on the first render).
-  const firstCount = useRef(true);
-  useEffect(() => {
-    if (firstCount.current) {
-      firstCount.current = false;
-      return;
-    }
+  const [told, setTold] = useState({ count, noun, nounPlural });
+  if (count !== told.count || noun !== told.noun || nounPlural !== told.nounPlural) {
+    setTold({ count, noun, nounPlural });
     if (count > 0) setAnnounce(`${countLabel(count, noun, nounPlural)} selected`);
-  }, [count, noun, nounPlural]);
+  }
 
   // Leaving with focus inside: put it back where it came from.
   useEffect(() => {
@@ -233,7 +230,7 @@ export function ActionBar({
   // Roving tabindex: one stop, kept on the last button focused; when that one is disabled (busy), the first enabled one.
   const flags = undo ? [false, false] : [!!busy, ...actions.map((a) => !!a.disabled || (!!busy && busy !== a.id))];
   const stopAt = flags[stop] === false ? stop : flags.indexOf(false);
-  const tabStop = (i: number, _n?: number) => (i === stopAt ? 0 : -1);
+  const tabStop = (i: number) => (i === stopAt ? 0 : -1);
 
   const itemClass = "max-sm:w-8 max-sm:px-0 max-sm:pointer-coarse:w-10";
   const danger = "text-red-700 not-disabled:hover:bg-red-500/[0.09] not-disabled:hover:text-red-700 dark:text-red-300 dark:not-disabled:hover:bg-red-500/15 dark:not-disabled:hover:text-red-300";
@@ -241,7 +238,7 @@ export function ActionBar({
   const body = undo ? (
     <>
       <span className="min-w-0 flex-1 truncate px-2 text-[13px] text-foreground">{undo.message}</span>
-      <Button data-bar-item="" data-bar-undo="" variant="secondary" size="sm" tabIndex={tabStop(0, 2)} icon={<UndoGlyph />} onClick={() => {
+      <Button data-bar-item="" data-bar-undo="" variant="secondary" size="sm" tabIndex={tabStop(0)} icon={<UndoGlyph />} onClick={() => {
         const u = undo;
         holdFocus();
         setUndo(null);
@@ -250,7 +247,7 @@ export function ActionBar({
       }}>
         Undo
       </Button>
-      <Button data-bar-item="" variant="ghost" size="sm" tabIndex={tabStop(1, 2)} aria-label="Dismiss" icon={<X />} onClick={() => {
+      <Button data-bar-item="" variant="ghost" size="sm" tabIndex={tabStop(1)} aria-label="Dismiss" icon={<X />} onClick={() => {
         holdFocus();
         setUndo(null);
       }} />
@@ -260,7 +257,7 @@ export function ActionBar({
     </>
   ) : (
     <>
-      <Button data-bar-item="" variant="ghost" size="sm" tabIndex={tabStop(0, actions.length + 1)} aria-label="Clear selection" icon={<X />} onClick={() => {
+      <Button data-bar-item="" variant="ghost" size="sm" tabIndex={tabStop(0)} aria-label="Clear selection" icon={<X />} onClick={() => {
         holdFocus();
         onClear();
       }} disabled={!!busy} />
@@ -276,7 +273,7 @@ export function ActionBar({
             data-bar-item=""
             variant="ghost"
             size="sm"
-            tabIndex={tabStop(i + 1, actions.length + 1)}
+            tabIndex={tabStop(i + 1)}
             icon={a.icon}
             loading={busy === a.id}
             disabled={a.disabled || (!!busy && busy !== a.id)}

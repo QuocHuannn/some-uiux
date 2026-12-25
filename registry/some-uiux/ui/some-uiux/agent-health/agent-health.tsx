@@ -236,12 +236,12 @@ export function AgentHealth({ agent, periods, period: periodProp, defaultPeriod,
   const flat = useMemo(() => [data.score, ...data.signals.flatMap((s) => s.values)], [data.score, data.signals]);
   const morph = useMorph(flat);
   const score = Math.round(morph[0] ?? data.score);
+  const lines: number[][] = [];
   let at = 1;
-  const lines = signals.map((s) => {
-    const v = morph.slice(at, at + s.values.length);
+  for (const s of signals) {
+    lines.push(morph.slice(at, at + s.values.length));
     at += s.values.length;
-    return v;
-  });
+  }
 
   // Without `asOf`, today is read after mount so the server render matches; the countdown waits for it.
   const [mountedNow, setMountedNow] = useState<number | null>(null);
@@ -255,32 +255,33 @@ export function AgentHealth({ agent, periods, period: periodProp, defaultPeriod,
   const days = ms && now !== null ? daysUntil(ms.date, now) : null;
   const pct = ms && now !== null ? stretchPercent(ms, now) : null;
 
-  const input: HealthInput = useMemo(
-    () => ({
-      agent,
-      period: key,
-      score: data.score,
-      band,
-      signals: signals.map((s) => ({ id: s.id, label: s.label, description: s.description, value: s.value, status: s.st })),
-      milestone: ms ? { label: ms.label, date: new Date(ms.date).toISOString() } : undefined,
-    }),
-    [agent, key, data.score, band, signals, ms],
-  );
-  const inputRef = useRef(input);
-  inputRef.current = input;
+  // What the summary and the action are given: the numbers on screen when they start.
+  const healthInput = (): HealthInput => ({
+    agent,
+    period: key,
+    score: data.score,
+    band,
+    signals: signals.map((s) => ({ id: s.id, label: s.label, description: s.description, value: s.value, status: s.st })),
+    milestone: ms ? { label: ms.label, date: new Date(ms.date).toISOString() } : undefined,
+  });
 
   const [run, setRun] = useState<Run>({ state: "idle" });
   const [act, setAct] = useState<Act>({ state: "idle" });
   const runAbort = useRef<AbortController | null>(null);
   const actAbort = useRef<AbortController | null>(null);
 
-  // A new period stops a running summary or action and shows its own text and next step.
-  useEffect(() => {
+  // A new period stops a running summary or action and shows its own text and next step. The abort runs in the same
+  // commit as the reset, so an answer that lands right then cannot show under the new period.
+  const [shownKey, setShownKey] = useState(key);
+  if (key !== shownKey) {
+    setShownKey(key);
+    setRun({ state: "idle" });
+    setAct({ state: "idle" });
+  }
+  useLayoutEffect(() => {
     runAbort.current?.abort();
     actAbort.current?.abort();
     runAbort.current = actAbort.current = null;
-    setRun({ state: "idle" });
-    setAct({ state: "idle" });
   }, [key]);
   useEffect(
     () => () => {
@@ -298,7 +299,7 @@ export function AgentHealth({ agent, periods, period: periodProp, defaultPeriod,
     let text = "";
     setRun({ state: "thinking" });
     try {
-      const out = summarize(inputRef.current, ctl.signal);
+      const out = summarize(healthInput(), ctl.signal);
       if (isIterable(out)) {
         for await (const chunk of out) {
           if (ctl.signal.aborted) return;
@@ -328,7 +329,7 @@ export function AgentHealth({ agent, periods, period: periodProp, defaultPeriod,
     actAbort.current = ctl;
     setAct({ state: "pending" });
     try {
-      const done = await onAction(act1, inputRef.current, ctl.signal);
+      const done = await onAction(act1, healthInput(), ctl.signal);
       if (!ctl.signal.aborted) setAct({ state: "done", text: done || "Done" });
     } catch (e) {
       if (!ctl.signal.aborted) setAct({ state: "error", message: failure(e, "That did not work. Try again.") });

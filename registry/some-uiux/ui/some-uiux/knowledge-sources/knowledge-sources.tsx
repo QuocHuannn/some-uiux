@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { Badge } from "@/components/ui/some-uiux/badge";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Sparkline } from "@/components/ui/some-uiux/chart/sparkline";
@@ -112,23 +112,21 @@ export function KnowledgeSources({ sources, connectors = [], onUpload, accept, o
   const [fixedNow] = useState(() => toMs(nowProp));
   const now = nowProp === undefined ? fixedNow : toMs(nowProp);
   const [announce, setAnnounce] = useState("");
-  const prev = useRef<Map<string, KnowledgeStatus>>(new Map());
-
-  useEffect(() => {
-    const before = prev.current;
-    const next = new Map<string, KnowledgeStatus>();
+  // Status changes are announced: each new list is compared with the one shown before it.
+  const [shown, setShown] = useState(sources);
+  if (sources !== shown) {
+    setShown(sources);
+    const before = new Map(shown.map((s) => [s.id, s.status]));
     let msg = "";
     for (const s of sources) {
-      next.set(s.id, s.status);
       const was = before.get(s.id);
       if (was === undefined || was === s.status) continue;
       if (s.status === "ready" && was === "indexing") msg = `${s.name} finished indexing`;
       else if (s.status === "failed") msg = `${s.name} failed to index`;
       else if (s.status === "indexing") msg = `${s.name} started indexing`;
     }
-    prev.current = next;
     if (msg) setAnnounce(msg);
-  }, [sources]);
+  }
 
   const total = sources.reduce((n, s) => n + s.chunks, 0);
   const failed = sources.filter((s) => s.status === "failed").length;

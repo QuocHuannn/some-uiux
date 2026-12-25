@@ -202,7 +202,6 @@ export function BranchGraph({
   const [visible, setVisible] = useState(true);
   const [active, setActive] = useState<string | null>(null);
   const [focusKey, setFocusKey] = useState<string | null>(null);
-  const [announce, setAnnounce] = useState("");
   const clock = nowFn();
   const minute = Math.floor(clock / 60_000);
 
@@ -233,11 +232,11 @@ export function BranchGraph({
     }
     return out;
   }, [rows]);
-  const initialKeys = useRef(new Set(union.map((r) => r.key)));
-  const mounted = useRef(false);
-  useEffect(() => {
-    mounted.current = true;
-  }, []);
+  // What was there at first is drawn in place; a row or strategy that comes later pops in.
+  const [initialKeys] = useState(() => new Set(union.map((r) => r.key)));
+  const [firstRows] = useState(rows);
+  const [changed, setChanged] = useState(false);
+  if (!changed && rows !== firstRows) setChanged(true);
   // A hook, not a media query read during render: its first value matches the server's, so the paths hydrate.
   const reduced = useReducedMotion();
 
@@ -257,23 +256,15 @@ export function BranchGraph({
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  const stratRef = useRef(strategy);
-  stratRef.current = strategy;
   useEffect(() => {
     if (!autoplay || interacted || paused || !visible || reduced || !strategies) return;
-    const id = setTimeout(() => choose(STRATEGIES[(STRATEGIES.indexOf(stratRef.current) + 1) % STRATEGIES.length]!), (stratRef.current === "open" ? 2400 : 3000) / Math.max(0.1, speed));
+    const id = setTimeout(() => choose(STRATEGIES[(STRATEGIES.indexOf(strategy) + 1) % STRATEGIES.length]!), (strategy === "open" ? 2400 : 3000) / Math.max(0.1, speed));
     return () => clearTimeout(id);
   }, [autoplay, interacted, paused, visible, reduced, strategies, strategy, speed, choose]);
 
+  // Said only once somebody uses the graph, so autoplay stays quiet.
   const text = caption(g, strategy);
-  const first = useRef(true);
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    if (interacted) setAnnounce(text);
-  }, [text, interacted]);
+  const announce = interacted ? text : "";
 
   const onKey = (e: KeyboardEvent<HTMLOListElement>) => {
     const keys = rows.map((r) => r.key);
@@ -292,7 +283,7 @@ export function BranchGraph({
 
   const w = graphWidth(g);
   const height = rows.length * ROW_H;
-  const delay = mounted.current ? 224 : 80;
+  const delay = changed ? 224 : 80;
   const tabKey = focusKey && pos.has(focusKey) ? focusKey : rows[0]?.key;
   const headName = g.head;
   const activeRow = active ? rows.find((r) => r.key === active) : undefined;
@@ -366,7 +357,7 @@ export function BranchGraph({
               const r = shown ? rows[i]! : u;
               const c = r.commit;
               const color = g.colors.get(c.branch) ?? "currentColor";
-              const entering = mounted.current && !initialKeys.current.has(u.key);
+              const entering = !initialKeys.has(u.key);
               const nodeX = laneX(r.lane) - 5;
               return (
                 <li
@@ -383,7 +374,7 @@ export function BranchGraph({
                 >
                   <div className={cn("group relative flex h-full items-center", entering && "motion-safe:animate-[su-fade-in_var(--su-dur-slow)_var(--su-ease-out)_both]")}>
                     <span aria-hidden="true" className="absolute top-1/2 left-0 z-10 grid size-[10px] place-items-center" style={{ transform: `translate(${nodeX}px, -50%)`, transition: reduced ? undefined : `transform 280ms ${EASE}` }}>
-                      <Node row={r} color={color} entering={entering || (r.isNew === true && shown && mounted.current)} />
+                      <Node row={r} color={color} entering={entering || (r.isNew === true && shown && changed)} />
                     </span>
                     <button
                       type="button"

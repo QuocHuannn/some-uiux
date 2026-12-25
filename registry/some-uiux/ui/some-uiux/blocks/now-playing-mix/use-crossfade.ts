@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { routeAudio } from "./audio-graph";
 import { IDLE_MIX, mixGains, mixStart, type Crossfade, type CrossfadeCurve } from "./now-playing-mix-utils";
 
@@ -27,11 +27,20 @@ export interface UseCrossfadeOptions {
  */
 export function useCrossfade({ current, next, duration = 6, curve = "equal-power", bpm, beatOffset = 0, enabled = true, onDone }: UseCrossfadeOptions): Crossfade {
   const [mix, setMix] = useState<Crossfade>({ ...IDLE_MIX, duration, curve });
-  const done = useRef(onDone);
-  done.current = onDone;
-
-  useEffect(() => {
+  // Other elements or settings: whatever was mixing is over.
+  const inputs = [current, next, enabled, duration, curve, bpm, beatOffset];
+  const [seen, setSeen] = useState(inputs);
+  if (inputs.some((v, i) => !Object.is(v, seen[i]))) {
+    setSeen(inputs);
     setMix({ ...IDLE_MIX, duration, curve });
+  }
+  const done = useRef(onDone);
+  useEffect(() => {
+    done.current = onDone;
+  });
+
+  // In the layout phase, so the old loop is gone before its next frame can report over the reset above.
+  useLayoutEffect(() => {
     if (!enabled || !current || !next) return;
     let a;
     let b;

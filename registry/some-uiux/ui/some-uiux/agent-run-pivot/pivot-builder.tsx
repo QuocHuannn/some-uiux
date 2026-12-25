@@ -90,7 +90,9 @@ export function PivotBuilder({ layout, fields, dimValues, onChange, onPreview, c
   const dropped = useRef(false);
   /** Where every chip sat when the drag began: the slot shifts chips, and measuring them live would make it jump back and forth. */
   const rests = useRef(new Map<string, DOMRect>());
+  /** Each request is a new object; `focused` is the last one carried out, so one request moves the focus once. */
   const [focusReq, setFocusReq] = useState<{ well: PivotWell; id: string | null } | null>(null);
+  const focused = useRef(focusReq);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
   const preview = useMemo(() => {
@@ -102,12 +104,12 @@ export function PivotBuilder({ layout, fields, dimValues, onChange, onPreview, c
   useEffect(() => onPreview(preview), [preview, onPreview]);
 
   useEffect(() => {
-    if (!focusReq) return;
+    if (!focusReq || focused.current === focusReq) return;
+    focused.current = focusReq;
     const el = root.current;
     const chip = focusReq.id ? el?.querySelector<HTMLElement>(`[data-chip-key="${focusReq.well}:${focusReq.id}"] [data-main]`) : null;
     (chip ?? el?.querySelector<HTMLElement>(`[data-well="${focusReq.well}"]`))?.focus();
-    setFocusReq(null);
-  }, [focusReq, layout]);
+  }, [focusReq]);
 
   const point = (e: DragMoveEvent) => {
     const a = e.activatorEvent as PointerEvent;

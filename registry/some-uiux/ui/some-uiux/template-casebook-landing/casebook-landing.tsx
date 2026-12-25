@@ -9,7 +9,7 @@
  * CONFIG at the top. Light and dark palettes go through paletteCss; the vault stays ink in both. Nothing plays on first
  * render; under reduced motion and `?still=1` every change is instant.
  */
-import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useId, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { cn, paletteCss, type PaletteVars } from "@/lib/some-uiux/utils";
 import type { Actor, Approval, ApprovalDecision } from "@/lib/some-uiux/types";
 import { Odometer } from "@/lib/some-uiux/motion";
@@ -642,7 +642,8 @@ function SlideToCommit({ label, done, onCommit }: { label: string; done: boolean
           if (e.detail === 0) onCommit();
         }}
         className="absolute top-1 left-1 grid size-9 touch-none place-items-center rounded-full border border-border bg-[#2a2320] text-[#e2665b] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
-        style={{ transform: `translateX(${done ? (track.current?.clientWidth ?? 440) - 44 : x}px)` }}
+        // Signed, it rests at the end of the track: its own 36px and a 4px gap from the right edge.
+        style={done ? { left: "calc(100% - 40px)" } : { transform: `translateX(${x}px)` }}
       >
         {done ? <Check /> : <svg aria-hidden viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg>}
       </button>
@@ -1008,6 +1009,14 @@ function Head({ eyebrow, title, lead, id, center }: { eyebrow: string; title: st
   );
 }
 
+const onMotionChange = (cb: () => void) => {
+  const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  mq?.addEventListener("change", cb);
+  return () => mq?.removeEventListener("change", cb);
+};
+/** Still for shots and reduced motion: `?still=1` or prefers-reduced-motion. False on the server and while hydrating, so the HTML matches. */
+const useStill = () => useSyncExternalStore(onMotionChange, wantsStill, () => false);
+
 export interface CasebookLandingTemplateProps {
   /** Product name in the header, the dossier, the copy and the footer. Default CONFIG.brand ("Docket"). */
   brand?: string;
@@ -1024,8 +1033,7 @@ export function CasebookLandingTemplate({ brand = CONFIG.brand, theme = "auto", 
   const [decisions, setDecisions] = useState<Record<string, ApprovalDecision>>({});
   const [filed, setFiled] = useState<string | null>(null);
   const [moved, setMoved] = useState(false);
-  const [still, setStill] = useState(false);
-  useEffect(() => setStill(wantsStill()), []);
+  const still = useStill();
   const anim = moved && !still;
   const c = cases.find((x) => x.id === active) ?? cases[0];
   const touch = () => setMoved(true);

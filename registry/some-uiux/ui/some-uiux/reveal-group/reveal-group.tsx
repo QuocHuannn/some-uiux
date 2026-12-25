@@ -13,7 +13,7 @@
  * inside a hidden item shows it at once (a keyboard user never tabs into something invisible). Before hydration the
  * items render hidden (like upstream), except without JavaScript, where a noscript style shows them.
  */
-import { Children, isValidElement, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Children, isValidElement, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 
 export type RevealPreset = "fade" | "slide" | "scale" | "blur" | "blur-slide" | "zoom";
 
@@ -60,6 +60,9 @@ const STYLE = `
 }
 `;
 
+const never = () => () => {};
+const canObserve = () => typeof IntersectionObserver !== "undefined";
+
 const NOSCRIPT = "[data-su-reveal] > [data-su-reveal-item] { opacity: 1 !important; transform: none !important; filter: none !important; }";
 
 /**
@@ -82,15 +85,15 @@ export function RevealGroup({
   itemClassName,
 }: RevealGroupProps) {
   const root = useRef<HTMLElement | null>(null);
-  const [shown, setShown] = useState(false);
+  const [seen, setShown] = useState(false);
+  // Without IntersectionObserver everything shows at once.
+  const observed = useSyncExternalStore(never, canObserve, () => true);
+  const shown = seen || !observed;
 
   useEffect(() => {
     const el = root.current;
-    if (!el) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setShown(true);
-      return;
-    }
+    // Asked again here: the render that takes over the server's HTML still answers yes.
+    if (!el || !canObserve()) return;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) {

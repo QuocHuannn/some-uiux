@@ -3,7 +3,7 @@
    left, mic and close on the right, send once there is text, and a Voice Dots strip along the bottom edge behind the
    buttons. Speech, the agent and the microphone stay your app's: pass the state, the level and the words. */
 
-import { useRef, type MutableRefObject, type ReactNode, type Ref } from "react";
+import { useRef, type ReactNode, type Ref } from "react";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Tooltip } from "@/components/ui/some-uiux/tooltip";
 import { ChatComposer, type AttachKind, type ChatComposerProps, type ComposerMessage } from "@/components/ui/some-uiux/chat-composer/chat-composer";
@@ -41,6 +41,12 @@ export interface VoiceBarProps {
   composer?: Partial<ChatComposerProps>;
   disabled?: boolean;
   className?: string;
+}
+
+/** Hands `value` to either kind of ref. */
+function setRef<T>(ref: Ref<T> | undefined, value: T | null) {
+  if (typeof ref === "function") ref(value);
+  else if (ref) ref.current = value;
 }
 
 const Close = () => (
@@ -113,8 +119,7 @@ export function VoiceBar({
           <VoiceDots
             ref={(h) => {
               own.current = h;
-              if (typeof dotsRef === "function") dotsRef(h);
-              else if (dotsRef) (dotsRef as MutableRefObject<VoiceDotsHandle | null>).current = h;
+              setRef(dotsRef, h);
             }}
             state={state}
             level={level}

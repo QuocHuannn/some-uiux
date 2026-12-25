@@ -2,7 +2,7 @@
 /** @registry name="web-preview" type="ui" title="Web Preview" description="A live preview of the app an agent is building: an address bar with back, forward and reload, a loading bar, desktop, tablet and phone widths, open in a new tab, and a console with errors and warnings counted." */
 // Adapted from vercel/ai-elements (Apache-2.0, © 2023 Vercel, Inc.) packages/elements/src/web-preview.tsx @ca8be60. Modified by some-uiux.
 
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { safeHref } from "@/lib/some-uiux/safe-href";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
@@ -150,6 +150,8 @@ const iconButton = cn(
   focusRing,
 );
 
+const never = () => () => {};
+
 /** A live preview: address bar, history, reload, device widths, console. It renders an iframe; your app decides what loads in it. */
 export function WebPreview({
   url: urlProp,
@@ -179,27 +181,31 @@ export function WebPreview({
   const [consoleOpen, setConsoleOpen] = useState(defaultConsoleOpen);
   const [reloads, setReloads] = useState(0);
   const [loading, setLoading] = useState(true);
-  const editing = useRef(false);
+  const [editing, setEditing] = useState(false);
   // The frame mounts in the browser only: one rendered on the server can finish loading before hydration, and its load event would be lost.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
   const logRef = useRef<HTMLOListElement>(null);
   const consoleId = useId();
   const inputId = useId();
 
   // A url changed from outside (the agent navigated): show it, and record it in history.
-  useEffect(() => {
-    if (!editing.current) setDraft(url);
-    setHistory((h) => (h.stack[h.at] === url ? h : { stack: [...h.stack.slice(0, h.at + 1), url], at: h.at + 1 }));
-  }, [url]);
+  const [seenUrl, setSeenUrl] = useState(url);
+  if (seenUrl !== url) {
+    setSeenUrl(url);
+    if (!editing) setDraft(url);
+    if (history.stack[history.at] !== url) setHistory({ stack: [...history.stack.slice(0, history.at + 1), url], at: history.at + 1 });
+  }
   // Every new page starts loading until the frame says it is done.
   const frameKey = `${src ?? url}|${srcDoc ?? ""}|${reloads}`;
-  const shownKey = useRef(frameKey);
-  useEffect(() => {
-    if (shownKey.current === frameKey) return;
-    shownKey.current = frameKey;
+  const [shownKey, setShownKey] = useState(frameKey);
+  if (shownKey !== frameKey) {
+    setShownKey(frameKey);
     setLoading(true);
-  }, [frameKey]);
+  }
   useEffect(() => {
     const el = logRef.current;
     if (el) el.scrollTop = el.scrollHeight;
@@ -207,7 +213,7 @@ export function WebPreview({
 
   const go = (next: string) => {
     if (urlProp === undefined) setOwnUrl(next);
-    editing.current = false;
+    setEditing(false);
     setDraft(next);
     onNavigate?.(next);
   };
@@ -220,7 +226,7 @@ export function WebPreview({
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    editing.current = false;
+    setEditing(false);
     const next = normalizeUrl(draft);
     if (!next) return setDraft(url);
     if (next === url) return reload();
@@ -271,17 +277,17 @@ export function WebPreview({
               id={inputId}
               value={draft}
               onChange={(e) => {
-                editing.current = true;
+                setEditing(true);
                 setDraft(e.target.value);
               }}
               onFocus={(e) => e.currentTarget.select()}
               onBlur={() => {
-                editing.current = false;
+                setEditing(false);
                 setDraft(url);
               }}
               onKeyDown={(e) => {
                 if (e.key === "Escape") {
-                  editing.current = false;
+                  setEditing(false);
                   setDraft(url);
                   e.currentTarget.blur();
                 }

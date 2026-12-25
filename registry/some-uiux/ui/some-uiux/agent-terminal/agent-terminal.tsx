@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="agent-terminal" type="ui" title="Agent Terminal" description="Shell commands an agent runs, in one list: streaming output, commands waiting for approval, exit codes, long output folded, and Re-run." */
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/some-uiux/button";
 import { CodeBlock } from "@/components/ui/some-uiux/code-block/code-block";
 import { TOKEN_CLASS, tokenize } from "@/components/ui/some-uiux/code-block/code-block-utils";
@@ -181,6 +181,20 @@ function Row({ c, now, p }: { c: TerminalCommand; now: number | null; p: AgentTe
   );
 }
 
+/** What to say when a command needs approval or ends; "" when nothing did. */
+function newsOf(before: TerminalCommand[], after: TerminalCommand[]): string {
+  const prev = new Map(before.map((c) => [c.id, c.status]));
+  const said: string[] = [];
+  for (const c of after) {
+    if (prev.get(c.id) === c.status) continue;
+    if (c.status === "pending") said.push(`Approval needed to run ${c.command}`);
+    else if (c.status === "done" || c.status === "failed") said.push(`${c.command} ${c.status === "failed" ? "failed" : "finished"} with exit code ${c.exitCode ?? 0}`);
+    else if (c.status === "denied") said.push(`${c.command} was denied`);
+    else if (c.status === "cancelled") said.push(`${c.command} was stopped`);
+  }
+  return said.join(". ");
+}
+
 /** Shell commands an agent runs: output, approvals, exit codes and Re-run. The block holds no process; your app runs the commands and writes their output into `commands`. */
 export function AgentTerminal(props: AgentTerminalProps) {
   const { commands, title = "Terminal", host, empty, className } = props;
@@ -195,27 +209,19 @@ export function AgentTerminal(props: AgentTerminalProps) {
   const parts = (["waiting", "running", "failed"] as const).filter((k) => counts[k] > 0);
 
   // A polite announcement when a command needs approval or ends.
-  const seen = useRef<Map<string, TerminalStatus> | null>(null);
+  const [seen, setSeen] = useState(commands);
   const [live, setLive] = useState("");
+  if (commands !== seen) {
+    setSeen(commands);
+    const news = newsOf(seen, commands);
+    if (news) setLive(news);
+  }
+  // At first only what waits for approval is said, and after mount.
+  const [waiting] = useState(() => newsOf([], commands.filter((c) => c.status === "pending")));
   useEffect(() => {
-    const prev = seen.current;
-    const said: string[] = [];
-    if (prev)
-      for (const c of commands) {
-        const was = prev.get(c.id);
-        if (was === c.status) continue;
-        if (c.status === "pending") said.push(`Approval needed to run ${c.command}`);
-        else if (c.status === "done" || c.status === "failed") said.push(`${c.command} ${c.status === "failed" ? "failed" : "finished"} with exit code ${c.exitCode ?? 0}`);
-        else if (c.status === "denied") said.push(`${c.command} was denied`);
-        else if (c.status === "cancelled") said.push(`${c.command} was stopped`);
-      }
-    else
-      for (const c of commands) {
-        if (c.status === "pending") said.push(`Approval needed to run ${c.command}`);
-      }
-    seen.current = new Map(commands.map((c) => [c.id, c.status]));
-    if (said.length) setLive(said.join(". "));
-  }, [commands]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a live region has to be on the page, empty, before its text can be announced
+    if (waiting) setLive(waiting);
+  }, [waiting]);
 
   return (
     <section data-slot="agent-terminal" aria-label={title} className={cn("@container min-w-0 overflow-hidden rounded-[14px] border border-border bg-card text-card-foreground", className)}>

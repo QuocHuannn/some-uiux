@@ -98,6 +98,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type Note = { tone: "info" | "ok" | "error"; text: string } | null;
 
+const clockMs = () => performance.now();
+
 /**
  * A form you can fill by talking. Press Voice fill (the microphone is asked for then, never before), say the details, press
  * again: the recording goes to your `transcribe`, and the fields it returns are filled, marked "Voice" until edited, and
@@ -126,33 +128,6 @@ export function VoiceForm({ title = "Your details", description, fields, default
   const inputs = useRef(new Map<string, HTMLInputElement>());
 
   const recording = state === "recording";
-
-  // The clock while recording, and the auto stop.
-  useEffect(() => {
-    if (!recording) return;
-    setElapsed(0);
-    const id = window.setInterval(() => {
-      const s = (performance.now() - startedAt.current) / 1000;
-      setElapsed(s);
-      if (s >= maxSeconds) finish(false);
-    }, 250);
-    return () => window.clearInterval(id);
-    // finish reads refs only; restarting the clock on its identity would reset the timer.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [recording, maxSeconds]);
-
-  // Escape discards a recording, wherever focus is in the page.
-  useEffect(() => {
-    if (!recording) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.preventDefault();
-      finish(true);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [recording]);
 
   // Fields filled by voice flash once (opacity only); under reduced motion the "Voice" mark alone shows it.
   useEffect(() => {
@@ -199,7 +174,7 @@ export function VoiceForm({ title = "Your details", description, fields, default
     if (stopping.current) return;
     stopping.current = true;
     discard.current = cancel;
-    const durationMs = performance.now() - startedAt.current;
+    const durationMs = clockMs() - startedAt.current;
     const r = recorder.current;
     if (r && r.state !== "inactive") {
       // The button shows the work at once; onstop hands the audio over (or drops it when discarded).
@@ -215,14 +190,45 @@ export function VoiceForm({ title = "Your details", description, fields, default
     } else void apply(null, durationMs);
   }
 
+  // The clock while recording, and the auto stop.
+  useEffect(() => {
+    if (!recording) return;
+    const id = window.setInterval(() => {
+      const s = (performance.now() - startedAt.current) / 1000;
+      setElapsed(s);
+      if (s >= maxSeconds) finish(false);
+    }, 250);
+    return () => window.clearInterval(id);
+    // finish reads refs only; restarting the clock on its identity would reset the timer.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recording, maxSeconds]);
+
+  // Escape discards a recording, wherever focus is in the page.
+  useEffect(() => {
+    if (!recording) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      finish(true);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recording]);
+
+  const startClock = () => {
+    startedAt.current = clockMs();
+    setElapsed(0);
+    setState("recording");
+    setNote({ tone: "info", text: L.listening });
+  };
+
   const begin = async () => {
     setNote(null);
     discard.current = false;
     stopping.current = false;
     if (source === "simulated") {
-      startedAt.current = performance.now();
-      setState("recording");
-      setNote({ tone: "info", text: L.listening });
+      startClock();
       return;
     }
     const { stream: s, status, error } = await mic.start();
@@ -252,7 +258,7 @@ export function VoiceForm({ title = "Your details", description, fields, default
     chunks.current = [];
     r.ondataavailable = (e) => e.data.size > 0 && chunks.current.push(e.data);
     r.onstop = () => {
-      const durationMs = performance.now() - startedAt.current;
+      const durationMs = clockMs() - startedAt.current;
       mic.stop();
       recorder.current = null;
       stopping.current = false;
@@ -264,10 +270,8 @@ export function VoiceForm({ title = "Your details", description, fields, default
       void apply(new Blob(chunks.current, { type: r.mimeType || type || "audio/webm" }), durationMs);
     };
     recorder.current = r;
-    startedAt.current = performance.now();
     r.start();
-    setState("recording");
-    setNote({ tone: "info", text: L.listening });
+    startClock();
   };
 
   const press = () => {

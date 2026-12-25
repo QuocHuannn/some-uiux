@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="heat-trail" type="ui" title="Heat Trail" description="Reasoning that shows where the agent spent its effort: new words land warm and cool as they stream, and a strip of steps shaded by time or tokens jumps to the step that took the most." */
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { MotionStyle } from "@/lib/some-uiux/motion";
 import { coolingKeyframes, duration, level, stepValue, words, type HeatStep, type Measure } from "./heat-trail-utils";
@@ -42,8 +42,7 @@ const SHADE = [
 export function HeatTrail({ steps, streaming = false, decay = 1200, measure = "time", title, onStepSelect, className }: HeatTrailProps) {
   const hid = useId();
   // Words there on first render are cold: remember how many each step had.
-  const initial = useRef<Map<string, number> | null>(null);
-  if (initial.current === null) initial.current = new Map(steps.map((s) => [s.id, words(s.text).length]));
+  const [initial] = useState(() => new Map(steps.map((s) => [s.id, words(s.text).length])));
   const total = steps.reduce((n, s) => n + s.ms, 0);
   const values = steps.map((s) => stepValue(s, measure));
   const sum = values.reduce((a, b) => a + b, 0) || 1;
@@ -62,14 +61,12 @@ export function HeatTrail({ steps, streaming = false, decay = 1200, measure = "t
   };
 
   // The finish, announced once.
-  const was = useRef(streaming);
+  const [was, setWas] = useState(streaming);
   const [said, setSaid] = useState("");
-  useEffect(() => {
-    if (was.current && !streaming) setSaid(`Finished thinking in ${duration(total)}.${topStep ? ` Most effort: ${topStep.label}, ${pct(values[top]!)}%.` : ""}`);
-    if (streaming) setSaid("");
-    was.current = streaming;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [streaming]);
+  if (was !== streaming) {
+    setWas(streaming);
+    setSaid(streaming ? "" : `Finished thinking in ${duration(total)}.${topStep ? ` Most effort: ${topStep.label}, ${pct(values[top]!)}%.` : ""}`);
+  }
 
   return (
     <section aria-labelledby={`${hid}-h`} className={cn("su-ht mx-auto flex w-full max-w-[640px] flex-col gap-3 rounded-2xl border border-border bg-card px-5 py-4 shadow-xs", className)} style={{ ["--su-ht-life" as string]: `${decay * 3}ms` }}>
@@ -113,7 +110,7 @@ export function HeatTrail({ steps, streaming = false, decay = 1200, measure = "t
       <ol className="flex flex-col gap-3 border-t pt-3">
         {steps.map((s, i) => {
           const live = streaming && i === steps.length - 1;
-          const cold = initial.current!.get(s.id) ?? 0;
+          const cold = initial.get(s.id) ?? 0;
           return (
             <li key={s.id} ref={(el) => void (el ? rows.current.set(s.id, el) : rows.current.delete(s.id))} className="flex flex-col gap-1">
               <div className="flex items-baseline gap-2 text-[12.5px]">

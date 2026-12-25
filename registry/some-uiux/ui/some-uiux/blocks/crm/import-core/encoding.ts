@@ -191,7 +191,11 @@ function looksUtf16(bytes: Uint8Array): EncodingId | null {
   if (n < 4) return null;
   let even = 0;
   let odd = 0;
-  for (let i = 0; i < n; i++) if (bytes[i] === 0) (i % 2 ? odd++ : even++);
+  for (let i = 0; i < n; i++) {
+    if (bytes[i] !== 0) continue;
+    if (i % 2) odd++;
+    else even++;
+  }
   if (odd > n / 4 && even === 0) return "utf-16le";
   if (even > n / 4 && odd === 0) return "utf-16be";
   return null;

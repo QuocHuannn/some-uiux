@@ -281,9 +281,7 @@ export function VoiceSession({
   };
 
   // Close the keypad when the call ends; it only makes sense on a call.
-  useEffect(() => {
-    if (!inCall) setKeypadOpen(false);
-  }, [inCall]);
+  if (keypadOpen && !inCall) setKeypadOpen(false);
 
   // Read out text replies once they are final. Each is a new node: a region whose text is replaced with the same words
   // ("Done." twice) is not read the second time. Re-running for a new labels object is harmless: nothing is fresh then.

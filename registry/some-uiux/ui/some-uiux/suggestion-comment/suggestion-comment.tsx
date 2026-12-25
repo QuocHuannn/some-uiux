@@ -48,8 +48,11 @@ export function wordDiff(before: string, after: string): DiffPart[] {
   let i = 0;
   let j = 0;
   while (i < a.length || j < b.length) {
-    if (i < a.length && j < b.length && a[i] === b[j]) (push("same", a[i]), i++, j++);
-    else if (j >= b.length || (i < a.length && lcs[i + 1][j] >= lcs[i][j + 1])) push("del", a[i++]);
+    if (i < a.length && j < b.length && a[i] === b[j]) {
+      push("same", a[i]);
+      i++;
+      j++;
+    } else if (j >= b.length || (i < a.length && lcs[i + 1][j] >= lcs[i][j + 1])) push("del", a[i++]);
     else push("ins", b[j++]);
   }
   // Within one changed stretch, removed words come before added ones.
@@ -57,8 +60,10 @@ export function wordDiff(before: string, after: string): DiffPart[] {
   for (let k = 0; k < parts.length; k++) {
     const p = parts[k];
     const next = parts[k + 1];
-    if (p.kind === "ins" && next?.kind === "del") (out.push(next, p), k++);
-    else out.push(p);
+    if (p.kind === "ins" && next?.kind === "del") {
+      out.push(next, p);
+      k++;
+    } else out.push(p);
   }
   return out;
 }

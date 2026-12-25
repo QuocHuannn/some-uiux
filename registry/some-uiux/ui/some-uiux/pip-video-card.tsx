@@ -26,6 +26,13 @@ export function PipVideoCard({ src, poster, duration = 90, title = "Now playing"
   const [muted, setMuted] = useState(false);
   const [t, setT] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
+  // The clip's own length, known once its metadata is in. It belongs to one src.
+  const [length, setLength] = useState({ src, seconds: 0 });
+  useEffect(() => {
+    // The metadata of a server-rendered video can arrive before hydration, and its event is lost.
+    const seconds = videoRef.current?.duration;
+    if (seconds) setLength({ src, seconds });
+  }, [src]);
 
   useEffect(() => {
     if (src || !playing) return;
@@ -53,7 +60,7 @@ export function PipVideoCard({ src, poster, duration = 90, title = "Now playing"
   const pip = () => {
     void videoRef.current?.requestPictureInPicture?.();
   };
-  const total = src ? videoRef.current?.duration || duration : duration;
+  const total = (src && length.src === src && length.seconds) || duration;
 
   return (
     <figure className={cn("relative aspect-[286/160] w-full overflow-hidden bg-black text-white", className)}>
@@ -62,6 +69,7 @@ export function PipVideoCard({ src, poster, duration = 90, title = "Now playing"
           ref={videoRef}
           src={src}
           poster={typeof poster === "string" ? poster : undefined}
+          onDurationChange={(e) => setLength({ src, seconds: e.currentTarget.duration })}
           onTimeUpdate={(e) => setT(e.currentTarget.currentTime)}
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}

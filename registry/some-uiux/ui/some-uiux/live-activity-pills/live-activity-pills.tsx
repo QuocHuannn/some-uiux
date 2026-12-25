@@ -342,10 +342,8 @@ export function RunTimerPill({ initialSeconds = 1200, label = "Agent Run", defau
     const t = setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000);
     return () => clearInterval(t);
   }, [running]);
-  useEffect(() => {
-    if (left === 0 && running) setRunning(false);
-  }, [left, running]);
   const done = left === 0;
+  if (done && running) setRunning(false);
   const toggle = () => {
     const next = !running;
     if (next && done) setLeft(initialSeconds);

@@ -142,14 +142,14 @@ export function AuditLog({
   const filtered = query.trim() !== "" || Object.values(filters).some((v) => v.length > 0) || period !== defaultPeriod;
 
   // Only the first `shown` events, still in their day runs.
+  const visible: typeof days = [];
   let left = shown;
-  const visible = days
-    .map((d) => {
-      const take = d.events.slice(0, Math.max(0, left));
-      left -= take.length;
-      return { ...d, events: take };
-    })
-    .filter((d) => d.events.length > 0);
+  for (const d of days) {
+    if (left <= 0) break;
+    const take = d.events.slice(0, left);
+    left -= take.length;
+    visible.push({ ...d, events: take });
+  }
   const visibleCount = Math.min(shown, matching.length);
 
   const reset = () => {

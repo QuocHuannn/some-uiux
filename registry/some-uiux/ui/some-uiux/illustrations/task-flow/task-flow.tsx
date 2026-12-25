@@ -101,7 +101,9 @@ export function TaskFlow({ task = DEFAULT_TASK, subtasks, drag = true, speed = 1
   const accent = color.startsWith("--") ? `var(${color})` : color;
   const [phase, setPhase] = useState<Phase>("hold");
   const latest = useRef({ drag, speed: Math.max(0.1, speed) });
-  latest.current = { drag, speed: Math.max(0.1, speed) };
+  useEffect(() => {
+    latest.current = { drag, speed: Math.max(0.1, speed) };
+  });
   const phaseRef = useRef<Phase>("hold");
   // The first hold is long so the finished tree stays up while the page loads and settles.
   const firstHold = useRef(true);

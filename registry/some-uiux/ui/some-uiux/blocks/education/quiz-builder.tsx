@@ -378,8 +378,13 @@ export function QuizBuilder({ value, defaultValue, onChange, onGenerate, generat
                         value={c.label}
                         onChange={(e) => setChoiceLabel(ci, e.target.value)}
                         onKeyDown={(e) => {
-                          if (e.key === "Enter") (e.preventDefault(), addChoice(ci));
-                          else if (e.key === "Backspace" && c.label === "") (e.preventDefault(), removeChoice(ci, true));
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            addChoice(ci);
+                          } else if (e.key === "Backspace" && c.label === "") {
+                            e.preventDefault();
+                            removeChoice(ci, true);
+                          }
                         }}
                         className={cn(FIELD, "h-9 text-sm")}
                       />
@@ -422,8 +427,13 @@ export function QuizBuilder({ value, defaultValue, onChange, onGenerate, generat
                       value={a}
                       onChange={(e) => setAnswerText(ai, e.target.value)}
                       onKeyDown={(e) => {
-                        if (e.key === "Enter") (e.preventDefault(), addAnswer(ai));
-                        else if (e.key === "Backspace" && a === "") (e.preventDefault(), removeAnswer(ai, true));
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          addAnswer(ai);
+                        } else if (e.key === "Backspace" && a === "") {
+                          e.preventDefault();
+                          removeAnswer(ai, true);
+                        }
                       }}
                       className={cn(FIELD, "h-9 text-sm")}
                     />

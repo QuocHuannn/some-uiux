@@ -3,7 +3,7 @@
 // Original some-uiux design: the floating editor of a grid cell, anchored to the cell itself (not a trigger), with the
 // dismiss hooks the grid editors need (stand-in for the anchored popover the upstream tablecn grid uses, @95bb8b1).
 
-import { useEffect, useRef, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { FLOAT_FADE, FLOAT_SURFACE, useFloating } from "@/components/ui/some-uiux/use-floating";
 import { cn } from "@/lib/some-uiux/utils";
@@ -70,19 +70,26 @@ export function DataGridPopover({
   onCloseAutoFocus,
   onKeyDown,
 }: DataGridPopoverProps) {
-  const fl = useFloating<HTMLDivElement, HTMLDivElement>({ open, side, align: "start", offset: sideOffset, margin: 4 });
+  const {
+    triggerRef,
+    floatingRef,
+    portalHost,
+    ready,
+    closing,
+    style: placed,
+  } = useFloating<HTMLDivElement, HTMLDivElement>({ open, side, align: "start", offset: sideOffset, margin: 4 });
   const hooks = useRef({ onOpenChange, onEscapeKeyDown, onPointerDownOutside, onOpenAutoFocus, onCloseAutoFocus });
   useEffect(() => {
     hooks.current = { onOpenChange, onEscapeKeyDown, onPointerDownOutside, onOpenAutoFocus, onCloseAutoFocus };
   });
 
   useEffect(() => {
-    if (!fl.ready) return;
-    const panel = fl.floatingRef.current;
+    if (!ready) return;
+    const panel = floatingRef.current;
     const e = hookEvent(panel);
     hooks.current.onOpenAutoFocus?.(e);
     if (!e.defaultPrevented && panel) (panel.querySelector<HTMLElement>(TABBABLE) ?? panel).focus({ preventScroll: true });
-  }, [fl.ready, fl.floatingRef]);
+  }, [ready, floatingRef]);
 
   const wasOpen = useRef(open);
   useEffect(() => {
@@ -94,7 +101,7 @@ export function DataGridPopover({
     if (!open) return;
     const onDown = (event: PointerEvent) => {
       const target = event.composedPath?.()[0] ?? event.target;
-      if (target instanceof Node && fl.floatingRef.current?.contains(target)) return;
+      if (target instanceof Node && floatingRef.current?.contains(target)) return;
       // Presses inside another floating layer opened from this panel (a nested menu, a dialog) do not dismiss.
       if (target instanceof Element && target.closest("[data-su-menu], [data-su-dialog]")) return;
       const e = hookEvent(target, event);
@@ -115,29 +122,39 @@ export function DataGridPopover({
       document.removeEventListener("pointerdown", onDown, true);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open, fl.floatingRef]);
+  }, [open, floatingRef]);
 
-  const anchorWidth = fl.triggerRef.current?.offsetWidth;
+  // The cell's width, measured before the panel is first placed and kept current while it is open.
+  const [anchorWidth, setAnchorWidth] = useState<number>();
+  useLayoutEffect(() => {
+    const anchor = triggerRef.current;
+    if (!open || !anchor) return;
+    const measure = () => setAnchorWidth(anchor.offsetWidth);
+    measure();
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    ro?.observe(anchor);
+    return () => ro?.disconnect();
+  }, [open, triggerRef]);
 
   return (
     <>
-      <div ref={fl.triggerRef} aria-hidden="true" className="pointer-events-none absolute inset-0" />
-      {fl.portalHost &&
+      <div ref={triggerRef} aria-hidden="true" className="pointer-events-none absolute inset-0" />
+      {portalHost &&
         createPortal(
           <div
-            ref={fl.floatingRef}
+            ref={floatingRef}
             role="dialog"
             aria-label={label}
             tabIndex={-1}
             data-grid-cell-editor=""
-            data-state={fl.closing ? "closed" : "open"}
-            style={{ ...fl.style, ...style, ["--su-anchor-width" as string]: anchorWidth ? `${anchorWidth}px` : undefined }}
+            data-state={closing ? "closed" : "open"}
+            style={{ ...placed, ...style, ["--su-anchor-width" as string]: anchorWidth ? `${anchorWidth}px` : undefined }}
             onKeyDown={onKeyDown}
             className={cn("z-[60] overflow-auto overscroll-contain outline-none", FLOAT_SURFACE, FLOAT_FADE, className)}
           >
             {children}
           </div>,
-          fl.portalHost,
+          portalHost,
         )}
     </>
   );

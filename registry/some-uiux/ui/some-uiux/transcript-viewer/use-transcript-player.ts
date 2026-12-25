@@ -32,22 +32,28 @@ export interface TranscriptPlayerOptions {
 
 export function useTranscriptPlayer({ src, duration: guess = 0, onEnded }: TranscriptPlayerOptions = {}): TranscriptPlayer {
   const [currentTime, setTime] = useState(0);
-  const [duration, setDuration] = useState(guess);
+  // The audio's own length, once its metadata has arrived.
+  const [audioLength, setAudioLength] = useState<number | null>(null);
+  const duration = src ? (audioLength ?? guess) : guess;
   const [playing, setPlaying] = useState(false);
   const [rate, setRateState] = useState(1);
   const [error, setError] = useState<string | null>(null);
+  const [prevSrc, setPrevSrc] = useState(src);
+  if (src !== prevSrc) {
+    setPrevSrc(src);
+    if (src) setError(null);
+    else setAudioLength(null);
+  }
   const audio = useRef<HTMLAudioElement | null>(null);
   // The silent clock: position at `at` (performance.now), moving at `rate` while playing.
   const clock = useRef({ pos: 0, at: 0, rate: 1, playing: false });
   const raf = useRef(0);
   const ended = useRef(onEnded);
-  ended.current = onEnded;
   const durRef = useRef(guess);
-  durRef.current = duration;
-
   useEffect(() => {
-    if (!src) setDuration(guess);
-  }, [src, guess]);
+    ended.current = onEnded;
+    durRef.current = duration;
+  });
 
   const stopLoop = () => {
     cancelAnimationFrame(raf.current);
@@ -59,7 +65,7 @@ export function useTranscriptPlayer({ src, duration: guess = 0, onEnded }: Trans
     return c.playing ? c.pos + ((performance.now() - c.at) / 1000) * c.rate : c.pos;
   };
 
-  const loop = useCallback(() => {
+  const loop = useCallback(function step() {
     const el = audio.current;
     if (el) {
       setTime(el.currentTime);
@@ -76,7 +82,7 @@ export function useTranscriptPlayer({ src, duration: guess = 0, onEnded }: Trans
       }
       setTime(t);
     }
-    raf.current = requestAnimationFrame(loop);
+    raf.current = requestAnimationFrame(step);
   }, []);
 
   // The audio element, when there is a src.
@@ -90,8 +96,7 @@ export function useTranscriptPlayer({ src, duration: guess = 0, onEnded }: Trans
     el.src = src;
     el.playbackRate = clock.current.rate;
     audio.current = el;
-    setError(null);
-    const meta = () => Number.isFinite(el.duration) && el.duration > 0 && setDuration(el.duration);
+    const meta = () => Number.isFinite(el.duration) && el.duration > 0 && setAudioLength(el.duration);
     const onPlay = () => {
       setPlaying(true);
       if (!raf.current) raf.current = requestAnimationFrame(loop);

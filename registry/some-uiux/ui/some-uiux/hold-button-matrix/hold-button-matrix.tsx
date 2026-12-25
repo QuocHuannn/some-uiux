@@ -102,8 +102,12 @@ export function HoldButtonMatrix({
   const ink = useRef<HTMLSpanElement>(null);
   const probe = useRef<HTMLSpanElement>(null);
   const [state, setState] = useState<HoldMatrixState>("idle");
-  const stateRef = useRef(state);
-  stateRef.current = state;
+  /** The state as the frame loop and the handlers see it. Every change goes through setPhase, which writes both. */
+  const stateRef = useRef<HoldMatrixState>("idle");
+  const setPhase = useCallback((s: HoldMatrixState) => {
+    stateRef.current = s;
+    setState(s);
+  }, []);
   /** Everything the frame loop reads, so it never re-renders per frame. */
   const run = useRef({ p: 0, startedAt: 0, from: 0, drainAt: 0, doneAt: 0, locks: [] as number[], raf: 0, pointer: null as number | null });
   const props = useRef({ duration, segments, tone, onComplete, onCancel, autoResetMs });
@@ -175,6 +179,9 @@ export function HoldButtonMatrix({
     for (const el of host.querySelectorAll<HTMLElement>("[data-countdown]")) if (el.textContent !== left) el.textContent = left;
   }, []);
 
+  /** What a full hold runs. The loop starts it and it starts the loop again, so the loop reads it here. */
+  const finish = useRef<() => void>(() => {});
+
   /** One loop for every moving phase; it stops once nothing moves. */
   const loop = useCallback(() => {
     cancelAnimationFrame(run.current.raf);
@@ -187,7 +194,7 @@ export function HoldButtonMatrix({
         moving = true;
         if (r.p >= 1) {
           draw(now);
-          void complete();
+          finish.current();
           return;
         }
       } else if (r.drainAt) {
@@ -204,26 +211,25 @@ export function HoldButtonMatrix({
       r.raf = moving ? requestAnimationFrame(tick) : 0;
     };
     run.current.raf = requestAnimationFrame(tick);
-    // complete is stable through refs
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draw]);
 
-  const setPhase = (s: HoldMatrixState) => {
-    stateRef.current = s;
-    setState(s);
-  };
-  const drain = (from: number) => {
-    const r = run.current;
-    r.from = from;
-    r.drainAt = performance.now();
-    if (prefersReducedMotion()) {
-      r.drainAt = 0;
-      r.p = 0;
-      draw(performance.now());
-      return;
-    }
-    loop();
-  };
+  /** Let go: early means cancel and drain back. Stable, so it can sit on the window. */
+  const release = useCallback(
+    function release() {
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
+      run.current.pointer = null;
+      if (stateRef.current !== "holding") return;
+      setPhase("idle");
+      props.current.onCancel?.();
+      const r = run.current;
+      r.from = r.p;
+      r.drainAt = prefersReducedMotion() ? 0 : performance.now();
+      if (!r.drainAt) r.p = 0;
+      loop();
+    },
+    [loop, setPhase],
+  );
   const complete = async () => {
     window.removeEventListener("pointerup", release);
     window.removeEventListener("pointercancel", release);
@@ -239,6 +245,9 @@ export function HoldButtonMatrix({
     setPhase(ok ? "done" : "error");
     loop();
   };
+  useEffect(() => {
+    finish.current = () => void complete();
+  });
   const begin = () => {
     if (disabled || stateRef.current !== "idle") return;
     const r = run.current;
@@ -248,32 +257,22 @@ export function HoldButtonMatrix({
     setPhase("holding");
     loop();
   };
-  /** Let go: early means cancel and drain back. Stable, so it can sit on the window. */
-  const release = useCallback(() => {
-    window.removeEventListener("pointerup", release);
-    window.removeEventListener("pointercancel", release);
-    run.current.pointer = null;
-    if (stateRef.current !== "holding") return;
-    stateRef.current = "idle";
-    setState("idle");
-    props.current.onCancel?.();
-    const r = run.current;
-    r.from = r.p;
-    r.drainAt = prefersReducedMotion() ? 0 : performance.now();
-    if (!r.drainAt) r.p = 0;
-    loop();
-  }, [loop]);
-
   /** Back to idle from done or error, dissolving right to left. */
   const reset = useCallback(() => {
     if (stateRef.current !== "done" && stateRef.current !== "error") return;
-    stateRef.current = "idle";
-    setState("idle");
-    run.current.doneAt = 0;
-    drain(run.current.p);
-    // drain reads refs only
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    setPhase("idle");
+    const r = run.current;
+    r.doneAt = 0;
+    if (prefersReducedMotion()) {
+      r.drainAt = 0;
+      r.p = 0;
+      draw(performance.now());
+      return;
+    }
+    r.from = r.p;
+    r.drainAt = performance.now();
+    loop();
+  }, [draw, loop, setPhase]);
   const firstKey = useRef(resetKey);
   useEffect(() => {
     if (firstKey.current === resetKey) return;

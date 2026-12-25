@@ -57,7 +57,9 @@ export function CommentMark({ id, children }: { id: string; children: ReactNode 
       aria-label={`Comment ${index + 1}`}
       onClick={() => ctx.select(on ? null : id)}
       onKeyDown={(e) => {
-        if (e.key === "Enter") (e.preventDefault(), ctx.select(id));
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        ctx.select(id);
       }}
       className={cn(
         "cursor-pointer rounded-[3px] text-inherit decoration-2 underline-offset-[5px] transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [box-decoration-break:clone]",
@@ -102,6 +104,7 @@ export function AnchoredComments({ children, notes, active: activeProp, onActive
   const [narrow, setNarrow] = useState(true);
   const [places, setPlaces] = useState<Record<string, Place>>({});
   const [height, setHeight] = useState(0);
+  const [width, setWidth] = useState(0);
   const lastKey = useRef("");
   const [cardY, setCardY] = useState<Record<string, number>>({});
 
@@ -111,6 +114,7 @@ export function AnchoredComments({ children, notes, active: activeProp, onActive
     const w = el.getBoundingClientRect().width;
     const isNarrow = w < narrowAt;
     setNarrow(isNarrow);
+    setWidth(w);
     if (isNarrow) {
       lastKey.current = "";
       return;
@@ -163,9 +167,11 @@ export function AnchoredComments({ children, notes, active: activeProp, onActive
   };
   const onKeyDown = (e: KeyboardEvent) => {
     if (typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === "j" || e.key === "J") (e.preventDefault(), step(1));
-    else if (e.key === "k" || e.key === "K") (e.preventDefault(), step(-1));
-    else if (e.key === "Escape" && active) select(null);
+    const key = e.key.toLowerCase();
+    if (key === "j" || key === "k") {
+      e.preventDefault();
+      step(key === "j" ? 1 : -1);
+    } else if (e.key === "Escape" && active) select(null);
   };
 
   const ctx = useMemo(() => ({ notes, active, select, register }), [notes, active, select, register]);
@@ -223,7 +229,7 @@ export function AnchoredComments({ children, notes, active: activeProp, onActive
         </section>
         {!narrow && line && (
           <svg aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-visible" width="100%" height="100%">
-            <ConnectorPath from={line.from} toX={root.current ? root.current.getBoundingClientRect().width - marginWidth : 0} toY={line.y + 34} />
+            <ConnectorPath from={line.from} toX={width - marginWidth} toY={line.y + 34} />
           </svg>
         )}
         <p className="sr-only" aria-live="polite">

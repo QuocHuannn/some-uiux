@@ -1,7 +1,7 @@
 /** @registry name="emoji-lens" type="ui" title="Emoji Lens" description="A headline whose letters turn into emoji under the pointer. Lens swells the emoji near the cursor, Pop flips letters one by one, Burst scatters them from a click." */
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 
@@ -38,6 +38,8 @@ export function EmojiLens({
   const wrapRef = useRef<HTMLSpanElement | null>(null);
   const letterRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [pointer, setPointer] = useState<{ x: number; y: number } | null>(null);
+  // Where the letters were at the last pointer move.
+  const [centreList, setCentreList] = useState<{ i: number; x: number; y: number }[]>([]);
   const [popped, setPopped] = useState<Set<number>>(() => new Set());
   const [burst, setBurst] = useState<{ x: number; y: number; id: number } | null>(null);
   const [offsets, setOffsets] = useState<{ dx: number; dy: number }[]>([]);
@@ -66,9 +68,11 @@ export function EmojiLens({
     if (!active || mode === "burst") return;
     const base = e.currentTarget.getBoundingClientRect();
     const p = { x: e.clientX - base.left, y: e.clientY - base.top };
+    const at = centres();
     setPointer(p);
+    setCentreList(at);
     if (mode === "pop") {
-      const hit = centres().filter((c) => Math.hypot(c.x - p.x, c.y - p.y) < radius * 0.35);
+      const hit = at.filter((c) => Math.hypot(c.x - p.x, c.y - p.y) < radius * 0.35);
       if (hit.length) {
         setPopped((prev) => {
           const next = new Set(prev);
@@ -114,11 +118,6 @@ export function EmojiLens({
     const d = Math.hypot(hit.x - pointer.x, hit.y - pointer.y);
     return Math.max(0, 1 - d / radius);
   };
-
-  const [centreList, setCentreList] = useState<{ i: number; x: number; y: number }[]>([]);
-  useLayoutEffect(() => {
-    if (pointer && mode === "lens") setCentreList(centres());
-  }, [pointer, mode]);
 
   let emojiCursor = 0;
   return (

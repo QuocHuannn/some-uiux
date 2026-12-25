@@ -95,6 +95,16 @@ function Icon({ children }: { children: ReactNode }) {
   );
 }
 
+function BarButton({ label, path, disabled, onClick }: { label: string; path: string; disabled?: boolean; onClick: () => void }) {
+  return (
+    <button type="button" aria-label={label} disabled={disabled} onClick={onClick} className={cn(BTN, BTN_HOVER)}>
+      <Icon>
+        <path d={path} />
+      </Icon>
+    </button>
+  );
+}
+
 interface Entry {
   group: string;
   author: string;
@@ -151,7 +161,11 @@ function movers(doc: BoardDoc, ids: string[]): string[] {
   let grew = true;
   while (grew) {
     grew = false;
-    for (const o of doc.objects) if (!out.has(o.id) && o.frameId && out.has(o.frameId) && !isConnector(o)) (out.add(o.id), (grew = true));
+    for (const o of doc.objects) {
+      if (out.has(o.id) || !o.frameId || !out.has(o.frameId) || isConnector(o)) continue;
+      out.add(o.id);
+      grew = true;
+    }
   }
   return doc.objects.filter((o) => out.has(o.id)).map((o) => o.id);
 }
@@ -177,25 +191,16 @@ export function Whiteboard({ doc, onChange, viewport, onViewportChange, defaultV
   const rootRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const sizeRef = useRef(size);
-  sizeRef.current = size;
   const narrow = size.w > 0 && size.w < NARROW;
 
-  // The document: the prop is the truth, but ops applied in the same tick must see each other.
   const docRef = useRef(doc);
-  const lastProp = useRef(doc);
-  if (lastProp.current !== doc) {
-    lastProp.current = doc;
-    docRef.current = doc;
-  }
   const onChangeRef = useRef(onChange);
-  onChangeRef.current = onChange;
-  const initialIds = useRef(new Set(doc.objects.map((o) => o.id)));
+  const [initialIds] = useState(() => new Set(doc.objects.map((o) => o.id)));
 
   // Viewport
   const [vpState, setVpState] = useState<Viewport>(defaultViewport ?? { x: 40, y: 24, k: 1 });
   const vp = viewport ?? vpState;
   const vpRef = useRef(vp);
-  vpRef.current = vp;
   const [smooth, setSmooth] = useState(false);
   const smoothTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const setVp = useCallback(
@@ -215,14 +220,12 @@ export function Whiteboard({ doc, onChange, viewport, onViewportChange, defaultV
 
   const [tool, setToolState] = useState<ToolId>("select");
   const toolRef = useRef(tool);
-  toolRef.current = tool;
   const setTool = useCallback((t: ToolId) => {
     toolRef.current = t;
     setToolState(t);
   }, []);
   const [sel, setSelState] = useState<string[]>([]);
   const selRef = useRef(sel);
-  selRef.current = sel;
   const select = useCallback(
     (ids: string[]) => {
       selRef.current = ids;
@@ -237,11 +240,28 @@ export function Whiteboard({ doc, onChange, viewport, onViewportChange, defaultV
   const [spaceHeld, setSpaceHeld] = useState(false);
   const spaceRef = useRef(false);
   const drag = useRef<Drag>(null);
+  // An object is being moved or resized: the selection's bar stays out of the way.
+  const [dragging, setDragging] = useState(false);
   const clipboard = useRef<BoardObject[]>([]);
+
+  // What pointer handlers and the handle read. Written as each render reaches the screen, so an event never sees an
+  // older value; the setters above also write them at once, for the next event of the same tick.
+  useLayoutEffect(() => {
+    sizeRef.current = size;
+    onChangeRef.current = onChange;
+    vpRef.current = vp;
+    toolRef.current = tool;
+    selRef.current = sel;
+  });
+  // The document: the prop is the truth, but ops applied in the same tick must see each other.
+  useLayoutEffect(() => {
+    docRef.current = doc;
+  }, [doc]);
 
   // History
   const hist = useRef<{ undo: Entry[]; redo: Entry[] }>({ undo: [], redo: [] });
-  const [, bump] = useState(0);
+  const [can, setCan] = useState({ undo: false, redo: false });
+  const historyChanged = useCallback(() => setCan({ undo: hist.current.undo.length > 0, redo: hist.current.redo.length > 0 }), []);
   const emit = useCallback((res: ApplyResult, author: string, group: string, kind: ChangeMeta["kind"]) => {
     docRef.current = res.doc;
     onChangeRef.current?.(res.doc, { author, group, ops: res.applied, inverse: res.inverse, touched: res.touched, kind });
@@ -260,12 +280,12 @@ export function Whiteboard({ doc, onChange, viewport, onViewportChange, defaultV
           top.inverse = [...res.inverse, ...top.inverse];
         } else hist.current.undo.push({ group, author, forward: res.applied, inverse: res.inverse });
         hist.current.redo = [];
-        bump((n) => n + 1);
+        historyChanged();
       }
       emit(res, author, group, "apply");
       return res;
     },
-    [emit],
+    [emit, historyChanged],
   );
 
   const undo = useCallback(() => {
@@ -277,8 +297,8 @@ export function Whiteboard({ doc, onChange, viewport, onViewportChange, defaultV
       emit(applyOps(docRef.current, e.inverse, { author: "human" }), e.author, group, "undo");
       h.redo.push(e);
     }
-    bump((n) => n + 1);
-  }, [emit]);
+    historyChanged();
+  }, [emit, historyChanged]);
 
   const redo = useCallback(() => {
     const h = hist.current;
@@ -289,8 +309,8 @@ export function Whiteboard({ doc, onChange, viewport, onViewportChange, defaultV
       emit(applyOps(docRef.current, e.forward, { author: e.author }), e.author, group, "redo");
       h.undo.push(e);
     }
-    bump((n) => n + 1);
-  }, [emit]);
+    historyChanged();
+  }, [emit, historyChanged]);
 
   const undoGroup = useCallback(
     (group: string) => {
@@ -299,9 +319,9 @@ export function Whiteboard({ doc, onChange, viewport, onViewportChange, defaultV
       if (!mine.length) return;
       h.undo = h.undo.filter((e) => e.group !== group);
       for (const e of mine.reverse()) emit(applyOps(docRef.current, e.inverse, { author: "human" }), e.author, group, "undo");
-      bump((n) => n + 1);
+      historyChanged();
     },
-    [emit],
+    [emit, historyChanged],
   );
 
   const insets = useCallback(() => (sizeRef.current.w > 0 && sizeRef.current.w < NARROW ? { top: 8, right: 8, bottom: 64, left: 8 } : { top: 64, right: 12, bottom: 12, left: 72 }), []);
@@ -381,8 +401,8 @@ export function Whiteboard({ doc, onChange, viewport, onViewportChange, defaultV
   useEffect(() => {
     const ids = new Set(doc.objects.map((o) => o.id));
     if (selRef.current.some((id) => !ids.has(id))) select(selRef.current.filter((id) => ids.has(id)));
-    if (editing && !ids.has(editing.id)) setEditing(null);
-  }, [doc, editing, select]);
+  }, [doc, select]);
+  if (editing && !doc.objects.some((o) => o.id === editing.id)) setEditing(null);
 
   // Wheel: pan, or zoom about the pointer with Ctrl or Cmd
   useEffect(() => {
@@ -487,9 +507,12 @@ export function Whiteboard({ doc, onChange, viewport, onViewportChange, defaultV
       let next = selRef.current;
       if (e.shiftKey) next = next.includes(hit.id) ? next.filter((id) => id !== hit.id) : [...next, hit.id];
       else if (!next.includes(hit.id)) next = [hit.id];
+      const picked = next !== selRef.current;
       select(next);
       if (hit.locked || !next.includes(hit.id)) return;
       drag.current = { kind: "move", ids: movers(d, next), last: p, start: p, moved: false, group: newId("g") };
+      // The bar of a newly picked object waits for the release, so it does not flash before a drag.
+      if (picked) setDragging(true);
       capture();
       return;
     }
@@ -523,6 +546,7 @@ export function Whiteboard({ doc, onChange, viewport, onViewportChange, defaultV
     } else if (g.kind === "move") {
       if (!g.moved && Math.hypot(p.x - g.start.x, p.y - g.start.y) * v.k < 3) return;
       g.moved = true;
+      setDragging(true);
       const dx = p.x - g.last.x;
       const dy = p.y - g.last.y;
       g.last = p;
@@ -543,6 +567,7 @@ export function Whiteboard({ doc, onChange, viewport, onViewportChange, defaultV
         h = Math.max(MIN_SIZE, g.box0.h - dy);
         y = g.box0.y + g.box0.h - h;
       }
+      setDragging(true);
       apply([{ op: "update", id: g.id, patch: { x, y, w, h } }], { groupId: g.group });
     } else if (g.kind === "marquee") {
       const box = { x: Math.min(g.start.x, p.x), y: Math.min(g.start.y, p.y), w: Math.abs(p.x - g.start.x), h: Math.abs(p.y - g.start.y) };
@@ -569,6 +594,7 @@ export function Whiteboard({ doc, onChange, viewport, onViewportChange, defaultV
     const v = vpRef.current;
     setDraft(null);
     setDropFrame(null);
+    setDragging(false);
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
     if (g.kind === "move") {
       if (!g.moved) {
@@ -663,12 +689,17 @@ export function Whiteboard({ doc, onChange, viewport, onViewportChange, defaultV
     const key = e.key.toLowerCase();
     if (key === " ") {
       e.preventDefault();
-      if (!spaceRef.current) (spaceRef.current = true, setSpaceHeld(true));
+      if (!spaceRef.current) {
+        spaceRef.current = true;
+        setSpaceHeld(true);
+      }
       return;
     }
     if (mod && key === "z") {
       e.preventDefault();
-      if (!readOnly) e.shiftKey ? redo() : undo();
+      if (readOnly) return;
+      if (e.shiftKey) redo();
+      else undo();
       return;
     }
     if (mod && key === "y") {
@@ -746,7 +777,9 @@ export function Whiteboard({ doc, onChange, viewport, onViewportChange, defaultV
     }
   };
   const onKeyUp = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === " ") (spaceRef.current = false, setSpaceHeld(false));
+    if (e.key !== " ") return;
+    spaceRef.current = false;
+    setSpaceHeld(false);
   };
 
   // What to draw
@@ -754,19 +787,10 @@ export function Whiteboard({ doc, onChange, viewport, onViewportChange, defaultV
   const map = useMemo(() => byId(doc), [doc]);
   const selBox = useMemo(() => unionBox(sel.map((id) => map.get(id)).filter((o): o is BoardObject => !!o).map((o) => boxOf(o, map))), [sel, map]);
   const single = sel.length === 1 ? map.get(sel[0]) : undefined;
-  const dragging = drag.current?.kind === "move" || drag.current?.kind === "resize";
   const selScreen = selBox ? { x: selBox.x * vp.k + vp.x, y: selBox.y * vp.k + vp.y, w: selBox.w * vp.k, h: selBox.h * vp.k } : null;
   const content = useMemo(() => contentBox(doc), [doc]);
-  const canUndo = hist.current.undo.length > 0;
-  const canRedo = hist.current.redo.length > 0;
   const cursorStyle = tool === "hand" || spaceHeld ? "grab" : tool === "select" ? "default" : "crosshair";
   const noteSel = sel.some((id) => map.get(id)?.type === "note");
-
-  const barButton = (labelText: string, onClick: () => void, children: ReactNode, disabled?: boolean) => (
-    <button type="button" aria-label={labelText} disabled={disabled} onClick={onClick} className={cn(BTN, BTN_HOVER)}>
-      {children}
-    </button>
-  );
 
   return (
     <div ref={rootRef} data-slot="whiteboard" data-tool={tool} className={cn("relative isolate overflow-hidden rounded-2xl border border-border bg-card text-card-foreground", className)} style={style}>
@@ -787,8 +811,8 @@ export function Whiteboard({ doc, onChange, viewport, onViewportChange, defaultV
         style={{ cursor: cursorStyle, backgroundSize: `${24 * vp.k}px ${24 * vp.k}px`, backgroundPosition: `${vp.x}px ${vp.y}px`, transition: smooth ? "background-position 320ms cubic-bezier(.22,1,.36,1), background-size 320ms cubic-bezier(.22,1,.36,1)" : undefined }}
       >
         <div className="absolute top-0 left-0 origin-top-left will-change-transform" style={{ transform: `translate(${vp.x}px, ${vp.y}px) scale(${vp.k})`, transition: smooth ? "transform 320ms cubic-bezier(.22,1,.36,1)" : undefined }}>
-          {objects.map((o) => (isConnector(o) ? null : <ObjectView key={o.id} o={o} editing={editing?.id === o.id} dropTarget={dropFrame === o.id} animate={!initialIds.current.has(o.id)} />))}
-          <ConnectorLayer objects={objects} fresh={new Set(objects.filter((o) => !initialIds.current.has(o.id)).map((o) => o.id))} editing={editing?.id ?? null} />
+          {objects.map((o) => (isConnector(o) ? null : <ObjectView key={o.id} o={o} editing={editing?.id === o.id} dropTarget={dropFrame === o.id} animate={!initialIds.has(o.id)} />))}
+          <ConnectorLayer objects={objects} fresh={new Set(objects.filter((o) => !initialIds.has(o.id)).map((o) => o.id))} editing={editing?.id ?? null} />
           {draft?.kind === "box" && <div className="pointer-events-none absolute rounded-[3px] ring-1 ring-[color:var(--su-accent,var(--primary))]" style={{ left: draft.box.x, top: draft.box.y, width: draft.box.w, height: draft.box.h }} />}
           {draft?.kind === "marquee" && <div className="pointer-events-none absolute rounded-[3px] bg-[color-mix(in_srgb,var(--su-accent,var(--primary))_8%,transparent)] ring-1 ring-[color-mix(in_srgb,var(--su-accent,var(--primary))_50%,transparent)]" style={{ left: draft.box.x, top: draft.box.y, width: draft.box.w, height: draft.box.h }} />}
           {draft?.kind === "line" && (
@@ -845,9 +869,9 @@ export function Whiteboard({ doc, onChange, viewport, onViewportChange, defaultV
       )}
 
       <div data-slot="whiteboard-bar" className={cn(PANEL, "top-3 right-3 gap-0.5 p-1")}>
-        {!readOnly && barButton("Undo", undo, <Icon><path d="M7 5L3.5 8.5 7 12M4 8.5h8a4 4 0 010 8H9" /></Icon>, !canUndo)}
-        {!readOnly && barButton("Redo", redo, <Icon><path d="M13 5l3.5 3.5L13 12M16 8.5H8a4 4 0 000 8h3" /></Icon>, !canRedo)}
-        {barButton("Zoom to fit", fit, <Icon><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" /></Icon>)}
+        {!readOnly && <BarButton label="Undo" onClick={undo} disabled={!can.undo} path="M7 5L3.5 8.5 7 12M4 8.5h8a4 4 0 010 8H9" />}
+        {!readOnly && <BarButton label="Redo" onClick={redo} disabled={!can.redo} path="M13 5l3.5 3.5L13 12M16 8.5H8a4 4 0 000 8h3" />}
+        <BarButton label="Zoom to fit" onClick={fit} path="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" />
         <span className="flex w-11 items-center justify-center text-[11.5px] text-muted-foreground tabular-nums" aria-label="Zoom">
           {Math.round(vp.k * 100)}%
         </span>

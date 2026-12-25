@@ -60,7 +60,12 @@ export function TestimonialsStage({ items, interval = 0, ...section }: Testimoni
           <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-border bg-muted @[720px]:aspect-[4/5]">
             {items.map((p, i) => (
               <div key={p.id ?? i} aria-hidden="true" className={cn("absolute inset-0 transition-opacity duration-(--su-dur-slow) ease-(--su-ease-out) motion-reduce:transition-none", i === at ? "opacity-100" : "opacity-0")}>
-                {p.avatar ? <img src={p.avatar} alt="" loading="lazy" decoding="async" className="size-full object-cover" /> : <span className="grid size-full place-items-center text-[40px] font-semibold text-muted-foreground">{initials(p.name)}</span>}
+                {p.avatar ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- the kit is framework-neutral; a Next app can pass an optimized URL
+                  <img src={p.avatar} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+                ) : (
+                  <span className="grid size-full place-items-center text-[40px] font-semibold text-muted-foreground">{initials(p.name)}</span>
+                )}
               </div>
             ))}
           </div>

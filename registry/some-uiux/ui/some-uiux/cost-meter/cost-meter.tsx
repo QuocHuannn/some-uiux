@@ -60,10 +60,17 @@ export function CostMeter({ usage, price, streaming = false, budget, label = "Th
   // Tokens per second from the last two seconds of counts.
   const samples = useRef<{ t: number; n: number }[]>([]);
   const [rate, setRate] = useState(0);
+  const [done, setDone] = useState("");
+  // Each run starts without a rate; the end of one announces its total.
+  const [wasStreaming, setWasStreaming] = useState(streaming);
+  if (streaming !== wasStreaming) {
+    setWasStreaming(streaming);
+    setRate(0);
+    setDone(streaming ? "" : `${label} finished: ${formatCost(total)} for ${num(tokens)} tokens.`);
+  }
   useEffect(() => {
     if (!streaming) {
       samples.current = [];
-      setRate(0);
       return;
     }
     const now = performance.now();
@@ -78,15 +85,6 @@ export function CostMeter({ usage, price, streaming = false, budget, label = "Th
   const used = budget ? total / budget : 0;
   const over = budget ? total - budget : 0;
   const tone = used > 1 ? "bg-red-500" : used >= 0.8 ? "bg-amber-500" : "bg-foreground/60";
-
-  const wasStreaming = useRef(streaming);
-  const [done, setDone] = useState("");
-  useEffect(() => {
-    if (wasStreaming.current && !streaming) setDone(`${label} finished: ${formatCost(total)} for ${num(tokens)} tokens.`);
-    if (streaming) setDone("");
-    wasStreaming.current = streaming;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [streaming]);
 
   const status = streaming ? (rate > 0 ? `${num(rate)} tok/s` : "Starting") : tokens > 0 ? "Done" : "Not started";
 

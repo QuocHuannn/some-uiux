@@ -169,8 +169,6 @@ export function WritingAssistant({
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const recog = useRef<SpeechRecognitionLike | null>(null);
   const moodTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const selRef = useRef(selection);
-  selRef.current = selection;
 
   const hasSel = selection.trim() !== "";
   const nextId = () => idRef.current++;
@@ -202,7 +200,6 @@ export function WritingAssistant({
       ctrl.current?.abort();
       const c = new AbortController();
       ctrl.current = c;
-      const selection = selRef.current;
       setMsgs((all) => [...all, { id: nextId(), role: "user", text: message }]);
       setBusy(true);
       setStreaming(false);
@@ -266,7 +263,7 @@ export function WritingAssistant({
         }
       }
     },
-    [respond, name, patch],
+    [respond, name, patch, selection],
   );
 
   const stop = () => {
@@ -317,8 +314,6 @@ export function WritingAssistant({
     if (t) setText((prev) => (prev.trim() ? `${prev.trimEnd()} ${t}` : t));
     requestAnimationFrame(() => areaRef.current?.focus());
   }, []);
-  const transcriptRef = useRef("");
-  transcriptRef.current = dictating?.transcript ?? "";
 
   const startDictation = () => {
     stop();
@@ -332,6 +327,7 @@ export function WritingAssistant({
     r.continuous = true;
     r.interimResults = true;
     let final = "";
+    let heard = "";
     r.onresult = (e) => {
       let interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -339,7 +335,8 @@ export function WritingAssistant({
         if (e.results[i].isFinal) final += part;
         else interim += part;
       }
-      setDictating({ transcript: (final + interim).trim(), simulated: false });
+      heard = (final + interim).trim();
+      setDictating({ transcript: heard, simulated: false });
     };
     r.onerror = () => {
       // Recognition failed (no microphone, permission denied): play the sample take instead.
@@ -347,7 +344,7 @@ export function WritingAssistant({
       setDictating({ transcript: "", simulated: true });
     };
     r.onend = () => {
-      if (recog.current === r) finishDictation(transcriptRef.current);
+      if (recog.current === r) finishDictation(heard);
     };
     recog.current = r;
     setDictating({ transcript: "", simulated: false });
@@ -369,7 +366,7 @@ export function WritingAssistant({
         /* already stopped */
       }
     }
-    finishDictation(transcriptRef.current);
+    finishDictation(dictating?.transcript ?? "");
   };
   useEffect(
     () => () => {

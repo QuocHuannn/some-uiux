@@ -84,24 +84,23 @@ function SubjectFrame<P>({
   const rootRef = useRef<HTMLDivElement>(null);
   const { live, reduced } = useLive(rootRef);
   const [halted, setHalted] = useState(false);
-  const idRef = useRef(id);
-  idRef.current = id;
 
   const set = (next: string) => {
     if (value === undefined) setOwn(next);
     onValueChange?.(next);
   };
-  const setRef = useRef(set);
-  setRef.current = set;
-  const statesRef = useRef(states);
-  statesRef.current = states;
+  // What the running interval reads, so new props do not restart its 3 seconds.
+  const latest = useRef({ id, set, states });
+  useEffect(() => {
+    latest.current = { id, set, states };
+  });
 
   useEffect(() => {
     if (!autoplay || halted || !live || reduced || states.length < 2) return;
     const t = window.setInterval(() => {
-      const list = statesRef.current;
-      const i = list.findIndex((s) => s.id === idRef.current);
-      setRef.current(list[(i + 1) % list.length]!.id);
+      const { id: at, set: go, states: list } = latest.current;
+      const i = list.findIndex((s) => s.id === at);
+      go(list[(i + 1) % list.length]!.id);
     }, 3000);
     return () => window.clearInterval(t);
   }, [autoplay, halted, live, reduced, states.length]);
@@ -277,9 +276,9 @@ function ComposerNeighbour({ value }: { value: string }) {
 /** The composer as the subjects and the Showcase Stage examples use it: a controlled text, the Auto model. */
 export function ComposerSubject({ value, ...props }: Partial<ChatComposerProps>) {
   const [text, setText] = useState(value ?? "");
-  const last = useRef(value);
-  if (last.current !== value) {
-    last.current = value;
+  const [last, setLast] = useState(value);
+  if (last !== value) {
+    setLast(value);
     setText(value ?? "");
   }
   return <ChatComposer placeholder="Ask the release agent anything" models={AUTO_MODEL} defaultModel="auto" footer={false} onSubmit={() => {}} {...props} value={text} onValueChange={setText} />;

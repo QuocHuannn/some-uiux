@@ -6,7 +6,7 @@
  * itself only paints cells.
  */
 
-import { useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { compact, niceTicks, valueAt, valueDomain, type ChartDatum, type ChartSeries } from "@/components/ui/some-uiux/chart/chart-utils";
 import { DITHER_STYLE, prepareCanvas, resolveColors, useBoxSize, useEased, useThemeTick, type DitherSurface } from "./dither-core";
@@ -97,6 +97,14 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 /** A "+" registration mark centred on x, y. */
 const Plus = ({ x, y, color }: { x: number; y: number; color: string }) => <path d={`M${x - 3.5} ${y}h7M${x} ${y - 3.5}v7`} stroke={color} strokeWidth={1.1} />;
 
+const subscribeDark = (cb: () => void) => {
+  const mo = new MutationObserver(cb);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => mo.disconnect();
+};
+/** Whether the page is in dark mode (the .dark class on the root). False on the server. */
+const usePageDark = () => useSyncExternalStore(subscribeDark, () => document.documentElement.classList.contains("dark"), () => false);
+
 export function DitherCartesian({
   kind,
   data,
@@ -130,8 +138,7 @@ export function DitherCartesian({
   const canvas = useRef<HTMLCanvasElement>(null);
   const { w: width } = useBoxSize(box);
   const theme = useThemeTick();
-  const [dark, setDark] = useState(false);
-  useLayoutEffect(() => setDark(document.documentElement.classList.contains("dark")), [theme]);
+  const dark = usePageDark();
   const [off, setOff] = useState<Set<string>>(() => new Set());
   const [active, setActive] = useState<number | null>(null);
   const name = label ?? `${kind === "bar" ? "Bar" : "Line"} chart`;
@@ -156,14 +163,11 @@ export function DitherCartesian({
   const band = n ? iw / n : iw;
 
   // Scale, visibility and values ease together: one array, [lo, hi, on..., values...].
-  const target = useMemo(() => {
-    const out = [lo, hi, ...series.map((s) => (off.has(s.key) ? 0 : 1))];
-    for (const s of series) for (const d of data) {
-      const v = valueAt(d, s.key);
-      out.push(v === null ? Number.NaN : isBar && off.has(s.key) ? 0 : v);
-    }
-    return out;
-  }, [lo, hi, series, off, data, isBar]);
+  const target = [lo, hi, ...series.map((s) => (off.has(s.key) ? 0 : 1))];
+  for (const s of series) for (const d of data) {
+    const v = valueAt(d, s.key);
+    target.push(v === null ? Number.NaN : isBar && off.has(s.key) ? 0 : v);
+  }
   const eased = useEased(target);
 
   const pairs = series.map((s, i) => palettePair(i, palette, dark, s.color, s.baseColor));

@@ -179,8 +179,16 @@ export function AiCmsTemplate({ posts: postsProp, assets: assetsProp, renderHist
     t0.current = performance.now();
   }, []);
   const stamp = useCallback(() => NOW + Math.round(t0.current ? performance.now() - t0.current : 0), []);
+  // The time on screen: it moves on with every click and edit.
+  const [now, setNow] = useState(NOW);
 
-  const updatePost = useCallback((id: string, patch: Partial<Post>) => setPosts((ps) => ps.map((p) => (p.id === id ? { ...p, ...patch } : p))), []);
+  const updatePost = useCallback(
+    (id: string, patch: Partial<Post>) => {
+      setPosts((ps) => ps.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+      setNow(stamp());
+    },
+    [stamp],
+  );
   const updateAsset = useCallback((id: string, patch: Partial<MediaAsset>) => setAssets((as) => as.map((a) => (a.id === id ? { ...a, ...patch } : a))), []);
 
   const open = view.kind === "post" ? posts.find((p) => p.id === view.id) : undefined;
@@ -205,7 +213,12 @@ export function AiCmsTemplate({ posts: postsProp, assets: assetsProp, renderHist
   };
 
   return (
-    <div onClickCapture={keepHere} className={cn("relative", fill && "h-full overflow-hidden", className)}>
+    <div
+      onClickCapture={keepHere}
+      // Not in the capture phase: a render between the two phases would undo the click on a checkbox.
+      onClick={() => setNow(stamp())}
+      className={cn("relative", fill && "h-full overflow-hidden", className)}
+    >
       <style>{KEYFRAMES}</style>
       <AppShell
         layout={layout}
@@ -245,6 +258,7 @@ export function AiCmsTemplate({ posts: postsProp, assets: assetsProp, renderHist
           <PostsPage
             posts={posts}
             assets={assets}
+            now={now}
             stamp={stamp}
             onOpen={openPost}
             onNew={newPost}
@@ -262,6 +276,7 @@ export function AiCmsTemplate({ posts: postsProp, assets: assetsProp, renderHist
             assets={assets}
             tab={view.tab}
             onTab={(tab) => setView({ kind: "post", id: open.id, tab })}
+            now={now}
             stamp={stamp}
             onBack={() => setView({ kind: "posts" })}
             onChange={(patch) => updatePost(open.id, patch)}
@@ -286,7 +301,7 @@ export function AiCmsTemplate({ posts: postsProp, assets: assetsProp, renderHist
             <RevisionHistory
               draft={open}
               revisions={revisions[open.id] ?? []}
-              now={stamp()}
+              now={now}
               onRestore={(rev) => {
                 updatePost(open.id, { title: rev.title, body: rev.body, updatedAt: stamp() });
                 setRevisions((r) => ({ ...r, [open.id]: [{ id: `r${stamp()}`, at: stamp(), by: ME.name, label: `Restored ${rev.label.toLowerCase()}`, title: rev.title, body: rev.body }, ...(r[open.id] ?? [])] }));
@@ -349,6 +364,7 @@ function StatCard({ label, value, delta, goodWhen, caption }: { label: string; v
 function PostsPage({
   posts,
   assets,
+  now,
   stamp,
   onOpen,
   onNew,
@@ -359,6 +375,7 @@ function PostsPage({
 }: {
   posts: Post[];
   assets: MediaAsset[];
+  now: number;
   stamp: () => number;
   onOpen: (id: string, tab?: "details" | "seo") => void;
   onNew: () => void;
@@ -421,7 +438,7 @@ function PostsPage({
         </section>
       )}
 
-      <PostsTable posts={posts} stamp={stamp} onOpen={onOpen} setPosts={setPosts} />
+      <PostsTable posts={posts} now={now} stamp={stamp} onOpen={onOpen} setPosts={setPosts} />
     </div>
   );
 }
@@ -468,7 +485,7 @@ function NeedCard({ need, onApply, onReview }: { need: Need; onApply: () => void
 type Filter = "all" | PostStatus;
 const FILTERS: Filter[] = ["all", "draft", "review", "scheduled", "published", "archived"];
 
-function PostsTable({ posts, stamp, onOpen, setPosts }: { posts: Post[]; stamp: () => number; onOpen: (id: string) => void; setPosts: (fn: (ps: Post[]) => Post[]) => void }) {
+function PostsTable({ posts, now, stamp, onOpen, setPosts }: { posts: Post[]; now: number; stamp: () => number; onOpen: (id: string) => void; setPosts: (fn: (ps: Post[]) => Post[]) => void }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [selected, setSelected] = useState<string[]>([]);
   const [busy, setBusy] = useState<BulkAction | null>(null);
@@ -477,7 +494,6 @@ function PostsTable({ posts, stamp, onOpen, setPosts }: { posts: Post[]; stamp: 
   const ids = rows.map((r) => r.id);
   const chosen = selected.filter((id) => ids.includes(id));
   const all = ids.length > 0 && chosen.length === ids.length;
-  const now = stamp();
 
   const bulk = async (action: BulkAction) => {
     setBusy(action);
@@ -632,6 +648,16 @@ function ScoreRing({ score, size = 20 }: { score: number; size?: number }) {
   );
 }
 
+/** What each formatting button puts around the selection; `block` puts it before every line. */
+const FORMATS: { label: string; icon: ReactNode; before: string; after: string; block?: boolean }[] = [
+  { label: "Bold", icon: ICON.bold, before: "**", after: "**" },
+  { label: "Italic", icon: ICON.italic, before: "_", after: "_" },
+  { label: "Heading", icon: ICON.heading, before: "## ", after: "", block: true },
+  { label: "List", icon: ICON.list, before: "- ", after: "", block: true },
+  { label: "Quote", icon: ICON.quote, before: "> ", after: "", block: true },
+  { label: "Link", icon: ICON.link, before: "[", after: "](https://)" },
+];
+
 type Save = { state: "idle" } | { state: "saving" } | { state: "saved"; at: number };
 type Assist = { mode: AssistMode; start: number; end: number; before: string; after?: string; parts?: DiffPart[] };
 
@@ -640,6 +666,7 @@ function EditorPage({
   assets,
   tab,
   onTab,
+  now,
   stamp,
   onBack,
   onChange,
@@ -651,6 +678,7 @@ function EditorPage({
   assets: MediaAsset[];
   tab: "details" | "seo";
   onTab: (t: "details" | "seo") => void;
+  now: number;
   stamp: () => number;
   onBack: () => void;
   onChange: (patch: Partial<Post>) => void;
@@ -665,7 +693,9 @@ function EditorPage({
   const area = useRef<HTMLTextAreaElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const latest = useRef(post);
-  latest.current = post;
+  useEffect(() => {
+    latest.current = post;
+  });
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const checks = seoChecks(post, assets);
@@ -695,7 +725,7 @@ function EditorPage({
     if (el) setSel({ start: el.selectionStart, end: el.selectionEnd });
   };
 
-  const wrap = (before: string, after = before, block = false) => {
+  const wrap = (before: string, after: string, block = false) => {
     const el = area.current;
     if (!el) return;
     const { selectionStart: s, selectionEnd: e } = el;
@@ -759,7 +789,7 @@ function EditorPage({
           SEO {score}
         </button>
         <span aria-live="polite" className="text-[12.5px] text-muted-foreground">
-          {save.state === "saving" ? "Saving…" : save.state === "saved" ? `Saved ${ago(save.at, stamp())}` : "No changes yet"}
+          {save.state === "saving" ? "Saving…" : save.state === "saved" ? `Saved ${ago(save.at, now)}` : "No changes yet"}
         </span>
         <div className="ml-auto flex items-center gap-1.5">
           <Button size="sm" variant="secondary" icon={ICON.history} onClick={onHistory}>
@@ -778,7 +808,7 @@ function EditorPage({
               setPublishing(false);
             }}
           >
-            {post.status === "published" ? "Published" : post.publishAt && post.publishAt > stamp() ? "Schedule" : "Publish"}
+            {post.status === "published" ? "Published" : post.publishAt && post.publishAt > now ? "Schedule" : "Publish"}
           </Button>
         </div>
       </div>
@@ -793,17 +823,8 @@ function EditorPage({
             className="w-full bg-transparent text-[22px] leading-8 font-semibold tracking-[-0.01em] outline-none placeholder:text-muted-foreground/60"
           />
           <div role="toolbar" aria-label="Formatting and assistant" className="flex flex-wrap items-center gap-0.5 text-muted-foreground">
-            {(
-              [
-                ["Bold", ICON.bold, () => wrap("**")],
-                ["Italic", ICON.italic, () => wrap("_")],
-                ["Heading", ICON.heading, () => wrap("## ", "", true)],
-                ["List", ICON.list, () => wrap("- ", "", true)],
-                ["Quote", ICON.quote, () => wrap("> ", "", true)],
-                ["Link", ICON.link, () => wrap("[", "](https://)")],
-              ] as const
-            ).map(([label, icon, run]) => (
-              <Button key={label} size="xs" variant="ghost" icon={icon} aria-label={label} title={label} onMouseDown={(e) => e.preventDefault()} onClick={run} />
+            {FORMATS.map(({ label, icon, before, after, block }) => (
+              <Button key={label} size="xs" variant="ghost" icon={icon} aria-label={label} title={label} onMouseDown={(e) => e.preventDefault()} onClick={() => wrap(before, after, block)} />
             ))}
             <span aria-hidden="true" className="mx-1.5 h-4 w-px bg-border" />
             <Sparkle className="mr-0.5 size-3.5" />

@@ -168,6 +168,7 @@ function useDataGrid<TData extends RowData>({
   const resetRangesRef = React.useRef<CellSelectionState | null>(null);
   const isUndoRedoSkipShownRef = React.useRef(false);
   const editSessionRef = React.useRef<EditSession | null>(null);
+  const hoveredCellKeyRef = React.useRef<string | null>(null);
   const propsRef = useValueAsRef(props);
   const stableProps = useStableProps(props, propsRef);
 
@@ -706,8 +707,6 @@ function useDataGrid<TData extends RowData>({
   const dataGridBodyEventHandlers = React.useMemo<
     React.ComponentProps<"div">
   >(() => {
-    let hoveredCellKey: string | null = null;
-
     function getEventCell(event: React.SyntheticEvent) {
       const container = dataGridRef.current;
       const target = event.target;
@@ -755,12 +754,12 @@ function useDataGrid<TData extends RowData>({
       onMouseOver: (event) => {
         const cell = getEventCell(event);
         const cellKey = cell ? getCellKey(cell.rowId, cell.columnId) : null;
-        if (cellKey === hoveredCellKey) return;
-        hoveredCellKey = cellKey;
+        if (cellKey === hoveredCellKeyRef.current) return;
+        hoveredCellKeyRef.current = cellKey;
         if (cell) onCellMouseEnter(cell.rowId, cell.columnId);
       },
       onMouseLeave: () => {
-        hoveredCellKey = null;
+        hoveredCellKeyRef.current = null;
       },
       onMouseUp: (event) => {
         const cell = getEventCell(event);
@@ -2412,6 +2411,16 @@ function useDataGrid<TData extends RowData>({
 let nextObjectId = 0;
 const objectIds = new WeakMap<object, number>();
 
+/** A number that stays the same for the same object. */
+function getObjectId(value: object) {
+  let id = objectIds.get(value);
+  if (id === undefined) {
+    id = nextObjectId++;
+    objectIds.set(value, id);
+  }
+  return id;
+}
+
 function useStableProps<TProps extends object>(
   props: TProps,
   propsRef: React.RefObject<TProps>,
@@ -2422,26 +2431,21 @@ function useStableProps<TProps extends object>(
     if (typeof value === "function") {
       valueKey = "fn";
     } else if (typeof value === "object" && value !== null) {
-      let id = objectIds.get(value);
-      if (id === undefined) {
-        id = nextObjectId++;
-        objectIds.set(value, id);
-      }
-      valueKey = `obj${id}`;
+      valueKey = `obj${getObjectId(value)}`;
     }
     propsKey += `${name}:${valueKey}\u0000`;
   }
 
   return React.useMemo(() => {
-    const stableProps = { ...props };
+    const stableProps = Object.fromEntries<unknown>(Object.entries(props));
     for (const [key, value] of Object.entries(props)) {
       if (typeof value !== "function") continue;
-      Reflect.set(stableProps, key, (...args: unknown[]) => {
+      stableProps[key] = (...args: unknown[]) => {
         const callback: unknown = Reflect.get(propsRef.current, key);
         if (typeof callback === "function") return callback(...args);
-      });
+      };
     }
-    return stableProps;
+    return stableProps as TProps;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- callbacks read `propsRef`, so only non-function prop changes rebuild
   }, [propsKey]);
 }

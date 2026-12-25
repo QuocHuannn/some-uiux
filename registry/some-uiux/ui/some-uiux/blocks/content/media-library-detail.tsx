@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { Badge } from "@/components/ui/some-uiux/badge";
 import { Button } from "@/components/ui/some-uiux/button";
@@ -25,17 +25,18 @@ export interface MediaDetailHandlers {
 const messageOf = (e: unknown, fallback: string) => (e instanceof Error && e.message ? e.message : fallback);
 const isAbort = (e: unknown) => e instanceof DOMException && e.name === "AbortError";
 
-function useIsPhone() {
-  const [phone, setPhone] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 639px)");
-    const on = () => setPhone(mq.matches);
-    on();
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  return phone;
-}
+const PHONE = "(max-width: 639px)";
+const subscribePhone = (on: () => void) => {
+  const mq = window.matchMedia(PHONE);
+  mq.addEventListener("change", on);
+  return () => mq.removeEventListener("change", on);
+};
+const useIsPhone = () =>
+  useSyncExternalStore(
+    subscribePhone,
+    () => window.matchMedia(PHONE).matches,
+    () => false,
+  );
 
 /* ── Focal point ── */
 
@@ -44,7 +45,13 @@ function FocalEditor({ asset, onSave }: { asset: MediaAsset; onSave: (f: { x: nu
   const [focal, setFocal] = useState(start);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => setFocal(asset.focal ?? { x: 0.5, y: 0.5 }), [asset.id, asset.focal?.x, asset.focal?.y]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A saved point (or one set elsewhere) moves the handle there. Compared as text: a new object with the same point is no change.
+  const saved = `${start.x} ${start.y}`;
+  const [lastSaved, setLastSaved] = useState(saved);
+  if (saved !== lastSaved) {
+    setLastSaved(saved);
+    setFocal(start);
+  }
   const box = useRef<HTMLDivElement>(null);
   const dirty = pct(focal.x) !== pct(start.x) || pct(focal.y) !== pct(start.y);
   const ratio = asset.width && asset.height ? `${asset.width} / ${asset.height}` : "3 / 2";
@@ -149,15 +156,20 @@ function AltSection({ asset, h, announce }: { asset: MediaAsset; h: MediaDetailH
   const [undo, setUndo] = useState<string | null>(null);
   const ctl = useRef<AbortController | null>(null);
   const typed = useRef(false);
-  useEffect(() => {
-    setText(asset.alt ?? "");
+  // New alt text on the file (a save here, or a change elsewhere) replaces what is in the box.
+  const [lastSaved, setLastSaved] = useState(saved);
+  if (saved !== lastSaved) {
+    setLastSaved(saved);
+    setText(saved);
     setAi(null);
+    setGenerating(false);
     setGenError(null);
     setSaveError(null);
+  }
+  useEffect(() => {
     typed.current = false;
     return () => ctl.current?.abort();
-  }, [asset.id, asset.alt]);
-  useEffect(() => () => ctl.current?.abort(), []);
+  }, [saved]);
   const id = `alt-${asset.id}`;
 
   const generate = async () => {
@@ -291,14 +303,12 @@ function TagsSection({ asset, h, announce }: { asset: MediaAsset; h: MediaDetail
   const [suggest, setSuggest] = useState<{ phase: "loading" } | { phase: "ready"; items: string[] } | { phase: "error"; message: string } | null>(null);
   const [asked, setAsked] = useState(false);
   const ctl = useRef<AbortController | null>(null);
-  useEffect(() => {
+  const [lastSaved, setLastSaved] = useState(asset.tags);
+  if (asset.tags !== lastSaved) {
+    setLastSaved(asset.tags);
     setTags(asset.tags ?? []);
-    setError(null);
-    setSuggest(null);
-    setAsked(false);
-    return () => ctl.current?.abort();
-  }, [asset.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => setTags(asset.tags ?? []), [asset.tags]);
+  }
+  useEffect(() => () => ctl.current?.abort(), []);
   const editable = !!h.onTagsChange;
 
   const commit = async (next: string[]) => {
@@ -416,9 +426,10 @@ export function MediaDetail({ asset, open, onOpenChange, usageCount, ...h }: { a
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const last = useRef<MediaAsset | null>(asset);
-  if (asset) last.current = asset;
-  const a = asset ?? last.current;
+  // The last file stays on the sheet while it slides out.
+  const [last, setLast] = useState(asset);
+  if (asset && asset !== last) setLast(asset);
+  const a = asset ?? last;
   useEffect(() => {
     if (!copied) return;
     const t = setTimeout(() => setCopied(false), 1500);
@@ -463,7 +474,8 @@ export function MediaDetail({ asset, open, onOpenChange, usageCount, ...h }: { a
     <>
       <Sheet open={open} onOpenChange={onOpenChange} side={phone ? "bottom" : "right"} title={a.name} className="w-[min(25rem,calc(100vw-3rem))] max-sm:w-full">
         <div className="flex flex-col gap-5">
-          {a.kind === "image" && h.onFocalChange && <FocalEditor asset={a} onSave={async (f) => void (await h.onFocalChange?.(a.id, f))} />}
+          {/* The sheet stays mounted between files: the key gives each file its own drafts, errors and Undo. */}
+          {a.kind === "image" && h.onFocalChange && <FocalEditor key={`focal-${a.id}`} asset={a} onSave={async (f) => void (await h.onFocalChange?.(a.id, f))} />}
           {!(a.kind === "image" && h.onFocalChange) && (
             <div className="grid aspect-video place-items-center overflow-hidden rounded-xl bg-muted text-muted-foreground [&_svg]:size-8">
               {a.kind === "image" ? (
@@ -482,8 +494,8 @@ export function MediaDetail({ asset, open, onOpenChange, usageCount, ...h }: { a
               </div>
             ))}
           </dl>
-          {a.kind === "image" && <AltSection asset={a} h={h} announce={setAnnouncement} />}
-          <TagsSection asset={a} h={h} announce={setAnnouncement} />
+          {a.kind === "image" && <AltSection key={`alt-${a.id}`} asset={a} h={h} announce={setAnnouncement} />}
+          <TagsSection key={`tags-${a.id}`} asset={a} h={h} announce={setAnnouncement} />
           <div className="flex flex-col gap-2">
             <span className="text-[13px] font-medium">URL</span>
             <Input

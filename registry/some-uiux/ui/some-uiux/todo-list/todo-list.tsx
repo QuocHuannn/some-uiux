@@ -44,6 +44,8 @@ export interface TodoListProps {
   className?: string;
 }
 
+/** The length of su-m-flash. */
+const FLASH_MS = 600;
 const WORD: Record<TodoStatus, string> = { pending: "To do", active: "In progress", done: "Done", failed: "Failed", cancelled: "Cancelled" };
 
 const S = { viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
@@ -83,21 +85,27 @@ function StatusIcon({ status }: { status: TodoStatus }) {
   );
 }
 
+const isFinished = (t: TodoItem) => t.status === "done" || t.status === "cancelled";
+
 /**
  * Finished tasks stay where they are, struck through, for `ms`, then count as settled and move to Done. Tasks finished
  * when the list mounts start settled; a task that leaves "done" or "cancelled" is unsettled at once.
  */
 function useSettled(items: TodoItem[], ms: number, on: boolean): ReadonlySet<string> {
-  const finished = (t: TodoItem) => t.status === "done" || t.status === "cancelled";
-  const [settled, setSettled] = useState<ReadonlySet<string>>(() => new Set(items.filter(finished).map((t) => t.id)));
+  const [settled, setSettled] = useState<ReadonlySet<string>>(() => new Set(items.filter(isFinished).map((t) => t.id)));
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+
+  if (on && items.some((t) => settled.has(t.id) && !isFinished(t))) {
+    const next = new Set(settled);
+    for (const t of items) if (!isFinished(t)) next.delete(t.id);
+    setSettled(next);
+  }
 
   useEffect(() => {
     if (!on) return;
     const live = timers.current;
-    const unsettle: string[] = [];
     for (const t of items) {
-      if (finished(t)) {
+      if (isFinished(t)) {
         if (settled.has(t.id) || live.has(t.id)) continue;
         live.set(
           t.id,
@@ -112,15 +120,8 @@ function useSettled(items: TodoItem[], ms: number, on: boolean): ReadonlySet<str
           clearTimeout(timer);
           live.delete(t.id);
         }
-        if (settled.has(t.id)) unsettle.push(t.id);
       }
     }
-    if (unsettle.length)
-      setSettled((s) => {
-        const next = new Set(s);
-        for (const id of unsettle) next.delete(id);
-        return next;
-      });
   }, [items, settled, ms, on]);
 
   useEffect(() => {
@@ -176,10 +177,10 @@ export function TodoList({ items, title = "To-dos", revision, maxVisible, groupD
   const doneCount = counted.filter((t) => t.status === "done").length;
   const total = counted.length;
   const running = items.find((t) => t.status === "active");
-  const finished = total > 0 && items.every((t) => t.status === "done" || t.status === "cancelled");
+  const finished = total > 0 && items.every(isFinished);
   const failed = items.filter((t) => t.status === "failed").length;
 
-  const inDone = (t: TodoItem) => groupDone && settled.has(t.id) && (t.status === "done" || t.status === "cancelled");
+  const inDone = (t: TodoItem) => groupDone && settled.has(t.id) && isFinished(t);
   const left = items.filter((t) => !inDone(t));
   const done = items.filter(inDone);
 
@@ -191,12 +192,19 @@ export function TodoList({ items, title = "To-dos", revision, maxVisible, groupD
   const leftRows = useMotionList(shownLeft, (t) => t.id);
   const doneRows = useMotionList(done, (t) => t.id);
 
-  // Tasks added after mount flash once.
-  const known = useRef(new Set(items.map((t) => t.id)));
-  const fresh = new Set(items.filter((t) => !known.current.has(t.id)).map((t) => t.id));
+  // Tasks added after mount flash once, for as long as the flash plays.
+  const [known, setKnown] = useState<ReadonlySet<string>>(() => new Set(items.map((t) => t.id)));
+  const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set());
+  const added = items.filter((t) => !known.has(t.id)).map((t) => t.id);
+  if (added.length) {
+    setKnown(new Set([...known, ...added]));
+    setFresh(new Set([...fresh, ...added]));
+  }
   useEffect(() => {
-    for (const t of items) known.current.add(t.id);
-  }, [items]);
+    if (!fresh.size) return;
+    const t = setTimeout(() => setFresh(new Set()), FLASH_MS);
+    return () => clearTimeout(t);
+  }, [fresh]);
 
   // One polite line when the running task changes, a task fails, or the list ends.
   const announce = finished ? `All ${total} to-dos done.` : [running && `Now: ${running.activeText ?? running.text}.`, failed && `${failed} failed.`].filter(Boolean).join(" ");

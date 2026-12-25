@@ -100,9 +100,11 @@ export function ScheduleAssistant({
   const slot = proposals.find((p) => p.id === currentId) ?? proposals[0];
 
   // Once the invites are out the plan folds to its summary line.
-  useEffect(() => {
+  const [wasSent, setWasSent] = useState(false);
+  if (sent !== wasSent) {
+    setWasSent(sent);
     if (sent) setCollapsed(true);
-  }, [sent]);
+  }
 
   const pick = (id: string) => {
     if (sent || denied) return;

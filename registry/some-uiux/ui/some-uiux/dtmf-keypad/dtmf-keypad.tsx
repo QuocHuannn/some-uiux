@@ -4,7 +4,7 @@
    Input, one tab stop with arrow keys across the grid, the computer keyboard presses the keys, a pressed key lights up,
    and a status line says what was sent. */
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { Button, buttonClass } from "@/components/ui/some-uiux/button";
 import { Input } from "@/components/ui/some-uiux/input";
@@ -188,8 +188,11 @@ export function DtmfKeypad({
   const buffered = mode === "buffered";
   const [own, setOwn] = useState(() => sanitizeDtmf(defaultValue));
   const buffer = value !== undefined ? sanitizeDtmf(value) : own;
+  // The digits the next press adds to: setBuffer moves it on at once, and every commit brings it back to what the field shows.
   const latest = useRef(buffer);
-  latest.current = buffer;
+  useLayoutEffect(() => {
+    latest.current = buffer;
+  });
   const [focusIdx, setFocusIdx] = useState(0);
   const [lit, setLit] = useState<DtmfKey | null>(null);
   const [status, setStatus] = useState("");

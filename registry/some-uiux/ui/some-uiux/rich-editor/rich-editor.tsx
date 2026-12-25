@@ -5,7 +5,7 @@ import { EditorContent, Extension, useEditor, type AnyExtension, type Editor, ty
 import { Markdown } from "@tiptap/markdown";
 import { NodeSelection, Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
 import { Decoration, DecorationSet, type EditorView, type NodeView } from "@tiptap/pm/view";
-import type { Node as PMNode } from "@tiptap/pm/model";
+import type { Node as PMNode, Slice } from "@tiptap/pm/model";
 import Placeholder from "@tiptap/extension-placeholder";
 import { Suggestion } from "@tiptap/suggestion";
 import StarterKit from "@tiptap/starter-kit";
@@ -245,6 +245,31 @@ function turnInto(editor: Editor, id: string) {
   }
 }
 
+/** A toolbar tool that needs nothing but the editor. */
+function applyTool(editor: Editor, id: string) {
+  const c = () => editor.chain().focus();
+  switch (id) {
+    case "undo":
+      return c().undo().run();
+    case "redo":
+      return c().redo().run();
+    case "bold":
+      return c().toggleBold().run();
+    case "italic":
+      return c().toggleItalic().run();
+    case "underline":
+      return c().toggleUnderline().run();
+    case "strike":
+      return c().toggleStrike().run();
+    case "code":
+      return c().toggleCode().run();
+    case "divider":
+      return c().setHorizontalRule().run();
+    default:
+      return turnInto(editor, id);
+  }
+}
+
 const ALIGN: { id: RichAlign; label: string; icon: ReactNode }[] = [
   { id: "left", label: "Align left", icon: I.alignLeft },
   { id: "center", label: "Align centre", icon: I.alignCenter },
@@ -389,6 +414,7 @@ class CodeView implements NodeView {
   private root: Root | null = null;
   private tab = 0;
   private last = "";
+  private lastSpec: RichCodeView | undefined;
   constructor(
     private node: PMNode,
     private view: EditorView,
@@ -436,7 +462,9 @@ class CodeView implements NodeView {
   render() {
     const spec = this.spec();
     const lang = this.node.attrs.language ?? "";
-    this.contentDOM.className = lang ? `language-${lang}` : "";
+    // Only when it changes: ProseMirror watches the source, and takes any write there for an edit to redraw.
+    const name = lang ? `language-${lang}` : "";
+    if (this.contentDOM.className !== name) this.contentDOM.className = name;
     if (!spec) {
       this.dom.className = "";
       this.dom.removeAttribute("data-tab");
@@ -485,9 +513,11 @@ class CodeView implements NodeView {
     );
     if (source) return;
     const theme = this.dom.closest(".dark, [data-theme=dark]") ? "dark" : "light";
-    const key = `${this.node.textContent}\u0000${this.tab}\u0000${theme}`;
-    if (key === this.last) return;
+    // Everything the view is drawn from: the same source is drawn again for a new view, language or read-only state.
+    const key = [this.node.textContent, this.tab, theme, lang, editable].join("\u0000");
+    if (key === this.last && spec === this.lastSpec) return;
     this.last = key;
+    this.lastSpec = spec;
     this.root ??= createRoot(this.body);
     let out: ReactNode;
     try {
@@ -505,6 +535,8 @@ class CodeView implements NodeView {
     return true;
   }
   ignoreMutation(m: MutationRecord | { type: "selection"; target: Node }) {
+    // The wrapper's own class and data-tab: redrawing for them would build this view again, on its first tab, for ever.
+    if (m.type === "attributes" && !this.contentDOM.contains(m.target)) return true;
     return this.head.contains(m.target as Node) || this.body.contains(m.target as Node);
   }
   stopEvent(e: Event) {
@@ -545,6 +577,194 @@ const AskTint = Extension.create({
     }),
   ],
 });
+
+/* ── The extensions ── */
+
+/** The newest props, for code that Tiptap keeps from the first render on. */
+type LiveProps = Pick<RichEditorProps, "onChange" | "onOpenLink" | "mentions" | "refs" | "renderTaskTrailing" | "onTaskModEnter" | "codeBlockViews" | "suggestion" | "onAccept" | "onDismiss" | "onMarkHover" | "onSelectionChange" | "onUploadImage"> &
+  Required<Pick<RichEditorProps, "slashItems" | "marks" | "slash" | "readOnly" | "format">> & { ex: Set<RichCommand> };
+
+/** What the extensions call back into. Tiptap makes them once, so they ask for the newest props each time they run. */
+interface ExtensionHost {
+  props: () => LiveProps;
+  popup: () => Popup | null;
+  setPopup: (popup: Popup | null) => void;
+  announce: (message: string) => void;
+  pickImage: () => void;
+  codeViews: () => ViewRegistry;
+}
+
+function createExtensions(host: ExtensionHost, { userExtensions, removeExtensions, placeholder, refTrigger }: { userExtensions: AnyExtension[]; removeExtensions: string[]; placeholder: string; refTrigger: string }): AnyExtension[] {
+  /* Suggestion popups, one factory for /, @, [[ and : */
+  const suggest = (kind: PopupKind, char: string, items: (q: string) => PopupRow[] | Promise<PopupRow[]>, run: (editor: Editor, range: { from: number; to: number }, row: PopupRow) => void, extra: { allowSpaces?: boolean; startOfLine?: boolean; allowedPrefixes?: string[] | null } = {}) =>
+    Extension.create({
+      name: `richSuggest-${kind}`,
+      addProseMirrorPlugins() {
+        return [
+          Suggestion<PopupRow, PopupRow>({
+            editor: this.editor,
+            pluginKey: new PluginKey(`richSuggest-${kind}`),
+            char,
+            allowSpaces: extra.allowSpaces ?? false,
+            startOfLine: extra.startOfLine ?? false,
+            allowedPrefixes: extra.allowedPrefixes === undefined ? [" "] : extra.allowedPrefixes,
+            allow: ({ editor }) => editor.isEditable && (kind !== "slash" || host.props().slash) && !editor.isActive("codeBlock"),
+            items: ({ query }) => items(query),
+            command: ({ editor, range, props }) => run(editor, range, props),
+            render: () => {
+              let index = 0;
+              const show = (p: { items: PopupRow[]; clientRect?: (() => DOMRect | null) | null; command: (r: PopupRow) => void; query: string }) => {
+                if (!p.items.length && kind !== "mention" && kind !== "ref") return host.setPopup(null);
+                index = Math.min(index, Math.max(0, p.items.length - 1));
+                host.setPopup({ kind, rows: p.items, index, rect: p.clientRect?.() ?? null, pick: p.command });
+              };
+              return {
+                onStart: (p) => {
+                  index = 0;
+                  show(p);
+                },
+                onUpdate: (p) => {
+                  index = 0;
+                  show(p);
+                },
+                onExit: () => host.setPopup(null),
+                onKeyDown: ({ event }) => {
+                  const cur = host.popup();
+                  if (!cur || cur.kind !== kind) return false;
+                  if (event.key === "Escape") {
+                    host.setPopup(null);
+                    return true;
+                  }
+                  if (!cur.rows.length) return false;
+                  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                    index = (index + (event.key === "ArrowDown" ? 1 : cur.rows.length - 1)) % cur.rows.length;
+                    host.setPopup({ ...cur, index });
+                    return true;
+                  }
+                  if (event.key === "Enter" || event.key === "Tab") {
+                    cur.pick(cur.rows[index]);
+                    return true;
+                  }
+                  return false;
+                },
+              };
+            },
+          }),
+        ];
+      },
+    });
+
+  const userNames = new Set(userExtensions.map((e) => e.name));
+  const drop = new Set([...removeExtensions, ...userNames]);
+  const kit = ["blockquote", "bold", "bulletList", "code", "codeBlock", "document", "dropcursor", "gapcursor", "hardBreak", "heading", "horizontalRule", "italic", "listItem", "listKeymap", "link", "orderedList", "paragraph", "strike", "text", "underline", "trailingNode", "undoRedo"];
+  const kitOff = Object.fromEntries(kit.filter((n) => drop.has(n)).map((n) => [n, false]));
+  const slashRows = (q: string): PopupRow[] => {
+    const L = host.props();
+    const builtIns: (RichSlashItem & { cmd?: RichCommand })[] = [
+      { id: "paragraph", label: "Text", icon: I.text, order: 0, keywords: ["paragraph", "plain"], run: (e) => turnInto(e, "paragraph") },
+      { id: "h1", label: "Heading 1", icon: I.h1, hint: "#", order: 10, keywords: ["title", "h1"], cmd: "block", run: (e) => turnInto(e, "h1") },
+      { id: "h2", label: "Heading 2", icon: I.h2, hint: "##", order: 20, keywords: ["subtitle", "h2"], cmd: "block", run: (e) => turnInto(e, "h2") },
+      { id: "h3", label: "Heading 3", icon: I.h3, hint: "###", order: 30, keywords: ["h3"], cmd: "block", run: (e) => turnInto(e, "h3") },
+      { id: "bulletList", label: "Bulleted list", icon: I.bulletList, hint: "-", order: 40, keywords: ["ul", "unordered"], cmd: "bulletList", run: (e) => turnInto(e, "bulletList") },
+      { id: "orderedList", label: "Numbered list", icon: I.orderedList, hint: "1.", order: 50, keywords: ["ol", "ordered"], cmd: "orderedList", run: (e) => turnInto(e, "orderedList") },
+      { id: "taskList", label: "To-do list", icon: I.taskList, hint: "[ ]", order: 60, keywords: ["todo", "task", "check"], cmd: "taskList", run: (e) => turnInto(e, "taskList") },
+      { id: "quote", label: "Quote", icon: I.quote, hint: ">", order: 70, keywords: ["blockquote"], cmd: "quote", run: (e) => turnInto(e, "quote") },
+      { id: "codeBlock", label: "Code block", icon: I.codeBlock, hint: "```", order: 80, keywords: ["pre", "snippet"], cmd: "codeBlock", run: (e) => turnInto(e, "codeBlock") },
+      { id: "table", label: "Table", icon: I.table, order: 90, keywords: ["grid", "rows"], cmd: "table", run: (e) => e.chain().focus().insertTable({ rows: 3, cols: 3 }).run() },
+      { id: "image", label: "Image", icon: I.image, order: 100, keywords: ["picture", "photo"], cmd: "image", run: () => host.pickImage() },
+      { id: "note", label: "Note", icon: I.note, hint: "[!NOTE]", order: 110, keywords: ["callout", "info"], cmd: "callout", run: (e) => turnInto(e, "note") },
+      { id: "tip", label: "Tip", icon: I.tip, hint: "[!TIP]", order: 120, keywords: ["callout", "hint"], cmd: "callout", run: (e) => turnInto(e, "tip") },
+      { id: "warning", label: "Warning", icon: I.warning, hint: "[!WARNING]", order: 130, keywords: ["callout", "caution"], cmd: "callout", run: (e) => turnInto(e, "warning") },
+      { id: "divider", label: "Divider", icon: I.divider, hint: "---", order: 140, keywords: ["hr", "rule", "line"], cmd: "divider", run: (e) => e.chain().focus().setHorizontalRule().run() },
+    ];
+    const own = new Map(L.slashItems.map((s) => [s.id, s]));
+    const all = [...builtIns.filter((b) => !own.has(b.id) && !(b.cmd && L.ex.has(b.cmd))), ...L.slashItems];
+    const groups = [undefined, ...Array.from(new Set(L.slashItems.map((s) => s.group).filter(Boolean)))];
+    const ql = q.toLowerCase().trim();
+    const score = (s: RichSlashItem) => {
+      if (!ql) return 1;
+      const l = s.label.toLowerCase();
+      if (l.startsWith(ql)) return 3;
+      if (l.includes(ql)) return 2;
+      return s.keywords?.some((k) => k.toLowerCase().startsWith(ql) || k.toLowerCase().includes(ql)) ? 1 : 0;
+    };
+    let list = all.filter((s) => score(s) > 0);
+    if (ql) list.sort((a, b) => score(b) - score(a) || groups.indexOf(a.group) - groups.indexOf(b.group) || (a.order ?? 0) - (b.order ?? 0));
+    else list = groups.flatMap((g) => list.filter((s) => s.group === g).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)));
+    return list.map((s) => ({ id: s.id, label: s.label, hint: s.hint, icon: s.icon, group: ql ? undefined : s.group, value: s }));
+  };
+  const searches: Partial<Record<"mention" | "ref", AbortController>> = {};
+  const chipSearch = (kind: "mention" | "ref") => async (q: string): Promise<PopupRow[]> => {
+    const src = host.props()[kind === "mention" ? "mentions" : "refs"];
+    if (!src) return [];
+    searches[kind]?.abort();
+    const ac = new AbortController();
+    searches[kind] = ac;
+    try {
+      const found = await src.search(q, ac.signal);
+      if (ac.signal.aborted) return [];
+      return found.slice(0, 8).map((f) => ({ id: f.id, label: f.label, description: f.description ?? f.kind, value: f }));
+    } catch {
+      return [];
+    }
+  };
+  const insertChip = (type: "mention" | "ref") => (e: Editor, range: { from: number; to: number }, row: PopupRow) => {
+    const it = row.value as RichChipItem;
+    e.chain().focus().insertContentAt(range, [{ type: "richChip", attrs: { type, id: it.id, label: it.label, kind: it.kind ?? null, href: it.href ?? null } }, { type: "text", text: " " }]).run();
+  };
+  const builtIn: AnyExtension[] = [
+    StarterKit.configure({ link: { openOnClick: false, autolink: true, linkOnPaste: true, protocols: ["http", "https", "mailto", "tel"], isAllowedUri: (url) => !!safeUrl(url) }, ...kitOff }),
+    Markdown,
+    Placeholder.configure({ placeholder: () => placeholder }),
+    TaskList,
+    TaskItem,
+    Callout,
+    Image,
+    Table,
+    TableRow,
+    TableHeader,
+    TableCell,
+    TableRoles,
+    TextAlign,
+    EmojiShortcodes,
+    CodeColour,
+    AskTint,
+    BlockMove.configure({ announce: (m) => host.announce(m) }),
+    createChipNode(() => ({ mention: host.props().mentions as ChipFormat | undefined, ref: host.props().refs as ChipFormat | undefined })),
+    Ghost.configure({ get: () => host.props().suggestion ?? null, accept: (t, k) => host.props().onAccept?.(t, k), dismiss: () => host.props().onDismiss?.() }),
+    TextMarks.configure({ get: () => host.props().marks }),
+    Extension.create({
+      name: "richCodeViews",
+      addProseMirrorPlugins: () => [
+        new Plugin({
+          props: { nodeViews: { codeBlock: (node, view, getPos) => new CodeView(node, view, getPos as () => number | undefined, host.codeViews()) } },
+          view: () => ({
+            // Only a caret that moved in opens the source: gaining or losing focus also updates the view.
+            update: (view, prev) => {
+              if (prev.selection.eq(view.state.selection)) return;
+              const { from } = view.state.selection;
+              for (const v of host.codeViews().instances) {
+                const r = v.range();
+                if (r && from > r.from && from < r.to && v.isSourceHidden) v.showSource();
+              }
+            },
+          }),
+        }),
+      ],
+    }),
+    suggest("slash", "/", slashRows, (e, range, row) => {
+      e.chain().focus().deleteRange(range).run();
+      (row.value as RichSlashItem).run(e);
+    }, { allowedPrefixes: null }),
+    suggest("mention", "@", chipSearch("mention"), insertChip("mention")),
+    suggest("ref", refTrigger, chipSearch("ref"), insertChip("ref"), { allowSpaces: true, allowedPrefixes: null }),
+    suggest("emoji", ":", (q) => (q.length < 1 ? [] : searchEmoji(q).map((x) => ({ id: x.code, label: `:${x.code}:`, icon: <span className="text-[15px] leading-none">{x.emoji}</span>, value: x.emoji }))), (e, range, row) => {
+      e.chain().focus().insertContentAt(range, `${row.value as string}`).run();
+    }),
+  ];
+  const keep = builtIn.filter((e) => !drop.has(e.name));
+  return [...keep, ...userExtensions];
+}
 
 /* ── Component ── */
 
@@ -651,7 +871,6 @@ export function RichEditor({
   const scrollRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const [mounted, setMounted] = useState(false);
   const [tick, setTick] = useState(0);
   const [counts, setCounts] = useState({ words: 0, chars: 0 });
   const [popup, setPopup] = useState<Popup | null>(null);
@@ -668,15 +887,20 @@ export function RichEditor({
   const [rows, setRows] = useState<(RichTaskRow & { top: number; height: number })[]>([]);
   const [visibleGroups, setVisibleGroups] = useState(99);
   const askAbort = useRef<AbortController | null>(null);
-  const searchAbort = useRef<Partial<Record<PopupKind, AbortController>>>({});
-  const popupRef = useRef<Popup | null>(null);
-  popupRef.current = popup;
   const ex = useMemo(() => new Set(exclude), [exclude]);
 
-  const live = useRef({ onChange, onOpenLink, onAsk, mentions, refs, slashItems, renderTaskTrailing, onTaskModEnter, codeBlockViews, suggestion, onAccept, onDismiss, marks, onMarkHover, onSelectionChange, onUploadImage, ex, slash, readOnly, format });
-  live.current = { onChange, onOpenLink, onAsk, mentions, refs, slashItems, renderTaskTrailing, onTaskModEnter, codeBlockViews, suggestion, onAccept, onDismiss, marks, onMarkHover, onSelectionChange, onUploadImage, ex, slash, readOnly, format };
+  // Tiptap keeps the extensions of the first render, so what they use is read from these refs. Written in the commit,
+  // above the effects that redraw the ghost text, the marks and the code views from them.
+  const popupRef = useRef<Popup | null>(null);
+  const live = useRef<LiveProps>({ onChange, onOpenLink, mentions, refs, slashItems, renderTaskTrailing, onTaskModEnter, codeBlockViews, suggestion, onAccept, onDismiss, marks, onMarkHover, onSelectionChange, onUploadImage, ex, slash, readOnly, format });
+  useLayoutEffect(() => {
+    popupRef.current = popup;
+    live.current = { onChange, onOpenLink, mentions, refs, slashItems, renderTaskTrailing, onTaskModEnter, codeBlockViews, suggestion, onAccept, onDismiss, marks, onMarkHover, onSelectionChange, onUploadImage, ex, slash, readOnly, format };
+  });
+  const editorRef = useRef<Editor | null>(null);
+  const actions = useRef<{ openLinkPanel: (mode: "link" | "image") => void; pickImage: () => void }>({ openLinkPanel: () => {}, pickImage: () => {} });
+  const viewReg = useRef<ViewRegistry>({ views: () => live.current.codeBlockViews ?? {}, editable: () => !live.current.readOnly, instances: new Set() });
   const lastOut = useRef<string | null>(null);
-  useEffect(() => setMounted(true), []);
 
   /* Open a link: it passed safeUrl; the app may route it, else a new tab with noopener. */
   const openLink = useCallback((url: string, event: MouseEvent | KeyboardEvent | React.MouseEvent | React.KeyboardEvent) => {
@@ -686,7 +910,7 @@ export function RichEditor({
     if (!handler || handler(safe, event) === false) window.open(safe, "_blank", "noopener,noreferrer");
   }, []);
 
-  const uploadImage = useCallback(async (file: File, at?: number) => {
+  const uploadImage = async (file: File, at?: number) => {
     const up = live.current.onUploadImage;
     if (!up) return false;
     const ac = new AbortController();
@@ -701,182 +925,16 @@ export function RichEditor({
       setAnnounce(`The image did not upload: ${e instanceof Error ? e.message : String(e)}`);
     }
     return true;
-  }, []);
+  };
 
-  const editorRef = useRef<Editor | null>(null);
-  const viewReg = useRef<ViewRegistry>({ views: () => live.current.codeBlockViews ?? {}, editable: () => !live.current.readOnly, instances: new Set() });
-
-  /* Suggestion popups, one factory for /, @, [[ and : */
-  const suggest = useCallback((kind: PopupKind, char: string, items: (q: string) => PopupRow[] | Promise<PopupRow[]>, run: (editor: Editor, range: { from: number; to: number }, row: PopupRow) => void, extra: { allowSpaces?: boolean; startOfLine?: boolean; allowedPrefixes?: string[] | null } = {}) =>
-    Extension.create({
-      name: `richSuggest-${kind}`,
-      addProseMirrorPlugins() {
-        return [
-          Suggestion<PopupRow, PopupRow>({
-            editor: this.editor,
-            pluginKey: new PluginKey(`richSuggest-${kind}`),
-            char,
-            allowSpaces: extra.allowSpaces ?? false,
-            startOfLine: extra.startOfLine ?? false,
-            allowedPrefixes: extra.allowedPrefixes === undefined ? [" "] : extra.allowedPrefixes,
-            allow: ({ editor }) => editor.isEditable && (kind !== "slash" || live.current.slash) && !editor.isActive("codeBlock"),
-            items: ({ query }) => items(query),
-            command: ({ editor, range, props }) => run(editor, range, props),
-            render: () => {
-              let index = 0;
-              const show = (p: { items: PopupRow[]; clientRect?: (() => DOMRect | null) | null; command: (r: PopupRow) => void; query: string }) => {
-                if (!p.items.length && kind !== "mention" && kind !== "ref") return setPopup(null);
-                index = Math.min(index, Math.max(0, p.items.length - 1));
-                setPopup({ kind, rows: p.items, index, rect: p.clientRect?.() ?? null, pick: p.command });
-              };
-              return {
-                onStart: (p) => {
-                  index = 0;
-                  show(p);
-                },
-                onUpdate: (p) => {
-                  index = 0;
-                  show(p);
-                },
-                onExit: () => setPopup(null),
-                onKeyDown: ({ event }) => {
-                  const cur = popupRef.current;
-                  if (!cur || cur.kind !== kind) return false;
-                  if (event.key === "Escape") {
-                    setPopup(null);
-                    return true;
-                  }
-                  if (!cur.rows.length) return false;
-                  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-                    index = (index + (event.key === "ArrowDown" ? 1 : cur.rows.length - 1)) % cur.rows.length;
-                    setPopup({ ...cur, index });
-                    return true;
-                  }
-                  if (event.key === "Enter" || event.key === "Tab") {
-                    cur.pick(cur.rows[index]);
-                    return true;
-                  }
-                  return false;
-                },
-              };
-            },
-          }),
-        ];
-      },
-    }),
-  []);
-
-  const extensions = useMemo(() => {
-    const userNames = new Set(userExtensions.map((e) => e.name));
-    const drop = new Set([...removeExtensions, ...userNames]);
-    const kit = ["blockquote", "bold", "bulletList", "code", "codeBlock", "document", "dropcursor", "gapcursor", "hardBreak", "heading", "horizontalRule", "italic", "listItem", "listKeymap", "link", "orderedList", "paragraph", "strike", "text", "underline", "trailingNode", "undoRedo"];
-    const kitOff = Object.fromEntries(kit.filter((n) => drop.has(n)).map((n) => [n, false]));
-    const slashRows = (q: string): PopupRow[] => {
-      const L = live.current;
-      const builtIns: (RichSlashItem & { cmd?: RichCommand })[] = [
-        { id: "paragraph", label: "Text", icon: I.text, order: 0, keywords: ["paragraph", "plain"], run: (e) => turnInto(e, "paragraph") },
-        { id: "h1", label: "Heading 1", icon: I.h1, hint: "#", order: 10, keywords: ["title", "h1"], cmd: "block", run: (e) => turnInto(e, "h1") },
-        { id: "h2", label: "Heading 2", icon: I.h2, hint: "##", order: 20, keywords: ["subtitle", "h2"], cmd: "block", run: (e) => turnInto(e, "h2") },
-        { id: "h3", label: "Heading 3", icon: I.h3, hint: "###", order: 30, keywords: ["h3"], cmd: "block", run: (e) => turnInto(e, "h3") },
-        { id: "bulletList", label: "Bulleted list", icon: I.bulletList, hint: "-", order: 40, keywords: ["ul", "unordered"], cmd: "bulletList", run: (e) => turnInto(e, "bulletList") },
-        { id: "orderedList", label: "Numbered list", icon: I.orderedList, hint: "1.", order: 50, keywords: ["ol", "ordered"], cmd: "orderedList", run: (e) => turnInto(e, "orderedList") },
-        { id: "taskList", label: "To-do list", icon: I.taskList, hint: "[ ]", order: 60, keywords: ["todo", "task", "check"], cmd: "taskList", run: (e) => turnInto(e, "taskList") },
-        { id: "quote", label: "Quote", icon: I.quote, hint: ">", order: 70, keywords: ["blockquote"], cmd: "quote", run: (e) => turnInto(e, "quote") },
-        { id: "codeBlock", label: "Code block", icon: I.codeBlock, hint: "```", order: 80, keywords: ["pre", "snippet"], cmd: "codeBlock", run: (e) => turnInto(e, "codeBlock") },
-        { id: "table", label: "Table", icon: I.table, order: 90, keywords: ["grid", "rows"], cmd: "table", run: (e) => e.chain().focus().insertTable({ rows: 3, cols: 3 }).run() },
-        { id: "image", label: "Image", icon: I.image, order: 100, keywords: ["picture", "photo"], cmd: "image", run: () => pickImage.current() },
-        { id: "note", label: "Note", icon: I.note, hint: "[!NOTE]", order: 110, keywords: ["callout", "info"], cmd: "callout", run: (e) => turnInto(e, "note") },
-        { id: "tip", label: "Tip", icon: I.tip, hint: "[!TIP]", order: 120, keywords: ["callout", "hint"], cmd: "callout", run: (e) => turnInto(e, "tip") },
-        { id: "warning", label: "Warning", icon: I.warning, hint: "[!WARNING]", order: 130, keywords: ["callout", "caution"], cmd: "callout", run: (e) => turnInto(e, "warning") },
-        { id: "divider", label: "Divider", icon: I.divider, hint: "---", order: 140, keywords: ["hr", "rule", "line"], cmd: "divider", run: (e) => e.chain().focus().setHorizontalRule().run() },
-      ];
-      const own = new Map(L.slashItems.map((s) => [s.id, s]));
-      const all = [...builtIns.filter((b) => !own.has(b.id) && !(b.cmd && L.ex.has(b.cmd))), ...L.slashItems];
-      const groups = [undefined, ...Array.from(new Set(L.slashItems.map((s) => s.group).filter(Boolean)))];
-      const ql = q.toLowerCase().trim();
-      const score = (s: RichSlashItem) => {
-        if (!ql) return 1;
-        const l = s.label.toLowerCase();
-        if (l.startsWith(ql)) return 3;
-        if (l.includes(ql)) return 2;
-        return s.keywords?.some((k) => k.toLowerCase().startsWith(ql) || k.toLowerCase().includes(ql)) ? 1 : 0;
-      };
-      let list = all.filter((s) => score(s) > 0);
-      if (ql) list.sort((a, b) => score(b) - score(a) || groups.indexOf(a.group) - groups.indexOf(b.group) || (a.order ?? 0) - (b.order ?? 0));
-      else list = groups.flatMap((g) => list.filter((s) => s.group === g).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)));
-      return list.map((s) => ({ id: s.id, label: s.label, hint: s.hint, icon: s.icon, group: ql ? undefined : s.group, value: s }));
-    };
-    const chipSearch = (kind: "mention" | "ref") => async (q: string): Promise<PopupRow[]> => {
-      const src = live.current[kind === "mention" ? "mentions" : "refs"];
-      if (!src) return [];
-      searchAbort.current[kind]?.abort();
-      const ac = new AbortController();
-      searchAbort.current[kind] = ac;
-      try {
-        const found = await src.search(q, ac.signal);
-        if (ac.signal.aborted) return [];
-        return found.slice(0, 8).map((f) => ({ id: f.id, label: f.label, description: f.description ?? f.kind, value: f }));
-      } catch {
-        return [];
-      }
-    };
-    const insertChip = (type: "mention" | "ref") => (e: Editor, range: { from: number; to: number }, row: PopupRow) => {
-      const it = row.value as RichChipItem;
-      e.chain().focus().insertContentAt(range, [{ type: "richChip", attrs: { type, id: it.id, label: it.label, kind: it.kind ?? null, href: it.href ?? null } }, { type: "text", text: " " }]).run();
-    };
-    const builtIn: AnyExtension[] = [
-      StarterKit.configure({ link: { openOnClick: false, autolink: true, linkOnPaste: true, protocols: ["http", "https", "mailto", "tel"], isAllowedUri: (url) => !!safeUrl(url) }, ...kitOff }),
-      Markdown,
-      Placeholder.configure({ placeholder: () => placeholder }),
-      TaskList,
-      TaskItem,
-      Callout,
-      Image,
-      Table,
-      TableRow,
-      TableHeader,
-      TableCell,
-      TableRoles,
-      TextAlign,
-      EmojiShortcodes,
-      CodeColour,
-      AskTint,
-      BlockMove.configure({ announce: (m) => setAnnounce(m) }),
-      createChipNode(() => ({ mention: live.current.mentions as ChipFormat | undefined, ref: live.current.refs as ChipFormat | undefined })),
-      Ghost.configure({ get: () => live.current.suggestion ?? null, accept: (t, k) => live.current.onAccept?.(t, k), dismiss: () => live.current.onDismiss?.() }),
-      TextMarks.configure({ get: () => live.current.marks }),
-      Extension.create({
-        name: "richCodeViews",
-        addProseMirrorPlugins: () => [
-          new Plugin({
-            props: { nodeViews: { codeBlock: (node, view, getPos) => new CodeView(node, view, getPos as () => number | undefined, viewReg.current) } },
-            view: () => ({
-              update: (view) => {
-                const { from } = view.state.selection;
-                for (const v of viewReg.current.instances) {
-                  const r = v.range();
-                  if (r && from > r.from && from < r.to && v.isSourceHidden) v.showSource();
-                }
-              },
-            }),
-          }),
-        ],
-      }),
-      suggest("slash", "/", slashRows, (e, range, row) => {
-        e.chain().focus().deleteRange(range).run();
-        (row.value as RichSlashItem).run(e);
-      }, { allowedPrefixes: null }),
-      suggest("mention", "@", chipSearch("mention"), insertChip("mention")),
-      suggest("ref", refs?.trigger ?? "[[", chipSearch("ref"), insertChip("ref"), { allowSpaces: true, allowedPrefixes: null }),
-      suggest("emoji", ":", (q) => (q.length < 1 ? [] : searchEmoji(q).map((x) => ({ id: x.code, label: `:${x.code}:`, icon: <span className="text-[15px] leading-none">{x.emoji}</span>, value: x.emoji }))), (e, range, row) => {
-        e.chain().focus().insertContentAt(range, `${row.value as string}`).run();
-      }),
-    ];
-    const keep = builtIn.filter((e) => !drop.has(e.name));
-    return [...keep, ...userExtensions];
-    // Read once, on mount (as documented); the trigger is read then too.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // Read once, on mount (as documented); the trigger is read then too.
+  // eslint-disable-next-line react-hooks/refs -- making the extensions reads no ref: they call these later, from the editor's own events
+  const [extensions] = useState(() =>
+    createExtensions(
+      { props: () => live.current, popup: () => popupRef.current, setPopup, announce: setAnnounce, pickImage: () => actions.current.pickImage(), codeViews: () => viewReg.current },
+      { userExtensions, removeExtensions, placeholder, refTrigger: refs?.trigger ?? "[[" },
+    ),
+  );
 
   const emit = useCallback((ed: Editor) => {
     const markdown = ed.getMarkdown();
@@ -962,7 +1020,7 @@ export function RichEditor({
         }
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && !live.current.ex.has("link")) {
           e.preventDefault();
-          openLinkPanel.current("link");
+          actions.current.openLinkPanel("link");
           return true;
         }
         if (e.altKey && e.key === "Enter") {
@@ -991,7 +1049,6 @@ export function RichEditor({
       setFocused(false);
     },
   });
-  editorRef.current = editor;
 
   /* Controlled value */
   useEffect(() => {
@@ -1010,9 +1067,13 @@ export function RichEditor({
   }, [editor, readOnly]);
   useEffect(() => {
     editor?.view.dispatch(editor.state.tr.setMeta(ghostKey, true));
-    if (suggestion) setAnnounce(`Suggestion: ${suggestion.trim()}. Tab to accept, Escape to dismiss.`);
-    else if (loading) setAnnounce("A suggestion is on its way.");
   }, [editor, suggestion, loading]);
+  const ghostNews = !editor ? "" : suggestion ? `Suggestion: ${suggestion.trim()}. Tab to accept, Escape to dismiss.` : loading ? "A suggestion is on its way." : "";
+  const [ghostSaid, setGhostSaid] = useState("");
+  if (ghostNews !== ghostSaid) {
+    setGhostSaid(ghostNews);
+    if (ghostNews) setAnnounce(ghostNews);
+  }
   const marksKeyed = JSON.stringify(marks);
   useEffect(() => {
     editor?.view.dispatch(editor.state.tr.setMeta(marksKey, true));
@@ -1080,20 +1141,24 @@ export function RichEditor({
     return { href, safe: safeUrl(href), from, to, rect };
   }, []);
   useEffect(() => {
-    if (!editor) return;
-    const { empty, from } = editor.state.selection;
+    // Placed from the drawn text, so it waits for the commit.
+    const ed = editorRef.current;
+    if (!ed) return;
+    const { empty, from } = ed.state.selection;
     if (!focused || !empty || linkPanel) {
       if (!hoverLink.current.el) setLinkBar(null);
       return;
     }
-    const bar = barFor(editor, null, from);
+    const bar = barFor(ed, null, from);
     if (bar) setLinkBar(bar);
     else if (!hoverLink.current.el) setLinkBar(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor, editor?.state.selection, focused, linkPanel]);
-  useEffect(() => {
+  const [barSaid, setBarSaid] = useState<string>();
+  if (linkBar?.href !== barSaid) {
+    setBarSaid(linkBar?.href);
     if (linkBar) setAnnounce(`Link: ${linkBar.href}. ${linkBar.safe ? "Alt+Enter to open it." : "It may not open."}`);
-  }, [linkBar?.href]); // eslint-disable-line react-hooks/exhaustive-deps
+  }
 
   /* Mark the links that may not open. */
   useEffect(() => {
@@ -1106,8 +1171,7 @@ export function RichEditor({
   });
 
   /* Link panel (add or edit a link, or an image address) */
-  const openLinkPanel = useRef<(mode: "link" | "image") => void>(() => {});
-  openLinkPanel.current = (mode) => {
+  const openLinkPanel = (mode: "link" | "image") => {
     if (!editor) return;
     let { from, to } = editor.state.selection;
     let href = "";
@@ -1136,12 +1200,15 @@ export function RichEditor({
     else c.extendMarkRange("link").setLink({ href: url }).run();
   };
 
-  const pickImage = useRef<() => void>(() => {});
-  pickImage.current = () => {
+  const pickImage = () => {
     if (media) setMediaOpen(true);
     else if (onUploadImage) fileRef.current?.click();
-    else openLinkPanel.current("image");
+    else openLinkPanel("image");
   };
+  useLayoutEffect(() => {
+    editorRef.current = editor;
+    actions.current = { openLinkPanel, pickImage };
+  });
 
   /* Drag handle: the top-level block under the pointer. */
   const onPointerMove = (e: React.PointerEvent) => {
@@ -1202,7 +1269,7 @@ export function RichEditor({
       window.addEventListener("dragend", restore, true);
       window.addEventListener("drop", restore, true);
     }
-    view.dragging = { slice, move: true, node: ns } as never;
+    handDrag(view, slice, ns);
   };
 
   /* To-do rows for renderTaskTrailing */
@@ -1250,36 +1317,41 @@ export function RichEditor({
   }, [measureRows]);
 
   /* Toolbar groups and overflow into More, a whole group at a time */
-  type Tool = { id: string; cmd: RichCommand; label: string; icon: ReactNode; shortcut?: string; active?: boolean; disabled?: boolean; run: () => void };
+  type Tool = { id: RichCommand; label: string; icon: ReactNode; shortcut?: string; active?: boolean; disabled?: boolean };
+  const runTool = (id: string) => {
+    if (id === "link") openLinkPanel("link");
+    else if (id === "image") pickImage();
+    else if (editor) applyTool(editor, id);
+  };
   const is = (n: string, a?: Record<string, unknown>) => !!editor?.isActive(n, a);
   const can = editor?.can();
   const tools: Record<string, Tool[]> = editor
     ? {
         history: [
-          { id: "undo", cmd: "undo", label: "Undo", icon: I.undo, shortcut: `${mod}Z`, disabled: !can?.undo(), run: () => editor.chain().focus().undo().run() },
-          { id: "redo", cmd: "redo", label: "Redo", icon: I.redo, shortcut: `${mod}⇧Z`, disabled: !can?.redo(), run: () => editor.chain().focus().redo().run() },
+          { id: "undo", label: "Undo", icon: I.undo, shortcut: `${mod}Z`, disabled: !can?.undo() },
+          { id: "redo", label: "Redo", icon: I.redo, shortcut: `${mod}⇧Z`, disabled: !can?.redo() },
         ],
         marks: [
-          { id: "bold", cmd: "bold", label: "Bold", icon: I.bold, shortcut: `${mod}B`, active: is("bold"), run: () => editor.chain().focus().toggleBold().run() },
-          { id: "italic", cmd: "italic", label: "Italic", icon: I.italic, shortcut: `${mod}I`, active: is("italic"), run: () => editor.chain().focus().toggleItalic().run() },
-          { id: "link", cmd: "link", label: "Link", icon: I.link, shortcut: `${mod}K`, active: is("link"), run: () => openLinkPanel.current("link") },
+          { id: "bold", label: "Bold", icon: I.bold, shortcut: `${mod}B`, active: is("bold") },
+          { id: "italic", label: "Italic", icon: I.italic, shortcut: `${mod}I`, active: is("italic") },
+          { id: "link", label: "Link", icon: I.link, shortcut: `${mod}K`, active: is("link") },
         ],
         marks2: [
-          { id: "underline", cmd: "underline", label: "Underline", icon: I.underline, shortcut: `${mod}U`, active: is("underline"), run: () => editor.chain().focus().toggleUnderline().run() },
-          { id: "strike", cmd: "strike", label: "Strikethrough", icon: I.strike, shortcut: `${mod}⇧S`, active: is("strike"), run: () => editor.chain().focus().toggleStrike().run() },
-          { id: "code", cmd: "code", label: "Inline code", icon: I.code, shortcut: `${mod}E`, active: is("code"), run: () => editor.chain().focus().toggleCode().run() },
+          { id: "underline", label: "Underline", icon: I.underline, shortcut: `${mod}U`, active: is("underline") },
+          { id: "strike", label: "Strikethrough", icon: I.strike, shortcut: `${mod}⇧S`, active: is("strike") },
+          { id: "code", label: "Inline code", icon: I.code, shortcut: `${mod}E`, active: is("code") },
         ],
         lists: [
-          { id: "bulletList", cmd: "bulletList", label: "Bulleted list", icon: I.bulletList, active: is("bulletList"), run: () => turnInto(editor, "bulletList") },
-          { id: "orderedList", cmd: "orderedList", label: "Numbered list", icon: I.orderedList, active: is("orderedList"), run: () => turnInto(editor, "orderedList") },
-          { id: "taskList", cmd: "taskList", label: "To-do list", icon: I.taskList, active: is("taskList"), run: () => turnInto(editor, "taskList") },
+          { id: "bulletList", label: "Bulleted list", icon: I.bulletList, active: is("bulletList") },
+          { id: "orderedList", label: "Numbered list", icon: I.orderedList, active: is("orderedList") },
+          { id: "taskList", label: "To-do list", icon: I.taskList, active: is("taskList") },
         ],
         insert: [
-          { id: "quote", cmd: "quote", label: "Quote", icon: I.quote, active: is("blockquote"), run: () => turnInto(editor, "quote") },
-          { id: "codeBlock", cmd: "codeBlock", label: "Code block", icon: I.codeBlock, active: is("codeBlock"), run: () => turnInto(editor, "codeBlock") },
-          { id: "image", cmd: "image", label: "Image", icon: I.image, run: () => pickImage.current() },
+          { id: "quote", label: "Quote", icon: I.quote, active: is("blockquote") },
+          { id: "codeBlock", label: "Code block", icon: I.codeBlock, active: is("codeBlock") },
+          { id: "image", label: "Image", icon: I.image },
         ],
-        rule: [{ id: "divider", cmd: "divider", label: "Divider", icon: I.divider, run: () => editor.chain().focus().setHorizontalRule().run() }],
+        rule: [{ id: "divider", label: "Divider", icon: I.divider }],
       }
     : {};
   const blockNow = is("heading", { level: 1 }) ? "h1" : is("heading", { level: 2 }) ? "h2" : is("heading", { level: 3 }) ? "h3" : "paragraph";
@@ -1326,9 +1398,9 @@ export function RichEditor({
     if (g === "block") return !ex.has("block");
     if (g === "table") return !ex.has("table") && !removeExtensions.includes("table");
     if (g === "align") return !ex.has("align");
-    return (tools[g] ?? []).some((t) => !ex.has(t.cmd));
+    return (tools[g] ?? []).some((t) => !ex.has(t.id));
   });
-  const width = (g: string) => (g === "block" ? 120 : g === "table" ? 42 : g === "align" ? 42 : (tools[g] ?? []).filter((t) => !ex.has(t.cmd)).length * 30) + 13;
+  const width = (g: string) => (g === "block" ? 120 : g === "table" ? 42 : g === "align" ? 42 : (tools[g] ?? []).filter((t) => !ex.has(t.id)).length * 30) + 13;
   useEffect(() => {
     const el = toolbarRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
@@ -1357,7 +1429,7 @@ export function RichEditor({
     if (g === "block") return { id: g, label: "Turn into", items: BLOCKS.map((b) => ({ id: `block:${b.id}`, label: b.label, icon: b.icon, kind: "radio" as const, checked: blockNow === b.id })) };
     if (g === "table") return { id: g, label: "Table", items: tableItems.map((t) => ({ ...t, id: `table:${t.id}`, icon: t.id.startsWith("t") && !inTable ? I.table : undefined })) };
     if (g === "align") return { id: g, label: "Align", items: ALIGN.map((a) => ({ id: `align:${a.id}`, label: a.label, icon: a.icon, kind: "radio" as const, checked: alignNow === a.id })) };
-    return { id: g, items: (tools[g] ?? []).filter((t) => !ex.has(t.cmd)).map((t) => ({ id: `tool:${t.id}`, label: t.label, icon: t.icon, shortcut: t.shortcut, disabled: t.disabled, kind: t.active !== undefined ? ("checkbox" as const) : undefined, checked: t.active })) };
+    return { id: g, items: (tools[g] ?? []).filter((t) => !ex.has(t.id)).map((t) => ({ id: `tool:${t.id}`, label: t.label, icon: t.icon, shortcut: t.shortcut, disabled: t.disabled, kind: t.active !== undefined ? ("checkbox" as const) : undefined, checked: t.active })) };
   });
   const onMore = (item: MenuItem) => {
     const [kind, id] = item.id.split(":");
@@ -1365,7 +1437,7 @@ export function RichEditor({
     if (kind === "block") setBlock(editor, id);
     else if (kind === "table") runTable(id);
     else if (kind === "align") editor.chain().focus().setTextAlign(id as RichAlign).run();
-    else Object.values(tools).flat().find((t) => t.id === id)?.run();
+    else runTool(id);
   };
 
   /* Toolbar: one tab stop, arrows inside */
@@ -1440,7 +1512,7 @@ export function RichEditor({
     if (cmd === "table") return void editor.chain().focus().insertTable().run();
     if (cmd === "callout") return turnInto(editor, "note");
     if (cmd === "align") return void editor.chain().focus().setTextAlign(alignNow === "center" ? "left" : "center").run();
-    Object.values(tools).flat().find((t) => t.cmd === cmd)?.run();
+    runTool(cmd);
   };
   useImperativeHandle(handle, () => ({
     editor: () => editorRef.current,
@@ -1507,7 +1579,8 @@ export function RichEditor({
     return { left: start.left, top: end.bottom + 8 };
   })() : null;
 
-  const portal = (node: ReactNode) => (mounted ? createPortal(node, document.body) : null);
+  // Only what the person opened goes through here, so there is always a document.
+  const portal = (node: ReactNode) => createPortal(node, document.body);
   const statusHint = readOnly ? "Read only" : "Markdown works: # heading, - list, [ ] to-do, > quote, ``` code";
 
   return (
@@ -1565,9 +1638,9 @@ export function RichEditor({
                 />
               ) : (
                 (tools[g] ?? [])
-                  .filter((t) => !ex.has(t.cmd))
+                  .filter((t) => !ex.has(t.id))
                   .map((t) => (
-                    <button key={t.id} type="button" data-tool title={t.shortcut ? `${t.label} (${t.shortcut})` : t.label} aria-label={t.label} aria-pressed={t.active === undefined ? undefined : t.active} disabled={t.disabled} onMouseDown={(e) => e.preventDefault()} onClick={t.run} className={TOOL}>
+                    <button key={t.id} type="button" data-tool title={t.shortcut ? `${t.label} (${t.shortcut})` : t.label} aria-label={t.label} aria-pressed={t.active === undefined ? undefined : t.active} disabled={t.disabled} onMouseDown={(e) => e.preventDefault()} onClick={() => runTool(t.id)} className={TOOL}>
                       {t.icon}
                     </button>
                   ))
@@ -1762,7 +1835,7 @@ export function RichEditor({
           {bubbleTools.map((id) => {
             const t = toolById(id)!;
             return (
-              <button key={id} type="button" aria-label={t.label} title={t.label} aria-pressed={t.active} onClick={t.run} className={TOOL}>
+              <button key={id} type="button" aria-label={t.label} title={t.label} aria-pressed={t.active} onClick={() => runTool(id)} className={TOOL}>
                 {t.icon}
               </button>
             );
@@ -1823,7 +1896,7 @@ export function RichEditor({
           </button>
           {!readOnly && (
             <>
-              <button type="button" aria-label="Edit link" title="Edit link" onClick={() => openLinkPanel.current("link")} className={cn(TOOL, "h-6 min-w-6 [&_svg]:size-3.5")}>
+              <button type="button" aria-label="Edit link" title="Edit link" onClick={() => openLinkPanel("link")} className={cn(TOOL, "h-6 min-w-6 [&_svg]:size-3.5")}>
                 {I.edit}
               </button>
               <button
@@ -1947,6 +2020,11 @@ export function RichEditor({
       )}
     </div>
   );
+}
+
+/** Gives the dragged block to ProseMirror, which moves it on the drop. */
+function handDrag(view: EditorView, slice: Slice, node: NodeSelection) {
+  view.dragging = { slice, move: true, node } as never;
 }
 
 function tableHasHeader(editor: Editor | null): boolean {

@@ -176,7 +176,7 @@ export function PromptTemplates({
   const template = templates.find((t) => t.id === selected) ?? templates[0];
   const segments = useMemo(() => (template ? parseBody(template.body) : []), [template]);
   const fields = useMemo(() => fieldsOf(segments), [segments]);
-  const vals = (template && values[template.id]) || {};
+  const vals = useMemo(() => (template && values[template.id]) || {}, [template, values]);
   const missing = missingOf(fields, vals);
   const ready = missing.length === 0;
   const pieces = useMemo(() => assemble(segments, vals), [segments, vals]);

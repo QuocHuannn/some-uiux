@@ -133,18 +133,21 @@ export function MediaLibrary({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pool, query, describe, smart, hits, rank, filters]);
 
+  // A new question starts a search and clears the last error; leaving Describe drops the answer too.
+  const question = smart ? query : null;
+  const [lastQuestion, setLastQuestion] = useState<string | null>(null);
+  if (question !== lastQuestion) {
+    setLastQuestion(question);
+    setSearching(question !== null);
+    setSearchError(null);
+    if (question === null) setHits(null);
+  }
+
   // Describe: ask the search service 400ms after typing stops; an older answer is dropped.
   useEffect(() => {
-    if (!smart || !onSmartSearch) {
-      setHits(null);
-      setSearching(false);
-      setSearchError(null);
-      return;
-    }
+    if (!smart || !onSmartSearch) return;
     const q = query.trim();
     const ctl = new AbortController();
-    setSearching(true);
-    setSearchError(null);
     const t = setTimeout(async () => {
       try {
         const items = await onSmartSearch(q, ctl.signal);

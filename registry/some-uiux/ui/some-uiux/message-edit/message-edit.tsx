@@ -81,11 +81,19 @@ export function MessageEdit({ value, onSave, editing: editingProp, defaultEditin
     onEditingChange?.(v);
   };
 
-  // Opening: start from the sent text with the caret at the end. Closing by Cancel or Send: focus goes back to Edit.
-  useEffect(() => {
+  // Opening: start from the sent text. Only when the mode flips: a new `value` while editing must not wipe the draft.
+  const [wasEditing, setWasEditing] = useState(editing);
+  if (editing !== wasEditing) {
+    setWasEditing(editing);
     if (editing) {
       setDraft(value);
       setError(false);
+    }
+  }
+
+  // Opening: the caret goes to the end. Closing by Cancel or Send: focus goes back to Edit.
+  useEffect(() => {
+    if (editing) {
       const el = field.current;
       if (el) {
         el.focus({ preventScroll: true });
@@ -95,8 +103,6 @@ export function MessageEdit({ value, onSave, editing: editingProp, defaultEditin
       refocus.current = false;
       editButton.current?.focus({ preventScroll: true });
     }
-    // Only when the mode flips: a new `value` while editing must not wipe the draft.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editing]);
 
   const trimmed = draft.trim();

@@ -47,7 +47,7 @@ export function TemplateAgentOps({ run, title = "Agent operations", breadcrumbs 
   const now = useNow(paused) ?? (snap ? runStart(snap) : undefined) ?? 0;
   const [picked, setPicked] = useState<string | null>(null);
   // The graph reads the run without spend: the budget card owns the money.
-  const graphActors = useMemo(() => snap?.actors.map(({ spend: _spend, ...a }) => a), [snap?.actors]);
+  const graphActors = useMemo(() => snap?.actors.map((a) => ({ ...a, spend: undefined })), [snap?.actors]);
   if (!snap) return null;
   const focus = pickFocus(snap, focusActor);
   const traceSpans = picked ? snap.spans.filter((s) => s.from === picked || s.to === picked) : snap.spans;

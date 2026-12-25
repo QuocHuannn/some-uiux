@@ -108,7 +108,12 @@ export function TestimonialsFaces({ items, interval = 6000, ...section }: Testim
                   className={cn("relative grid size-11 cursor-pointer place-items-center rounded-full transition-[translate,scale,opacity,filter] duration-(--su-dur) ease-(--su-ease-inout) motion-reduce:transition-none @[480px]:size-12 @[640px]:size-14", focusRing, active ? "-translate-y-1 scale-[1.08] opacity-100" : "opacity-75 grayscale hover:opacity-100 hover:grayscale-0")}
                 >
                   <span aria-hidden="true" className="grid size-[calc(100%-8px)] place-items-center overflow-hidden rounded-full bg-muted text-[13px] font-semibold text-muted-foreground shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_18%,transparent)]">
-                    {p.avatar ? <img src={p.avatar} alt="" width={56} height={56} loading="lazy" decoding="async" className="size-full object-cover object-[50%_22%]" /> : initials(p.name)}
+                    {p.avatar ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- the kit is framework-neutral; a Next app can pass an optimized URL
+                      <img src={p.avatar} alt="" width={56} height={56} loading="lazy" decoding="async" className="size-full object-cover object-[50%_22%]" />
+                    ) : (
+                      initials(p.name)
+                    )}
                   </span>
                   {active && (
                     <svg aria-hidden="true" viewBox="0 0 48 48" className="pointer-events-none absolute inset-0 size-full -rotate-90">

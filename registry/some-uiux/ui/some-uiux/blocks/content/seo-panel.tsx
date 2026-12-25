@@ -86,8 +86,6 @@ export function SeoPanel({ input, onSuggest, onApply, siteUrl, siteName = "Examp
   const [view, setView] = useState("search");
   const [fixes, setFixes] = useState<Partial<Record<string, Fix>>>({});
   const controllers = useRef(new Map<string, AbortController>());
-  const inputRef = useRef(input);
-  inputRef.current = input;
   useEffect(() => () => controllers.current.forEach((c) => c.abort()), []);
 
   const setFix = (id: string, fix: Fix | undefined) =>
@@ -105,7 +103,7 @@ export function SeoPanel({ input, onSuggest, onApply, siteUrl, siteName = "Examp
     controllers.current.set(check.id, ctl);
     setFix(check.id, { phase: "loading" });
     try {
-      const value = await onSuggest(check, inputRef.current, ctl.signal);
+      const value = await onSuggest(check, input, ctl.signal);
       if (ctl.signal.aborted) return;
       setFix(check.id, { phase: "ready", value });
     } catch (e) {
@@ -119,7 +117,7 @@ export function SeoPanel({ input, onSuggest, onApply, siteUrl, siteName = "Examp
   };
   const apply = (check: SeoCheck, value: string) => {
     if (!check.field) return;
-    const previous = inputRef.current[check.field];
+    const previous = input[check.field];
     onApply?.(check.field, value);
     setFix(check.id, { phase: "applied", field: check.field, previous });
   };
@@ -316,9 +314,9 @@ export function SeoPanel({ input, onSuggest, onApply, siteUrl, siteName = "Examp
 
 /** The last non-empty value, so a folding region keeps its content while it closes. */
 function Keep<T>({ value, children }: { value: T | undefined; children: (v: T) => ReactNode }) {
-  const last = useRef<T | undefined>(value);
-  if (value !== undefined) last.current = value;
-  const shown = value ?? last.current;
+  const [last, setLast] = useState(value);
+  if (value !== undefined && value !== last) setLast(value);
+  const shown = value ?? last;
   return shown === undefined ? null : <>{children(shown)}</>;
 }
 

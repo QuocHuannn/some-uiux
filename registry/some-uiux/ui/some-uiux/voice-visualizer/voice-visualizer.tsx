@@ -116,8 +116,11 @@ export function VoiceVisualizer({
   const renderer = useRef<AuraRenderer | null>(null);
   const [glTick, setGlTick] = useState(0);
 
+  // Latest values for the loop, without restarting it on every pushed level.
   const src = useRef({ node, bands, level, simulate });
-  src.current = { node, bands, level, simulate };
+  useEffect(() => {
+    src.current = { node, bands, level, simulate };
+  });
   const since = useRef({ state, at: 0 });
   // What the loop eases, kept across renders so a state change blends instead of jumping.
   const mem = useRef({ lit: [] as number[], len: [] as number[], cells: [] as number[], rot: 0, phase: 0, time: 0, wave: null as WaveParams | null, aura: null as AuraParams | null });

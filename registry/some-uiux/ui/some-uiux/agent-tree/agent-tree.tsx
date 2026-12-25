@@ -657,7 +657,9 @@ function routePath(area: HTMLElement, root: AgentTreeNode, route: string[]): str
 function HandoffDot({ d, onDone }: { d: string; onDone: () => void }) {
   const ref = useRef<HTMLSpanElement>(null);
   const done = useRef(onDone);
-  done.current = onDone;
+  useLayoutEffect(() => {
+    done.current = onDone;
+  });
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || typeof el.animate !== "function") return done.current();
@@ -850,16 +852,13 @@ export function AgentTree({
   const [focusId, setFocusId] = useState<string | null>(null);
 
   // Agents that appear after the first render grow in.
-  const seen = useRef<Set<string> | null>(null);
-  const fresh = useMemo(() => {
-    const ids = new Set(all.map((n) => n.id));
-    const out = new Set<string>();
-    if (seen.current) for (const id of ids) if (!seen.current.has(id)) out.add(id);
-    return out;
-  }, [all]);
-  useEffect(() => {
-    seen.current = new Set(all.map((n) => n.id));
-  }, [all]);
+  const [seen, setSeen] = useState(all);
+  const [fresh, setFresh] = useState<Set<string>>(() => new Set());
+  if (all !== seen) {
+    const before = new Set(seen.map((n) => n.id));
+    setSeen(all);
+    setFresh(new Set(all.map((n) => n.id).filter((id) => !before.has(id))));
+  }
 
   const areaRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -964,6 +963,7 @@ export function AgentTree({
   // Connector lines of the org chart.
   const [lines, setLines] = useState<Lines | null>(null);
   const sig = useRef("");
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- measured after every render, as any of them can move a card; an unchanged measurement sets nothing
   useLayoutEffect(() => {
     if (mode !== "org" || !root || !areaRef.current) return;
     const next = measureLines(areaRef.current, root, isCollapsed);

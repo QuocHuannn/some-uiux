@@ -30,8 +30,6 @@ export function PostAssist({ assist, suggestions, aiName, selection, body, onBod
   const [state, setState] = useState<Phase>({ phase: "idle" });
   const [message, setMessage] = useState("");
   const ctl = useRef<AbortController | null>(null);
-  const bodyRef = useRef(body);
-  bodyRef.current = body;
   useEffect(() => () => ctl.current?.abort(), []);
 
   const run = async (label: string, prompt: string, action?: WritingAction) => {
@@ -50,7 +48,7 @@ export function PostAssist({ assist, suggestions, aiName, selection, body, onBod
   };
 
   const accept = (s: Extract<Phase, { phase: "result" }>) => {
-    const before = bodyRef.current;
+    const before = body;
     const after = s.selection && needsSelection(s.action) ? replaceFirst(before, s.selection, s.text) : `${before.trimEnd()}${before.trim() ? "\n\n" : ""}${s.text}`;
     onBodyChange(after);
     setState({ phase: "applied", before, after });

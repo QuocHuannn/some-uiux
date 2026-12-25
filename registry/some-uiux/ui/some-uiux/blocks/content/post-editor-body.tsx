@@ -58,22 +58,25 @@ export const PostEditorBody = forwardRef<PostBodyHandle, PostEditorBodyProps>(fu
   const [slash, setSlash] = useState<{ x: number; y: number } | null>(null);
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null);
   const marks = useMemo(() => (underlines ? findMarks(value) : []), [underlines, value]);
-  const marksRef = useRef(marks);
-  marksRef.current = marks;
   const ghostTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ghostCtl = useRef<AbortController | null>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // The placeholder follows a value from outside; typing sets it in emit.
+  const [lastValue, setLastValue] = useState(value);
+  if (value !== lastValue) {
+    setLastValue(value);
+    setEmpty(!value.trim());
+  }
 
   // Render from Markdown whenever the value comes from outside, not when it is what the editor just wrote.
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
     if (emitted.current === value && el.innerHTML !== "") return;
-    el.innerHTML = mdToHtml(value, marksRef.current);
+    el.innerHTML = mdToHtml(value, marks);
     emitted.current = value;
-    setEmpty(!value.trim());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+  }, [value, marks]);
 
   const rerender = () => {
     const el = root.current;
@@ -102,7 +105,7 @@ export const PostEditorBody = forwardRef<PostBodyHandle, PostEditorBodyProps>(fu
 
   // Ghost text.
   const clearGhost = () => {
-    ghostTimer.current && clearTimeout(ghostTimer.current);
+    if (ghostTimer.current) clearTimeout(ghostTimer.current);
     ghostCtl.current?.abort();
     setGhost(null);
   };
@@ -129,7 +132,7 @@ export const PostEditorBody = forwardRef<PostBodyHandle, PostEditorBodyProps>(fu
       }
     }, 1000);
   };
-  useEffect(() => () => clearGhost(), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => clearGhost(), []);
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -220,7 +223,7 @@ export const PostEditorBody = forwardRef<PostBodyHandle, PostEditorBodyProps>(fu
     onCommand?.(c);
   };
 
-  const mark = hover ? marksRef.current.find((m) => m.id === hover.id) : null;
+  const mark = hover ? marks.find((m) => m.id === hover.id) : null;
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
@@ -269,7 +272,7 @@ export const PostEditorBody = forwardRef<PostBodyHandle, PostEditorBodyProps>(fu
               }}
               onMouseOver={(e) => {
                 const m = (e.target as HTMLElement).closest<HTMLElement>("[data-mark]");
-                hoverTimer.current && clearTimeout(hoverTimer.current);
+                if (hoverTimer.current) clearTimeout(hoverTimer.current);
                 if (m) {
                   const r = m.getBoundingClientRect();
                   setHover({ id: m.dataset.mark!, x: r.left, y: r.bottom + 6 });

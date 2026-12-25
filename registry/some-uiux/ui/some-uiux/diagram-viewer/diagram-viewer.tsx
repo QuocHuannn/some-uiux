@@ -6,7 +6,7 @@
  * wheel keeps scrolling the page. `renderer` draws a `source` into SVG on the client (Mermaid, Graphviz, a server) with
  * an AbortSignal, a drawing state and an error that keeps the source.
  */
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Tooltip } from "@/components/ui/some-uiux/tooltip";
@@ -93,8 +93,19 @@ const COPY = icon(
     <path d="M10.5 3.5V3a1 1 0 0 0-1-1H3.5a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5" />
   </>,
 );
+const COPIED = icon(<path d="M3.5 8.5l3 3 6-7" />);
 const CLOSE = icon(<path d="m4 4 8 8M12 4l-8 8" />);
 const TOOL = "grid size-7 place-items-center rounded-lg text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40 pointer-coarse:size-9";
+
+function Tool({ name, hint, icon, onClick, disabled, buttonRef }: { name: string; hint: string; icon: ReactNode; onClick: () => void; disabled?: boolean; buttonRef?: Ref<HTMLButtonElement> }) {
+  return (
+    <Tooltip content={name} description={hint}>
+      <button ref={buttonRef} type="button" aria-label={name} aria-keyshortcuts={hint.length <= 3 ? hint : undefined} disabled={disabled} onClick={onClick} className={TOOL}>
+        {icon}
+      </button>
+    </Tooltip>
+  );
+}
 
 interface SurfaceProps extends DiagramViewerProps {
   /** Full screen: always fill, no full-screen button, a close button instead. */
@@ -114,13 +125,16 @@ function Surface({ node, label = "Diagram", mode = "inline", maxHeight = 480, mi
   const [boxH, setBoxH] = useState(0);
   const [state, setState] = useState<DiagramViewState>(defaultView ?? { view: { x: PAD, y: PAD, k: 1 }, fitted: !defaultView });
   const stateRef = useRef(state);
-  stateRef.current = state;
   const anim = useRef(0);
   const [copied, setCopied] = useState(false);
   const [hasSvg, setHasSvg] = useState(false);
   const fill = mode === "fill";
   const onViewRef = useRef(onViewChange);
-  onViewRef.current = onViewChange;
+  // First of the layout effects: the refit below reads both.
+  useLayoutEffect(() => {
+    stateRef.current = state;
+    onViewRef.current = onViewChange;
+  });
 
   // Put the drawn node in the layer (svg markup or a renderer's result); children render through React instead.
   useLayoutEffect(() => {
@@ -310,13 +324,6 @@ function Surface({ node, label = "Diagram", mode = "inline", maxHeight = 480, mi
   const { x, y, k } = state.view;
   const pct = Math.round(k * 100);
   const overflows = !fill && size.w > 0 && (size.w * k > boxW - 2 * PAD + 0.5 || size.h * k > viewH - 2 * PAD + 0.5);
-  const tool = (name: string, key: string, onClick: () => void, glyph: ReactNode, extra?: { ref?: Ref<HTMLButtonElement>; disabled?: boolean }) => (
-    <Tooltip content={name} description={key}>
-      <button ref={extra?.ref} type="button" aria-label={name} aria-keyshortcuts={key.length <= 3 ? key : undefined} disabled={extra?.disabled} onClick={onClick} className={TOOL}>
-        {glyph}
-      </button>
-    </Tooltip>
-  );
 
   return (
     <div className={cn("flex min-w-0 flex-col", fill && "h-full", className)}>
@@ -329,18 +336,18 @@ function Surface({ node, label = "Diagram", mode = "inline", maxHeight = 480, mi
           )}
           {toolbarStart}
           <div role="toolbar" aria-label={`${label} view`} className="ml-auto flex items-center gap-0.5">
-            {tool("Zoom out", "-", () => zoomBy(1 / STEP), MINUS, { disabled: k <= K_MIN })}
+            <Tool name="Zoom out" hint="-" icon={MINUS} onClick={() => zoomBy(1 / STEP)} disabled={k <= K_MIN} />
             <span className="w-12 text-center text-[13px] text-muted-foreground tabular-nums" aria-hidden>
               {pct}%
             </span>
             <span className="sr-only" aria-live="polite">
               {`Zoom ${pct}%`}
             </span>
-            {tool("Zoom in", "+", () => zoomBy(STEP), PLUS, { disabled: k >= K_MAX })}
-            {tool("Fit", "0", fit, FIT)}
-            {fullScreen && !onClose && onOpenFull && tool("Full screen", "F", onOpenFull, EXPAND, { ref: fullButtonRef })}
-            {copy !== false && hasSvg && tool(copied ? "Copied" : "Copy SVG", "SVG markup", doCopy, copied ? icon(<path d="M3.5 8.5l3 3 6-7" />) : COPY)}
-            {onClose && tool("Close", "Esc", onClose, CLOSE)}
+            <Tool name="Zoom in" hint="+" icon={PLUS} onClick={() => zoomBy(STEP)} disabled={k >= K_MAX} />
+            <Tool name="Fit" hint="0" icon={FIT} onClick={fit} />
+            {fullScreen && !onClose && onOpenFull && <Tool name="Full screen" hint="F" icon={EXPAND} onClick={onOpenFull} buttonRef={fullButtonRef} />}
+            {copy !== false && hasSvg && <Tool name={copied ? "Copied" : "Copy SVG"} hint="SVG markup" icon={copied ? COPIED : COPY} onClick={doCopy} />}
+            {onClose && <Tool name="Close" hint="Esc" icon={CLOSE} onClick={onClose} />}
           </div>
         </div>
       )}
@@ -388,10 +395,12 @@ function zoomedAt(from: DiagramView, k: number, px: number, py: number): Diagram
   return { k: nk, x: px - ((px - from.x) / from.k) * nk, y: py - ((py - from.y) / from.k) * nk };
 }
 
+const never = () => () => {};
+
 export function DiagramViewer(props: DiagramViewerProps) {
   const { svg, source, renderer, fullScreen = true, children } = props;
-  const [node, setNode] = useState<Node | null>(null);
-  const [status, setStatus] = useState<{ kind: "idle" | "drawing" | "error"; message?: string }>({ kind: "idle" });
+  const [drawn, setDrawn] = useState<Node | null>(null);
+  const [status, setStatus] = useState<{ kind: "idle" | "drawing" | "error"; message?: string }>({ kind: renderer && source !== undefined ? "drawing" : "idle" });
   const [attempt, setAttempt] = useState(0);
   const [full, setFull] = useState(false);
   const [shown, setShown] = useState(false);
@@ -399,27 +408,39 @@ export function DiagramViewer(props: DiagramViewerProps) {
   const dialog = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
-  useEffect(() => {
-    if (svg !== undefined && !renderer) setNode(sanitizeSvg(svg));
-  }, [svg, renderer]);
+  // Markup is parsed by the browser's DOMParser: the server, and the render that takes over its HTML, have no node yet.
+  const inBrowser = useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
+  const markup = renderer ? undefined : svg;
+  const parsed = useMemo(() => (inBrowser && markup !== undefined ? sanitizeSvg(markup) : null), [inBrowser, markup]);
+  const node = markup !== undefined ? parsed : drawn;
+
+  // Another source, renderer or try: drawing again, from this render on.
+  const [asked, setAsked] = useState({ renderer, source, attempt });
+  if (asked.renderer !== renderer || asked.source !== source || asked.attempt !== attempt) {
+    setAsked({ renderer, source, attempt });
+    if (renderer && source !== undefined) setStatus({ kind: "drawing" });
+  }
 
   useEffect(() => {
     if (!renderer || source === undefined) return;
     const ctl = new AbortController();
-    setStatus({ kind: "drawing" });
-    renderer(source, ctl.signal).then(
-      (out) => {
+    renderer(source, ctl.signal)
+      .then((out) => {
         if (ctl.signal.aborted) return;
         const el = typeof out === "string" ? sanitizeSvg(out) : sanitizeSvg(new XMLSerializer().serializeToString(out));
         if (!el) throw new Error("The renderer did not return an SVG.");
-        setNode(el);
+        setDrawn(el);
         setStatus({ kind: "idle" });
-      },
-      (err: unknown) => {
+      })
+      // After then, so an answer that is not an SVG ends here too.
+      .catch((err: unknown) => {
         if (ctl.signal.aborted) return;
         setStatus({ kind: "error", message: err instanceof Error ? err.message : String(err) });
-      },
-    );
+      });
     return () => ctl.abort();
   }, [renderer, source, attempt]);
 

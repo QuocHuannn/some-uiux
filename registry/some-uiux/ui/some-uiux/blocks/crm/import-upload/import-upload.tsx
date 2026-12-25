@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type DragEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Select } from "@/components/ui/some-uiux/select";
@@ -89,16 +89,21 @@ export function ImportUpload({ onRead, source, read, file, onOptions, locale, li
   const encoding = useRef<HTMLSelectElement>(null);
   const refocus = useRef(false);
   const onReadRef = useRef(onRead);
-  onReadRef.current = onRead;
+  // Before the layout effect below, which starts a read that calls it.
+  useLayoutEffect(() => {
+    onReadRef.current = onRead;
+  });
 
   const controlled = read !== undefined;
 
-  const run = useCallback(
+  const showReading = (f: File, opts: ReadOptions) => {
+    setReading(true);
+    setRejected(null);
+    setLoaded((prev) => ({ file: f, result: prev?.file === f ? prev.result : null, opts }));
+  };
+  const load = useCallback(
     async (f: File, opts: ReadOptions) => {
       const mine = ++token.current;
-      setReading(true);
-      setRejected(null);
-      setLoaded((prev) => ({ file: f, result: prev?.file === f ? prev.result : null, opts }));
       const result = await readFile(f, opts, { locale, limits });
       if (mine !== token.current) return;
       setLoaded({ file: f, result, opts });
@@ -107,20 +112,29 @@ export function ImportUpload({ onRead, source, read, file, onOptions, locale, li
     },
     [locale, limits],
   );
+  const run = (f: File, opts: ReadOptions) => {
+    showReading(f, opts);
+    void load(f, opts);
+  };
 
-  // A new `source` is read as if it had been dropped; undefined empties the block.
-  const lastSource = useRef<File | undefined>(undefined);
-  useEffect(() => {
-    if (controlled || source === lastSource.current) return;
-    lastSource.current = source;
-    if (!source) {
-      token.current++;
+  // A new `source` is read as if it had been dropped; undefined empties the block. The block shows the change at once;
+  // the read starts, and the one before it is dropped, in the same commit, so an old result cannot land in between.
+  const [shownSource, setShownSource] = useState<File | undefined>(undefined);
+  if (!controlled && source !== shownSource) {
+    setShownSource(source);
+    if (source) showReading(source, {});
+    else {
       setLoaded(null);
       setReading(false);
-      return;
     }
-    void run(source, {});
-  }, [source, controlled, run]);
+  }
+  const lastSource = useRef<File | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (controlled || source === lastSource.current) return;
+    lastSource.current = source;
+    if (source) void load(source, {});
+    else token.current++;
+  }, [source, controlled, load]);
 
   const take = (files: FileList | File[] | null | undefined) => {
     const f = files?.[0];
@@ -129,7 +143,7 @@ export function ImportUpload({ onRead, source, read, file, onOptions, locale, li
       setRejected(`${f.name} is not a ${accept.replace(/\./g, "").split(",").join(", ").toUpperCase()} file.`);
       return;
     }
-    void run(f, {});
+    run(f, {});
   };
 
   const onDrop = (e: DragEvent) => {
@@ -158,7 +172,7 @@ export function ImportUpload({ onRead, source, read, file, onOptions, locale, li
 
   const change = (next: ReadOptions) => {
     if (controlled) onOptions?.(next);
-    else if (loaded && loaded.file instanceof File) void run(loaded.file, next);
+    else if (loaded && loaded.file instanceof File) run(loaded.file, next);
   };
   // The menus show what was read (or what was chosen while it rereads).
   const current: Required<ReadOptions> = {

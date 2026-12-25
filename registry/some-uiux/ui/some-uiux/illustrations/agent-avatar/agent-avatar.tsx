@@ -131,10 +131,13 @@ const WARM: RGB = [244, 112, 84];
 function AgentCanvas({ inputs, px, live, reduced, onFrame }: { inputs: Inputs; px: number; live: boolean; reduced: boolean; onFrame: () => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const cur = useRef(inputs);
-  cur.current = inputs;
   const motion = useRef<Motion>(newMotion());
   const frame = useRef(onFrame);
-  frame.current = onFrame;
+  // What a running loop reads: new props reach it without a restart.
+  useEffect(() => {
+    cur.current = inputs;
+    frame.current = onFrame;
+  });
 
   // Pointer tracking only while followPointer is on.
   useEffect(() => {
@@ -726,8 +729,6 @@ export function AgentAvatar({
   const px = avatarPx(size);
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [ready, setReady] = useState(false);
-  const readyCb = useRef(onReady);
-  readyCb.current = onReady;
   const eyeKind = eyes ?? (shape === "cloud" ? "pill" : "round");
   const name = `${label}, ${WORD[state]}`;
   const captionText = caption === true ? CAPTION[state] : caption;
@@ -739,7 +740,7 @@ export function AgentAvatar({
     try {
       performance.mark("agent-avatar:first-frame:2d");
     } catch {}
-    readyCb.current?.("2d");
+    onReady?.("2d");
   };
 
   const inputs: Inputs = { state, shape, cloud, eyes: eyeKind, amplitude, hue, accent, follow: followPointer, tone };

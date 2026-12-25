@@ -20,6 +20,7 @@ export default function ReadingComfortExample() {
           <h1>The last boat is the best one</h1>
           <p className="text-muted-foreground">A nine-minute read, written on the 22:40.</p>
           <figure>
+            {/* eslint-disable-next-line @next/next/no-img-element -- must work outside Next.js */}
             <img src="/demo/workspace/bridge-dusk.webp" alt="A stone bridge with its lamps lit at dusk" width={1536} height={1024} />
             <figcaption>From the upper deck, a little before we cast off.</figcaption>
           </figure>

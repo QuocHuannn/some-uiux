@@ -68,6 +68,9 @@ type Part = string | Item;
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** The event for something the reader just did, stamped with the time of the call. */
+const eventNow = (action: RedactionEvent["action"], hiddenCount: number, totalCount: number, extra: Partial<RedactionEvent>): RedactionEvent => ({ action, hiddenCount, totalCount, timestamp: Date.now(), ...extra });
+
 /** Text plus character ranges to segments. Out-of-bounds indices are clamped; overlapping ranges are skipped. */
 export function segmentsFromRanges(text: string, ranges: RedactionRange[]): RedactedSegment[] {
   const sorted = [...ranges].map((r) => ({ ...r, start: Math.max(0, Math.min(text.length, r.start)), end: Math.max(0, Math.min(text.length, r.end)) })).filter((r) => r.end > r.start).sort((a, b) => a.start - b.start);
@@ -160,7 +163,7 @@ export function RedactedText({
   const hiddenCount = items.filter((it) => !isShown(it)).length;
 
   const fire = (action: RedactionEvent["action"], extra: Partial<RedactionEvent>, hidden = hiddenCount) => {
-    const e: RedactionEvent = { action, hiddenCount: hidden, totalCount: items.length, timestamp: Date.now(), ...extra };
+    const e = eventNow(action, hidden, items.length, extra);
     onReveal?.(e);
     const word = e.item ? `${e.item.label}` : e.kind ? cap(e.kind) : "";
     const line =

@@ -227,7 +227,9 @@ export function ApiKeys({
   // Read the clock after mount, never during render, so server and client markup match.
   const [mountedAt, setMountedAt] = useState<number | null>(null);
   useEffect(() => {
-    if (nowProp === undefined) setMountedAt(Date.now());
+    if (nowProp !== undefined) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setMountedAt(Date.now());
   }, [nowProp]);
   const now = nowProp ?? mountedAt;
   const [dialog, setDialog] = useState<null | "create" | "rotate" | "revoke">(null);

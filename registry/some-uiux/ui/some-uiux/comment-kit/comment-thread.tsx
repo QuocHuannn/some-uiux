@@ -1,7 +1,7 @@
 "use client";
 /** The comment thread the four comment blocks share: comments with mentions, reactions and sources, a folded reply list and a composer with an @ picker. */
 
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Menu } from "@/components/ui/some-uiux/menu";
 import { Tooltip } from "@/components/ui/some-uiux/tooltip";
@@ -311,6 +311,7 @@ function Composer({ people, onSend, draft, setDraft, taRef }: { people: CommentA
     return [...hit.filter((p) => !isAgent(p)), ...hit.filter(isAgent)];
   }, [query, people]);
   const open = list.length > 0;
+  const listId = useId();
 
   useEffect(() => {
     const ta = taRef.current;
@@ -346,7 +347,7 @@ function Composer({ people, onSend, draft, setDraft, taRef }: { people: CommentA
   return (
     <div data-slot="comment-composer" className="relative">
       {open && (
-        <ul role="listbox" aria-label="People and agents" className="absolute right-0 bottom-full left-0 z-10 mb-1 max-h-48 overflow-auto rounded-xl bg-popover p-1 shadow-lg ring-1 ring-foreground/10">
+        <ul id={listId} role="listbox" aria-label="People and agents" className="absolute right-0 bottom-full left-0 z-10 mb-1 max-h-48 overflow-auto rounded-xl bg-popover p-1 shadow-lg ring-1 ring-foreground/10">
           {list.map((p, i) => (
             <li
               key={p.id}
@@ -375,6 +376,7 @@ function Composer({ people, onSend, draft, setDraft, taRef }: { people: CommentA
           aria-label="Reply, @ to mention"
           role="combobox"
           aria-expanded={open}
+          aria-controls={open ? listId : undefined}
           aria-autocomplete="list"
           onChange={(e) => {
             setDraft(e.target.value);
@@ -384,13 +386,20 @@ function Composer({ people, onSend, draft, setDraft, taRef }: { people: CommentA
           onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
           onKeyDown={(e) => {
             if (open) {
-              if (e.key === "ArrowDown") (e.preventDefault(), setPick((pick + 1) % list.length));
-              else if (e.key === "ArrowUp") (e.preventDefault(), setPick((pick - 1 + list.length) % list.length));
-              else if (e.key === "Enter" || e.key === "Tab") (e.preventDefault(), insert(list[pick]));
-              else if (e.key === "Escape") (e.preventDefault(), e.stopPropagation(), setCaret(0));
+              if (!["ArrowDown", "ArrowUp", "Enter", "Tab", "Escape"].includes(e.key)) return;
+              e.preventDefault();
+              if (e.key === "ArrowDown") setPick((pick + 1) % list.length);
+              else if (e.key === "ArrowUp") setPick((pick - 1 + list.length) % list.length);
+              else if (e.key === "Escape") {
+                e.stopPropagation();
+                setCaret(0);
+              } else insert(list[pick]);
               return;
             }
-            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) (e.preventDefault(), void send());
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+              e.preventDefault();
+              void send();
+            }
           }}
           className="w-full resize-none bg-transparent text-[13.5px] leading-5 text-foreground outline-none placeholder:text-muted-foreground disabled:opacity-60"
         />

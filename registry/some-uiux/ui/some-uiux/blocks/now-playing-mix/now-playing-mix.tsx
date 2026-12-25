@@ -45,6 +45,7 @@ const PRO_LABELS = {
 /** The cover as a fill, so two of them can sit on top of each other and cross. */
 function CoverFill({ track }: { track: NowPlayingTrack }) {
   const c = track.cover;
+  // eslint-disable-next-line @next/next/no-img-element -- the kit is framework-neutral; a Next app can pass an optimized URL
   if (typeof c === "string") return <img src={c} alt="" className="absolute inset-0 size-full object-cover" />;
   if (c) return <span className="absolute inset-0 grid place-items-center">{c}</span>;
   const seed = `${track.title}${track.artist}`;

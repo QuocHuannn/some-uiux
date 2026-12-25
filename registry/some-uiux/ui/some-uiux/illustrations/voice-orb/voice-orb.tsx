@@ -105,7 +105,10 @@ interface Live {
 function ParticlesCanvas({ px, state, amplitude, accent, live, reduced }: { px: number; live: boolean; reduced: boolean } & Live) {
   const ref = useRef<HTMLCanvasElement>(null);
   const props = useRef<Live>({ state, amplitude, accent });
-  props.current = { state, amplitude, accent };
+  // What the running loop reads: loudness and colour reach it without a restart.
+  useEffect(() => {
+    props.current = { state, amplitude, accent };
+  });
   const motion = useRef({ w: [1, 0, 0, 0], rot: 0, amp: 0, t: 0 });
 
   useEffect(() => {
@@ -262,7 +265,10 @@ function FluidOrb({ state, amplitude, tone, live }: { state: VoiceOrbState; ampl
   const blobAmp = useRef<HTMLDivElement>(null);
   const hiOp = useRef<HTMLDivElement>(null);
   const props = useRef({ state, amplitude });
-  props.current = { state, amplitude };
+  // What the running loop reads: loudness reaches it without a restart.
+  useEffect(() => {
+    props.current = { state, amplitude };
+  });
   const amp = useRef(0);
   const bright = tone === "bright";
 

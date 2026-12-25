@@ -37,6 +37,7 @@ export default function ProductReviewsExample() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
       <div className="mb-8 flex items-center gap-4">
+        {/* eslint-disable-next-line @next/next/no-img-element -- must work outside Next.js */}
         <img src="/demo/stationery/notebook.webp" alt="A dark green cloth notebook with an elastic band" width={72} height={72} className="size-18 rounded-[10px] border border-border object-cover" />
         <div>
           <p className="text-[16px] font-semibold tracking-[-0.01em]">Field notebook, A5</p>

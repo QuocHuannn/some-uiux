@@ -344,7 +344,10 @@ const ago = (t: number, now: number) => {
 export function HistorySheet({ open, onOpenChange, runs, models, onRestore }: { open: boolean; onOpenChange: (o: boolean) => void; runs: HistoryRun[]; models: ModelOption[]; onRestore: (run: HistoryRun) => void }) {
   const [now, setNow] = useState(0);
   // Relative times are read when the sheet opens.
-  useEffect(() => void (open && setNow(Date.now())), [open]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read each time the sheet opens, never while rendering
+    if (open) setNow(Date.now());
+  }, [open]);
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title="History" description="Runs from this session, newest first. Pick one to bring back its prompt, settings and answer." bodyClassName="px-3 py-2">
       {runs.length === 0 ? (

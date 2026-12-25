@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element -- must work outside Next.js */
 /* Adapted from goosen-x/gooseui (MIT, © 2024 GooseUI) registry/gooseui/ui/corner-badge.tsx @2898c0d. */
 
 /**
@@ -154,7 +153,12 @@ export function CornerBadge({ variant = "tab", corner = "top-right", size = 48, 
             className={cn("relative flex size-full items-center justify-center overflow-hidden bg-muted text-foreground", !rounded && "rounded-full")}
             style={rounded ? { borderRadius: px(`var(--su-corner-radius,${d.radius})`) } : undefined}
           >
-            {src ? <img src={src} alt={alt} loading="lazy" decoding="async" className="size-full object-cover" /> : children}
+            {src ? (
+              // eslint-disable-next-line @next/next/no-img-element -- must work outside Next.js
+              <img src={src} alt={alt} loading="lazy" decoding="async" className="size-full object-cover" />
+            ) : (
+              children
+            )}
           </span>
         )}
       </div>

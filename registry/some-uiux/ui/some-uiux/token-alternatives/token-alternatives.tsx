@@ -2,7 +2,7 @@
 /** @registry name="token-alternatives" type="ui" title="Token Alternatives" description="An answer with the words the model nearly wrote differently underlined: open one for the alternatives and their odds, pick one to rewrite the rest, and a confidence view." */
 /* Adapted from kokonut-labs/kokonutui (MIT, © 2025 kokonutUI) components/kokonutui/ai-token-alternatives.tsx @e143ddf. */
 
-import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { Switch } from "@/components/ui/some-uiux/switch";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { defaultChoice, normalizeAnswer, tokenizeAnswer, type AnswerPiece, type AnswerToken, type ComposedAnswer, type TokenSlot } from "./token-alternatives-utils";
@@ -29,43 +29,44 @@ export interface TokenAlternativesProps {
 
 const MENU_WIDTH = 240;
 
+const REDUCED = "(prefers-reduced-motion: reduce)";
+const onReducedChange = (notify: () => void) => {
+  const mq = window.matchMedia(REDUCED);
+  mq.addEventListener("change", notify);
+  return () => mq.removeEventListener("change", notify);
+};
+
 /** The answer for the current choice. A Promise keeps the old answer (cut by the caller) until the new one lands. */
 function useAnswer(compose: TokenAlternativesProps["compose"], choice: Record<string, string>, fallback: TokenSlot[]) {
-  const [answer, setAnswer] = useState<{ pieces: AnswerPiece[]; slots: TokenSlot[] }>({ pieces: [], slots: fallback });
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string>();
+  const [answer, setAnswer] = useState<{ pieces: AnswerPiece[]; slots: TokenSlot[]; loading: boolean; error?: string; choice?: Record<string, string> }>({ pieces: [], slots: fallback, loading: false });
   const composeRef = useRef(compose);
-  composeRef.current = compose;
+  useEffect(() => {
+    composeRef.current = compose;
+  });
   useEffect(() => {
     const controller = new AbortController();
-    setError(undefined);
     let result: ComposedAnswer | Promise<ComposedAnswer>;
     try {
       result = composeRef.current(choice, controller.signal);
     } catch (e) {
       result = Promise.reject(e);
     }
-    if (!(result instanceof Promise)) {
-      setAnswer(normalizeAnswer(result, fallback));
-      setLoading(false);
-      return () => controller.abort();
-    }
-    setLoading(true);
-    result.then(
-      (next) => {
-        if (controller.signal.aborted) return;
-        setAnswer(normalizeAnswer(next, fallback));
-        setLoading(false);
-      },
-      (e: unknown) => {
-        if (controller.signal.aborted) return;
-        setError(e instanceof Error && e.message ? e.message : "Could not write the rest. Try another word.");
-        setLoading(false);
-      },
-    );
+    const ready = result instanceof Promise ? null : normalizeAnswer(result, fallback);
+    setAnswer((a) => (ready ? { ...ready, choice, loading: false } : { ...a, loading: true, error: undefined }));
+    if (result instanceof Promise)
+      result.then(
+        (next) => {
+          if (!controller.signal.aborted) setAnswer({ ...normalizeAnswer(next, fallback), choice, loading: false });
+        },
+        (e: unknown) => {
+          if (!controller.signal.aborted) setAnswer((a) => ({ ...a, choice, loading: false, error: e instanceof Error && e.message ? e.message : "Could not write the rest. Try another word." }));
+        },
+      );
     return () => controller.abort();
   }, [choice, fallback]);
-  return { ...answer, loading, error };
+  // An error is about the pick it came from, not the next one.
+  const current = answer.choice === choice;
+  return { ...answer, current, error: current ? answer.error : undefined };
 }
 
 function Word({ token, heat, active, edited, onToggle, buttonRef }: { token: AnswerToken; heat: boolean; active: boolean; edited: boolean; onToggle: () => void; buttonRef: (el: HTMLButtonElement | null) => void }) {
@@ -184,38 +185,28 @@ export function TokenAlternatives({ slots: startSlots, compose, prompt, defaultH
   const [open, setOpen] = useState<{ slot: string; x: number; y: number } | null>(null);
   const [heat, setHeat] = useState(defaultHeat);
   const [edited, setEdited] = useState(false);
-  const [reduced, setReduced] = useState(false);
+  const reduced = useSyncExternalStore(onReducedChange, () => window.matchMedia(REDUCED).matches, () => false);
   const [minHeight, setMinHeight] = useState<number>();
   const boxRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLParagraphElement>(null);
   const wordRefs = useRef(new Map<string, HTMLButtonElement>());
   const id = useId();
 
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const on = () => setReduced(mq.matches);
-    on();
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-
   const tokens = useMemo(() => tokenizeAnswer(answer.pieces, choice, slots), [answer.pieces, choice, slots]);
   const waiting = answer.loading;
   const cut = waiting || Boolean(answer.error);
+  // Reduced motion: the whole answer at once.
+  if (reduced && !cut && answer.current && shown < tokens.length) setShown(tokens.length);
   const visible = cut ? Math.min(shown, keep) : shown;
   const streaming = waiting || (!cut && shown < tokens.length);
 
   // Write the answer out a word at a time.
   useEffect(() => {
     if (!streaming || waiting) return;
-    if (reduced) {
-      setShown(tokens.length);
-      return;
-    }
     const word = tokens[shown]?.word ?? "";
     const t = setTimeout(() => setShown((n) => n + 1), 26 + Math.min(40, word.length * 6));
     return () => clearTimeout(t);
-  }, [shown, streaming, waiting, tokens, reduced]);
+  }, [shown, streaming, waiting, tokens]);
 
   const focusWord = (slotId: string) => requestAnimationFrame(() => wordRefs.current.get(slotId)?.focus({ preventScroll: true }));
 

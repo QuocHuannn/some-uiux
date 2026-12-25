@@ -102,14 +102,21 @@ export function PromptKeyboard({ prompts, layout = "qwerty", speed = 1, color = 
   const sim = useRef<Sim>({ ...START });
   const [view, setView] = useState<Sim>(START);
   const latest = useRef({ list, cells, speed: Math.max(0.1, speed), once, onKey });
-  latest.current = { list, cells, speed: Math.max(0.1, speed), once, onKey };
+  useEffect(() => {
+    latest.current = { list, cells, speed: Math.max(0.1, speed), once, onKey };
+  });
 
   const listKey = list.join("\n");
   const layoutKey = rows.join("|");
   // Prompts, layout or `once` changed: start over from the first prompt.
+  const runKey = JSON.stringify([listKey, layoutKey, once]);
+  const [shownRun, setShownRun] = useState(runKey);
+  if (shownRun !== runKey) {
+    setShownRun(runKey);
+    setView(START);
+  }
   useEffect(() => {
     sim.current = { ...START };
-    setView(sim.current);
   }, [listKey, layoutKey, once]);
 
   useEffect(() => {

@@ -7,7 +7,7 @@
  * Adapted from shadcnstore/shadcn-dashboard-landing-template (MIT, © 2025-2026 ShadcnStore) features/users/{user-parts,
  * invite-dialog,user-detail}.tsx @89c1565 and satnaing/shadcn-admin (MIT, © 2024 Sat Naing) src/features/users @de00d9a.
  */
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/some-uiux/avatar";
 import { Badge } from "@/components/ui/some-uiux/badge";
 import { Button } from "@/components/ui/some-uiux/button";
@@ -123,16 +123,18 @@ export function InviteDialog({ open, onOpenChange, roles, members, seatsLeft, on
   const [sending, setSending] = useState(false);
 
   // A fresh form each time it opens.
-  useEffect(() => {
-    if (!open) return;
-    setEmails("");
-    setRole(assignable.some((r) => r.id === "editor") ? "editor" : (assignable[0]?.id ?? ""));
-    setTeam(TEAMS[0]);
-    setMessage("");
-    setTried(false);
-    setSending(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset on open only
-  }, [open]);
+  const [wasOpen, setWasOpen] = useState(false);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setEmails("");
+      setRole(assignable.some((r) => r.id === "editor") ? "editor" : (assignable[0]?.id ?? ""));
+      setTeam(TEAMS[0]);
+      setMessage("");
+      setTried(false);
+      setSending(false);
+    }
+  }
 
   const parsed = parseEmails(emails);
   const taken = parsed.valid.filter((e) => members.some((x) => x.email.toLowerCase() === e));
@@ -205,11 +207,14 @@ export function SaveViewDialog({ open, onOpenChange, taken, onSave }: { open: bo
   const uid = useId();
   const [name, setName] = useState("");
   const [tried, setTried] = useState(false);
-  useEffect(() => {
-    if (!open) return;
-    setName("");
-    setTried(false);
-  }, [open]);
+  const [wasOpen, setWasOpen] = useState(false);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setName("");
+      setTried(false);
+    }
+  }
   const trimmed = name.trim();
   const error = !trimmed ? "Name the view." : trimmed.length > 24 ? "Keep it to 24 characters." : taken.some((t) => t.toLowerCase() === trimmed.toLowerCase()) ? "A view with that name exists." : null;
   return (

@@ -176,6 +176,8 @@ export function MentionInput({
   const triggerRef = useRef<HTMLSpanElement>(null);
   const floatingRef = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<{ x: number; y: number; maxHeight: number } | null>(null);
+  // Read when the caret enters a word: the open dialog the field is in, or the page.
+  const [host, setHost] = useState<HTMLElement | null>(null);
   const ready = open && place !== null;
   const placeList = useCallback(() => {
     const a = triggerRef.current;
@@ -186,9 +188,10 @@ export function MentionInput({
     const p = computePosition({ x: r.left, y: r.top, width: 0, height: Math.max(r.height, line) }, { width: f.offsetWidth, height: f.scrollHeight }, { width: window.innerWidth, height: window.innerHeight }, { side: "bottom", align: "start", offset: 6, margin: 8 });
     setPlace((prev) => (prev && prev.x === p.x && prev.y === p.y && prev.maxHeight === p.maxHeight ? prev : { x: p.x, y: p.y, maxHeight: p.maxHeight }));
   }, []);
+  // A closed list forgets its place, so the next one stays hidden until it is measured.
+  if (!open && place) setPlace(null);
   useLayoutEffect(() => {
     if (open) placeList();
-    else setPlace(null);
   }, [open, text, trig?.query, options.length, placeList]);
   useEffect(() => {
     if (!open) return;
@@ -215,6 +218,7 @@ export function MentionInput({
     const next = at < 0 ? null : activeTrigger(el.value, at, chars);
     if (typed || !next || (trig && next.start === trig.start && next.char === trig.char)) {
       setTrig((t) => (t?.char === next?.char && t?.start === next?.start && t?.query === next?.query ? t : next));
+      if (next) setHost(portalHostFor(el));
     } else if (trig) setTrig(null);
     if (!next || next.start !== dismissed) setDismissed(null);
     if (!next || next.query !== trig?.query || next.start !== trig?.start) setActive(0);
@@ -371,6 +375,7 @@ export function MentionInput({
         style={{ minHeight: `calc(${minRows} * 1.25rem + 1rem)` }}
       />
       {open &&
+        host &&
         createPortal(
           <div
             ref={floatingRef}
@@ -407,7 +412,7 @@ export function MentionInput({
               ))}
             </div>
           </div>,
-          portalHostFor(area.current),
+          host,
         )}
       <span aria-live="polite" className="sr-only">
         {open ? (options.length ? `${options.length} ${options.length === 1 ? "suggestion" : "suggestions"}` : (trigger?.emptyText ?? "No matches")) : ""}

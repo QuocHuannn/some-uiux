@@ -90,19 +90,20 @@ function Marker({
   onOpenSource?: (source: GroundedSource) => void;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
-  const [card, setCard] = useState(false);
+  /** The marker the preview card is open on, null while closed. */
+  const [card, setCard] = useState<HTMLElement | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const id = useId();
   const hasQuote = Boolean(cite.quote);
   const show = (delay: number) => {
     onLight({ sentence: sentenceId, source: source.id });
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCard(true), delay);
+    timer.current = setTimeout(() => setCard(ref.current), delay);
   };
   const hide = () => {
     onLight(null);
     clearTimeout(timer.current);
-    setCard(false);
+    setCard(null);
   };
   useEffect(() => () => clearTimeout(timer.current), []);
   return (
@@ -118,7 +119,7 @@ function Marker({
         onFocus={(e) => show(e.currentTarget.matches(":focus-visible") ? 0 : 1e9)}
         onBlur={hide}
         onKeyDown={(e) => {
-          if (e.key === "Escape") setCard(false);
+          if (e.key === "Escape") setCard(null);
         }}
         onClick={() => {
           if (hasQuote) onToggle();
@@ -133,34 +134,35 @@ function Marker({
       >
         {n}
       </button>
-      {card && ref.current && <Preview anchor={ref.current} source={source} n={n} id={id} text={source.snippet ?? cite.quote} />}
+      {card && <Preview anchor={card} source={source} n={n} id={id} text={source.snippet ?? cite.quote} />}
     </>
   );
+}
+
+type WordDelays = Map<string, (number | null)[]>;
+
+/**
+ * Per sentence, each word's entrance delay, fixed when the word first lands (null: it was there before streaming).
+ * Words keep the same style once mounted, so only new ones resolve in, one after another within their chunk.
+ * Returns `prev` itself when no word landed and no sentence left.
+ */
+function wordDelays(prev: WordDelays, sentences: GroundedSentence[], streaming: boolean): WordDelays {
+  const next: WordDelays = new Map();
+  for (const s of sentences) {
+    const n = s.text.split(/(\s+)/).length;
+    const had = prev.get(s.id) ?? [];
+    next.set(s.id, had.length >= n ? had : [...had, ...Array.from({ length: n - had.length }, (_, k) => (streaming ? Math.min(14, k / 2) * 32 : null))]);
+  }
+  return next.size === prev.size && [...next].every(([id, list]) => prev.get(id) === list) ? prev : next;
 }
 
 /** An AI answer wired to its sources, sentence by sentence. */
 export function GroundedAnswer({ sentences, sources, status = "done", size = "md", question, onOpenSource, defaultOpen, className }: GroundedAnswerProps) {
   const streaming = status === "streaming";
   const sm = size === "sm";
-  /**
-   * Per sentence, each word's entrance delay, fixed when the word first lands (null: it was there before streaming).
-   * Words keep the same style once mounted, so only new ones resolve in, one after another within their chunk.
-   */
-  const words = useRef(new Map<string, (number | null)[]>());
-  const enter = new Map<string, (number | null)[]>();
-  for (const s of sentences) {
-    const n = s.text.split(/(\s+)/).length;
-    const prev = words.current.get(s.id) ?? [];
-    if (prev.length >= n) {
-      enter.set(s.id, prev);
-      continue;
-    }
-    const start = prev.length;
-    enter.set(s.id, [...prev, ...Array.from({ length: n - start }, (_, k) => (streaming ? Math.min(14, k / 2) * 32 : null))]);
-  }
-  useLayoutEffect(() => {
-    words.current = enter;
-  });
+  const [words, setWords] = useState<WordDelays>(() => wordDelays(new Map(), sentences, streaming));
+  const enter = wordDelays(words, sentences, streaming);
+  if (enter !== words) setWords(enter);
   /** The answer's height follows its content on a spring while streaming, so what sits under it glides. */
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);

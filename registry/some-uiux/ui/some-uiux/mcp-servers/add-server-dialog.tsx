@@ -45,14 +45,20 @@ export function AddServerDialog({
   const [result, setResult] = useState<McpTestResult | null>(null);
   const abort = useRef<AbortController | null>(null);
 
+  // Closing stops a running test and empties the form.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (!open) {
+      setDraft(EMPTY);
+      setTouched(false);
+      setTesting(false);
+      setAdding(false);
+      setResult(null);
+    }
+  }
   useEffect(() => {
-    if (open) return;
-    abort.current?.abort();
-    setDraft(EMPTY);
-    setTouched(false);
-    setTesting(false);
-    setAdding(false);
-    setResult(null);
+    if (!open) abort.current?.abort();
   }, [open]);
 
   const set = (patch: Partial<McpDraft>) => {

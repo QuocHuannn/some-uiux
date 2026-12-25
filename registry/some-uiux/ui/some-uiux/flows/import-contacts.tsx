@@ -9,7 +9,7 @@
  * `cancel`, `previewUndo` and `undo` for the job. The other callbacks only tell you what the person chose.
  * Steps and states: https://someuiux.ventrarocket.vn/flows/import-contacts
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Spinner } from "@/components/ui/some-uiux/spinner";
@@ -171,11 +171,14 @@ export function ImportContactsFlow({
   }, [adapter, fieldsProp, membersProp]);
   const baseFields = fieldsProp ?? fromAdapter.fields ?? CONTACT_FIELDS;
   const members = useMemo(() => membersProp ?? fromAdapter.members ?? [], [membersProp, fromAdapter.members]);
-  const fieldsRef = useRef(baseFields);
-  fieldsRef.current = baseFields;
   const region = useMemo(() => ({ locale, country }), [locale, country]);
+  // Read when a file arrives. A layout effect, so they are current before the upload's own effects start a read.
+  const fieldsRef = useRef(baseFields);
   const regionRef = useRef(region);
-  regionRef.current = region;
+  useLayoutEffect(() => {
+    fieldsRef.current = baseFields;
+    regionRef.current = region;
+  });
   const startRef = useRef({ policy: defaultPolicy, ownerPlan: defaultOwnerPlan });
 
   /* The file and the choices made about it. */

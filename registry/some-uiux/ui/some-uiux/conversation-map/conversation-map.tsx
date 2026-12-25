@@ -2,7 +2,7 @@
 /** @registry name="conversation-map" type="ui" title="Conversation Map" description="A minimap rail for a long thread: a tick per turn, the visible and current turns marked, a preview card on hover or focus, and a hook that tracks the scroll." */
 /* Adapted from assistant-ui/assistant-ui (MIT, © 2026 AgentbaseAI Inc.) packages/ui/src/components/react/assistant-ui/elements/conversation-map.tsx @37792a4. */
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { FLOAT_FADE, FLOAT_SURFACE, useFloating } from "@/components/ui/some-uiux/use-floating";
 import { cn } from "@/lib/some-uiux/utils";
@@ -99,17 +99,11 @@ export function useConversationMap(scrollRef: RefObject<HTMLElement | null>, ids
 }
 
 /** The card for the tick under the pointer or focus, beside the rail. */
-function TurnCard({ anchor, entry, index, side }: { anchor: HTMLElement | null; entry: ConversationMapEntry | null; index: number; side: "left" | "right" }) {
-  const open = Boolean(anchor && entry);
-  const { triggerRef, floatingRef, style, placement, portalHost, closing, update } = useFloating<HTMLElement, HTMLDivElement>({ open, side, align: "center", offset: 6 });
-  useLayoutEffect(() => {
-    if (!anchor) return;
-    triggerRef.current = anchor;
-    update();
-  }, [anchor, triggerRef, update]);
-  const last = useRef<{ entry: ConversationMapEntry; index: number } | null>(null);
-  if (entry) last.current = { entry, index };
-  const shown = last.current;
+function TurnCard({ ticks, entry, index, side }: { ticks: RefObject<Map<string, HTMLButtonElement>>; entry: ConversationMapEntry | null; index: number; side: "left" | "right" }) {
+  const { floatingRef, style, placement, portalHost, closing } = useFloating<HTMLElement, HTMLDivElement>({ open: entry !== null, side, align: "center", offset: 6, anchor: () => (entry ? (ticks.current.get(entry.id) ?? null) : null) });
+  // The last turn stays in the card while it fades out.
+  const [shown, setShown] = useState<{ entry: ConversationMapEntry; index: number } | null>(null);
+  if (entry && (shown?.entry !== entry || shown.index !== index)) setShown({ entry, index });
   if (!portalHost || !shown) return null;
   return createPortal(
     <div ref={floatingRef} aria-hidden="true" data-side={placement} data-state={closing ? "closed" : "open"} style={style} className={cn("pointer-events-none z-[60] w-60 max-w-[calc(100vw-1rem)] p-3", FLOAT_SURFACE, FLOAT_FADE)}>
@@ -226,7 +220,7 @@ export function ConversationMap({ entries, activeId, visibleIds, onSelect, side 
           );
         })}
       </ol>
-      <TurnCard anchor={cardEntry ? (ticks.current.get(cardEntry.id) ?? null) : null} entry={cardEntry} index={cardIndex} side={side} />
+      <TurnCard ticks={ticks} entry={cardEntry} index={cardIndex} side={side} />
     </nav>
   );
 }

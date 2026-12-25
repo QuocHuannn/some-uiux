@@ -190,12 +190,16 @@ export function SwipeDeck<T extends SwipeItem = SwipeItem>({
     if (area.current) setWidth(area.current.clientWidth);
   }, []);
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
-  // A new top card (a decision, an undo) starts at rest.
-  useEffect(() => {
-    cancelAnimationFrame(raf.current);
-    live.current = { off: REST, v: { x: 0, y: 0 } };
+  // A new top card (a decision, an undo) starts at rest. Its spring stops with the commit, before another frame can move it.
+  const [lastTop, setLastTop] = useState(topId);
+  if (topId !== lastTop) {
+    setLastTop(topId);
     setOff(REST);
     setMoving(false);
+  }
+  useLayoutEffect(() => {
+    cancelAnimationFrame(raf.current);
+    live.current = { off: REST, v: { x: 0, y: 0 } };
   }, [topId]);
 
   const put = (o: Offset) => {

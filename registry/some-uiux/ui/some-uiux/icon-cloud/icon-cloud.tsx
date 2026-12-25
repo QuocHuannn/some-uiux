@@ -87,6 +87,23 @@ function place(p: SpherePoint): { transform: string; opacity: string; zIndex: st
 const START = { rx: -0.35, ry: 0.4 };
 const nearAngle = (from: number, to: number) => from + (((to - from + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
 
+interface Ease {
+  rx0: number;
+  ry0: number;
+  rx: number;
+  ry: number;
+  start: number;
+  ms: number;
+}
+
+/** The turn that starts now and brings `p` to the front the short way round; farther takes longer. */
+function turnToFront(p: SpherePoint, rx0: number, ry0: number): Ease {
+  const f = frontOf(p);
+  const rx = nearAngle(rx0, f.rx);
+  const ry = nearAngle(ry0, f.ry);
+  return { rx0, ry0, rx, ry, start: performance.now(), ms: Math.min(1100, Math.max(420, Math.hypot(rx - rx0, ry - ry0) * 520)) };
+}
+
 /**
  * A sphere of icons for an integrations or "works with" section. It fills its width (a square) up to its max width;
  * set that with the className (default 360px).
@@ -105,7 +122,7 @@ export function IconCloud({ items, selected, defaultSelected = null, onSelect, s
     ry: START.ry,
     vx: 0,
     vy: 0,
-    ease: null as null | { rx0: number; ry0: number; rx: number; ry: number; start: number; ms: number },
+    ease: null as null | Ease,
     pointer: null as null | { x: number; y: number },
     drag: null as null | { id: number; x: number; y: number; t: number; moved: boolean },
     focused: false,
@@ -180,12 +197,8 @@ export function IconCloud({ items, selected, defaultSelected = null, onSelect, s
     const p = points[i];
     if (!p) return;
     const s = state.current;
-    const f = frontOf(p);
     s.vx = s.vy = 0;
-    const rx = nearAngle(s.rx, f.rx);
-    const ry = nearAngle(s.ry, f.ry);
-    const ms = Math.min(1100, Math.max(420, Math.hypot(rx - s.rx, ry - s.ry) * 520));
-    s.ease = { rx0: s.rx, ry0: s.ry, rx, ry, start: performance.now(), ms };
+    s.ease = turnToFront(p, s.rx, s.ry);
     kick.current();
   };
 

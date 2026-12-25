@@ -201,27 +201,32 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
   const [view, setView] = useState<Viewport>({ x: 0, y: 0, k: 1 });
   const viewport = viewportProp ?? view;
   const viewRef = useRef(viewport);
-  viewRef.current = viewport;
   const [selection, setSelection] = useState<string[]>([]);
   const [tool, setTool] = useState("select");
   const [editing, setEditing] = useState<string | null>(null);
   const [ghost, setGhost] = useState<{ box?: Box; line?: [{ x: number; y: number }, { x: number; y: number }]; pen?: [number, number][]; marquee?: Box } | null>(null);
   const [dropId, setDropId] = useState<string | null>(null);
   const [space, setSpace] = useState(false);
-  const [, bump] = useState(0);
 
-  // The latest doc, kept ahead of props between a gesture's moves.
+  // The latest doc and view, kept ahead of props between a gesture's moves. Taken from the props in the commit itself:
+  // any later, and a wheel tick or a move between the two would be written over.
   const latest = useRef(doc);
   const emitted = useRef(doc);
-  if (doc !== emitted.current) {
-    latest.current = doc;
-    emitted.current = doc;
-  }
+  useLayoutEffect(() => {
+    viewRef.current = viewport;
+    if (doc !== emitted.current) {
+      latest.current = doc;
+      emitted.current = doc;
+    }
+  });
+  // Several steps can be taken before the next render, so the stacks are refs; every change to them ends in `drawSteps`.
   const steps = useRef<Step[]>([]);
   const redos = useRef<Step[]>([]);
+  const [can, setCan] = useState({ undo: false, redo: false });
+  const drawSteps = useCallback(() => setCan({ undo: steps.current.length > 0, redo: redos.current.length > 0 }), []);
   const gesture = useRef<Gesture | null>(null);
   const clipboard = useRef<BoardObject[]>([]);
-  const initial = useRef(new Set(doc.objects.map((o) => o.id)));
+  const [initial] = useState(() => new Set(doc.objects.map((o) => o.id)));
   const fitted = useRef(false);
 
   const kindMap = useMemo(() => new Map(kinds.map((k) => [k.type, k])), [kinds]);
@@ -262,10 +267,10 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
       latest.current = res.doc;
       emitted.current = res.doc;
       onChange(res.doc, { author, group, ops: res.applied, inverse: res.inverse, touched: res.touched });
-      bump((n) => n + 1);
+      drawSteps();
       return res;
     },
-    [onChange],
+    [onChange, drawSteps],
   );
 
   const run = useCallback(
@@ -280,9 +285,9 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
         if (next.length !== s.length) onSelectionChange?.(next);
         return next;
       });
-      bump((n) => n + 1);
+      drawSteps();
     },
-    [onChange, onSelectionChange],
+    [onChange, onSelectionChange, drawSteps],
   );
 
   const undo = useCallback(() => {
@@ -533,9 +538,15 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
       const dx = w.x - g.sx;
       const dy = w.y - g.sy;
       let { x, y, w: bw, h: bh } = g.box;
-      if (hx === 0) (x += dx), (bw -= dx);
+      if (hx === 0) {
+        x += dx;
+        bw -= dx;
+      }
       if (hx === 1) bw += dx;
-      if (hy === 0) (y += dy), (bh -= dy);
+      if (hy === 0) {
+        y += dy;
+        bh -= dy;
+      }
       if (hy === 1) bh += dy;
       if (bw < 24) {
         if (hx === 0) x -= 24 - bw;
@@ -635,8 +646,10 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
       if (clipboard.current.length) duplicate(clipboard.current);
     } else if (readOnly) return;
     else if (e.key === "Delete" || e.key === "Backspace") remove(selection);
-    else if (e.key === "Escape") (select([]), setTool("select"));
-    else if (e.key === "Enter") {
+    else if (e.key === "Escape") {
+      select([]);
+      setTool("select");
+    } else if (e.key === "Enter") {
       const o = selObjs[0];
       if (o && kindMap.get(o.type)?.editable && !o.locked) setEditing(o.id);
     } else if (e.key.startsWith("Arrow") && selection.length) {
@@ -747,6 +760,8 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
   /* ── render ── */
 
   const k = viewport.k;
+  // Only what arrives once the board has its size plays in; what was there from the start is just there.
+  const isFresh = (id: string) => size.w > 0 && !initial.has(id);
   const sized = objs.filter((o): o is BoardObject & { w: number; h: number } => o.type !== "connector" && "w" in o);
   const connectors = objs.filter((o): o is Connector => o.type === "connector");
   const single = selObjs.length === 1 ? selObjs[0]! : null;
@@ -831,7 +846,7 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
       >
         <div className="absolute top-0 left-0 origin-top-left will-change-transform" style={{ transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${k})` }}>
           {sized.map((o) => (
-            <ObjectView key={o.id} o={o} doc={doc} kind={kindMap.get(o.type)} selected={selection.includes(o.id)} editing={editing === o.id} fresh={!initial.current.has(o.id) && fitted.current} ring={dropId === o.id} readOnly={readOnly} locked={!!o.locked} onPatch={patch} onDone={() => setEditing(null)} />
+            <ObjectView key={o.id} o={o} doc={doc} kind={kindMap.get(o.type)} selected={selection.includes(o.id)} editing={editing === o.id} fresh={isFresh(o.id)} ring={dropId === o.id} readOnly={readOnly} locked={!!o.locked} onPatch={patch} onDone={() => setEditing(null)} />
           ))}
           <svg className="pointer-events-none absolute top-0 left-0 overflow-visible" width="1" height="1" aria-hidden>
             <defs>
@@ -840,7 +855,7 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
               </marker>
             </defs>
             {connectors.map((c) => (
-              <ConnectorView key={c.id} c={c} doc={doc} arrow={arrow} fresh={!initial.current.has(c.id) && fitted.current} selected={selection.includes(c.id)} />
+              <ConnectorView key={c.id} c={c} doc={doc} arrow={arrow} fresh={isFresh(c.id)} selected={selection.includes(c.id)} />
             ))}
             {ghost?.line && <path d={`M${ghost.line[0].x} ${ghost.line[0].y}L${ghost.line[1].x} ${ghost.line[1].y}`} fill="none" stroke="var(--su-accent, var(--primary))" strokeWidth={1.8 / k} strokeDasharray={`${6 / k} ${4 / k}`} />}
             {ghost?.pen && <path d={ghost.pen.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join("")} fill="none" stroke="var(--foreground)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />}
@@ -915,10 +930,10 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
       )}
 
       <div data-slot="whiteboard-bar" className="absolute top-3 right-3 z-10 flex gap-0.5 rounded-xl border border-border bg-card p-1 shadow-sm">
-        <IconButton label="Undo" onClick={undo} disabled={steps.current.length === 0 || readOnly}>
+        <IconButton label="Undo" onClick={undo} disabled={!can.undo || readOnly}>
           <Svg><path d="M7 5L3.5 8.5 7 12M4 8.5h8a4 4 0 010 8H9" /></Svg>
         </IconButton>
-        <IconButton label="Redo" onClick={redo} disabled={redos.current.length === 0 || readOnly}>
+        <IconButton label="Redo" onClick={redo} disabled={!can.redo || readOnly}>
           <Svg><path d="M13 5l3.5 3.5L13 12M16 8.5H8a4 4 0 000 8h3" /></Svg>
         </IconButton>
         <IconButton label="Zoom to fit" onClick={fit}>

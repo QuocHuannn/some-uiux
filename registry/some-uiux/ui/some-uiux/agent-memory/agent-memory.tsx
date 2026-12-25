@@ -237,7 +237,9 @@ export function AgentMemory({ items, onEdit, onPin, onForget, variant = "default
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const pending = useRef<string[]>([]);
   const forgetRef = useRef(onForget);
-  forgetRef.current = onForget;
+  useEffect(() => {
+    forgetRef.current = onForget;
+  });
 
   const commit = () => {
     clearTimeout(timer.current);

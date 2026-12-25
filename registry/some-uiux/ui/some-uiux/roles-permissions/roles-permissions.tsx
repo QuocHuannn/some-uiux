@@ -544,13 +544,16 @@ function NewRoleDialog({ open, onOpenChange, roles, onCreate }: { open: boolean;
   const error = roleNameError(name, roles);
 
   // A fresh form every time the dialog opens.
-  useEffect(() => {
-    if (!open) return;
-    setName("");
-    setDesc("");
-    setFrom("");
-    setTried(false);
-  }, [open]);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setName("");
+      setDesc("");
+      setFrom("");
+      setTried(false);
+    }
+  }
 
   return (
     <Dialog
@@ -600,14 +603,16 @@ function RenameDialog({ open, role, roles, onClose, onRename }: { open: boolean;
   const [tried, setTried] = useState(false);
   const error = role ? roleNameError(name, roles, role.id) : null;
 
-  // The role's current name every time the dialog opens.
-  useEffect(() => {
-    if (!open || !role) return;
-    setName(role.name);
-    setDesc(role.description ?? "");
-    setTried(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on open, not on every keystroke upstream
-  }, [open]);
+  // The role's current name every time the dialog opens, not each time the role changes upstream.
+  const [wasOpen, setWasOpen] = useState(false);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open && role) {
+      setName(role.name);
+      setDesc(role.description ?? "");
+      setTried(false);
+    }
+  }
 
   return (
     <Dialog

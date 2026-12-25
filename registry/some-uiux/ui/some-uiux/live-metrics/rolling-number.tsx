@@ -55,12 +55,9 @@ function Digit({ digit, dir, delay }: { digit: number; dir: 1 | -1; delay: numbe
 export function RollingNumber({ value, format, locale, prefix, suffix, className }: AnimatedNumberProps) {
   const text = formatValue(value, format, locale);
   const slots = numberSlots(text);
-  const lastValue = useRef(value);
-  const dir = useRef<1 | -1>(1);
-  if (value !== lastValue.current) {
-    dir.current = value > lastValue.current ? 1 : -1;
-    lastValue.current = value;
-  }
+  // Which way the last change went; every digit rolls that way.
+  const [last, setLast] = useState<{ value: number; dir: 1 | -1 }>({ value, dir: 1 });
+  if (!Object.is(value, last.value)) setLast({ value, dir: value > last.value ? 1 : -1 });
   const digits = slots.filter((s) => s.digit !== null).length;
   let seen = 0;
   return (
@@ -71,7 +68,7 @@ export function RollingNumber({ value, format, locale, prefix, suffix, className
         {slots.map((s) => {
           if (s.digit === null) return <span key={s.key} className="leading-[1.15]">{s.char}</span>;
           const delay = (digits - 1 - seen++) * 18;
-          return <Digit key={s.key} digit={s.digit} dir={dir.current} delay={delay} />;
+          return <Digit key={s.key} digit={s.digit} dir={last.dir} delay={delay} />;
         })}
         {suffix}
       </span>

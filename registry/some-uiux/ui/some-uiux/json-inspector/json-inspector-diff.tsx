@@ -195,14 +195,14 @@ export function JsonDiff({ before, after, beforeText, afterText, beforeLabel = "
   const [pings, setPings] = useState({ path: 0, before: 0, after: 0 });
 
   const viewH = Math.min(height, Math.max(1, rows.length) * JSON_ROW_H + 8);
-  const win = useRowWindow(rows.length, viewH);
+  const { ref: treeRef, start: winStart, end: winEnd, onScroll: onWinScroll, reveal } = useRowWindow(rows.length, viewH);
   const uid = useId();
   const focusAt = useCallback(
     (i: number) => {
       setFocus(i);
-      win.reveal(i);
+      reveal(i);
     },
-    [win],
+    [reveal],
   );
 
   const toggle = (id: string) => {
@@ -320,21 +320,21 @@ export function JsonDiff({ before, after, beforeText, afterText, beforeLabel = "
         </div>
       </div>
       <div
-        ref={win.ref}
+        ref={treeRef}
         id={`${uid}-tree`}
         role="tree"
         aria-label={`${beforeLabel} to ${afterLabel}`}
         aria-activedescendant={row ? `${uid}-r${at}` : undefined}
         tabIndex={0}
         onKeyDown={onKey}
-        onScroll={win.onScroll}
+        onScroll={onWinScroll}
         style={{ height: viewH }}
         className="relative overflow-auto py-1 font-mono text-[12.5px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
         <div style={{ height: rows.length * JSON_ROW_H, position: "relative" }}>
-          <div style={{ transform: `translateY(${win.start * JSON_ROW_H}px)` }}>
-            {rows.slice(win.start, win.end).map((r, k) => {
-              const i = win.start + k;
+          <div style={{ transform: `translateY(${winStart * JSON_ROW_H}px)` }}>
+            {rows.slice(winStart, winEnd).map((r, k) => {
+              const i = winStart + k;
               return (
                 <DiffTreeRow
                   key={r.id}
@@ -344,7 +344,7 @@ export function JsonDiff({ before, after, beforeText, afterText, beforeLabel = "
                   current={!!current && current.id === r.id && !r.close}
                   onFocus={() => {
                     setFocus(i);
-                    win.ref.current?.focus({ preventScroll: true });
+                    treeRef.current?.focus({ preventScroll: true });
                   }}
                   onToggle={() => toggle(r.node.id)}
                 />

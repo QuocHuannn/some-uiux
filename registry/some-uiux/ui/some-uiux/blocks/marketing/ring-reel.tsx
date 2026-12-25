@@ -99,8 +99,8 @@ export function RingReel({
   const [tabVisible, setTabVisible] = useState(true);
   const [reduced, setReduced] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const [front, setFront] = useState(0);
-  const [announce, setAnnounce] = useState("");
+  // Null until the first paint has found the front card, so the live region starts empty.
+  const [front, setFront] = useState<number | null>(null);
 
   const cards = useMemo(() => {
     const out: { item: RingReelItem; real: boolean; key: string }[] = [];
@@ -126,7 +126,9 @@ export function RingReel({
   const anim = useRef<{ from: number; to: number; t0: number; dur: number; ease: (t: number) => number } | null>(null);
   const raf = useRef(0);
   const geo = useRef({ Rx, Ry, mid, shift, fit, N, minScale, backOpacity, belt, tilt });
-  geo.current = { Rx, Ry, mid, shift, fit, N, minScale, backOpacity, belt, tilt };
+  useEffect(() => {
+    geo.current = { Rx, Ry, mid, shift, fit, N, minScale, backOpacity, belt, tilt };
+  });
 
   const paint = useCallback(() => {
     const g = geo.current;
@@ -173,8 +175,9 @@ export function RingReel({
     setFront((f) => (f === nearest ? f : nearest));
   }, []);
 
-  const tick = useCallback(
-    (now: number) => {
+  /** Paints every frame until the animation ends. */
+  const run = useCallback(() => {
+    const tick = (now: number) => {
       raf.current = 0;
       const a = anim.current;
       if (a) {
@@ -184,9 +187,9 @@ export function RingReel({
       }
       paint();
       if (anim.current) raf.current = requestAnimationFrame(tick);
-    },
-    [paint],
-  );
+    };
+    raf.current = requestAnimationFrame(tick);
+  }, [paint]);
 
   const goTo = useCallback(
     (to: number, dur: number, ease: (t: number) => number) => {
@@ -197,9 +200,9 @@ export function RingReel({
         return;
       }
       anim.current = { from: rot.current, to, t0: performance.now(), dur, ease };
-      if (!raf.current) raf.current = requestAnimationFrame(tick);
+      if (!raf.current) run();
     },
-    [paint, reduced, tick],
+    [paint, reduced, run],
   );
 
   const stepTo = useCallback(
@@ -248,11 +251,8 @@ export function RingReel({
     return () => window.clearInterval(id);
   }, [playing, holding, hold, stepBy, stepTo]);
 
-  /* announce the front card */
-  useEffect(() => {
-    const c = cards[((front % N) + N) % N];
-    if (c) setAnnounce(c.item.label);
-  }, [front, cards, N]);
+  /* the live region names the front card */
+  const announce = front === null ? "" : (cards[((front % N) + N) % N]?.item.label ?? "");
 
   /* drag */
   const dragState = useRef<{ x: number; r: number; moved: boolean } | null>(null);

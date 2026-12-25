@@ -2,7 +2,7 @@
 /** @registry name="comparison-card" type="ui" title="Comparison Card" description="Two to four options an agent compares in its reply, side by side in a real table: features as rows, a check or a dash where a value is yes or no, the recommended option marked with the reason, and a Choose button per option that sends the pick and leaves a receipt." */
 // Adapted from assistant-ui/assistant-ui (MIT, © 2026 AgentbaseAI Inc.) packages/ui/src/components/react/assistant-ui/elements/comparison-card.tsx @37792a4.
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/some-uiux/button";
 import { cn } from "@/lib/some-uiux/utils";
 import { AnswerCardFooter, AnswerCardHeader, CheckGlyph, FooterNote, LiveNote, MinusGlyph, ReceiptNote, SparkGlyph, SubmitError, answerCardClass, useAnswerSubmit, useKeepFocus } from "@/lib/some-uiux/answer-card";
@@ -111,22 +111,20 @@ export function ComparisonCard({
   const scroller = useRef<HTMLDivElement>(null);
   const [scrolls, setScrolls] = useState(false);
   const [atEnd, setAtEnd] = useState(true);
-  const measure = () => {
+  const measure = useCallback(() => {
     const el = scroller.current;
     if (!el) return;
     setScrolls(el.scrollWidth > el.clientWidth + 1);
     setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 2);
-  };
-  const measureRef = useRef(measure);
-  measureRef.current = measure;
+  }, []);
   useEffect(() => {
     const el = scroller.current;
     if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => measureRef.current());
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
     if (el.firstElementChild) ro.observe(el.firstElementChild);
     return () => ro.disconnect();
-  }, []);
+  }, [measure]);
 
   const choose = async (id: string) => {
     setTrying(id);

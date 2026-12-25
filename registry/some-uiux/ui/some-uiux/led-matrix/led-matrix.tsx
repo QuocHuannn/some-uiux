@@ -90,7 +90,9 @@ export function LedMatrix({
   const index = useRef(0);
   const shown = useRef<Float32Array>(new Float32Array(R * C));
   const onFrameRef = useRef(onFrame);
-  onFrameRef.current = onFrame;
+  useEffect(() => {
+    onFrameRef.current = onFrame;
+  });
   const animating = !levels && !pattern && !!frames && frames.length > 1;
 
   const lastFrames = useRef(frames);

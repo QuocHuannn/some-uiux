@@ -2,7 +2,7 @@
 /** @registry name="pii-redaction" type="ui" title="PII Redaction" description="A chat composer that swaps names, emails, phone and card numbers and keys for placeholders before sending, fills the real values back into the reply, and shows what the model saw." */
 /* Adapted from kokonut-labs/kokonutui (MIT, © 2025 kokonutUI) components/kokonutui/ai-redact.tsx @e143ddf. */
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/some-uiux/button";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
@@ -36,6 +36,13 @@ interface Message {
   role: "user" | "assistant";
   segments: PiiSegment[];
   error?: boolean;
+}
+
+const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
+function subscribeReduced(on: () => void) {
+  const mq = window.matchMedia(REDUCED_QUERY);
+  mq.addEventListener("change", on);
+  return () => mq.removeEventListener("change", on);
 }
 
 const WORDS = /\S+\s*|\s+/g;
@@ -86,38 +93,43 @@ function KindGlyph({ kind }: { kind: PiiKind }) {
 
 /** Message text with masked values: a placeholder chip, or the value with a dotted underline. */
 function Segments({ segments, masked, hideSecrets = false }: { segments: PiiSegment[]; masked: boolean; hideSecrets?: boolean }) {
+  const out: ReactNode[] = [];
   let order = 0;
   let offset = 0;
-  return (
-    <>
-      {segments.map((s) => {
-        const key = String(offset);
-        offset += typeof s === "string" ? s.length : s.token.length;
-        if (typeof s === "string") return <span key={key}>{s}</span>;
-        // Swaps ripple through the message one value at a time.
-        const delay = `${Math.min(order++, 6) * 50}ms`;
-        const asToken = masked || (hideSecrets && s.kind === "secret");
-        return asToken ? (
-          <span
-            key={`${key}t`}
-            style={{ animationDelay: delay }}
-            className="inline-block -translate-y-px rounded-[5px] bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)] px-1 align-middle font-mono text-[11.5px] leading-5 text-foreground/80 motion-safe:animate-[su-word_var(--su-dur)_var(--su-ease-out)_both]"
-          >
-            {s.token}
-          </span>
-        ) : (
-          <span
-            key={`${key}v`}
-            title={`Sent as ${s.token}`}
-            style={{ animationDelay: delay }}
-            className={cn("underline decoration-muted-foreground/70 decoration-dotted underline-offset-4 motion-safe:animate-[su-word_var(--su-dur)_var(--su-ease-out)_both]", (s.kind === "phone" || s.kind === "card" || s.kind === "name") && "whitespace-nowrap")}
-          >
-            {s.value}
-          </span>
-        );
-      })}
-    </>
-  );
+  for (const s of segments) {
+    const key = String(offset);
+    if (typeof s === "string") {
+      offset += s.length;
+      out.push(<span key={key}>{s}</span>);
+      continue;
+    }
+    offset += s.token.length;
+    // Swaps ripple through the message one value at a time.
+    const delay = `${Math.min(order, 6) * 50}ms`;
+    order += 1;
+    const asToken = masked || (hideSecrets && s.kind === "secret");
+    out.push(
+      asToken ? (
+        <span
+          key={`${key}t`}
+          style={{ animationDelay: delay }}
+          className="inline-block -translate-y-px rounded-[5px] bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)] px-1 align-middle font-mono text-[11.5px] leading-5 text-foreground/80 motion-safe:animate-[su-word_var(--su-dur)_var(--su-ease-out)_both]"
+        >
+          {s.token}
+        </span>
+      ) : (
+        <span
+          key={`${key}v`}
+          title={`Sent as ${s.token}`}
+          style={{ animationDelay: delay }}
+          className={cn("underline decoration-muted-foreground/70 decoration-dotted underline-offset-4 motion-safe:animate-[su-word_var(--su-dur)_var(--su-ease-out)_both]", (s.kind === "phone" || s.kind === "card" || s.kind === "name") && "whitespace-nowrap")}
+        >
+          {s.value}
+        </span>
+      ),
+    );
+  }
+  return <>{out}</>;
 }
 
 /** Marks under the transparent textarea, letter for letter. */
@@ -160,20 +172,12 @@ export function PiiRedaction({ respond, title = "Assistant", defaultValue = "", 
   const [pointed, setPointed] = useState<string | null>(null);
   // A streamed reply is still arriving; its placeholders stay until it ends.
   const [receiving, setReceiving] = useState(false);
-  const [reduced, setReduced] = useState(false);
+  const reduced = useSyncExternalStore(subscribeReduced, () => window.matchMedia(REDUCED_QUERY).matches, () => false);
   const abortRef = useRef<AbortController | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   const threadRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(0);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const on = () => setReduced(mq.matches);
-    on();
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
 
   const matches = useMemo(() => detectPii(text, names), [text, names]);
   const tokens = useMemo(() => [...new Map(matches.map((m) => [m.token, m])).values()], [matches]);
@@ -192,14 +196,15 @@ export function PiiRedaction({ respond, title = "Assistant", defaultValue = "", 
     el.style.height = `${el.scrollHeight}px`;
   }, [text]);
 
+  // Reduced motion: the reply is there at once, with the real values as soon as it has all arrived.
+  if (reduced && reply?.role === "assistant") {
+    if (shown !== replyPieces.length) setShown(replyPieces.length);
+    if (!receiving && !restored) setRestored(true);
+  }
+
   // Write the reply out word by word with placeholders, then fill the real values back in.
   useEffect(() => {
-    if (reply?.role !== "assistant") return;
-    if (reduced) {
-      setShown(replyPieces.length);
-      if (!receiving) setRestored(true);
-      return;
-    }
+    if (reduced || reply?.role !== "assistant") return;
     if (shown < replyPieces.length) {
       const t = setTimeout(() => setShown((n) => n + 1), 36);
       return () => clearTimeout(t);

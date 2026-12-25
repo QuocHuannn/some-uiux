@@ -97,13 +97,13 @@ export function ShareBar({ items, expanded: expandedProp, defaultExpanded = fals
   const [active, setActive] = useState<number | null>(null);
   const lit = active !== null ? ranked[active] : undefined;
 
+  const parts: (ShareBarItem & { i: number; w: number; x: number; share: string; color: string })[] = [];
   let at = 0;
-  const parts = ranked.map((p, i) => {
+  for (const [i, p] of ranked.entries()) {
     const w = p.value / total;
-    const part = { ...p, i, w, x: at, share: sharePercent(w, locale), color: p.color ?? PALETTE[i % PALETTE.length] };
+    parts.push({ ...p, i, w, x: at, share: sharePercent(w, locale), color: p.color ?? PALETTE[i % PALETTE.length]! });
     at += w;
-    return part;
-  });
+  }
   // In the bar, a part thinner than HIT px gets a HIT px button; the extra width comes off the largest part (first, at the
   // left), so every later button starts `shift` px left of where its part is drawn: the sum of the extra widths from it on.
   const extra = (w: number) => `max(0px, ${HIT}px - ${w} * 100cqw)`;

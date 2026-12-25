@@ -63,6 +63,7 @@ const THROW = { stiffness: 340, damping: 21 };
 const KNOB = 36;
 const INSET = 4;
 
+const clockMs = () => performance.now();
 const seconds = (ms: number) => `${Number((ms / 1000).toFixed(2))} seconds`;
 type Spring = { stiffness: number; damping: number };
 
@@ -132,7 +133,9 @@ export function SlideToRun({
   /** A controlled status wins, except while our own onRun is still in flight. */
   const phase: SlideToRunPhase = status && !(inner === "busy" && status === "idle") ? STATUS_PHASE[status] : inner;
   const phaseRef = useRef(phase);
-  phaseRef.current = phase;
+  useLayoutEffect(() => {
+    phaseRef.current = phase;
+  });
 
   const setPhaseBoth = useCallback(
     (p: SlideToRunPhase) => {
@@ -294,7 +297,7 @@ export function SlideToRun({
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     const from = Math.max(0, Math.min(max, pos.current.x));
     pos.current.x = from;
-    drag.current = { id: e.pointerId, startX: e.clientX, from, moved: 0, samples: [{ t: performance.now(), x: e.clientX }] };
+    drag.current = { id: e.pointerId, startX: e.clientX, from, moved: 0, samples: [{ t: clockMs(), x: e.clientX }] };
     setGrabbing(true);
     knob.current?.focus({ preventScroll: true });
     if (phaseRef.current === "refused" && !status) setPhaseBoth("idle");
@@ -302,7 +305,7 @@ export function SlideToRun({
   const onPointerMove = (e: PointerEvent<HTMLElement>) => {
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
-    const now = performance.now();
+    const now = clockMs();
     const dir = rtl.current ? -1 : 1;
     d.samples.push({ t: now, x: dir * e.clientX });
     while (d.samples.length > 2 && now - d.samples[0]!.t > SPEED_WINDOW * 2) d.samples.shift();
@@ -324,7 +327,7 @@ export function SlideToRun({
       animate(0, GLIDE);
       return;
     }
-    decide(readSpeed(d.samples, performance.now()));
+    decide(readSpeed(d.samples, clockMs()));
   };
 
   /* ── Hold (the hold mode, and Space or Enter always) ── */

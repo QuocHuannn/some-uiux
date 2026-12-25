@@ -232,7 +232,9 @@ export function ProseDiff({
   const [writing, setWriting] = useState<{ k: number; typed: number } | null>(() => (author && !read && total ? { k: 0, typed: -1 } : null));
   const authorKey = author ? `${author.name}:${author.speed ?? 45}` : "";
   const onWrittenRef = useRef(onWritten);
-  onWrittenRef.current = onWritten;
+  useEffect(() => {
+    onWrittenRef.current = onWritten;
+  });
   const [prevKey, setPrevKey] = useState(`${before}\u0000${after}\u0000${authorKey}`);
   const key = `${before}\u0000${after}\u0000${authorKey}`;
   if (key !== prevKey) {

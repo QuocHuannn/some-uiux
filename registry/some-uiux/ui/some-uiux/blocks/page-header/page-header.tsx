@@ -302,8 +302,9 @@ export function PageHeader({
   }, [avail, narrow, tiny, actionKey, icon, moreActions?.length]);
 
   /* Condense after ~16px of scroll (back under 4px, so it doesn't flicker). */
+  if (!condense && condensed) setCondensed(false);
   useEffect(() => {
-    if (!condense) return setCondensed(false);
+    if (!condense) return;
     const target: HTMLElement | Window = scrollContainer?.current ?? window;
     const read = () => {
       const root = rootRef.current;

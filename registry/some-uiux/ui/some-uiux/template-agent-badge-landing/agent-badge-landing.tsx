@@ -10,7 +10,7 @@
  * paletteCss; the paper log stays paper in both. Nothing plays on first render; under reduced motion and `?still=1` a run
  * finishes at once and the logo wall holds still.
  */
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { cn, focusRing, paletteCss, writeClipboard, type PaletteVars } from "@/lib/some-uiux/utils";
 import type { Actor, Approval, ApprovalDecision } from "@/lib/some-uiux/types";
 import { SiteHeader } from "@/components/ui/some-uiux/blocks/site/site-header";
@@ -190,12 +190,13 @@ const CSS = `
 
 /* ── Hooks ── */
 
-/** Still for shots and reduced motion: `?still=1` or prefers-reduced-motion. Read after mount so SSR matches. */
-function useStill() {
-  const [still, setStill] = useState(false);
-  useEffect(() => setStill(wantsStill()), []);
-  return still;
-}
+const onMotionChange = (cb: () => void) => {
+  const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  mq?.addEventListener("change", cb);
+  return () => mq?.removeEventListener("change", cb);
+};
+/** Still for shots and reduced motion: `?still=1` or prefers-reduced-motion. False on the server and while hydrating, so the HTML matches. */
+const useStill = () => useSyncExternalStore(onMotionChange, wantsStill, () => false);
 
 /** Whether an element is on screen, so timers only run while someone can see them. */
 function useSeen(ref: React.RefObject<HTMLElement | null>) {

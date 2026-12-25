@@ -197,7 +197,13 @@ function DiffLine({ row }: { row: DiffRow }) {
 function ChangesView({ previous, version }: { previous?: ArtifactVersion; version: ArtifactVersion }) {
   const segments = useMemo(() => (previous ? diffSegments(previous.content, version.content) : []), [previous, version.content]);
   const [open, setOpen] = useState<Set<number>>(() => new Set());
-  useEffect(() => setOpen(new Set()), [previous?.id, version.id]);
+  // Another pair of versions starts with its unchanged lines folded.
+  const pair = `${previous?.id} ${version.id}`;
+  const [lastPair, setLastPair] = useState(pair);
+  if (pair !== lastPair) {
+    setLastPair(pair);
+    setOpen(new Set());
+  }
   if (!previous)
     return <p className="px-6 py-9 text-center text-[13px] text-muted-foreground">This is the first version, so there is nothing to compare. Pick a later one to see what changed.</p>;
   if (!segments.some((s) => s.kind === "hunk")) return <p className="px-6 py-9 text-center text-[13px] text-muted-foreground">No changes from {previous.id}.</p>;
@@ -448,7 +454,9 @@ export function ArtifactSplit({ chat, canvas, open, onOpenChange, onModeChange, 
   const [pct, setPct] = useState(DEFAULT);
   const [drag, setDrag] = useState(false);
   const modeRef = useRef(onModeChange);
-  modeRef.current = onModeChange;
+  useEffect(() => {
+    modeRef.current = onModeChange;
+  });
   const key = storageKey ? `su-artifact-split:${storageKey}` : undefined;
 
   useEffect(() => {
@@ -468,11 +476,12 @@ export function ArtifactSplit({ chat, canvas, open, onOpenChange, onModeChange, 
     return () => ro.disconnect();
   }, [mobileBelow]);
 
+  // The saved divider is read once the page is on screen (no mismatch with the server render), in a render of its own.
   useEffect(() => {
     if (!key) return;
     try {
       const saved = Number(localStorage.getItem(key));
-      if (saved) setPct(clamp(saved));
+      if (saved) queueMicrotask(() => setPct(clamp(saved)));
     } catch {
       /* private mode */
     }

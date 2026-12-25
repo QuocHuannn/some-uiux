@@ -118,6 +118,7 @@ export function ApprovalPrompt({ run, approvals: approvalsProp, actors: actorsPr
   const [tick, setNow] = useState<number | null>(null);
   useEffect(() => {
     if (nowProp !== undefined) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
     setNow(Date.now());
     const t = setInterval(() => setNow(Date.now()), 5000);
     return () => clearInterval(t);

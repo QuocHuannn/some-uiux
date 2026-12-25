@@ -5,7 +5,7 @@
  * scene. Narrow or short stages, reduced motion and the server render a plain stack of phone and copy per scene.
  */
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { prefersReducedMotion } from "@/lib/some-uiux/motion";
 import { PhoneFrame } from "@/components/ui/some-uiux/blocks/marketing/device-frame";
@@ -55,6 +55,12 @@ const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 /** Ease in-out (cubic), for the scroll-linked fan. */
 const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
+const subscribeReduced = (on: () => void) => {
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mq.addEventListener("change", on);
+  return () => mq.removeEventListener("change", on);
+};
+
 /** Below this stage width or height the story renders as a plain stack. */
 const MIN_W = 640;
 const MIN_H = 460;
@@ -81,41 +87,37 @@ export function PhoneScrollStory({
   const fanScreens = fan && (fan.length === 2 || fan.length === 4) ? fan : undefined;
   const intro = clamp(introShare ?? (fanScreens ? 0.2 : 0), 0, 0.6);
   const length = scrollLength ?? 0.9 * n + 0.6;
+  // 0 by 0 until measured, so the server and the first render draw the plain stack.
   const [box, setBox] = useState({ w: 0, h: 0 });
-  const [ready, setReady] = useState(false);
-  const [reduce, setReduce] = useState(false);
+  const reduce = useSyncExternalStore(subscribeReduced, prefersReducedMotion, () => false);
   const [t, setT] = useState(0);
   const [active, setActive] = useState(0);
   const changed = useRef(onSceneChange);
-  changed.current = onSceneChange;
+  useEffect(() => {
+    changed.current = onSceneChange;
+  });
   const lastScene = useRef(-1);
 
   useLayoutEffect(() => {
     const el = sec.current;
     if (!el) return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const readMq = () => setReduce(mq.matches);
-    readMq();
-    mq.addEventListener("change", readMq);
     const read = () => {
       const host = root?.current;
       const h = host ? host.clientHeight : window.innerHeight;
       setBox((p) => (p.w === el.clientWidth && p.h === h ? p : { w: el.clientWidth, h }));
     };
     read();
-    setReady(true);
     const ro = new ResizeObserver(read);
     ro.observe(el);
     if (root?.current) ro.observe(root.current);
     window.addEventListener("resize", read);
     return () => {
       ro.disconnect();
-      mq.removeEventListener("change", readMq);
       window.removeEventListener("resize", read);
     };
   }, [root]);
 
-  const pinned = ready && !reduce && box.w >= MIN_W && box.h >= MIN_H && n > 0;
+  const pinned = !reduce && box.w >= MIN_W && box.h >= MIN_H && n > 0;
 
   // Scroll progress: the fan (0..1 over the intro share) and the active scene.
   useEffect(() => {

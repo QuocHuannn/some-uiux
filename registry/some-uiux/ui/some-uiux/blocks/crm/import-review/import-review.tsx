@@ -92,8 +92,9 @@ export function ImportReview({
   const [overrides, setOverrides] = useChoice(overridesProp, {} as Record<number, Record<string, Side>>);
   const [own, setOwn] = useState<Record<string, Decision>>({});
   const [compare, setCompare] = useState<number | null>(null);
-  const lastCompare = useRef<number>(0);
-  if (compare !== null) lastCompare.current = compare;
+  // The row the sheet shows, kept while the sheet closes.
+  const [lastCompare, setLastCompare] = useState(0);
+  if (compare !== null && compare !== lastCompare) setLastCompare(compare);
   const decide = { ...own, ...decisions };
   const fields = allFields ?? validated.fields;
 
@@ -233,16 +234,16 @@ export function ImportReview({
 
       <CompareSheet
         line={compare}
-        shownLine={lastCompare.current}
-        match={matches.find((m) => m.line === lastCompare.current)}
-        unit={valuesOfLine(lastCompare.current, validated, clusters, decide)}
+        shownLine={lastCompare}
+        match={matches.find((m) => m.line === lastCompare)}
+        unit={valuesOfLine(lastCompare, validated, clusters, decide)}
         records={records}
         fields={fields}
         picks={picks}
         policy={policy}
-        overrides={overrides[lastCompare.current] ?? {}}
-        onPick={(id) => pick(lastCompare.current, id)}
-        onOverride={(field, side) => override(lastCompare.current, field, side)}
+        overrides={overrides[lastCompare] ?? {}}
+        onPick={(id) => pick(lastCompare, id)}
+        onOverride={(field, side) => override(lastCompare, field, side)}
         onClose={() => setCompare(null)}
       />
     </div>

@@ -6,7 +6,7 @@
  * chrome (brand row, eyebrow, headline, total and footer) turns it into an editorial milestone card.
  */
 
-import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { DITHER_STYLE, prepareCanvas, resolveColors, useBoxSize, useEased, useThemeTick } from "../dither/dither-core";
 
@@ -141,6 +141,14 @@ function pairOf(d: DitherPieSlice, i: number, palette: DitherPiePalette, dark: b
   return [ink, d.baseColor ?? (d.color ? `color-mix(in oklab, ${d.color} 40%, var(--card, white))` : p[1])];
 }
 
+const subscribeDark = (cb: () => void) => {
+  const mo = new MutationObserver(cb);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => mo.disconnect();
+};
+/** Whether the page is in dark mode (the .dark class on the root). False on the server. */
+const usePageDark = () => useSyncExternalStore(subscribeDark, () => document.documentElement.classList.contains("dark"), () => false);
+
 /** The pop-out offset of the active wedge, in px. */
 const POP = 7;
 
@@ -179,8 +187,7 @@ export function DitherPieChart({
     if (activeIndex === undefined) setOwn(i);
     onActiveChange?.(i);
   };
-  const [dark, setDark] = useState(false);
-  useLayoutEffect(() => setDark(document.documentElement.classList.contains("dark")), [theme]);
+  const dark = usePageDark();
 
   // The dial needs room around the figure: the ring sits 12px outside, the ticks 18px.
   const pad = dial ? 22 : POP + 2;

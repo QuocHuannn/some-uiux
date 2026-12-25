@@ -5,7 +5,7 @@
    for any MediaStream, and readers that turn it into levels. Nothing here throws when the browser has no microphone,
    the user says no, or the page is not secure; it reports a status instead. */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const clamp01 = (v: number) => (Number.isFinite(v) ? (v < 0 ? 0 : v > 1 ? 1 : v) : 0);
 
@@ -41,13 +41,15 @@ export interface Microphone {
   stop: () => void;
 }
 
-const MESSAGES: Record<Exclude<MicStatus, "idle" | "requesting" | "live">, string> = {
+type MicFailure = Exclude<MicStatus, "idle" | "requesting" | "live">;
+
+const MESSAGES: Record<MicFailure, string> = {
   denied: "Microphone access is blocked. Allow it in the browser's site settings and try again.",
   unavailable: "No microphone is available here.",
   error: "The microphone could not be opened.",
 };
 
-function statusOf(err: unknown): Exclude<MicStatus, "idle" | "requesting" | "live"> {
+function statusOf(err: unknown): MicFailure {
   const name = typeof err === "object" && err !== null && "name" in err && typeof err.name === "string" ? err.name : "";
   if (name === "NotAllowedError" || name === "SecurityError" || name === "PermissionDeniedError") return "denied";
   if (name === "NotFoundError" || name === "OverconstrainedError" || name === "NotReadableError" || name === "DevicesNotFoundError") return "unavailable";
@@ -55,6 +57,19 @@ function statusOf(err: unknown): Exclude<MicStatus, "idle" | "requesting" | "liv
 }
 
 const hasGetUserMedia = () => typeof navigator !== "undefined" && typeof navigator.mediaDevices?.getUserMedia === "function";
+const never = () => () => {};
+
+/** Asks the browser for the microphone: its stream, or why there is none. */
+async function openMicrophone({ deviceId, constraints }: MicrophoneOptions): Promise<MediaStream | MicFailure> {
+  if (!hasGetUserMedia()) return "unavailable";
+  try {
+    return await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...constraints, ...(deviceId ? { deviceId: { exact: deviceId } } : {}) },
+    });
+  } catch (err) {
+    return statusOf(err);
+  }
+}
 
 /**
  * A microphone you open with `start()` (from a click) and close with `stop()`. It stops its tracks on unmount, follows a
@@ -63,38 +78,33 @@ const hasGetUserMedia = () => typeof navigator !== "undefined" && typeof navigat
 export function useMicrophone({ deviceId, constraints }: MicrophoneOptions = {}): Microphone {
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [status, setStatus] = useState<MicStatus>("idle");
-  const [supported, setSupported] = useState(true);
+  // The device the open microphone was asked for; another `deviceId` while live means it is being reopened.
+  const [openedOn, setOpenedOn] = useState(deviceId);
+  // Assumed on the server and for the first paint there.
+  const supported = useSyncExternalStore(never, hasGetUserMedia, () => true);
   const streamRef = useRef<MediaStream | null>(null);
   const ticket = useRef(0);
   const opts = useRef({ deviceId, constraints });
-  opts.current = { deviceId, constraints };
-
-  useEffect(() => setSupported(hasGetUserMedia()), []);
+  useEffect(() => {
+    opts.current = { deviceId, constraints };
+  });
 
   const release = useCallback(() => {
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
   }, []);
 
-  const start = useCallback(async (): Promise<MicResult> => {
-    const mine = ++ticket.current;
-    const fail = (st: Exclude<MicStatus, "idle" | "requesting" | "live">): MicResult => {
-      setStatus(st);
-      return { stream: null, status: st, error: MESSAGES[st] };
-    };
-    // A newer start() or a stop() took over: report what that left, without touching state.
-    const superseded: MicResult = { stream: null, status: "idle", error: null };
-    if (!hasGetUserMedia()) return fail("unavailable");
-    setStatus("requesting");
-    const { deviceId: id, constraints: extra } = opts.current;
-    try {
-      const s = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...extra, ...(id ? { deviceId: { exact: id } } : {}) },
-      });
+  /** Takes what the browser answered to request number `mine`, asked for `device`. */
+  const settle = useCallback(
+    (mine: number, device: string | undefined, s: MediaStream | MicFailure): MicResult => {
       if (mine !== ticket.current) {
-        // stop() or another start() came first: this stream is not wanted.
-        s.getTracks().forEach((t) => t.stop());
-        return superseded;
+        // stop() or another start() came first: this stream is not wanted. Report what that left, without touching state.
+        if (typeof s !== "string") s.getTracks().forEach((t) => t.stop());
+        return { stream: null, status: "idle", error: null };
+      }
+      if (typeof s === "string") {
+        setStatus(s);
+        return { stream: null, status: s, error: MESSAGES[s] };
       }
       release();
       streamRef.current = s;
@@ -107,13 +117,19 @@ export function useMicrophone({ deviceId, constraints }: MicrophoneOptions = {})
         }),
       );
       setStream(s);
+      setOpenedOn(device);
       setStatus("live");
       return { stream: s, status: "live", error: null };
-    } catch (err) {
-      if (mine !== ticket.current) return superseded;
-      return fail(statusOf(err));
-    }
-  }, [release]);
+    },
+    [release],
+  );
+
+  const start = useCallback(async (): Promise<MicResult> => {
+    const mine = ++ticket.current;
+    if (hasGetUserMedia()) setStatus("requesting");
+    const asked = opts.current;
+    return settle(mine, asked.deviceId, await openMicrophone(asked));
+  }, [settle]);
 
   const stop = useCallback(() => {
     ticket.current++;
@@ -122,13 +138,13 @@ export function useMicrophone({ deviceId, constraints }: MicrophoneOptions = {})
     setStatus("idle");
   }, [release]);
 
-  // A new device while live: reopen on it.
+  // A new device while live: reopen on it. Live without a stream is a page that was hidden (which closed it) and is back.
   const live = status === "live";
   useEffect(() => {
-    if (live) void start();
-    // Only the device matters here; `live` is read at the time of the change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deviceId]);
+    if (!live || (streamRef.current && openedOn === deviceId)) return;
+    const mine = ++ticket.current;
+    void openMicrophone(opts.current).then((s) => settle(mine, deviceId, s));
+  }, [live, openedOn, deviceId, settle]);
 
   useEffect(
     () => () => {
@@ -139,7 +155,7 @@ export function useMicrophone({ deviceId, constraints }: MicrophoneOptions = {})
   );
 
   const error = status === "denied" || status === "unavailable" || status === "error" ? MESSAGES[status] : null;
-  return { stream, status, error, supported, start, stop };
+  return { stream, status: live && openedOn !== deviceId ? "requesting" : status, error, supported, start, stop };
 }
 
 /* ── Analyser ── */
@@ -170,17 +186,13 @@ export function useAnalyser(stream: MediaStream | null | undefined, { fftSize = 
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
   useEffect(() => {
     const Ctor = audioContextCtor();
-    if (!enabled || !stream || !Ctor || stream.getAudioTracks().length === 0) {
-      setAnalyser(null);
-      return;
-    }
+    if (!enabled || !stream || !Ctor || stream.getAudioTracks().length === 0) return;
     let ctx: AudioContext;
     let source: MediaStreamAudioSourceNode;
     try {
       ctx = new Ctor();
       source = ctx.createMediaStreamSource(stream);
     } catch {
-      setAnalyser(null);
       return;
     }
     const node = ctx.createAnalyser();
@@ -189,6 +201,7 @@ export function useAnalyser(stream: MediaStream | null | undefined, { fftSize = 
     source.connect(node);
     // A context made without a gesture starts suspended in some browsers; resuming a running one is harmless.
     void ctx.resume().catch(() => undefined);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the analyser exists only once this effect has built its audio graph
     setAnalyser(node);
     return () => {
       source.disconnect();

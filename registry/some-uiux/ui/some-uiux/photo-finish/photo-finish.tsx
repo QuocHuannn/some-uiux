@@ -1,12 +1,18 @@
 "use client";
 /** @registry name="photo-finish" type="ui" title="Photo Finish" description="Models race to answer the same prompt: lanes fill as answers stream, finishers pop into place with a rolling time, and a close finish opens a photo strip." */
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { Fold, MotionStyle, prefersReducedMotion } from "@/lib/some-uiux/motion";
 import { isPhotoFinish, ordinal, placings, seconds, winnerOf, type Racer } from "./photo-finish-utils";
 
 export { isPhotoFinish, placings, winnerOf, type Racer, type Placing } from "./photo-finish-utils";
+
+function onMotionChange(changed: () => void) {
+  const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+  query.addEventListener("change", changed);
+  return () => query.removeEventListener("change", changed);
+}
 
 export interface PhotoFinishProps {
   racers: Racer[];
@@ -63,23 +69,25 @@ export function PhotoFinish({ racers, photoMs = 150, raceKey, onRacerSelect, tit
   const sorted = racers.filter((r) => r.finishedMs !== undefined).sort((a, b) => a.finishedMs! - b.finishedMs!);
   const margin = sorted.length >= 2 ? sorted[1]!.finishedMs! - sorted[0]!.finishedMs! : 0;
 
-  // The announcement, once per race: when two have finished (or the only racer has).
-  const [said, setSaid] = useState<{ key: unknown; text: string }>({ key: raceKey, text: "" });
   const decided = sorted.length >= 2 || (racers.length === 1 && sorted.length === 1);
   const text = decided && winner ? (photo ? `Photo finish: ${winner.name} wins by ${seconds(margin)}.` : `${winner.name} wins in ${seconds(winner.finishedMs!)}.`) : "";
+  // The announcement, once per race: when two have finished (or the only racer has). It is written into the live region
+  // after paint, so a race that is over when the card mounts is read out too.
+  const status = useRef<HTMLSpanElement>(null);
+  const said = useRef<{ key: unknown; text: string }>({ key: raceKey, text: "" });
   useEffect(() => {
-    setSaid((s) => (s.key === raceKey && s.text === text ? s : { key: raceKey, text: s.key === raceKey && s.text ? s.text : text }));
+    if (said.current.key !== raceKey) said.current = { key: raceKey, text: "" };
+    if (!said.current.text) said.current.text = text;
+    const el = status.current;
+    if (el && el.textContent !== said.current.text) el.textContent = said.current.text;
   }, [raceKey, text]);
-  const announced = said.key === raceKey ? said.text : "";
 
   // The slit sweeps across when the strip opens (already across with reduced motion).
   const [swept, setSwept] = useState(false);
+  if (!photo && swept) setSwept(false);
+  const still = useSyncExternalStore(onMotionChange, prefersReducedMotion, () => false);
   useEffect(() => {
-    if (!photo) {
-      setSwept(false);
-      return;
-    }
-    if (prefersReducedMotion()) return setSwept(true);
+    if (!photo) return;
     const id = requestAnimationFrame(() => requestAnimationFrame(() => setSwept(true)));
     return () => cancelAnimationFrame(id);
   }, [photo, raceKey]);
@@ -152,14 +160,12 @@ export function PhotoFinish({ racers, photoMs = 150, raceKey, onRacerSelect, tit
             <span className="absolute top-8 left-0 h-2.5 rounded-r-full bg-foreground/35" style={{ width: `${second}%` }} />
             <span
               className="absolute inset-0 border-l-2 border-sky-500 bg-card/80"
-              style={{ transform: `translateX(${swept ? 100 : 0}%)`, transition: prefersReducedMotion() ? "none" : "transform 900ms cubic-bezier(0.34, 1.2, 0.64, 1)" }}
+              style={{ transform: `translateX(${swept || still ? 100 : 0}%)`, transition: still ? "none" : "transform 900ms cubic-bezier(0.34, 1.2, 0.64, 1)" }}
             />
           </div>
         </div>
       </Fold>
-      <span role="status" className="sr-only">
-        {announced}
-      </span>
+      <span ref={status} role="status" className="sr-only" />
     </section>
   );
 }

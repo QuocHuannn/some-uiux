@@ -321,12 +321,18 @@ function UndoDialog({ open, adapter, job, noun, onClose, onDone }: { open: boole
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    let alive = true;
+  // Each opening asks afresh; closing keeps the last answer on screen while the dialog leaves.
+  const [asked, setAsked] = useState<{ adapter: ImportAdapter; job: string } | null>(null);
+  if (open && (asked?.adapter !== adapter || asked.job !== job)) {
+    setAsked({ adapter, job });
     setPreview(null);
     setError(null);
     setRemoveEdited(false);
+  } else if (!open && asked) setAsked(null);
+
+  useEffect(() => {
+    if (!open) return;
+    let alive = true;
     (adapter.previewUndo ? adapter.previewUndo(job) : Promise.resolve<UndoPreview>({ remove: 0, restore: 0, edited: { created: 0, updated: 0 } }))
       .then((p) => alive && setPreview(p))
       .catch((e: unknown) => alive && setError(message(e, "Could not check what an undo would do.")));

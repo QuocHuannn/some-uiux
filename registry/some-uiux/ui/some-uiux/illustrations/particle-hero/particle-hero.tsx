@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="particle-hero" type="ui" title="Particle Hero" description="A canvas hero scene of drifting particles: tokens gather into a line of text and loosen again, or a network of agents with orbiting particles and call streams. The pointer parts the particles and a click sends a pulse." */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { useLive } from "@/components/ui/some-uiux/illustrations/use-in-view";
 
@@ -209,6 +209,12 @@ function sampleText(text: string, W: number, H: number, budget: number): Target[
   return pts;
 }
 
+const subscribeTheme = (cb: () => void) => {
+  const mo = new MutationObserver(cb);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => mo.disconnect();
+};
+
 export function ParticleHero({
   scene = "answer",
   text = DEFAULT_TEXT,
@@ -231,9 +237,18 @@ export function ParticleHero({
   const paused = pausedProp ?? inner;
   const { live, reduced } = useLive(root, paused);
   const [size, setSize] = useState({ w: 0, h: 0 });
-  const [dark, setDark] = useState(true);
+  // Stage: dark, light, or the page theme.
+  const pageDark = useSyncExternalStore(
+    subscribeTheme,
+    () => document.documentElement.classList.contains("dark"),
+    () => true,
+  );
+  const dark = stage === "auto" ? pageDark : stage === "dark";
+  // What the running loop reads: new values reach it without a restart.
   const live2 = useRef({ speed, interactive, onFrameTime, onPulse });
-  live2.current = { speed, interactive, onFrameTime, onPulse };
+  useEffect(() => {
+    live2.current = { speed, interactive, onFrameTime, onPulse };
+  });
   const pointer = useRef<{ x: number; y: number; on: boolean; sx: number; sy: number }>({ x: 0, y: 0, on: false, sx: 0, sy: 0 });
   const pulses = useRef<Pulse[]>([]);
 
@@ -242,19 +257,6 @@ export function ParticleHero({
     if (pausedProp === undefined) setInner(next);
     onPausedChange?.(next);
   };
-
-  // Stage: dark, light, or the page theme.
-  useEffect(() => {
-    if (stage !== "auto") {
-      setDark(stage === "dark");
-      return;
-    }
-    const read = () => setDark(document.documentElement.classList.contains("dark"));
-    read();
-    const mo = new MutationObserver(read);
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => mo.disconnect();
-  }, [stage]);
 
   useEffect(() => {
     const el = root.current;
@@ -479,9 +481,11 @@ export function ParticleHero({
 
       // pulse rings
       for (const p of live3) {
-        const k = (now - p.t0) / 1500;
+        // A frame's time can be a little before the click it draws; a negative radius would throw and stop the loop.
+        const age = Math.max(0, now - p.t0);
+        const k = age / 1500;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, (now - p.t0) * 0.32, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, age * 0.32, 0, Math.PI * 2);
         ctx.strokeStyle = rgba(acc, 0.5 * (1 - k));
         ctx.lineWidth = 1.2;
         ctx.stroke();

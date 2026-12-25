@@ -124,7 +124,9 @@ export const VoiceDots = forwardRef<VoiceDotsHandle, VoiceDotsProps>(function Vo
   const canvas = useRef<HTMLCanvasElement>(null);
   // Everything the frame loop reads lives in one ref, so props never restart it.
   const live = useRef({ state, level, rows, dotSize, gap, tint, fade, pointer, pointerReach, paused, cycleMs });
-  live.current = { state, level, rows, dotSize, gap, tint, fade, pointer, pointerReach, paused, cycleMs };
+  useEffect(() => {
+    live.current = { state, level, rows, dotSize, gap, tint, fade, pointer, pointerReach, paused, cycleMs };
+  });
   const sim = useRef({
     from: [] as number[],
     amps: [] as number[],
@@ -370,14 +372,18 @@ export interface UseMicLevelOptions {
  * microphone. Input at floorDb reads 0 and at ceilDb 1; fps is how often a new level reaches React.
  */
 export function useMicLevel(stream: MediaStream | null, { floorDb = -60, ceilDb = -12, fps = 30 }: UseMicLevelOptions = {}): number {
+  const heard = stream && stream.getAudioTracks().length > 0 ? stream : null;
+  const on = heard !== null;
   const [value, setValue] = useState(0);
+  const [wasOn, setWasOn] = useState(on);
+  if (on !== wasOn) {
+    setWasOn(on);
+    if (on) setValue(0);
+  }
   useEffect(() => {
-    if (!stream || stream.getAudioTracks().length === 0 || typeof window === "undefined" || typeof window.AudioContext !== "function") {
-      setValue(0);
-      return;
-    }
+    if (!heard || typeof window.AudioContext !== "function") return;
     const ac = new AudioContext();
-    const src = ac.createMediaStreamSource(stream);
+    const src = ac.createMediaStreamSource(heard);
     const an = ac.createAnalyser();
     an.fftSize = 1024;
     src.connect(an);
@@ -408,6 +414,6 @@ export function useMicLevel(stream: MediaStream | null, { floorDb = -60, ceilDb 
       src.disconnect();
       void ac.close().catch(() => undefined);
     };
-  }, [stream, floorDb, ceilDb, fps, setValue]);
-  return value;
+  }, [heard, floorDb, ceilDb, fps]);
+  return on ? value : 0;
 }

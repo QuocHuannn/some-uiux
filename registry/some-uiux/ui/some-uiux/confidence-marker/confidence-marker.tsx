@@ -2,7 +2,7 @@
 /** @registry name="confidence-marker" type="ui" title="Confidence Marker" description="An answer with every claim underlined by how well it is backed (a source, an inference, or nothing), a card that says what each claim rests on, and a legend that picks out one level." */
 /* Adapted from assistant-ui/assistant-ui (MIT, © 2026 AgentbaseAI Inc.) packages/ui/src/components/react/assistant-ui/elements/confidence-marker.tsx @37792a4. */
 
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { FLOAT_FADE, FLOAT_SURFACE, useFloating } from "@/components/ui/some-uiux/use-floating";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
@@ -75,19 +75,21 @@ function Swatch({ level, className }: { level: Confidence; className?: string })
 }
 
 /** One shared card, placed over the claim it describes. */
-function ClaimCard({ anchor, claim, id, label }: { anchor: HTMLElement | null; claim: ConfidenceClaim | null; id: string; label: string }) {
-  const open = Boolean(anchor && claim);
-  const { triggerRef, floatingRef, style, placement, portalHost, closing, update } = useFloating<HTMLElement, HTMLDivElement>({ open, side: "top", align: "center", offset: 6 });
-  // The anchor is not ours to render, so point the hook at it and place again.
+function ClaimCard({ els, claim, id, labelOf }: { els: RefObject<Map<string, HTMLElement>>; claim: ConfidenceClaim | null; id: string; labelOf: (level: Confidence) => string }) {
+  const claimId = claim?.id;
+  const { triggerRef, floatingRef, style, placement, portalHost, closing, update } = useFloating<HTMLElement, HTMLDivElement>({ open: claim !== null, side: "top", align: "center", offset: 6 });
+  // The anchor is not ours to render, so point the hook at it and place again. After every render: a claim put in front
+  // makes the paragraph mount again, and the same claim is then another element.
   useLayoutEffect(() => {
+    const anchor = claimId === undefined ? undefined : els.current.get(claimId);
     if (!anchor) return;
     triggerRef.current = anchor;
     update();
-  }, [anchor, triggerRef, update]);
+  });
   // Keep the last claim while the card fades out.
-  const last = useRef(claim);
-  if (claim) last.current = claim;
-  const shown = claim ?? last.current;
+  const [last, setLast] = useState(claim);
+  if (claim && claim !== last) setLast(claim);
+  const shown = claim ?? last;
   if (!portalHost || !shown?.confidence) return null;
   const level = shown.confidence;
   return createPortal(
@@ -102,7 +104,7 @@ function ClaimCard({ anchor, claim, id, label }: { anchor: HTMLElement | null; c
     >
       <div className={cn("flex items-center gap-1.5 text-[12px] font-medium", INK[level])}>
         <Swatch level={level} />
-        {label}
+        {labelOf(level)}
       </div>
       {shown.basis && <div className="mt-1 text-[12.5px] leading-snug text-muted-foreground">{shown.basis}</div>}
     </div>,
@@ -280,7 +282,7 @@ export function ConfidenceMarker({ claims, legend = true, labels, focus: focusPr
         </div>
       )}
 
-      <ClaimCard anchor={active ? (els.current.get(active.id) ?? null) : null} claim={active} id={cardId} label={active?.confidence ? labelOf(active.confidence) : ""} />
+      <ClaimCard els={els} claim={active} id={cardId} labelOf={labelOf} />
     </div>
   );
 }

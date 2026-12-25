@@ -10,11 +10,15 @@ import { foldLevels } from "./now-playing-mix-utils";
  */
 export function useAudioLevels(audio: HTMLAudioElement | null | undefined, active: boolean, bars = 5): number[] | undefined {
   const [levels, setLevels] = useState<number[] | undefined>(undefined);
+  const on = !!audio && active;
+  // Starting again starts without the last levels of the time before.
+  const [wasOn, setWasOn] = useState(on);
+  if (on !== wasOn) {
+    setWasOn(on);
+    if (on) setLevels(undefined);
+  }
   useEffect(() => {
-    if (!audio || !active || prefersReducedMotion()) {
-      setLevels(undefined);
-      return;
-    }
+    if (!audio || !active || prefersReducedMotion()) return;
     let node;
     try {
       node = routeAudio(audio);
@@ -27,6 +31,10 @@ export function useAudioLevels(audio: HTMLAudioElement | null | undefined, activ
     let raf = 0;
     let last = 0;
     const tick = (t: number) => {
+      if (prefersReducedMotion()) {
+        setLevels(undefined);
+        return;
+      }
       raf = requestAnimationFrame(tick);
       if (t - last < 33) return;
       last = t;
@@ -36,5 +44,5 @@ export function useAudioLevels(audio: HTMLAudioElement | null | undefined, activ
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [audio, active, bars]);
-  return levels;
+  return on ? levels : undefined;
 }

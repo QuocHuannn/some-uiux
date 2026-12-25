@@ -1,7 +1,7 @@
 "use client";
 /** @registry part-of="task-detail" */
 
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/some-uiux/avatar";
 import { Badge } from "@/components/ui/some-uiux/badge";
 import { Button } from "@/components/ui/some-uiux/button";
@@ -701,6 +701,19 @@ interface SubtaskLift {
   by: "pointer" | "keyboard";
   /** Pointer travel since the lift, px. */
   dy: number;
+  /** Every row's top (relative to the list) and height, measured at the lift. */
+  rows: { top: number; h: number }[];
+}
+
+/** Where the row lifted from `from` lands once its top moved by `dy`: past a neighbour's middle, it takes that place. */
+function targetFor(rows: SubtaskLift["rows"], from: number, dy: number) {
+  const row = rows[from];
+  if (!row) return from;
+  const mid = row.top + dy + row.h / 2;
+  let to = from;
+  for (let i = from + 1; i < rows.length; i++) if (mid > rows[i].top + rows[i].h / 2) to = i;
+  for (let i = from - 1; i >= 0; i--) if (mid < rows[i].top + rows[i].h / 2) to = i;
+  return to;
 }
 
 const GripGlyph = () => (
@@ -748,18 +761,19 @@ function Subtasks({
   const [lift, setLift] = useState<SubtaskLift | null>(null);
   const [live, setLive] = useState("");
   const listRef = useRef<HTMLUListElement>(null);
-  /** Row tops and heights relative to the list, measured at the lift. */
-  const layout = useRef<{ top: number; h: number }[]>([]);
   const start = useRef({ y: 0, scroll: 0, scroller: null as HTMLElement | null });
+  /** The lift on screen, for the window's pointer and key listeners. Written with the commit, so a release right after a move drops where the row is drawn. */
   const liftRef = useRef(lift);
-  liftRef.current = lift;
+  useLayoutEffect(() => {
+    liftRef.current = lift;
+  });
   const refocus = useRef<string | null>(null);
 
-  const measure = () => {
+  const measure = (): SubtaskLift["rows"] => {
     const list = listRef.current;
-    if (!list) return;
+    if (!list) return [];
     const base = list.getBoundingClientRect().top;
-    layout.current = Array.from(list.children, (c) => {
+    return Array.from(list.children, (c) => {
       const r = (c as HTMLElement).getBoundingClientRect();
       return { top: r.top - base, h: r.height };
     });
@@ -770,8 +784,7 @@ function Subtasks({
   const begin = (id: string, by: SubtaskLift["by"]) => {
     const from = items.findIndex((s) => s.id === id);
     if (from === -1) return;
-    measure();
-    setLift({ id, from, to: from, by, dy: 0 });
+    setLift({ id, from, to: from, by, dy: 0, rows: measure() });
     setLive(`Lifted ${titleOf(id)}, ${where(from)}. Use the up and down arrows to move it, Space to drop it, Escape to cancel.`);
   };
   const end = (l: SubtaskLift, commit: boolean) => {
@@ -793,18 +806,6 @@ function Subtasks({
     listRef.current?.querySelector<HTMLElement>(`[data-grip="${CSS.escape(id)}"]`)?.focus();
   });
 
-  /** Where a row whose top moved by `dy` lands: past a neighbour's middle, it takes that place. */
-  const targetFor = (from: number, dy: number) => {
-    const rows = layout.current;
-    const row = rows[from];
-    if (!row) return from;
-    const mid = row.top + dy + row.h / 2;
-    let to = from;
-    for (let i = from + 1; i < rows.length; i++) if (mid > rows[i].top + rows[i].h / 2) to = i;
-    for (let i = from - 1; i >= 0; i--) if (mid < rows[i].top + rows[i].h / 2) to = i;
-    return to;
-  };
-
   const pointerLift = lift?.by === "pointer";
   useEffect(() => {
     if (!pointerLift) return;
@@ -815,7 +816,7 @@ function Subtasks({
       const sc = start.current.scroller;
       if (!l || !sc) return;
       const dy = lastY - start.current.y + (sc.scrollTop - start.current.scroll);
-      setLift({ ...l, dy, to: targetFor(l.from, dy) });
+      setLift({ ...l, dy, to: targetFor(l.rows, l.from, dy) });
     };
     // Near the drawer's top or bottom edge the drawer scrolls, and the row keeps up with it.
     const tick = () => {
@@ -853,7 +854,7 @@ function Subtasks({
       window.removeEventListener("pointercancel", up);
       window.removeEventListener("keydown", key);
     };
-    // `end` and `targetFor` read the latest state through refs and the measured layout.
+    // One set of listeners per lift: they read the lift through its ref, and `end` reorders the list that was measured.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pointerLift]);
 
@@ -887,7 +888,7 @@ function Subtasks({
   /** How far row `i` shifts while a row is lifted: the lifted row travels to its target, the rows between make room. */
   const shiftOf = (i: number): number => {
     if (!lift) return 0;
-    const rows = layout.current;
+    const rows = lift.rows;
     const lifted = rows[lift.from];
     if (!lifted) return 0;
     if (i === lift.from) {

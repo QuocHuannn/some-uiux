@@ -166,7 +166,7 @@ export function ContextTreemap({
   const titleId = useId();
   const [view, setView] = useState<"before" | "after">("after");
   const segs = before && view === "before" ? before : segments;
-  const limit = resolveLimit(limitProp, model, limits);
+  const limit = useMemo(() => resolveLimit(limitProp, model, limits), [limitProp, model, limits]);
   const totals = contextTotals(segs, limit);
   const state: ContextState = limit ? contextState(totals.fill, warnAt, fullAt) : "ok";
   const [hot, setHot] = useState<string | null>(null);
@@ -182,7 +182,8 @@ export function ContextTreemap({
     return () => ro.disconnect();
   }, []);
 
-  const tiles = useMemo(() => (width > 0 ? buildTiles(segs, limit, Math.max(0, totals.free), width, height, freeLabel) : []), [segs, limit, totals.free, width, height, freeLabel]);
+  const free = Math.max(0, totals.free);
+  const tiles = useMemo(() => (width > 0 ? buildTiles(segs, limit, free, width, height, freeLabel) : []), [segs, limit, free, width, height, freeLabel]);
 
   // Tiles that left: they fly into the summary that replaced them, or fade where they were.
   type Ghost = { tile: Tile; to: Tile | null; go: boolean };

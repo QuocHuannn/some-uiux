@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="run-budget-board" type="ui" title="Run budget and board" description="The run's spend split by agent beside its task board in three lanes: Running, Needs you and Done. A lane with no card is left out." */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { actorIcon } from "@/lib/some-uiux/icons/actor-icon";
 import { formatUsd } from "@/lib/some-uiux/status";
@@ -97,14 +97,19 @@ function Skeleton() {
   );
 }
 
+const never = () => () => {};
+const canObserve = () => typeof IntersectionObserver !== "undefined";
+
 /** The run's spend by agent beside its task board in three lanes. The board mounts when it nears the viewport. */
 export function RunBudgetBoard({ run, budget = 1, warnAt = 0.8, title = "Tasks", lazy = true, className }: RunBudgetBoardProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const observes = useSyncExternalStore(never, canObserve, () => true);
   const [mounted, setMounted] = useState(!lazy);
+  // Not lazy, or nothing to tell when it comes near: mount now. Once mounted it stays.
+  if (!mounted && (!lazy || !observes)) setMounted(true);
   useEffect(() => {
-    if (!lazy) return setMounted(true);
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") return setMounted(true);
+    if (!lazy || !el || !canObserve()) return;
     const io = new IntersectionObserver(
       (e) => {
         if (e.some((x) => x.isIntersecting)) {

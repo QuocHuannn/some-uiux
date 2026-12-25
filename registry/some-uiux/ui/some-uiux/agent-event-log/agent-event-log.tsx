@@ -2,7 +2,7 @@
 /** @registry name="agent-event-log" type="ui" title="Agent Event Log" description="The raw events between an app and an agent session, newest at the bottom: sent and received arrows, timestamps, repeated deltas folded into one row, errors in red and announced, filters and search, payloads as JSON with copy, and Jump to latest." */
 // Adapted from openai/openai-realtime-agents (MIT, © 2025 OpenAI) src/app/components/Events.tsx @94c9e91.
 
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { Json } from "@/lib/some-uiux/json";
 import { cn, focusRing, writeClipboard } from "@/lib/some-uiux/utils";
@@ -167,6 +167,13 @@ function Payload({ run, timeOf }: { run: Run; timeOf: (ms: number) => string }) 
   );
 }
 
+const never = () => () => {};
+
+/** The newest event that is an error. */
+function lastErrorOf(events: AgentEvent[]): AgentEvent | undefined {
+  for (let i = events.length - 1; i >= 0; i--) if (isErrorEvent(events[i]!)) return events[i];
+}
+
 /** A raw event log for an agent session. It only shows events; your client pushes them in as they happen. */
 export function AgentEventLog({ events, title = "Events", height = 360, timeFormat = "clock", collapseRepeats = true, follow = true, onClear, limit = 1000, empty, className }: AgentEventLogProps) {
   const [dir, setDir] = useState<"all" | EventDirection>("all");
@@ -185,37 +192,32 @@ export function AgentEventLog({ events, title = "Events", height = 360, timeForm
   const errors = events.filter(isErrorEvent).length;
   const t0 = events[0]?.at ?? 0;
   // Clock times are local, so the server (another time zone) prints none and the browser fills them in.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
   const timeOf = (ms: number) => (timeFormat === "relative" ? `+${((ms - t0) / 1000).toFixed(3)} s` : mounted ? clockTime(ms) : "");
   const tailCount = runs[runs.length - 1]?.count ?? 0;
 
   // Unread count while the reader is scrolled away from the newest event.
-  const seen = useRef(runs.length);
-  const [fresh, setFresh] = useState(0);
+  const [seen, setSeen] = useState(runs.length);
+  if (follow && !away && seen !== runs.length) setSeen(runs.length);
+  const fresh = Math.max(0, runs.length - seen);
   useEffect(() => {
     const el = listRef.current;
-    if (!el) return;
-    if (follow && stuck.current) {
-      el.scrollTop = el.scrollHeight;
-      seen.current = runs.length;
-      setFresh(0);
-    } else setFresh(Math.max(0, runs.length - seen.current));
+    if (el && follow && stuck.current) el.scrollTop = el.scrollHeight;
   }, [runs.length, follow, tailCount]);
 
   // Errors are announced; the stream is not.
   const [live, setLive] = useState("");
-  const lastError = useRef<string | null>(null);
-  useEffect(() => {
-    for (let i = events.length - 1; i >= 0; i--) {
-      const e = events[i]!;
-      if (!isErrorEvent(e)) continue;
-      if (lastError.current !== null && lastError.current !== e.id) setLive(`Error event: ${e.name}`);
-      lastError.current = e.id;
-      return;
-    }
-    lastError.current = lastError.current ?? "";
-  }, [events]);
+  const newestError = lastErrorOf(events);
+  // An error that is already there at first is on screen, not news.
+  const [heard, setHeard] = useState(newestError?.id);
+  if (newestError && newestError.id !== heard) {
+    setHeard(newestError.id);
+    setLive(`Error event: ${newestError.name}`);
+  }
 
   const toBottom = () => {
     const el = listRef.current;
@@ -224,8 +226,7 @@ export function AgentEventLog({ events, title = "Events", height = 360, timeForm
     setAway(false);
     // Instant: a smooth scroll would be overtaken by rows that keep arriving and stop short of the end.
     el.scrollTop = el.scrollHeight;
-    seen.current = runs.length;
-    setFresh(0);
+    setSeen(runs.length);
   };
 
   return (
@@ -290,10 +291,7 @@ export function AgentEventLog({ events, title = "Events", height = 360, timeForm
             const atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
             stuck.current = atEnd;
             setAway(!atEnd);
-            if (atEnd) {
-              seen.current = runs.length;
-              setFresh(0);
-            }
+            if (atEnd) setSeen(runs.length);
           }}
           className="overflow-y-auto overscroll-contain"
         >

@@ -70,12 +70,6 @@ function installedWith(name, byName) {
   walk(name);
   return [...seen].sort().map((n) => byName.get(n));
 }
-/** Every source file the kits install, repo-relative: eslint.config.mjs lints them as a new Next.js app would. */
-export function installedFiles() {
-  const byName = new Map(readRegistry().items.map((i) => [i.name, i]));
-  const files = KITS.flatMap((k) => installedWith(`kit-${k.id}`, byName)).flatMap((i) => (i.files ?? []).map((f) => f.path));
-  return [...new Set(files)].filter((f) => /\.tsx?$/.test(f)).sort();
-}
 
 /* ── Hashes ── */
 /** Hash of an item as installed: its files and theme CSS, and those of everything it brings in. */

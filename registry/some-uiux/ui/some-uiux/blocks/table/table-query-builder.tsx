@@ -247,21 +247,37 @@ export interface SortBuilderProps {
   className?: string;
 }
 
+/** The row keys of a sort list, one per rule. `next` numbers new keys; `moved` are the keys a change made here needs once its rules arrive. */
+interface SortKeys {
+  sort: SortRule[];
+  keys: string[];
+  next: number;
+  moved: string[] | null;
+}
+
+/** The keys for a new list of rules: the moved ones, cut or filled up to its length. */
+function keysFor(sort: SortRule[], from: SortKeys): SortKeys {
+  const keys = (from.moved ?? from.keys).slice(0, sort.length);
+  let next = from.next;
+  while (keys.length < sort.length) keys.push(`s${next++}`);
+  return { sort, keys, next, moved: null };
+}
+
 /** A sort list ordered by priority: a column, a direction, and move up, move down and remove per rule. */
 export function SortBuilder({ columns, value, defaultValue = [], onValueChange, addLabel = "Add sort", empty = "No sort. Rows keep their order.", "aria-label": ariaLabel = "Sort", className }: SortBuilderProps) {
   const [sort, setSort] = useControllable(value, defaultValue, onValueChange);
   // A rule's column can change, so rows are keyed by a stable id kept alongside.
-  const keys = useRef<string[]>([]);
-  const seq = useRef(0);
-  while (keys.current.length < sort.length) keys.current.push(`s${seq.current++}`);
-  keys.current.length = sort.length;
-  const keyed = sort.map((s, i) => ({ s, key: keys.current[i] }));
+  const [held, setHeld] = useState(() => keysFor(sort, { sort, keys: [], next: 0, moved: null }));
+  const current = sort === held.sort ? held : keysFor(sort, held);
+  if (current !== held) setHeld(current);
+  const keys = current.keys;
+  const keyed = sort.map((s, i) => ({ s, key: keys[i] }));
   const rows = useMotionList(keyed, (k) => k.key, ROW_MS);
   const labelOf = (id: string) => columns.find((c) => c.id === id)?.label ?? id;
   const free = nextSortColumn(sort, columns);
 
-  const set = (next: SortRule[], nextKeys: string[]) => {
-    keys.current = nextKeys;
+  const set = (next: SortRule[], moved: string[]) => {
+    setHeld((h) => ({ ...h, moved }));
     setSort(next);
   };
 
@@ -284,7 +300,7 @@ export function SortBuilder({ columns, value, defaultValue = [], onValueChange, 
                     aria-label={`Column for sort ${index + 1}`}
                     options={columns.filter((c) => c.id === rule.id || !used.has(c.id)).map((c) => ({ value: c.id, label: c.label }))}
                     value={rule.id}
-                    onChange={(e) => set(sort.map((s, i) => (i === index ? { ...s, id: e.target.value } : s)), keys.current)}
+                    onChange={(e) => set(sort.map((s, i) => (i === index ? { ...s, id: e.target.value } : s)), keys)}
                   />
                 </span>
                 <span className="ml-[5.25rem] flex w-32 flex-none @[40rem]:ml-0">
@@ -293,17 +309,17 @@ export function SortBuilder({ columns, value, defaultValue = [], onValueChange, 
                     aria-label={`Direction for ${name}`}
                     options={[{ value: "asc", label: "Ascending" }, { value: "desc", label: "Descending" }]}
                     value={rule.desc ? "desc" : "asc"}
-                    onChange={(e) => set(sort.map((s, i) => (i === index ? { ...s, desc: e.target.value === "desc" } : s)), keys.current)}
+                    onChange={(e) => set(sort.map((s, i) => (i === index ? { ...s, desc: e.target.value === "desc" } : s)), keys)}
                   />
                 </span>
                 <span className="flex items-center">
-                  <button type="button" className={ICON_BTN} aria-label={`Move ${name} up`} disabled={index <= 0} onClick={() => set(moveSort(sort, index, -1), moveSort(keys.current, index, -1))}>
+                  <button type="button" className={ICON_BTN} aria-label={`Move ${name} up`} disabled={index <= 0} onClick={() => set(moveSort(sort, index, -1), moveSort(keys, index, -1))}>
                     <Glyph d={UP} />
                   </button>
-                  <button type="button" className={ICON_BTN} aria-label={`Move ${name} down`} disabled={index < 0 || index >= sort.length - 1} onClick={() => set(moveSort(sort, index, 1), moveSort(keys.current, index, 1))}>
+                  <button type="button" className={ICON_BTN} aria-label={`Move ${name} down`} disabled={index < 0 || index >= sort.length - 1} onClick={() => set(moveSort(sort, index, 1), moveSort(keys, index, 1))}>
                     <Glyph d={DOWN} />
                   </button>
-                  <button type="button" className={ICON_BTN} aria-label={`Remove sort on ${name}`} onClick={() => set(sort.filter((_, j) => j !== index), keys.current.filter((_, j) => j !== index))}>
+                  <button type="button" className={ICON_BTN} aria-label={`Remove sort on ${name}`} onClick={() => set(sort.filter((_, j) => j !== index), keys.filter((_, j) => j !== index))}>
                     <Glyph d={CROSS} />
                   </button>
                 </span>
@@ -315,7 +331,7 @@ export function SortBuilder({ columns, value, defaultValue = [], onValueChange, 
         <p className="py-1 text-[12.5px] text-muted-foreground">{empty}</p>
       )}
       <div className="flex items-center gap-2">
-        <Button size="sm" variant="secondary" icon={<Glyph d={PLUS} />} disabled={!free} onClick={() => free && set([...sort, { id: free, desc: false }], [...keys.current, `s${seq.current++}`])}>
+        <Button size="sm" variant="secondary" icon={<Glyph d={PLUS} />} disabled={!free} onClick={() => free && set([...sort, { id: free, desc: false }], keys)}>
           {addLabel}
         </Button>
         {sort.length > 0 && (

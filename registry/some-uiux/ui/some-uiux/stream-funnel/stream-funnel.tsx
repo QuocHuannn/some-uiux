@@ -6,9 +6,8 @@
  * start, pills under each seam carry the drop-off, and a hidden table reads every number.
  */
 
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
-import { prefersReducedMotion } from "@/lib/some-uiux/motion";
 import { prepareCanvas, resolveColors, useBoxSize, useThemeTick } from "../dither/dither-core";
 
 export interface StreamFunnelStage {
@@ -139,6 +138,23 @@ function halfAt(x: number, w: number, h: number[]): number {
   return a + (b - a) * k * k * (3 - 2 * k);
 }
 
+const isDark = () => document.documentElement.classList.contains("dark");
+function subscribeDark(on: () => void) {
+  const mo = new MutationObserver(on);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => mo.disconnect();
+}
+
+const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
+const isReduced = () => window.matchMedia(REDUCED_QUERY).matches;
+function subscribeReduced(on: () => void) {
+  const mq = window.matchMedia(REDUCED_QUERY);
+  mq.addEventListener("change", on);
+  return () => mq.removeEventListener("change", on);
+}
+
+const onServer = () => false;
+
 interface Particle {
   x: number;
   lane: number;
@@ -170,8 +186,8 @@ export function StreamFunnel({
   const heads = useRef<(HTMLButtonElement | null)[]>([]);
   const { w } = useBoxSize(plot);
   const theme = useThemeTick();
-  const [dark, setDark] = useState(false);
-  useLayoutEffect(() => setDark(document.documentElement.classList.contains("dark")), [theme]);
+  const dark = useSyncExternalStore(subscribeDark, isDark, onServer);
+  const reduced = useSyncExternalStore(subscribeReduced, isReduced, onServer);
   const [active, setActive] = useState<number | null>(null);
   const tones = PALETTES[palette][dark ? "dark" : "light"];
   const dither = surface === "dither";
@@ -248,7 +264,7 @@ export function StreamFunnel({
   const flow = particles && particleCount > 0;
   const count = Math.max(0, Math.min(360, Math.round(particleCount)));
   const parts = useRef<Particle[]>([]);
-  const [still, setStill] = useState(true);
+  const still = !flow || paused || reduced || w <= 0;
 
   const spawn = useCallback(
     (r: () => number, x: number): Particle => ({ x, lane: (r() * 2 - 1) * 0.9, speed: 0.6 + r() * 0.7, size: 0.6 + r() * r() * 1.4, life: 1, fading: false }),
@@ -316,15 +332,11 @@ export function StreamFunnel({
   // The live loop: only when visible, the tab is shown, not paused and motion is allowed.
   useEffect(() => {
     const el = plot.current;
-    if (!el || !flow || paused || w <= 0) {
-      setStill(true);
-      return;
-    }
+    if (!el || still) return;
     let raf = 0;
     let seen = true;
     let last = 0;
     const r = rng(Date.now());
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const tick = (now: number) => {
       raf = 0;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
@@ -348,10 +360,7 @@ export function StreamFunnel({
       schedule();
     };
     const schedule = () => {
-      if (!raf && seen && !document.hidden && !reduce.matches) {
-        setStill(false);
-        raf = requestAnimationFrame(tick);
-      }
+      if (!raf && seen && !document.hidden) raf = requestAnimationFrame(tick);
     };
     const stop = () => {
       cancelAnimationFrame(raf);
@@ -365,32 +374,22 @@ export function StreamFunnel({
     });
     io.observe(el);
     const onVis = () => (document.hidden ? stop() : schedule());
-    const onReduce = () => {
-      if (reduce.matches) {
-        stop();
-        seed();
-        draw();
-        setStill(true);
-      } else schedule();
-    };
     document.addEventListener("visibilitychange", onVis);
-    reduce.addEventListener("change", onReduce);
-    if (prefersReducedMotion()) setStill(true);
     schedule();
     return () => {
       stop();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
-      reduce.removeEventListener("change", onReduce);
     };
-  }, [flow, paused, w, seg, halves, n, sig, draw, seed, spawn]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [still, w, seg, halves, n, sig, draw, seed, spawn]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Pausing settles on the deterministic constellation.
+  // Pausing or reduced motion settles on the deterministic constellation.
+  const settle = paused || reduced;
   useEffect(() => {
-    if (!paused) return;
+    if (!settle) return;
     seed();
     draw();
-  }, [paused, seed, draw]);
+  }, [settle, seed, draw]);
 
   const choose = (i: number | null, focus = false) => {
     setActive(i);

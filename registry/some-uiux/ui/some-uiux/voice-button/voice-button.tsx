@@ -103,9 +103,17 @@ export function VoiceButton({
   ref,
   ...rest
 }: VoiceButtonProps) {
-  const [feedback, setFeedback] = useState(false);
-  const [said, setSaid] = useState("");
-  const first = useRef(true);
+  // The check or the cross has had its time in this state.
+  const [shownOut, setShownOut] = useState(false);
+  // Changes are announced, not the first render.
+  const [changed, setChanged] = useState(false);
+  const [prevState, setPrevState] = useState(state);
+  if (state !== prevState) {
+    setPrevState(state);
+    setChanged(true);
+    setShownOut(false);
+  }
+  const said = changed ? (statusText?.[state] ?? VOICE_BUTTON_STATUS[state]) : "";
   const holding = useRef(false);
   const recording = state === "recording";
   const processing = state === "processing";
@@ -113,23 +121,10 @@ export function VoiceButton({
   const square = label === undefined || label === null || label === false;
 
   useEffect(() => {
-    if (state !== "success" && state !== "error") {
-      setFeedback(false);
-      return;
-    }
-    setFeedback(true);
-    const id = window.setTimeout(() => setFeedback(false), feedbackMs);
+    if (state !== "success" && state !== "error") return;
+    const id = window.setTimeout(() => setShownOut(true), feedbackMs);
     return () => window.clearTimeout(id);
   }, [state, feedbackMs]);
-
-  // Announce changes, not the first render.
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    setSaid(statusText?.[state] ?? VOICE_BUTTON_STATUS[state]);
-  }, [state, statusText]);
 
   const start = () => {
     if (busy || holding.current) return;
@@ -143,7 +138,7 @@ export function VoiceButton({
   };
 
   const hasSource = !!stream || !!analyser || level !== undefined;
-  const view = recording ? "wave" : processing ? "wave" : feedback && state === "success" ? "ok" : feedback && state === "error" ? "bad" : "rest";
+  const view = recording || processing ? "wave" : state === "success" && !shownOut ? "ok" : state === "error" && !shownOut ? "bad" : "rest";
   const showWave = view === "wave" || (view === "rest" && !shortcut && !square);
 
   return (

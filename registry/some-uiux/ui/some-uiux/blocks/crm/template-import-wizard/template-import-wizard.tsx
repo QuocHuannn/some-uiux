@@ -7,7 +7,7 @@
  * that has its own; the CRM template opens it from Contacts. Everything is read from, and written through, an
  * `ImportAdapter`: the default one lives in memory.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppShell, type SidebarNode } from "@/components/ui/some-uiux/blocks/app-shell/app-shell";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Spinner } from "@/components/ui/some-uiux/spinner";
@@ -47,7 +47,6 @@ import type {
   SourceColumn,
   TargetField,
   Table,
-  UndoReport,
   ValueFixes,
 } from "../import-core";
 import { ImportJob, confirmSummary, type JobState } from "../import-job/import-job";
@@ -169,13 +168,16 @@ export function CrmImportFlow({
   const baseFields = fieldsProp ?? fromAdapter.fields ?? CONTACT_FIELDS;
   const members = membersProp ?? fromAdapter.members ?? DEMO_MEMBERS;
   const fieldsRef = useRef(baseFields);
-  fieldsRef.current = baseFields;
 
   /* The file: a sample is read as if it was dropped; the Vietnamese one reads as Vietnamese. */
   const regionFor = useCallback((kind: WizardSample | undefined): Region => (kind === "vietnamese" ? { locale: locale ?? "vi", country: country ?? "VN" } : { locale, country }), [locale, country]);
   const [region, setRegion] = useState<Region>(() => regionFor(sample));
   const regionRef = useRef(region);
-  regionRef.current = region;
+  // Read by onRead, which can follow the commit that picked the file straight away.
+  useLayoutEffect(() => {
+    fieldsRef.current = baseFields;
+    regionRef.current = region;
+  });
   const [files] = useState(() => ({ tradeShow: sampleFile("tradeShow"), vietnamese: vietnameseFile() }));
   const [source, setSource] = useState<File | undefined>(sample ? files[sample] : undefined);
   const [fileName, setFileName] = useState(sample ? files[sample].name : "");
@@ -296,7 +298,7 @@ export function CrmImportFlow({
       .then((recs) => onContactsAdded(r.createdIds.flatMap((id) => (recs[id] ? [recs[id]] : []))))
       .catch((e: unknown) => setListError(e instanceof Error ? e.message : "The new contacts could not be loaded."));
   };
-  const reverted = (_report: UndoReport) => {
+  const reverted = () => {
     setUndone(true);
     onImported?.();
     const made = resultRef.current?.createdIds;

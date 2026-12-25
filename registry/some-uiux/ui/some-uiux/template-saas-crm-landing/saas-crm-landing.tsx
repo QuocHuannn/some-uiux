@@ -7,7 +7,7 @@
  * under the pointer. Every word, lead, plan and quote lives in CONFIG. Nothing plays on first render except the logo
  * strip, which stops under reduced motion and `?still=1`.
  */
-import { useEffect, useId, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { useId, useState, useSyncExternalStore, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { cn, focusRing, paletteCss, type PaletteVars } from "@/lib/some-uiux/utils";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/some-uiux/accordion";
 import { annualMonthly, filterLeads, isEmail, linePath, usd, usdShort, type DealStage, type Lead } from "./saas-crm-landing-utils";
@@ -1047,6 +1047,10 @@ function Footer({ brand }: { brand: string }) {
 
 /* ── The page ── */
 
+const never = () => () => {};
+/** `?still=1` in the address (screenshots); the CSS sees to reduced motion. False on the server and while hydrating, so the HTML matches. */
+const useStill = () => useSyncExternalStore(never, () => new URLSearchParams(window.location.search).get("still") === "1", () => false);
+
 export interface SaasCrmLandingTemplateProps {
   /** Product name in the header, the dashboard, the copy and the footer. Default CONFIG.brand ("Pipewise"). */
   brand?: string;
@@ -1056,10 +1060,7 @@ export interface SaasCrmLandingTemplateProps {
 }
 
 export function SaasCrmLandingTemplate({ brand = CONFIG.brand, theme = "auto", className }: SaasCrmLandingTemplateProps) {
-  const [still, setStill] = useState(false);
-  useEffect(() => {
-    setStill(new URLSearchParams(window.location.search).get("still") === "1");
-  }, []);
+  const still = useStill();
   return (
     <div
       data-palette="saas-crm-landing"

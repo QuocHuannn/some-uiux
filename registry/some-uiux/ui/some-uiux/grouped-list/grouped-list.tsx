@@ -244,19 +244,24 @@ export function GroupedList<T extends GroupedItem = GroupedItem>({
   };
 
   const liftRef = useRef(lift);
-  liftRef.current = lift;
   const pointsRef = useRef(points);
-  pointsRef.current = points;
+  // A release can follow the last move at once, so the row's place is written as soon as it is on screen.
+  useLayoutEffect(() => {
+    liftRef.current = lift;
+    pointsRef.current = points;
+  });
   const grab = useRef(0);
 
-  const onGripDown = (e: ReactPointerEvent<HTMLElement>, item: T, rowTop: number) => {
+  const onGripDown = (e: ReactPointerEvent<HTMLElement>) => {
     if (e.button !== 0 || lift) return;
     e.preventDefault();
     e.stopPropagation();
     const el = scroller.current;
-    if (!el) return;
-    grab.current = e.clientY - el.getBoundingClientRect().top + el.scrollTop - rowTop;
-    if (startLift(item, "pointer")) setDragY(rowTop);
+    const i = keyIndex(e.currentTarget.closest<HTMLElement>("[data-row-key]")?.dataset.rowKey ?? "");
+    const row = rows[i];
+    if (!el || row?.kind !== "item") return;
+    grab.current = e.clientY - el.getBoundingClientRect().top + el.scrollTop - offsets[i];
+    if (startLift(row.item, "pointer")) setDragY(offsets[i]);
   };
 
   // A pointer drag follows the pointer anywhere on the page; the nearest landing place wins, and the list scrolls at its edges.
@@ -399,6 +404,8 @@ export function GroupedList<T extends GroupedItem = GroupedItem>({
           key={row.key}
           role="treeitem"
           aria-level={1}
+          // Only items can be selected: without the attribute a group is not read as "not selected".
+          aria-selected={undefined}
           aria-expanded={open}
           aria-label={`${row.group.label} ${n} ${n === 1 ? noun : `${noun}s`}`}
           data-kind="header"
@@ -421,6 +428,7 @@ export function GroupedList<T extends GroupedItem = GroupedItem>({
           key={row.key}
           role="treeitem"
           aria-level={2}
+          aria-selected={undefined}
           data-kind="add"
           onClick={() => onAdd?.(row.group.id)}
           className="flex cursor-pointer items-center gap-2 px-3 pl-[34px] text-[13px] leading-[19.5px] text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) outline-none hover:bg-accent/50 hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
@@ -474,7 +482,7 @@ export function GroupedList<T extends GroupedItem = GroupedItem>({
             aria-hidden="true"
             data-grip=""
             title="Drag to reorder"
-            onPointerDown={(e) => onGripDown(e, row.item, offsets[index])}
+            onPointerDown={onGripDown}
             onClick={(e) => e.stopPropagation()}
             className={cn(
               "absolute top-1/2 left-2 grid size-5 -translate-y-1/2 cursor-grab touch-none place-items-center rounded-[4px] text-muted-foreground opacity-0 transition-opacity duration-(--su-dur-fast) hover:bg-accent hover:text-foreground active:cursor-grabbing",

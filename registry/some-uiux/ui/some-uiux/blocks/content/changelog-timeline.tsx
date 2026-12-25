@@ -233,9 +233,11 @@ export function ChangelogTimeline({
   const first = entries[0];
 
   // Switching to "one" keeps only the first open entry.
-  useEffect(() => {
+  const [lastExpand, setLastExpand] = useState(expand);
+  if (expand !== lastExpand) {
+    setLastExpand(expand);
     if (expand === "one") setOpen((o) => (o.length > 1 ? o.slice(0, 1) : o));
-  }, [expand]);
+  }
 
   /** Top of an element relative to the scroll root's visible top. */
   const topOf = useCallback(

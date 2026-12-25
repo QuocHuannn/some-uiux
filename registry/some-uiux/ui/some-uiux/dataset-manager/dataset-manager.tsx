@@ -183,9 +183,7 @@ export function DatasetManager({ datasets: controlled, defaultDatasets, onDatase
   }, []);
 
   // The open dataset went away (deleted, or new data): back to the list.
-  useEffect(() => {
-    if (openId && !datasets.some((d) => d.id === openId)) setOpenId(null);
-  }, [datasets, openId]);
+  if (openId && !dataset) setOpenId(null);
 
   const commit = (next: Dataset[]) => {
     if (controlled === undefined) setOwn(next);
@@ -835,13 +833,15 @@ function NewDatasetDialog({ open, names, onClose, onCreate }: { open: boolean; n
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [tried, setTried] = useState(false);
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (open) {
       setName("");
       setDescription("");
       setTried(false);
     }
-  }, [open]);
+  }
   const trimmed = name.trim();
   const problem = !trimmed ? "Give the dataset a name." : names.includes(trimmed.toLowerCase()) ? "A dataset with this name already exists." : null;
   const submit = () => {
@@ -909,13 +909,15 @@ function UploadDialog({ open, onClose, onImport }: { open: boolean; onClose: () 
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [dropKey, setDropKey] = useState(0);
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (open) {
       setFile(null);
       setError(null);
       setBusy(false);
     }
-  }, [open]);
+  }
 
   const read = async (f: File) => {
     setError(null);
@@ -1036,13 +1038,15 @@ function TraceDialog({ open, traces, added, onClose, onAdd }: { open: boolean; t
   const [useOutput, setUseOutput] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (open) {
       setPicked([]);
       setError(null);
       setBusy(false);
     }
-  }, [open]);
+  }
   const go = async () => {
     if (!picked.length || busy) return;
     setBusy(true);

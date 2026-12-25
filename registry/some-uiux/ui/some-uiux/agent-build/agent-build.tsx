@@ -161,7 +161,13 @@ function DuplicateLayer({ s, task, ctx }: { s: Step; task: Extract<BuildTask, { 
   const dx = (task.source.x - task.x) * (1 - drag);
   const dy = (task.source.y - task.y) * (1 - drag);
   const retyping = el >= b;
+  /** When each item starts retyping: the ones before it are typed first. */
+  const starts: number[] = [];
   let used = 0;
+  for (const it of task.items) {
+    starts.push(used);
+    if (it.type === "text") used += it.text.length * typeMs(it.text.length);
+  }
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
       {el < b && (
@@ -171,8 +177,7 @@ function DuplicateLayer({ s, task, ctx }: { s: Step; task: Extract<BuildTask, { 
         {task.items.map((it, i) => {
           if (it.type !== "text") return layer({ task: it, index: i, agent: s.agent, from: 0, at: 0, end: 1, px: 0, py: 0, label: "" }, { ...ctx, t: 1e6 }, `i${i}`);
           const per = typeMs(it.text.length);
-          const n = retyping ? Math.min(it.text.length, Math.max(0, Math.floor((el - b - used) / per))) : 0;
-          used += it.text.length * per;
+          const n = retyping ? Math.min(it.text.length, Math.max(0, Math.floor((el - b - starts[i]!) / per))) : 0;
           const shown = retyping ? it.text.slice(0, n) : (it.srcText ?? it.text);
           return (
             <div key={i} className="absolute" style={{ left: it.x, top: it.y, width: it.w + 8, minHeight: it.h, fontSize: it.size, fontWeight: it.weight, color: it.color, fontFamily: it.family, letterSpacing: it.spacing, lineHeight: `${it.lineHeight}px`, whiteSpace: it.h > (it.lineHeight ?? 0) * 1.5 ? "normal" : "nowrap" }}>
@@ -233,12 +238,22 @@ export function AgentBuild({ target, plan, agents = DEFAULT_AGENTS, speed = 1, a
   const targetRef = useRef<HTMLDivElement>(null);
   const [read, setRead] = useState<{ tasks: BuildTask[]; regions: number[]; size: { w: number; h: number } } | null>(null);
   const [t, setT] = useState(0);
-  const [started, setStarted] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [started, setStarted] = useState(replay !== undefined);
   const [visible, setVisible] = useState(false);
   const doneRef = useRef(false);
   const live = useRef({ onDone, onPlan });
-  live.current = { onDone, onPlan };
+  useEffect(() => {
+    live.current = { onDone, onPlan };
+  });
+
+  // Another plan or a replay starts from the beginning.
+  const [seen, setSeen] = useState({ plan, replay });
+  if (plan !== seen.plan || replay !== seen.replay) {
+    setSeen({ plan, replay });
+    setT(0);
+    if (replay !== undefined) setStarted(true);
+  }
+  if (autoplay && visible && !started) setStarted(true);
 
   // Read the plan from the laid-out target (or take the one given) at mount and on every replay.
   useLayoutEffect(() => {
@@ -248,10 +263,7 @@ export function AgentBuild({ target, plan, agents = DEFAULT_AGENTS, speed = 1, a
     const derived = plan ? { tasks: plan, regions: plan.map((p) => (p.type === "box" ? 0 : 1)) } : derivePlan(el);
     const regions = plan ? plan.map((_, i) => derived.regions[i] ?? 0) : derived.regions;
     setRead({ tasks: derived.tasks, regions, size: { w: r.width, h: r.height } });
-    setT(0);
     doneRef.current = false;
-    setPaused(false);
-    if (replay !== undefined) setStarted(true);
   }, [plan, replay]);
 
   useEffect(() => {
@@ -261,9 +273,6 @@ export function AgentBuild({ target, plan, agents = DEFAULT_AGENTS, speed = 1, a
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  useEffect(() => {
-    if (autoplay && visible) setStarted(true);
-  }, [autoplay, visible]);
 
   const sc = useMemo(() => (read ? schedule(read.tasks, read.regions, agents.length, read.size) : null), [read, agents.length]);
   const byAgent = useMemo(() => agents.map((_, a) => (sc?.steps ?? []).filter((s) => s.agent === a).sort((p, q) => p.from - q.from)), [sc, agents]);
@@ -271,7 +280,7 @@ export function AgentBuild({ target, plan, agents = DEFAULT_AGENTS, speed = 1, a
     if (sc && read) live.current.onPlan?.({ tasks: read.tasks, total: sc.total });
   }, [sc, read]);
 
-  const playing = (play ?? !paused) && started && time === undefined && !reduced;
+  const playing = (play ?? true) && started && time === undefined && !reduced;
   useEffect(() => {
     if (!playing || !sc || !visible) return;
     let raf = 0;
@@ -298,7 +307,6 @@ export function AgentBuild({ target, plan, agents = DEFAULT_AGENTS, speed = 1, a
   const restart = useCallback(() => {
     setT(0);
     doneRef.current = false;
-    setPaused(false);
     setStarted(true);
   }, []);
 

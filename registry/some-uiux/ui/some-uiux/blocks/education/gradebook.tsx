@@ -238,9 +238,17 @@ export function Gradebook({ students, assignments, book, onScoreChange, onExport
                           }}
                           onKeyDown={(e) => {
                             e.stopPropagation();
-                            if (e.key === "Enter") (e.preventDefault(), commit(edit.draft, "down"));
-                            else if (e.key === "Tab") (e.preventDefault(), commit(edit.draft, e.shiftKey ? "stay" : "right"));
-                            else if (e.key === "Escape") (e.preventDefault(), setEdit(null), (focusAfter.current = true));
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              commit(edit.draft, "down");
+                            } else if (e.key === "Tab") {
+                              e.preventDefault();
+                              commit(edit.draft, e.shiftKey ? "stay" : "right");
+                            } else if (e.key === "Escape") {
+                              e.preventDefault();
+                              setEdit(null);
+                              focusAfter.current = true;
+                            }
                           }}
                           className={cn("-my-1 block h-7 w-full min-w-0 bg-transparent text-right outline-none", error && "text-red-600 dark:text-red-400")}
                         />

@@ -2,7 +2,7 @@
 /** @registry name="commit-card" type="ui" title="Commit Card" description="A git commit an agent made: subject and body, author and time, branch, short hash to copy, pushed or not, and the files it changed with counts and their diffs." */
 // Adapted from vercel/ai-elements (Apache-2.0, © 2023 Vercel, Inc.) packages/elements/src/commit.tsx @ca8be60. Modified by some-uiux.
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/some-uiux/avatar";
 import { CodeBlock } from "@/components/ui/some-uiux/code-block/code-block";
 import { Fold, MotionStyle } from "@/lib/some-uiux/motion";
@@ -214,6 +214,8 @@ function FileRow({ f, defaultOpen }: { f: CommitFile; defaultOpen: boolean }) {
   );
 }
 
+const noSubscription = () => () => {};
+
 /** A commit: message, author, time, branch, hash to copy, and the files it changed with their diffs. */
 export function CommitCard({ commit, pushed, href, defaultOpen = false, defaultOpenFiles, onCopy, actions, now: nowProp, className }: CommitCardProps) {
   const { subject, body } = splitMessage(commit.message);
@@ -226,16 +228,18 @@ export function CommitCard({ commit, pushed, href, defaultOpen = false, defaultO
   const filesId = useId();
 
   // The relative time needs the client clock: the first paint shows the date, then it ticks once a minute.
-  const [now, setNow] = useState<number | null>(nowProp ?? null);
-  // The full local date in the tooltip depends on the reader's time zone, so it waits for the browser too.
-  const [mounted, setMounted] = useState(false);
+  const [clock, setClock] = useState<number | null>(null);
+  const ticking = nowProp === undefined;
   useEffect(() => {
-    setMounted(true);
-    if (nowProp !== undefined) return setNow(nowProp);
-    setNow(Date.now());
-    const t = setInterval(() => setNow(Date.now()), 60_000);
+    if (!ticking) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setClock(Date.now());
+    const t = setInterval(() => setClock(Date.now()), 60_000);
     return () => clearInterval(t);
-  }, [nowProp]);
+  }, [ticking]);
+  const now = nowProp ?? clock;
+  // The full local date in the tooltip depends on the reader's time zone, so it waits for the browser too.
+  const mounted = useSyncExternalStore(noSubscription, () => true, () => false);
   const valid = !Number.isNaN(date.getTime());
   const absolute = valid ? date.toLocaleString("en", { dateStyle: "medium", timeStyle: "short" }) : "";
   // Before the clock is known (server render) only the UTC date, so the server and the browser print the same text.

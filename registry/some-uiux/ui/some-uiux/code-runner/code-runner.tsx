@@ -98,6 +98,7 @@ function useNow(on: boolean) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     if (!on) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
     setNow(Date.now());
     const t = setInterval(() => setNow(Date.now()), 100);
     return () => clearInterval(t);
@@ -121,15 +122,14 @@ export function CodeRunner({ code, language, filename, state, output, startedAt,
 
   // Announce the end of a run, not each line.
   const [live, setLive] = useState("");
-  const was = useRef(state);
-  useEffect(() => {
-    if (was.current === state) return;
-    was.current = state;
+  const [told, setTold] = useState(state);
+  if (state !== told) {
+    setTold(state);
     if (state === "running") setLive("Running");
     else if (state === "success") setLive(`Finished${durationMs !== undefined ? ` in ${ms(durationMs)}` : ""}`);
     else if (state === "error") setLive(`Failed${exitCode !== undefined && exitCode !== null ? ` with exit code ${exitCode}` : ""}`);
     else if (state === "stopped") setLive("Stopped");
-  }, [state, durationMs, exitCode]);
+  }
 
   const status =
     state === "running"

@@ -139,9 +139,11 @@ function PlanDetail({ items, shifts }: { items: WorkItem[]; shifts: Shift[] }) {
 
 /** The Planner's request as an Approval Prompt: Deny or Approve. */
 function PlanPrompt({ items, shifts, onDecision }: { items: WorkItem[]; shifts: Shift[]; onDecision: (d: ApprovalDecision) => void }) {
-  // The request time is read after mount so the server and the client agree on the first render.
   const [at, setAt] = useState<number | null>(null);
-  useEffect(() => setAt(Date.now()), []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Date.now() is read after mount so the server render matches
+    setAt(Date.now());
+  }, []);
   if (at === null) return <div className="h-[330px]" />;
   const approvals: Approval[] = [{ id: PLAN.id, actor: PLAN.agent, title: `Reschedule ${shifts.length} work items`, requestedAt: at }];
   return <ApprovalPrompt approvals={approvals} actors={ACTORS} history={0} live={false} onDecision={(_, d) => onDecision(d)} renderDetail={() => <PlanDetail items={items} shifts={shifts} />} />;

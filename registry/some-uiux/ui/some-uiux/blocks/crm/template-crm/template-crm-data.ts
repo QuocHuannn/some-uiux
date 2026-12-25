@@ -173,7 +173,9 @@ export async function demoDraftEmail(contact: CrmContact, req: DraftRequest, sig
 }
 
 /** Stand-in: sends the email once the person approves. */
-export async function demoSendEmail(_contact: CrmContact, _email: OutgoingEmail): Promise<void> {
+export async function demoSendEmail(contact: CrmContact, email: OutgoingEmail): Promise<void> {
+  void contact;
+  void email;
   await wait(700);
 }
 

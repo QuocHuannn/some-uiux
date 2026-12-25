@@ -116,10 +116,19 @@ export function DocumentExtract({ document: doc, schema, extract, renderPage, re
   const [page, setPage] = useState(1);
   const ctrlRef = useRef<AbortController | null>(null);
   const callbacks = useRef({ extract, checks, onChange, onAccept });
-  callbacks.current = { extract, checks, onChange, onAccept };
+  useEffect(() => {
+    callbacks.current = { extract, checks, onChange, onAccept };
+  });
 
   const fields = schema.fields;
   const active = hover ?? focus;
+  // A value on another page brings that page up, once: the pager still works while it stays lit.
+  const [lastActive, setLastActive] = useState(active);
+  if (active !== lastActive) {
+    setLastActive(active);
+    const p = active ? values[active]?.source?.page : undefined;
+    if (p && p !== page) setPage(p);
+  }
 
   useEffect(() => () => ctrlRef.current?.abort(), []);
 
@@ -303,13 +312,6 @@ export function DocumentExtract({ document: doc, schema, extract, renderPage, re
         })}
     </div>
   );
-
-  // A value on another page brings that page up.
-  useEffect(() => {
-    const p = active ? values[active]?.source?.page : undefined;
-    if (p && p !== page) setPage(p);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active]);
 
   const viewer = renderViewer ? (
     renderViewer({ page, pages, overlay })

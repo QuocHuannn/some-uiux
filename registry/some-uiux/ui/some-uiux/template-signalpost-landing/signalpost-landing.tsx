@@ -9,7 +9,7 @@
  * dark palettes go through paletteCss and the closing stays ultramarine in both. Nothing plays on first render; the logo
  * row drifts only while on screen, and under reduced motion or `?still=1` it holds still.
  */
-import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { cn, focusRing, paletteCss, type PaletteVars } from "@/lib/some-uiux/utils";
 import { SiteHeader } from "@/components/ui/some-uiux/blocks/site/site-header";
 import { wantsStill } from "@/components/ui/some-uiux/blocks/marketing/device-frame";
@@ -180,12 +180,13 @@ const CSS = `
 
 /* ── Hooks ── */
 
-/** Still for shots and reduced motion: `?still=1` or prefers-reduced-motion. Read after mount so SSR matches. */
-function useStill() {
-  const [still, setStill] = useState(false);
-  useEffect(() => setStill(wantsStill()), []);
-  return still;
-}
+const onMotionChange = (cb: () => void) => {
+  const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  mq?.addEventListener("change", cb);
+  return () => mq?.removeEventListener("change", cb);
+};
+/** Still for shots and reduced motion: `?still=1` or prefers-reduced-motion. False on the server and while hydrating, so the HTML matches. */
+const useStill = () => useSyncExternalStore(onMotionChange, wantsStill, () => false);
 
 /** Whether an element is on screen, so loops only run while someone can see them. */
 function useSeen(ref: React.RefObject<HTMLElement | null>) {

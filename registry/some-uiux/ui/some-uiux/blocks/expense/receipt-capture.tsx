@@ -148,7 +148,16 @@ export function ReceiptCapture({ read, onSave, fields: keys = DEFAULT_FIELDS, th
   const image = (
     <div className={cn("relative overflow-hidden rounded-xl border bg-muted/60", !reading && "@max-2xl:hidden")}>
       <div className={cn("flex w-full items-center justify-center p-3", reading ? "@max-2xl:h-64 @2xl:aspect-[3/4] @2xl:max-h-[420px]" : "aspect-[3/4] max-h-[420px]")}>
-        {source?.kind === "sample" && source.sample.preview ? source.sample.preview : preview ? <img src={preview} alt="The receipt" className="max-h-full max-w-full rounded-sm object-contain" /> : <span className="text-muted-foreground [&_svg]:size-8"><Glyph name="receipt" /></span>}
+        {source?.kind === "sample" && source.sample.preview ? (
+          source.sample.preview
+        ) : preview ? (
+          // eslint-disable-next-line @next/next/no-img-element -- a local object URL of the chosen photo, nothing to optimize
+          <img src={preview} alt="The receipt" className="max-h-full max-w-full rounded-sm object-contain" />
+        ) : (
+          <span className="text-muted-foreground [&_svg]:size-8">
+            <Glyph name="receipt" />
+          </span>
+        )}
       </div>
       {reading && <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1/3 bg-linear-to-b from-transparent via-foreground/10 to-transparent animate-[su-receipt-scan_1.4s_ease-in-out_infinite] motion-reduce:hidden" />}
     </div>

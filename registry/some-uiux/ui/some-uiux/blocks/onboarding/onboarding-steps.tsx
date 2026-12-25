@@ -273,7 +273,7 @@ export function OnboardingSteps({
               <Check className="size-4" />
             </span>
             <div className="min-w-0 flex-1">
-              <h3 className="text-[15px] leading-5 font-semibold tracking-[-0.01em] text-foreground">You're all set</h3>
+              <h3 className="text-[15px] leading-5 font-semibold tracking-[-0.01em] text-foreground">You&apos;re all set</h3>
               <p className="mt-0.5 text-[12.5px] leading-4 text-muted-foreground tabular-nums">{countLabel(total, total)}</p>
             </div>
           </div>

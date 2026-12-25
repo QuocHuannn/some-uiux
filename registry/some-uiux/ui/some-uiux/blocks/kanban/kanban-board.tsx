@@ -5,7 +5,6 @@ import {
   closestCenter,
   type CollisionDetection,
   DndContext,
-  type DragEndEvent,
   type DragMoveEvent,
   DragOverlay,
   type DragOverEvent,
@@ -105,6 +104,8 @@ const SURFACE = "bg-card dark:bg-[color-mix(in_srgb,var(--muted)_18%,var(--card)
 const CELL_BG = "bg-[color-mix(in_srgb,var(--muted)_55%,transparent)] dark:bg-[color-mix(in_srgb,var(--muted)_40%,transparent)]";
 const CELL_OVER = "bg-[color-mix(in_srgb,var(--muted)_80%,transparent)] dark:bg-[color-mix(in_srgb,var(--muted)_60%,transparent)]";
 const cellKey = (column: string, lane: string) => `${column}::${lane}`;
+/** The id of a card added here: the time, and how many cards the board already has. */
+const newCardId = (count: number) => `kb-${Date.now().toString(36)}-${count}`;
 
 interface Lift {
   id: string;
@@ -344,7 +345,7 @@ export function KanbanBoard({
     setDraft(placeCard(draft, id, data.column, data.lane, index, groupBy, people));
   };
 
-  const onDragEnd = (_: DragEndEvent) => {
+  const onDragEnd = () => {
     justDragged.current = performance.now();
     clearTimeout(settle.current);
     setTilt(0);
@@ -369,7 +370,7 @@ export function KanbanBoard({
     if (!t) return;
     onAddCard?.(column, t);
     if (controlled === undefined) {
-      const card: KanbanCard = { id: `kb-${Date.now().toString(36)}-${cards.length}`, column, title: t };
+      const card: KanbanCard = { id: newCardId(cards.length), column, title: t };
       setCards([...cards, card]);
     }
     setLive(`Added ${t} to ${columnTitle(column)}.`);

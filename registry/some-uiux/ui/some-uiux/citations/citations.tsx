@@ -373,9 +373,12 @@ export function Citations({ text, sources, status = "done", defaultOpen = true, 
   const [note, setNote] = useState("");
   const flashTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(flashTimer.current), []);
-  useEffect(() => {
+  // A new answer starts without the last one's note.
+  const [lastStatus, setLastStatus] = useState(status);
+  if (status !== lastStatus) {
+    setLastStatus(status);
     if (status === "streaming") setNote("");
-  }, [status]);
+  }
 
   const openSource = (s: CitationSource) => {
     if (onOpenSource) onOpenSource(s);

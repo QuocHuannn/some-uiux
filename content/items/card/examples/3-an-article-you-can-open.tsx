@@ -29,6 +29,7 @@ export default function AnArticleYouCanOpenExample() {
               key={s.id}
               className="relative flex flex-col overflow-hidden transition-colors duration-(--su-dur-fast) hover:border-foreground/25 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring has-[a:focus-visible]:outline-solid"
             >
+              {/* eslint-disable-next-line @next/next/no-img-element -- must work outside Next.js */}
               <img src={`/demo/workspace/${PHOTO[s.id]}.webp`} alt={s.photo} width={1200} height={800} className="aspect-3/2 w-full object-cover" />
               <CardHeader>
                 <CardTitle className="text-[17px] text-balance">

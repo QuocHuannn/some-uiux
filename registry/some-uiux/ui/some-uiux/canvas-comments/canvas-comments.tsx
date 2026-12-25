@@ -73,9 +73,13 @@ export function CanvasComments({ children, pins, active: activeProp, onActiveCha
   };
   const onKeyDown = (e: KeyboardEvent) => {
     if (typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === "j" || e.key === "J") (e.preventDefault(), step(1));
-    else if (e.key === "k" || e.key === "K") (e.preventDefault(), step(-1));
-    else if (e.key === "Escape" && active) select(null);
+    if (e.key === "j" || e.key === "J") {
+      e.preventDefault();
+      step(1);
+    } else if (e.key === "k" || e.key === "K") {
+      e.preventDefault();
+      step(-1);
+    } else if (e.key === "Escape" && active) select(null);
   };
 
   // The card sits to the right of the pin, flips to the left near the edge, and stays inside the canvas vertically.
