@@ -116,7 +116,7 @@ const SITE_TYPES: { phrase: string; ask: string; slugs: string[] }[] = [
   { phrase: "conferences", ask: "conference site", slugs: ["template-conference"] },
   { phrase: "AI apps", ask: "AI app", slugs: ["template-agent-ops", "template-agent-home"] },
   { phrase: "courses", ask: "course site", slugs: ["template-learning-app", "template-course-detail"] },
-  { phrase: "guest houses", ask: "guest house site", slugs: ["template-floorplan-landing"] },
+  { phrase: "guest houses", ask: "guest house site", slugs: ["template-guesthouse", "template-floorplan-landing"] },
   { phrase: "real estate", ask: "property site", slugs: ["template-property-listings"] },
   { phrase: "job boards", ask: "job board", slugs: ["template-job-board"] },
   { phrase: "magazines", ask: "magazine", slugs: ["template-magazine"] },

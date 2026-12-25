@@ -289,6 +289,7 @@ export function Reserve({ restaurant: r, words: w, today, day, onDayChange, time
             <Calendar
               mode="single"
               locale={r.locale}
+              timeZone={r.timeZone}
               value={day ? { from: localDay(day) } : null}
               month={month ?? (day ? localDay(day) : undefined)}
               onMonthChange={setMonth}

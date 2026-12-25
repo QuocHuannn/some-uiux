@@ -19,6 +19,21 @@ const meta: ItemMeta = {
       registry: [
         "switch"
       ],
+    },
+    {
+      title: "Saves as you flip",
+      controls: [],
+      registry: [
+        "switch",
+        "button"
+      ],
+    },
+    {
+      title: "One switch over others",
+      controls: [],
+      registry: [
+        "switch"
+      ],
     }
   ],
   registry: [
@@ -47,7 +62,17 @@ const meta: ItemMeta = {
           name: "disabled",
           type: "boolean",
           default: "false",
-          description: ""
+          description: "Dims the switch and takes it out of the tab order. It keeps its on or off side."
+        },
+        {
+          name: "id",
+          type: "string",
+          description: "Goes on the button, so a label elsewhere in the row can point at it with htmlFor."
+        },
+        {
+          name: "aria-describedby",
+          type: "string",
+          description: "The id of text that explains the switch, read after its name.",
         },
         {
           name: "tone",
@@ -110,7 +135,15 @@ const meta: ItemMeta = {
       note: "Pairs with it: a Menu row of kind switch draws the same on and off control inside a menu."
     }
   ],
-  notes: [],
+  notes: [
+    {
+      title: "Settings that save",
+      paragraphs: [
+        "Flip the switch at once and send the change behind it. If the save fails, set checked back to the last value your server accepted and say so beside the switch.",
+        "Leave the switch enabled while it saves: disabling it drops keyboard focus. Send one request at a time per setting, and let the last flip win."
+      ]
+    }
+  ],
   whenToUse: [
     "Settings that take effect immediately, on or off."
   ],

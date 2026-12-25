@@ -1,7 +1,7 @@
 "use client";
-/** @registry name="calendar" type="ui" title="Calendar" description="A month grid: single day, range or multiple days, one or two months, min/max and disabled days, controlled paging, a renderDay slot for dots and badges, full keyboard navigation. Intl only, no date library." */
+/** @registry name="calendar" type="ui" title="Calendar" description="A month grid: single day, range or multiple days, one or two months, min/max and disabled days, controlled paging, a renderDay slot for dots and badges, full keyboard navigation, and a today that can follow another time zone. Intl only, no date library." */
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { EASE, MOTION } from "@/lib/some-uiux/motion-utils";
 import {
@@ -21,6 +21,7 @@ import {
   weekdayNames,
   type DateRange,
 } from "./calendar-utils";
+import { localZone, todayIn, zonedInstant } from "./calendar-zone";
 
 /** What a day cell tells `renderDay`. */
 export interface CalendarDayState {
@@ -38,6 +39,10 @@ interface CalendarBase {
   max?: Date;
   /** Extra days that can't be picked (weekends, holidays…). */
   isDateDisabled?: (d: Date) => boolean;
+  /** The day marked as today. Pass it when the app knows the day (a demo date, a server-rendered page). Default: the clock's day in `timeZone`. */
+  today?: Date;
+  /** IANA zone whose day counts as today, e.g. "Asia/Tokyo" for a shop in Tokyo. Default: the visitor's. Every date stays a plain calendar day; the zone only decides which one is today. */
+  timeZone?: string;
   /** 0 Sunday, 1 Monday (default). */
   weekStartsOn?: number;
   locale?: string;
@@ -83,25 +88,51 @@ const Arrow = ({ dir }: { dir: "left" | "right" }) => (
   </svg>
 );
 
-/** Inline month grid(s): single, range or multiple selection and full keyboard support. Used by DatePicker and DateRangePicker; usable alone. */
 const noopSubscribe = () => () => {};
 
+/**
+ * Today as a plain calendar day: the day given, else the clock's day in `timeZone`. The clock is unknown to the server, so
+ * without a given day this is null until after mount. It moves on at midnight there, and when a sleeping tab comes back.
+ * The same Date comes back until the day changes.
+ */
+export function useToday(today?: Date, timeZone?: string): Date | null {
+  const given = today ? startOfDay(today).getTime() : null;
+  const known = given !== null;
+  const [clock, setClock] = useState<Date | null>(null);
+  useEffect(() => {
+    if (known) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const read = () => {
+      const day = todayIn(timeZone);
+      setClock((c) => (c && sameDay(c, day) ? c : day));
+      const midnight = zonedInstant(timeZone ?? localZone(), day.getFullYear(), day.getMonth() + 1, day.getDate() + 1).getTime();
+      clearTimeout(timer);
+      timer = setTimeout(read, Math.max(1000, midnight - Date.now() + 50));
+    };
+    // The clock is read after mount so the server render matches.
+    read();
+    document.addEventListener("visibilitychange", read);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", read);
+    };
+  }, [known, timeZone]);
+  return useMemo(() => (given === null ? clock : new Date(given)), [given, clock]);
+}
+
+/** Inline month grid(s): single, range or multiple selection and full keyboard support. Used by DatePicker and DateRangePicker; usable alone. */
 export function Calendar(props: CalendarProps) {
-  const { months = 1, min, max, isDateDisabled, weekStartsOn = 1, locale, defaultMonth, month, onMonthChange, showOutsideDays = false, fixedWeeks = true, renderDay, autoFocus, className } = props;
+  const { months = 1, min, max, isDateDisabled, today: todayProp, timeZone, weekStartsOn = 1, locale, defaultMonth, month, onMonthChange, showOutsideDays = false, fixedWeeks = true, renderDay, autoFocus, className } = props;
   const mode = props.mode ?? "range";
   const multiple = props.mode === "multiple";
   // One shape to work with: a range for single and range, a day list for multiple.
   const value: DateRange | null | undefined = multiple ? undefined : props.value;
   const picked: readonly Date[] = multiple ? (props.value ?? []) : [];
   const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
-  // Today depends on the visitor's clock and time zone, which the server cannot know, so it is read after mount. Until
+  // Unless it is given, today depends on the clock, which the server cannot know, so it is read after mount. Until
   // then nothing that renders from it is drawn: no today mark, and a calendar that only knows its month from today
   // shows an empty grid of the same size.
-  const [today, setToday] = useState<Date | null>(null);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- new Date() is read after mount so the server render matches
-    setToday(startOfDay(new Date()));
-  }, []);
+  const today = useToday(todayProp, timeZone);
   const first = multiple ? picked[0] : value?.from;
   const seed = first ?? defaultMonth ?? today;
   const initial = seed ? clampDay(seed, min, max) : null;

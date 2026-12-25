@@ -19,6 +19,22 @@ const meta: ItemMeta = {
       registry: [
         "checkbox"
       ],
+    },
+    {
+      title: "Part of an order",
+      controls: [],
+      registry: [
+        "checkbox",
+        "button"
+      ],
+    },
+    {
+      title: "Terms with an error",
+      controls: [],
+      registry: [
+        "checkbox",
+        "button"
+      ],
     }
   ],
   registry: [
@@ -43,6 +59,11 @@ const meta: ItemMeta = {
           type: "\"sm\" | \"md\"",
           default: "\"md\"",
           description: "14 or 16px box."
+        },
+        {
+          name: "aria-invalid",
+          type: "boolean",
+          description: "Draws a red ring around the box. Put the message under it and link it with aria-describedby."
         },
         {
           name: "…input props",
@@ -120,6 +141,11 @@ const meta: ItemMeta = {
       state: "Disabled",
       moves: "The box and its label dim",
       timing: "none, at once"
+    },
+    {
+      state: "Invalid",
+      moves: "A red ring appears around the box",
+      timing: "120ms, ease out"
     }
   ],
   worksWith: [
@@ -134,7 +160,15 @@ const meta: ItemMeta = {
       note: "Pairs with it: a radio group picks one value, a CheckboxGroup picks any number."
     }
   ],
-  notes: [],
+  notes: [
+    {
+      title: "Your own select-all row",
+      paragraphs: [
+        "CheckboxGroup covers a plain list. When rows carry more, such as a price or a status, build them from Checkbox and use the two helpers it exports: selectAllState(values, options) gives checked and indeterminate for the parent box, and toggleAll(values, options) gives the next values.",
+        "Both leave disabled options out, so the parent box can be fully checked while an option that cannot be chosen stays empty."
+      ]
+    }
+  ],
   whenToUse: [
     "Independent yes or no choices, and lists with select all."
   ],

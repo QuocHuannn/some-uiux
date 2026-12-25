@@ -1,11 +1,11 @@
 "use client";
 /** @registry name="date-range-picker" type="ui" title="Date range picker" description="Range or single date in a popover: one or two month calendar, presets, keyboard grid navigation, min/max and disabled days, Field label/hint/error. Intl only, no date library." */
 
-import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { Popover } from "./popover";
 import { SURFACE } from "./field-class";
-import { Calendar } from "./calendar/calendar";
+import { Calendar, useToday } from "./calendar/calendar";
 import { addDays, addMonths, clampDay, outOfBounds, sameDay, startOfDay, startOfMonth, type DateRange } from "./calendar/calendar-utils";
 
 /* The calendar grid and the date helpers live in ./calendar; they are re-exported here so imports of this file keep working. */
@@ -90,6 +90,10 @@ export interface DateRangePickerProps {
   isDateDisabled?: (d: Date) => boolean;
   /** Quick ranges beside the calendar. true = Today, Yesterday, Last 7/30 days, This/Last month, This year. Default true in range mode. */
   presets?: boolean | DatePreset[];
+  /** The day that counts as today, for the mark and the default presets. Default: the clock's day in `timeZone`. */
+  today?: Date;
+  /** IANA zone whose day counts as today ("Asia/Tokyo"). Default: the visitor's. Dates stay plain calendar days. */
+  timeZone?: string;
   /** Months side by side. Default: 2 from 640px wide, 1 below. */
   months?: 1 | 2;
   weekStartsOn?: number;
@@ -121,6 +125,8 @@ export function DateRangePicker({
   max,
   isDateDisabled,
   presets,
+  today: todayProp,
+  timeZone,
   months: monthsProp,
   weekStartsOn = 1,
   locale,
@@ -143,13 +149,9 @@ export function DateRangePicker({
   const [open, setOpen] = useState(false);
   const wide = useWide();
   const months = monthsProp ?? (wide && mode === "range" ? 2 : 1);
-  // Today follows the visitor's clock, which the server cannot know: it is read after mount, and the default presets
-  // wait for it (shown disabled until then).
-  const [today, setToday] = useState<Date | null>(null);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- new Date() is read after mount so the server render matches
-    setToday(startOfDay(new Date()));
-  }, []);
+  // Unless it is given, today follows the clock, which the server cannot know: it is read after mount, and the default
+  // presets wait for it (shown disabled until then).
+  const today = useToday(todayProp, timeZone);
   const list: (Omit<DatePreset, "range"> & { range: DateRange | null })[] =
     presets === false || (presets === undefined && mode === "single") ? [] : Array.isArray(presets) ? presets : today ? defaultPresets(today) : PRESETS.map(({ id, label }) => ({ id, label, range: null }));
   const bad = invalid || ariaInvalid;
@@ -255,6 +257,8 @@ export function DateRangePicker({
             min={min}
             max={max}
             isDateDisabled={isDateDisabled}
+            today={today ?? undefined}
+            timeZone={timeZone}
             weekStartsOn={weekStartsOn}
             locale={locale}
             autoFocus

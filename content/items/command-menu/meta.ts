@@ -3,18 +3,26 @@ import type { ItemMeta } from "@/content/types";
 const meta: ItemMeta = {
   slug: "command-menu",
   title: "Command Menu",
-  description: "A ⌘K palette: fuzzy search with highlighted matches, groups and shortcuts, nested pages, recent picks and async results - every step by keyboard.",
+  description: "A ⌘K palette: fuzzy search with highlighted matches, groups and shortcuts, nested pages, recent picks and async results - every step by keyboard. With an ask handler, Tab turns the search into a question and the answer streams in place, with its sources and what to do next.",
   section: "Components",
   category: "Overlays",
   usedFor: [
     "Jump to a run",
     "Switch model",
     "Quick actions",
-    "Search tickets"
+    "Search tickets",
+    "Ask the handbook"
   ],
   examples: [
     {
       title: "Command Menu",
+      controls: [],
+      registry: [
+        "command-menu"
+      ],
+    },
+    {
+      title: "Ask and answer",
       controls: [],
       registry: [
         "command-menu"
@@ -57,6 +65,16 @@ const meta: ItemMeta = {
           description: "Key combinations on the highlighted item (copy an install command, open in a new tab…), hinted in the footer from 768px. Text a run returns is announced in the footer's live region; yieldToSelection leaves ⌘C to a text selection in the field."
         },
         {
+          name: "ask",
+          type: "{ onAsk, questions?, label? }",
+          description: "Turns on the ask mode. onAsk(question, { signal, write, cite }) streams text with write, adds sources with cite (it returns the number to write as [n]) and resolves with { steps } or nothing; a rejection shows its message and a Try again row. questions are offered while the search is empty; label is the verb (\"Ask\")."
+        },
+        {
+          name: "CommandAskStep",
+          type: "{ id, label, description?, icon?, run(signal), closes? }",
+          description: "A next step under the answer. Text run resolves to replaces the label, a rejection shows under it and Enter runs it again; closes shuts the menu after it."
+        },
+        {
           name: "footer / initialQuery",
           type: "ReactNode / string",
           default: "- / \"\"",
@@ -88,8 +106,8 @@ const meta: ItemMeta = {
         },
         {
           name: "onSelect / empty / placeholder",
-          type: "fn / (query, { setQuery }) => ReactNode / string",
-          description: "onSelect runs after the item's own; empty replaces “No results for …”, and setQuery lets it offer other searches."
+          type: "fn / (query, { setQuery, ask }) => ReactNode / string",
+          description: "onSelect runs after the item's own; empty replaces “No results for …”, setQuery lets it offer other searches and ask sends the query to the ask mode."
         },
         {
           name: "CommandMenuTrigger",
@@ -115,6 +133,7 @@ const meta: ItemMeta = {
     "Groups items by group in the order you give, puts Recent first while the search is empty, and keeps maxRecents of the last picks.",
     "Opens nested pages with Enter on an item that has page, and goes back with Backspace on an empty search or Escape; the page title shows as a crumb in the field.",
     "Runs load for results that depend on the query, debounced by debounce, aborting the previous request and showing a Spinner while it waits.",
+    "Asks with Tab, or from the last row when nothing matches: the answer streams in a panel of fixed height with numbered sources, and its next steps run as rows. Escape stops it and brings the search back as it was.",
     "Moves with ArrowUp, ArrowDown, Home and End over enabled rows only, runs onSelect on Enter, and closes unless the item sets keepOpen."
   ],
   states: [
@@ -144,6 +163,16 @@ const meta: ItemMeta = {
       timing: "none"
     },
     {
+      state: "Asking",
+      moves: "A spinner line, then the text as it arrives with a caret at its end",
+      timing: "as fast as you write it"
+    },
+    {
+      state: "Step running, done or failed",
+      moves: "Its icon turns into a spinner, then a check with the result, or the reason under the label",
+      timing: "none, at once"
+    },
+    {
       state: "Reduced motion",
       moves: "The fade is instant",
       timing: "0ms"
@@ -161,6 +190,11 @@ const meta: ItemMeta = {
       note: "Installed with it. It shows beside the search field while an async load runs."
     },
     {
+      slug: "ai-answer",
+      title: "AI Answer",
+      note: "Installed with it. The ask mode reads the same answer text and sources; use it for the full answer on a page."
+    },
+    {
       slug: "dialog",
       title: "Dialog",
       note: "Pairs with it: both sit on the native dialog element, so only one modal layer is open at a time."
@@ -168,10 +202,12 @@ const meta: ItemMeta = {
   ],
   notes: [],
   whenToUse: [
-    "A ⌘K palette for jumping and running commands across the app, all by keyboard."
+    "A ⌘K palette for jumping and running commands across the app, all by keyboard.",
+    "Quick questions about the product or its data, answered where people already search."
   ],
   whenNotToUse: [
-    "A few actions on one item: use [Menu](/docs/menu)."
+    "A few actions on one item: use [Menu](/docs/menu).",
+    "A conversation with follow-ups that build on each other: use a chat, such as [Screen Chat](/docs/screen-chat)."
   ]
 };
 

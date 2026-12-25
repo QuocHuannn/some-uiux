@@ -27,7 +27,10 @@ export const checkboxVariants = cva(
   [
     "peer cursor-pointer appearance-none bg-card shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_24%,transparent),0_1px_1px_rgb(0_0_0/0.05)] transition-[background-color,box-shadow] duration-(--su-dur-fast) ease-(--su-ease-out)",
     "checked:bg-[color:var(--su-accent,var(--primary))] checked:shadow-[0_0_0_1px_var(--su-accent,var(--primary))] indeterminate:bg-[color:var(--su-accent,var(--primary))] indeterminate:shadow-[0_0_0_1px_var(--su-accent,var(--primary))]",
+    "aria-invalid:shadow-[0_0_0_1px_rgb(239_68_68/0.95),0_0_0_4px_rgb(239_68_68/0.12)]",
     "disabled:cursor-not-allowed disabled:opacity-50",
+    // Forced colours (Windows contrast themes) drop the box-shadow that draws the box; a system-colour outline stands in there, and the glyphs below take a system colour.
+    "forced-colors:outline-1 forced-colors:outline-offset-0 forced-colors:outline-solid forced-colors:outline-[CanvasText] forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-offset-2 forced-colors:focus-visible:outline-[Highlight] forced-colors:disabled:outline-[GrayText]",
   ],
   { variants: { size: { sm: BOX.sm.input, md: BOX.md.input } }, defaultVariants: { size: "md" } },
 );
@@ -61,7 +64,7 @@ export function Checkbox({ label, description, indeterminate = false, size = "md
         viewBox="0 0 16 16"
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute scale-90 text-[color:var(--su-accent-foreground,var(--primary-foreground))] opacity-0 transition-[opacity,scale] duration-(--su-dur-fast) ease-(--su-ease-out) peer-[:checked:not(:indeterminate)]:scale-100 peer-[:checked:not(:indeterminate)]:opacity-100",
+          "pointer-events-none absolute scale-90 text-[color:var(--su-accent-foreground,var(--primary-foreground))] forced-colors:text-[CanvasText] opacity-0 transition-[opacity,scale] duration-(--su-dur-fast) ease-(--su-ease-out) peer-[:checked:not(:indeterminate)]:scale-100 peer-[:checked:not(:indeterminate)]:opacity-100",
           s.glyph,
         )}
       >
@@ -70,7 +73,7 @@ export function Checkbox({ label, description, indeterminate = false, size = "md
       <svg
         viewBox="0 0 16 16"
         aria-hidden="true"
-        className={cn("pointer-events-none absolute scale-x-90 text-[color:var(--su-accent-foreground,var(--primary-foreground))] opacity-0 transition-[opacity,scale] duration-(--su-dur-fast) ease-(--su-ease-out) peer-indeterminate:scale-x-100 peer-indeterminate:opacity-100", s.glyph)}
+        className={cn("pointer-events-none absolute scale-x-90 text-[color:var(--su-accent-foreground,var(--primary-foreground))] forced-colors:text-[CanvasText] opacity-0 transition-[opacity,scale] duration-(--su-dur-fast) ease-(--su-ease-out) peer-indeterminate:scale-x-100 peer-indeterminate:opacity-100", s.glyph)}
       >
         <path d="M4 8h8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
       </svg>

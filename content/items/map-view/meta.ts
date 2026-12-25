@@ -78,6 +78,11 @@ const meta: ItemMeta = {
           description: "Camera padding, e.g. { left: 372 } so points stay clear of a floating panel."
         },
         {
+          name: "fit",
+          type: "string[]",
+          description: "Ids of points to frame together, such as search results. The camera moves when the list or a place in it changes, no closer than selectZoom. Picking a point afterwards still flies there."
+        },
+        {
           name: "center / zoom / selectZoom",
           type: "[lng, lat] / number / number",
           default: "fit points / 2 / 11",

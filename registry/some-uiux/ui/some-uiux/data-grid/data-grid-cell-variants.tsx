@@ -1915,12 +1915,10 @@ function useCellEditorDismiss(
     (event: DataGridPopoverEvent) => {
       event.preventDefault();
       const container = containerRef.current;
-      if (
-        !contains(
-          container?.closest('[role="grid"]'),
-          activeElement(ownerDocument(container)),
-        )
-      ) {
+      const doc = ownerDocument(container);
+      const element = activeElement(doc);
+      // Back to the cell only when nothing else took focus: not from a header menu or a control the press went to.
+      if (!element || element === doc.body || element.closest("[data-grid-cell-editor]")) {
         container?.focus();
       }
     },

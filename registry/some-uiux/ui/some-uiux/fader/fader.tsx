@@ -1,11 +1,15 @@
 "use client";
-/** @registry name="fader" type="ui" title="Fader" description="A mixer-style linear control: vertical or horizontal, a cap you grab without a jump, Shift for fine moves, a fill that can grow from a centre, a scale of marks, an optional level meter beside the track, a double click to reset and a value you can type." */
+/** @registry name="fader" type="ui" title="Fader" description="A mixer-style linear control: vertical or horizontal, a cap you grab without a jump, Shift for fine moves, a fill that can grow from a centre, a scale of marks, an optional level meter beside the track, a double click to reset, a value you can type, and a motor that drives the cap to a recalled value and lets go when you grab it." */
 /* Adapted from ouestlabs/audio-ui (MIT, © 2025 Ouest Labs) apps/www/src/registry/bases/audio-ui/elements/fader.tsx and
    apps/www/src/registry/primitives/fader/core.ts @655ee1d.
    Rewritten for some-uiux without the UI SDK kernel: one React component on kit tokens, role="slider" like the kit Slider,
    and the knob's parameter math. */
+/* The motor (a value set by someone else drives the cap there, your hand takes it back) is adapted from hiteshbandhu/bevel
+   (MIT, © 2026 the Bevel authors) packages/ui/src/components/motorized-fader.tsx @dc3ffb7. Rewritten on the kit's spring: it
+   can be grabbed mid-travel, keeps its speed when sent somewhere else, and moves the fill and the readout with the cap. */
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { createSpring, type SpringHandle } from "@/lib/some-uiux/motion";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { clamp, fractionOf, keyValue, middleOf, parseTyped, rangeHint, scaleOf, snap, valueAtFraction, type ParamRange, type ParamScale } from "@/components/ui/some-uiux/knob/knob-utils";
 
@@ -51,6 +55,12 @@ export interface FaderProps {
   parseValue?: (text: string) => number | null;
   /** Wheel steps while the cap has focus ("focus"), whenever the pointer is over the fader (true), or never. Default "focus". */
   wheel?: boolean | "focus";
+  /**
+   * A value set from outside (a scene recalled, an agent's move) drives the cap there instead of jumping it. The value is
+   * already the new one while the cap travels; grabbing the cap stops it where it is and that becomes the value. Your own
+   * moves stay immediate. With reduced motion the cap is there at once. Default false.
+   */
+  motor?: boolean;
   /** A live level, 0 to 1, drawn as a meter beside the track (the input of a mic gain, the output of a voice). */
   level?: number;
   /** Visible name: above a vertical fader, left of a horizontal one. */
@@ -75,6 +85,8 @@ const FINE = 0.25;
 const TAP_PX = 4;
 const DOUBLE_TAP_MS = 320;
 const WHEEL_RUN_MS = 300;
+/** The motor: no overshoot, most of the way in a third of a second. In shares of the travel, so it rests under 0.1%. */
+const MOTOR = { stiffness: 150, damping: 25, rest: 0.0008 };
 
 interface Gesture {
   id: number;
@@ -93,7 +105,8 @@ const pct = (f: number) => `${Math.round(f * 10000) / 100}%`;
 /**
  * A linear control in the style of a mixer: press the track to jump there, grab the cap to move it from where it is,
  * hold Shift for fine moves, Escape to give a drag up. Arrows move a step (up and right raise it), PageUp/PageDown or
- * Shift+arrow ten, Home/End jump, Delete resets; a double click or Alt+click resets too.
+ * Shift+arrow ten, Home/End jump, Delete resets; a double click or Alt+click resets too. With `motor`, a value set from
+ * outside drives the cap there, until a hand takes it.
  */
 export function Fader({
   value,
@@ -116,6 +129,7 @@ export function Fader({
   formatValue = String,
   parseValue = parseTyped,
   wheel = "focus",
+  motor = false,
   level,
   label,
   "aria-label": ariaLabel,
@@ -148,8 +162,34 @@ export function Fader({
   const s = SIZE[size];
   const fmt = formatValue;
   const cb = useRef({ onValueChange, onValueCommit, value, disabled, wheel, range });
-  // The handlers and the wheel listener read the latest props and value from these refs, synced after each render.
+  /** Where the cap is drawn while the motor drives it (a share of the travel); null when it sits at the value. */
+  const [travel, setTravel] = useState<number | null>(null);
+  const drive = useRef<SpringHandle | null>(null);
+  const target = fractionOf(current, min, max, scale);
+  const lastTarget = useRef(target);
+  useEffect(() => () => drive.current?.stop(), []);
+  /** Stops the motor and says where it left the cap; null when it was not running. */
+  const stopMotor = () => {
+    const d = drive.current;
+    if (!d?.running) return null;
+    d.stop();
+    setTravel(null);
+    return d.value;
+  };
+  // The handlers and the wheel listener read the latest props and value from these refs, synced after each render. The
+  // motor starts only when the target moved since the last one, so the state it sets ends the chain.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
   useLayoutEffect(() => {
+    // A value the hand set is in `latest` already; anything else came from outside.
+    const outside = current !== latest.current;
+    const from = lastTarget.current;
+    lastTarget.current = target;
+    if (!motor || gesture.current) stopMotor();
+    else if (from !== target && (outside || drive.current?.running)) {
+      const d = (drive.current ??= createSpring(from, { config: MOTOR, onUpdate: setTravel, onRest: () => setTravel(null) }));
+      if (!d.running) d.jump(from);
+      d.set(target);
+    }
     latest.current = current;
     cb.current = { onValueChange, onValueCommit, value, disabled, wheel, range };
   });
@@ -158,6 +198,8 @@ export function Fader({
     const { range: r, value: controlled, onValueChange: change } = cb.current;
     const v = snap(next, r.min, r.max, r.step);
     if (v === latest.current) return v;
+    // A key, the wheel or a typed value while the cap travels: it is there at once.
+    stopMotor();
     if (controlled === undefined) setOwn(v);
     latest.current = v;
     change?.(v);
@@ -186,8 +228,9 @@ export function Fader({
     const onCap = !!thumb.current?.contains(e.target as Node);
     const r = rail.current.getBoundingClientRect();
     const from = latest.current;
-    // The cap moves from where it is; a press on the track jumps there first.
-    const position = onCap ? fractionOf(from, min, max, scale) : clamp(shareAt(e.clientX, e.clientY), 0, 1);
+    const stopped = stopMotor();
+    // The cap moves from where it is drawn, mid-travel too; a press on the track jumps there first.
+    const position = onCap ? (stopped ?? fractionOf(from, min, max, scale)) : clamp(shareAt(e.clientX, e.clientY), 0, 1);
     gesture.current = {
       id: e.pointerId,
       from,
@@ -200,7 +243,7 @@ export function Fader({
     };
     e.currentTarget.setPointerCapture(e.pointerId);
     setDragging(true);
-    if (!onCap) {
+    if (!onCap || stopped !== null) {
       lastTap.current = 0;
       if (update(valueAtFraction(position, min, max, scale)) !== from) gesture.current.changed = true;
     }
@@ -300,7 +343,7 @@ export function Fader({
       el.removeEventListener("wheel", onWheel);
       window.clearTimeout(timer);
     };
-    // update reads refs only; the listener is bound once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- update reads refs only; the listener is bound once
   }, []);
 
   const finishEdit = (accept: boolean, refocus: boolean) => {
@@ -321,7 +364,7 @@ export function Fader({
 
   /* ── Drawing ── */
 
-  const f = fractionOf(current, min, max, scale);
+  const f = travel ?? target;
   const anchorF = anchor === undefined ? 0 : fractionOf(anchor, min, max, scale);
   const lo = Math.min(f, anchorF);
   const hi = Math.max(f, anchorF);
@@ -331,6 +374,14 @@ export function Fader({
   const meter = level === undefined ? null : clamp(level, 0, 1);
   const lineEdit = editing && valueLabel === "always";
   const bubbleEdit = editing && !lineEdit;
+  /** Moves something as long as its window by a share of that length: up, or to the right. */
+  const slide = (at: number) => ({ transform: vertical ? `translateY(${pct(-at)})` : `translateX(${pct(at)})` });
+  /**
+   * The layers that carry the cap and the bubble are as long as the travel. They hang back from the value towards the
+   * side a page does not scroll to (up, or left; right in a right-to-left page), so they never widen it.
+   */
+  const carrier = { style: vertical ? slide(f) : { ["--su-at" as string]: Math.round(f * 10000) / 10000 }, className: cn("pointer-events-none absolute inset-0", !vertical && "[transform:translateX(calc((var(--su-at)-1)*100%))] rtl:[transform:translateX(calc(var(--su-at)*100%))]") };
+  const atValue = "right-0 translate-x-1/2 rtl:right-auto rtl:left-0 rtl:-translate-x-1/2";
   const reveal =
     "opacity-0 transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) group-hover/fader:opacity-100 group-has-[:focus-visible]/fader:opacity-100 group-data-dragging/fader:opacity-100 motion-reduce:transition-none";
 
@@ -417,6 +468,7 @@ export function Fader({
       role={disabled ? "group" : undefined}
       aria-disabled={disabled || undefined}
       data-dragging={dragging || undefined}
+      data-travelling={travel !== null || undefined}
       data-orientation={orientation}
       className={cn("group/fader", vertical ? "inline-flex flex-col items-center gap-2" : "flex w-full flex-col gap-2", disabled && "opacity-50", className)}
     >
@@ -444,12 +496,21 @@ export function Fader({
           style={vertical ? { height: length, width: s.across, paddingBlock: s.along / 2 } : { height: s.across, paddingInline: s.along / 2 }}
         >
           <div ref={rail} className={cn("relative", vertical ? "mx-auto h-full" : "my-auto w-full")} style={vertical ? { width: s.track } : { height: s.track }}>
-            <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[color-mix(in_srgb,var(--foreground)_11%,transparent)]" />
-            <span
-              aria-hidden="true"
-              className="absolute rounded-full bg-primary"
-              style={vertical ? { left: 0, right: 0, bottom: pct(lo), height: pct(hi - lo) } : { top: 0, bottom: 0, left: pct(lo), width: pct(hi - lo) }}
-            />
+            <span aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--foreground)_11%,transparent)]">
+              {/* One window on each side of the anchor; the fill slides out of the anchor inside its own. */}
+              {[
+                { from: anchorF, span: 1 - anchorF, filled: f - anchorF, sign: 1 },
+                { from: 0, span: anchorF, filled: anchorF - f, sign: -1 },
+              ].map(
+                (side) =>
+                  side.span > 0 && (
+                    <span key={side.sign} className="absolute overflow-hidden" style={vertical ? { insetInline: 0, bottom: pct(side.from), height: pct(side.span) } : { insetBlock: 0, left: pct(side.from), width: pct(side.span) }}>
+                      <span className="absolute inset-0 bg-primary" style={slide(side.sign * (clamp(side.filled / side.span, 0, 1) - 1))} />
+                    </span>
+                  ),
+              )}
+            </span>
+            <span className={cn(carrier.className, "z-10")} style={carrier.style}>
             <span
               ref={thumb}
               id={id}
@@ -467,17 +528,17 @@ export function Fader({
               aria-keyshortcuts={editable ? "Enter F2" : undefined}
               onKeyDown={onKeyDown}
               className={cn(
-                "absolute z-10 flex items-center justify-center gap-[3px] rounded-[5px] bg-card outline-none",
+                "pointer-events-auto absolute flex items-center justify-center gap-[3px] rounded-[5px] bg-card outline-none",
                 "shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_18%,transparent),0_1px_3px_rgb(0_0_0/0.18)]",
                 // A wider invisible hit area for fingers.
                 "before:absolute before:-inset-2 pointer-coarse:before:-inset-3",
                 "transition-[scale] duration-(--su-dur-fast) ease-(--su-ease-out) motion-reduce:transition-none",
                 dragging && "scale-105",
-                vertical ? "left-1/2 -translate-x-1/2 translate-y-1/2 flex-col" : "top-1/2 -translate-x-1/2 -translate-y-1/2 flex-row",
+                vertical ? "bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 flex-col" : cn("top-1/2 -translate-y-1/2 flex-row", atValue),
                 disabled ? "cursor-not-allowed" : "cursor-grab active:cursor-grabbing",
                 focusRing,
               )}
-              style={vertical ? { bottom: pct(f), width: s.across, height: s.along } : { left: pct(f), width: s.along, height: s.across }}
+              style={vertical ? { width: s.across, height: s.along } : { width: s.along, height: s.across }}
             >
               {thumbMarks !== false &&
                 Array.from({ length: Math.max(0, thumbMarks) }, (_, i) => (
@@ -489,16 +550,18 @@ export function Fader({
                   />
                 ))}
             </span>
+            </span>
             {valueLabel !== "always" && (valueLabel === "auto" || bubbleEdit) && (
+              <span className={cn(carrier.className, "z-20")} style={carrier.style}>
               <span
                 data-fader-readout
                 aria-hidden={bubbleEdit ? undefined : true}
                 className={cn(
-                  "absolute z-20 whitespace-nowrap",
-                  vertical ? "translate-y-1/2" : "-translate-x-1/2",
+                  "pointer-events-auto absolute whitespace-nowrap",
+                  vertical ? "bottom-0 translate-y-1/2" : atValue,
                   !bubbleEdit && reveal,
                 )}
-                style={vertical ? { bottom: pct(f), left: `calc(50% + ${s.across / 2 + 8}px)` } : { left: pct(f), bottom: `calc(50% + ${s.across / 2 + 8}px)` }}
+                style={vertical ? { left: `calc(50% + ${s.across / 2 + 8}px)` } : { bottom: `calc(50% + ${s.across / 2 + 8}px)` }}
               >
                 {bubbleEdit ? (
                   editor
@@ -510,6 +573,7 @@ export function Fader({
                     {text}
                   </span>
                 )}
+              </span>
               </span>
             )}
           </div>

@@ -7,7 +7,7 @@ import { Avatar, AvatarGroup } from "../../avatar";
 import { Badge, type BadgeTone } from "../../badge";
 import { Button } from "../../button";
 import { Calendar } from "../../calendar/calendar";
-import { localZone } from "../../calendar/calendar-zone";
+import { localZone, todayIn } from "../../calendar/calendar-zone";
 import { SegmentedControl } from "../../segmented-control";
 import { dayKeyIn, dayLabel, daySummary, eventDays, eventsOnDay, filterEvents, formatDuration, initialsOf, statusOf, timeRangeLabel, type AgendaEvent, type AgendaFilter, type AgendaStatus } from "./schedule-utils";
 
@@ -163,14 +163,13 @@ export interface DayAgendaProps {
 export function DayAgenda({ events, value, defaultValue, onValueChange, filter, defaultFilter = "all", onFilterChange, filters = true, onAdd, onEventClick, timeZone, locale = "en-US", hourCycle, empty, className }: DayAgendaProps) {
   const tz = timeZone ?? localZone();
   const [ownDay, setOwnDay] = useState<Date | null>(() => (defaultValue ? new Date(defaultValue.getFullYear(), defaultValue.getMonth(), defaultValue.getDate()) : null));
-  // Without a value or default, the day starts as today, which follows the visitor's clock: it is read after mount so
+  // Without a value or default, the day starts as today in `timeZone`, which follows the clock: it is read after mount so
   // the server render matches, and until then the day pane stays blank.
   useEffect(() => {
     if (ownDay) return;
-    const d = new Date();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- new Date() is read after mount so the server render matches
-    setOwnDay(new Date(d.getFullYear(), d.getMonth(), d.getDate()));
-  }, [ownDay]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock is read after mount so the server render matches
+    setOwnDay(todayIn(tz));
+  }, [ownDay, tz]);
   const day = value ?? ownDay;
   const [ownFilter, setOwnFilter] = useState<AgendaFilter>(defaultFilter);
   const current = filter ?? ownFilter;
@@ -216,6 +215,7 @@ export function DayAgenda({ events, value, defaultValue, onValueChange, filter, 
             mode="single"
             value={day ? { from: day } : null}
             onValueChange={(v) => pickDay(v.from)}
+            timeZone={tz}
             locale={locale}
             className="mx-auto"
             renderDay={(d, s) => (busyDays.has(dayKeyIn(d)) ? <span aria-hidden className={cn("mx-auto block size-1 rounded-full", s.selected ? "bg-primary-foreground" : "bg-muted-foreground")} /> : null)}

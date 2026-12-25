@@ -19,6 +19,22 @@ const meta: ItemMeta = {
       registry: [
         "pagination"
       ],
+    },
+    {
+      title: "Orders that add up",
+      controls: [],
+      registry: [
+        "pagination",
+        "segmented-control"
+      ],
+    },
+    {
+      title: "Back to where you were",
+      controls: [],
+      registry: [
+        "pagination",
+        "button"
+      ],
     }
   ],
   registry: [
@@ -77,7 +93,7 @@ const meta: ItemMeta = {
     "Writes a summary like 21-40 of 243 runs from total and noun, and says No runs when the total is zero.",
     "Adds a Per page Select from pageSizeOptions, which calls onPageSizeChange and returns to page 1.",
     "Switches to a compact Prev, Page 3 of 12, Next row through variant, and below 640px drops the button labels and the sibling pages.",
-    "Disables Previous on the first page and Next on the last, and marks the current page with aria-current page."
+    "Dims Previous on the first page and Next on the last but keeps them focusable, so keyboard focus is not lost at the ends, and marks the current page with aria-current page."
   ],
   states: [
     {
@@ -118,7 +134,15 @@ const meta: ItemMeta = {
       note: "Pairs with it: put Pagination under the table and feed it the table's total."
     }
   ],
-  notes: [],
+  notes: [
+    {
+      title: "Keeping your place",
+      paragraphs: [
+        "When a filter makes the list shorter, set the page back to 1 yourself. When someone opens a row and comes back, show the page that holds the row and move focus to it.",
+        "Hold the height of a full page while there is more than one, so a short last page does not move the buttons."
+      ]
+    }
+  ],
   whenToUse: [
     "Moving through pages of results with a page size choice."
   ],

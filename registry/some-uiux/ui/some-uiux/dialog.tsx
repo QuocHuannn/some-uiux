@@ -76,6 +76,21 @@ export function Dialog({
     if (!open && d.open) d.close();
   }, [open]);
 
+  // Browsers close a dialog on a repeated Escape even when `cancel` is prevented, so the key is taken before that. On
+  // window, after everything inside: a menu or popover that used the key has prevented it by then.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      const d = ref.current;
+      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing || !d) return;
+      if (!(e.target instanceof Element) || e.target.closest("dialog[open]") !== d || d.querySelector(":popover-open")) return;
+      e.preventDefault();
+      onOpenChange(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onOpenChange]);
+
   return (
     <>
     <style href="su-dialog" precedence="default">
@@ -91,12 +106,19 @@ export function Dialog({
         e.preventDefault();
         onOpenChange(false);
       }}
+      // The browser closed it by itself (a <form method="dialog"> inside): open it again before asking, so a question the
+      // app answers with stacks above it; `open` turning false then closes it.
+      onClose={(e) => {
+        if (!open || e.currentTarget.open) return;
+        e.currentTarget.showModal();
+        onOpenChange(false);
+      }}
       onClick={(e) => {
         // Click on the backdrop (the dialog element itself, outside the panel) closes it.
         if (e.target === e.currentTarget) onOpenChange(false);
       }}
       className={cn(
-        "m-auto w-[calc(100%-2rem)] overflow-visible rounded-2xl border bg-popover p-0 text-[13.5px] open:flex open:flex-col text-popover-foreground shadow-[0_24px_64px_-16px_rgb(0_0_0/0.35)]",
+        "m-auto w-[calc(100%-2rem)] overflow-visible rounded-2xl border bg-popover p-0 text-[13.5px] flex-col open:flex text-popover-foreground shadow-[0_24px_64px_-16px_rgb(0_0_0/0.35)]",
         "backdrop:bg-black/40 backdrop:backdrop-blur-[2px]",
         size === "sm" ? "max-w-sm" : size === "lg" ? "max-w-2xl" : "max-w-md",
         sheet && [

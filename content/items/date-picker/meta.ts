@@ -74,6 +74,12 @@ const meta: ItemMeta = {
           description: "Today, Tomorrow, Next Monday, In a week, In a month."
         },
         {
+          name: "today / timeZone",
+          type: "Date / string",
+          default: "the clock / the visitor's zone",
+          description: "Which day counts as today for the mark, typed words (tomorrow, in 3 days), quick picks and sanity checks: the clock in an IANA zone (\"Asia/Tokyo\"), or a day you pass. The value stays a plain local date and time."
+        },
+        {
           name: "locale / weekStartsOn",
           type: "string / number",
           default: "browser / 1",

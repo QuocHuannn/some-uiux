@@ -13,7 +13,7 @@ import { Calendar } from "@/components/ui/some-uiux/calendar/calendar";
 import { Checkbox } from "@/components/ui/some-uiux/checkbox";
 import { EventCalendar, type CalendarView } from "@/components/ui/some-uiux/event-calendar/event-calendar";
 import { ymdOf } from "@/components/ui/some-uiux/event-calendar/event-calendar-utils";
-import { zonedInstant } from "@/components/ui/some-uiux/calendar/calendar-zone";
+import { todayIn, zonedInstant } from "@/components/ui/some-uiux/calendar/calendar-zone";
 import { ToastProvider, useToast } from "@/components/ui/some-uiux/toast";
 import { UserMenu } from "@/components/ui/some-uiux/user-menu";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
@@ -371,6 +371,7 @@ function CalendarApp({ defaultEvents = EVENTS, onEventsChange, onRespond, defaul
                       <Calendar
                         mode="single"
                         value={miniValue}
+                        today={todayIn(tz, now)}
                         onValueChange={(v) => setDate(zonedInstant(tz, v.from.getFullYear(), v.from.getMonth() + 1, v.from.getDate(), 12))}
                       />
                     </div>

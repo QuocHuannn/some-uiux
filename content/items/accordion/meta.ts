@@ -19,6 +19,24 @@ const meta: ItemMeta = {
       registry: [
         "accordion"
       ],
+    },
+    {
+      title: "Delivery and returns",
+      controls: [],
+      registry: [
+        "accordion",
+        "button"
+      ],
+    },
+    {
+      title: "Filters with several open",
+      controls: [],
+      registry: [
+        "accordion",
+        "badge",
+        "button",
+        "checkbox"
+      ],
     }
   ],
   registry: [
@@ -99,7 +117,15 @@ const meta: ItemMeta = {
       note: "Pairs with it: a badge in a trigger shows a count or a status without opening it."
     }
   ],
-  notes: [],
+  notes: [
+    {
+      title: "Controls inside a section",
+      paragraphs: [
+        "AccordionContent clips its content while it opens and closes. When a section holds checkboxes, fields or links at its edge, give it a little padding (className=\"p-1\") so their focus rings are not cut.",
+        "A link elsewhere on the page can open a section: set value yourself, then move focus to that section's trigger."
+      ]
+    }
+  ],
   whenToUse: [
     "Stacks of sections the user opens one or several at a time, such as FAQs or settings groups."
   ],

@@ -326,11 +326,12 @@ export function WaveformScrubber({
     >
       <Waveform data={data} progress={max ? shown / max : 0} progressColor={progressColor} color={color} height="100%" {...bars} />
       {hover !== null && drag === null && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ transform: `translateX(${(hover / (max || 1)) * 100}%)` }}>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0" style={{ left: `${(hover / (max || 1)) * 100}%` }}>
           <div className="absolute inset-y-0 left-0 -ml-px w-px bg-foreground/25" />
         </div>
       )}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ transform: `translateX(${pct}%)` }}>
+      {/* A layer without a width, placed with `left`: one as wide as the track would stick out of the page near the end. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0" style={{ left: `${pct}%` }}>
         <div className="absolute inset-y-0 left-0 -ml-px w-0.5 rounded-full bg-[color:var(--su-accent,var(--primary))]" />
         <div
           className={cn(

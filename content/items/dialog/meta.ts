@@ -19,6 +19,26 @@ const meta: ItemMeta = {
       registry: [
         "dialog"
       ],
+    },
+    {
+      title: "Delete with a reason",
+      controls: [],
+      registry: [
+        "dialog",
+        "alert",
+        "button",
+        "input"
+      ],
+    },
+    {
+      title: "A long form with a draft",
+      controls: [],
+      registry: [
+        "dialog",
+        "button",
+        "input",
+        "select"
+      ],
     }
   ],
   registry: [
@@ -47,6 +67,17 @@ const meta: ItemMeta = {
           type: "\"sm\" | \"md\" | \"lg\"",
           default: "\"md\"",
           description: "Max width."
+        },
+        {
+          name: "sheet",
+          type: "boolean",
+          default: "false",
+          description: "Below 640px, opens as a full-width sheet from the bottom edge."
+        },
+        {
+          name: "className / bodyClassName",
+          type: "string",
+          description: "Classes for the panel, and for the body, where bodyClassName replaces its padding."
         },
         {
           name: "data-autofocus",
@@ -113,7 +144,16 @@ const meta: ItemMeta = {
       note: "Pairs with it: use Alert for a message inline and Dialog when the user must answer."
     }
   ],
-  notes: [],
+  notes: [
+    {
+      title: "Forms",
+      paragraphs: [
+        "The title and the footer stay put and only the body scrolls. Put the form in the body with an id, and give the submit button in the footer form=\"that-id\", so Enter and the button both submit it.",
+        "Escape and a click outside close the dialog. Keep the form's values in the component that opens it, so closing by accident loses nothing, and say that a draft is waiting.",
+        "While a request runs, ignore onOpenChange(false) so the result has a place to appear. If the button that opened the dialog is gone afterwards, move focus to the line that says what happened."
+      ]
+    }
+  ],
   whenToUse: [
     "Focused tasks or confirmations that must be finished or dismissed before going on."
   ],

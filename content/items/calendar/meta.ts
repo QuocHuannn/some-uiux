@@ -38,6 +38,13 @@ const meta: ItemMeta = {
       registry: [
         "calendar"
       ],
+    },
+    {
+      title: "Today in another time zone",
+      controls: [],
+      registry: [
+        "calendar"
+      ],
     }
   ],
   registry: [
@@ -74,6 +81,12 @@ const meta: ItemMeta = {
           description: "Days that can't be picked: struck through and skipped by the mouse, not by the arrow keys."
         },
         {
+          name: "today / timeZone",
+          type: "Date / string",
+          default: "the clock / the visitor's zone",
+          description: "Which day is marked as today. timeZone takes an IANA name (\"Asia/Tokyo\") and follows the clock there; today names the day outright, which also lets the server render it. Dates stay plain calendar days either way. useToday(today, timeZone) gives the same day to your own code (null until mounted)."
+        },
+        {
           name: "renderDay",
           type: "(date, { selected, disabled, today, outside }) => ReactNode",
           description: "Content under the number of each day: dots, a count, a badge. It ignores the pointer, so the day stays one button."
@@ -103,6 +116,7 @@ const meta: ItemMeta = {
     "Lays out one or two months, with fixed six-week rows so the grid never jumps height when you page.",
     "Selects one day, a range or several days, and previews the range under the pointer before you commit it.",
     "Moves by keyboard: arrows, Home, End and Page Up or Down, with Enter or Space to pick, and one tab stop for the grid.",
+    "Marks today by the visitor's clock, by the clock of a time zone you name, or by a day you pass in.",
     "Disables days by a function or by min and max, and keeps paging controlled or uncontrolled as you choose.",
     "Draws a slot under each date for dots and badges, so deploy days or prices show in the grid.",
     "Names weekdays, months and every day through Intl in your locale, with no date library and a Monday or Sunday start."

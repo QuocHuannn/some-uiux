@@ -1,5 +1,5 @@
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/lib/data-grid-features.ts @ce1f2da.
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/lib/data-grid-features.ts @ce1f2da, with the search scroll of @14d0be3.
 import { clamp } from "./data-grid-dom";
 import {
   assignPrototypeAPIs,
@@ -2686,6 +2686,7 @@ const dataGridSearchFeature: TableFeature = {
       setStateSlice(instance, "searchMatchIndex", firstMatch ? 0 : -1);
       if (firstMatch) {
         instance.setFocusedCell(firstMatch.rowId, firstMatch.columnId);
+        instance.scrollToCell(firstMatch.rowId, firstMatch.columnId);
       }
     };
 
@@ -2971,6 +2972,7 @@ function goToSearchMatch(table: DataGridInstance, step: 1 | -1) {
 
   setStateSlice(table, "searchMatchIndex", index);
   table.setFocusedCell(match.rowId, match.columnId);
+  table.scrollToCell(match.rowId, match.columnId);
 }
 
 const EMPTY_CELL_PRESENCE: CellPresence[] = [];

@@ -360,6 +360,7 @@ export function SnoozePicker({
               onValueChange={(r) => setDate({ year: r.from.getFullYear(), month: r.from.getMonth() + 1, day: r.from.getDate() })}
               min={calendarMin}
               max={calendarMax}
+              today={today ? carrier(today) : undefined}
               locale={locale}
               defaultMonth={date ? carrier(date) : undefined}
             />

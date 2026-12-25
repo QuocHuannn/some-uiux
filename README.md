@@ -29,7 +29,7 @@
 **some-uiux is a free UI kit for any site you build with a coding agent, and it goes deepest on the screens AI products need.** Pick a component on the website, or let your agent pick one, run one command, and its source lands in your project, ready to restyle. No package to upgrade, no paywall, no lock-in.
 
 - **Made for coding agents.** Agent skills for Claude Code, Codex and others, every docs page as Markdown listed in `/llms.txt`, and plain shadcn CLI commands an agent can run.
-- **Whole sites.** [72 templates sorted by kind of site](https://someuiux.ventrarocket.vn/templates): restaurants, clinics, portfolios, magazines, conferences, listings, stores, courses, landing pages, dashboards, admin panels, docs sites and AI apps, built from the same components and blocks.
+- **Whole sites.** [88 templates sorted by kind of site](https://someuiux.ventrarocket.vn/templates): restaurants, clinics, guesthouses, weddings, charities, museums, podcasts, portfolios, magazines, conferences, stores, courses, landing pages, dashboards, admin panels, docs sites and AI apps, built from the same components and blocks.
 - **Deepest on AI.** Chat composers, streaming answers, agent plans, run graphs and traces, tool calls, approval queues, coding-agent terminals, voice, evals and model gateways.
 - **Everything in between.** Components, landing and pricing sections, forms, dashboards, charts and maps, WebGL backgrounds and text effects.
 - **Whole journeys.** Flows such as sign up and set up, buy a plan or approve a tool call, with every state and a phone layout.
@@ -48,10 +48,14 @@ Some of the templates, each a working site with its own idea:
   <a href="https://someuiux.ventrarocket.vn/docs/template-property-listings"><img src=".github/assets/template-property-listings.webp" width="49%" alt="Property Listings template: two streets of drawn house fronts whose shutters open on the homes that fit the filters below" /></a>
   <a href="https://someuiux.ventrarocket.vn/docs/template-conference"><img src=".github/assets/template-conference.webp" width="49%" alt="Conference template: the name Open Shed woven in three colours of thread over a two-day programme" /></a>
   <a href="https://someuiux.ventrarocket.vn/docs/template-clinic-booking"><img src=".github/assets/template-clinic-booking.webp" width="49%" alt="Clinic Booking template: a waiting-room bench where every cushion is a twenty-minute appointment and animals sit on the taken ones" /></a>
+  <a href="https://someuiux.ventrarocket.vn/docs/template-guesthouse"><img src=".github/assets/template-guesthouse.webp" width="49%" alt="Guesthouse template: a patchwork quilt as the booking calendar, a strip for each of five rooms and a patch for each free night" /></a>
+  <a href="https://someuiux.ventrarocket.vn/docs/template-museum"><img src=".github/assets/template-museum.webp" width="49%" alt="Museum template: a key cabinet as the calendar, where every key is a day and its teeth are the times to come in" /></a>
+  <a href="https://someuiux.ventrarocket.vn/docs/template-household-budget"><img src=".github/assets/template-household-budget.webp" width="49%" alt="Household Budget template: a sliced loaf with one slice for every day until payday, and 24.20 pounds left for today" /></a>
+  <a href="https://someuiux.ventrarocket.vn/docs/template-fitness-studio"><img src=".github/assets/template-fitness-studio.webp" width="49%" alt="Fitness Studio template: a class as a taped-up paper with tear-off tabs, one tab for each place left" /></a>
 </p>
 
 <p align="center">
-  <a href="https://someuiux.ventrarocket.vn/templates"><b>See all 72 templates</b></a>
+  <a href="https://someuiux.ventrarocket.vn/templates"><b>See all 88 templates</b></a>
 </p>
 
 And the AI side, live on every page:
@@ -71,15 +75,15 @@ And the AI side, live on every page:
 
 | Section | Items | What you get |
 | --- | ---: | --- |
-| [Components](https://someuiux.ventrarocket.vn/docs/group/components) | 372 | Buttons, forms, overlays, navigation, data display, media, feedback, effects and text animation. |
-| [Blocks](https://someuiux.ventrarocket.vn/docs/group/blocks) | 562 | Composed sections for real screens, including the groups below. |
+| [Components](https://someuiux.ventrarocket.vn/docs/group/components) | 395 | Buttons, forms, overlays, navigation, data display, media, feedback, effects and text animation. |
+| [Blocks](https://someuiux.ventrarocket.vn/docs/group/blocks) | 568 | Composed sections for real screens, including the groups below. |
 | ↳ AI and agent UI | 240 | Chat, agent runs and traces, tool calls, approvals and review, coding agents, voice, evals, model gateways, trust and safety, answer cards, usage and billing. |
-| ↳ Charts, analytics and maps | 60 | Chart cards, pivots, funnels, maps and dashboards. |
+| ↳ Charts, analytics and maps | 61 | Chart cards, pivots, funnels, maps and dashboards. |
 | ↳ Backgrounds and shaders | 35 | WebGL shaders, dither fields, gradients and patterns that respect reduced motion. |
-| [Templates](https://someuiux.ventrarocket.vn/templates) | 72 | Everyday websites, landing pages, dashboards and whole apps: admin, AI, mail, commerce, CRM, CMS, docs, learning, projects, agent ops. |
+| [Templates](https://someuiux.ventrarocket.vn/templates) | 88 | Everyday websites, landing pages, dashboards and whole apps: admin, AI, mail, commerce, CRM, CMS, docs, learning, projects, agent ops. |
 | [Flows](https://someuiux.ventrarocket.vn/flows) | 15 | Whole user journeys with every state and a phone layout. |
 
-That is 999 components, blocks and templates (seven, such as Billing Toggle and a few charts, are listed under both Components and Blocks) plus the 15 flows, served as 1,085 registry entries (shared libraries, styles and agent skills included). Counts as of v1.8.0; the [gallery](https://someuiux.ventrarocket.vn/docs/gallery) always has the current ones.
+That is 1,044 components, blocks and templates (seven, such as Billing Toggle and a few charts, are listed under both Components and Blocks) plus the 15 flows, served as 1,130 registry entries (shared libraries, styles and agent skills included). Counts as of v1.9.0; the [gallery](https://someuiux.ventrarocket.vn/docs/gallery) always has the current ones.
 
 <details>
 <summary><b>Features in detail</b></summary>

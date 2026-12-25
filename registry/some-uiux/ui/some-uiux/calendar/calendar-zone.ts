@@ -73,6 +73,15 @@ export function startOfZonedDay(t: Date | number, timeZone: string): Date {
   return zonedInstant(timeZone, w.year, w.month, w.day);
 }
 
+/**
+ * The calendar day it is now in `timeZone` (the device's zone when omitted), as a plain local date at midnight: the kind
+ * of date Calendar and the date pickers take. Read it after mount, not while rendering on the server.
+ */
+export function todayIn(timeZone?: string, now: Date | number = Date.now()): Date {
+  const w = wallTime(now, timeZone ?? localZone());
+  return new Date(w.year, w.month - 1, w.day);
+}
+
 /** "Ho Chi Minh (GMT+7)": the city of the zone id and its offset at `at`. */
 export function zoneLabel(timeZone: string, at: Date = new Date(), locale?: string): string {
   const off = new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: "shortOffset" }).formatToParts(at).find((p) => p.type === "timeZoneName")?.value;

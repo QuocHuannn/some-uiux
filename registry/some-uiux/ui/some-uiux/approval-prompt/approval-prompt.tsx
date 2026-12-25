@@ -1,5 +1,5 @@
 "use client";
-/** @registry name="approval-prompt" type="ui" title="Approval prompt" description="Requests waiting for a human decision with a preview and Approve / Deny." */
+/** @registry name="approval-prompt" type="ui" title="Approval prompt" description="Requests waiting for a human decision with a preview and Approve / Deny, and an optional readback of a shell command in plain words." */
 
 import { useEffect, useState, type ReactNode } from "react";
 import type { Actor, Approval, ApprovalDecision } from "@/lib/some-uiux/types";
@@ -29,6 +29,11 @@ export interface ApprovalPromptProps {
   pressed?: ApprovalDecision;
   /** Replaces the code block under the title: a diff, a cost line, any node. */
   renderDetail?: (approval: Approval) => ReactNode;
+  /**
+   * Goes between the detail and the buttons: what the request means in plain words, a cost, a warning. For a shell command,
+   * `<ShellReadback command={approval.detail} />` from ./shell-readback says what each part of it does.
+   */
+  renderUnderDetail?: (approval: Approval) => ReactNode;
   /** How `detail` reads: "code" (a command, a diff, JSON) in a code block, or "text" (a reason in sentences, such as why a refund) as a paragraph. Default "code". */
   detailAs?: "code" | "text";
   /** The words on the card, for another language or another verb ("Decline" instead of "Deny"). */
@@ -101,7 +106,7 @@ function settleMotion(book: { current: MotionBook | null }, pending: Approval[])
 const TOUCH = "pointer-coarse:h-11 pointer-coarse:px-4";
 
 /** Requests waiting for a human decision, newest first, with Approve / Deny. */
-export function ApprovalPrompt({ run, approvals: approvalsProp, actors: actorsProp, onDecision, onEdit, history = 3, empty = null, live = true, pressed, renderDetail, detailAs = "code", labels: labelsProp, now: nowProp, className }: ApprovalPromptProps) {
+export function ApprovalPrompt({ run, approvals: approvalsProp, actors: actorsProp, onDecision, onEdit, history = 3, empty = null, live = true, pressed, renderDetail, renderUnderDetail, detailAs = "code", labels: labelsProp, now: nowProp, className }: ApprovalPromptProps) {
   const labels = { ...APPROVAL_PROMPT_LABELS, ...labelsProp };
   const snap = useAgentSnapshot(run);
   const approvals = snap?.approvals ?? approvalsProp ?? [];
@@ -221,6 +226,7 @@ export function ApprovalPrompt({ run, approvals: approvalsProp, actors: actorsPr
               ) : (
                 <CodeBlock code={a.detail} label={false} copy={false} wrapToggle={false} defaultWrap maxHeight={192} aria-label={`${a.title}, details`} className="mx-4 mb-3 rounded-lg [&_pre]:py-2.5! [&_pre]:text-[12px]! [&_[data-line]]:px-3!" />
               ))}
+          {renderUnderDetail?.(a)}
           <div className="flex flex-wrap justify-end gap-2 border-t bg-muted/30 px-4 py-2.5">
             <Button variant="secondary" data-pressed={pressed === "denied" || undefined} className={cn(TOUCH, "min-w-[4.5rem] transition-transform duration-(--su-dur-fast) ease-(--su-ease-out) active:scale-[.97] data-[pressed=true]:scale-[.97]")} onClick={() => decide(a, "denied")}>
               {labels.deny}
