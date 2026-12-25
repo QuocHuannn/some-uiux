@@ -2,7 +2,7 @@
 
 import { Chart } from "@/components/ui/some-uiux/chart/chart";
 import { BarList, Delta, formatDay, LoadError, LoadingBlocks, Nothing, Panel, RangeControl, Stat, whole } from "./shared";
-import { KIND_LABEL, numberFmt, percentFmt, PROVIDER_LABEL, type Overview, type Range } from "./types";
+import { itemHref, KIND_LABEL, numberFmt, percentFmt, PROVIDER_LABEL, type Overview, type Range } from "./types";
 import { useAdminData } from "./use-admin-data";
 
 /** The range at a glance: totals against the window before, the funnel, sign-ups and copies per day, sign-ins by method, copies by kind, the most copied items. */
@@ -130,7 +130,7 @@ export function AdminOverview({ range, onRangeChange }: { range: Range; onRangeC
               rows={data.topItems.map((i) => ({
                 key: i.item,
                 label: i.item,
-                href: `/docs/${i.item}`,
+                href: itemHref(i.item),
                 value: i.count,
                 note: (
                   <>

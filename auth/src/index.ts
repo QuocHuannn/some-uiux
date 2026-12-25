@@ -1,10 +1,11 @@
-import { Hono, type MiddlewareHandler } from "hono";
+import { Hono, type Context, type MiddlewareHandler } from "hono";
 import { cors } from "hono/cors";
 import { AUTH_PATHS, getAuth, devOutbox, socialProviders, trustedOrigins } from "./auth";
 import { CONFIRM_FIELDS, CONFIRM_HEADERS, confirmPage } from "./confirm";
 import { adminRoutes } from "./admin";
 import { AUDITED_AUTH_PATHS, auditDetail, auditStatement, type AuditEntry } from "./audit";
 import { parseEvent } from "./events";
+import { clientOf, countable, countHit, parseHit, serveKitFile } from "./hits";
 import { publicEmail } from "./mail";
 
 /** The signed-in user as the API routes see it. */
@@ -132,10 +133,11 @@ function withUser(fresh: boolean): MiddlewareHandler<AppEnv> {
 app.use("/api/events", withUser(false));
 app.use("/api/admin/*", withUser(true));
 
-app.post("/api/events", async (c) => {
-  const user = c.get("user");
-  if (!user) return c.json({ error: "unauthorized" }, 401);
-  // Better Auth checks Origin on its own writes; this route is cookie-authenticated too, so it does the same.
+/**
+ * The text of a small JSON body posted by the site itself, or the answer that refuses it. Better Auth checks Origin on
+ * its own writes; the routes here do the same.
+ */
+async function smallJson(c: Context<AppEnv>): Promise<string | Response> {
   const origin = c.req.header("origin");
   if (!origin || !trustedOrigins(c.env).includes(origin)) return c.json({ error: "forbidden" }, 403);
   if (!c.req.header("content-type")?.toLowerCase().startsWith("application/json")) {
@@ -143,7 +145,14 @@ app.post("/api/events", async (c) => {
   }
   if (Number(c.req.header("content-length") ?? "0") > MAX_EVENT_BYTES) return c.json({ error: "payload_too_large" }, 413);
   const raw = await readLimited(c.req.raw.body, MAX_EVENT_BYTES);
-  if (raw === null) return c.json({ error: "payload_too_large" }, 413);
+  return raw === null ? c.json({ error: "payload_too_large" }, 413) : raw;
+}
+
+app.post("/api/events", async (c) => {
+  const user = c.get("user");
+  if (!user) return c.json({ error: "unauthorized" }, 401);
+  const raw = await smallJson(c);
+  if (typeof raw !== "string") return raw;
 
   const { success } = await c.env.EVENTS_LIMITER.limit({ key: user.id });
   if (!success) return c.json({ error: "rate_limited" }, 429);
@@ -160,6 +169,33 @@ app.post("/api/events", async (c) => {
   await c.env.DB.prepare(`INSERT INTO "events" ("type", "userId", "item", "kind", "createdAt") VALUES (?1, ?2, ?3, ?4, ?5)`)
     .bind(e.type, user.id, e.item ?? null, e.kind ?? null, Date.now())
     .run();
+  return c.body(null, 204);
+});
+
+/** How long after an account was made a visit still counts as its sign-up. */
+const SIGN_UP_MS = 15 * 60_000;
+
+/**
+ * Anonymous daily totals (src/hits.ts). Needs no session and reads none, except for `sign_up`, which only counts for an
+ * account made in the last minutes; the total does not say whose. Crawlers get the same answer and are not counted.
+ */
+app.post("/api/hits", async (c) => {
+  const raw = await smallJson(c);
+  if (typeof raw !== "string") return raw;
+  let body: unknown;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return c.json({ error: "invalid_json" }, 400);
+  }
+  const parsed = parseHit(body);
+  if (!parsed.ok) return c.json({ error: "invalid_hit", detail: parsed.error }, 400);
+  if (clientOf(c.req.header("user-agent") ?? "") === "crawler" || !(await countable(c.env, c.req.raw))) return c.body(null, 204);
+  if (parsed.hit.type === "sign_up") {
+    const session = await getAuth(c.env).api.getSession({ headers: c.req.raw.headers });
+    if (!session || Date.now() - new Date(session.user.createdAt).getTime() > SIGN_UP_MS) return c.body(null, 204);
+  }
+  await countHit(c.env.DB, parsed.hit);
   return c.body(null, 204);
 });
 
@@ -201,7 +237,7 @@ app.get("/api/_dev/outbox", (c) => {
 app.all("/api/*", (c) => c.json({ error: "not_found" }, 404));
 
 export default {
-  fetch: app.fetch,
+  fetch: (request: Request, env: Env, ctx: ExecutionContext) => (new URL(request.url).pathname.startsWith("/api/") ? app.fetch(request, env, ctx) : serveKitFile(request, env, ctx)),
   // Daily cleanup of expired rows only; the admin audit log is kept.
   async scheduled(_controller, env) {
     const now = new Date();

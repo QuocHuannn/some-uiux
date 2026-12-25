@@ -3,6 +3,7 @@
 import { useCallback, type MouseEvent, type ReactNode } from "react";
 import { track, type CopyKind } from "@/lib/auth/client";
 import { getAuthState, sessionReady, useAuth, type AuthStatus } from "@/lib/auth/store";
+import { hit } from "@/lib/hits";
 import { useAuthUi, type AuthUi } from "./auth-provider";
 
 export type { CopyKind } from "@/lib/auth/client";
@@ -40,12 +41,18 @@ export interface CodeGate {
   signIn: () => void;
 }
 
+/** Stops a copy at the sign-in dialog, counted without a name (a reveal has no `meta` and is not counted). */
+function stop(ui: AuthUi, meta: CopyMeta | undefined) {
+  if (meta) hit({ type: "gate_shown", key: meta.item, detail: meta.kind });
+  ui.openSignIn("copy");
+}
+
 /** The synchronous gate decision shared by the hook and <CodeGate>. */
 function decide(ui: AuthUi | null, meta: CopyMeta | undefined): boolean {
   if (!ui) return true;
   const { status, gate } = getAuthState();
   if (status === "signed-out" && gate) {
-    ui.openSignIn("copy");
+    stop(ui, meta);
     return false;
   }
   if (status === "signed-in") {
@@ -71,12 +78,12 @@ export function useCodeGate(meta?: CopyMeta): CodeGate {
       if (!ui) return action();
       let state = getAuthState();
       if (state.status === "idle" || state.status === "loading") state = await sessionReady();
+      const m = override ?? (item && kind ? { item, kind } : undefined);
       if (state.status === "signed-out" && state.gate) {
-        ui.openSignIn("copy");
+        stop(ui, m);
         return undefined;
       }
       const result = await action();
-      const m = override ?? (item && kind ? { item, kind } : undefined);
       if (state.status === "signed-in") {
         if (m) track({ type: "copy_code", item: m.item, kind: m.kind });
         ui.afterCopy();

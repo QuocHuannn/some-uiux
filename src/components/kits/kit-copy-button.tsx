@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useCodeGate } from "@/components/auth/code-gate";
+import { useCodeGate, type CopyMeta } from "@/components/auth/code-gate";
 import { CopyGlyph } from "@/components/landing/icons";
 import { FOCUS } from "@/components/docs/gallery-controls";
 import { copyPending } from "@/lib/handoff";
@@ -16,9 +16,10 @@ const LOOKS = {
 /**
  * Copies a kit's prompt or command, for signed-in readers once the site's sign-in is on. `from`: the address of the text,
  * fetched on the click, instead of the text itself. `of` names the kit for screen readers where several buttons are alike.
+ * `item` and `kind` say what is counted: `kit-<id>`, or `kits` for the prompt that lets the agent choose.
  */
-export function KitCopyButton({ text, from, label, of, look = "quiet", className }: { text?: string; from?: string; label: string; of?: string; look?: keyof typeof LOOKS; className?: string }) {
-  const { run } = useCodeGate();
+export function KitCopyButton({ item, kind, text, from, label, of, look = "quiet", className }: CopyMeta & { text?: string; from?: string; label: string; of?: string; look?: keyof typeof LOOKS; className?: string }) {
+  const { run } = useCodeGate({ item, kind });
   const [said, setSaid] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -32,8 +33,7 @@ export function KitCopyButton({ text, from, label, of, look = "quiet", className
     if (!res.ok) throw new Error(String(res.status));
     return res.text();
   };
-  // No `meta`: copies of kits are not counted yet (phase 4 of the style kits adds the kinds). Signed out with sign-in on,
-  // `run` opens the dialog instead and nothing is said here.
+  // Signed out with sign-in on, `run` opens the dialog instead and nothing is said here.
   const onClick = () =>
     void run(async () => {
       await (text === undefined ? copyPending(read(), writeClipboard) : writeClipboard(text));

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AuthProvider } from "@/components/auth/auth-provider";
+import { VisitTrail } from "@/components/site/visits";
 import { SITE_NAME, SITE_URL, SOCIAL_IMAGE } from "@/lib/site";
 import "./globals.css";
 
@@ -30,6 +31,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
         {/* Sign-in dialog and star prompt for the copy gate; inert when NEXT_PUBLIC_AUTH_URL is unset. */}
         <AuthProvider>{children}</AuthProvider>
+        {/* Anonymous daily totals (src/lib/hits.ts); inert on the same terms. */}
+        <VisitTrail />
       </body>
     </html>
   );

@@ -6,6 +6,8 @@ import { dailyMailCap, publicEmail, smtpConfigured } from "./mail";
 import { csvCell, maskIp } from "./util";
 
 const DAY_MS = 86_400_000;
+/** Style kits share the copy events with the items; these tell them apart. */
+const IS_KIT = (column: string) => `(${column} = 'kits' OR ${column} LIKE 'kit-%')`;
 const EVENT_TYPES = ["sign_in", "copy_code", "star_prompt_shown", "star_prompt_clicked"];
 
 /** Last-seen time in ms: the later of the newest session refresh (ISO text) and the newest event (ms). */
@@ -170,7 +172,118 @@ adminRoutes.get("/overview", async (c) => {
   });
 });
 
-/** Per-item copy analytics for the range: every copied item, most copied first, with a per-day series. */
+interface HitRow {
+  day: string;
+  type: string;
+  key: string;
+  detail: string;
+  n: number;
+}
+
+/** One kit's totals for a range. */
+interface KitUsage {
+  id: string;
+  views: number;
+  from: Record<string, number>;
+  prompts: number;
+  commands: number;
+  people: number;
+  stopped: number;
+  /** Downloads as `<file>:<who>`, e.g. `install:tool`. */
+  fetches: Record<string, number>;
+  shares: number;
+  reports: number;
+  perDay: number[];
+}
+
+/**
+ * How the style kits are used, from the anonymous totals (src/hits.ts) and the copy events: visits and where they came
+ * from, copies and the ones that stopped at the sign-in, downloads by tools and agents, and the same rate for single
+ * items to compare with. The site does not count its admins' visits, so their copies are left out too. Everything
+ * starts on the first counted day (`since`): copies are older than visits.
+ */
+adminRoutes.get("/kits", async (c) => {
+  const span = rangeDays(c.req.query("days"));
+  const days = dayRange(span);
+  const db = c.env.DB;
+  const first = await db.prepare(`SELECT min("day") AS day FROM "hits"`).first<{ day: string | null }>();
+  const since = first?.day ?? null;
+  const from = since && since > days[0] ? since : days[0];
+  const fromIso = `${from}T00:00:00.000Z`;
+  const copied = `"type" = 'copy_code' AND "createdAt" >= ?1 AND "userId" NOT IN (SELECT "id" FROM "user" WHERE "role" LIKE '%admin%')`;
+  const [hits, items, copies, people, itemCopies, newUsers] = await db.batch([
+    db.prepare(`SELECT "day", "type", "key", "detail", "n" FROM "hits" WHERE "day" >= ?1 AND "type" NOT IN ('item_view', 'item_command') AND ("type" <> 'gate_shown' OR ${IS_KIT(`"key"`)})`).bind(from),
+    db.prepare(
+      `SELECT coalesce(sum(CASE WHEN "type" = 'item_view' THEN "n" END), 0) AS views, coalesce(sum(CASE WHEN "type" <> 'item_view' AND NOT ${IS_KIT(`"key"`)} THEN "n" END), 0) AS taken
+       FROM "hits" WHERE "day" >= ?1 AND "type" IN ('item_view', 'item_command', 'gate_shown')`,
+    ).bind(from),
+    db.prepare(`SELECT "item", "kind", count(*) AS n FROM "events" WHERE ${copied} AND ${IS_KIT(`"item"`)} GROUP BY "item", "kind"`).bind(Date.parse(fromIso)),
+    db.prepare(`SELECT "item", count(DISTINCT "userId") AS n FROM "events" WHERE ${copied} AND ${IS_KIT(`"item"`)} GROUP BY "item"`).bind(Date.parse(fromIso)),
+    db.prepare(`SELECT count(*) AS n FROM "events" WHERE ${copied} AND NOT ${IS_KIT(`"item"`)}`).bind(Date.parse(fromIso)),
+    db.prepare(`SELECT count(*) AS n FROM "user" WHERE "createdAt" >= ?1 AND coalesce("role", '') NOT LIKE '%admin%'`).bind(fromIso),
+  ]);
+
+  const dayIndex = new Map(days.map((d, i) => [d, i]));
+  const add = (into: Record<string, number>, name: string, n: number) => (into[name] = (into[name] ?? 0) + n);
+  const kits = new Map<string, KitUsage>();
+  const kit = (id: string) => {
+    let k = kits.get(id);
+    if (!k) {
+      k = { id, views: 0, from: {}, prompts: 0, commands: 0, people: 0, stopped: 0, fetches: {}, shares: 0, reports: 0, perDay: new Array<number>(span).fill(0) };
+      kits.set(id, k);
+    }
+    return k;
+  };
+  const start = { views: 0, picks: 0, from: {} as Record<string, number>, perDay: new Array<number>(span).fill(0) };
+  const votes: Record<string, number> = {};
+  const signUps: Record<string, number> = {};
+  for (const h of hits.results as unknown as HitRow[]) {
+    const i = dayIndex.get(h.day);
+    if (h.type === "start_view") {
+      start.views += h.n;
+      add(start.from, h.detail, h.n);
+      if (i !== undefined) start.perDay[i] += h.n;
+    } else if (h.type === "start_pick") start.picks += h.n;
+    else if (h.type === "sign_up") add(signUps, h.detail, h.n);
+    else if (h.type === "kit_vote") add(votes, `${h.key}:${h.detail}`, h.n);
+    else {
+      const k = kit(h.key);
+      if (h.type === "kit_view") {
+        k.views += h.n;
+        add(k.from, h.detail, h.n);
+        if (i !== undefined) k.perDay[i] += h.n;
+      } else if (h.type === "gate_shown") k.stopped += h.n;
+      else if (h.type === "kit_fetch") add(k.fetches, h.detail, h.n);
+      else if (h.type === "kit_share") k.shares += h.n;
+      else if (h.type === "kit_report") k.reports += h.n;
+    }
+  }
+  for (const r of copies.results as { item: string; kind: string; n: number }[]) kit(r.item)[r.kind === "kit_command" ? "commands" : "prompts"] += r.n;
+  for (const r of people.results as { item: string; n: number }[]) kit(r.item).people = r.n;
+  const list = [...kits.values()].sort((a, b) => b.views - a.views || a.id.localeCompare(b.id));
+  const item = items.results[0] as { views: number; taken: number };
+  // "kits", the prompt that lets an agent choose, is taken on the list page and has no page of its own to be opened.
+  const own = list.filter((k) => k.id !== "kits");
+  return c.json({
+    days: span,
+    since,
+    /** The last day of every `perDay` (today, UTC). */
+    until: days[span - 1],
+    start,
+    kits: list,
+    compare: {
+      kits: { views: own.reduce((n, k) => n + k.views, 0), taken: own.reduce((n, k) => n + k.prompts + k.commands + k.stopped, 0) },
+      items: { views: item.views, taken: item.taken + (itemCopies.results[0] as { n: number }).n },
+    },
+    signUps: { total: (newUsers.results[0] as { n: number }).n, from: signUps },
+    /** "I need this" by `<kit or type>:<what>`, most wanted first. */
+    votes: Object.entries(votes)
+      .map(([what, n]) => ({ what, n }))
+      .sort((a, b) => b.n - a.n || a.what.localeCompare(b.what)),
+  });
+});
+
+/** Per-item copy analytics for the range: every copied item, most copied first, with a per-day series. Kits have their own. */
 adminRoutes.get("/items", async (c) => {
   const span = rangeDays(c.req.query("days"));
   const days = dayRange(span);
@@ -179,7 +292,7 @@ adminRoutes.get("/items", async (c) => {
   const [items, kinds, perDay] = await db.batch([
     db.prepare(
       `SELECT "item", count(*) AS copies, count(DISTINCT "userId") AS users, max("createdAt") AS lastCopied FROM "events"
-       WHERE "type" = 'copy_code' AND "item" IS NOT NULL AND "createdAt" >= ?1 GROUP BY "item" ORDER BY copies DESC, "item"`,
+       WHERE "type" = 'copy_code' AND "item" IS NOT NULL AND NOT ${IS_KIT(`"item"`)} AND "createdAt" >= ?1 GROUP BY "item" ORDER BY copies DESC, "item"`,
     ).bind(sinceMs),
     db.prepare(
       `SELECT "item", "kind", count(*) AS count FROM "events"
@@ -406,6 +519,7 @@ adminRoutes.get("/system", async (c) => {
               (SELECT count(*) FROM "session") AS sessions,
               (SELECT count(*) FROM "account") AS accounts,
               (SELECT count(*) FROM "events") AS events,
+              (SELECT count(*) FROM "hits") AS hits,
               (SELECT count(*) FROM "verification") AS verifications,
               (SELECT count(*) FROM "rate_limit") AS rateLimits,
               (SELECT count(*) FROM "admin_audit") AS audit`,
@@ -433,6 +547,7 @@ adminRoutes.get("/system", async (c) => {
       sessions: n.sessions,
       accounts: n.accounts,
       events: n.events,
+      hits: n.hits,
       verifications: n.verifications,
       rateLimits: n.rateLimits,
       audit: n.audit,

@@ -6,6 +6,8 @@ import { REPO_URL } from "./site";
 /** Every kit on one page; the menus lead here. */
 export const START_HREF = "/start";
 export const kitPath = (id: string) => `/kits/${id}`;
+/** Its registry item, which is also its name in the counts. */
+export const kitItem = (id: string) => `kit-${id}`;
 export const kitTypePath = (type: string) => `/kits/for/${type}`;
 /** The kit as Markdown, and its agent prompt: static files (src/app/kits/md/[file]/route.ts). */
 export const kitMarkdownPath = (id: string) => `/kits/md/${id}.md`;

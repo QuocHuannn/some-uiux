@@ -12,9 +12,12 @@ It is a separate package with its own dependencies. The site talks to it with pl
 | `GET /api/auth/providers` | Live sign-in methods, e.g. `{"social":["github"],"magicLink":true,"adminEmail":true}`. A social provider appears once both its client id and secret are set; `magicLink` is true only when email reaches every reader (SMTP secrets set, or `EMAIL_ANY_RECIPIENT=1`). **The site enforces the copy gate only while `social` is non-empty or `magicLink` is true**, so adding credentials turns the gate on without a site rebuild. `adminEmail`: `ADMIN_EMAILS` addresses can always get a link. |
 | `/api/auth/*` | Better Auth, only these endpoints (anything else is 404 before Better Auth runs): `sign-in/social`, `callback/{github,google}`, `sign-in/magic-link`, `magic-link/verify`, `get-session`, `sign-out`, `delete-user`, `error`, and the admin plugin's `admin/{list-users,ban-user,unban-user,revoke-user-sessions,remove-user,set-role}` |
 | `GET/POST /api/sign-in/confirm` | Where the emailed link lands: a page with one button (GET) that posts the token (POST, same-origin only). Opening the link alone, as mail scanners do, signs nobody in and does not use the token up. |
-| `POST /api/events` | Signed in, same origin, JSON ≤ 1 KB (read with a byte limit), 60 a minute per user. Body: `{"type":"copy_code","item":"dot-ripple","kind":"source"}` (kinds: `source`, `example`, `file`, `prompt`, `markdown`, `ai_handoff`), `{"type":"star_prompt_shown"}` or `{"type":"star_prompt_clicked"}`. `sign_in` events are written by the server. |
+| `POST /api/events` | Signed in, same origin, JSON ≤ 1 KB (read with a byte limit), 60 a minute per user. Body: `{"type":"copy_code","item":"dot-ripple","kind":"source"}` (kinds: `source`, `example`, `file`, `prompt`, `markdown`, `ai_handoff`, and for a style kit, item `kit-<id>`, `kit_prompt`, `kit_command`), `{"type":"star_prompt_shown"}` or `{"type":"star_prompt_clicked"}`. `sign_in` events are written by the server. |
+| `POST /api/hits` | Anonymous daily totals, no session needed: same origin, JSON ≤ 1 KB, 60 a minute per address. Body `{"type":"kit_view","key":"kit-night-glow","detail":"start"}`; the types and what each carries are the list in `src/hits.ts`. Answers 204 also when it does not count: crawlers, a browser sending `Sec-GPC: 1`, an address past its limit. |
+| `/r/kit-*`, `/kits.json`, `/kits/md/*` | The style kits' files: the origin's answer, unchanged, and one `kit_fetch` counted after it is sent, by file and by who asked (`tool`, `agent`, `browser`, `crawler`). |
 | `GET /api/admin/overview?days=7\|30\|90` | Totals for the range (default 30) with the preceding window's counts, returning users, copies by kind, funnel (distinct users per event type), new users and copies per day, sign-ins by method, top items, star prompt conversion |
 | `GET /api/admin/items?days=7\|30\|90` | Every copied item, most copied first: copies, distinct users, last copy, kinds and a per-day series |
+| `GET /api/admin/kits?days=7\|30\|90` | Style kits: visits and where they came from, copies, copies that stopped at the sign-in, downloads, shares, votes, sign-ups by page, and the copy rate of kits against single items. Without the admins' own copies |
 | `GET /api/admin/users?q=&sort=created\|lastSeen\|copies\|email\|name&dir=asc\|desc&limit=&offset=` | Users with providers, copies and last seen |
 | `GET /api/admin/users/:id` | One user: profile with ban expiry, stats, live sessions (addresses masked to `a.b.c.x` / first three IPv6 groups, the caller's own marked `current`), top 10 items, newest 50 events |
 | `DELETE /api/admin/sessions/:id` | Signs one session out; same origin only, never the caller's own (409 `own_session`) |
@@ -22,6 +25,8 @@ It is a separate package with its own dependencies. The site talks to it with pl
 | `GET /api/admin/audit?before=&limit=` | Admin audit log, newest first: role changes, bans, unbans, session revokes, removals, exports |
 | `GET /api/admin/system` | Mail sent today against the daily cap, sign-in methods, live sessions, table sizes, admins (configured / signed up), non-secret config |
 | `GET /api/admin/export?table=users\|events` | CSV download |
+
+**Anonymous totals.** `hits` holds one number per day, type, key and detail, and nothing about who was counted. The address of a request only goes to the rate limiter, as a salted hash. A day holds at most 5,000 rows. To stop counting downloads, remove the three kit routes from `wrangler.jsonc` and deploy: the static site answers them again.
 
 **Audit.** Better Auth's `admin/{set-role,ban-user,unban-user,revoke-user-sessions,remove-user}` and the Worker's own session revoke and CSV export are written to `admin_audit` after they succeed, with the actor and target emails copied in, so entries outlive the accounts they name. The daily cron never deletes them.
 
@@ -73,7 +78,7 @@ After upgrading `better-auth` or adding a plugin, `npm run schema:print` prints 
 
 - `src/index.ts` routes, path allow-list, confirm page, events, CORS for local dev, cron
 - `src/auth.ts` Better Auth options: providers, linking, magic link, admin role, profile limits, hooks, mail caps
-- `src/admin.ts` admin API and CSV export · `src/audit.ts` admin audit entries · `src/events.ts` event validation
+- `src/admin.ts` admin API and CSV export · `src/audit.ts` admin audit entries · `src/events.ts` event validation · `src/hits.ts` anonymous totals and the kit files
 - `src/mail.ts` SMTP (`worker-mailer` over Workers TCP sockets) or Cloudflare Email Service · `src/email.ts` sign-in email · `src/confirm.ts` confirm page
 - `src/rate-limit.ts` limiter storage (D1 for sign-in paths, the binding elsewhere) and daily mail caps
 - `migrations/` D1 schema · `test/` Worker tests · `scripts/` OAuth and SMTP secrets, local smoke test, schema printer

@@ -8,7 +8,7 @@ import { Button, buttonClass } from "@/components/ui/some-uiux/button";
 import { DataTable, type DataColumn } from "@/components/ui/some-uiux/data-table/data-table";
 import { Select } from "@/components/ui/some-uiux/select";
 import { adminExportUrl, adminGet } from "@/lib/auth/client";
-import { EVENT_LABEL, formatTime, PROVIDER_LABEL, type AdminEvent, type EventType } from "./types";
+import { EVENT_LABEL, formatTime, itemHref, PROVIDER_LABEL, type AdminEvent, type EventType } from "./types";
 import { useAdminData } from "./use-admin-data";
 
 const PAGE = 200;
@@ -80,7 +80,7 @@ export function AdminEvents({ user, onUserChange }: { user: { id: string; email:
       cell: (e) =>
         e.type === "copy_code" ? (
           <span>
-            <a href={`/docs/${e.item}`} className="font-medium hover:underline">
+            <a href={itemHref(e.item ?? "")} className="font-medium hover:underline">
               {e.item}
             </a>
             <span className="text-muted-foreground"> · {e.kind}</span>

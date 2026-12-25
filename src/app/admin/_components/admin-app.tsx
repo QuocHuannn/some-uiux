@@ -12,6 +12,7 @@ import { isAdmin, refreshSession, useAuth } from "@/lib/auth/store";
 import { AdminAudit } from "./admin-audit";
 import { AdminEvents } from "./admin-events";
 import { AdminItems } from "./admin-items";
+import { AdminKits } from "./admin-kits";
 import { AdminOverview } from "./admin-overview";
 import { AdminRepo } from "./admin-repo";
 import { AdminSystem } from "./admin-system";
@@ -89,6 +90,7 @@ const TABS = [
   { id: "overview", label: "Overview" },
   { id: "users", label: "Users" },
   { id: "items", label: "Items" },
+  { id: "kits", label: "Kits" },
   { id: "repo", label: "Repo" },
   { id: "events", label: "Events" },
   { id: "audit", label: "Audit" },
@@ -146,6 +148,9 @@ function Dashboard({ selfId }: { selfId: string }) {
       </TabsContent>
       <TabsContent value="items" className="pt-6">
         <AdminItems range={range} onRangeChange={setRange} />
+      </TabsContent>
+      <TabsContent value="kits" className="pt-6">
+        <AdminKits range={range} onRangeChange={setRange} />
       </TabsContent>
       <TabsContent value="repo" className="pt-6">
         <AdminRepo />

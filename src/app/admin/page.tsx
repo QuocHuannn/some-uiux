@@ -9,7 +9,7 @@ export default function AdminPage() {
       <header className="mb-8 flex flex-col gap-2">
         <p className="font-mono text-[11px] tracking-[0.1em] text-muted-foreground uppercase">some-uiux</p>
         <h1 className="text-[clamp(1.9rem,4vw,2.6rem)] leading-none font-semibold tracking-[-0.035em]">Admin</h1>
-        <p className="max-w-[60ch] text-[14.5px] leading-6 text-muted-foreground">Sign-ups, copies and the star prompt, plus the people behind them.</p>
+        <p className="max-w-[60ch] text-[14.5px] leading-6 text-muted-foreground">Sign-ups, copies, style kits and the star prompt, plus the people behind them.</p>
       </header>
       <AdminApp />
     </div>

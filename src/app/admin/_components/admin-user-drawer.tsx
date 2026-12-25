@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/some-uiux/skeleton";
 import { useToast } from "@/components/ui/some-uiux/toast";
 import { adminDelete } from "@/lib/auth/client";
 import { Nothing } from "./shared";
-import { EVENT_LABEL, formatDate, formatTime, KIND_LABEL, numberFmt, PROVIDER_LABEL, type AdminEvent, type AdminSession, type UserDetail } from "./types";
+import { EVENT_LABEL, formatDate, formatTime, itemHref, KIND_LABEL, numberFmt, PROVIDER_LABEL, type AdminEvent, type AdminSession, type UserDetail } from "./types";
 import type { UserActions } from "./user-actions";
 
 function eventText(e: AdminEvent): ReactNode {
@@ -19,7 +19,7 @@ function eventText(e: AdminEvent): ReactNode {
     return (
       <>
         Copied{" "}
-        <a href={`/docs/${e.item}`} className="font-medium hover:underline">
+        <a href={itemHref(e.item ?? "")} className="font-medium hover:underline">
           {e.item}
         </a>
         {e.kind && <span className="text-muted-foreground"> · {KIND_LABEL[e.kind] ?? e.kind}</span>}
@@ -216,7 +216,7 @@ export function UserDrawer({ open, onClose, data, error, reload, selfId, actions
             <ol className="flex flex-col gap-1 text-[13px]">
               {data.topItems.map((i) => (
                 <li key={i.item} className="flex items-center justify-between gap-3">
-                  <a href={`/docs/${i.item}`} className="min-w-0 truncate font-medium hover:underline">
+                  <a href={itemHref(i.item)} className="min-w-0 truncate font-medium hover:underline">
                     {i.item}
                   </a>
                   <span className="shrink-0 text-muted-foreground tabular-nums">

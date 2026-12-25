@@ -1,6 +1,8 @@
 /** Responses of the auth Worker's admin API (auth/src/admin.ts). */
 
 import type { CopyKind } from "@/lib/auth/client";
+import type { HitSource } from "@/lib/hits";
+import { kitPath, START_HREF } from "@/lib/kit-paths";
 
 export type { CopyKind };
 
@@ -75,6 +77,38 @@ export interface ItemStat {
   perDay: number[];
 }
 
+/** GET /kits: how the style kits are used, from the anonymous totals and the copy events. */
+export interface KitsReport {
+  days: number;
+  /** The first counted day, or null while nothing has been. */
+  since: string | null;
+  /** The last day of every `perDay` (today, UTC). */
+  until: string;
+  start: { views: number; /** Visits that went on to open a kit. */ picks: number; from: Partial<Record<HitSource, number>>; perDay: number[] };
+  /** `kits` stands for the prompt that lets the agent choose. */
+  kits: KitUsage[];
+  /** `taken`: copies, also those that stopped at the sign-in. */
+  compare: Record<"kits" | "items", { views: number; taken: number }>;
+  signUps: { total: number; from: Partial<Record<HitSource, number>> };
+  votes: { /** `<kit or type>:<what>` */ what: string; n: number }[];
+}
+
+export interface KitUsage {
+  id: string;
+  views: number;
+  from: Partial<Record<HitSource, number>>;
+  prompts: number;
+  commands: number;
+  people: number;
+  stopped: number;
+  /** Downloads as `<file>:<who>`, e.g. `install:tool`. */
+  fetches: Record<string, number>;
+  shares: number;
+  reports: number;
+  /** Visits, one count per day, oldest first, `days` long. */
+  perDay: number[];
+}
+
 export interface AdminSession {
   id: string;
   createdAt: string;
@@ -117,7 +151,7 @@ export interface SystemReport {
   mail: { sentToday: number; cap: number; day: string };
   providers: { social: string[]; magicLink: boolean };
   sessions: { active: number; users: number };
-  tables: { users: number; sessions: number; accounts: number; events: number; verifications: number; rateLimits: number; audit: number };
+  tables: { users: number; sessions: number; accounts: number; events: number; hits: number; verifications: number; rateLimits: number; audit: number };
   admins: { email: string; configured: boolean; hasAccount: boolean }[];
   config: { siteUrl: string; replyTo: string | null; mailTransport: "smtp" | "cloudflare" | "none"; smtpHost: string | null };
 }
@@ -129,7 +163,15 @@ export const KIND_LABEL: Record<string, string> = {
   prompt: "Agent prompt",
   markdown: "Markdown",
   ai_handoff: "AI handoff",
+  kit_prompt: "Kit prompt",
+  kit_command: "Kit command",
 };
+
+/** The page of something copied: an item's, or a style kit's (`kit-<id>`; `kits`: the list of them). */
+export function itemHref(item: string): string {
+  if (item === "kits") return START_HREF;
+  return item.startsWith("kit-") ? kitPath(item.slice(4)) : `/docs/${item}`;
+}
 
 export const EVENT_LABEL: Record<EventType, string> = {
   sign_in: "Sign-in",

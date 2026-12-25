@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { FOCUS } from "@/components/docs/gallery-controls";
+import { hit } from "@/lib/hits";
+import { kitItem } from "@/lib/kit-paths";
 import { writeClipboard } from "@/lib/some-uiux/utils";
 import { cn } from "@/lib/utils";
 
 /** Shares the page as it is now, choices included: the phone's own sheet on a touch screen, else a copied link. */
-export function KitShare({ name }: { name: string }) {
+export function KitShare({ id, name }: { id: string; name: string }) {
   const [said, setSaid] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -14,11 +16,17 @@ export function KitShare({ name }: { name: string }) {
     const url = window.location.href;
     if (typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches) {
       // Rejects when the sheet is closed without a choice.
-      await navigator.share({ title: `${name}, a some-uiux style kit`, url }).catch(() => {});
+      await navigator.share({ title: `${name}, a some-uiux style kit`, url }).then(
+        () => hit({ type: "kit_share", key: kitItem(id) }),
+        () => {},
+      );
       return;
     }
     const done = await writeClipboard(url).then(
-      () => "Link copied",
+      () => {
+        hit({ type: "kit_share", key: kitItem(id) });
+        return "Link copied";
+      },
       () => "Could not copy",
     );
     setSaid(done);

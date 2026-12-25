@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { useCodeGate } from "@/components/auth/code-gate";
 import { ChoiceGroup, FOCUS } from "@/components/docs/gallery-controls";
 import type { KitMode } from "@/content/kits";
-import { kitPromptPath } from "@/lib/kit-paths";
+import { kitItem, kitPromptPath } from "@/lib/kit-paths";
 import { cn } from "@/lib/utils";
 import { KitCopyButton } from "./kit-copy-button";
 import { KitPreview } from "./kit-preview";
@@ -70,7 +70,7 @@ export function KitBench({ id, name, screens, modes, themes, extras, use, childr
                   It installs the kit, asks for your content and compares the result with the checked pictures.
                   {added && " Your changes are in it."}
                 </p>
-                <KitCopyButton text={added ? `${use.prompt}\n${added}` : use.prompt} label="Copy prompt" look="primary" className="w-full" />
+                <KitCopyButton item={kitItem(id)} kind="kit_prompt" text={added ? `${use.prompt}\n${added}` : use.prompt} label="Copy prompt" look="primary" className="w-full" />
                 <a href={kitPromptPath(id)} className={cn("rounded-sm text-[12.5px] leading-snug wrap-anywhere text-muted-foreground underline underline-offset-4 hover:text-foreground", FOCUS)}>
                   {use.promptUrl}
                 </a>
@@ -90,7 +90,7 @@ export function KitBench({ id, name, screens, modes, themes, extras, use, childr
                 />
                 <div className="flex items-start gap-2 rounded-xl border bg-background p-2 pl-3">
                   <code className="min-w-0 flex-1 py-1 font-mono text-[12.5px] leading-5 wrap-anywhere">{use.install[target]}</code>
-                  <KitCopyButton text={use.install[target]} label="Copy" of="the install command" />
+                  <KitCopyButton item={kitItem(id)} kind="kit_command" text={use.install[target]} label="Copy" of="the install command" />
                 </div>
                 <p className={NOTE}>
                   {target === "newProject" ? "One command in Next.js or Vite with shadcn/ui set up. It adds the pages, items, colours and fonts, and replaces the project's theme." : "Adds the pages and items only. Your colours and fonts stay, so it will look different from the pictures."}

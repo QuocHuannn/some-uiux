@@ -1,5 +1,6 @@
 // Auth + tracking API for https://someuiux.ventrarocket.vn. The static site is served by the tunnel origin;
-// this Worker only takes /api/* on the same host, so session cookies stay first-party (HttpOnly, Secure, SameSite=Lax).
+// this Worker takes /api/* on the same host, so session cookies stay first-party (HttpOnly, Secure, SameSite=Lax), and
+// the style kits' files, which it passes on from the origin unchanged and counts (src/hits.ts).
 // Secrets (wrangler secret put): BETTER_AUTH_SECRET, ADMIN_EMAILS (comma-separated), and optionally
 // GITHUB_CLIENT_ID/_SECRET, GOOGLE_CLIENT_ID/_SECRET, SMTP_HOST/_PORT/_USER/_PASS/_FROM.
 {
@@ -10,7 +11,12 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
   "preview_urls": false,
-  "routes": [{ "pattern": "someuiux.ventrarocket.vn/api/*", "zone_name": "ventrarocket.vn" }],
+  "routes": [
+    { "pattern": "someuiux.ventrarocket.vn/api/*", "zone_name": "ventrarocket.vn" },
+    { "pattern": "someuiux.ventrarocket.vn/r/kit-*", "zone_name": "ventrarocket.vn" },
+    { "pattern": "someuiux.ventrarocket.vn/kits.json", "zone_name": "ventrarocket.vn" },
+    { "pattern": "someuiux.ventrarocket.vn/kits/md/*", "zone_name": "ventrarocket.vn" }
+  ],
   "observability": { "enabled": true },
   "d1_databases": [
     {

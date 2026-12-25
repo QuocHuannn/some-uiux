@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { FOCUS } from "@/components/landing/section";
 import { NextLink } from "@/components/docs/next-link";
+import { CountVisit } from "@/components/site/visits";
+import { slugify } from "@/components/ui/some-uiux/blocks/docs/docs-utils";
 import { PAGES } from "@/content/index.generated";
 import type { Kit } from "@/content/kits";
 import { kitInstall, kitPrompt, labelText } from "@/lib/kit-markdown";
-import { kitPicturePath, kitPromptPath, kitTypePath, START_HREF } from "@/lib/kit-paths";
+import { kitItem, kitPicturePath, kitPromptPath, kitTypePath, START_HREF } from "@/lib/kit-paths";
 import { cardOf, FAMILY_NAMES, fontsOf, hasDemoPictures, labelOf, shotsOf, signatureOf, signedKits, signedOn, SITE_TYPES, slotName, themeOf } from "@/lib/kits";
 import { REPO_URL, SITE_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -12,6 +14,7 @@ import { KitBench } from "./kit-bench";
 import { KitCard } from "./kit-card";
 import { KitLabel } from "./kit-label";
 import { KitShare } from "./kit-share";
+import { NeedThis } from "./need-this";
 
 /** Who signs, by the name in the lock (SIGNERS in scripts/kits-sign.mjs). */
 const SIGNERS: Record<string, string> = { huan: "Huân, the maintainer," };
@@ -40,6 +43,7 @@ export function KitPage({ kit }: { kit: Kit }) {
   const extras = kit.screens.flatMap((s) => s.sections.filter((x) => x.optional).map((x) => ({ slug: x.pick, title: title(x.pick), why: x.why })));
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-5 pt-8 pb-24 sm:pt-10 lg:px-10">
+      <CountVisit type="kit_view" id={kitItem(kit.id)} />
       <header className="flex flex-col gap-3">
         <nav aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-x-2 text-[13.5px] text-muted-foreground">
@@ -61,7 +65,7 @@ export function KitPage({ kit }: { kit: Kit }) {
             <h1 className="text-[34px] leading-[1.1] font-semibold tracking-[-0.035em] text-balance sm:text-[42px]">{kit.name}</h1>
             <p className="max-w-[62ch] text-[15.5px] leading-relaxed text-pretty text-muted-foreground">{kit.tagline}</p>
           </div>
-          <KitShare name={kit.name} />
+          <KitShare id={kit.id} name={kit.name} />
         </div>
         <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13.5px] text-muted-foreground">
           <KitLabel label={labelOf(kit)} />
@@ -124,14 +128,16 @@ export function KitPage({ kit }: { kit: Kit }) {
 
         {kit.gaps && kit.gaps.length > 0 && (
           <Part id="not-yet" heading="Not in this kit yet">
-            {/* Each line gets its "I need this" here once anonymous counting is on (phase 4, `kit_vote`). */}
-            <ul className="list-disc space-y-1 pl-5 text-[14.5px] leading-relaxed text-muted-foreground marker:text-muted-foreground/50">
+            <ul className="divide-y rounded-xl border bg-card text-[14.5px] leading-relaxed text-muted-foreground">
               {kit.gaps.map((g) => (
-                <li key={g}>{g}</li>
+                <li key={g} className="flex min-h-11 items-center justify-between gap-4 px-4 py-2">
+                  {g}
+                  <NeedThis id={kitItem(kit.id)} what={slugify(g).slice(0, 80)} label={g} />
+                </li>
               ))}
             </ul>
             <p className="text-[14px] text-muted-foreground">
-              Need one of these?{" "}
+              Want to tell us more?{" "}
               <a href={`${REPO_URL}/issues/new?template=feature_request.yml&title=${encodeURIComponent(`${kit.name} kit: `)}&area=${encodeURIComponent(`${kit.name} style kit`)}`} target="_blank" rel="noopener noreferrer" className={LINK}>
                 Say so on GitHub
                 <span className="sr-only"> (opens a new tab)</span>

@@ -5,6 +5,7 @@ import { CodeGate, useCodeGate } from "@/components/auth/code-gate";
 import { DocsInstall } from "@/components/ui/some-uiux/blocks/docs/docs-install";
 import { manualPlan, runWith, type PackageManager } from "@/components/ui/some-uiux/blocks/docs/docs-utils";
 import { Tooltip } from "@/components/ui/some-uiux/tooltip";
+import { hit } from "@/lib/hits";
 import { cn, writeClipboard } from "@/lib/some-uiux/utils";
 
 const PMS: PackageManager[] = ["npm", "pnpm", "yarn", "bun"];
@@ -24,16 +25,18 @@ export function InstallBlock({ name, siteUrl }: { name: string; siteUrl: string 
   return (
     <CodeGate item={name} kind="file" match='[data-copy="file"]'>
       <CodeGate item={name} kind="prompt" match='[data-copy="prompt"]'>
-        <DocsInstall
-          targets={[url]}
-          commands={Object.fromEntries(PMS.map((pm) => [pm, runWith(pm, `shadcn@latest add ${url}`)]))}
-          alt={{ label: "shadcn", command: `npx shadcn@latest add @some-uiux/${name}` }}
-          manual={manual}
-          tab={locked ? "cli" : tab}
-          onTabChange={(t) => (t === "manual" ? void view(() => setTab(t)) : setTab(t))}
-          // A phone column is narrower than the command: wrap it at its spaces rather than hide its end.
-          wrapCommand
-        />
+        <span className="contents" onClickCapture={(e) => e.target instanceof Element && e.target.closest('[data-copy="command"]') && hit({ type: "item_command", key: name })}>
+          <DocsInstall
+            targets={[url]}
+            commands={Object.fromEntries(PMS.map((pm) => [pm, runWith(pm, `shadcn@latest add ${url}`)]))}
+            alt={{ label: "shadcn", command: `npx shadcn@latest add @some-uiux/${name}` }}
+            manual={manual}
+            tab={locked ? "cli" : tab}
+            onTabChange={(t) => (t === "manual" ? void view(() => setTab(t)) : setTab(t))}
+            // A phone column is narrower than the command: wrap it at its spaces rather than hide its end.
+            wrapCommand
+          />
+        </span>
         {locked && (
           <p className="mt-2 text-[13px] text-muted-foreground">
             The install command is free to copy and run, no account needed. Reading or copying the source on this page takes a free one.
@@ -63,6 +66,7 @@ export function InstallChip({ name, siteUrl, className }: { name: string; siteUr
           } catch {
             return;
           }
+          hit({ type: "item_command", key: name });
           setDone(true);
           clearTimeout(timer.current);
           timer.current = setTimeout(() => setDone(false), 1600);

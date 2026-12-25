@@ -11,6 +11,7 @@ const TABLES: [keyof SystemReport["tables"], string][] = [
   ["sessions", "Sessions"],
   ["accounts", "Linked sign-ins"],
   ["events", "Events"],
+  ["hits", "Anonymous daily totals"],
   ["verifications", "Pending verifications"],
   ["rateLimits", "Rate-limit counters"],
   ["audit", "Audit entries"],

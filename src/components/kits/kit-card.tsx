@@ -1,6 +1,6 @@
 import { NextLink } from "@/components/docs/next-link";
 import type { KitMode } from "@/content/kits";
-import { kitPath, kitPromptPath } from "@/lib/kit-paths";
+import { kitItem, kitPath, kitPromptPath } from "@/lib/kit-paths";
 import type { KitCardData } from "@/lib/kits";
 import { KitCopyButton } from "./kit-copy-button";
 import { KitLabel } from "./kit-label";
@@ -29,7 +29,7 @@ export function KitCard({ kit, mode, heading: Heading = "h2", first = false }: {
             {kit.typeLabel} · {kit.items} items · {kit.fonts}
           </p>
         </div>
-        <KitCopyButton from={kitPromptPath(kit.id)} label="Copy prompt" of={kit.name} />
+        <KitCopyButton item={kitItem(kit.id)} kind="kit_prompt" from={kitPromptPath(kit.id)} label="Copy prompt" of={kit.name} />
       </div>
       <div className="relative order-first aspect-[4/5] overflow-hidden rounded-xl border bg-card transition-[border-color,box-shadow] duration-(--su-dur) ease-(--su-ease-out) group-hover/card:border-foreground/25 group-hover/card:shadow-[0_18px_40px_-22px_rgb(0_0_0/0.35)] motion-reduce:transition-none sm:aspect-[16/10] dark:group-hover/card:shadow-[0_18px_40px_-18px_rgb(0_0_0/0.8)]">
         {/* The name beside it says what it is. */}

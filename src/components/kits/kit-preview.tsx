@@ -5,7 +5,8 @@ import { ChoiceGroup, FOCUS } from "@/components/docs/gallery-controls";
 import { buttonClass } from "@/components/ui/some-uiux/button";
 import { useSiteTheme } from "@/components/site/client-hooks";
 import type { KitMode } from "@/content/kits";
-import { kitFramePath, looksOffUrl } from "@/lib/kit-paths";
+import { hit } from "@/lib/hits";
+import { kitFramePath, kitItem, looksOffUrl } from "@/lib/kit-paths";
 import { cn } from "@/lib/utils";
 import { KitPicture } from "./kit-picture";
 
@@ -89,10 +90,9 @@ export function KitPreview({ id, name, screens, modes, mode, onMode, preset, pic
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-6 text-[13px] text-muted-foreground">
-        {/* Phase 4 counts this click as `kit_report`. */}
         <p>
           Does something look off?{" "}
-          <a href={looksOffUrl(name, shownMode, WIDTH[shownDevice])} target="_blank" rel="noopener noreferrer" className={cn("rounded-sm font-medium text-foreground underline underline-offset-4 hover:no-underline", FOCUS)}>
+          <a href={looksOffUrl(name, shownMode, WIDTH[shownDevice])} onClick={() => hit({ type: "kit_report", key: kitItem(id) })} target="_blank" rel="noopener noreferrer" className={cn("rounded-sm font-medium text-foreground underline underline-offset-4 hover:no-underline", FOCUS)}>
             Tell us
             <span className="sr-only"> (opens GitHub in a new tab)</span>
           </a>

@@ -7,6 +7,7 @@ export interface AuthUser {
   email: string;
   image?: string | null;
   role?: string | null;
+  createdAt?: string;
 }
 
 /** Sign-in methods the Worker can offer right now. */
@@ -19,8 +20,8 @@ export interface AuthProviders {
   adminEmail?: boolean;
 }
 
-/** What was copied, matching the Worker's list. */
-export type CopyKind = "source" | "example" | "file" | "prompt" | "markdown" | "ai_handoff";
+/** What was copied, matching the Worker's list. The last two are of a style kit (item `kit-<id>`). */
+export type CopyKind = "source" | "example" | "file" | "prompt" | "markdown" | "ai_handoff" | "kit_prompt" | "kit_command";
 
 export type TrackEvent = { type: "copy_code"; item: string; kind: CopyKind } | { type: "star_prompt_shown" } | { type: "star_prompt_clicked" };
 

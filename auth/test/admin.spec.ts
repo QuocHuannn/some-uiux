@@ -360,7 +360,7 @@ describe("admin console API", () => {
     expect(s.sessions.active).toBeGreaterThanOrEqual(1);
     const users = await env.DB.prepare(`SELECT count(*) AS n FROM "user"`).first<{ n: number }>();
     expect(s.tables.users).toBe(users?.n);
-    expect(Object.keys(s.tables).sort()).toEqual(["accounts", "audit", "events", "rateLimits", "sessions", "users", "verifications"]);
+    expect(Object.keys(s.tables).sort()).toEqual(["accounts", "audit", "events", "hits", "rateLimits", "sessions", "users", "verifications"]);
     expect(s.admins).toEqual(
       expect.arrayContaining([
         { email: "admin@example.com", configured: true, hasAccount: expect.any(Boolean) },

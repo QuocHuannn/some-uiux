@@ -1,5 +1,6 @@
 import { NextLink } from "@/components/docs/next-link";
 import { FOCUS } from "@/components/landing/section";
+import { CountVisit } from "@/components/site/visits";
 import type { SiteType } from "@/content/kits";
 import { cardOf, signedKits, SITE_TYPE_IDS, SITE_TYPES } from "@/lib/kits";
 import { REPO_URL, SITE_URL } from "@/lib/site";
@@ -7,6 +8,7 @@ import { kindHref, TEMPLATES_HREF } from "@/lib/templates";
 import { cn } from "@/lib/utils";
 import { KitCopyButton } from "./kit-copy-button";
 import { KitWall } from "./kit-wall";
+import { NeedThis } from "./need-this";
 
 const ASK = `Build my site with a some-uiux style kit. Read ${SITE_URL}/kits.json, show me the two kits that fit best with a link to each, and wait for me to pick one. Then follow that kit's prompt.`;
 
@@ -18,6 +20,7 @@ export function StartPage({ type }: { type?: SiteType }) {
   const missing = SITE_TYPE_IDS.filter((t) => !covered.includes(t));
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-7 px-5 pt-10 pb-24 sm:pt-14 lg:gap-10 lg:px-10">
+      <CountVisit type="start_view" />
       <header className="flex flex-col gap-2">
         <h1 className="text-[34px] leading-[1.1] font-semibold tracking-[-0.035em] text-balance sm:text-[42px]">{type ? SITE_TYPES[type].title : "Pick a look. Your agent builds the rest."}</h1>
         <p className="max-w-[62ch] text-[15.5px] leading-relaxed text-pretty text-muted-foreground">
@@ -58,10 +61,9 @@ export function StartPage({ type }: { type?: SiteType }) {
             </div>
             <div className="flex flex-col gap-3 rounded-[18px] border bg-card p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
               <p className="text-[13.5px] leading-[22px] wrap-anywhere">{ASK}</p>
-              <KitCopyButton text={ASK} label="Copy prompt" look="primary" className="self-end" />
+              <KitCopyButton item="kits" kind="kit_prompt" text={ASK} label="Copy prompt" look="primary" className="self-end" />
             </div>
           </section>
-          {/* Votes for the next kit go here once anonymous counting is on (phase 4, `kit_vote`). */}
           {!type && missing.length > 0 && (
             <section aria-labelledby="no-kit-yet" className="flex min-w-0 flex-col gap-3">
               <div>
@@ -79,13 +81,14 @@ export function StartPage({ type }: { type?: SiteType }) {
               </div>
               <ul className="divide-y rounded-xl border bg-card">
                 {missing.map((t) => (
-                  <li key={t}>
-                    <NextLink href={kindHref(SITE_TYPES[t].templates)} className={cn("flex min-h-11 items-center justify-between gap-3 px-4 text-[14px] first:rounded-t-xl hover:bg-muted/60", FOCUS)}>
+                  <li key={t} className="flex items-center gap-1 pr-3 first:rounded-t-xl last:rounded-b-xl hover:bg-muted/60">
+                    <NextLink href={kindHref(SITE_TYPES[t].templates)} className={cn("flex min-h-11 min-w-0 flex-1 items-center justify-between gap-3 rounded-xl px-4 text-[14px]", FOCUS)}>
                       {SITE_TYPES[t].label}
                       <span className="text-[13px] text-muted-foreground">
                         Templates <span aria-hidden="true">→</span>
                       </span>
                     </NextLink>
+                    <NeedThis id={`type-${t}`} what="kit" label={`a kit for ${SITE_TYPES[t].label}`} />
                   </li>
                 ))}
               </ul>

@@ -1,7 +1,10 @@
 /** Event types a signed-in browser may record. `sign_in` is recorded by the server only. */
 export const CLIENT_EVENT_TYPES = ["copy_code", "star_prompt_shown", "star_prompt_clicked"] as const;
-/** What was copied: an item's source or example code, one file, the agent prompt, the page as Markdown, or a hand-off to an AI app. */
-export const COPY_KINDS = ["source", "example", "file", "prompt", "markdown", "ai_handoff"] as const;
+/**
+ * What was copied: an item's source or example code, one file, the agent prompt, the page as Markdown, or a hand-off to
+ * an AI app; of a style kit (item `kit-<id>`, or `kits` for the prompt that lets the agent choose), its prompt or command.
+ */
+export const COPY_KINDS = ["source", "example", "file", "prompt", "markdown", "ai_handoff", "kit_prompt", "kit_command"] as const;
 
 export type ClientEventType = (typeof CLIENT_EVENT_TYPES)[number];
 export type CopyKind = (typeof COPY_KINDS)[number];
@@ -12,7 +15,7 @@ export interface ClientEvent {
   kind?: CopyKind;
 }
 
-const SLUG = /^[a-z0-9][a-z0-9._/-]{0,119}$/;
+export const SLUG = /^[a-z0-9][a-z0-9._/-]{0,119}$/;
 
 /** Strict parse of a POST /api/events body: known keys only, known values only. */
 export function parseEvent(body: unknown): { ok: true; event: ClientEvent } | { ok: false; error: string } {

@@ -3,6 +3,7 @@ import { DocsHelpCard, DocsLayout, DocsPager } from "@/components/ui/some-uiux/b
 import { DocsPageHeader, type DocsPageLink } from "@/components/ui/some-uiux/blocks/docs/docs-page-header";
 import { DocsToc } from "@/components/ui/some-uiux/blocks/docs/docs-toc";
 import { slugify, type TocItem } from "@/components/ui/some-uiux/blocks/docs/docs-utils";
+import { CountVisit } from "@/components/site/visits";
 import { TemplateCard } from "@/components/templates/template-card";
 import { Tooltip } from "@/components/ui/some-uiux/tooltip";
 import { PicFallback, Thumb } from "@/components/landing/wall/thumb";
@@ -299,6 +300,7 @@ export async function ItemPage({ slug }: { slug: string }) {
         </>
       }
     >
+      {hasInstall && <CountVisit type="item_view" id={slug} />}
       <article className="flex min-w-0 flex-col gap-8 sm:gap-10">
         <div className="flex flex-col gap-4">
           <DocsPageHeader

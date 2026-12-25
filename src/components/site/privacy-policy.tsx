@@ -16,8 +16,14 @@ export function PrivacyPolicy() {
       <ul className={LIST}>
         <li>Your email address, and the name and picture Google or GitHub share when you sign in with them.</li>
         <li>Which method you signed in with and when, your active sessions, and the provider&apos;s account ID that links them.</li>
-        <li>What you copy: the item (for example dot-ripple) and the kind of copy (source, prompt, Markdown), with the time.</li>
+        <li>What you copy: the item or style kit (for example dot-ripple) and the kind of copy (source, prompt, command, Markdown), with the time.</li>
         <li>Whether the GitHub star prompt was shown to you and whether you clicked it.</li>
+      </ul>
+      <h3 className={H3}>What we count without a name</h3>
+      <ul className={LIST}>
+        <li>Pages count anonymous visits: which item or style kit, which day, how many, and the kind of page that led there (for example the home page, or another site). No cookie, no account, no IP address is stored.</li>
+        <li>In the same way we count how often an install command is copied, a copy stops at the sign-in, a kit is shared, reported or asked for, a kit&apos;s files are downloaded (by a browser, a tool or an AI agent), and on which kind of page a new account was made. These are daily totals and cannot be traced back to you.</li>
+        <li>If your browser sends the Global Privacy Control signal, none of this is counted.</li>
       </ul>
       <h3 className={H3}>Google sign-in</h3>
       <ul className={LIST}>
@@ -28,12 +34,13 @@ export function PrivacyPolicy() {
       <h3 className={H3}>What we don&apos;t</h3>
       <ul className={LIST}>
         <li>No third-party analytics, ads or tracking pixels.</li>
-        <li>No IP addresses or browser details stored with your account. To slow down abuse, sign-in requests are counted under a salted one-way hash of your IP address, which is deleted within a day.</li>
+        <li>No IP addresses or browser details stored with your account. To slow down abuse, sign-in requests are counted under a salted one-way hash of your IP address, which is deleted within a day. The visit counts use such a hash only to limit how fast they can be sent, and do not save it.</li>
         <li>We never sell or share this data. Only the site&apos;s maintainers can see it.</li>
       </ul>
       <h3 className={H3}>Cookies and email</h3>
       <ul className={LIST}>
         <li>One first-party session cookie (HttpOnly, Secure, SameSite=Lax), plus a signed copy of the session that expires after five minutes and saves a database read. No other cookies.</li>
+        <li>Your browser&apos;s own storage remembers which pages this tab has already counted, so a reload is not counted twice. That list never leaves your browser.</li>
         <li>The only email we send is the sign-in link you ask for; replies to it reach {SUPPORT_EMAIL}.</li>
       </ul>
       <p className={P}>
