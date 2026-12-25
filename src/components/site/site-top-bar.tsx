@@ -186,7 +186,7 @@ export function SiteTopBar({ leading, currentHref, templates, counts, onSearch, 
         e.preventDefault();
         router.push(href === "/docs" ? "/docs/introduction" : href);
       }}
-      search={{ onOpen: onSearch, label: "Search docs", shortcut: mac ? ["⌘", "K"] : ["Ctrl", "K"] }}
+      search={{ onOpen: onSearch, label: "Search", shortcut: mac ? ["⌘", "K"] : ["Ctrl", "K"] }}
       drawerExtra={<DrawerExtra repoUrl={repoUrl} />}
       actions={
         <>

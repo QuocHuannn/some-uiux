@@ -4,7 +4,7 @@ import { LandingHeader } from "@/components/landing/landing-header";
 import { MotionBand } from "@/components/landing/motion/motion-band";
 import { SectionRail } from "@/components/landing/section-rail";
 import { Hero } from "@/components/landing/stage/hero";
-import { PlaygroundSection, ThemeSection } from "@/components/landing/stage/sections";
+import { KitsSection, PlaygroundSection, ThemeSection } from "@/components/landing/stage/sections";
 import { ClosingCta } from "@/components/landing/wall/closing-cta";
 import { FaqBlock } from "@/components/landing/wall/faq";
 import { HowItWorksStory } from "@/components/landing/wall/how-story";
@@ -43,6 +43,7 @@ export default function Home() {
       <main id="main" tabIndex={-1} className="overflow-x-clip outline-none">
         <Hero counts={counts} sites={sites} skills={skills} />
         <TemplatesShowcase board={board} total={counts.templates} />
+        <KitsSection />
         <ThemeSection />
         <UiWall items={wall} parts={counts.total - counts.templates} release={release} />
         <PlaygroundSection counts={counts} />

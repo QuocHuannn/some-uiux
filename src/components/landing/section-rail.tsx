@@ -7,6 +7,7 @@ import { FOCUS } from "./section";
 /** The homepage's sections, in page order: the id of each <section> and the name the rail gives it. */
 const SECTIONS = [
   { id: "templates", label: "Templates" },
+  { id: "kits", label: "Style kits" },
   { id: "theming", label: "Looks" },
   { id: "wall", label: "Library" },
   { id: "playground", label: "AI" },
