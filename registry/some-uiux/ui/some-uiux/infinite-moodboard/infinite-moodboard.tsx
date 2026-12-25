@@ -172,6 +172,7 @@ export function InfiniteMoodboard({ photos, cellSize, onOpenChange, label = "Moo
 
   // Place freshly mounted tiles (new range, new size) before they paint. A focused tile that left the range has just
   // unmounted: the board itself takes focus, so the arrow keys keep working.
+  const [stop, setStop] = useState<{ i: number; j: number } | null>(null);
   const lostFocus = useRef(false);
   useLayoutEffect(() => {
     if (lostFocus.current) {
@@ -284,7 +285,11 @@ export function InfiniteMoodboard({ photos, cellSize, onOpenChange, label = "Moo
     const s = step[e.key];
     if (!s || !cell) return;
     e.preventDefault();
-    glideBy(s[0] * cell, s[1] * cell);
+    // On a photo, the arrows go to the one beside it, which glides into view as it takes focus. On the board itself they pan.
+    const on = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.cell?.split(":").map(Number) : undefined;
+    const next = on && tiles.current.get(`${on[0]! + s[0]}:${on[1]! + s[1]}`);
+    if (next) next.focus({ preventScroll: true });
+    else glideBy(s[0] * cell, s[1] * cell);
   };
 
   // A tile that takes focus partly outside the frame glides into view.
@@ -371,6 +376,10 @@ export function InfiniteMoodboard({ photos, cellSize, onOpenChange, label = "Moo
     for (let j = range.j0; j <= range.j1; j++)
       for (let i = range.i0; i <= range.i1; i++) cells.push({ i, j });
 
+  // The board has no end, so Tab stops on one photo only and then leaves: the last one focused, or the one in the middle.
+  const inRange = range && stop && stop.i >= range.i0 && stop.i <= range.i1 && stop.j >= range.j0 && stop.j <= range.j1;
+  const tabStop = inRange ? stop : range ? { i: Math.round((range.i0 + range.i1) / 2), j: Math.round((range.j0 + range.j1) / 2) } : null;
+
   const big = open ? (() => {
     if (!size) return null;
     const pad = 24;
@@ -420,9 +429,14 @@ export function InfiniteMoodboard({ photos, cellSize, onOpenChange, label = "Moo
               data-x={t.x}
               data-y={t.y}
               data-depth={t.depth}
+              data-cell={key}
+              tabIndex={tabStop?.i === i && tabStop.j === j ? 0 : -1}
               aria-label={t.p.alt}
               onClick={() => openPhoto(i, j, t.p)}
-              onFocus={() => onTileFocus(t.x, t.y, t.w, t.h)}
+              onFocus={() => {
+                setStop({ i, j });
+                onTileFocus(t.x, t.y, t.w, t.h);
+              }}
               style={{ width: t.w, height: t.h }}
               className={cn("absolute top-0 left-0 overflow-hidden rounded-xl bg-muted shadow-[0_8px_24px_-14px_rgb(0_0_0/0.45)] will-change-transform", hidden && "opacity-0", focusRing)}
             >

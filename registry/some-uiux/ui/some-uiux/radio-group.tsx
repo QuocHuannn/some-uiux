@@ -59,6 +59,12 @@ const SIZE = {
 };
 
 /**
+ * Forced colours (Windows contrast themes) drop the box-shadows that draw the circle and the card, and paint the dot like
+ * the page. In that mode only, system-colour outlines and a system-colour dot stand in.
+ */
+const FORCED = "forced-colors:outline-1 forced-colors:outline-offset-0 forced-colors:outline-solid forced-colors:outline-[CanvasText]";
+
+/**
  * One choice from a short list. Tab enters on the selected radio; the arrow keys move and select,
  * skipping disabled options; Home and End jump to the ends.
  */
@@ -159,6 +165,9 @@ export function RadioGroup({
                         : "bg-card shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_12%,transparent),0_1px_2px_rgb(0_0_0/0.04)]",
                       !o.disabled && !on && "hover:bg-[color-mix(in_srgb,var(--muted)_45%,var(--card))]",
                       "focus-visible:shadow-[0_0_0_1px_color-mix(in_srgb,var(--ring)_80%,transparent),0_0_0_4px_color-mix(in_srgb,var(--ring)_22%,transparent)]",
+                      FORCED,
+                      on && "forced-colors:outline-2 forced-colors:outline-[Highlight]",
+                      "forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-offset-3 forced-colors:focus-visible:outline-[Highlight]",
                       orientation === "horizontal" && "min-w-40 flex-1",
                     )
                   : "rounded-[6px]",
@@ -174,10 +183,13 @@ export function RadioGroup({
                       : "bg-card shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_24%,transparent),0_1px_1px_rgb(0_0_0/0.05)]",
                     // The keyboard ring sits on the circle in the plain variant; cards ring the whole row.
                     !card && "group-focus-visible/radio:outline-2 group-focus-visible/radio:outline-offset-2 group-focus-visible/radio:outline-ring",
+                    FORCED,
+                    o.disabled && "forced-colors:outline-[GrayText]",
+                    !card && "forced-colors:group-focus-visible/radio:outline-2 forced-colors:group-focus-visible/radio:outline-offset-2 forced-colors:group-focus-visible/radio:outline-[Highlight]",
                     s.dot,
                   )}
                 >
-                  <span className={cn("rounded-full bg-primary-foreground transition-[scale,opacity] duration-(--su-dur-fast) ease-(--su-ease-out)", s.inner, on ? "scale-100 opacity-100 duration-(--su-dur)" : "scale-90 opacity-0 duration-(--su-dur-fast)")} />
+                  <span className={cn("rounded-full bg-primary-foreground transition-[scale,opacity] duration-(--su-dur-fast) ease-(--su-ease-out) forced-colors:bg-[CanvasText]", s.inner, on ? "scale-100 opacity-100 duration-(--su-dur)" : "scale-90 opacity-0 duration-(--su-dur-fast)")} />
                 </span>
               </span>
               <span className="flex min-w-0 flex-col">

@@ -74,6 +74,9 @@ const NO_PRESS = "not-disabled:active:scale-100";
 /** Below sm, Prev and Next drop their label and turn square, as Button does for an icon-only button of that size. */
 const SQUARE_NARROW = { sm: "max-sm:w-7 max-sm:gap-0 max-sm:px-0 max-sm:pointer-coarse:w-9", md: "max-sm:w-8 max-sm:gap-0 max-sm:px-0 max-sm:pointer-coarse:w-10" } as const;
 
+/** Prev and Next stay focusable at the ends (aria-disabled, not disabled), so a press that reaches the last page keeps keyboard focus. */
+const AT_END = "aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent! aria-disabled:hover:text-muted-foreground!";
+
 const Chevron = ({ dir }: { dir: "left" | "right" }) => (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d={dir === "left" ? "M10 3.5 5.5 8l4.5 4.5" : "M6 3.5 10.5 8 6 12.5"} />
@@ -139,7 +142,7 @@ export function Pagination({
   const summary =
     showSummary && total !== undefined ? (
       <p className="text-[13px] tabular-nums text-muted-foreground" aria-live="polite">
-        {total === 0 ? `No ${noun}` : `${from}–${to} of ${total.toLocaleString()} ${noun}`}
+        {total === 0 ? `No ${noun}` : `${from === to ? to : `${from}–${to}`} of ${total.toLocaleString()} ${noun}`}
       </p>
     ) : null;
 
@@ -164,14 +167,14 @@ export function Pagination({
     ) : null;
 
   const compact = variant === "compact";
-  const step = cn(NO_PRESS, !compact && SQUARE_NARROW[btn]);
+  const step = cn(NO_PRESS, AT_END, !compact && SQUARE_NARROW[btn]);
   const prev = (
-    <Button variant="ghost" size={btn} icon={<Chevron dir="left" />} disabled={page <= 1} onClick={() => go(page - 1)} aria-label="Previous page" className={step}>
+    <Button variant="ghost" size={btn} icon={<Chevron dir="left" />} aria-disabled={page <= 1 || undefined} onClick={() => go(page - 1)} aria-label="Previous page" className={step}>
       {compact ? undefined : <span className="max-sm:hidden">Previous</span>}
     </Button>
   );
   const next = (
-    <Button variant="ghost" size={btn} iconRight={<Chevron dir="right" />} disabled={page >= count} onClick={() => go(page + 1)} aria-label="Next page" className={step}>
+    <Button variant="ghost" size={btn} iconRight={<Chevron dir="right" />} aria-disabled={page >= count || undefined} onClick={() => go(page + 1)} aria-label="Next page" className={step}>
       {compact ? undefined : <span className="max-sm:hidden">Next</span>}
     </Button>
   );

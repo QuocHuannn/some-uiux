@@ -49,6 +49,10 @@ const QUIET_SIZE: Record<ButtonSize, string> = {
 const SIZES = ["xs", "sm", "md", "lg"] as const;
 const CHIPS = ["primary", "secondary", "ghost", "destructive"] as const;
 
+/** Forced colours (Windows contrast themes) drop the box-shadow a chip gets its edge from. There, and only there, a system-colour outline stands in. */
+const FORCED_COLORS_CHIP =
+  "forced-colors:outline-1 forced-colors:outline-offset-0 forced-colors:outline-solid forced-colors:outline-[ButtonText] forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-offset-2 forced-colors:focus-visible:outline-[Highlight] forced-colors:disabled:outline-[GrayText]";
+
 /**
  * The button look as a cva map: add a variant of your own here (a `brand` entry under `variant`) and use it as
  * `<Button variant="brand">`, or call it on a link: `<a className={buttonVariants({ variant: "secondary" })}>`.
@@ -70,6 +74,8 @@ export const buttonVariants = cva(
     compoundVariants: [
       // Chips shrink a touch while pressed (a button is clicked all day: no hover lift); quiet buttons do not.
       { variant: [...CHIPS], class: "not-disabled:active:scale-[.97] motion-reduce:transform-none" },
+      // Ghost and quiet have no edge in any mode.
+      { variant: ["primary", "secondary", "destructive"], class: FORCED_COLORS_CHIP },
       ...SIZES.flatMap((size) => [
         { variant: [...CHIPS], size, class: SIZE[size] },
         { variant: "quiet" as const, size, class: QUIET_SIZE[size] },

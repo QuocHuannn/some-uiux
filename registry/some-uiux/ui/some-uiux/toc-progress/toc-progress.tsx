@@ -153,6 +153,8 @@ export function TocProgress({
     const el = box.current;
     if (!el || !expanded) return;
     const measure = () => {
+      // Hidden (a sidebar on a narrow window), every row measures 0: the line it had still fits when it shows again.
+      if (!el.offsetHeight) return;
       const rows = [...el.querySelectorAll<HTMLElement>(":scope > ol > li")].map((li, i) => ({ top: li.offsetTop, height: li.offsetHeight, lane: Math.min(2, Math.max(0, (items[i]?.level ?? 1) - 1)) }));
       const p = buildLine(rows, (lane) => LANE_X[lane]!);
       path.current = p;

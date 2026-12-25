@@ -4,13 +4,14 @@ const meta: ItemMeta = {
   slug: "elastic-slider",
   title: "Elastic Slider",
   description:
-    "A single value slider made of something that gives. The thumb swells under the finger, the track stretches like rubber past either end and springs back with the speed you let go at, a value tag hangs off the thumb and sways with its speed, and marks act as detents the thumb clicks into.",
+    "A single value slider made of something that gives. The thumb swells under the finger, the track stretches like rubber past either end and springs back with the speed you let go at, a value tag hangs off the thumb and sways with its speed, and marks act as detents the thumb clicks into. It lies flat or stands up.",
   section: "Components",
   category: "Forms",
   usedFor: ["Volume, brightness and other media levels", "Playback speed with detents at the common rates", "Settings that should feel physical on touch screens", "A playful single value in onboarding or a showcase"],
   examples: [
     { title: "Elastic Slider", controls: ["Detents", "On Off", "State", "Default Disabled"], registry: ["elastic-slider"] },
     { title: "Ranges and formats", controls: ["Format", "Long Short"], registry: ["elastic-slider"] },
+    { title: "Vertical", controls: [], registry: ["elastic-slider"] },
   ],
   registry: ["elastic-slider"],
   props: [
@@ -25,7 +26,9 @@ const meta: ItemMeta = {
         { name: "marks", type: "(number | { value, label? })[]", description: "Detents: a dragged thumb clicks into each one within 7px and holds until pulled away. Labels print under the track and are clickable." },
         { name: "formatValue", type: "(value) => string", default: "en-US, step decimals", description: "The readout, the value tag and aria-valuetext." },
         { name: "hideValue", type: "boolean", default: "false", description: "Hides the readout beside the label. The tag over the thumb still shows while dragging or using keys." },
-        { name: "startIcon / endIcon", type: "ReactNode", description: "16px glyphs at either end, mirrored in right-to-left pages. The one on the side pulled past its limit is pushed outward with the band." },
+        { name: "orientation", type: "\"horizontal\" | \"vertical\"", default: "\"horizontal\"", description: "\"vertical\" stands the track up: up raises the value, the tag sits beside the thumb (on the other side near the page edge) and mark labels stand at the start side." },
+        { name: "length", type: "number | string", default: "180", description: "Length of a vertical slider. A horizontal one fills its width." },
+        { name: "startIcon / endIcon", type: "ReactNode", description: "16px glyphs at either end (start is the bottom of a vertical slider), mirrored in right-to-left pages. The one on the side pulled past its limit is pushed outward with the band." },
         { name: "name", type: "string", description: "Adds a hidden input for forms." },
         { name: "disabled", type: "boolean", description: "Dims the slider and ignores pointer and keys." },
         { name: "id / className", type: "string", description: "On the root." },
@@ -38,7 +41,7 @@ const meta: ItemMeta = {
     "Detents: the thumb snaps into a mark, its tick pops, and a touch device gives a short vibration",
     "A key press at a limit bumps the band toward the press so the key visibly lands on something",
     "Long values: the tag holds inside the component at both ends instead of overflowing it, and the label steps back where the tag would cover it",
-    "Touch: a sideways drag moves the thumb, a vertical swipe still scrolls the page",
+    "Touch: a drag along the track moves the thumb, a swipe across it still scrolls the page",
     "A value set from outside (a reset button) springs the thumb from wherever it is drawn",
   ],
   states: [
@@ -65,7 +68,7 @@ const meta: ItemMeta = {
       title: "Accessibility",
       paragraphs: [
         "The thumb is named by the visible label and reads its value through aria-valuetext, so a format such as \"1.5×\" or \"64%\" is spoken as shown. The readout and tag are hidden from screen readers to avoid reading the value twice.",
-        "In a right-to-left page the slider mirrors: the fill grows from the right, the start icon sits on the right, and ArrowLeft moves toward the end (ArrowUp and ArrowDown keep their meaning).",
+        "In a right-to-left page the slider mirrors: the fill grows from the right, the start icon sits on the right, and ArrowLeft moves toward the end (ArrowUp and ArrowDown keep their meaning). A vertical slider keeps up as more and only swaps the sides of its tag and mark labels.",
       ],
     },
   ],

@@ -1,6 +1,7 @@
 "use client";
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-column-header.tsx @ce1f2da.
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-column-header.tsx @ce1f2da,
+// with the focus return after hiding a column of src/lib/hide-column.ts @ad2eac4.
 
 import { ownerDocument } from "./data-grid-dom";
 import { activeElement } from "./data-grid-dom";
@@ -15,6 +16,7 @@ import {
 } from "@tanstack/react-table";
 import { cn } from "@/lib/some-uiux/utils";
 import * as React from "react";
+import { flushSync } from "react-dom";
 
 import type { DataGridFeatures } from "./data-grid-features";
 
@@ -67,6 +69,7 @@ function DataGridColumnHeaderContent<TData extends RowData, TValue>({
   resizingColumnId: string | false;
 }) {
   const column = header.column;
+  const labelRef = React.useRef<HTMLSpanElement>(null);
   const isAnyColumnResizing = resizingColumnId !== false;
   const label = getColumnLabel(column);
   const canDrag = !!table.options.enableColumnDrag && column.getCanOrder() && !column.columns.length;
@@ -77,14 +80,9 @@ function DataGridColumnHeaderContent<TData extends RowData, TValue>({
 
   const onTriggerPointerDown = React.useCallback(
     (event: React.PointerEvent<HTMLButtonElement>) => {
-      if (getIsEventOnScrollbar(event)) {
-        event.preventDefault();
-        return;
-      }
-
-      if (event.button === 0 && !canDrag) table.selectColumnCells(column.id);
+      if (getIsEventOnScrollbar(event)) event.preventDefault();
     },
-    [table, column.id, canDrag],
+    [],
   );
 
   return (
@@ -93,7 +91,7 @@ function DataGridColumnHeaderContent<TData extends RowData, TValue>({
         aria-label={`${label} column`}
         width={240}
         items={getColumnMenuItems(column)}
-        onSelect={(item) => runColumnMenuItem(column, item)}
+        onSelect={(item) => (item.id === "hide" ? hideColumn(column, labelRef.current) : runColumnMenuItem(column, item))}
         trigger={
           <button
             type="button"
@@ -107,8 +105,12 @@ function DataGridColumnHeaderContent<TData extends RowData, TValue>({
             )}
             onPointerDown={onTriggerPointerDown}
             onClick={(event) => {
-              // Draggable headers select their column on click, so starting a drag does not select it.
-              if (canDrag && event.detail > 0 && !getIsEventOnScrollbar(event)) table.selectColumnCells(column.id);
+              if (event.detail === 0 || getIsEventOnScrollbar(event)) return;
+              // On click, not on press, so starting a drag does not select the column. The header holds focus first
+              // (some browsers do not focus a clicked button), so an open edit is saved and the grid does not scroll
+              // to the first row, where the column's selection starts.
+              event.currentTarget.focus({ preventScroll: true });
+              table.selectColumnCells(column.id);
             }}
           >
             <span className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -122,7 +124,9 @@ function DataGridColumnHeaderContent<TData extends RowData, TValue>({
                 ) : (
                   <ColumnIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
                 ))}
-              <span className="truncate">{label}</span>
+              <span ref={labelRef} className="truncate">
+                {label}
+              </span>
             </span>
             <ChevronDownIcon aria-hidden="true" className="shrink-0 text-muted-foreground" />
           </button>
@@ -220,9 +224,48 @@ function runColumnMenuItem<TData extends RowData, TValue>(column: MenuColumn<TDa
       return column.move(leftStep);
     case "move-right":
       return column.move(-leftStep);
-    case "hide":
-      return column.toggleVisibility(false);
   }
+}
+
+const HEADER_CELL = '[role="columnheader"]';
+/** The least of a header that must show for focus to land on it without moving the grid, px. */
+const MIN_VISIBLE_WIDTH = 40;
+
+const getHeaderButton = (cell: HTMLElement) => cell.querySelector<HTMLElement>('button:not(:disabled, [role="checkbox"], [aria-hidden="true"])');
+const getIsPinnedCell = (cell: HTMLElement) => getComputedStyle(cell).position === "sticky";
+
+/** Hides the column and hands focus to the nearest header that is left (its own is gone), or to the grid. */
+function hideColumn<TData extends RowData, TValue>(column: MenuColumn<TData, TValue>, headerContent: HTMLElement | null) {
+  const cell = headerContent?.closest<HTMLElement>(HEADER_CELL);
+  const cells = [...(cell?.parentElement?.querySelectorAll<HTMLElement>(HEADER_CELL) ?? [])];
+  const grid = cell?.closest<HTMLElement>('[role="grid"]');
+
+  // The header has to be gone before the menu's own focus return looks for it.
+  flushSync(() => column.toggleVisibility(false));
+  if (!cell || cell.isConnected) return;
+
+  const index = cells.indexOf(cell);
+  const nearest = [...cells.slice(index + 1), ...cells.slice(0, index).reverse()].filter((item) => item.isConnected && getHeaderButton(item));
+  const connected = cells.filter((item) => item.isConnected);
+  const next = nearest.find((item) => getIsHeaderInView(item, connected, grid)) ?? nearest[0];
+  if (next) getHeaderButton(next)?.focus();
+  else grid?.focus();
+}
+
+function getIsHeaderInView(cell: HTMLElement, cells: HTMLElement[], grid: HTMLElement | null | undefined) {
+  if (!grid || getIsPinnedCell(cell)) return true;
+  const rect = cell.getBoundingClientRect();
+  const view = grid.getBoundingClientRect();
+  const isRtl = getComputedStyle(grid).direction === "rtl";
+  const index = cells.indexOf(cell);
+  let left = Math.max(rect.left, view.left);
+  let right = Math.min(rect.right, view.right);
+  for (const pinned of cells.filter(getIsPinnedCell)) {
+    const pinnedRect = pinned.getBoundingClientRect();
+    if (cells.indexOf(pinned) < index !== isRtl) left = Math.max(left, pinnedRect.right);
+    else right = Math.min(right, pinnedRect.left);
+  }
+  return right - left >= Math.min(rect.width, MIN_VISIBLE_WIDTH);
 }
 
 interface DataGridColumnResizerProps<

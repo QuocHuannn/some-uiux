@@ -61,6 +61,11 @@ export interface MapViewProps {
   /** Start view; default fits the points. */
   center?: [number, number];
   zoom?: number;
+  /**
+   * Ids of points to frame together, such as the results of a search. The camera moves when the list, or a place in it,
+   * changes, no closer than `selectZoom`. Picking a point afterwards still flies there.
+   */
+  fit?: readonly string[];
   /** Zoom used on select; it never zooms out. */
   selectZoom?: number;
   controls?: boolean | MapControls;
@@ -306,6 +311,7 @@ export function MapView({
   padding,
   center,
   zoom = 2,
+  fit,
   selectZoom = 11,
   controls = true,
   legend,
@@ -530,29 +536,66 @@ export function MapView({
 
   // Selection: camera and popup.
   const point = points.find((p) => p.id === selected) ?? null;
+  const framed = fit && points.filter((p) => fit.includes(p.id));
+  // Order does not matter, so a list that is only sorted another way leaves the camera alone.
+  const frame = framed && framed.map((p) => `${p.id} ${p.lat} ${p.lng}`).sort().join("\n");
+  const lastFrame = useRef<string | undefined>(undefined);
   useEffect(() => {
     const map = mapRef.current;
     const ml = libRef.current;
     if (state !== "ready" || !map || !ml) return;
+    const host = map.getContainer();
+    const first = lastFrame.current === undefined;
+    const fresh = !!frame && frame !== lastFrame.current;
+    lastFrame.current = frame ?? "";
+    // The start view belongs to the picked point, or to `center`; after that a new list goes first.
+    const fitting = fresh && !(first && (point || center));
+    let late: (() => void) | undefined;
+    if (fitting && framed) {
+      const lngs = framed.map((p) => p.lng);
+      const lats = framed.map((p) => p.lat);
+      const run = () => {
+        const want = roomyPad(pad, host.clientWidth, host.clientHeight);
+        // Flying to a point leaves its padding on the map, and fitBounds adds to that.
+        const has = map.getPadding();
+        const padding = { top: Math.max(0, want.top - (has.top ?? 0)), right: Math.max(0, want.right - (has.right ?? 0)), bottom: Math.max(0, want.bottom - (has.bottom ?? 0)), left: Math.max(0, want.left - (has.left ?? 0)) };
+        map.fitBounds(
+          [
+            [Math.min(...lngs), Math.min(...lats)],
+            [Math.max(...lngs), Math.max(...lats)],
+          ],
+          { padding, maxZoom: selectZoom, duration: first || reducedMotion() ? 0 : 900 },
+        );
+      };
+      if (host.clientWidth && host.clientHeight) run();
+      else {
+        // Behind a tab: there is nothing to fit into until the map is shown.
+        late = run;
+        map.once("resize", run);
+      }
+    }
+    const drop = late ? () => void map.off("resize", late) : undefined;
     if (!point) {
       popupRef.current?.remove();
       popupRef.current = null;
       setPopupEl(null);
-      return;
+      return drop;
     }
-    const host = map.getContainer();
     const target = { center: [point.lng, point.lat] as [number, number], zoom: Math.max(map.getZoom(), selectZoom), padding: roomyPad(pad, host.clientWidth, host.clientHeight) };
-    if (reducedMotion()) map.jumpTo(target);
-    else map.flyTo({ ...target, duration: 900, essential: false });
-    if (!popup) return;
+    if (!fitting) {
+      if (reducedMotion()) map.jumpTo(target);
+      else map.flyTo({ ...target, duration: 900, essential: false });
+    }
+    if (!popup) return drop;
     if (!popupRef.current) {
       const el = document.createElement("div");
       popupRef.current = new ml.Popup({ closeButton: false, closeOnClick: false, offset: 18, maxWidth: "280px", className: "su-mv-popup", focusAfterOpen: false }).setDOMContent(el);
       setPopupEl(el);
     }
     popupRef.current.setLngLat([point.lng, point.lat]).addTo(map);
+    return drop;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, point?.id, point?.lat, point?.lng, selectZoom, pad, !!popup]);
+  }, [state, point?.id, point?.lat, point?.lng, frame, selectZoom, pad, !!popup]);
 
   const locate = () => {
     const map = mapRef.current;

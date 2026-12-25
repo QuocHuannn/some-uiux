@@ -25,13 +25,13 @@ const meta: ItemMeta = {
     "A drag moves the board exactly with the hand; on release the last 90ms of movement carries on and slows away like a scrolled page (frame step capped at 64ms)",
     "Tiles lag the view by different amounts, so the layout loosens as the board travels and snaps back into its grid when it stops",
     "Only the cells around the frame are mounted (one ring beyond the edges); React renders only when that range changes and the loop stops at rest",
-    "Tab walks the visible photos; one that takes focus partly outside the frame glides fully into view, and the frame itself never scrolls",
+    "Tab stops on one photo and then leaves the board; the arrow keys walk from photo to photo, and one that is partly outside the frame glides fully into view, and the frame itself never scrolls",
     "The open photo grows from its tile's exact place and flies back to it; focus moves to it on open and back to the tile on close",
     "Wheel and trackpad panning are captured inside the frame; Ctrl + wheel is left to the browser's zoom",
   ],
   states: [
     { state: "Drag / throw", moves: "Board follows the hand, then glides and slows; tiles trail by depth", timing: "325ms decay" },
-    { state: "Arrow key", moves: "Board glides one cell", timing: "eased, about 300ms" },
+    { state: "Arrow key", moves: "Focus goes to the next photo; the board glides if it is outside", timing: "eased, about 300ms" },
     { state: "Photo opens", moves: "Photo grows to fill the frame; the board blurs, dims and shrinks a little", timing: "420ms glide" },
     { state: "Photo closes", moves: "Photo flies back to its tile", timing: "280ms" },
     { state: "Reduced motion", moves: "No glide after a throw, no trail; the open photo fades in and out", timing: "180ms fade" },
@@ -45,7 +45,7 @@ const meta: ItemMeta = {
     {
       title: "Accessibility",
       paragraphs: [
-        "The frame is a region named by label with the role description \"pannable board\". Each mounted tile is a button named by its alt text; focus rings show for the keyboard only. Arrow keys glide the board a cell at a time.",
+        "The frame is a region named by label with the role description \"pannable board\". Each mounted tile is a button named by its alt text; focus rings show for the keyboard only. Tab stops on one photo, because the board has no end, and the arrow keys go to the photo beside it.",
         "Enter or Space grows the focused photo; the open photo is a button named with the alt text and \"Close\", and it takes focus. Escape or a press closes it and focus goes back to its tile. The board behind is inert while a photo is open.",
       ],
     },

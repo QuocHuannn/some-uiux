@@ -14,6 +14,8 @@ export interface SwitchProps {
   id?: string;
   className?: string;
   "aria-label"?: string;
+  /** The id of text that explains the switch, read after its name. */
+  "aria-describedby"?: string;
   /** Submitted with the form when on, like a checkbox. Off submits nothing. */
   name?: string;
   /** The value submitted when on. Default "on". */
@@ -91,6 +93,7 @@ export function Switch({ checked, defaultChecked = false, onCheckedChange, label
         role="switch"
         aria-checked={on}
         aria-label={aria["aria-label"]}
+        aria-describedby={aria["aria-describedby"]}
         aria-required={required || undefined}
         disabled={disabled}
         onClick={() => set(!on)}

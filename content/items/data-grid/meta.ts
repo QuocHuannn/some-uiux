@@ -13,6 +13,7 @@ const meta: ItemMeta = {
     { title: "10,000 rows", controls: [], registry: ["data-grid"] },
     { title: "Read-only, compact", controls: [], registry: ["data-grid"] },
     { title: "Reorder, validate, act", controls: ["Reset data"], registry: ["data-grid"] },
+    { title: "Arrange the columns", controls: ["Reset columns"], registry: ["data-grid"] },
   ],
   registry: ["data-grid"],
   props: [
@@ -77,7 +78,7 @@ const meta: ItemMeta = {
     "Copies the selection as tab-separated text and pastes from any spreadsheet: values are parsed by column type, and a paste longer than the grid asks whether to add the missing rows.",
     "Keeps an undo history of edits, pastes, clears, added and deleted rows (⌘/Ctrl+Z, ⌘/Ctrl+Shift+Z).",
     "Draws only the rows and columns in view, so 10,000 rows (and far more) scroll smoothly; while scrolling fast, light previews stand in for cells.",
-    "Resizes columns by drag or by keyboard on the header, fits a column to its content on a double click, pins columns to either side, hides and reorders them.",
+    "Resizes columns by drag or by keyboard on the header, fits a column to its content on a double click, pins columns to either side, hides and reorders them. After a column is hidden, focus goes to the header next to it; checked rows stay whole however the columns move.",
     "Finds text across the grid with match counts and Enter / Shift+Enter between matches.",
     "Scopes its shortcuts (⌘/Ctrl+F, ⌘/Ctrl+Z, the filter and sort menus, ⌘/Ctrl+/) to the grid you are working in, its toolbar and its popups; elsewhere on the page the browser's own Find and undo work.",
     "Says when filters leave no rows (\"No rows match the filters.\") instead of showing an empty frame.",

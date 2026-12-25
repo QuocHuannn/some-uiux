@@ -1,6 +1,7 @@
 "use client";
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/hooks/use-data-grid.ts @ce1f2da.
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/hooks/use-data-grid.ts @ce1f2da,
+// with the fixes of @602dbfa (checked rows keep every cell when columns move) and @14d0be3 (the grid stays put after an edit).
 import type { Virtualizer, VirtualizerOptions } from "@tanstack/react-virtual";
 
 import { clamp } from "./data-grid-dom";
@@ -157,9 +158,11 @@ function useDataGrid<TData extends RowData>({
     ...defaultDataGridMessages,
     ...messages,
   });
-  const rowsViewRef = React.useRef<{
+  const gridViewRef = React.useRef<{
     rows: readonly { id: string }[];
     viewKey: string;
+    firstColumnId: string | undefined;
+    lastColumnId: string | undefined;
   } | null>(null);
   const derivedRangesRef = React.useRef<CellSelectionState | null>(null);
   const resetRangesRef = React.useRef<CellSelectionState | null>(null);
@@ -857,28 +860,65 @@ function useDataGrid<TData extends RowData>({
   // Building rows for each new `data` lets the data feature tell a rollback from a pending edit.
   table.getCoreRowModel();
 
-  // Ranges only store their corner rows, so a sort or filter change would stretch them over other rows.
+  // Ranges only store their corner cells, so moving rows or columns changes which cells they cover.
   useIsoLayoutEffect(() => {
     const currentTable = tableRef.current;
     if (!currentTable) return;
 
     const { rows } = currentTable.getRowModel();
     const viewKey = `${getSortingKey(currentTable.atoms.sorting.get())}|${stringifyUnknown(currentTable.atoms.columnFilters.get())}`;
-    const previousView = rowsViewRef.current;
-    rowsViewRef.current = { rows, viewKey };
+    const columnIds = getNavigableColumnIds();
+    const firstColumnId = columnIds[0];
+    const lastColumnId = columnIds.at(-1);
+    const previousView = gridViewRef.current;
+    gridViewRef.current = { rows, viewKey, firstColumnId, lastColumnId };
     if (!previousView) return;
 
+    const cellSelection = currentTable.atoms.cellSelection.get();
+    const derivedRanges = derivedRangesRef.current;
+    const isEdgeColumnChanged =
+      previousView.firstColumnId !== firstColumnId ||
+      previousView.lastColumnId !== lastColumnId;
     const isFromCheckedRows =
       currentTable.getHasRowSelection() &&
-      getIsBuiltFromCheckedRows(
-        currentTable.atoms.cellSelection.get(),
-        derivedRangesRef.current,
-      );
+      getIsBuiltFromCheckedRows(cellSelection, derivedRanges);
     const isStretched = isFromCheckedRows
-      ? !getIsSameRowOrder(previousView.rows, rows)
+      ? !getIsSameRowOrder(previousView.rows, rows) || isEdgeColumnChanged
       : previousView.viewKey !== viewKey &&
         currentTable.getHasCellRangeSelection();
-    if (!isStretched) return;
+
+    if (!isStretched) {
+      if (
+        !isEdgeColumnChanged ||
+        !firstColumnId ||
+        !lastColumnId ||
+        !derivedRanges?.some((range) => cellSelection.includes(range))
+      ) {
+        return;
+      }
+
+      // Cells added to checked rows keep their own ranges, so only the checked rows' ranges get new corners.
+      const movedRanges = new Map(
+        derivedRanges.map((range) => [
+          range,
+          range.anchorColumnId === previousView.firstColumnId &&
+          range.focusColumnId === previousView.lastColumnId
+            ? {
+                ...range,
+                anchorColumnId: firstColumnId,
+                focusColumnId: lastColumnId,
+              }
+            : range,
+        ]),
+      );
+      const ranges = cellSelection.map(
+        (range) => movedRanges.get(range) ?? range,
+      );
+      derivedRangesRef.current = [...movedRanges.values()];
+      resetRangesRef.current = ranges;
+      currentTable.setCellSelection(ranges);
+      return;
+    }
 
     const ranges = getCheckedRowRanges(
       isFromCheckedRows ? currentTable.atoms.rowSelection.get() : {},
@@ -1713,13 +1753,16 @@ function useDataGrid<TData extends RowData>({
   }, [getFocusedCell, focusCellElement]);
 
   React.useEffect(() => {
-    let prevFocusKey: string | null = null;
-    let prevEdgeKey: string | null = null;
-    const initialFocusedCell = getFocusedCellPosition(
-      table.atoms.cellSelection.get(),
-    );
-    let reportedFocusKey = initialFocusedCell
+    // Seeded from the current selection: this effect runs again after every data change, and starting from nothing
+    // would treat the cell that was already focused as a new focus and scroll back to it.
+    const initialRanges = table.atoms.cellSelection.get();
+    const initialFocusedCell = getFocusedCellPosition(initialRanges);
+    const initialEdgeCell = getSelectionEdgePosition(initialRanges);
+    let prevFocusKey = initialFocusedCell
       ? getCellKey(initialFocusedCell.rowId, initialFocusedCell.columnId)
+      : null;
+    let prevEdgeKey = initialEdgeCell
+      ? getCellKey(initialEdgeCell.rowId, initialEdgeCell.columnId)
       : null;
     lastFocusedCellRef.current =
       initialFocusedCell ?? lastFocusedCellRef.current;
@@ -1740,10 +1783,7 @@ function useDataGrid<TData extends RowData>({
       prevFocusKey = focusKey;
       prevEdgeKey = edgeKey;
 
-      if (focusKey !== reportedFocusKey) {
-        reportedFocusKey = focusKey;
-        onFocusedCellChangeRef.current?.(focusedCell);
-      }
+      if (isFocusChanged) onFocusedCellChangeRef.current?.(focusedCell);
 
       if (ranges === resetRangesRef.current) return;
 
@@ -1769,7 +1809,9 @@ function useDataGrid<TData extends RowData>({
         isEdgeChanged &&
         edgeCell &&
         !table.atoms.cellDragAnchor.get() &&
-        !table.getHasRowSelection()
+        !table.getHasRowSelection() &&
+        // Shift+click on a header reaches to the last row; the grid stays on the rows being looked at.
+        table.getFocusedHeaderColumnId() === null
       ) {
         revealCell(edgeCell, { shouldFocus: false, shouldScroll: true });
       }

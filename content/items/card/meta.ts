@@ -19,6 +19,31 @@ const meta: ItemMeta = {
       registry: [
         "card"
       ],
+    },
+    {
+      title: "Products",
+      controls: [],
+      registry: [
+        "card",
+        "badge",
+        "button"
+      ],
+    },
+    {
+      title: "Events",
+      controls: [],
+      registry: [
+        "card",
+        "button"
+      ],
+    },
+    {
+      title: "An article you can open",
+      controls: [],
+      registry: [
+        "card",
+        "button"
+      ],
     }
   ],
   registry: [
@@ -87,7 +112,15 @@ const meta: ItemMeta = {
       note: "Pairs with it: a status badge sits beside the CardTitle."
     }
   ],
-  notes: [],
+  notes: [
+    {
+      title: "A card you can click",
+      paragraphs: [
+        "Card itself is not interactive. To open something from the whole card, put a link in CardTitle, make the card relative and give the link after:absolute after:inset-0. Other buttons in the card need relative and z-10 to sit above it.",
+        "For a photo at the top, add overflow-hidden to the Card so the corners stay round. In a row of cards, h-full flex flex-col on the Card and mt-auto or flex-1 on CardContent line the footers up."
+      ]
+    }
+  ],
   whenToUse: [
     "Grouping related content on a bordered surface with header, content and footer."
   ],

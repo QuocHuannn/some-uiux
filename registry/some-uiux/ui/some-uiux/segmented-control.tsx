@@ -27,15 +27,22 @@ export type SegmentedTone = "neutral" | "accent";
  * The thumb rides the glide spring to the chosen option (lib useIndicator): it retargets mid-flight when you pick again,
  * and stretches up to 15% along its travel while it moves fast. Before the first measure it sits by CSS.
  */
-export const segmentedThumbVariants = cva("absolute inset-y-0.5 left-0.5 rounded-[8px] will-change-transform", {
-  variants: {
-    tone: {
-      neutral: "bg-card shadow-[0_0_0_1px_var(--border),0_1px_3px_rgb(0_0_0/0.08)] dark:bg-[color-mix(in_srgb,var(--foreground)_12%,var(--card))]",
-      accent: "bg-[color:var(--su-accent,var(--primary))] shadow-[0_1px_3px_rgb(0_0_0/0.12)]",
+export const segmentedThumbVariants = cva(
+  [
+    "absolute inset-y-0.5 left-0.5 rounded-[8px] will-change-transform",
+    // Forced colours (Windows contrast themes) drop the thumb's fill and shadow; a system-colour outline marks the choice there.
+    "forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-solid forced-colors:outline-[Highlight]",
+  ],
+  {
+    variants: {
+      tone: {
+        neutral: "bg-card shadow-[0_0_0_1px_var(--border),0_1px_3px_rgb(0_0_0/0.08)] dark:bg-[color-mix(in_srgb,var(--foreground)_12%,var(--card))]",
+        accent: "bg-[color:var(--su-accent,var(--primary))] shadow-[0_1px_3px_rgb(0_0_0/0.12)]",
+      },
     },
+    defaultVariants: { tone: "neutral" },
   },
-  defaultVariants: { tone: "neutral" },
-});
+);
 
 /** A row of mutually exclusive options (role="radiogroup") with a sliding thumb. */
 export function SegmentedControl({

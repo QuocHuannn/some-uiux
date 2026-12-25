@@ -6,7 +6,7 @@ import { cn } from "@/lib/some-uiux/utils";
 import { MotionStyle } from "@/lib/some-uiux/motion";
 import { Button } from "../../button";
 import { Calendar } from "../../calendar/calendar";
-import { localZone, wallTime, zoneLabel } from "../../calendar/calendar-zone";
+import { localZone, todayIn, wallTime, zoneLabel } from "../../calendar/calendar-zone";
 import { SegmentedControl } from "../../segmented-control";
 import { Select } from "../../select";
 import { Textarea } from "../../textarea";
@@ -137,14 +137,13 @@ export function BookingCard({
     const d = defaultDay ?? defaultTime;
     return d ? new Date(d.getFullYear(), d.getMonth(), d.getDate()) : null;
   });
-  // Without a default the card opens on today, which follows the visitor's clock: it is read after mount so the server
+  // Without a default the card opens on today in `timeZone`, which follows the clock: it is read after mount so the server
   // render matches, and until then the day's times stay blank.
   useEffect(() => {
     if (day) return;
-    const d = new Date();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- new Date() is read after mount so the server render matches
-    setDay(new Date(d.getFullYear(), d.getMonth(), d.getDate()));
-  }, [day]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock is read after mount so the server render matches
+    setDay(todayIn(tz));
+  }, [day, tz]);
   const dayText = (short = false) => (day ? dayLabel(day, { locale, short }) : "");
   const [duration, setDuration] = useState(defaultDuration ?? durations[Math.min(1, durations.length - 1)] ?? 30);
   const [recurrence, setRecurrence] = useState<Recurrence>(defaultRecurrence);
@@ -216,6 +215,7 @@ export function BookingCard({
               min={min}
               max={max}
               isDateDisabled={isDateDisabled}
+              timeZone={tz}
               locale={locale}
               className="mx-auto @[560px]/booking:mx-0"
             />

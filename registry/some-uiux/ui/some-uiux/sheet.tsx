@@ -199,6 +199,13 @@ export function Sheet({
           e.preventDefault();
           onOpenChange(false);
         }}
+        // Browsers close a dialog on a repeated Escape even when `cancel` is prevented. It is put back before the app is
+        // asked: the app may keep it open, or show a question that has to come out on top. A yes closes it as usual.
+        onClose={(e) => {
+          if (!open || e.currentTarget.open) return;
+          e.currentTarget.showModal();
+          onOpenChange(false);
+        }}
         // A click on the backdrop lands on the dialog element itself.
         onClick={(e) => {
           if (e.target === e.currentTarget || (closeOnLink && (e.target as Element).closest?.("a[href]"))) onOpenChange(false);

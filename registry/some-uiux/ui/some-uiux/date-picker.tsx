@@ -10,11 +10,11 @@
  * - "inline": the panel itself, for a sidebar or a scheduling step.
  * Intl only, no date library. Reuses Calendar from Date Range Picker.
  */
-import { useEffect, useId, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { SURFACE } from "./field-class";
 import { Popover } from "./popover";
-import { Calendar } from "./calendar/calendar";
+import { Calendar, useToday } from "./calendar/calendar";
 import { clampDay, outOfBounds, sameDay, startOfDay } from "./calendar/calendar-utils";
 
 import { parseDateInput, withTime, formatDate, timeValue, dateProblem, dateSanity, defaultQuickPicks, defaultQuickPickLabels, type DateQuickPick, type DateSanityOptions } from "./date-picker-utils";
@@ -97,6 +97,8 @@ interface PanelProps {
   min?: Date;
   max?: Date;
   isDateDisabled?: (d: Date) => boolean;
+  today?: Date;
+  timeZone?: string;
   weekStartsOn: number;
   locale?: string;
   autoFocus?: boolean;
@@ -104,7 +106,7 @@ interface PanelProps {
   onTime: (t: { h: number; m: number }) => void;
 }
 
-function Panel({ value, onPick, onClear, picks, time, minuteStep, min, max, isDateDisabled, weekStartsOn, locale, autoFocus, onTime, fill }: PanelProps) {
+function Panel({ value, onPick, onClear, picks, time, minuteStep, min, max, isDateDisabled, today, timeZone, weekStartsOn, locale, autoFocus, onTime, fill }: PanelProps) {
   const timeId = useId();
   const blocked = (d: Date) => outOfBounds(d, min, max) || !!isDateDisabled?.(d);
   const keepTime = (d: Date) => (time && value ? withTime(d, { h: value.getHours(), m: value.getMinutes() }) : d);
@@ -143,6 +145,8 @@ function Panel({ value, onPick, onClear, picks, time, minuteStep, min, max, isDa
           min={min}
           max={max}
           isDateDisabled={isDateDisabled}
+          today={today}
+          timeZone={timeZone}
           weekStartsOn={weekStartsOn}
           locale={locale}
           autoFocus={autoFocus}
@@ -197,6 +201,10 @@ export interface DatePickerProps {
   isDateDisabled?: (d: Date) => boolean;
   /** Quick picks beside the calendar. true = Today, Tomorrow, Next Monday, In a week, In a month. Default true. */
   quickPicks?: boolean | DateQuickPick[];
+  /** The day that counts as today, for the mark, typed words ("tomorrow"), quick picks and sanity checks. Default: the clock's day in `timeZone`. */
+  today?: Date;
+  /** IANA zone whose day counts as today ("Asia/Tokyo"). Default: the visitor's. The value stays a plain local date and time; the zone only decides which day is today. */
+  timeZone?: string;
   weekStartsOn?: number;
   /** BCP 47 locale for names, formatting and the order typed numbers are read in. */
   locale?: string;
@@ -233,6 +241,8 @@ export function DatePicker({
   max,
   isDateDisabled,
   quickPicks = true,
+  today: todayProp,
+  timeZone,
   weekStartsOn = 1,
   locale,
   placeholder,
@@ -255,13 +265,9 @@ export function DatePicker({
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
   const hintId = useId();
-  // Today follows the visitor's clock, which the server cannot know: it is read after mount, and the default quick
-  // picks wait for it (shown disabled until then).
-  const [today, setToday] = useState<Date | null>(null);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- new Date() is read after mount so the server render matches
-    setToday(startOfDay(new Date()));
-  }, []);
+  // Unless it is given, today follows the clock, which the server cannot know: it is read after mount, and the default
+  // quick picks wait for it (shown disabled until then).
+  const today = useToday(todayProp, timeZone);
   const picks = useMemo(
     () => (quickPicks === false ? [] : Array.isArray(quickPicks) ? quickPicks : today ? defaultQuickPicks(today) : defaultQuickPickLabels.map((p) => ({ ...p, date: null }))),
     [quickPicks, today],
@@ -366,10 +372,12 @@ export function DatePicker({
       min={min}
       max={max}
       isDateDisabled={isDateDisabled}
+      today={today ?? undefined}
+      timeZone={timeZone}
       weekStartsOn={weekStartsOn}
       locale={locale}
       autoFocus={autoFocus}
-      onTime={(t) => commit(withTime(value ?? clampDay(startOfDay(new Date()), min, max), t))}
+      onTime={(t) => commit(withTime(value ?? clampDay(today ?? new Date(), min, max), t))}
     />
   );
 

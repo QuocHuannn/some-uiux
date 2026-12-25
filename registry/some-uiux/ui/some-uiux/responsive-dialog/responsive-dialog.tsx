@@ -210,11 +210,12 @@ export function ResponsiveDialog({
           set(false);
         }}
         // Closed natively (a <form method="dialog"> inside, or dialog.close() from your code): bring the state along, so
-        // aria-expanded, the scroll lock and the next open stay right.
-        onClose={() => {
-          if (!open) return;
+        // aria-expanded, the scroll lock and the next open stay right. It is put back before the app is asked: the app may
+        // keep it open, or show a question that has to come out on top. A yes closes it as usual.
+        onClose={(e) => {
+          if (!open || e.currentTarget.open) return;
+          e.currentTarget.showModal();
           set(false);
-          returnTo.current?.focus?.({ preventScroll: true });
         }}
         onClick={(e) => {
           if (e.target === e.currentTarget) set(false);

@@ -1,10 +1,13 @@
 "use client";
-/** @registry name="command-menu" type="ui" title="Command menu" description="⌘K palette: fuzzy search with highlights, groups, shortcuts, nested pages, recents and async results - all by keyboard." */
+/** @registry name="command-menu" type="ui" title="Command menu" description="⌘K palette: fuzzy search with highlights, groups, shortcuts, nested pages, recents, async results and an optional ask mode that streams an answer with sources and next steps - all by keyboard." */
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { Kbd } from "../kbd";
 import { Spinner } from "../spinner";
+import { AskGlyph, CommandAnswer, useCommandAsk, type CommandAsk } from "./command-ask";
 import { fuzzyMatch, groupBy, highlightParts, hotkeyLabel, isHotkey, moveActive, pushRecent, rankItems } from "./command-utils";
+
+export type { CommandAsk, CommandAskStep, CommandAskTools } from "./command-ask";
 
 export interface CommandItem {
   id: string;
@@ -91,8 +94,13 @@ export interface CommandMenuProps {
    * match on the label and keywords.
    */
   search?: (items: CommandItem[], query: string) => CommandItem[];
-  /** Shown when nothing matches. Default: "No results for “…”". `setQuery` lets it offer other searches. */
-  empty?: (query: string, actions: { setQuery: (query: string) => void }) => ReactNode;
+  /** Shown when nothing matches. Default: "No results for “…”". `setQuery` lets it offer other searches; `ask` sends the query to the ask mode. */
+  empty?: (query: string, actions: { setQuery: (query: string) => void; ask: () => void }) => ReactNode;
+  /**
+   * Ask mode: Tab (or the last row) sends what was typed to `onAsk`, and the answer streams where the list was, with its
+   * sources and next steps. Escape goes back to the list with the search as it was, and stops the answer.
+   */
+  ask?: CommandAsk;
   /**
    * A preview pane beside the list from 768px, drawn from the highlighted item (undefined when none is), e.g. its
    * picture and description. The dialog widens to hold it; below 768px it is not shown.
@@ -169,6 +177,8 @@ function Highlighted({ text, ranges }: { text: string; ranges: [number, number][
 
 interface Row {
   item: CommandItem;
+  /** An ask row: the question it asks. */
+  question?: string;
   ranges: [number, number][];
   group: string;
   key: string;
@@ -178,7 +188,7 @@ interface Row {
  * Command menu (⌘K): a dialog with a search field over grouped commands. Fuzzy matching highlights the
  * matched characters; items carry an icon, a description and a shortcut. Items can open nested pages
  * (Enter drills in, Backspace on an empty search or Escape goes back), recent picks show first, and a
- * page can load results as you type. The field is an ARIA combobox driving a listbox.
+ * page can load results as you type. With `ask`, Tab turns the search into a question answered in place. The field is an ARIA combobox driving a listbox.
  */
 export function CommandMenu({
   items,
@@ -198,6 +208,7 @@ export function CommandMenu({
   placeholder = "Type a command or search…",
   search,
   empty,
+  ask,
   aside,
   footer,
   initialQuery = "",
@@ -222,6 +233,10 @@ export function CommandMenu({
   const [stack, setStack] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const asking = useCommandAsk(ask, { onClose: () => setOpen(false) });
+  const answering = asking.turn !== null;
+  /** The search the question came from, given back on the way out. */
+  const [askedFrom, setAskedFrom] = useState("");
   const pageId = stack.at(-1);
   const page = pages.find((p) => p.id === pageId);
 
@@ -246,6 +261,11 @@ export function CommandMenu({
   /* Native modal dialog: focus trap, top layer, Escape → cancel. */
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  /** Each count puts focus back in the field once the change that asked for it is on screen. */
+  const [refocus, setRefocus] = useState(0);
+  useEffect(() => {
+    if (refocus) inputRef.current?.focus();
+  }, [refocus]);
   useLayoutEffect(() => {
     const d = dialogRef.current;
     if (!d) return;
@@ -254,10 +274,14 @@ export function CommandMenu({
       setStack([]);
       setQuery(initialQuery);
       setActive(0);
+      asking.reset();
       d.showModal();
       inputRef.current?.focus();
     }
-    if (!open && d.open) d.close();
+    if (!open && d.open) {
+      asking.leave();
+      d.close();
+    }
     // Only opening reads initialQuery: a change while open leaves the search alone.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -268,7 +292,7 @@ export function CommandMenu({
   const [loading, setLoading] = useState(false);
   const loadKey = `${pageId ?? ""}\u0000${query}`;
   // Nothing to load: clear the results and the spinner at once.
-  const idle = !open || !loader || (!page && !query.trim());
+  const idle = !open || !loader || answering || (!page && !query.trim());
   if (idle && (loading || loaded !== null)) {
     setLoading(false);
     setLoaded(null);
@@ -290,7 +314,7 @@ export function CommandMenu({
       clearTimeout(t);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loadKey, open, loader]);
+  }, [loadKey, open, loader, answering]);
 
   /* Rows: recents (root, empty query) → ranked static items → loaded results. */
   // Loaded results are remembered once picked, so they can show up in Recent too.
@@ -302,6 +326,9 @@ export function CommandMenu({
     return m;
   }, [items, pages, picked]);
 
+  const askLabel = ask && (ask.label ?? "Ask");
+  const askQuestions = ask?.questions;
+  const ownEmpty = Boolean(empty);
   const rows: Row[] = useMemo(() => {
     const base = page ? (page.items ?? []) : items;
     const order = page ? (page.groups ?? []) : groups;
@@ -327,8 +354,16 @@ export function CommandMenu({
       const extra = rankItems(loaded.items, page ? "" : query).map((r) => ({ ...r, ranges: query ? (rankItems([r.item], query)[0]?.ranges ?? []) : [] }));
       for (const r of extra) out.push({ item: r.item, ranges: r.ranges, group: r.item.group ?? (page ? "" : loadGroup), key: `loaded:${r.item.id}` });
     }
+    if (askLabel) {
+      const row = (question: string, label: string, group: string): Row => ({ item: { id: `ask:${question}`, label, icon: <AskGlyph /> }, question, ranges: [], group, key: `ask:${question}` });
+      const typed = query.trim();
+      // Last, so it never takes Enter from a match. While results are still loading, or with the caller's own empty state, there is only Tab.
+      if (typed && (out.length || !(loading || ownEmpty))) out.push(row(typed, `${askLabel} “${typed}”`, out.length ? "" : `No results for “${typed}”`));
+      if (!typed && !page) for (const q of askQuestions ?? []) out.push(row(q, q, askLabel));
+    }
     return out;
-  }, [page, items, groups, query, recents, maxRecents, allItems, loaded, loadKey, loadGroup, search]);
+  }, [page, items, groups, query, recents, maxRecents, allItems, loaded, loadKey, loadGroup, search, askLabel, askQuestions, loading, ownEmpty]);
+  const found = rows.filter((r) => r.question === undefined).length;
 
   // Keep the active row on an enabled item: set when the query, the page or the row count changes, and on first render.
   const activeKey = `${query}\u0000${pageId ?? ""}\u0000${rows.length}`;
@@ -348,6 +383,12 @@ export function CommandMenu({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
+  const askActive = asking.active;
+  useEffect(() => {
+    if (askActive >= 0) listRef.current?.querySelector(`#${CSS.escape(optId(askActive))}`)?.scrollIntoView({ block: "nearest" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [askActive]);
+
   /* One highlight, placed on the active row at once (no glide). */
   const pillRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -365,7 +406,23 @@ export function CommandMenu({
     pill.dataset.shown = "";
   });
 
+  const startAsk = (question: string) => {
+    if (!ask || !question.trim()) return;
+    if (!answering) setAskedFrom(query);
+    asking.start(question);
+    setQuery("");
+    setRefocus((n) => n + 1);
+  };
+  const leaveAsk = () => {
+    asking.leave();
+    asking.reset();
+    setQuery(askedFrom);
+    // Escape can come from a source link that is about to go.
+    inputRef.current?.focus();
+  };
+
   const choose = (row: Row) => {
+    if (row.question !== undefined) return startAsk(row.question);
     const it = row.item;
     if (it.disabled) return;
     if (it.page) {
@@ -393,7 +450,7 @@ export function CommandMenu({
   const [notice, setNotice] = useState("");
   const noticeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(noticeTimer.current), []);
-  const applies = (a: CommandAction, it: CommandItem | undefined): it is CommandItem => Boolean(it && !it.disabled && (a.when ? a.when(it) : !it.page));
+  const applies = (a: CommandAction, it: CommandItem | undefined): it is CommandItem => Boolean(it && !answering && !it.disabled && (a.when ? a.when(it) : !it.page));
   const runAction = (a: CommandAction, it: CommandItem) => {
     Promise.resolve(a.run(it))
       .then((text) => {
@@ -405,9 +462,43 @@ export function CommandMenu({
       .catch(() => {});
   };
 
+  const activeRow = rows[active];
+  /** The highlighted item; an ask row is a question, not an item. */
+  const activeItem = activeRow?.question === undefined ? activeRow?.item : undefined;
+
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // An IME is composing: Enter, Escape and the arrows are its own.
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+    if (answering) {
+      const next = moveActive(asking.rows.map(() => false), asking.active, e.key);
+      if ((e.key === "ArrowDown" || e.key === "ArrowUp") && next !== null) {
+        e.preventDefault();
+        // From the field, up goes to the last step.
+        if (next >= 0) asking.setActive(asking.active < 0 && e.key === "ArrowUp" ? asking.rows.length - 1 : next);
+      } else if (e.key === "PageDown" || e.key === "PageUp") {
+        e.preventDefault();
+        listRef.current?.scrollBy({ top: (e.key === "PageDown" ? 0.8 : -0.8) * listRef.current.clientHeight });
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (query.trim()) startAsk(query);
+        else if (asking.active >= 0) asking.run(asking.active);
+      } else if (e.key === "Tab" && e.repeat) {
+        // Still the press that asked: it does not carry focus out of the field.
+        e.preventDefault();
+      } else if (e.key === "Escape" || (e.key === "Backspace" && !query && !e.repeat)) {
+        e.preventDefault();
+        e.stopPropagation();
+        leaveAsk();
+      }
+      return;
+    }
+    if (ask && e.key === "Tab" && !e.shiftKey && query.trim()) {
+      e.preventDefault();
+      startAsk(query);
+      return;
+    }
     if (actions.length) {
-      const it = rows[active]?.item;
+      const it = activeItem;
       const field = e.currentTarget;
       const selected = field.selectionStart !== field.selectionEnd;
       const action = actions.find((a) => isHotkey(e, a.hotkey, isMac()) && applies(a, it) && !(a.yieldToSelection && selected));
@@ -439,17 +530,12 @@ export function CommandMenu({
   };
 
   /** For the caller's empty state: search for something else and put focus back in the field (after the commit). */
-  const [refocus, setRefocus] = useState(0);
-  useEffect(() => {
-    if (refocus) inputRef.current?.focus();
-  }, [refocus]);
   const searchFor = (q: string) => {
     setQuery(q);
     setRefocus((n) => n + 1);
   };
   const crumbs = stack.map((s) => pages.find((p) => p.id === s)?.title ?? s);
-  const activeRow = rows[active];
-  const activeActions = actions.filter((a) => applies(a, activeRow?.item));
+  const activeActions = actions.filter((a) => applies(a, activeItem));
   // "mod+shift+c" → "Meta+Shift+C" (aria-keyshortcuts spelling).
   const keyshortcuts = actions
     .map((a) =>
@@ -469,7 +555,8 @@ export function CommandMenu({
       aria-label={ariaLabel}
       onCancel={(e) => {
         e.preventDefault();
-        if (stack.length) back();
+        if (answering) leaveAsk();
+        else if (stack.length) back();
         else setOpen(false);
       }}
       onClick={(e) => e.target === e.currentTarget && setOpen(false)}
@@ -487,7 +574,7 @@ export function CommandMenu({
       {/* Search */}
       <div className="flex h-12 items-center gap-2.5 border-b px-4 [border-color:color-mix(in_srgb,var(--foreground)_8%,transparent)]">
         <SearchGlyph />
-        {crumbs.map((c, i) => (
+        {[...crumbs, ...(answering && askLabel ? [askLabel] : [])].map((c, i) => (
           <span key={i} className="inline-flex flex-none items-center gap-1 rounded-[6px] bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)] px-1.5 py-0.5 text-[12px] font-medium text-foreground">
             {c}
           </span>
@@ -495,18 +582,20 @@ export function CommandMenu({
         <input
           ref={inputRef}
           role="combobox"
-          aria-expanded
+          aria-expanded={!answering || asking.rows.length > 0}
           aria-controls={listId}
-          aria-autocomplete="list"
-          aria-activedescendant={active >= 0 && rows[active] ? optId(active) : undefined}
-          aria-label={page ? `Search ${page.title}` : "Search commands"}
+          aria-autocomplete={answering ? "none" : "list"}
+          aria-activedescendant={answering ? (asking.active >= 0 && asking.rows[asking.active] ? optId(asking.active) : undefined) : active >= 0 && rows[active] ? optId(active) : undefined}
+          aria-label={answering ? `${askLabel} something else` : page ? `Search ${page.title}` : "Search commands"}
           aria-keyshortcuts={keyshortcuts || undefined}
           autoComplete="off"
           spellCheck={false}
           value={query}
-          placeholder={page?.placeholder ?? placeholder}
+          placeholder={answering ? `${askLabel} something else…` : (page?.placeholder ?? placeholder)}
           onChange={(e) => {
             setQuery(e.target.value);
+            // New words are a new question: Enter must not run the step the arrows were on.
+            if (answering) asking.setActive(-1);
           }}
           onKeyDown={onKeyDown}
           className="h-full min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-muted-foreground"
@@ -516,30 +605,37 @@ export function CommandMenu({
       </div>
 
       {/* List, and the preview pane beside it */}
-      <div className={cn("overflow-hidden", aside && "md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,300px)]")}>
+      <div className={cn("overflow-hidden", aside && !answering && "md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,300px)]")}>
       <div
         ref={listRef}
-        id={listId}
+        id={answering ? undefined : listId}
         // A listbox must own options: with none (the empty state, the loading skeleton) the box is a plain region.
-        role={rows.length ? "listbox" : undefined}
-        aria-label={rows.length ? (page ? page.title : "Commands") : undefined}
+        role={answering ? "region" : rows.length ? "listbox" : undefined}
+        aria-label={answering ? "Answer" : rows.length ? (page ? page.title : "Commands") : undefined}
+        // The answer scrolls on its own: Tab reaches it, PageUp and PageDown move it from the field.
+        tabIndex={answering ? 0 : undefined}
         data-su-cmd-list=""
-        className="su-scroll relative max-h-[min(380px,55vh)] overflow-y-auto overscroll-contain p-1 [scrollbar-width:thin]"
+        className={cn(
+          "su-scroll relative overflow-y-auto overscroll-contain [scrollbar-width:thin]",
+          // One height for the whole answer, so the panel does not grow while it streams.
+          answering ? "h-[min(380px,55vh)] outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--ring)]" : "max-h-[min(380px,55vh)] p-1",
+        )}
       >
-        <div ref={pillRef} aria-hidden data-su-cmd-pill="" className="pointer-events-none absolute inset-x-1 top-0 rounded-[8px] bg-[color-mix(in_srgb,var(--foreground)_7%,transparent)] opacity-0" />
-        {rows.length === 0 && !loading && (
+        {answering && <CommandAnswer state={asking} listId={listId} optId={optId} />}
+        {!answering && <div ref={pillRef} aria-hidden data-su-cmd-pill="" className="pointer-events-none absolute inset-x-1 top-0 rounded-[8px] bg-[color-mix(in_srgb,var(--foreground)_7%,transparent)] opacity-0" />}
+        {!answering && rows.length === 0 && !loading && (
           <div role="presentation" data-su-cmd-empty="" className="px-3 py-10 text-center text-[13px] text-muted-foreground">
-            {query ? (empty ? empty(query, { setQuery: searchFor }) : <>No results for “{query}”</>) : "Nothing here yet."}
+            {query ? (empty ? empty(query, { setQuery: searchFor, ask: () => startAsk(query) }) : <>No results for “{query}”</>) : "Nothing here yet."}
           </div>
         )}
-        {rows.length === 0 && loading && (
+        {!answering && rows.length === 0 && loading && (
           <div role="presentation" className="flex flex-col gap-1 p-1.5">
             {[0, 1, 2].map((i) => (
               <div key={i} className="h-8 rounded-[8px] bg-[color-mix(in_srgb,var(--foreground)_4%,transparent)] motion-safe:animate-pulse" style={{ opacity: 1 - i * 0.25 }} />
             ))}
           </div>
         )}
-        {(() => {
+        {!answering && (() => {
           const out: ReactNode[] = [];
           let groupRows: ReactNode[] = [];
           const flush = () => {
@@ -571,6 +667,8 @@ export function CommandMenu({
                 role="option"
                 aria-selected={on}
                 aria-disabled={it.disabled || undefined}
+                // A press on a row leaves focus in the field, which is where the next key goes.
+                onMouseDown={(e) => e.preventDefault()}
                 onPointerMove={() => !it.disabled && active !== i && setActive(i)}
                 onClick={() => choose(r)}
                 className={cn(
@@ -606,23 +704,38 @@ export function CommandMenu({
           return out;
         })()}
       </div>
-      {aside && (
+      {aside && !answering && (
         <div data-su-cmd-aside="" className="hidden min-w-0 border-l p-3 md:block [border-color:color-mix(in_srgb,var(--foreground)_8%,transparent)]">
-          {aside(open ? activeRow?.item : undefined)}
+          {aside(open ? activeItem : undefined)}
         </div>
       )}
       </div>
 
       {/* Footer hints */}
       <div className="flex h-9 items-center gap-3.5 overflow-hidden border-t px-4 text-[11.5px] text-muted-foreground [border-color:color-mix(in_srgb,var(--foreground)_8%,transparent)]">
-        <span className="flex items-center gap-1 whitespace-nowrap">
-          <Kbd>↑</Kbd>
-          <Kbd>↓</Kbd> to move
-        </span>
-        <span className="flex items-center gap-1 whitespace-nowrap">
-          <Kbd>↵</Kbd> {activeRow?.item.page ? "to open" : "to run"}
-        </span>
-        {stack.length > 0 && (
+        {(!answering || asking.rows.length > 0) && (
+          <span className="flex items-center gap-1 whitespace-nowrap">
+            <Kbd>↑</Kbd>
+            <Kbd>↓</Kbd> to move
+          </span>
+        )}
+        {(!answering || query.trim() || asking.active >= 0) && (
+          <span className="flex items-center gap-1 whitespace-nowrap">
+            <Kbd>↵</Kbd> {(answering ? query.trim() : activeRow?.question !== undefined) ? "to ask" : !answering && activeRow?.item.page ? "to open" : "to run"}
+          </span>
+        )}
+        {ask && !answering && query.trim() && activeRow?.question === undefined && (
+          <span className="flex items-center gap-1 whitespace-nowrap">
+            <Kbd>Tab</Kbd> to ask
+          </span>
+        )}
+        {answering && (
+          // A button, since a touch screen has no Escape.
+          <button type="button" onClick={leaveAsk} className={cn("-mx-1 flex cursor-pointer items-center gap-1 rounded-[6px] px-1 py-0.5 whitespace-nowrap transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:text-foreground", focusRing)}>
+            <Kbd>Esc</Kbd> {asking.turn?.status === "thinking" || asking.turn?.status === "streaming" ? "to stop" : "back"}
+          </button>
+        )}
+        {!answering && stack.length > 0 && (
           <span className="flex items-center gap-1">
             <Kbd>⌫</Kbd> back
           </span>
@@ -638,7 +751,7 @@ export function CommandMenu({
         {footer && <span className="hidden min-w-0 items-center gap-1.5 truncate sm:flex">{footer}</span>}
         <span className="flex-1" />
         <span aria-live="polite" className={cn("tabular-nums whitespace-nowrap", notice && "font-medium text-foreground")}>
-          {notice || (query ? `${rows.length} ${rows.length === 1 ? "result" : "results"}` : "")}
+          {notice || (query && !answering ? `${found} ${found === 1 ? "result" : "results"}` : "")}
         </span>
       </div>
     </dialog>

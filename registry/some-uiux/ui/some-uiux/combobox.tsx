@@ -777,7 +777,7 @@ export function Combobox(props: ComboboxProps) {
           description={dialogDescription}
           size="sm"
           sheet
-          className="max-h-[min(40rem,85vh)] open:flex open:flex-col"
+          className="max-h-[min(40rem,85vh)] flex-col open:flex"
           bodyClassName="flex min-h-0 flex-1 flex-col"
           footer={
             multiple ? (

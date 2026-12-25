@@ -292,7 +292,7 @@ function DatePicker(p: PillDateProps) {
           <div className="mx-1 my-1 h-px bg-border" aria-hidden />
         </div>
       )}
-      <Calendar mode="single" value={value ? { from: value, to: value } : null} onComplete={(r) => r.from && choose(r.from)} min={min} max={max} autoFocus={p.presets ? p.presets.length === 0 : false} className="px-1" />
+      <Calendar mode="single" value={value ? { from: value, to: value } : null} onComplete={(r) => r.from && choose(r.from)} min={min} max={max} today={p.now} autoFocus={p.presets ? p.presets.length === 0 : false} className="px-1" />
       {value && (
         <>
           <div className="mx-1 my-1 h-px bg-border" aria-hidden />

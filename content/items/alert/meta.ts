@@ -3,7 +3,7 @@ import type { ItemMeta } from "@/content/types";
 const meta: ItemMeta = {
   slug: "alert",
   title: "Alert",
-  description: "An inline callout for a message about the page or form it sits in. Four tones, each with one signal, an optional title, one action and a dismiss button.",
+  description: "An inline callout for a message about the page or form it sits in. Six tones, each with one signal, an optional title, one action and a dismiss button.",
   section: "Components",
   category: "Feedback",
   usedFor: [
@@ -19,6 +19,30 @@ const meta: ItemMeta = {
       registry: [
         "alert"
       ],
+    },
+    {
+      title: "A declined card",
+      controls: [],
+      registry: [
+        "alert",
+        "button",
+        "radio-group"
+      ],
+    },
+    {
+      title: "Removed, with a way back",
+      controls: [],
+      registry: [
+        "alert",
+        "button"
+      ],
+    },
+    {
+      title: "A tone for each message",
+      controls: [],
+      registry: [
+        "alert"
+      ],
     }
   ],
   registry: [
@@ -29,7 +53,7 @@ const meta: ItemMeta = {
       rows: [
         {
           name: "tone",
-          type: "\"info\" | \"success\" | \"warning\" | \"danger\"",
+          type: "\"neutral\" | \"accent\" | \"info\" | \"success\" | \"warning\" | \"danger\"",
           default: "\"info\"",
           description: "The icon carries the tone: its colour and its shape. The card stays neutral. Warning and danger use role=alert, the others role=status."
         },
@@ -63,7 +87,7 @@ const meta: ItemMeta = {
   ],
   handles: [
     "Draws an inline callout in six tones (neutral, accent, info, success, warning, danger) that sits in the page flow next to what it is about.",
-    "Says the tone twice without colour: each tone has its own icon shape, a circle-i, a check, a triangle or an octagon.",
+    "Gives success, warning and danger an icon shape of their own (a check, a triangle, an octagon), so they read without colour. Neutral, accent and info share the circle-i.",
     "Picks role alert for warning and danger so a screen reader interrupts, and role status for the rest, through alertRole.",
     "Takes an optional bold title, a message and one action button that runs onClick and does not dismiss the alert.",
     "Shows a Dismiss button when onDismiss is passed, hides the alert itself and then calls your handler.",
@@ -108,7 +132,15 @@ const meta: ItemMeta = {
       note: "Pairs with it: escalate an Alert to a Dialog when the user must make a choice."
     }
   ],
-  notes: [],
+  notes: [
+    {
+      title: "After the action or the dismiss button",
+      paragraphs: [
+        "The alert is removed at once, and the button that had focus goes with it. In onClick and onDismiss, move focus to the thing the message was about, or to the next step.",
+        "A dismissed alert stays hidden. To show a new message in the same place, give the Alert a new key."
+      ]
+    }
+  ],
   whenToUse: [
     "A message about the page or form it sits in: a limit reached, a step that needs approval, a failure with a retry."
   ],

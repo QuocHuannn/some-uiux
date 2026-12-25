@@ -51,6 +51,12 @@ const meta: ItemMeta = {
           description: "Today, Yesterday, Last 7 / 30 days, This / Last month, This year."
         },
         {
+          name: "today / timeZone",
+          type: "Date / string",
+          default: "the clock / the visitor's zone",
+          description: "Which day counts as today for the mark and the default presets: the clock in an IANA zone (\"Asia/Tokyo\"), or a day you pass. Dates stay plain calendar days."
+        },
+        {
           name: "months",
           type: "1 | 2",
           default: "2 from 640px, else 1",

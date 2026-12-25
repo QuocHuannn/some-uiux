@@ -92,7 +92,8 @@ const entries = skills.map((s) => ({
   files: [".claude/skills", ".agents/skills"].map((root) => ({
     path: `skills/${s.dir}/SKILL.md`,
     type: "registry:file",
-    target: `${root}/${s.name}/SKILL.md`,
+    // `~/` is the project's root: without it the CLI puts dot folders under src/ in a project that has one (Vite).
+    target: `~/${root}/${s.name}/SKILL.md`,
   })),
 }));
 entries.push({
