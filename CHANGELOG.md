@@ -2,6 +2,21 @@
 
 Every release of some-uiux, newest first.
 
+## 1.10.5 (2026-12-26) - Data that arrives late, keys that go where you look
+
+If you use Response Stats with only some of its props, install it again: it filled the missing ones with sample numbers.
+
+### Fixed
+
+- **Flame Graph** `flame-graph`: a profile that arrives after an empty first render is drawn. It used to stay blank. A new profile during a zoom no longer leaves the view between the two.
+- **Rich Editor** `rich-editor`: in the `/`, `@`, `[[` and `:` menus, Enter and the arrow keys go on from the row under the pointer, and the list scrolls with the arrow keys. With a code block shown as its chart and the caret still in the code, what you type goes into the code. It used to land in the next paragraph, and Backspace deleted text there. A changed `placeholder` shows.
+- **Feedback Morph** `feedback-morph`: the note has the focus when the form opens.
+- **Event Calendar** `event-calendar`: without a date it opens at `scrollToHour`, not at midnight.
+- **Response Stats** `response-stats`: the sample calls play only when you pass nothing about a call. Of a call you do pass, a missing price, model, status or usage shows as a dash or not at all. A retry starts without the speed of the last call.
+- **Prompt Editor** `prompt-editor`: a changed `placeholder` shows.
+- **Slide to Run** `slide-to-run`: in right-to-left layouts a fast flick counts as forward.
+- **CRM template** `template-crm`: the email draft and the timeline of a contact no longer share a React key.
+
 ## 1.10.4 (2026-12-25) - Notices of third-party code in every kind of install
 
 ### Fixed
