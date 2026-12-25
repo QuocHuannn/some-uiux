@@ -141,6 +141,7 @@ fs.writeFileSync(localJson, JSON.stringify(registry).replaceAll(PROD, base));
     console.error("shadcn build failed");
     process.exit(1);
   }
+  if (spawnSync(process.execPath, [path.join(ROOT, "scripts/registry-notices.mjs"), path.join(tmp, "r")], { stdio: "inherit" }).status !== 0) process.exit(1);
   log(`built ${fs.readdirSync(path.join(tmp, "r")).length - 1} items, serving at ${base}`);
 }
 

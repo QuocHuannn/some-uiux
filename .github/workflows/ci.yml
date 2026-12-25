@@ -42,6 +42,10 @@ jobs:
       - name: Build the registry
         run: pnpm registry:build
 
+      # Installs the files adapted from other projects with the shadcn CLI: each has to keep its copyright notice.
+      - name: Third-party notices survive an install
+        run: pnpm registry:notices
+
   auth:
     name: Auth Worker
     runs-on: ubuntu-latest

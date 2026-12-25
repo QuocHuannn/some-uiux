@@ -11,7 +11,8 @@
     "start": "next start",
     "lint": "eslint --max-warnings 0",
     "typecheck": "pnpm gen && next typegen && tsc --noEmit",
-    "registry:build": "shadcn build registry.json -o public/r",
+    "registry:build": "shadcn build registry.json -o public/r && node scripts/registry-notices.mjs public/r",
+    "registry:notices": "node scripts/registry-notices.mjs public/r --check",
     "registry:check": "node scripts/check-registry.mjs",
     "kits:shoot": "node scripts/kits-shoot.mjs",
     "kits:sign": "node scripts/kits-sign.mjs"
