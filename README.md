@@ -30,6 +30,7 @@
 
 - **Made for coding agents.** Agent skills for Claude Code, Codex and others, every docs page as Markdown listed in `/llms.txt`, and plain shadcn CLI commands an agent can run.
 - **Whole sites.** [88 templates sorted by kind of site](https://someuiux.ventrarocket.vn/templates): restaurants, clinics, guesthouses, weddings, charities, museums, podcasts, portfolios, magazines, conferences, stores, courses, landing pages, dashboards, admin panels, docs sites and AI apps, built from the same components and blocks.
+- **Style kits.** [Eight finished looks](https://someuiux.ventrarocket.vn/start), each a page or a small set of pages for one kind of site, with items, colours and fonts chosen together and checked by eye in light and dark, on a desktop and a phone. One command installs a kit.
 - **Deepest on AI.** Chat composers, streaming answers, agent plans, run graphs and traces, tool calls, approval queues, coding-agent terminals, voice, evals and model gateways.
 - **Everything in between.** Components, landing and pricing sections, forms, dashboards, charts and maps, WebGL backgrounds and text effects.
 - **Whole journeys.** Flows such as sign up and set up, buy a plan or approve a tool call, with every state and a phone layout.
@@ -83,7 +84,7 @@ And the AI side, live on every page:
 | [Templates](https://someuiux.ventrarocket.vn/templates) | 88 | Everyday websites, landing pages, dashboards and whole apps: admin, AI, mail, commerce, CRM, CMS, docs, learning, projects, agent ops. |
 | [Flows](https://someuiux.ventrarocket.vn/flows) | 15 | Whole user journeys with every state and a phone layout. |
 
-That is 1,044 components, blocks and templates (seven, such as Billing Toggle and a few charts, are listed under both Components and Blocks) plus the 15 flows, served as 1,130 registry entries (shared libraries, styles and agent skills included). Counts as of v1.9.0; the [gallery](https://someuiux.ventrarocket.vn/docs/gallery) always has the current ones.
+That is 1,044 components, blocks and templates (seven, such as Billing Toggle and a few charts, are listed under both Components and Blocks) plus the 15 flows and eight style kits, served as 1,154 registry entries (shared libraries, styles, fonts and agent skills included). Counts as of v1.10.0; the [gallery](https://someuiux.ventrarocket.vn/docs/gallery) always has the current ones.
 
 <details>
 <summary><b>Features in detail</b></summary>

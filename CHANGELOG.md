@@ -2,6 +2,45 @@
 
 Every release of some-uiux, newest first.
 
+## 1.10.0 (2026-12-25) - Style kits: eight finished looks, each checked by eye
+
+Pick a look and your agent builds the rest. A style kit is a finished page for one kind of site: its items, colours and fonts were chosen together, then checked in light and dark, on a desktop and a phone. Choose one on the new Kits page, copy its prompt or run its one command, and change the words. There are eight to start with: a landing page, an AI product, a dashboard, a developer tool, docs, a shop, a portfolio and a course.
+
+### Added
+
+- **Style kits** at [/start](https://someuiux.ventrarocket.vn/start): compare the kits in light and dark, open each one live, and copy its prompt or its install command. Each installs in Next.js and Vite, with its theme and fonts or with pages and items only for a project that has its own.
+- **Clear Launch** `kit-clear-launch`
+  A calm blue and white landing page for a product you can explain in one line.
+- **Back Office** `kit-back-office`
+  A grey, dense admin that people can work in all day, in three screens.
+- **Dot Matrix** `kit-dot-matrix`
+  Mono type and dithered greys for a developer tool or an API, with a green terminal version.
+- **Night Glow** `kit-night-glow`
+  Violet light on a deep night sky, for an AI product.
+- **Plain Docs** `kit-plain-docs`
+  Black on white docs and help pages, with nothing between the reader and the answer.
+- **Corner Shop** `kit-corner-shop`
+  A small shop in sage and paper, from the shelf to the checkout and the order page. Its photos are samples and are not installed.
+- **Studio Wall** (beta) `kit-studio-wall`
+  Big type, square corners and one red, for people whose pictures do the talking. Its photos are samples and are not installed.
+- **Streak Club** (beta) `kit-streak-club`
+  Soft, round and a little silly, for something people should come back to tomorrow.
+- **For agents**: `/kits.json` lists the kits, every kit has a prompt that goes from the install to comparing the result with the checked pictures, and the skill `skill-style-kits` teaches the same steps.
+- **Fonts** as registry items: Inter, JetBrains Mono, Space Grotesk, Fraunces, Archivo and Nunito, such as `font-inter`.
+- **Theme tokens**: `--font-heading` sets the font of section and page headings, `--su-brand` the light in the glow items, and `--su-code-*` the colours of code. Without them everything looks as before.
+
+### Changed
+
+- **Square themes** are square throughout: with `--radius: 0`, buttons, form fields, tabs, code blocks and terminals drop their corners too. This shows in Terminal, Swiss Grid, Neo Brutalism and Bauhaus.
+- **Violet Bloom, Tangerine and Bauhaus**: glow items now light up in the theme's own violet, orange and red.
+- **Hero Aurora** `hero-aurora`: the main button takes the theme's primary colour, like the main button of every other section.
+- **Team Grid** `team-grid`: `variant="portrait"` for a small team with good photos.
+- **Case Studies** `case-studies`: a card can show a picture of the work.
+- **Delivery Tracker** `delivery-tracker`: `startGlyph` puts your own mark where the route starts.
+- **Dither Heatmap** `dither-heatmap`: `snap` keeps every gap one dot wide.
+- **Pricing Card** and **Pricing Plans**: `ctaSize="lg"` matches the size of the page's main button.
+- **Vietnamese headings** under `lang="vi"` get a taller line, so stacked marks clear the line above.
+
 ## 1.9.0 (2026-12-25) - Everyday websites, part two: sixteen more, with shop, podcast, form and photo pieces
 
 Forty-five new items. Sixteen are whole websites and apps for everyday jobs, each built around one idea from its subject: a wedding, a charity, walking tours, a fitness studio, a guesthouse, a tool library, a museum, a band, a podcast, a forum, recipes, home repairs, a notary's office, a personal site, a parcel's journey and a household budget. Around them are the parts such sites need: opening hours, a store locator, product reviews, a menu board, add to calendar, an episode player, forms that say what is missing and what a press will do, and new ways to show photos, video and records.
