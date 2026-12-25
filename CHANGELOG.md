@@ -2,6 +2,22 @@
 
 Every release of some-uiux, newest first.
 
+## 1.10.1 (2026-12-25) - Night Glow takes any words, and the kits pass lint in a new app
+
+A release of fixes for the style kits. Two agents built sites from the kits' prompts, and this is what got in their way: the app window in Night Glow's hero spoke of invoices whatever the product was, an install could end with nothing written, and a new Next.js app reported lint errors in the kits' files.
+
+### Changed
+
+- **Night Glow** `kit-night-glow`: every word of the page is in `night-glow-content.ts`, the app window's included, and its main button is a link like the others.
+- **Hero Aurora** `hero-aurora`: `labels` and `menu` set every word of the app window, shown or spoken, so it can hold something else than invoices; `startHref` makes the main button a link; a budget's dot takes a `color`. A new example shows it with a bike share's messages.
+- **Kit prompts** say where the demo's words are, what to do with links that lead nowhere, and how to show less content than the demo has.
+
+### Fixed
+
+- **Kit prompts**, `/kits.json` and the `skill-style-kits` skill: the install command works without a terminal. It used to stop at a question nobody could answer, write nothing and report no error.
+- **Lint**: the files of all eight kits pass ESLint in a new Next.js app. The errors were in Aura Orb, Rating, Quiz Player, the dither charts' shared code and the code that places floating panels.
+- **Night Glow**: the button in the top bar keeps its size when you change its address, and a bill nobody has to approve no longer reads "Nobody, under €250 approves".
+
 ## 1.10.0 (2026-12-25) - Style kits: eight finished looks, each checked by eye
 
 Pick a look and your agent builds the rest. A style kit is a finished page for one kind of site: its items, colours and fonts were chosen together, then checked in light and dark, on a desktop and a phone. Choose one on the new Kits page, copy its prompt or run its one command, and change the words. There are eight to start with: a landing page, an AI product, a dashboard, a developer tool, docs, a shop, a portfolio and a course.
