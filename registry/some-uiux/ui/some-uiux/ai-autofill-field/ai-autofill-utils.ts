@@ -1,5 +1,4 @@
 /** @registry part-of="ai-autofill-field" */
-// Adapted from knowns-dev/knowns-ui (MIT, © 2026 Knowns Lab) registry/knowns/ui/knowns/ai-autofill-field/ai-autofill-utils.ts (v0.15.0).
 /**
  * Pure state machine for AI Autofill Field: empty → filling → suggested → accepted / edited / dismissed / error,
  * the batch stagger and the summary counts. No React or DOM.
@@ -32,6 +31,8 @@ export interface AutofillFieldInput {
   error?: string;
   placeholder?: string;
 }
+
+// Adapted from knowns-dev/knowns-ui (MIT, © 2026 Knowns Lab) registry/knowns/ui/knowns/ai-autofill-field/ai-autofill-utils.ts (v0.15.0).
 
 /** Per-field step of a batch fill, in ms, and the cap on the whole spread. */
 export const AUTOFILL_STAGGER_STEP = 45;

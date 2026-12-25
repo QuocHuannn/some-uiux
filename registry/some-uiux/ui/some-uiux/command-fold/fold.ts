@@ -1,7 +1,3 @@
-// Vendored verbatim from assistant-ui/assistant-ui (MIT, © 2026 AgentbaseAI Inc.) packages/cmdfold/src/index.ts @ec26e44.
-// Unchanged below this header, so it can be diffed against upstream; its upstream test suite (115 cases) passes against this copy.
-// Pure: no React, no DOM. `fold` lays a shell one-liner out one command per line without changing what it runs.
-
 interface Line {
   indent: number;
   /** Where the line's first token starts, or -1 while it has none. */
@@ -13,6 +9,10 @@ interface Line {
   /** Heredoc bodies, which follow the line's newline verbatim. */
   bodies: string;
 }
+
+// Vendored verbatim from assistant-ui/assistant-ui (MIT, © 2026 AgentbaseAI Inc.) packages/cmdfold/src/index.ts @ec26e44.
+// Unchanged below this header, so it can be diffed against upstream; its upstream test suite (115 cases) passes against this copy.
+// Pure: no React, no DOM. `fold` lays a shell one-liner out one command per line without changing what it runs.
 
 const WORD = /[^\s;&|()<>'"`$\\]+/y;
 const DELIMITER = /[\s;&|()<>]/;

@@ -1,5 +1,3 @@
-// Adapted from sadmann7/diceui (MIT, © 2024 Sadman Sakib) docs/registry/bases/radix/ui/gauge.tsx @8385bba.
-
 export type GaugeVariant = "circle" | "arc" | "semicircle";
 export type GaugeTone = "accent" | "info" | "success" | "warning" | "danger";
 
@@ -10,6 +8,8 @@ export interface GaugeThreshold {
   /** Shown under the value and read out with it, so the zone never rests on colour alone: "Normal", "High". */
   label: string;
 }
+
+// Adapted from sadmann7/diceui (MIT, © 2024 Sadman Sakib) docs/registry/bases/radix/ui/gauge.tsx @8385bba.
 
 /** Start and end angle of each shape, in degrees clockwise from 12 o'clock. */
 export const GAUGE_ANGLES: Record<GaugeVariant, [number, number]> = {

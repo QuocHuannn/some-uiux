@@ -1,5 +1,3 @@
-/* Adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde) registry/default/feature-flag-rollout/feature-flag-rollout.tsx @51b9077 (the checking half). Rewritten: segment sizes may differ per environment, overlapping segments are bounded (a range, not a sum), bad numbers are clamped instead of read as NaN, unknown environment ids are ignored, and the readback says "up to" when segments may overlap. */
-
 export interface RolloutEnvironment {
   id: string;
   name: string;
@@ -36,6 +34,8 @@ export interface RolloutIssue {
   /** pullback: at most this many people lose the feature (segments counted as if they did not overlap). */
   lost?: number;
 }
+
+/* Adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde) registry/default/feature-flag-rollout/feature-flag-rollout.tsx @51b9077 (the checking half). Rewritten: segment sizes may differ per environment, overlapping segments are bounded (a range, not a sum), bad numbers are clamped instead of read as NaN, unknown environment ids are ignored, and the readback says "up to" when segments may overlap. */
 
 export const DEFAULT_STEPS: readonly number[] = [1, 5, 10, 25, 50, 100];
 

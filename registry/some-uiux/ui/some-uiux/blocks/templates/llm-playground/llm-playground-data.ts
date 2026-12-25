@@ -1,10 +1,3 @@
-/**
- * Adapted from shadcn-ui/ui (MIT, © 2023 shadcn) apps/v4/app/(app)/examples/playground @4057453.
- *
- * The models, presets and pure helpers of the LLM Playground template, the code the View code sheet shows, and a
- * stand-in that streams an answer. Model and provider names are made up. Replace the stand-in with a call to your
- * own gateway: it gets the whole request and an AbortSignal, and returns text chunks.
- */
 import type { ModelOption } from "@/components/ui/some-uiux/model-picker/model-picker";
 
 export type PlaygroundMode = "chat" | "complete" | "insert" | "edit";
@@ -42,6 +35,14 @@ export interface Preset {
   /** Built-in presets can be copied, not deleted. Default false. */
   builtIn?: boolean;
 }
+
+/*
+ * Adapted from shadcn-ui/ui (MIT, © 2023 shadcn) apps/v4/app/(app)/examples/playground @4057453.
+ *
+ * The models, presets and pure helpers of the LLM Playground template, the code the View code sheet shows, and a
+ * stand-in that streams an answer. Model and provider names are made up. Replace the stand-in with a call to your
+ * own gateway: it gets the whole request and an AbortSignal, and returns text chunks.
+ */
 
 export const MODES: { value: PlaygroundMode; label: string; hint: string }[] = [
   { value: "chat", label: "Chat", hint: "A system prompt and a conversation; the model writes the next assistant message." },

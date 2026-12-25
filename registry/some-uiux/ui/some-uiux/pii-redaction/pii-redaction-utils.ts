@@ -1,6 +1,4 @@
 /** @registry part-of="pii-redaction" */
-/* Adapted from kokonut-labs/kokonutui (MIT, © 2025 kokonutUI) components/kokonutui/ai-redact.tsx @e143ddf. */
-
 export type PiiKind = "email" | "phone" | "card" | "secret" | "name";
 
 export interface PiiMatch {
@@ -14,6 +12,8 @@ export interface PiiMatch {
 
 /** Plain text, or a masked value with its placeholder. */
 export type PiiSegment = string | { token: string; value: string; kind: PiiKind };
+
+/* Adapted from kokonut-labs/kokonutui (MIT, © 2025 kokonutUI) components/kokonutui/ai-redact.tsx @e143ddf. */
 
 export const PII_LABEL: Record<PiiKind, string> = { email: "EMAIL", phone: "PHONE", card: "CARD", secret: "SECRET", name: "PERSON" };
 

@@ -1,7 +1,8 @@
 "use client";
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/hooks/use-data-grid-column-drag.ts @ce1f2da.
 import type { Column, RowData, Table } from "@tanstack/react-table";
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/hooks/use-data-grid-column-drag.ts @ce1f2da.
+
 import * as React from "react";
 
 import { clamp, ownerDocument, ownerWindow } from "./data-grid-dom";

@@ -1,5 +1,4 @@
 /** @registry part-of="transfer-modal" */
-// Adapted from knowns-dev/knowns-ui (MIT, © 2026 Knowns Lab) registry/knowns/ui/knowns/blocks/checkout/transfer-modal-utils.ts @780e4e8 (v0.16.0).
 /**
  * Pure helpers for the transfer modal: the transfer shape, money formatting and the three-step state machine.
  * No React, so tests and a server can read the same rules.
@@ -27,6 +26,8 @@ export interface Transfer {
   /** What lands on the other side, in its own currency. */
   recipientReceives?: { amount: number; currency: string };
 }
+
+// Adapted from knowns-dev/knowns-ui (MIT, © 2026 Knowns Lab) registry/knowns/ui/knowns/blocks/checkout/transfer-modal-utils.ts @780e4e8 (v0.16.0).
 
 /** The words under the spinner, in order. `sending` and `verifying` in the labels map onto these. */
 export const TRANSFER_STAGES = ["sending", "verifying"] as const;

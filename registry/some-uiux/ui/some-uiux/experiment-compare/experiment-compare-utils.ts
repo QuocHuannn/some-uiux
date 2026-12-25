@@ -1,11 +1,3 @@
-/**
- * Adapted from lmnr-ai/lmnr (Apache-2.0, © 2024 LMNR AI, Inc.) frontend/components/evaluations/progression-chart/{grouping.ts,
- * use-progression-points.ts} @95cc998f7ea7 and promptfoo/promptfoo (MIT, © Promptfoo 2025)
- * src/app/src/pages/eval/components/FilterModeSelector.tsx @0e8c772a9af6. Modified by some-uiux.
- *
- * Pure helpers for ExperimentCompare: run summaries, per-case change against a baseline, value and delta formats, and
- * the progression series grouped by a run tag.
- */
 import type { ChartDatum, ChartSeries } from "@/components/ui/some-uiux/chart/chart";
 
 export type MetricFormat = "percent" | "score" | "ms" | "usd" | "number";
@@ -48,6 +40,15 @@ export interface ExperimentCase {
 }
 
 export type CaseChange = "regressed" | "improved" | "changed" | "same" | "missing";
+
+/*
+ * Adapted from lmnr-ai/lmnr (Apache-2.0, © 2024 LMNR AI, Inc.) frontend/components/evaluations/progression-chart/{grouping.ts,
+ * use-progression-points.ts} @95cc998f7ea7 and promptfoo/promptfoo (MIT, © Promptfoo 2025)
+ * src/app/src/pages/eval/components/FilterModeSelector.tsx @0e8c772a9af6. Modified by some-uiux.
+ *
+ * Pure helpers for ExperimentCompare: run summaries, per-case change against a baseline, value and delta formats, and
+ * the progression series grouped by a run tag.
+ */
 
 export const PASS: ExperimentMetric = { key: "pass", label: "Pass rate", format: "percent" };
 

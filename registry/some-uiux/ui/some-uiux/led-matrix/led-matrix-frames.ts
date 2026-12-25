@@ -1,8 +1,8 @@
 /** @registry part-of="led-matrix" */
+export type Frame = number[][];
+
 /* Adapted from elevenlabs/ui (MIT, © 2025 Eleven Labs Inc.) apps/www/registry/elevenlabs-ui/ui/matrix.tsx @1909af6.
    Frames for the LED matrix: a frame is rows of cells, each 0 (off) to 1 (full). No React, no DOM. */
-
-export type Frame = number[][];
 
 const clamp01 = (v: number) => (Number.isFinite(v) ? (v < 0 ? 0 : v > 1 ? 1 : v) : 0);
 

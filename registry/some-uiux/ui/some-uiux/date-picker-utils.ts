@@ -137,7 +137,6 @@ export function formatDate(d: Date | null | undefined, o: { locale?: string; tim
   }).format(d);
 }
 
-/* dateSanity: adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde) registry/default/date-sanity-input/date-sanity-input.tsx @51b9077 (year typo, wrong side of today, weekend, each with a fix). Rewritten on local calendar days; fixes only land on the expected side of today. */
 export interface DateSanityOptions {
   /** Which side of today the date belongs on: a booking is "future", a birth date "past". */
   expect?: "future" | "past";
@@ -155,6 +154,8 @@ export interface DateSanity {
   /** The likely intended day (same day and month in a nearby year, or the next Monday), when there is one. */
   fix?: Date;
 }
+
+/* dateSanity: adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde) registry/default/date-sanity-input/date-sanity-input.tsx @51b9077 (year typo, wrong side of today, weekend, each with a fix). Rewritten on local calendar days; fixes only land on the expected side of today. */
 
 /** Same month and day in `year`, or null when that day does not exist (29 February). */
 function inYear(d: Date, year: number): Date | null {

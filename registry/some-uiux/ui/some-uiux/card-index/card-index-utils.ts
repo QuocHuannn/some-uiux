@@ -1,7 +1,7 @@
 /* Where each card of the box stands, as plain numbers. No React. */
-/* Adapted from clankclankclankclank/react-juice (MIT, Copyright (c) 2026 React Juice) src/components/juice/card-wheel.tsx at 61a0bf1. */
-
 export const wrap = (value: number, size: number) => (size > 0 ? ((value % size) + size) % size : 0);
+
+/* Adapted from clankclankclankclank/react-juice (MIT, Copyright (c) 2026 React Juice) src/components/juice/card-wheel.tsx at 61a0bf1. */
 
 /**
  * The tabs are cut in steps, like dividers: card 0 has the first cut, card 1 the second, and after `cuts` it starts over.

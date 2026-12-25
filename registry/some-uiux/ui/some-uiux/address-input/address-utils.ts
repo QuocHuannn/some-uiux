@@ -1,5 +1,3 @@
-/* Adapted from drift-ui/ui (MIT, © 2026 Gautam Anand) registry/default/lib/address-input-utils.ts @e12e427: per-country field rows, labels, required fields, postal patterns and autocomplete tokens, values kept across a country change. Rewritten: a district line (neighbourhood, ward), more countries, postal codes tidied on blur, the address read back as a postal label, and a generic layout that says it is generic. */
-
 /**
  * Pure helpers behind AddressInput. A layout lists which fields a country uses, in the order its post office
  * writes them, what each is called there, which are required and what a postal code looks like. Countries without
@@ -48,6 +46,8 @@ export interface AddressLayout {
 }
 
 export type AddressLayouts = Partial<Record<string, AddressLayout>>;
+
+/* Adapted from drift-ui/ui (MIT, © 2026 Gautam Anand) registry/default/lib/address-input-utils.ts @e12e427: per-country field rows, labels, required fields, postal patterns and autocomplete tokens, values kept across a country change. Rewritten: a district line (neighbourhood, ward), more countries, postal codes tidied on blur, the address read back as a postal label, and a generic layout that says it is generic. */
 
 const DEFAULT_LABELS: Record<AddressField, string> = {
   line1: "Street address",

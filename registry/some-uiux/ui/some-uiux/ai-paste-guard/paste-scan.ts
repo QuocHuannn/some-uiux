@@ -1,6 +1,4 @@
 /** @registry part-of="ai-paste-guard" */
-/* Adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde) registry/default/ai-paste-guard/paste-scan.ts @51b9077. */
-
 /**
  * Pure string work (no DOM, so it also runs on the server): reads the text/html flavour of a paste and finds what the
  * person could not see when they copied it. HTML comments, display:none and hidden elements, transparent, zero-size and
@@ -52,6 +50,8 @@ export interface PasteScan {
 }
 
 type Color = [number, number, number, number];
+
+/* Adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde) registry/default/ai-paste-guard/paste-scan.ts @51b9077. */
 
 const INJECTION: RegExp[] = [
   /\b(ignore|disregard|forget|override)\b[^.\n]{0,30}\b(previous|prior|above|earlier|all|any|your)\b[^.\n]{0,20}\b(instructions?|prompts?|rules|messages|context)\b/i,

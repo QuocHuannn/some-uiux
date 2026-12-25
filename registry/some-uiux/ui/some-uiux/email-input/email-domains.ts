@@ -1,6 +1,4 @@
 /** @registry part-of="email-input" */
-/* Adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde) registry/default/email-input/email-domains.ts @51b9077. */
-
 /**
  * Pure email helpers for EmailInput (no React, no DOM, so they also run on the server): a typo'd mailbox domain and the
  * domain it most likely meant, structural slips (two @, a stray dot), and the domains to offer while one is being typed.
@@ -31,6 +29,8 @@ export const COMMON_EMAIL_DOMAINS = [
   "yahoo.co.uk",
   "hotmail.co.uk",
 ];
+
+/* Adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde) registry/default/email-input/email-domains.ts @51b9077. */
 
 /** Endings that are a slip of the finger away from .com, .net or .org. */
 const TLD_TYPOS: Record<string, string> = {

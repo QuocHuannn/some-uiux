@@ -1,11 +1,11 @@
 "use client";
 /** @registry name="animated-underline" type="ui" title="Animated Underline" description="Link underlines that move: one that grows out from the centre, one that slides in from the start and leaves through the end, one that runs off and draws itself back, and one that rises into a highlight behind the words. They follow hover and keyboard focus, wrap across lines, and stay drawn on touch screens so links remain recognisable." */
+import type { AnchorHTMLAttributes, AnimationEvent, ButtonHTMLAttributes, CSSProperties, FocusEvent, HTMLAttributes, PointerEvent, ReactNode, Ref } from "react";
 /*
  * Adapted from danielpetho/fancy (MIT, © 2024 Daniel Petho) src/fancy/components/text/underline-center.tsx,
  * underline-comes-in-goes-out.tsx, underline-goes-out-comes-in.tsx and underline-to-background.tsx @adde0de.
  */
 
-import type { AnchorHTMLAttributes, AnimationEvent, ButtonHTMLAttributes, CSSProperties, FocusEvent, HTMLAttributes, PointerEvent, ReactNode, Ref } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 
 export type UnderlineVariant = "center" | "slide" | "redraw" | "fill";

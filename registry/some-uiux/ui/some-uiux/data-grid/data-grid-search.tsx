@@ -1,8 +1,8 @@
 "use client";
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-search.tsx @95bb8b1.
-
 import type { ReactTable, RowData } from "@tanstack/react-table";
+
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-search.tsx @95bb8b1.
 
 import * as React from "react";
 

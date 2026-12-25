@@ -1,6 +1,3 @@
-/* Adapted from ncdai/chanhdai.com (MIT, © 2026 Chánh Đại) src/registry/components/ipod-classic/lib/wheel-gesture.ts,
-   lib/acceleration.ts and lib/menu.ts @a9d52ba. */
-
 /*
  * The pure parts of Click Wheel Player: the library model, the menus as data, ring geometry and wheel acceleration.
  * No React and no DOM, so the rules can be read (and tested) on their own.
@@ -56,6 +53,9 @@ export interface Catalog {
   playlists: WheelPlaylist[];
   byId: Map<string, WheelTrack>;
 }
+
+/* Adapted from ncdai/chanhdai.com (MIT, © 2026 Chánh Đại) src/registry/components/ipod-classic/lib/wheel-gesture.ts,
+   lib/acceleration.ts and lib/menu.ts @a9d52ba. */
 
 const byName = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: "base" });
 

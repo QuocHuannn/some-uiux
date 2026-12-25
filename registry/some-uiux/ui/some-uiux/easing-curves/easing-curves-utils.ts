@@ -1,7 +1,5 @@
 /** @registry part-of="easing-curves" */
 
-// Adapted from joeseesun/qiaomu-ui-learn-agy (MIT, © 2026 向阳乔木) data/demos.json#easing.html @3fe7293.
-
 import { EASE } from "@/lib/some-uiux/motion-utils";
 
 /** The four numbers of cubic-bezier(x1, y1, x2, y2). */
@@ -14,6 +12,8 @@ export interface EasingPreset {
   /** Presets with the same group share a labelled row. */
   group?: string;
 }
+
+// Adapted from joeseesun/qiaomu-ui-learn-agy (MIT, © 2026 向阳乔木) data/demos.json#easing.html @3fe7293.
 
 /** y may leave 0..1 (an overshoot or a wind-up); x may not, CSS rejects it. */
 export const Y_MIN = -0.6;

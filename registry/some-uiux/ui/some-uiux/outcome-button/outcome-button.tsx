@@ -1,10 +1,10 @@
 "use client";
 /** @registry name="outcome-button" type="ui" title="Outcome Button" description="A button that widens on hover or focus to say what a press will do: Send, to 214 guests. Its room is kept free, so nothing beside it moves. On touch screens and phones the outcome is always there, on a second line." */
+import type { ReactNode } from "react";
 /* Adapted from Malay146/uibrik (MIT, Copyright (c) 2026 uibrik) components/consequence-button/consequence-button.tsx at 5752467.
    Rewritten for some-uiux in CSS alone: no measuring, the full width is reserved, and touch shows the outcome from the start
    instead of asking for two taps. */
 
-import type { ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { Button, type ButtonProps } from "../button";
 

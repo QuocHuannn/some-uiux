@@ -1,3 +1,8 @@
+type bit  = number;
+type byte = number;
+type int  = number;
+
+
 /* 
  * QR Code generator library (TypeScript)
  * 
@@ -20,15 +25,9 @@
  *   out of or in connection with the Software or the use or other dealings in the
  *   Software.
  */
-
 // Adapted from nayuki/QR-Code-generator (MIT, © Project Nayuki) typescript-javascript/qrcodegen.ts @9a217d4.
 // Changed for some-uiux: the qrcodegen namespaces became plain ES module exports (QrCode.Ecc is Ecc, QrSegment.Mode is
 // Mode), and variables that never change are `const`. The encoder itself is unchanged.
-
-type bit  = number;
-type byte = number;
-type int  = number;
-
 
 /*---- QR Code symbol class ----*/
 

@@ -1,5 +1,3 @@
-/* Adapted from drift-ui/ui (MIT, © 2026 Gautam Anand) registry/default/lib/timezone-picker-utils.ts @e12e427 (renamed zones, validity cache); the wall-clock resolver is new. */
-
 /**
  * Wall-clock time in an IANA time zone, read and written through the platform Intl API only (no tz database of our
  * own). The calendar maths (days in a month, weekdays, adding days) is pure and zone-free; only turning a wall time
@@ -28,6 +26,8 @@ export type ResolvedWall =
    * (02:30 becomes 03:30), as RFC 5545 asks of calendar events.
    */
   | { kind: "gap"; at: number; shifted: number; gapMinutes: number };
+
+/* Adapted from drift-ui/ui (MIT, © 2026 Gautam Anand) registry/default/lib/timezone-picker-utils.ts @e12e427 (renamed zones, validity cache); the wall-clock resolver is new. */
 
 const MINUTE = 60_000;
 const DAY = 86_400_000;

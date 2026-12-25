@@ -1,9 +1,4 @@
 /** @registry part-of="message-scroller" */
-/**
- * Measurements for the message scroller. No React.
- * Adapted from shadcn-ui/ui (MIT, © 2023 shadcn) packages/react/src/message-scroller/geometry.ts @c666d3c.
- */
-
 export interface Scrollable {
   /** There is content above the viewport. */
   start: boolean;
@@ -12,6 +7,11 @@ export interface Scrollable {
 }
 
 export type ScrollAlign = "start" | "center" | "end" | "nearest";
+
+/*
+ * Measurements for the message scroller. No React.
+ * Adapted from shadcn-ui/ui (MIT, © 2023 shadcn) packages/react/src/message-scroller/geometry.ts @c666d3c.
+ */
 
 const px = (v: string | undefined) => {
   const n = Number.parseFloat(v ?? "");

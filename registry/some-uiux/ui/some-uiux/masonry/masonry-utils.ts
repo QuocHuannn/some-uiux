@@ -1,5 +1,3 @@
-// Adapted from sadmann7/diceui (MIT, © 2024 Sadman Sakib) docs/registry/bases/radix/ui/masonry.tsx @8385bba.
-
 /** A fixed column count, or counts by container width: `{ 0: 1, 480: 2, 768: 3 }` (min width in px → columns). */
 export type MasonryColumns = number | Record<number, number>;
 
@@ -13,6 +11,8 @@ export interface MasonryPlan {
   /** Height of the tallest column. */
   height: number;
 }
+
+// Adapted from sadmann7/diceui (MIT, © 2024 Sadman Sakib) docs/registry/bases/radix/ui/masonry.tsx @8385bba.
 
 /** Breakpoints as [minWidth, columns], narrowest first. */
 export function breakpoints(columns: Record<number, number>): [number, number][] {

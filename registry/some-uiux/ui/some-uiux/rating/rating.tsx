@@ -259,11 +259,6 @@ export function Rating({
   );
 }
 
-/* ── Breakdown ──
-   Rating breakdown adapted from goosen-x/gooseui (MIT, © 2024 GooseUI) registry/gooseui/ui/rating-breakdown.tsx
-   @2898c0d. Changes: the kit's read-only Rating, bars that slide (transform) and grow when first seen rather than on
-   first paint, an optional filter (rows become toggle buttons), a container-query layout, an empty state. */
-
 /** Votes per score: an array from the lowest score ([ones, twos, …]) or an object keyed by score. */
 export type RatingCounts = readonly number[] | Readonly<Record<number, number>>;
 
@@ -288,6 +283,11 @@ export interface RatingBreakdownProps {
   icon?: ReactNode;
   className?: string;
 }
+
+/* ── Breakdown ──
+   Rating breakdown adapted from goosen-x/gooseui (MIT, © 2024 GooseUI) registry/gooseui/ui/rating-breakdown.tsx
+   @2898c0d. Changes: the kit's read-only Rating, bars that slide (transform) and grow when first seen rather than on
+   first paint, an optional filter (rows become toggle buttons), a container-query layout, an empty state. */
 
 const countOf = (counts: RatingCounts, score: number) => {
   const raw = Array.isArray(counts) ? (counts as readonly number[])[score - 1] : (counts as Record<number, number>)[score];

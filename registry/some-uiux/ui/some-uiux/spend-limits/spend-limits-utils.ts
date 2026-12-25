@@ -1,6 +1,4 @@
 /** @registry part-of="spend-limits" */
-// Adapted from triggerdotdev/trigger.dev (Apache-2.0, © 2023 Trigger.dev) apps/webapp/app/components/billing/{billingLimitFormat.ts,billingAlertsFormat.ts} @0df2f58. Modified by some-uiux.
-
 /** "hard": refuse new requests at the limit. "notify": alert only, keep running. "none": no limit. */
 export type SpendLimitMode = "hard" | "notify" | "none";
 
@@ -34,6 +32,8 @@ export interface SpendLimitResolution {
   /** What happens to requests that queued while the limit held. */
   queued: "run" | "drop";
 }
+
+// Adapted from triggerdotdev/trigger.dev (Apache-2.0, © 2023 Trigger.dev) apps/webapp/app/components/billing/{billingLimitFormat.ts,billingAlertsFormat.ts} @0df2f58. Modified by some-uiux.
 
 export const MAX_ALERTS = 5;
 export const MAX_PERCENT = 100;

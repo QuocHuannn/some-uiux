@@ -1,5 +1,4 @@
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/lib/data-grid-row-models.ts @95bb8b1.
 import {
   constructRow,
   copyInstancePropertiesWithoutMemos,
@@ -17,6 +16,8 @@ import {
   type TableFeatures,
   tableMemo,
 } from "@tanstack/react-table";
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/lib/data-grid-row-models.ts @95bb8b1.
+
 import {
   column_getCanSort,
   column_getSortFn,

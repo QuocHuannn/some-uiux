@@ -56,7 +56,7 @@ Good pages to copy from: `button` (a stage with several rows), `agent-lanes` (a 
 - **Hydration-safe and static-export safe.** No `Date.now()`, random values or `window` reads during render; read them after mount. The site is a static export, so no server-only features at request time.
 - **No new runtime dependencies** without an issue first. Prefer what the kit already uses.
 - **Honest content.** Demo data should look like a real product but never claim real customers, numbers or logos.
-- **Third-party code.** Only adapt code under a permissive licence (MIT, Apache-2.0, BSD). Keep its copyright notice in a header comment and add it to [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The registry build moves the notice further down the file, because the shadcn CLI drops comments above a file's first statement; `pnpm registry:notices` checks that it survives an install.
+- **Third-party code.** Only adapt code under a permissive licence (MIT, Apache-2.0, BSD). Keep its copyright notice in a comment and add it to [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The shadcn CLI drops comments above a file's first statement and above a type, so the notice goes further down: `pnpm registry:notices --fix` puts it there, and `pnpm registry:notices` checks that it survives an install.
 
 ## Before you open a pull request
 

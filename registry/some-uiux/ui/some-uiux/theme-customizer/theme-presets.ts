@@ -1,16 +1,3 @@
-/**
- * Theme presets adapted from jnsahaj/tweakcn (Apache-2.0, © Sahaj Jain) utils/theme-presets.ts @a3b47b3. Modified by some-uiux:
- * a curated set of 14 of its 42 presets, brand-named ones left out, three renamed (noted inline), only the
- * colour tokens kept (no fonts or shadows), radius in rem, and text colours nudged where a pair fell under WCAG AA 4.5:1
- * (primary, sidebar-primary and muted, secondary and accent foregrounds, destructive as text). "Neutral" is the kit's own theme.
- * The last seven (Frosted Glass to Risograph) are adapted from joeseesun/qiaomu-ui-learn-agy (MIT), see their own note below.
- *
- * `su-brand` is the kit's own token: the colour of the glow items (Hero Aurora, Aurora Text, the shader and pattern
- * backgrounds), which fall back to chart-1. Only the three presets whose chart-1 is another hue than the brand set it.
- *
- * Pure data and helpers, no React: build the CSS variables for a scope, the CSS to paste into globals.css, and snap a radius.
- */
-
 /** shadcn colour tokens without the leading "--" (background, primary, sidebar-border, chart-1…), and the kit's su-brand where it is set. */
 export type ThemeTokens = Record<string, string>;
 
@@ -34,6 +21,19 @@ export interface ThemeSettings {
   /** Root font size as a factor of 16px (Tailwind's rem units follow it). */
   scale: number;
 }
+
+/*
+ * Theme presets adapted from jnsahaj/tweakcn (Apache-2.0, © Sahaj Jain) utils/theme-presets.ts @a3b47b3. Modified by some-uiux:
+ * a curated set of 14 of its 42 presets, brand-named ones left out, three renamed (noted inline), only the
+ * colour tokens kept (no fonts or shadows), radius in rem, and text colours nudged where a pair fell under WCAG AA 4.5:1
+ * (primary, sidebar-primary and muted, secondary and accent foregrounds, destructive as text). "Neutral" is the kit's own theme.
+ * The last seven (Frosted Glass to Risograph) are adapted from joeseesun/qiaomu-ui-learn-agy (MIT), see their own note below.
+ *
+ * `su-brand` is the kit's own token: the colour of the glow items (Hero Aurora, Aurora Text, the shader and pattern
+ * backgrounds), which fall back to chart-1. Only the three presets whose chart-1 is another hue than the brand set it.
+ *
+ * Pure data and helpers, no React: build the CSS variables for a scope, the CSS to paste into globals.css, and snap a radius.
+ */
 
 /** The radius steps the customizer offers, in rem. M is the kit's own 0.625rem. */
 export const THEME_RADII = [

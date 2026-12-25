@@ -1,7 +1,8 @@
-/* Adapted from educlopez/smoothui (MIT, Copyright (c) 2024 Eduardo Calvo) packages/smoothui/components/pixel-brush-canvas at dae24ee. */
 // The drawing model of Pixel Editor and its exports. A drawing is a flat list of colours, row by row, null for empty.
 
 export type Pixels = readonly (string | null)[];
+
+/* Adapted from educlopez/smoothui (MIT, Copyright (c) 2024 Eduardo Calvo) packages/smoothui/components/pixel-brush-canvas at dae24ee. */
 
 export const emptyPixels = (cols: number, rows: number): Pixels => new Array<string | null>(cols * rows).fill(null);
 

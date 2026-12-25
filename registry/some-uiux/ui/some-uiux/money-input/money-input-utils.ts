@@ -1,7 +1,3 @@
-// Adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/money-input/money-input.tsx via https://uiarc.dev/r/money-input.json (fetched 2026-12-15).
-// Pure parts of Money Input: currency facts from Intl, the draft model (digits with an optional "."), grouping, paste
-// parsing and caret bookkeeping. No React. Exported for tests.
-
 export interface CurrencyInfo {
   code: string;
   /** Narrow symbol: "$", "€", "¥". */
@@ -15,6 +11,10 @@ export interface CurrencyInfo {
   full: Intl.NumberFormat;
   whole: Intl.NumberFormat;
 }
+
+// Adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/money-input/money-input.tsx via https://uiarc.dev/r/money-input.json (fetched 2026-12-15).
+// Pure parts of Money Input: currency facts from Intl, the draft model (digits with an optional "."), grouping, paste
+// parsing and caret bookkeeping. No React. Exported for tests.
 
 /** Largest integer part the field takes: 12 digits stays inside Number's exact range even in minor units. */
 export const MAX_INTEGER_DIGITS = 12;

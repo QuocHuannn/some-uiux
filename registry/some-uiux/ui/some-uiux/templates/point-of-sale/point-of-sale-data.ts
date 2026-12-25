@@ -1,11 +1,3 @@
-/**
- * Adapted from arhamkhnz/next-shadcn-admin-dashboard (MIT, © 2024 Mohammed Arham Khan)
- * src/app/(main)/dashboard/pos/_components/data.ts and utils.ts @fe2ab2e.
- *
- * The counter's menu, its registers, the opening order and two held tickets, plus the money maths. A fictional
- * café and bakery in US dollars; prices are in cents so totals never pick up float error. Replace it with yours.
- */
-
 export type PosCategory = "Coffee" | "Tea" | "Bakery" | "Beans & gear";
 
 /** One drawn picture per kind of product (see point-of-sale-art.tsx). */
@@ -49,6 +41,14 @@ export interface PosHeldOrder extends PosOrder {
   /** Who it is for, shown in the held list. */
   name: string;
 }
+
+/*
+ * Adapted from arhamkhnz/next-shadcn-admin-dashboard (MIT, © 2024 Mohammed Arham Khan)
+ * src/app/(main)/dashboard/pos/_components/data.ts and utils.ts @fe2ab2e.
+ *
+ * The counter's menu, its registers, the opening order and two held tickets, plus the money maths. A fictional
+ * café and bakery in US dollars; prices are in cents so totals never pick up float error. Replace it with yours.
+ */
 
 export const TAX_RATE = 0.08;
 export const DISCOUNTS = [0, 5, 10, 15, 20] as const;

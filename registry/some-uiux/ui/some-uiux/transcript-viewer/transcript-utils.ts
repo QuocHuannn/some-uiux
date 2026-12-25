@@ -1,7 +1,3 @@
-/* Adapted from elevenlabs/ui (MIT, © 2025 Eleven Labs Inc.) apps/www/registry/elevenlabs-ui/hooks/use-transcript-viewer.ts @1909af6.
-   Provider-agnostic transcript timing: words with start and end times, or per-character timings (what most text-to-speech
-   and speech-to-text APIs return under one name or another), turned into words and the gaps between them. No React. */
-
 export interface TranscriptWord {
   text: string;
   /** Seconds from the start of the audio. */
@@ -30,6 +26,10 @@ export interface ComposedTranscript {
   /** The end of the last word, a fair guess at the length before the audio says. */
   end: number;
 }
+
+/* Adapted from elevenlabs/ui (MIT, © 2025 Eleven Labs Inc.) apps/www/registry/elevenlabs-ui/hooks/use-transcript-viewer.ts @1909af6.
+   Provider-agnostic transcript timing: words with start and end times, or per-character timings (what most text-to-speech
+   and speech-to-text APIs return under one name or another), turned into words and the gaps between them. No React. */
 
 /** Inline tags such as "[laughs]" or "[pause]" that some voices put in the text. */
 const TAG = /^\[[^\]]*\]$/;

@@ -1,6 +1,4 @@
 /** @registry part-of="git-readback" */
-/* Adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde) registry/default/force-push-confirm/force-push.ts @51b9077. */
-
 /**
  * Pure helpers for ForcePushReadback: which commits a force push drops and whose they are, whether to ask for the branch
  * name, the --force-with-lease command pinned to the tip that was shown, and relative commit ages.
@@ -51,6 +49,8 @@ export interface ForcePushReview {
   requireTyping: boolean;
   level: "none" | "own" | "others";
 }
+
+/* Adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde) registry/default/force-push-confirm/force-push.ts @51b9077. */
 
 /** Branch-rule pattern match: `*` stays inside one path segment, `**` crosses them, `?` is one character. */
 export function matchBranch(pattern: string, branch: string): boolean {

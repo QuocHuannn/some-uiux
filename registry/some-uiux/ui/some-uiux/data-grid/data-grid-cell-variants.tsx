@@ -1,9 +1,9 @@
 "use client";
 /** @registry part-of="data-grid" */
+import type { RowData } from "@tanstack/react-table";
+
 // Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-cell-variants.tsx @ce1f2da.
 // Upstream moved its popover editors into an in-grid layer (f69d543, 8eb9ad2, de83cc1); the kit editors use DataGridPopover instead.
-
-import type { RowData } from "@tanstack/react-table";
 
 import { ownerDocument } from "./data-grid-dom";
 import { platform } from "./data-grid-dom";

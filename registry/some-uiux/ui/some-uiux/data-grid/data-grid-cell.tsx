@@ -1,8 +1,8 @@
 "use client";
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-cell.tsx @ce1f2da.
-
 import type { Cell, RowData, Table } from "@tanstack/react-table";
+
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-cell.tsx @ce1f2da.
 
 import { ownerDocument } from "./data-grid-dom";
 import { activeElement, contains } from "./data-grid-dom";

@@ -1,5 +1,3 @@
-// Adapted from shadcn-ui/ui (MIT, © 2023 shadcn) apps/v4/examples/radix/stack-trace-frames.tsx @4057453.
-
 export interface StackFrame {
   /** The line as printed, trimmed. */
   raw: string;
@@ -28,6 +26,8 @@ export interface ParsedStack {
   /** "js" (V8, Firefox, Safari) or "python" (a Traceback). */
   flavor: "js" | "python";
 }
+
+// Adapted from shadcn-ui/ui (MIT, © 2023 shadcn) apps/v4/examples/radix/stack-trace-frames.tsx @4057453.
 
 const V8_PARENS = /^at\s+(?:(async)\s+)?(.+?)\s+\((.+?)(?::(\d+))?(?::(\d+))?\)$/;
 const V8_BARE = /^at\s+(?:(async)\s+)?(.+?)(?::(\d+))?(?::(\d+))?$/;

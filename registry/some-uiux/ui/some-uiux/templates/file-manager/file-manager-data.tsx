@@ -1,10 +1,3 @@
-/**
- * Adapted from arhamkhnz/next-shadcn-admin-dashboard (MIT, © 2024 Mohammed Arham Khan) src/app/(main)/dashboard/file-manager/_components/data.ts @5758ace.
- *
- * The data of the File Manager template: a fictional shared drive for the Halden workspace. Every folder and file is
- * one row of ITEMS (a folder is a row with type "folder"; `parent` points at its folder, null is My files). Text files
- * carry their content, images point at /demo assets. Replace ITEMS with yours.
- */
 import type { ReactNode } from "react";
 import type { FileKind } from "@/components/ui/some-uiux/file-drop";
 
@@ -40,6 +33,14 @@ export interface FmItem {
 
 export type View = "my" | "shared" | "recent" | "starred" | "trash";
 export type Category = "documents" | "images" | "video" | "other";
+
+/*
+ * Adapted from arhamkhnz/next-shadcn-admin-dashboard (MIT, © 2024 Mohammed Arham Khan) src/app/(main)/dashboard/file-manager/_components/data.ts @5758ace.
+ *
+ * The data of the File Manager template: a fictional shared drive for the Halden workspace. Every folder and file is
+ * one row of ITEMS (a folder is a row with type "folder"; `parent` points at its folder, null is My files). Text files
+ * carry their content, images point at /demo assets. Replace ITEMS with yours.
+ */
 
 /** "Now" for every date on the page, so server and browser render the same text. */
 export const NOW = Date.UTC(2026, 10, 14, 9, 41);

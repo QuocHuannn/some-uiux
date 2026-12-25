@@ -1,5 +1,4 @@
 /** @registry part-of="treemap" */
-// Adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/treemap/treemap.tsx via https://uiarc.dev/r/treemap.json (fetched 2026-12-15).
 /** Pure helpers for Treemap: flatten the tree, squarify, nest the layout under branch headers, and carry rects between frames. No React. */
 
 export interface TreemapNode {
@@ -31,6 +30,8 @@ export interface FlatNode {
   /** Labels from the first level down to this node (the root's own label for the root). */
   path: string[];
 }
+
+// Adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/treemap/treemap.tsx via https://uiarc.dev/r/treemap.json (fetched 2026-12-15).
 
 const GAP = 2;
 const PAD = 3;

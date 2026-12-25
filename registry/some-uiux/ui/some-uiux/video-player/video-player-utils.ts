@@ -1,5 +1,3 @@
-/* Adapted from Tinkerers-Labs/mischief-ui (MIT, © 2026 Tinkerers Labs) registry/default/video-player/video-player.tsx @7156b86. */
-
 /** "0:07", "12:40", "1:02:09". Unknown or negative time reads "0:00". */
 export function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -9,6 +7,8 @@ export function formatTime(seconds: number): string {
   const s = String(whole % 60).padStart(2, "0");
   return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
 }
+
+/* Adapted from Tinkerers-Labs/mischief-ui (MIT, © 2026 Tinkerers Labs) registry/default/video-player/video-player.tsx @7156b86. */
 
 /** "1 minute 5 seconds" for screen readers, where "1:05" reads badly. */
 export function spokenTime(seconds: number): string {

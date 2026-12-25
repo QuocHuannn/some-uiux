@@ -1,11 +1,11 @@
 /* The line and what hangs on it, as plain numbers. No React. */
-/* Adapted from clankclankclankclank/react-juice (MIT, Copyright (c) 2026 React Juice) src/components/juice/clothesline.tsx at 61a0bf1. */
-
 /** Something hanging by one peg: its lean in radians and how fast that changes. */
 export interface Hung {
   angle: number;
   turn: number;
 }
+
+/* Adapted from clankclankclankclank/react-juice (MIT, Copyright (c) 2026 React Juice) src/components/juice/clothesline.tsx at 61a0bf1. */
 
 /** The most a photo leans, in radians. */
 export const MAX_LEAN = 0.32;

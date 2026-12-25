@@ -1,5 +1,3 @@
-/* Adapted from drift-ui/ui (MIT, © 2026 Gautam Anand) registry/default/lib/saved-views-utils.ts @e12e427: unique copy names, delete with the next active view, restore at an index, default view, deep equality for dirty tracking. Reworded and trimmed; name validation added. */
-
 import type { ReactNode } from "react";
 
 /** One saved view. `data` is whatever your table or board needs to restore (filters, sort, columns). */
@@ -12,6 +10,8 @@ export interface SavedView<T = unknown> {
   icon?: ReactNode;
   data?: T;
 }
+
+/* Adapted from drift-ui/ui (MIT, © 2026 Gautam Anand) registry/default/lib/saved-views-utils.ts @e12e427: unique copy names, delete with the next active view, restore at an index, default view, deep equality for dirty tracking. Reworded and trimmed; name validation added. */
 
 /** A fresh id. Called from event handlers only (never during render). */
 export function newViewId(): string {

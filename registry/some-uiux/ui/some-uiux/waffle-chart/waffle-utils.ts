@@ -1,5 +1,4 @@
 /** @registry part-of="waffle-chart" */
-// Adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/waffle-chart/waffle-chart.tsx via https://uiarc.dev/r/waffle-chart.json (fetched 2026-12-15).
 /** Pure helpers for WaffleChart: whole cells per category, and handing cells over with as few moves as possible. No React. */
 
 export interface WaffleCell {
@@ -10,6 +9,8 @@ export interface WaffleCell {
   /** Its place in fill order: column by column from the bottom-left corner. */
   slot: number;
 }
+
+// Adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/waffle-chart/waffle-chart.tsx via https://uiarc.dev/r/waffle-chart.json (fetched 2026-12-15).
 
 /** Whole cells per value by largest remainder, so the counts always add up to `cells`. Negatives count as zero. */
 export function allocate(values: number[], cells: number): number[] {

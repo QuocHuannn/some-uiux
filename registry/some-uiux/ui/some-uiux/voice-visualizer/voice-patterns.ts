@@ -1,12 +1,12 @@
-/* Adapted from livekit/components-js (Apache-2.0, © LiveKit, Inc.) packages/shadcn/hooks/agents-ui/use-agent-audio-visualizer-radial.ts,
-   use-agent-audio-visualizer-grid.ts, use-agent-audio-visualizer-wave.ts, use-agent-audio-visualizer-aura.ts and use-agent-motion.ts @3d740ff.
-   Modified by some-uiux: the state patterns as pure functions of time (no React state per step), and the wave and aura
-   parameters as plain targets the canvas eases towards. */
-
 import type { AgentState } from "@/components/ui/some-uiux/bar-visualizer/bar-visualizer";
 
 /** How much a visualizer may move. "full": everything. "calm": state patterns step three times slower and the voice moves a third as much. "still": one steady picture per state. */
 export type VisualizerMotion = "full" | "calm" | "still";
+
+/* Adapted from livekit/components-js (Apache-2.0, © LiveKit, Inc.) packages/shadcn/hooks/agents-ui/use-agent-audio-visualizer-radial.ts,
+   use-agent-audio-visualizer-grid.ts, use-agent-audio-visualizer-wave.ts, use-agent-audio-visualizer-aura.ts and use-agent-motion.ts @3d740ff.
+   Modified by some-uiux: the state patterns as pure functions of time (no React state per step), and the wave and aura
+   parameters as plain targets the canvas eases towards. */
 
 /** Largest divisor of `n` that is at most `max`. */
 function divisorUpTo(n: number, max: number) {

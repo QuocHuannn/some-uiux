@@ -1,5 +1,4 @@
 /** @registry part-of="ascii-motion-card" */
-// Adapted from knowns-dev/knowns-ui (MIT, © 2026 Knowns Lab) registry/knowns/ui/knowns/ascii-motion-card/ascii-motion-utils.ts (v0.15.0).
 /**
  * Pure procedural pattern math for ASCII Motion Card:
  * 4 deterministic sculptural ASCII presets ("wave", "topography", "pulse", "rain"),
@@ -10,6 +9,8 @@ import { fbm3, GLYPH_RAMP, hash3 } from "../blocks/backgrounds/field-utils";
 
 export type AsciiMotionPreset = "wave" | "topography" | "pulse" | "rain";
 export type AsciiMotionTone = "mono" | "emerald" | "cobalt" | "amber";
+
+// Adapted from knowns-dev/knowns-ui (MIT, © 2026 Knowns Lab) registry/knowns/ui/knowns/ascii-motion-card/ascii-motion-utils.ts (v0.15.0).
 
 export const ASCII_PRESETS: readonly { id: AsciiMotionPreset; label: string; glyphs: string }[] = [
   { id: "wave", label: "Wave", glyphs: GLYPH_RAMP },

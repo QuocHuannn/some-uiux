@@ -1,6 +1,9 @@
 /** @registry part-of="hero-globe" */
 
-/**
+/** Sphere radius in clip units (the canvas half-height is 1). */
+export const GLOBE_R = 0.8;
+
+/*
  * Adapted from shuding/cobe (MIT, © 2021 Shu Ding) src/index.js, src/webgl.js, src/globe.frag.glslx,
  * src/globe.vert.glslx, src/marker.glslx @6ae5cfb.
  *
@@ -18,9 +21,6 @@
  * premultiplied (a transparent body works), the land map is inlined, and `projectLocation` mirrors the marker
  * shader so DOM labels line up with the discs.
  */
-
-/** Sphere radius in clip units (the canvas half-height is 1). */
-export const GLOBE_R = 0.8;
 
 const { PI, sin, cos } = Math;
 

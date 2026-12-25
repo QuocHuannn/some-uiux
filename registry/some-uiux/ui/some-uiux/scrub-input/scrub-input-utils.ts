@@ -1,6 +1,3 @@
-// Adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/scrub-input/scrub-input.tsx via https://uiarc.dev/r/scrub-input.json (fetched 2026-12-15).
-// Pure parts of Scrub Input: the arithmetic parser, rounding, the step grid and the rubber band. No React. Exported for tests.
-
 /** Digits after the point in `n` (1e-7 counts as 7). */
 export function decimalsOf(n: number) {
   if (!Number.isFinite(n)) return 0;
@@ -8,6 +5,9 @@ export function decimalsOf(n: number) {
   if (s.includes("e-")) return Number(s.split("e-")[1]);
   return (s.split(".")[1] ?? "").length;
 }
+
+// Adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/scrub-input/scrub-input.tsx via https://uiarc.dev/r/scrub-input.json (fetched 2026-12-15).
+// Pure parts of Scrub Input: the arithmetic parser, rounding, the step grid and the rubber band. No React. Exported for tests.
 
 export function roundTo(n: number, places: number) {
   const f = 10 ** places;

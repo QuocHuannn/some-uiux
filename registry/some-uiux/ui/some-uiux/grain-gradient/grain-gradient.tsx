@@ -1,9 +1,6 @@
 "use client";
 /** @registry name="grain-gradient" type="block" title="Grain Gradient" description="A grainy, print-like gradient in seven animated forms (wave, dots, truchet, corners, ripple, blob, sphere), drawn on the GPU in your theme's colours. A CSS fallback, still under reduced motion." */
 
-// Adapted from paper-design/shaders (Apache-2.0, © Paper Shaders) packages/shaders/src/shaders/grain-gradient.ts @0b37965.
-// Modified by some-uiux.
-
 /**
  * GrainGradient: one of seven shapes produces a 0..1 field; grainy noise (simplex plus a few octaves of value noise
  * read from a seeded texture) is added on top and the field is cut into colour bands, softened or hard. Pattern
@@ -12,6 +9,9 @@
  */
 
 import type { CSSProperties, ReactNode, Ref } from "react";
+// Adapted from paper-design/shaders (Apache-2.0, © Paper Shaders) packages/shaders/src/shaders/grain-gradient.ts @0b37965.
+// Modified by some-uiux.
+
 import { BackgroundFrame } from "@/components/ui/some-uiux/blocks/backgrounds/background-frame";
 import type { BgFocus, BgMask } from "@/components/ui/some-uiux/blocks/backgrounds/bg-utils";
 import {

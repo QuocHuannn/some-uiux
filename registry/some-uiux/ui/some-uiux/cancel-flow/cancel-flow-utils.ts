@@ -1,4 +1,9 @@
-/**
+export interface CancelReason {
+  id: string;
+  label: string;
+}
+
+/*
  * Adapted from polarsource/polar (Apache-2.0, © 2023 Polar Software Inc)
  * clients/apps/web/src/components/CustomerPortal/{CustomerCancellationModal.tsx,CustomerPauseSubscriptionModal.tsx} @1149fe2.
  * Modified by some-uiux.
@@ -6,11 +11,6 @@
  * Data of the CancelFlow block: the reasons, the offers a reason can lead to, and the date and price helpers, kept free
  * of React so a server can apply the same offer.
  */
-
-export interface CancelReason {
-  id: string;
-  label: string;
-}
 
 /** The survey, in the order people pick them most. */
 export const CANCEL_REASONS: CancelReason[] = [

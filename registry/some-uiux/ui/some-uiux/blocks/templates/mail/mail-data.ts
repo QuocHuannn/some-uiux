@@ -1,11 +1,3 @@
-/**
- * Adapted from shadcnstore/shadcn-dashboard-landing-template (MIT, © 2025-2026 ShadcnStore) features/mail @89c1565
- * and shadcn-ui/ui (MIT, © 2023 shadcn) apps/www/app/(app)/examples/mail @3261e79 (tag shadcn@2.3.0).
- *
- * The demo mailbox of the Mail template, the pure helpers behind the list, and the stand-ins for the AI draft and
- * for sending. Every person, company and address is made up; every timestamp is fixed so the server and the client
- * render the same inbox. Replace the arrays and the stand-ins with your own data and requests.
- */
 import type { DraftRequest, DraftResult, EmailFact } from "@/components/ui/some-uiux/blocks/crm/ai-email-draft/ai-email-draft";
 
 export type MailFolder = "inbox" | "drafts" | "sent" | "archive" | "junk" | "trash";
@@ -61,6 +53,15 @@ export interface MailThread {
   /** What the AI draft may use when replying: an order number, a date you already agreed on. */
   facts?: EmailFact[];
 }
+
+/*
+ * Adapted from shadcnstore/shadcn-dashboard-landing-template (MIT, © 2025-2026 ShadcnStore) features/mail @89c1565
+ * and shadcn-ui/ui (MIT, © 2023 shadcn) apps/www/app/(app)/examples/mail @3261e79 (tag shadcn@2.3.0).
+ *
+ * The demo mailbox of the Mail template, the pure helpers behind the list, and the stand-ins for the AI draft and
+ * for sending. Every person, company and address is made up; every timestamp is fixed so the server and the client
+ * render the same inbox. Replace the arrays and the stand-ins with your own data and requests.
+ */
 
 /** The clock of the demo: every date below is relative to it. */
 export const NOW = Date.parse("2026-11-18T16:20:00Z");

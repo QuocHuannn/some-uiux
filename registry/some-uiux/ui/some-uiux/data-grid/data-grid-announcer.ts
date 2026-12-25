@@ -1,5 +1,4 @@
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/lib/data-grid-announcer.ts @ce1f2da.
 import type { SortingState } from "@tanstack/react-table";
 
 import type { PasteResult } from "./data-grid-types";
@@ -57,6 +56,8 @@ export interface DataGridMessages {
   redone: (change: string) => string;
   cellsPasted: (result: PasteResult) => string;
 }
+
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/lib/data-grid-announcer.ts @ce1f2da.
 
 const ANNOUNCE_DELAY_MS = 150;
 const CLEAR_DELAY_MS = 5000;

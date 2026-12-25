@@ -1,5 +1,4 @@
 /** @registry part-of="decision-matrix" */
-// Adapted from meta/astryx (MIT, © 2026 Meta Platforms, Inc.) packages/cli/assets/templates/pages/table-comparison/page.tsx @ a934e92.
 /**
  * Pure helpers for the Decision Matrix: which cells win their row, which rows say nothing, and how the chosen
  * columns change. No React, so tests and servers can use them.
@@ -7,6 +6,8 @@
 
 /** What a criterion reads off a candidate. Numbers can win a row; text and yes/no only describe. */
 export type MatrixValue = number | string | boolean | null | undefined;
+
+// Adapted from meta/astryx (MIT, © 2026 Meta Platforms, Inc.) packages/cli/assets/templates/pages/table-comparison/page.tsx @ a934e92.
 
 /**
  * The columns holding the best value of a row, among the columns on screen only. Ties all win. Nothing wins when the

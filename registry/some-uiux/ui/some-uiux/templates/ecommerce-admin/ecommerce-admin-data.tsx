@@ -1,4 +1,6 @@
-/**
+/** The moment the demo lives in. Dates are UTC and never read the clock, so nothing differs between server and client. */
+export const NOW = Date.UTC(2026, 11, 4, 15, 30);
+/*
  * Adapted from arhamkhnz/next-shadcn-admin-dashboard (MIT, © 2024 Mohammed Arham Khan)
  * src/app/(main)/dashboard/ecommerce/_components/recent-orders-table/data.json and
  * src/app/(main)/dashboard/products/_components/data.ts @5758ace.
@@ -8,8 +10,6 @@
  * build the same list and every chart, KPI and table reads from the same orders. Replace all of it with yours.
  */
 
-/** The moment the demo lives in. Dates are UTC and never read the clock, so nothing differs between server and client. */
-export const NOW = Date.UTC(2026, 11, 4, 15, 30);
 export const DAY = 86_400_000;
 /** Days of order history. Twice the longest period, so the 90-day view has a previous period to compare with. */
 export const HISTORY = 180;

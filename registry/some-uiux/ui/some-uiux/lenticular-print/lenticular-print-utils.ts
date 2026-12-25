@@ -1,7 +1,7 @@
 /** @registry part-of="lenticular-print" */
-/* Adapted from educlopez/smoothui (MIT, Copyright (c) 2024 Eduardo Calvo) packages/smoothui/components/lenticular-print at dae24ee. */
-
 export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/* Adapted from educlopez/smoothui (MIT, Copyright (c) 2024 Eduardo Calvo) packages/smoothui/components/lenticular-print at dae24ee. */
 
 /** How far the last lens trails the first, as a share of one change: a real print never turns all at once, it sweeps across. */
 const SWEEP = 0.45;

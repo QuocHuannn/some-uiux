@@ -1,11 +1,12 @@
 "use client";
 /** @registry name="empty" type="ui" title="Empty" description="The state of a list with nothing in it: an icon, a title, one sentence and the next action. Dashed or plain, three sizes." */
 
+import type { ComponentProps, ReactNode } from "react";
 /*
  * The shape (an icon tile, a title, a description and an action row) follows the Empty of shadcn/ui (MIT, https://ui.shadcn.com),
  * Copyright (c) 2023 shadcn. Changes: some-uiux tokens, one props-based component, sizes.
  */
-import type { ComponentProps, ReactNode } from "react";
+
 import { cn } from "@/lib/some-uiux/utils";
 
 export interface EmptyProps extends Omit<ComponentProps<"div">, "title"> {

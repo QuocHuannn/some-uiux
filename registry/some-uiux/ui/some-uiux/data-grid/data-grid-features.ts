@@ -1,6 +1,7 @@
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/lib/data-grid-features.ts @ce1f2da, with the search scroll of @14d0be3.
 import { clamp } from "./data-grid-dom";
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/lib/data-grid-features.ts @ce1f2da, with the search scroll of @14d0be3.
+
 import {
   assignPrototypeAPIs,
   assignTableAPIs,

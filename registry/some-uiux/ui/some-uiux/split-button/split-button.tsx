@@ -1,12 +1,12 @@
 "use client";
 /** @registry name="split-button" type="ui" title="Split button" description="One button that does the usual thing at once, joined to a chevron that opens the other ways to do it: Run ▾, Save ▾, Send ▾. Menu rows can be actions, links, toggles or a choice that changes what the main button does." */
 
-/**
+import type { ReactNode } from "react";
+/*
  * Adapted from joeseesun/qiaomu-ui-learn-agy (MIT, © 2026 向阳乔木) data/demos.json#combo-button.html @3fe7293.
  * Rewritten for the kit on Button and Dropdown: keyboard, focus and positioning come from Menu.
  */
 
-import type { ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "../button";
 import { Dropdown, DropdownIconButton, type DropdownItem, type DropdownSection } from "../dropdown";

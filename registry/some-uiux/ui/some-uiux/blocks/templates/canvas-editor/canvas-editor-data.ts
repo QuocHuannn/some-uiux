@@ -1,5 +1,4 @@
 /** @registry part-of="template-canvas-editor" */
-// Adapted from meta/astryx (MIT, © 2026 Meta Platforms, Inc.) packages/cli/assets/templates/pages/canvas-editor/page.tsx @ a934e92.
 /**
  * Canvas editor: the document model and the pure parts (snapping, history, layer edits). No React, no DOM.
  * Coordinates are artboard pixels; layers are stored back to front, the order they paint in.
@@ -39,6 +38,8 @@ export interface Artboard {
   w: number;
   h: number;
 }
+
+// Adapted from meta/astryx (MIT, © 2026 Meta Platforms, Inc.) packages/cli/assets/templates/pages/canvas-editor/page.tsx @ a934e92.
 
 export const ARTBOARD: Artboard = { name: "Lantern walk flyer", w: 1080, h: 1350 };
 

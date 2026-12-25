@@ -1,11 +1,12 @@
-/**
+import type { InvoiceStatus } from "@/components/ui/some-uiux/blocks/settings/settings-utils";
+
+/*
  * Adapted from tremorlabs/template-insights (MIT, © 2025 Tremor Labs, Inc.) src/app/settings/billing/page.tsx @c94ef1f
  * and arhamkhnz/next-shadcn-admin-dashboard (MIT, © 2024 Mohammed Arham Khan) src/app/(main)/dashboard/invoice/_components/data.ts @5758ace.
  *
  * Data and pure billing maths for BillingTemplate: plans, the subscription, usage, cards, the billing contact and
  * invoices for a fictional workspace in US dollars (amounts in cents). Replace them with yours.
  */
-import type { InvoiceStatus } from "@/components/ui/some-uiux/blocks/settings/settings-utils";
 
 export const glyph = (d: string, className?: string) => (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>

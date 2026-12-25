@@ -1,11 +1,12 @@
 "use client";
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-cell-preview.tsx @ce1f2da.
 import type {
   Cell,
   ColumnPinningPosition,
   RowData,
 } from "@tanstack/react-table";
+
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-cell-preview.tsx @ce1f2da.
 
 import { cn } from "@/lib/some-uiux/utils";
 import * as React from "react";

@@ -1,6 +1,4 @@
 /** @registry part-of="token-alternatives" */
-/* Adapted from kokonut-labs/kokonutui (MIT, © 2025 kokonutUI) components/kokonutui/ai-token-alternatives.tsx @e143ddf. */
-
 export interface TokenOption {
   text: string;
   /** How likely the model was to pick it, 0 to 1. */
@@ -34,6 +32,8 @@ export interface AnswerToken {
   p: number;
   slot?: string;
 }
+
+/* Adapted from kokonut-labs/kokonutui (MIT, © 2025 kokonutUI) components/kokonutui/ai-token-alternatives.tsx @e143ddf. */
 
 const LEADING_SPACE = /^\s+/;
 const WORDLIKE = /\p{L}/u;

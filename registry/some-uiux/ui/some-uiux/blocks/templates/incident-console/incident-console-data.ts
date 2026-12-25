@@ -1,5 +1,4 @@
 /** @registry part-of="template-incident-console" */
-// Adapted from meta/astryx (MIT, © 2026 Meta Platforms, Inc.) packages/cli/assets/templates/pages/incident-console/page.tsx @ a934e92.
 /**
  * Data and pure helpers for the Incident Console: a made-up video platform's incidents on one night, a fixed clock so
  * the page renders the same on the server and in the browser, and the status and severity rules. Replace INCIDENTS,
@@ -32,6 +31,8 @@ export interface Incident {
   /** Oldest first. */
   timeline: TimelineEntry[];
 }
+
+// Adapted from meta/astryx (MIT, © 2026 Meta Platforms, Inc.) packages/cli/assets/templates/pages/incident-console/page.tsx @ a934e92.
 
 /** The demo's "now". The page never reads the real clock while rendering; every action moves this one on. */
 export const NOW = Date.parse("2026-12-22T03:40:00Z");

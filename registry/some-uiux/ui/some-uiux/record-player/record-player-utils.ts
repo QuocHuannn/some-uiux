@@ -1,11 +1,11 @@
 /* Where the needle is, as plain numbers. No React. */
-/* Adapted from clankclankclankclank/react-juice (MIT, Copyright (c) 2026 React Juice) src/components/juice/needle-drop.tsx at 61a0bf1. */
-
 export interface RecordTrack {
   title: string;
   /** Seconds from the start of the side. */
   start: number;
 }
+
+/* Adapted from clankclankclankclank/react-juice (MIT, Copyright (c) 2026 React Juice) src/components/juice/needle-drop.tsx at 61a0bf1. */
 
 /** The deck is drawn on a 240 by 208 grid: the middle of the record, and the point the arm turns about. */
 export const DECK = { w: 240, h: 208 } as const;

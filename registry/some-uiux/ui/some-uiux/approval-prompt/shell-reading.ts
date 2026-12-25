@@ -1,10 +1,4 @@
 /** @registry part-of="approval-prompt" */
-/* Reads a shell command and says in plain words what it does. The idea (a readback before approving, with far-reaching paths,
-   uploads and pipes into a shell called out) is adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde)
-   registry/default/agent-action-approve/analyze.ts @51b9077. Rewritten around a real shell tokenizer, with one rule: only what
-   is on a list of known commands and known options is described; everything else is reported as not understood.
-   Pure, no React, runs nothing. */
-
 /**
  * "reads" only looks, "changes" alters something, "danger" destroys, sends out, or runs code nobody has seen, "unknown"
  * was not understood. There is no "safe".
@@ -51,6 +45,12 @@ interface Word {
 
 type Redirect = { t: "redir"; v: string; target: Word; body?: string; /** The number in front, when given: 0 is what the command reads. */ fd?: number };
 type Token = { t: "word"; w: Word } | { t: "op"; v: string } | Redirect;
+
+/* Reads a shell command and says in plain words what it does. The idea (a readback before approving, with far-reaching paths,
+   uploads and pipes into a shell called out) is adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde)
+   registry/default/agent-action-approve/analyze.ts @51b9077. Rewritten around a real shell tokenizer, with one rule: only what
+   is on a list of known commands and known options is described; everything else is reported as not understood.
+   Pure, no React, runs nothing. */
 
 class Unreadable extends Error {}
 

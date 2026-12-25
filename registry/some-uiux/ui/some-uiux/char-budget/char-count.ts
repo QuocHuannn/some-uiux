@@ -1,10 +1,10 @@
-/* Adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde) registry/default/char-budget/char-budget.tsx @51b9077 (the counting half). Rewritten: the GSM 03.38 tables are complete, invisible characters and decomposed accents are named as SMS culprits with a fix, the weighted count normalises to NFC and drops trailing punctuation from links, and segment splits never break an escape pair or a surrogate pair. */
-
 /** Where text is going. `weighted` counts like the large microblog does (links 23, emoji and CJK 2); `sms` counts encoding and segments; `graphemes` counts what people see. */
 export type CharTarget =
   | { kind: "weighted"; label?: string; limit?: number }
   | { kind: "sms"; label?: string; /** Most segments you are willing to pay for. Default 1. */ maxSegments?: number }
   | { kind: "graphemes"; label: string; limit: number; /** Cut off around, not exactly at, the limit (search snippets). */ soft?: boolean };
+
+/* Adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde) registry/default/char-budget/char-budget.tsx @51b9077 (the counting half). Rewritten: the GSM 03.38 tables are complete, invisible characters and decomposed accents are named as SMS culprits with a fix, the weighted count normalises to NFC and drops trailing punctuation from links, and segment splits never break an escape pair or a surrogate pair. */
 
 export const CHAR_TARGETS = {
   post: { kind: "weighted", label: "Short post" },

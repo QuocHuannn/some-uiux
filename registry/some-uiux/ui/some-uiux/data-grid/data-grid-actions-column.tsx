@@ -1,8 +1,8 @@
 "use client";
 /** @registry part-of="data-grid" */
+import type { CellContext, ColumnDef, Row, RowData } from "@tanstack/react-table";
 // Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-actions-column.tsx @95bb8b1.
 
-import type { CellContext, ColumnDef, Row, RowData } from "@tanstack/react-table";
 import { EllipsisIcon } from "lucide-react";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Menu, type MenuItem, type MenuSection } from "@/components/ui/some-uiux/menu";

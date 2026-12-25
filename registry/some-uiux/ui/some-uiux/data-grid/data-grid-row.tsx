@@ -1,8 +1,8 @@
 "use client";
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-row.tsx @ce1f2da.
-
 import type { VirtualItem } from "@tanstack/react-virtual";
+
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-row.tsx @ce1f2da.
 
 import { useMergedRefs } from "./data-grid-dom";
 import {

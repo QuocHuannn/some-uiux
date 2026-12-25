@@ -1,8 +1,8 @@
 /** @registry part-of="data-grid" */
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type Ref, type RefCallback } from "react";
+
 // Original some-uiux design: small DOM and React helpers the data grid needs (stand-ins for the
 // @base-ui/utils helpers the upstream grid imports; adapted for sadmann7/tablecn (MIT, © 2024 Sadman Sakib) @95bb8b1).
-
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type Ref, type RefCallback } from "react";
 
 export const EMPTY_ARRAY: never[] = Object.freeze([]) as never[];
 

@@ -1,5 +1,4 @@
 /** @registry part-of="brush-chart" */
-// Adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/brush-chart/brush-chart.tsx via https://uiarc.dev/r/brush-chart.json (fetched 2026-12-15).
 /** Pure helpers for BrushChart: the value scale, calendar ticks, a binary search, a decimating line and the seven-point trend. No React. */
 
 export const DAY = 86_400_000;
@@ -12,6 +11,8 @@ export interface TrendPoint extends TimePoint {
   low: number;
   high: number;
 }
+
+// Adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/brush-chart/brush-chart.tsx via https://uiarc.dev/r/brush-chart.json (fetched 2026-12-15).
 
 const clean = (v: number) => Number(v.toPrecision(12));
 const utc = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...o });

@@ -1,8 +1,5 @@
 /** @registry name="progressive-blur" type="ui" title="Progressive Blur" description="A blur that grows toward one edge of a scroll area, image or panel, so content fades out under a header, a caption or the end of a list instead of being cut. Stacked backdrop-filter layers with stepped masks, an optional tint into the surface colour, any side. Static, no motion; the tint alone remains where backdrop-filter is missing." */
 
-// Adapted from magicuidesign/magicui (MIT, © Magic UI) apps/www/registry/magicui/progressive-blur.tsx @2ef6969
-// and ibelick/motion-primitives (MIT, © 2024 ibelick) components/core/progressive-blur.tsx @120f64f.
-
 /**
  * ProgressiveBlur: an overlay that blurs what is under it more and more toward one edge. Place it inside a
  * `relative` element, over the content (a scroll area's wrapper, an image card); it is absolutely positioned
@@ -14,6 +11,9 @@
  * no motion: fade it with opacity if it should appear on hover.
  */
 import type { CSSProperties } from "react";
+// Adapted from magicuidesign/magicui (MIT, © Magic UI) apps/www/registry/magicui/progressive-blur.tsx @2ef6969
+// and ibelick/motion-primitives (MIT, © 2024 ibelick) components/core/progressive-blur.tsx @120f64f.
+
 import { cn } from "@/lib/some-uiux/utils";
 
 export type BlurSide = "top" | "bottom" | "left" | "right";

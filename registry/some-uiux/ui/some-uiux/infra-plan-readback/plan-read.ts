@@ -1,5 +1,3 @@
-/* Adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde) registry/default/infra-plan-readback/plan.ts @51b9077. Rewritten: actions it does not know are listed as unknown (the source dropped them, so they read as "no change"), `forget` is its own action, addresses with dotted keys keep their type, prototype keys and odd shapes are read as data, and the reasons are our own words. */
-
 /**
  * Pure reader for `terraform show -json <planfile>` (and OpenTofu's identical format). It never throws: anything it cannot
  * read becomes an error or an `unknown` change, never a quieter "nothing happens".
@@ -49,6 +47,8 @@ export interface PlanReadback {
   /** Terraform or OpenTofu version that wrote the plan, when present. */
   version?: string;
 }
+
+/* Adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde) registry/default/infra-plan-readback/plan.ts @51b9077. Rewritten: actions it does not know are listed as unknown (the source dropped them, so they read as "no change"), `forget` is its own action, addresses with dotted keys keep their type, prototype keys and odd shapes are read as data, and the reasons are our own words. */
 
 /** Resource types whose destroy loses data. Extend with `statefulTypes` or replace the test with `isStateful`. */
 export const STATEFUL_TYPES: readonly string[] = [

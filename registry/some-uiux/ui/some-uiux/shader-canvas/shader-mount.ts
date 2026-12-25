@@ -1,7 +1,4 @@
 /** @registry part-of="shader-canvas" */
-// Adapted from paper-design/shaders (Apache-2.0, © Paper Shaders) packages/shaders/src/shader-mount.ts @0b37965.
-// Modified by some-uiux.
-
 import { SHADER_VERTEX, cssColor, sizingUniforms, type ShaderPixels } from "./shader-glsl";
 
 /**
@@ -70,6 +67,9 @@ export interface ShaderMountOptions {
   onStatus?: (status: ShaderStatus) => void;
   contextAttributes?: WebGLContextAttributes;
 }
+
+// Adapted from paper-design/shaders (Apache-2.0, © Paper Shaders) packages/shaders/src/shader-mount.ts @0b37965.
+// Modified by some-uiux.
 
 export const DEFAULT_MAX_PIXEL_COUNT = 2_500_000;
 

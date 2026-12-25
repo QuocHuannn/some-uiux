@@ -1,5 +1,3 @@
-/* Adapted from drift-ui/ui (MIT, © 2026 Gautam Anand) registry/default/lib/snooze-picker-utils.ts @e12e427. Rewritten on the kit's zoned-time engine: wall dates are added as dates (never as 24-hour steps), every preset is resolved through `resolveWall`, so a time the clocks skip moves forward by the gap and a repeated time takes its first occurrence; late at night "Tomorrow" becomes "This morning"; a preset that is not in the future, or falls outside min/max, is marked instead of offered as if it worked; labels count calendar days in the zone. */
-
 import { addDays, daysBetween, resolveWall, wallAt, weekdayOf, zonedFormat, type Wall } from "../timezone-picker/zoned-time";
 
 export type SnoozePresetId = "later-today" | "tomorrow" | "this-weekend" | "next-week";
@@ -29,6 +27,8 @@ export interface SnoozeTimes {
   /** Day the week starts, 0 Sunday … 6 Saturday. Default 1. */
   weekStartsOn?: number;
 }
+
+/* Adapted from drift-ui/ui (MIT, © 2026 Gautam Anand) registry/default/lib/snooze-picker-utils.ts @e12e427. Rewritten on the kit's zoned-time engine: wall dates are added as dates (never as 24-hour steps), every preset is resolved through `resolveWall`, so a time the clocks skip moves forward by the gap and a repeated time takes its first occurrence; late at night "Tomorrow" becomes "This morning"; a preset that is not in the future, or falls outside min/max, is marked instead of offered as if it worked; labels count calendar days in the zone. */
 
 export const DEFAULT_SNOOZE_PRESETS: readonly SnoozePresetId[] = ["later-today", "tomorrow", "this-weekend", "next-week"];
 

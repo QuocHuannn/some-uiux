@@ -1,6 +1,6 @@
-/* Adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde) registry/default/homoglyph-guard/homoglyph.ts @51b9077 and registry/default/clean-paste-input/clean-paste-input.tsx @51b9077. Rewritten: positions are code-unit offsets into the value (the source mixed code-point indexes with label offsets, so marks drifted after an emoji), the plain version is offered only when every flagged character maps to one, the ambiguous 0/O and 1/l rule is dropped (noise in codes and IDs), and the invisible-character pass reuses ai-paste-guard's stripper. */
-
 import { decodeTagCharacters, stripInvisible } from "../ai-paste-guard/paste-scan";
+
+/* Adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde) registry/default/homoglyph-guard/homoglyph.ts @51b9077 and registry/default/clean-paste-input/clean-paste-input.tsx @51b9077. Rewritten: positions are code-unit offsets into the value (the source mixed code-point indexes with label offsets, so marks drifted after an emoji), the plain version is offered only when every flagged character maps to one, the ambiguous 0/O and 1/l rule is dropped (noise in codes and IDs), and the invisible-character pass reuses ai-paste-guard's stripper. */
 
 /** Cross-script letters NFKC does not fold, with the Latin letter they imitate and their Unicode name. */
 const CONFUSABLES: Record<string, [string, string]> = {

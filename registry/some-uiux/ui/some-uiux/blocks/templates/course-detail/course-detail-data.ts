@@ -1,5 +1,4 @@
 /** @registry part-of="template-course-detail" */
-// Adapted from meta/astryx (MIT, © 2026 Meta Platforms, Inc.) packages/cli/assets/templates/pages/course-detail/page.tsx @ a934e92.
 /**
  * Data and pure helpers for the Course Detail page: one made-up watercolour course, its syllabus, teacher, reviews
  * and start options, and the pace maths. Replace COURSE with yours; the page reads nothing else.
@@ -59,6 +58,8 @@ export interface Course {
   faqs: { q: string; a: string }[];
   cohorts: Cohort[];
 }
+
+// Adapted from meta/astryx (MIT, © 2026 Meta Platforms, Inc.) packages/cli/assets/templates/pages/course-detail/page.tsx @ a934e92.
 
 /** The day the demo treats as today, so the finish date renders the same everywhere. */
 export const TODAY = "2026-12-22";

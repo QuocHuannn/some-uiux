@@ -1,8 +1,4 @@
 /** @registry part-of="tool-call-card" */
-// Adapted from assistant-ui/assistant-ui (MIT, © 2026 AgentbaseAI Inc.) packages/ui/src/components/react/assistant-ui/trajectory-ui/sed.ts @65c0609.
-// Changed for some-uiux: sedSpansIn can also collect each in-place sed as an edit (its substitutions and files), and
-// sedEditsIn reads a whole command line by line for Tool Call Card's find and replace view.
-
 /** One `s` command of a sed script: what it finds, what it puts there, and its flags. */
 export interface Substitution {
   find: string;
@@ -36,6 +32,10 @@ interface Word {
   end: number;
   value: string | undefined;
 }
+
+// Adapted from assistant-ui/assistant-ui (MIT, © 2026 AgentbaseAI Inc.) packages/ui/src/components/react/assistant-ui/trajectory-ui/sed.ts @65c0609.
+// Changed for some-uiux: sedSpansIn can also collect each in-place sed as an edit (its substitutions and files), and
+// sedEditsIn reads a whole command line by line for Tool Call Card's find and replace view.
 
 const OPERATOR = /[;&|()<>]/;
 const KEYWORD = /^(?:if|then|elif|else|do|while|until|time|!|\{|\()$/;

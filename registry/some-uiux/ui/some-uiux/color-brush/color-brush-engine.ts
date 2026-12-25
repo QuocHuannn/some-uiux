@@ -1,6 +1,4 @@
 /** @registry part-of="color-brush" */
-/* Adapted from educlopez/smoothui (MIT, Copyright (c) 2024 Eduardo Calvo) packages/smoothui/components/colour-window at dae24ee. */
-
 export interface Point {
   /** 0 to 1 across the frame. */
   x: number;
@@ -16,6 +14,8 @@ export interface Brush {
   clear(instant: boolean): void;
   destroy(): void;
 }
+
+/* Adapted from educlopez/smoothui (MIT, Copyright (c) 2024 Eduardo Calvo) packages/smoothui/components/colour-window at dae24ee. */
 
 /** The painted share is counted on a coarse grid, so nothing is ever read back from a canvas. */
 const COLS = 36;

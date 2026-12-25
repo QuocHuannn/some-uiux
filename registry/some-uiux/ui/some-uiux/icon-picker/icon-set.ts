@@ -1,6 +1,6 @@
+import type { ComponentType, SVGProps } from "react";
 /* Adapted from drift-ui/ui (MIT, © 2026 Gautam Anand) registry/default/lib/icon-picker-utils.ts @e12e427: search synonyms per icon. The curated set, its groups and the tag lists are our own selection. */
 
-import type { ComponentType, SVGProps } from "react";
 // Named imports, so a bundler keeps only these icons rather than the whole library.
 import {
   Check,

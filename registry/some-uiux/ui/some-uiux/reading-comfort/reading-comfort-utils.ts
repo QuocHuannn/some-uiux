@@ -1,6 +1,4 @@
 /** @registry part-of="reading-comfort" */
-/* Adapted from knowns-dev/knowns-ui (MIT, Copyright (c) 2026 Knowns Lab) registry/knowns/ui/knowns/blocks/account/reading-comfort/reading-comfort-utils.ts at 2c20881. */
-
 import type { CSSProperties } from "react";
 import type { PaletteVars } from "@/lib/some-uiux/utils";
 
@@ -16,6 +14,8 @@ export interface ReadingSettings {
   /** "page" leaves the page's own colours. */
   paper: ReadingPaper;
 }
+
+/* Adapted from knowns-dev/knowns-ui (MIT, Copyright (c) 2026 Knowns Lab) registry/knowns/ui/knowns/blocks/account/reading-comfort/reading-comfort-utils.ts at 2c20881. */
 
 export const READING_SIZES = [90, 100, 112, 125, 145, 170] as const;
 export const READING_SPACINGS: readonly ReadingSpacing[] = ["snug", "normal", "airy"];

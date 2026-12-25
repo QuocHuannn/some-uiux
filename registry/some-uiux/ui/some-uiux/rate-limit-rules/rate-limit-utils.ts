@@ -1,6 +1,4 @@
 /** @registry part-of="rate-limit-rules" */
-// Adapted from Helicone/helicone (Apache-2.0, © 2023 Helicone Inc) web/components/templates/rateLimit/{RateLimitRulesView.tsx,RateLimitRuleModal.tsx} @9254d10. Modified by some-uiux.
-
 /** Who a rule counts separately: everyone together, each user, each API key, or each value of a request property. */
 export type RateScope = "global" | "user" | "key" | "property";
 export type RateUnit = "requests" | "tokens" | "cost";
@@ -32,6 +30,8 @@ export interface ThrottledRequest {
 }
 
 export type RuleDraft = Omit<RateLimitRule, "id" | "usage" | "enabled"> & { id?: string };
+
+// Adapted from Helicone/helicone (Apache-2.0, © 2023 Helicone Inc) web/components/templates/rateLimit/{RateLimitRulesView.tsx,RateLimitRuleModal.tsx} @9254d10. Modified by some-uiux.
 
 export const SCOPES: { value: RateScope; label: string }[] = [
   { value: "global", label: "Everyone together" },

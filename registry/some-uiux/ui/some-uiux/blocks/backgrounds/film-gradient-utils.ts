@@ -1,7 +1,4 @@
 /** @registry part-of="film-gradient" */
-// Adapted from knowns-dev/knowns-ui (MIT, © 2026 Knowns Lab) registry/knowns/ui/knowns/grain-gradient/grain-gradient-utils.ts @780e4e8 (v0.16.0):
-// presets reduced to four light shapes coloured from theme tokens; ramps, tone and the 2D still are the kit's.
-
 export type FilmGradientPreset = "halo" | "drape" | "veil" | "ribbon";
 
 /** "auto" follows the page theme; "dark" and "light" keep that look on either theme. */
@@ -17,6 +14,9 @@ export interface FilmGradientPresetConfig {
   /** The two colours the ramp is mixed from: the body of the light, then its lit edge. */
   readonly hues: readonly [string, string];
 }
+
+// Adapted from knowns-dev/knowns-ui (MIT, © 2026 Knowns Lab) registry/knowns/ui/knowns/grain-gradient/grain-gradient-utils.ts @780e4e8 (v0.16.0):
+// presets reduced to four light shapes coloured from theme tokens; ramps, tone and the 2D still are the kit's.
 
 export const FILM_GRADIENT_PRESETS: readonly FilmGradientPresetConfig[] = [
   { id: "halo", mode: 0, label: "Halo", hues: ["chart-3", "chart-4"] },

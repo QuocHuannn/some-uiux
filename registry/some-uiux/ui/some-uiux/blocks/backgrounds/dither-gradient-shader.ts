@@ -1,5 +1,4 @@
 /** @registry part-of="dither-gradient" */
-// Adapted from knowns-dev/knowns-ui (MIT, © 2026 Knowns Lab) registry/knowns/ui/knowns/blocks/backgrounds/dither-gradient-shader.ts @780e4e8 (v0.16.0).
 import {
   buildPatternTextureData,
   seedOffset,
@@ -21,6 +20,8 @@ export interface DitherGradientWebGLRenderer {
   /** Frees the GPU objects. With `loseContext`, also gives the context back (the canvas is going away). */
   dispose: (loseContext?: boolean) => void;
 }
+
+// Adapted from knowns-dev/knowns-ui (MIT, © 2026 Knowns Lab) registry/knowns/ui/knowns/blocks/backgrounds/dither-gradient-shader.ts @780e4e8 (v0.16.0).
 
 const VERT_WEBGL2 = `#version 300 es
 precision highp float;

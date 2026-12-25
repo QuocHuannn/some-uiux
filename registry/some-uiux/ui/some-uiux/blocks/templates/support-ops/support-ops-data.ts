@@ -1,11 +1,3 @@
-/**
- * Adapted from tremorlabs/template-overview (MIT, © 2025 Tremor Labs, Inc.) src/data/{support,agents,retention} @ee80d62.
- *
- * The demo data of the Support Ops template: a support queue that AI agents and people share, the people and agents
- * on it, ticket volume by hour, and retention cohorts. Everything is made up and fixed, so the server and the client
- * render the same page. Replace the arrays with your own data.
- */
-
 export type Channel = "Email" | "Chat" | "Phone" | "Web form";
 export type Priority = "low" | "medium" | "high" | "urgent";
 export type TicketStatus = "ai" | "human" | "escalated" | "resolved";
@@ -46,6 +38,14 @@ export interface Ticket {
   confidence: number;
   messages: TicketMessage[];
 }
+
+/*
+ * Adapted from tremorlabs/template-overview (MIT, © 2025 Tremor Labs, Inc.) src/data/{support,agents,retention} @ee80d62.
+ *
+ * The demo data of the Support Ops template: a support queue that AI agents and people share, the people and agents
+ * on it, ticket volume by hour, and retention cohorts. Everything is made up and fixed, so the server and the client
+ * render the same page. Replace the arrays with your own data.
+ */
 
 export const NOW_LABEL = "Wednesday, Nov 18";
 

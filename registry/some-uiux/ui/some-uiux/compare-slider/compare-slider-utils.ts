@@ -1,7 +1,7 @@
+export type CompareOrientation = "horizontal" | "vertical";
+
 // Adapted from sadmann7/diceui (MIT, © 2024 Sadman Sakib) docs/registry/bases/radix/ui/compare-slider.tsx @8385bba;
 // step rounding (snapPercent) and the ignored presses on controls from @c3d999f.
-
-export type CompareOrientation = "horizontal" | "vertical";
 
 export function clampPercent(v: number) {
   return Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : 50;

@@ -1,11 +1,3 @@
-/**
- * Adapted from lmnr-ai/lmnr (Apache-2.0, © 2024 LMNR AI, Inc.) frontend/components/dataset/{dataset-upload.tsx,datapoint-version-selector.tsx}
- * @95cc998f7ea7. Modified by some-uiux.
- *
- * Pure helpers for DatasetManager: the row and version model, CSV / JSONL / JSON parsing for an upload with a column
- * preview, guessing what each column is, and the export formats. No React, safe on a server.
- */
-
 export type MetaValue = string | number | boolean;
 export type Metadata = Record<string, MetaValue>;
 
@@ -69,6 +61,14 @@ export interface ParsedUpload {
   columns: string[];
   records: Record<string, string>[];
 }
+
+/*
+ * Adapted from lmnr-ai/lmnr (Apache-2.0, © 2024 LMNR AI, Inc.) frontend/components/dataset/{dataset-upload.tsx,datapoint-version-selector.tsx}
+ * @95cc998f7ea7. Modified by some-uiux.
+ *
+ * Pure helpers for DatasetManager: the row and version model, CSV / JSONL / JSON parsing for an upload with a column
+ * preview, guessing what each column is, and the export formats. No React, safe on a server.
+ */
 
 /** Every version of a row, oldest first, the current one last. */
 export function rowVersions(row: DatasetRow): DatasetRowVersion[] {

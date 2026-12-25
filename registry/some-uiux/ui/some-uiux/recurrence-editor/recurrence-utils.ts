@@ -1,5 +1,3 @@
-/* Adapted from drift-ui/ui (MIT, © 2026 Gautam Anand) registry/default/lib/recurrence.ts @e12e427: the RRULE subset, unknown parts kept on round trip, monthly choices and summary wording. Rewritten: strict validation with plain-word errors, period-by-period expansion (BYSETPOS, WKST, yearly ordinals), wall-clock occurrences across DST in a chosen zone. */
-
 import { addDays, dateKey, daysInMonth, isLeapYear, isRealDate, resolveWall, wallAt, wallMs, weekdayOf, zonedFormat, type Wall } from "../timezone-picker/zoned-time";
 
 /**
@@ -34,6 +32,8 @@ export interface RRule {
 }
 
 export type RRuleParse = { ok: true; rule: RRule; notes: string[] } | { ok: false; message: string; part?: string };
+
+/* Adapted from drift-ui/ui (MIT, © 2026 Gautam Anand) registry/default/lib/recurrence.ts @e12e427: the RRULE subset, unknown parts kept on round trip, monthly choices and summary wording. Rewritten: strict validation with plain-word errors, period-by-period expansion (BYSETPOS, WKST, yearly ordinals), wall-clock occurrences across DST in a chosen zone. */
 
 export const FREQUENCIES: Frequency[] = ["DAILY", "WEEKLY", "MONTHLY", "YEARLY"];
 /** Monday first, as RFC 5545 defaults WKST. */

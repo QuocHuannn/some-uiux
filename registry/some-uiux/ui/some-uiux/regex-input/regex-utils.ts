@@ -1,5 +1,3 @@
-/* Adapted from drift-ui/ui (MIT, © 2026 Gautam Anand) registry/default/lib/regex-input-utils.ts @e12e427. Rewritten: the worker runs a self-contained source string (the source rebuilt it from Function.toString, which breaks once a bundler renames the helpers), a run that hits the time limit says so instead of reading as no match, error messages lose the engine's prefix, and nested repetition that can backtrack for ever is flagged before it runs. */
-
 export const REGEX_FLAGS = {
   i: { label: "Ignore case", description: "A matches a" },
   m: { label: "Multiline", description: "^ and $ match at every line" },
@@ -11,6 +9,8 @@ export const REGEX_FLAGS = {
   g: { label: "Global", description: "Finds every match" },
 } as const;
 export type RegexFlag = keyof typeof REGEX_FLAGS;
+
+/* Adapted from drift-ui/ui (MIT, © 2026 Gautam Anand) registry/default/lib/regex-input-utils.ts @e12e427. Rewritten: the worker runs a self-contained source string (the source rebuilt it from Function.toString, which breaks once a bundler renames the helpers), a run that hits the time limit says so instead of reading as no match, error messages lose the engine's prefix, and nested repetition that can backtrack for ever is flagged before it runs. */
 
 const VALID = "dgimsuvy";
 

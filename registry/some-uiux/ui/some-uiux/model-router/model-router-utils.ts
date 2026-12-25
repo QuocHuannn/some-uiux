@@ -1,7 +1,4 @@
 /** @registry part-of="model-router" */
-// Original some-uiux design. Routing-strategy vocabulary cross-checked against BerriAI/litellm (MIT, © 2023 Berri AI)
-// litellm/ui/litellm-dashboard/src/components/routing_groups/strategy.ts @7490ecc; no code taken.
-
 /** A model the gateway can send to. */
 export interface RouterModel {
   id: string;
@@ -54,6 +51,9 @@ export interface TestHop {
   /** Attempts on this model (1 + retries used). */
   attempts?: number;
 }
+
+// Original some-uiux design. Routing-strategy vocabulary cross-checked against BerriAI/litellm (MIT, © 2023 Berri AI)
+// litellm/ui/litellm-dashboard/src/components/routing_groups/strategy.ts @7490ecc; no code taken.
 
 export const TRIGGERS: { value: FallbackTrigger; label: string; hint: string }[] = [
   { value: "error", label: "Errors", hint: "5xx from the provider" },

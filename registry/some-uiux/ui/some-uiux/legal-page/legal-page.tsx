@@ -1,5 +1,6 @@
 "use client";
-/**
+import type { ReactNode } from "react";
+/*
  * Adapted from kokonut-labs/kokonutui (MIT, © 2025 kokonutUI) components/layout/legal-page.tsx @ade00ed.
  *
  * LegalPage: the layout a privacy policy or terms share. The title, when it last changed (with the version and a link to
@@ -7,7 +8,7 @@
  * text. A sticky table of contents (ScrollSpy) marks the section in view: a sidebar on wide screens, a bar that scrolls
  * sideways on narrow ones. Works on the page or inside a scrolling container.
  */
-import type { ReactNode } from "react";
+
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import type { MarketingAction } from "../blocks/marketing/marketing-utils";
 import { ScrollSpy, type ScrollSpyContainer } from "../scroll-spy/scroll-spy";

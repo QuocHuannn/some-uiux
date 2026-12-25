@@ -311,8 +311,6 @@ function HandleView({ withGrip, label, className, __handle: h }: ResizableHandle
   );
 }
 
-/* Linked columns below: adapted from educlopez/smoothui (MIT, © 2024 Eduardo Calvo) packages/smoothui/components/linked-columns/index.tsx @dae24ee. */
-
 export interface ResizableColumn {
   id: string;
   title: string;
@@ -338,6 +336,8 @@ export interface ResizableColumnsProps {
   handleLabel?: (column: ResizableColumn) => string;
   className?: string;
 }
+
+/* Linked columns below: adapted from educlopez/smoothui (MIT, © 2024 Eduardo Calvo) packages/smoothui/components/linked-columns/index.tsx @dae24ee. */
 
 const COLUMN_SIZES = [168, 208, 248, 288] as const;
 

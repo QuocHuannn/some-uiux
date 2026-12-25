@@ -1,8 +1,8 @@
 /** @registry part-of="waveform" */
+export const clamp01 = (v: number) => (Number.isFinite(v) ? (v < 0 ? 0 : v > 1 ? 1 : v) : 0);
+
 /* Adapted from elevenlabs/ui (MIT, © 2025 Eleven Labs Inc.) apps/www/registry/elevenlabs-ui/ui/waveform.tsx @1909af6.
    Pure helpers for waveforms: no React, no DOM. Levels are numbers from 0 (silence) to 1 (the loudest bar). */
-
-export const clamp01 = (v: number) => (Number.isFinite(v) ? (v < 0 ? 0 : v > 1 ? 1 : v) : 0);
 
 /**
  * `data` stretched or squeezed to `count` bars. Squeezing keeps the loudest value of each bucket (a short peak never

@@ -1,5 +1,4 @@
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/lib/data-grid-filters.ts @95bb8b1.
 import type { FilterFn, Row, RowData } from "@tanstack/react-table";
 
 import type { DataGridFeatures } from "./data-grid-features";
@@ -13,6 +12,8 @@ import type {
   SelectFilterOperator,
   TextFilterOperator,
 } from "./data-grid-types";
+
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/lib/data-grid-filters.ts @95bb8b1.
 
 import { getColumnValueReader, stringifyUnknown } from "./data-grid-utils";
 

@@ -1,4 +1,5 @@
-/**
+import type { ReactNode } from "react";
+/*
  * Adapted from shadcn-ui/ui (MIT, © 2023 shadcn) apps/v4/registry/new-york-v4/blocks/login-02 and login-04 @4057453,
  * and shadcnstore/shadcn-dashboard-landing-template (MIT, © 2025-2026 ShadcnStore) features/auth/auth-shell.tsx @89c1565.
  *
@@ -7,7 +8,7 @@
  * both halves in one card for a modal-like page. The halves split by the width the block gets (container queries), so it
  * behaves the same in a page, a preview or a dialog; below the split the side panel steps aside and the form stays.
  */
-import type { ReactNode } from "react";
+
 import { cn } from "@/lib/some-uiux/utils";
 
 export interface AuthSplitMedia {

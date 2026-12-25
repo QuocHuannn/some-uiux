@@ -1,6 +1,4 @@
 /** @registry part-of="photo-reflow" */
-/* Adapted from educlopez/smoothui (MIT, Copyright (c) 2024 Eduardo Calvo) packages/smoothui/components/photo-reflow at dae24ee. */
-
 export type ReflowLayout = "mosaic" | "feature" | "row";
 
 /** A box: fractions of the frame in a plan, px once measured. */
@@ -10,6 +8,8 @@ export interface Box {
   w: number;
   h: number;
 }
+
+/* Adapted from educlopez/smoothui (MIT, Copyright (c) 2024 Eduardo Calvo) packages/smoothui/components/photo-reflow at dae24ee. */
 
 /** `n` equal boxes side by side in a band of the frame. */
 const band = (n: number, x: number, y: number, w: number, h: number): Box[] => Array.from({ length: n }, (_, i) => ({ x: x + (w * i) / n, y, w: w / n, h }));

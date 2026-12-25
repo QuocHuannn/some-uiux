@@ -1,12 +1,13 @@
 /** @registry part-of="template-users-admin" */
-/**
+import type { AuditActor, AuditEvent } from "@/components/ui/some-uiux/audit-log/audit-log";
+import type { PermissionResource, Role } from "@/components/ui/some-uiux/roles-permissions/roles-permissions";
+
+/*
  * Demo data for UsersAdminTemplate: a fictional workspace of 24 people, its roles and their permissions, and the
  * audit events behind them. Replace it with your own. Times count back from NOW so the page reads the same anywhere.
  *
  * Adapted from shadcnstore/shadcn-dashboard-landing-template (MIT, © 2025-2026 ShadcnStore) features/users @89c1565.
  */
-import type { AuditActor, AuditEvent } from "@/components/ui/some-uiux/audit-log/audit-log";
-import type { PermissionResource, Role } from "@/components/ui/some-uiux/roles-permissions/roles-permissions";
 
 /** Friday, December 4, 2026, 15:20 UTC. */
 export const NOW = Date.UTC(2026, 11, 4, 15, 20);

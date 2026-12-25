@@ -31,8 +31,6 @@ export function caretAtEnd(value: string, start: number | null, end: number | nu
   return start !== null && start === end && start === value.length;
 }
 
-/* ── Ghost Prompt (follow-up prompt suggestions); adapted from Knowns UI's ghost-prompt-input (MIT) ── */
-
 export interface GhostPromptSuggestion {
   text: string;
   /** Short name shown as a pill on the lower rail, e.g. "Summary". */
@@ -40,6 +38,8 @@ export interface GhostPromptSuggestion {
 }
 
 export type GhostPromptItem = string | GhostPromptSuggestion;
+
+/* ── Ghost Prompt (follow-up prompt suggestions); adapted from Knowns UI's ghost-prompt-input (MIT) ── */
 
 /** Trims string or object suggestions and drops empty ones. */
 export function normalizePrompts(items: readonly GhostPromptItem[] | undefined): GhostPromptSuggestion[] {

@@ -1,7 +1,5 @@
 /** @registry part-of="spring-playground" */
 
-// Adapted from joeseesun/qiaomu-ui-learn-agy (MIT, © 2026 向阳乔木) data/demos.json#spring.html @3fe7293.
-
 /**
  * Pure spring maths for SpringPlayground, no React: a damped spring integrated in fixed 1 ms steps (semi-implicit Euler,
  * the same steps the live preview takes, so the graph and the moving dot agree), the numbers that describe it, and a CSS
@@ -22,6 +20,8 @@ export interface SpringPreset {
   label: string;
   config: SpringConfig;
 }
+
+// Adapted from joeseesun/qiaomu-ui-learn-agy (MIT, © 2026 向阳乔木) data/demos.json#spring.html @3fe7293.
 
 export const DEFAULT_SPRING: SpringConfig = { stiffness: 170, damping: 14, mass: 1 };
 

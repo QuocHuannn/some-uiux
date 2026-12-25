@@ -1,7 +1,4 @@
 /** @registry part-of="liquid-metal" */
-// Adapted from paper-design/shaders (Apache-2.0, © Paper Shaders) packages/shaders/src/shaders/liquid-metal.ts
-// (toProcessedLiquidMetal and its Poisson solver) @0b37965. Modified by some-uiux.
-
 /**
  * Turns a mark (an SVG or PNG with transparency) into the texture the liquid-metal shader reads: red = how far a
  * pixel is from the shape's edge (a smooth "bump", solved as a Poisson equation inside the shape), green = the
@@ -11,6 +8,9 @@
 
 /** Longest side an SVG is rasterised at. The texture is sampled with mipmaps, so this is plenty up to ~500 CSS px. */
 const SVG_SIZE = 1024;
+// Adapted from paper-design/shaders (Apache-2.0, © Paper Shaders) packages/shaders/src/shaders/liquid-metal.ts
+// (toProcessedLiquidMetal and its Poisson solver) @0b37965. Modified by some-uiux.
+
 /** Shortest side of the working copy the Poisson solve runs on. */
 const WORKING = 512;
 /** Red-black SOR iterations: how far the gradient spreads into the shape. */

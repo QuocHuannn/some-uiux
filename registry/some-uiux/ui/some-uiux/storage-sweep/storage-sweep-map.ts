@@ -1,4 +1,3 @@
-/* Adapted from educlopez/smoothui (MIT, Copyright (c) 2024 Eduardo Calvo) packages/smoothui/components/sector-scan at dae24ee. */
 // The disk map of Storage Sweep: how many blocks each item gets, and the canvas that draws them. No React.
 
 export interface MapItem {
@@ -7,6 +6,8 @@ export interface MapItem {
   /** Any CSS colour, including var(--token). */
   color: string;
 }
+
+/* Adapted from educlopez/smoothui (MIT, Copyright (c) 2024 Eduardo Calvo) packages/smoothui/components/sector-scan at dae24ee. */
 
 export const sizeOf = (n: number) => (Number.isFinite(n) ? Math.max(0, n) : 0);
 

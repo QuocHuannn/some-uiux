@@ -1,7 +1,7 @@
 /** @registry part-of="data-grid" */
+import type { HTMLAttributes } from "react";
 // Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-skeleton.tsx @95bb8b1.
 
-import type { HTMLAttributes } from "react";
 import { Skeleton } from "@/components/ui/some-uiux/skeleton";
 import { cn } from "@/lib/some-uiux/utils";
 

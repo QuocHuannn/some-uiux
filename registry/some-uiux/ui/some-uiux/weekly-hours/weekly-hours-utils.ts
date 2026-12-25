@@ -1,7 +1,7 @@
-/* Adapted from drift-ui/ui (MIT, © 2026 Gautam Anand) registry/default/lib/weekly-hours-utils.ts @e12e427. Rewritten: a range that ends at or before its start runs past midnight (a bar open 18:00–02:00) and is checked against the next day's first hours, a range of zero length is an error, malformed entries are kept and flagged instead of silently dropped, and the readback groups days with the same hours ("Mon–Fri 09:00–17:00"). */
-
 export const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 export type Weekday = (typeof WEEKDAYS)[number];
+/* Adapted from drift-ui/ui (MIT, © 2026 Gautam Anand) registry/default/lib/weekly-hours-utils.ts @e12e427. Rewritten: a range that ends at or before its start runs past midnight (a bar open 18:00–02:00) and is checked against the next day's first hours, a range of zero length is an error, malformed entries are kept and flagged instead of silently dropped, and the readback groups days with the same hours ("Mon–Fri 09:00–17:00"). */
+
 export const WEEKDAY_NAMES: Record<Weekday, string> = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
 export const WEEKDAY_SHORT: Record<Weekday, string> = { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" };
 

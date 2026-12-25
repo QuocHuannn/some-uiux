@@ -1,10 +1,3 @@
-/**
- * Adapted from lmnr-ai/lmnr (Apache-2.0, © 2024 LMNR AI, Inc.) frontend/components/queue/queue-store/{schema.ts,helpers.ts}
- * @95cc998f7ea7. Modified by some-uiux.
- *
- * Pure helpers for AnnotationQueue: the rubric model, item status, progress counts and the push scopes.
- */
-
 interface CriterionBase {
   /** The key the value is saved under. */
   key: string;
@@ -66,6 +59,13 @@ export interface RubricOption {
   /** The digit that picks it: the first nine options of a choice line have one, the rest none. */
   key?: number;
 }
+
+/*
+ * Adapted from lmnr-ai/lmnr (Apache-2.0, © 2024 LMNR AI, Inc.) frontend/components/queue/queue-store/{schema.ts,helpers.ts}
+ * @95cc998f7ea7. Modified by some-uiux.
+ *
+ * Pure helpers for AnnotationQueue: the rubric model, item status, progress counts and the push scopes.
+ */
 
 /** The options of a scale, choice or yes / no line, with the digit that picks each of the first nine. Notes have none. */
 export function criterionOptions(c: Criterion): RubricOption[] {

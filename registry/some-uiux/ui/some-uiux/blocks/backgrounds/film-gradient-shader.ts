@@ -1,6 +1,4 @@
 /** @registry part-of="film-gradient" */
-// Adapted from knowns-dev/knowns-ui (MIT, © 2026 Knowns Lab) registry/knowns/ui/knowns/grain-gradient/grain-gradient.tsx @780e4e8 (v0.16.0):
-// four of its six shapes and its film grain; the renderer object, colour stops and disposal are the kit's.
 import type { Rgb01 } from "./film-gradient-utils";
 
 export interface FilmFrame {
@@ -28,6 +26,9 @@ export interface FilmGradientWebGLRenderer {
   /** Frees the GPU objects. With `loseContext`, also gives the context back (the canvas is going away). */
   dispose: (loseContext?: boolean) => void;
 }
+
+// Adapted from knowns-dev/knowns-ui (MIT, © 2026 Knowns Lab) registry/knowns/ui/knowns/grain-gradient/grain-gradient.tsx @780e4e8 (v0.16.0):
+// four of its six shapes and its film grain; the renderer object, colour stops and disposal are the kit's.
 
 const CORE = `
 uniform vec2 uResolution;

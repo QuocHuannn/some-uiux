@@ -1,6 +1,3 @@
-// Adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/expanding-search/expanding-search.tsx via https://uiarc.dev/r/expanding-search.json (fetched 2026-12-15).
-// Pure parts of Expanding Search: ranking and grouping. No React. Exported for tests.
-
 import type { ReactNode } from "react";
 
 export interface ExpandingSearchItem {
@@ -19,6 +16,9 @@ export interface ExpandingSearchGroup {
   name: string;
   items: ExpandingSearchItem[];
 }
+
+// Adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/expanding-search/expanding-search.tsx via https://uiarc.dev/r/expanding-search.json (fetched 2026-12-15).
+// Pure parts of Expanding Search: ranking and grouping. No React. Exported for tests.
 
 /**
  * The items that match `query`, best first, at most `limit`: a title that starts with it, then a word in the title that

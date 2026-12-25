@@ -1,7 +1,7 @@
-/* Adapted from drift-ui/ui (MIT, © 2026 Gautam Anand) registry/default/lib/duration-input-utils.ts @e12e427: unit table, decompose and compose, segment ranges, ISO 8601 and shorthand reading. Rewritten: strict parsing with reasons (negative, repeated units, months and years, clock notation), spelled-out readback. */
-
 /** Units a duration field can show, largest first. Values are milliseconds. */
 export type DurationUnit = "w" | "d" | "h" | "m" | "s" | "ms";
+
+/* Adapted from drift-ui/ui (MIT, © 2026 Gautam Anand) registry/default/lib/duration-input-utils.ts @e12e427: unit table, decompose and compose, segment ranges, ISO 8601 and shorthand reading. Rewritten: strict parsing with reasons (negative, repeated units, months and years, clock notation), spelled-out readback. */
 
 export const UNIT_ORDER: DurationUnit[] = ["w", "d", "h", "m", "s", "ms"];
 export const UNIT_MS: Record<DurationUnit, number> = { w: 604_800_000, d: 86_400_000, h: 3_600_000, m: 60_000, s: 1000, ms: 1 };

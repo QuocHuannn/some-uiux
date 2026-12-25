@@ -61,9 +61,6 @@ REG="$(mktemp -d)"
 # Without the style kits that are not signed yet.
 node scripts/gen-kits.mjs --published | sed "s#https://someuiux.ventrarocket.vn/r/#$URL/r/#g" > "$REG/registry.json"
 pnpm exec shadcn build "$REG/registry.json" -o "$OUT/r" >/dev/null
-# The CLI drops the comments above a file's first statement on install: move third-party notices below it, and prove it.
-node scripts/registry-notices.mjs "$OUT/r"
-node scripts/registry-notices.mjs "$OUT/r" --check
 test "$(find "$OUT/r" -name '*.json' | wc -l)" -ge "$(node -p 'require(process.argv[1]).items.length' "$REG/registry.json")"
 rm -rf "$REG"
 test -f "$OUT/index.html" && test -f "$OUT/docs/gallery.html" && test -f "$OUT/search-index.json" && test -f "$OUT/thumbs/frames.json"

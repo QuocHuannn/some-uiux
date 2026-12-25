@@ -1,7 +1,5 @@
 /** @registry name="glass-surface" type="ui" title="Glass Surface" description="A translucent, frosted surface for panels, toolbars and popovers that float over a photo, a gradient or scrolling content. Three materials (thin, regular, thick), a theme tint, a hairline edge with a soft top light, and a solid fallback for reduced transparency, missing backdrop-filter or when you turn it off." */
 
-// Adapted from joeseesun/qiaomu-ui-learn-agy (MIT, © 2026 向阳乔木) data/demos.json#vibrancy.html @3fe7293.
-
 /**
  * GlassSurface: a box whose backdrop shows through, blurred and a little more saturated, under a wash of the page
  * background. The wash is strong enough that body text keeps its contrast on busy pictures, and it turns solid
@@ -10,6 +8,8 @@
  */
 
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
+// Adapted from joeseesun/qiaomu-ui-learn-agy (MIT, © 2026 向阳乔木) data/demos.json#vibrancy.html @3fe7293.
+
 import { cn } from "@/lib/some-uiux/utils";
 
 export type GlassMaterial = "thin" | "regular" | "thick";

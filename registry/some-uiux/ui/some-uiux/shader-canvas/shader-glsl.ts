@@ -1,7 +1,4 @@
 /** @registry part-of="shader-canvas" */
-// Adapted from paper-design/shaders (Apache-2.0, © Paper Shaders) packages/shaders/src/vertex-shader.ts,
-// packages/shaders/src/shader-sizing.ts and packages/shaders/src/shader-utils.ts @0b37965. Modified by some-uiux.
-
 /**
  * The GLSL side of ShaderCanvas: the shared vertex shader (one full-canvas quad that hands the fragment shader
  * several ready-made coordinate systems), the sizing uniforms that drive it, reusable GLSL snippets, and a seeded
@@ -144,6 +141,9 @@ void main() {
 
 /** How the graphic fits the canvas: none (pattern scale follows CSS px), contain, or cover. */
 export type ShaderFit = "none" | "contain" | "cover";
+
+// Adapted from paper-design/shaders (Apache-2.0, © Paper Shaders) packages/shaders/src/vertex-shader.ts,
+// packages/shaders/src/shader-sizing.ts and packages/shaders/src/shader-utils.ts @0b37965. Modified by some-uiux.
 
 export const SHADER_FIT: Record<ShaderFit, number> = { none: 0, contain: 1, cover: 2 };
 

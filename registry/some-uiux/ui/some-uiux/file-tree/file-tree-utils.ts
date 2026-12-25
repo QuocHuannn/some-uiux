@@ -1,4 +1,3 @@
-// Adapted from shadcn-ui/ui (MIT, © 2023 shadcn) apps/v4/examples/radix/file-tree-demo.tsx @4057453.
 import type { ReactNode } from "react";
 
 /** Git-style change letter at the end of a row: Added, Modified, Deleted, Renamed, Untracked. */
@@ -36,6 +35,8 @@ export interface FileTreeIndex {
   roots: string[];
   byId: Map<string, FileTreeEntry>;
 }
+
+// Adapted from shadcn-ui/ui (MIT, © 2023 shadcn) apps/v4/examples/radix/file-tree-demo.tsx @4057453.
 
 const collator = typeof Intl !== "undefined" ? new Intl.Collator(undefined, { numeric: true, sensitivity: "base" }) : undefined;
 

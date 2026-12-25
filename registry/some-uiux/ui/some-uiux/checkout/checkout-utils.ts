@@ -1,10 +1,3 @@
-/**
- * Adapted from polarsource/polar (Apache-2.0, © 2023 Polar Software Inc) clients/apps/web/src/components/Checkout @1149fe2.
- * Modified by some-uiux.
- *
- * Pricing rules of the Checkout block, kept free of React so a server can run the same numbers: the order totals
- * (seats, discount, tax), the renewal line, the yearly saving and the field checks of the payment form.
- */
 import { luhn } from "@/components/ui/some-uiux/mask-input/mask-input";
 
 export type CheckoutInterval = "month" | "year";
@@ -50,6 +43,14 @@ export interface CheckoutTotals {
   tax: number;
   total: number;
 }
+
+/*
+ * Adapted from polarsource/polar (Apache-2.0, © 2023 Polar Software Inc) clients/apps/web/src/components/Checkout @1149fe2.
+ * Modified by some-uiux.
+ *
+ * Pricing rules of the Checkout block, kept free of React so a server can run the same numbers: the order totals
+ * (seats, discount, tax), the renewal line, the yearly saving and the field checks of the payment form.
+ */
 
 /** Money in minor units → "$1,234.00". */
 export function money(minor: number, currency = "USD", locale = "en-US") {

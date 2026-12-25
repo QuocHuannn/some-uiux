@@ -1,5 +1,3 @@
-/* Adapted from drift-ui/ui (MIT, © 2026 Gautam Anand) registry/default/lib/locale-picker-utils.ts @e12e427: canonical tags, native and translated names via Intl.DisplayNames, accent-blind search terms. Rewritten: names fall back honestly when the runtime has no data for a language, text direction from the likely script, browser-language matching, no flags. */
-
 /**
  * Pure helpers behind LocalePicker. Everything comes from the runtime's own Intl data, so nothing is shipped:
  * a runtime that lacks a language still lists it, under its tag and its name in the display language.
@@ -21,6 +19,8 @@ export interface LocaleInfo {
   /** Writing direction of the locale's likely script. */
   dir: "ltr" | "rtl";
 }
+
+/* Adapted from drift-ui/ui (MIT, © 2026 Gautam Anand) registry/default/lib/locale-picker-utils.ts @e12e427: canonical tags, native and translated names via Intl.DisplayNames, accent-blind search terms. Rewritten: names fall back honestly when the runtime has no data for a language, text direction from the likely script, browser-language matching, no flags. */
 
 /** A spread of widely used locales, a few regional variants each where they really differ (dates, spelling, currency). */
 export const DEFAULT_LOCALES: readonly string[] = [

@@ -1,9 +1,6 @@
 "use client";
 /** @registry name="mesh-gradient" type="block" title="Mesh Gradient" description="A flowing GPU mesh of up to ten colour spots with organic distortion and swirl, in your theme's colours, behind your content. Optional grain, a CSS fallback, still under reduced motion." */
 
-// Adapted from paper-design/shaders (Apache-2.0, © Paper Shaders) packages/shaders/src/shaders/mesh-gradient.ts @0b37965.
-// Modified by some-uiux.
-
 /**
  * MeshGradient: colour spots drift on their own looping paths; every pixel is an inverse-distance blend of all of
  * them, after a soft wave distortion and a swirl around the centre, so the field never shows hard edges. Colours
@@ -12,6 +9,9 @@
  */
 
 import type { CSSProperties, ReactNode, Ref } from "react";
+// Adapted from paper-design/shaders (Apache-2.0, © Paper Shaders) packages/shaders/src/shaders/mesh-gradient.ts @0b37965.
+// Modified by some-uiux.
+
 import { BackgroundFrame } from "@/components/ui/some-uiux/blocks/backgrounds/background-frame";
 import type { BgFocus, BgMask } from "@/components/ui/some-uiux/blocks/backgrounds/bg-utils";
 import { GLSL_HASH21, GLSL_PI, GLSL_ROTATE, ShaderCanvas, cssColor, overBackground, sizingUniforms, type ShaderCanvasHandle, type ShaderSizing } from "@/components/ui/some-uiux/shader-canvas/shader-canvas";

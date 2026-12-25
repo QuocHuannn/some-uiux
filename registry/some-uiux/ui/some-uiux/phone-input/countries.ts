@@ -1,13 +1,3 @@
-/**
- * Adapted from sadmann7/diceui (MIT, © 2024 Sadman Sakib) docs/registry/bases/radix/ui/phone-input.tsx @9e4685e
- * (its COUNTRY_DATA, which credits mukeshsoni/country-telephone-data).
- *
- * Calling codes for 240 regions, plus a display pattern and the trunk prefix for the common ones. `#` in a pattern is
- * one digit of the national number; anything else is a separator. Numbers longer than the pattern keep their extra
- * digits at the end. Regions without a pattern group digits in threes. This is a formatting aid, not a validator:
- * use a full numbering-plan library on the server when a number must be proven real.
- */
-
 export interface PhoneCountry {
   /** ISO 3166-1 alpha-2, upper case. */
   code: string;
@@ -20,6 +10,16 @@ export interface PhoneCountry {
   /** Patterns for national numbers starting with a given digit, where they differ from `pattern` (London "20 7946 0958"). */
   byPrefix?: Record<string, string>;
 }
+
+/*
+ * Adapted from sadmann7/diceui (MIT, © 2024 Sadman Sakib) docs/registry/bases/radix/ui/phone-input.tsx @9e4685e
+ * (its COUNTRY_DATA, which credits mukeshsoni/country-telephone-data).
+ *
+ * Calling codes for 240 regions, plus a display pattern and the trunk prefix for the common ones. `#` in a pattern is
+ * one digit of the national number; anything else is a separator. Numbers longer than the pattern keep their extra
+ * digits at the end. Regions without a pattern group digits in threes. This is a formatting aid, not a validator:
+ * use a full numbering-plan library on the server when a number must be proven real.
+ */
 
 /** Number ranges written differently from the country's main pattern. */
 const BY_PREFIX: Record<string, Record<string, string>> = {

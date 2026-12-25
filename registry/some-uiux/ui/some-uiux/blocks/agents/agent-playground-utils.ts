@@ -1,6 +1,4 @@
 /** @registry part-of="agent-playground" */
-// Adapted from knowns-dev/knowns-ui (MIT, © 2026 Knowns Lab) registry/knowns/ui/knowns/blocks/agents/agent-playground-utils.ts @780e4e8 (v0.16.0).
-
 export type PlaygroundInput = { model: string; temperature: number; prompt: string };
 
 export type PlaygroundStep = {
@@ -15,6 +13,8 @@ export type PlaygroundResult = {
   steps: PlaygroundStep[];
   elapsedMs: number;
 };
+
+// Adapted from knowns-dev/knowns-ui (MIT, © 2026 Knowns Lab) registry/knowns/ui/knowns/blocks/agents/agent-playground-utils.ts @780e4e8 (v0.16.0).
 
 export function normalizeInput(input: PlaygroundInput, models: readonly string[]): PlaygroundInput {
   const { temperature, model } = input;

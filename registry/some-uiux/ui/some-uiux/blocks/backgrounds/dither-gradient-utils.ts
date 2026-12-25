@@ -1,9 +1,9 @@
 /** @registry part-of="dither-gradient" */
-// Adapted from knowns-dev/knowns-ui (MIT, © 2026 Knowns Lab) registry/knowns/ui/knowns/blocks/backgrounds/dither-gradient-utils.ts @780e4e8 (v0.16.0).
-
 export type DitherGradientPattern = "bayer8" | "bayer4" | "bayer2" | "halftone";
 
 export type Rgb01 = [number, number, number];
+
+// Adapted from knowns-dev/knowns-ui (MIT, © 2026 Knowns Lab) registry/knowns/ui/knowns/blocks/backgrounds/dither-gradient-utils.ts @780e4e8 (v0.16.0).
 
 /** The default ramp, deep night blue through teal and lime to cream. Any theme token, CSS variable or CSS colour works in its place. */
 export const DEFAULT_DITHER_GRADIENT_COLORS: readonly string[] = [

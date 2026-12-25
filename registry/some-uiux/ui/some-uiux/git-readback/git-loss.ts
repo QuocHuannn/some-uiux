@@ -1,6 +1,4 @@
 /** @registry part-of="git-readback" */
-/* Adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde) registry/default/reset-hard-readback/git-loss.ts @51b9077. */
-
 /**
  * Pure parsing of `git status --porcelain` (v1 and v2, with or without -z), `git diff --numstat`, `git log --oneline` and
  * of the commands that discard work (reset --hard, clean, checkout/restore of paths, checkout -f / switch
@@ -101,6 +99,8 @@ export interface LossReport {
   /** stash drop/clear, but no `stashes` were passed. */
   stashesUnknown: boolean;
 }
+
+/* Adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde) registry/default/reset-hard-readback/git-loss.ts @51b9077. */
 
 const clean = (text: unknown) => (typeof text === "string" ? text.replace(/^\uFEFF/, "").slice(0, 2_000_000) : "");
 

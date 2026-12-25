@@ -1,5 +1,4 @@
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/lib/data-grid-types.ts @ce1f2da.
 import type {
   Cell,
   ColumnPinningPosition,
@@ -337,3 +336,5 @@ export interface FilterValue {
   value?: string | number | string[];
   endValue?: string | number;
 }
+
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/lib/data-grid-types.ts @ce1f2da.

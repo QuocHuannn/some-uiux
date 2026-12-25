@@ -1,5 +1,3 @@
-/* Adapted from pqoqubbw/zriz (MIT, © 2026 Dmytro) packages/core/src/geometry/{coverage,constraints,state}.ts @44da58c. */
-
 /**
  * Where the crop sits on the image. The frame stays put and the image moves under it, so every field
  * describes the image: `x`/`y` are the point of the (flipped) image at the frame's centre, as a fraction
@@ -17,6 +15,8 @@ export interface CropValue {
   /** Mirrored left to right. */
   flipped: boolean;
 }
+
+/* Adapted from pqoqubbw/zriz (MIT, © 2026 Dmytro) packages/core/src/geometry/{coverage,constraints,state}.ts @44da58c. */
 
 export const DEFAULT_CROP: CropValue = { x: 0, y: 0, zoom: 1, straighten: 0, turns: 0, flipped: false };
 export const STRAIGHTEN_LIMIT = 45;

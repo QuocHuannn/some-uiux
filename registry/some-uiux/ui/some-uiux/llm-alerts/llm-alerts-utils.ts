@@ -1,7 +1,4 @@
 /** @registry part-of="llm-alerts" */
-// Adapted from Helicone/helicone (Apache-2.0, © 2023 Helicone Inc) web/components/templates/alerts/{constant.ts,alertForm.tsx} @9254d10
-// and triggerdotdev/trigger.dev (Apache-2.0, © 2023 Trigger.dev) apps/webapp/app/components/alerts/AlertStatusBadge.tsx @0df2f58. Modified by some-uiux.
-
 export type AlertMetric = "error-rate" | "latency-p95" | "cost-hour" | "eval-score" | "throttled";
 export type AlertState = "firing" | "ok" | "muted";
 export type AlertSeverity = "critical" | "warning" | "info";
@@ -46,6 +43,9 @@ export interface AlertRule {
 }
 
 export type AlertDraft = Omit<AlertRule, "id" | "state" | "mutedUntil" | "series" | "history"> & { id?: string };
+
+// Adapted from Helicone/helicone (Apache-2.0, © 2023 Helicone Inc) web/components/templates/alerts/{constant.ts,alertForm.tsx} @9254d10
+// and triggerdotdev/trigger.dev (Apache-2.0, © 2023 Trigger.dev) apps/webapp/app/components/alerts/AlertStatusBadge.tsx @0df2f58. Modified by some-uiux.
 
 export const METRICS: Record<AlertMetric, { label: string; short: string; unit: string; max?: number; step: number }> = {
   "error-rate": { label: "Error rate", short: "error rate", unit: "%", max: 100, step: 0.5 },

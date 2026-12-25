@@ -1,7 +1,8 @@
-/* Adapted from trophyso/ui (MIT, © 2026 Trophy) apps/www/registry/trophy/ui/streak-calendar.tsx @bf4d489 (date helpers, rewritten on UTC day keys). */
 /** Pure date work for the streak calendar, on "YYYY-MM-DD" keys in UTC so daylight saving never skips or repeats a day. */
 
 const DAY = 86_400_000;
+
+/* Adapted from trophyso/ui (MIT, © 2026 Trophy) apps/www/registry/trophy/ui/streak-calendar.tsx @bf4d489 (date helpers, rewritten on UTC day keys). */
 
 /** The day key of a timestamp in the reader's own time zone. */
 export function localDayKey(date: Date): string {

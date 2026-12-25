@@ -1,11 +1,12 @@
 /** @registry part-of="streamgraph" */
-// Adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/streamgraph/streamgraph.tsx via https://uiarc.dev/r/streamgraph.json (fetched 2026-12-15).
 /** Pure geometry for Streamgraph: the shared sample grid, the stack order and the wiggle baseline. No React. */
 
 /** Samples across the plot: every layer is resampled onto the same grid, so datasets of any length morph into each other. */
 export const SAMPLES = 161;
 
 export type StreamOffset = "wiggle" | "silhouette" | "zero";
+
+// Adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/streamgraph/streamgraph.tsx via https://uiarc.dev/r/streamgraph.json (fetched 2026-12-15).
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 

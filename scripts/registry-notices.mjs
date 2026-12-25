@@ -1,15 +1,14 @@
 #!/usr/bin/env node
 /**
  * Keeps the notices of third-party code in what people install. The shadcn CLI drops every comment above a file's first
- * statement (a "use client" line counts as one), so a notice in the header of any other file would not reach them.
- * In a JavaScript project it also takes out a comment that stands above a type.
+ * statement (a "use client" line counts as one), and in a JavaScript project also one that stands above a type. So a
+ * notice belongs above the first import, function or constant that is not the first statement of its file.
  *
- *   node scripts/registry-notices.mjs <dir>           after `shadcn build … -o <dir>`: moves those notices further down
- *   node scripts/registry-notices.mjs <dir> --check   installs every file that has a notice, with the CLI itself, in a bare
- *                                                     TypeScript project and a bare JavaScript one, and fails when a notice
- *                                                     is missing from an installed file
+ *   pnpm registry:notices         fails when a notice is elsewhere, then installs every file that has one with the CLI
+ *                                 itself, in a bare TypeScript project and a bare JavaScript one, and looks for it there
+ *   pnpm registry:notices --fix   moves the notices that are elsewhere
  *
- * The sources keep their notice at the top, where readers look for it.
+ * The rule is for the sources, not for a build of them: the CLI also installs straight from the repository on GitHub.
  */
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -19,16 +18,7 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const [dir, mode] = process.argv.slice(2);
-if (!dir || (mode && mode !== "--check")) {
-  console.error("registry-notices: <dir> [--check] (see the top of this script)");
-  process.exit(2);
-}
-
-const NOTICE = /©|\bCopyright\b|\bMIT\b|\bApache-2|\bBSD\b|\bISC\b|\bCC0\b|\bCC[- ]BY\b/;
-const isCode = (file) => /\.tsx?$/.test(file);
-
-const FROM = /\b(adapted|ported|extracted|vendored( verbatim)?|copied) from\b/i;
+const NOTICE = /©|\bCopyright (\(c\)|\d{4})|\bMIT\b|\bApache-2|\bBSD\b|\bISC\b|\bCC0\b|\bCC[- ]BY\b/i;
 /** The comments at `pos`, up to the next statement. Lines of `//` that follow each other are one. */
 function commentsAt(text, pos) {
   const units = [];
@@ -41,18 +31,15 @@ function commentsAt(text, pos) {
   return units.map((u) => ({ ...u, text: text.slice(u.pos, u.end) }));
 }
 /**
- * The notices above each statement, as [index of the statement, notices]. In the header any comment that names a licence
- * is one, but for the registry's own marker, which describes the item; further down, one that also says where code is from.
+ * The comments that name a licence, as [index of the statement below them, comments]; the index after the last one for
+ * those at the end of the file. The registry's own marker describes the item and stays with it.
  */
 function noticesOf(text, statements) {
-  const header = statements[0] && isDirective(statements[0]) ? 1 : 0;
-  return statements
-    .map((s, i) => [i, commentsAt(text, s.pos).filter((c) => NOTICE.test(c.text) && (FROM.test(c.text) || (i <= header && !c.text.startsWith("/** @registry "))))])
-    .filter(([, notices]) => notices.length);
+  const ends = [...statements.map((s) => s.pos), ...statements.slice(-1).map((s) => s.end)];
+  return ends.map((pos, i) => [i, commentsAt(text, pos).filter((c) => NOTICE.test(c.text) && !c.text.startsWith("/** @registry "))]).filter(([, notices]) => notices.length);
 }
 
 const parse = (file, text) => ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
-const isDirective = (s) => ts.isExpressionStatement(s) && ts.isStringLiteral(s.expression);
 
 /** Whether a statement is still there without types: what is written for a JavaScript project. */
 function staysInJs(s) {
@@ -71,7 +58,7 @@ function moveNotices(file, text) {
   const { statements } = parse(file, text);
   const edits = [];
   for (const [i, notices] of noticesOf(text, statements)) {
-    if (i > 0 && staysInJs(statements[i])) continue;
+    if (i === statements.length || (i > 0 && staysInJs(statements[i]))) continue;
     const target = statements.find((s, j) => j > i && staysInJs(s));
     // Above the comments that describe the statement, which stay with it.
     const at = target ? (commentsAt(text, target.pos)[0]?.pos ?? target.getStart()) : text.length;
@@ -83,55 +70,41 @@ function moveNotices(file, text) {
   return edits.sort((a, b) => b.pos - a.pos).reduce((t, e) => t.slice(0, e.pos) + e.text + t.slice(e.end), text);
 }
 
-const items = fs.readdirSync(dir).filter((f) => f.endsWith(".json") && f !== "registry.json");
+const { items } = JSON.parse(fs.readFileSync(path.join(ROOT, "registry.json"), "utf8"));
+const files = [...new Set(items.flatMap((item) => (item.files ?? []).map((f) => f.path)))].filter((p) => /\.tsx?$/.test(p)).sort();
+const owed = new Map();
+const misplaced = [];
+for (const p of files) {
+  const content = fs.readFileSync(path.join(ROOT, p), "utf8");
+  const { statements } = parse(p, content);
+  const notices = noticesOf(content, statements).flatMap(([, n]) => n.map((c) => c.text));
+  if (!notices.length) continue;
+  owed.set(p, { content, notices, typesOnly: !statements.some(staysInJs) });
+  const moved = moveNotices(p, content);
+  if (moved === content) continue;
+  misplaced.push(p);
+  if (process.argv.includes("--fix")) fs.writeFileSync(path.join(ROOT, p), moved);
+}
+const list = (paths) => paths.map((p) => `  ${p}`).join("\n");
 
-if (!mode) {
-  let moved = 0;
-  for (const name of items) {
-    const file = path.join(dir, name);
-    const item = JSON.parse(fs.readFileSync(file, "utf8"));
-    let changed = false;
-    for (const f of item.files ?? []) {
-      if (!f.content || !isCode(f.path)) continue;
-      const content = moveNotices(f.path, f.content);
-      if (content === f.content) continue;
-      f.content = content;
-      changed = true;
-      moved++;
-    }
-    if (changed) fs.writeFileSync(file, JSON.stringify(item, null, 2));
-  }
-  console.log(`registry-notices: ${moved} files keep their notice`);
+if (process.argv.includes("--fix")) {
+  console.log(`registry-notices: moved the notice of ${misplaced.length} files\n${list(misplaced)}`);
+} else if (misplaced.length) {
+  console.error(`registry-notices: an install would drop the notice of ${misplaced.length} files. Move it with \`pnpm registry:notices --fix\`.\n${list(misplaced)}`);
+  process.exit(1);
 } else {
-  // What each file owes comes from its source, so a notice this script loses is found too.
-  const owed = new Map();
-  for (const name of items) {
-    for (const f of JSON.parse(fs.readFileSync(path.join(dir, name), "utf8")).files ?? []) {
-      if (owed.has(f.path) || !f.content || !isCode(f.path)) continue;
-      const source = fs.readFileSync(path.join(ROOT, f.path), "utf8");
-      const { statements } = parse(f.path, source);
-      const found = noticesOf(source, statements).flatMap(([, notices]) => notices);
-      if (found.length) owed.set(f.path, { content: f.content, notices: found.map((n) => n.text.replace(/^\/\*+/, "")), typesOnly: !statements.some(staysInJs) });
-    }
-  }
-  // The CLI writes TypeScript as it is for one kind of project and takes the types out for the other, and a comment beside
-  // a type can go with it.
-  let failed = owed.size === 0;
-  if (failed) console.error("registry-notices: found no file that owes a notice");
   for (const tsx of [true, false]) {
-    const { output, missing } = install(owed, tsx);
+    const { output, missing } = install(tsx);
     const kind = tsx ? "TypeScript" : "JavaScript";
-    if (!missing.length) console.log(`registry-notices: ${kind} project: all ${owed.size} files that owe a notice have it after an install`);
-    else {
-      failed = true;
-      console.error(`${output}registry-notices: ${kind} project: ${missing.length} of ${owed.size} installed files lost a notice\n${missing.map((p) => `  ${p}`).join("\n")}`);
-    }
+    if (missing.length) {
+      console.error(`${output}registry-notices: ${kind} project: ${missing.length} of ${owed.size} installed files lost their notice\n${list(missing)}`);
+      process.exitCode = 1;
+    } else console.log(`registry-notices: ${kind} project: all ${owed.size} files keep their notice on an install`);
   }
-  if (failed) process.exit(1);
 }
 
 /** Installs the files with the CLI in a bare project; the ones whose notice is not there afterwards. */
-function install(owed, tsx) {
+function install(tsx) {
   const app = fs.mkdtempSync(path.join(os.tmpdir(), "some-uiux-notices-"));
   const write = (file, content) => {
     fs.mkdirSync(path.dirname(path.join(app, file)), { recursive: true });

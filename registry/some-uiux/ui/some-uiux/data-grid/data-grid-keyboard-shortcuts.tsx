@@ -1,8 +1,8 @@
 "use client";
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-keyboard-shortcuts.tsx @6254143.
-
 import type { ReactTable, RowData } from "@tanstack/react-table";
+
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/components/data-grid/data-grid-keyboard-shortcuts.tsx @6254143.
 
 import * as React from "react";
 

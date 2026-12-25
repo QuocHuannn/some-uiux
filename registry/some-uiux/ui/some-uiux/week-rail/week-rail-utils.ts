@@ -1,10 +1,11 @@
-/* Adapted from educlopez/smoothui (MIT, Copyright (c) 2024 Eduardo Calvo) packages/smoothui/components/week-rail at dae24ee. */
 // Calendar arithmetic for Week Rail. Days are "YYYY-MM-DD" keys counted in UTC, so no time zone can shift them.
 
 const DAY = 86_400_000;
 
 /** 0 is Sunday, 6 is Saturday. */
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+/* Adapted from educlopez/smoothui (MIT, Copyright (c) 2024 Eduardo Calvo) packages/smoothui/components/week-rail at dae24ee. */
 
 export const dayNumber = (key: string) => Math.round(Date.parse(`${key}T00:00:00Z`) / DAY);
 export const dayKey = (n: number) => new Date(n * DAY).toISOString().slice(0, 10);

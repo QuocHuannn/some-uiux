@@ -1,11 +1,4 @@
 /** @registry part-of="markdown-stream" */
-/**
- * Adapted from ibelick/prompt-kit (MIT, © 2025 Julien Thibeaut) components/prompt-kit/markdown.tsx @5a94966.
- * Rewritten without dependencies: a small block and inline parser for the markdown models write (CommonMark
- * blocks plus GFM tables, task lists, strikethrough and autolinks), made safe for half-streamed text.
- * No raw HTML: tags stay text. Pure functions, no React.
- */
-
 export type MdAlign = "left" | "center" | "right" | null;
 
 export type MdInline =
@@ -30,6 +23,13 @@ export type MdBlock =
   | { t: "list"; raw: string; ordered: boolean; start: number; loose: boolean; items: MdListItem[] }
   | { t: "table"; raw: string; align: MdAlign[]; head: string[]; rows: string[][] }
   | { t: "hr"; raw: string };
+
+/*
+ * Adapted from ibelick/prompt-kit (MIT, © 2025 Julien Thibeaut) components/prompt-kit/markdown.tsx @5a94966.
+ * Rewritten without dependencies: a small block and inline parser for the markdown models write (CommonMark
+ * blocks plus GFM tables, task lists, strikethrough and autolinks), made safe for half-streamed text.
+ * No raw HTML: tags stay text. Pure functions, no React.
+ */
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})[ \t]*([^\s`]*)[^`]*$/;
 const HEADING = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/;

@@ -1,6 +1,4 @@
 /** @registry part-of="provider-keys" */
-// Adapted from Helicone/helicone (Apache-2.0, © 2023 Helicone Inc) web/components/templates/vault/{limitsCell.tsx,createProxyKeyModal.tsx} @9254d10. Modified by some-uiux.
-
 export interface ModelProvider {
   id: string;
   /** Shown on the row: "Arcwell". */
@@ -75,6 +73,8 @@ export interface KeyTestResult {
   latencyMs?: number;
   message?: string;
 }
+
+// Adapted from Helicone/helicone (Apache-2.0, © 2023 Helicone Inc) web/components/templates/vault/{limitsCell.tsx,createProxyKeyModal.tsx} @9254d10. Modified by some-uiux.
 
 export const WINDOWS: { value: LimitWindow; label: string }[] = [
   { value: "minute", label: "per minute" },

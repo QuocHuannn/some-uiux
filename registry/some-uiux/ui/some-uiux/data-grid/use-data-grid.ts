@@ -1,8 +1,9 @@
 "use client";
 /** @registry part-of="data-grid" */
+import type { Virtualizer, VirtualizerOptions } from "@tanstack/react-virtual";
+
 // Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/registry/bases/radix/hooks/use-data-grid.ts @ce1f2da,
 // with the fixes of @602dbfa (checked rows keep every cell when columns move) and @14d0be3 (the grid stays put after an edit).
-import type { Virtualizer, VirtualizerOptions } from "@tanstack/react-virtual";
 
 import { clamp } from "./data-grid-dom";
 import { EMPTY_ARRAY } from "./data-grid-dom";

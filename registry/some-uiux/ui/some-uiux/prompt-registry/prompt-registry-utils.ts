@@ -1,11 +1,3 @@
-/**
- * Adapted from Helicone/helicone (Apache-2.0, © 2023 Helicone Inc) web/components/templates/prompts/id/{PromptEditor.tsx,
- * arrayDiffViewer.tsx} @9254d10e5f11 and langfuse/langfuse (MIT, © 2023-2026 ClickHouse, Inc.)
- * web/src/features/prompts/components/SetPromptVersionLabels/index.tsx @d20df5ee86a5. Modified by some-uiux.
- *
- * Pure helpers for PromptRegistry: versions, labels that sit on exactly one version, the text a diff compares,
- * template variables and metric deltas.
- */
 import { diffLines } from "@/components/ui/some-uiux/diff/diff-core";
 
 export type PromptRole = "system" | "user" | "assistant";
@@ -50,6 +42,15 @@ export interface PromptRecord {
 
 /** Which version each label points at. A label sits on one version at most. */
 export type LabelMap = Record<string, number>;
+
+/*
+ * Adapted from Helicone/helicone (Apache-2.0, © 2023 Helicone Inc) web/components/templates/prompts/id/{PromptEditor.tsx,
+ * arrayDiffViewer.tsx} @9254d10e5f11 and langfuse/langfuse (MIT, © 2023-2026 ClickHouse, Inc.)
+ * web/src/features/prompts/components/SetPromptVersionLabels/index.tsx @d20df5ee86a5. Modified by some-uiux.
+ *
+ * Pure helpers for PromptRegistry: versions, labels that sit on exactly one version, the text a diff compares,
+ * template variables and metric deltas.
+ */
 
 export const PRODUCTION = "production";
 

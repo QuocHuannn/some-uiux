@@ -1,5 +1,3 @@
-/* Adapted from drift-ui/ui (MIT, © 2026 Gautam Anand) registry/default/lib/cron-input-utils.ts @e12e427: field grammar, shortcuts and the day-of-month OR weekday rule. Rewritten: error spans and wording, Vixie star rule, zoned next runs across DST, the describer. */
-
 import { addDays, daysInMonth, resolveWall, steadyOffset, wallAt, wallMs, weekdayOf, type Wall } from "../timezone-picker/zoned-time";
 
 /**
@@ -19,6 +17,8 @@ export interface CronFieldInfo {
   min: number;
   max: number;
 }
+
+/* Adapted from drift-ui/ui (MIT, © 2026 Gautam Anand) registry/default/lib/cron-input-utils.ts @e12e427: field grammar, shortcuts and the day-of-month OR weekday rule. Rewritten: error spans and wording, Vixie star rule, zoned next runs across DST, the describer. */
 
 export const CRON_FIELDS: readonly CronFieldInfo[] = [
   { key: "minute", label: "Minute", noun: "minute", min: 0, max: 59 },

@@ -1,5 +1,4 @@
 /** @registry part-of="data-grid" */
-// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/lib/data-grid-utils.ts @ce1f2da.
 import type {
   Cell,
   CellSelectionBounds,
@@ -10,6 +9,8 @@ import type {
   Table,
 } from "@tanstack/react-table";
 import type * as React from "react";
+
+// Adapted from sadmann7/tablecn (MIT, © 2024 Sadman Sakib) src/lib/data-grid-utils.ts @ce1f2da.
 
 import { clamp } from "./data-grid-dom";
 import { ownerDocument } from "./data-grid-dom";

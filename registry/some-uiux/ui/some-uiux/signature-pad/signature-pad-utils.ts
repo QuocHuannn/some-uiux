@@ -1,6 +1,3 @@
-// Adapted from keenthemes/reui (MIT, © 2025 Keenthemes Inc) registry-reui/bases/radix/reui/signature-pad.tsx @067aa0d.
-// Pure geometry and export helpers for SignaturePad: variable-width stroke outlines, ink bounds, SVG and PNG export.
-
 /** CSS pixels from the pad's top-left corner, and the ink diameter there. */
 export type SignaturePoint = [x: number, y: number, size: number];
 
@@ -26,6 +23,9 @@ export interface SignatureExportOptions {
   type?: "image/png" | "image/jpeg" | "image/webp";
   quality?: number;
 }
+
+// Adapted from keenthemes/reui (MIT, © 2025 Keenthemes Inc) registry-reui/bases/radix/reui/signature-pad.tsx @067aa0d.
+// Pure geometry and export helpers for SignaturePad: variable-width stroke outlines, ink bounds, SVG and PNG export.
 
 /** Fonts for a typed name: handwriting faces most systems ship, then the generic cursive family. */
 export const SCRIPT_FONT = '"Segoe Script", "Bradley Hand", "Snell Roundhand", "Brush Script MT", "URW Chancery L", cursive';

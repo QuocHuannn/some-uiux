@@ -1,5 +1,4 @@
 /** @registry part-of="ridgeline" */
-// Adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/ridgeline/ridgeline.tsx via https://uiarc.dev/r/ridgeline.json (fetched 2026-12-15).
 /** Pure statistics for Ridgeline: quartiles, Silverman's bandwidth, a Gaussian kernel density and round axis steps. No React. */
 
 /** Density samples across the value domain: every ridge has the same count, so any ridge morphs into any other. */
@@ -24,6 +23,8 @@ export interface RidgeShape {
   median: number;
   q3: number;
 }
+
+// Adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/ridgeline/ridgeline.tsx via https://uiarc.dev/r/ridgeline.json (fetched 2026-12-15).
 
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 

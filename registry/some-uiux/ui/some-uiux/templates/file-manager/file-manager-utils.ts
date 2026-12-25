@@ -1,10 +1,11 @@
-/**
+import type { SortRule } from "@/components/ui/some-uiux/data-table/data-table";
+/*
  * Adapted from arhamkhnz/next-shadcn-admin-dashboard (MIT, © 2024 Mohammed Arham Khan) src/app/(main)/dashboard/file-manager/_components/data.ts @5758ace.
  *
  * Pure logic of the File Manager template: the tree (paths, sizes, what is in the trash), the five views, sorting,
  * names, storage by type, and real downloads (a file as its own bytes, several as a ZIP, a PDF written on the fly).
  */
-import type { SortRule } from "@/components/ui/some-uiux/data-table/data-table";
+
 import { formatBytes } from "@/components/ui/some-uiux/file-drop";
 import { CATEGORY, ME, NOW, categoryOf, type Category, type FmItem, type View } from "./file-manager-data";
 

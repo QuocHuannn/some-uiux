@@ -1,9 +1,9 @@
 /** @registry part-of="knob" */
+export type ParamScale = "linear" | "log";
+
 /* Adapted from ouestlabs/audio-ui (MIT, © 2025 Ouest Labs) apps/www/src/registry/primitives/knob/core.ts @655ee1d.
    The parameter math the knob and the fader share: a linear or log scale, the step grid, key and wheel notches, the dial's
    sweep and arcs, and reading a typed value ("-6 dB", "2.5k", "1,5"). Pure functions, no DOM. */
-
-export type ParamScale = "linear" | "log";
 
 /** The dial's dead zone at the bottom: the sweep runs clockwise from bottom-left to bottom-right. */
 const GAP_DEG = 36;

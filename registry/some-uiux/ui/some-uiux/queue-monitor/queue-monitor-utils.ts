@@ -1,6 +1,4 @@
 /** @registry part-of="queue-monitor" */
-// Adapted from triggerdotdev/trigger.dev (Apache-2.0, © 2023 Trigger.dev) apps/webapp/app/components/queues/{queue-thresholds.ts,QueueMetricCards.tsx} @0df2f58. Modified by some-uiux.
-
 export interface AgentQueue {
   id: string;
   /** "support-triage". */
@@ -21,6 +19,8 @@ export interface AgentQueue {
 }
 
 export type QueueStatus = "paused" | "capacity" | "backed-up" | "idle" | "running";
+
+// Adapted from triggerdotdev/trigger.dev (Apache-2.0, © 2023 Trigger.dev) apps/webapp/app/components/queues/{queue-thresholds.ts,QueueMetricCards.tsx} @0df2f58. Modified by some-uiux.
 
 /** Head-of-line wait at which a queue reads as backed up. */
 export const OLDEST_WAIT_WARNING_MS = 5 * 60_000;

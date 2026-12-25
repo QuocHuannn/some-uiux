@@ -1,12 +1,3 @@
-/**
- * Adapted from polarsource/polar (Apache-2.0, © 2023 Polar Software Inc)
- * clients/apps/web/src/components/{Wallet/WalletCard.tsx,CustomerPortal/CustomerPortalWallet.tsx} @1149fe2.
- * Modified by some-uiux.
- *
- * Data and arithmetic of the CreditsWallet block: ledger entries, expiring grants, top-up packs, auto-recharge
- * settings, and the runway and expiry helpers. No React, so a server can compute the same numbers.
- */
-
 export type LedgerKind = "topup" | "auto" | "usage" | "grant" | "expiry" | "refund";
 
 export interface LedgerEntry {
@@ -50,6 +41,15 @@ export interface AutoRecharge {
   /** The pack it buys. */
   packId: string;
 }
+
+/*
+ * Adapted from polarsource/polar (Apache-2.0, © 2023 Polar Software Inc)
+ * clients/apps/web/src/components/{Wallet/WalletCard.tsx,CustomerPortal/CustomerPortalWallet.tsx} @1149fe2.
+ * Modified by some-uiux.
+ *
+ * Data and arithmetic of the CreditsWallet block: ledger entries, expiring grants, top-up packs, auto-recharge
+ * settings, and the runway and expiry helpers. No React, so a server can compute the same numbers.
+ */
 
 export const LEDGER_LABEL: Record<LedgerKind, string> = {
   topup: "Top-up",

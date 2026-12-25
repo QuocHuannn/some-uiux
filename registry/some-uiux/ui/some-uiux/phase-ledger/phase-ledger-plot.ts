@@ -1,4 +1,3 @@
-/* Adapted from educlopez/smoothui (MIT, Copyright (c) 2024 Eduardo Calvo) packages/smoothui/components/phase-ledger at dae24ee. */
 // The drawing of Phase Ledger: where every block of time sits in the day, week and month views, and how the blocks
 // travel from one to the other. No React.
 
@@ -50,6 +49,8 @@ export interface LedgerState {
   /** Top of the scale in week and month view, in minutes. */
   max: number;
 }
+
+/* Adapted from educlopez/smoothui (MIT, Copyright (c) 2024 Eduardo Calvo) packages/smoothui/components/phase-ledger at dae24ee. */
 
 const DAY = 86_400_000;
 export const dayNumber = (key: string) => Math.round(Date.parse(`${key}T00:00:00Z`) / DAY);

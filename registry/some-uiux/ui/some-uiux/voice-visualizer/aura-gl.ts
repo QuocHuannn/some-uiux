@@ -1,9 +1,9 @@
+import type { AuraParams } from "./voice-patterns";
+
 /* Adapted from livekit/components-js (Apache-2.0, © LiveKit, Inc.) packages/shadcn/components/agents-ui/agent-audio-visualizer-aura.tsx @3d740ff.
    Modified by some-uiux: the aura's fragment shader on a small WebGL runner of our own (no shader-toy component), with
    fewer passes, the theme's colour, and a light-page blend that draws the colour itself as ink (so a dark accent reads).
    Returns null where WebGL is missing or the shader does not compile, so the caller can draw its 2D fallback. */
-
-import type { AuraParams } from "./voice-patterns";
 
 const VERTEX = `attribute vec2 aPos;
 void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;

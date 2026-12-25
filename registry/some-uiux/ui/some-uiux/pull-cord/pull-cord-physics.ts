@@ -1,6 +1,3 @@
-/* Adapted from cipriantitire/tactile-ui-free (MIT, © 2026 Ciprian Titire) pull-cord/pull-cord.mjs @0774661:
-   the switch, the cord rig, the pendulum and the filament, in TypeScript, for the dome lamp only. */
-
 /**
  * The physics behind PullCord, pure and framework-free. Units are metres, newtons, kelvin and seconds; positions are
  * measured from the ceiling pivot, x right and y down.
@@ -17,6 +14,9 @@
  */
 
 export const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
+
+/* Adapted from cipriantitire/tactile-ui-free (MIT, © 2026 Ciprian Titire) pull-cord/pull-cord.mjs @0774661:
+   the switch, the cord rig, the pendulum and the filament, in TypeScript, for the dome lamp only. */
 
 export const SWITCH = { travel: 0.014, click: 0.009, reset: 0.0035, preload: 1.2, rate: 500, bump: 3, bumpAt: 0.78, bumpWidth: 0.3, after: 0.35, mass: 0.004, damping: 1.4 } as const;
 

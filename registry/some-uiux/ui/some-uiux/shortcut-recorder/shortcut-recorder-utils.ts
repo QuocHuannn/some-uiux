@@ -1,7 +1,3 @@
-// Adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/shortcut-recorder/shortcut-recorder.tsx via https://uiarc.dev/r/shortcut-recorder.json (fetched 2026-12-15).
-// Pure parts of Shortcut Recorder: read a keydown into a shortcut string in the format Keyboard Shortcuts uses
-// ("mod+shift+k"), compare shortcuts however they were written, and find conflicts. No React. Exported for tests.
-
 import { parseShortcut, type Combo } from "../keyboard-shortcuts/keyboard-shortcuts-utils";
 
 export interface KeyEventLike {
@@ -19,6 +15,10 @@ export interface ShortcutBinding {
   /** What it does, e.g. "Command menu". */
   label: string;
 }
+
+// Adapted from kuratlielia/uiarc (MIT, © 2026 Elia Kuratli) registry/components/shortcut-recorder/shortcut-recorder.tsx via https://uiarc.dev/r/shortcut-recorder.json (fetched 2026-12-15).
+// Pure parts of Shortcut Recorder: read a keydown into a shortcut string in the format Keyboard Shortcuts uses
+// ("mod+shift+k"), compare shortcuts however they were written, and find conflicts. No React. Exported for tests.
 
 /** Combinations browsers and systems keep for themselves. Recording one asks first. */
 export const RESERVED_SHORTCUTS: ShortcutBinding[] = [

@@ -1,5 +1,3 @@
-/* Adapted from goosen-x/gooseui (MIT, © 2024 GooseUI) registry/gooseui/ui/corner-badge.tsx @2898c0d. */
-
 /**
  * CornerBadge: a badge that grows out of a card's corner. The tab takes the card's own corner radius on the outside
  * and a rounded inner corner, and two small concave fillets join it to the card edges, so it reads as part of the card
@@ -18,6 +16,8 @@
  */
 
 import type { ComponentProps, CSSProperties } from "react";
+/* Adapted from goosen-x/gooseui (MIT, © 2024 GooseUI) registry/gooseui/ui/corner-badge.tsx @2898c0d. */
+
 import { cn } from "@/lib/some-uiux/utils";
 
 export type CornerBadgeCorner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
