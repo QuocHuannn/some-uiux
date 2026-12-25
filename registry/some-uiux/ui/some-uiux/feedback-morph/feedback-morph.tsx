@@ -220,14 +220,20 @@ export function FeedbackMorph({
     return () => ro.disconnect();
   }, [mounted]);
 
-  // Focus into the note on open, back to the button on close (not after a click outside).
-  const wasOpen = useRef(open);
+  // Focus into the note once the form can take it (it is inert until it grows), back to the button on close (not after a
+  // click outside).
+  const ready = open && grown && mounted;
+  const wasReady = useRef(ready);
   useEffect(() => {
-    if (open && !wasOpen.current) requestAnimationFrame(() => note.current?.focus({ preventScroll: true }));
-    if (!open && wasOpen.current && !outside.current) btn.current?.focus({ preventScroll: true });
+    if (ready && !wasReady.current) {
+      wasReady.current = true;
+      note.current?.focus({ preventScroll: true });
+    }
+    if (open) return;
+    if (wasReady.current && !outside.current) btn.current?.focus({ preventScroll: true });
     outside.current = false;
-    wasOpen.current = open;
-  }, [open]);
+    wasReady.current = false;
+  }, [open, ready]);
 
   // Closing mid-send aborts it and keeps the note.
   useEffect(() => {

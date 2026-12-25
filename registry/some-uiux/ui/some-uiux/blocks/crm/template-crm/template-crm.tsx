@@ -352,7 +352,7 @@ export function CrmTemplate({
         <div className="grid items-start gap-5 @4xl:grid-cols-[minmax(0,1fr)_384px]">
           <div className="flex min-w-0 flex-col gap-5">
               <AiEmailDraft
-                key={c.id}
+                key={`draft-${c.id}`}
                 to={{ name: c.name, email: c.email, avatar: avatarFor(c.name) }}
                 subject="Re: pricing for the team plan"
                 thread={c.thread}
@@ -362,7 +362,7 @@ export function CrmTemplate({
                 agentName="Email agent"
               />
             <RecordTimeline
-              key={c.id}
+              key={`timeline-${c.id}`}
               events={[...(notes[c.id] ?? []), ...c.events]}
               timeZone="UTC"
               avatarFor={avatarFor}

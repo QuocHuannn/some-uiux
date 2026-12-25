@@ -297,7 +297,7 @@ export function SlideToRun({
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     const from = Math.max(0, Math.min(max, pos.current.x));
     pos.current.x = from;
-    drag.current = { id: e.pointerId, startX: e.clientX, from, moved: 0, samples: [{ t: clockMs(), x: e.clientX }] };
+    drag.current = { id: e.pointerId, startX: e.clientX, from, moved: 0, samples: [{ t: clockMs(), x: (rtl.current ? -1 : 1) * e.clientX }] };
     setGrabbing(true);
     knob.current?.focus({ preventScroll: true });
     if (phaseRef.current === "refused" && !status) setPhaseBoth("idle");
