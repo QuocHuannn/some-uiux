@@ -18,7 +18,7 @@ follows the list.
 | [shadcn-ui/ui](https://github.com/shadcn-ui/ui) | Copyright (c) 2023 shadcn | file-tree, stack-trace, test-results, auth-split, template-llm-playground, template-mail, invite-members, message-scroller |
 | [elevenlabs/ui](https://github.com/elevenlabs/ui) | Copyright (c) 2025 Eleven Labs Inc. | voice blocks, waveform, led-matrix |
 | [openai/openai-realtime-agents](https://github.com/openai/openai-realtime-agents) | Copyright (c) 2025 OpenAI | agent-event-log |
-| [sadmann7/diceui](https://github.com/sadmann7/diceui) | Copyright (c) 2024 Sadman Sakib | tour, mention-input, tags-input, editable, color-picker, rating, mask-input, action-bar, compare-slider, qr-code, masonry, gauge, scroll-spy, keyboard-shortcuts, time-picker, phone-input, key-value, speed-dial, scroller, relative-time, overflow-list, responsive-dialog, selection-toolbar |
+| [sadmann7/diceui](https://github.com/sadmann7/diceui) | Copyright (c) 2024 Sadman Sakib | tour, mention-input, tags-input, editable, color-picker, rating, mask-input, action-bar, compare-slider, qr-code, masonry, gauge, scroll-spy, keyboard-shortcuts, time-picker, phone-input, key-value, speed-dial, scroller, relative-time, overflow-list, responsive-dialog, selection-toolbar, log-viewer |
 | [shadcnblocks/kibo](https://github.com/shadcnblocks/kibo) | Copyright (c) 2023 — Present shadcnblocks | tree-view, case-studies, trust-section, compare-page, careers |
 | [keenthemes/reui](https://github.com/keenthemes/reui) | Copyright (c) 2025 Keenthemes Inc | signature-pad, number-field |
 | [nayuki/QR-Code-generator](https://github.com/nayuki/QR-Code-generator) | Copyright (c) Project Nayuki | qr-code (`qrcodegen.ts`, notice kept in the file) |
@@ -68,7 +68,7 @@ follows the list.
 | [aidankmcalister/sureui](https://github.com/aidankmcalister/sureui) | Copyright (c) 2026 Aidan McAlister | unsaved-changes, consequences |
 | [hiteshbandhu/bevel](https://github.com/hiteshbandhu/bevel) | Copyright (c) 2026 the Bevel authors | dip-switch, engine-telegraph, patch-bay, take-a-number, stamp, annunciator, toggle-lever, latch-checkbox, keycard, fader (motor) |
 | [Malay146/uibrik](https://github.com/Malay146/uibrik) | Copyright (c) 2026 uibrik | episode-player, org-chart, email-composer, energy-flow, interest-picker, blocked-button, score-survey, outcome-button, progress-submit |
-| [RinNguyens/senui](https://github.com/RinNguyens/senui) | Copyright (c) 2026 Nguyễn Văn Rin | menu-board |
+| [RinNguyens/senui](https://github.com/RinNguyens/senui) | Copyright (c) 2026 Nguyễn Văn Rin | menu-board, tear-off-calendar |
 | [knowns-dev/knowns-ui](https://github.com/knowns-dev/knowns-ui) | Copyright (c) 2026 Knowns Lab | reading-comfort, blocked-button |
 | [clankclankclankclank/react-juice](https://github.com/clankclankclankclank/react-juice) | Copyright (c) 2026 React Juice | daylight-range, scratch-reveal, clothesline, record-player, card-index |
 | [cipriantitire/tactile-ui-free](https://github.com/cipriantitire/tactile-ui-free) (the free MIT pieces only) | Copyright (c) 2026 Ciprian Titire | compass, pull-cord |

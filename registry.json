@@ -29899,6 +29899,434 @@
       ]
     },
     {
+      "name": "log-viewer",
+      "type": "registry:ui",
+      "title": "Log Viewer",
+      "description": "A live log of a hundred thousand lines and more that stays smooth, because only the rows in view are drawn, also when long lines wrap. It follows the end until you scroll up, then counts the new lines. Filter by level, search with next and previous, pick a line or a range to copy or link, clock or elapsed time, and terminal colours that read in light and dark.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json",
+        "https://someuiux.ventrarocket.vn/r/dropdown.json",
+        "https://someuiux.ventrarocket.vn/r/empty.json",
+        "https://someuiux.ventrarocket.vn/r/input.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/log-viewer/log-viewer.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/log-viewer/log-viewer.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/log-viewer/log-viewer-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/log-viewer/log-viewer-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "tournament-bracket",
+      "type": "registry:ui",
+      "title": "Tournament Bracket",
+      "description": "A knockout bracket for any number of teams, single or double elimination, with byes, third place, best-of scores and live matches. Point at a team to light its way through the rounds, enter a result and the winner moves on. On a phone it shows one round at a time.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/dropdown.json",
+        "https://someuiux.ventrarocket.vn/r/empty.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/popover.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/tournament-bracket/tournament-bracket.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/tournament-bracket/tournament-bracket.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/tournament-bracket/tournament-bracket-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/tournament-bracket/tournament-bracket-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "flashcards",
+      "type": "registry:ui",
+      "title": "Flashcards",
+      "description": "A study deck with spaced repetition. Turn a card with Space or a tap, say how well you knew it, and each button tells when the card comes back. Text, picture or sound on either side, swipe on touch, undo, and a summary at the end.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/empty.json",
+        "https://someuiux.ventrarocket.vn/r/kbd.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/flashcards/flashcards.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/flashcards/flashcards.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/flashcards/flashcards-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/flashcards/flashcards-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "split-bill",
+      "type": "registry:ui",
+      "title": "Split Bill",
+      "description": "A restaurant bill split between people. Give each line to one or more of them, add tip and tax, say who paid, and see who owes whom. The parts always add up to the total, to the last cent.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/money-input.json",
+        "https://someuiux.ventrarocket.vn/r/popover.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/split-bill/split-bill.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/split-bill/split-bill.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/split-bill/split-bill-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/split-bill/split-bill-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "price-history",
+      "type": "registry:ui",
+      "title": "Price History",
+      "description": "What a product has cost over time, as a step line with the lowest and highest price marked, several shops, and a sentence that says whether today's price is a good one. Drag or type a target price to be told when it is reached.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/chart.json",
+        "https://someuiux.ventrarocket.vn/r/money-input.json",
+        "https://someuiux.ventrarocket.vn/r/number-field.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/price-history/price-history.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/price-history/price-history.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/price-history/price-history-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/price-history/price-history-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "api-playground",
+      "type": "registry:block",
+      "title": "API Playground",
+      "description": "Try an endpoint inside its docs. Path, query, header and body fields come from a small typed schema, the body is a form or JSON kept in step, the token is masked and stays out of copied code, the request shows as cURL, JavaScript, Python and Go while you type, and Send shows the status, time, size, headers and a JSON tree, with errors and cancel.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/checkbox.json",
+        "https://someuiux.ventrarocket.vn/r/code-block.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/json-inspector.json",
+        "https://someuiux.ventrarocket.vn/r/kbd.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/select.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/api-playground/api-playground.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/api-playground/api-playground.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/api-playground/api-playground-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/api-playground/api-playground-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "mind-map",
+      "type": "registry:ui",
+      "title": "Mind Map",
+      "description": "Ideas as a tree that lays itself out. Enter adds a sibling, Tab a child, typing renames, Delete removes with undo, and a branch folds or drags to another parent. Pan, zoom and fit, both sides or one, indented text in and out, and an indented list editor on a phone.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/canvas-kit.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/kbd.json",
+        "https://someuiux.ventrarocket.vn/r/popover.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/mind-map/mind-map.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/mind-map/mind-map.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/mind-map/mind-map-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/mind-map/mind-map-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "world-clock",
+      "type": "registry:ui",
+      "title": "World Clock",
+      "description": "Cities with their time now, day or night, how far ahead or behind you, and tomorrow or yesterday. Drag one line across all of them to see another hour, with the shared working hours marked. Add and remove cities, 12 or 24 hours, right across clock changes, half-hour zones and the date line.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/timezone-picker.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/world-clock/world-clock.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/world-clock/world-clock.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/world-clock/world-clock-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/world-clock/world-clock-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "travel-ticket",
+      "type": "registry:ui",
+      "title": "Travel Ticket",
+      "description": "A boarding pass or a train ticket that keeps up with the trip: times in both zones, gate or platform changes, delays and cancellations, a code that scans, more passengers as a stack, add to calendar and print.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/add-to-calendar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/qr-code.json",
+        "https://someuiux.ventrarocket.vn/r/timezone-picker.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/travel-ticket/travel-ticket.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/travel-ticket/travel-ticket.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/travel-ticket/travel-ticket-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/travel-ticket/travel-ticket-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "tear-off-calendar",
+      "type": "registry:ui",
+      "title": "Tear-off Calendar",
+      "description": "A paper block calendar on the wall. Pull the leaf down or press the button, it rips off the glue, swings and falls, and tomorrow is underneath. Put a leaf back, write a line of your own on any day, and show the Vietnamese lunar date if you like.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/tear-off-calendar/tear-off-calendar.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/tear-off-calendar/tear-off-calendar.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/tear-off-calendar/lunar.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/tear-off-calendar/lunar.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/tear-off-calendar/tear-off-calendar-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/tear-off-calendar/tear-off-calendar-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "event-schedule",
+      "type": "registry:ui",
+      "title": "Event Schedule",
+      "description": "The programme of a conference, a festival or a course: rooms side by side on a wide screen, one list on a phone. Star sessions into your own plan, see overlaps in words, what is on now, times in the venue's zone or yours, and take it all into a calendar.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/add-to-calendar.json",
+        "https://someuiux.ventrarocket.vn/r/avatar.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/calendar.json",
+        "https://someuiux.ventrarocket.vn/r/chip-group.json",
+        "https://someuiux.ventrarocket.vn/r/empty.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/responsive-dialog.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/event-schedule/event-schedule.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/event-schedule/event-schedule.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/event-schedule/event-schedule-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/event-schedule/event-schedule-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "product-configurator",
+      "type": "registry:ui",
+      "title": "Product Configurator",
+      "description": "Choose the options of a product while the picture, the price and the delivery time follow. Combinations that do not exist say why and offer the nearest one that does. With a price breakdown, engraving, and a short code that brings a choice back.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/popover.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/product-configurator/product-configurator.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/product-configurator/product-configurator.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/product-configurator/product-configurator-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/product-configurator/product-configurator-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "floor-plan",
+      "type": "registry:ui",
+      "title": "Floor Plan",
+      "description": "An interactive plan of rooms, desks, stands or shops, drawn from simple shapes. Shows what is free, taken, free soon or yours, over several floors, with search, pan and zoom, a keyboard walk from room to room, booking, and the same thing as a list.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/canvas-kit.json",
+        "https://someuiux.ventrarocket.vn/r/chip-group.json",
+        "https://someuiux.ventrarocket.vn/r/dropdown.json",
+        "https://someuiux.ventrarocket.vn/r/empty.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/floor-plan/floor-plan.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/floor-plan/floor-plan.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/floor-plan/floor-plan-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/floor-plan/floor-plan-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "trip-itinerary",
+      "type": "registry:ui",
+      "title": "Trip Itinerary",
+      "description": "A trip day by day, with stays, journeys, meals and visits on one line per day in real lengths. Move an entry by drag or keys and it says what no longer fits: closed, overlapping, too short to change trains. Handles time zones on the way, costs per day and a text to share.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/calendar.json",
+        "https://someuiux.ventrarocket.vn/r/canvas-kit.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json",
+        "https://someuiux.ventrarocket.vn/r/empty.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/select.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/trip-itinerary/trip-itinerary.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/trip-itinerary/trip-itinerary.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/trip-itinerary/trip-itinerary-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/trip-itinerary/trip-itinerary-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "form-builder",
+      "type": "registry:ui",
+      "title": "Form Builder",
+      "description": "Build a form in place: ten kinds of question, reorder by drag or keys, required answers, and questions that show only after a certain answer. The live preview can be filled in and checks its answers. The form goes in and out as JSON.",
+      "registryDependencies": [
+        "https://someuiux.ventrarocket.vn/r/some-uiux-core.json",
+        "https://someuiux.ventrarocket.vn/r/badge.json",
+        "https://someuiux.ventrarocket.vn/r/button.json",
+        "https://someuiux.ventrarocket.vn/r/checkbox.json",
+        "https://someuiux.ventrarocket.vn/r/copy-button.json",
+        "https://someuiux.ventrarocket.vn/r/dropdown.json",
+        "https://someuiux.ventrarocket.vn/r/empty.json",
+        "https://someuiux.ventrarocket.vn/r/form-field.json",
+        "https://someuiux.ventrarocket.vn/r/input.json",
+        "https://someuiux.ventrarocket.vn/r/motion.json",
+        "https://someuiux.ventrarocket.vn/r/radio-group.json",
+        "https://someuiux.ventrarocket.vn/r/rating.json",
+        "https://someuiux.ventrarocket.vn/r/responsive-dialog.json",
+        "https://someuiux.ventrarocket.vn/r/segmented-control.json",
+        "https://someuiux.ventrarocket.vn/r/select.json",
+        "https://someuiux.ventrarocket.vn/r/sortable.json",
+        "https://someuiux.ventrarocket.vn/r/switch.json",
+        "https://someuiux.ventrarocket.vn/r/textarea.json"
+      ],
+      "files": [
+        {
+          "path": "registry/some-uiux/ui/some-uiux/form-builder/form-builder.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/form-builder/form-builder.tsx"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/form-builder/form-builder-utils.ts",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/form-builder/form-builder-utils.ts"
+        },
+        {
+          "path": "registry/some-uiux/ui/some-uiux/form-builder/form-view.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/some-uiux/form-builder/form-view.tsx"
+        }
+      ]
+    },
+    {
       "name": "font-archivo",
       "type": "registry:font",
       "title": "Archivo",
