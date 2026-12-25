@@ -239,11 +239,14 @@ export function useFloating<T extends HTMLElement = HTMLElement, F extends HTMLE
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) setClosing(false);
-    else if (reducedMotion()) setPos(null);
+    else if (reducedMotion()) setPosState(null);
     else setClosing(true);
   }
   useLayoutEffect(() => {
-    if (open) setPortalHost(portalHostFor(triggerRef.current));
+    if (!open) return;
+    // Closing without an exit cleared the placement during render, where a ref must not be written.
+    placedRef.current = null;
+    setPortalHost(portalHostFor(triggerRef.current));
   }, [open]);
   useEffect(() => {
     if (!closing) return;
@@ -252,7 +255,7 @@ export function useFloating<T extends HTMLElement = HTMLElement, F extends HTMLE
       setPos(null);
     }, FLOAT_EXIT_MS);
     return () => clearTimeout(t);
-  }, [closing]);
+  }, [closing, setPos]);
 
   const exiting = closing && !open;
 

@@ -122,7 +122,9 @@ export function AuraOrb({ state = "idle", amplitude, size = "md", colors, base, 
   const m = MOTION[state];
   // The loop reads the latest props through a ref, so a 30–60 Hz level never restarts it.
   const input = useRef({ state, amplitude, period, blur: l.blur });
-  input.current = { state, amplitude, period, blur: l.blur };
+  useEffect(() => {
+    input.current = { state, amplitude, period, blur: l.blur };
+  });
 
   useEffect(() => {
     const o = orb.current;

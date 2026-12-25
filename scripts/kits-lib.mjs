@@ -59,9 +59,8 @@ export function fontRoles(kit) {
   return [...(mono ? [["--font-mono", mono]] : []), ...(heading !== body ? [["--font-heading", heading]] : []), ["--font-sans", body]];
 }
 
-/* ── Hashes ── */
-/** Hash of an item as installed: its files and theme CSS, and those of everything it brings in. */
-function itemHash(name, byName) {
+/** An item and everything it brings in, sorted by name. */
+function installedWith(name, byName) {
   const seen = new Set();
   const walk = (n) => {
     if (seen.has(n) || !byName.has(n)) return;
@@ -69,13 +68,19 @@ function itemHash(name, byName) {
     for (const d of byName.get(n).registryDependencies ?? []) walk(depName(d));
   };
   walk(name);
-  return sha(
-    [...seen].sort().flatMap((n) => {
-      const item = byName.get(n);
-      return [n, JSON.stringify([item.css, item.cssVars]), ...(item.files ?? []).flatMap((f) => [f.path, fs.readFileSync(path.join(ROOT, f.path))])];
-    }),
-  );
+  return [...seen].sort().map((n) => byName.get(n));
 }
+/** Every source file the kits install, repo-relative: eslint.config.mjs lints them as a new Next.js app would. */
+export function installedFiles() {
+  const byName = new Map(readRegistry().items.map((i) => [i.name, i]));
+  const files = KITS.flatMap((k) => installedWith(`kit-${k.id}`, byName)).flatMap((i) => (i.files ?? []).map((f) => f.path));
+  return [...new Set(files)].filter((f) => /\.tsx?$/.test(f)).sort();
+}
+
+/* ── Hashes ── */
+/** Hash of an item as installed: its files and theme CSS, and those of everything it brings in. */
+const itemHash = (name, byName) =>
+  sha(installedWith(name, byName).flatMap((item) => [item.name, JSON.stringify([item.css, item.cssVars]), ...(item.files ?? []).flatMap((f) => [f.path, fs.readFileSync(path.join(ROOT, f.path))])]));
 /** What the kit is made of now: `items`, `theme`, `page`, and `build`, one hash of the three that its pages carry. */
 export function hashesOf(kit, registry) {
   const byName = new Map(registry.items.map((i) => [i.name, i]));

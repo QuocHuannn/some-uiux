@@ -89,7 +89,8 @@ export function QuizPlayer({ quiz, feedback = "instant", studentId = "student", 
   const qs = quiz.questions;
   const [state, setState] = useState<QuizProgress>(() => clean(defaultProgress, quiz));
   const [phase, setPhase] = useState<Phase>(() => (clean(defaultProgress, quiz).finished ? "summary" : "question"));
-  const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
+  /** What the clock last showed, and for which question: a question with no reading yet has its whole time. */
+  const [clock, setClock] = useState<{ id: string; left: number } | null>(null);
   const [touched, setTouched] = useState(false);
   const nextRef = useRef<HTMLButtonElement>(null);
   const reviewRef = useRef<HTMLButtonElement>(null);
@@ -97,16 +98,17 @@ export function QuizPlayer({ quiz, feedback = "instant", studentId = "student", 
   const doneOnce = useRef(state.finished);
   const mounted = useRef(false);
 
-  // Resume from storage once the page is on screen (no mismatch with the server render).
+  // Resume from storage once the page is on screen (no mismatch with the server render), in a render of its own.
   useEffect(() => {
     if (!storageKey || defaultProgress) return;
     const saved = readStore(storageKey);
-    if (saved) {
-      const c = clean(saved, quiz);
+    if (!saved) return;
+    const c = clean(saved, quiz);
+    doneOnce.current = c.finished;
+    queueMicrotask(() => {
       setState(c);
       setPhase(c.finished ? "summary" : "question");
-      doneOnce.current = c.finished;
-    }
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -146,22 +148,22 @@ export function QuizPlayer({ quiz, feedback = "instant", studentId = "student", 
 
   // The clock of the open question. It starts when the question opens (also after a resume).
   const limit = phase === "question" ? q?.timeLimitSec : undefined;
+  const secondsLeft = limit && !locked && q ? (clock?.id === q.id ? clock.left : limit) : null;
   useEffect(() => {
-    if (!limit || locked || !q) {
-      setSecondsLeft(null);
-      return;
-    }
-    setSecondsLeft(limit);
+    if (!limit || locked || !q) return;
     const started = Date.now();
     const id = window.setInterval(() => {
       const left = Math.max(0, limit - Math.round((Date.now() - started) / 1000));
-      setSecondsLeft(left);
+      setClock({ id: q.id, left });
       if (left === 0) {
         window.clearInterval(id);
         update((p) => (p.locked.includes(q.id) ? p : { ...p, locked: [...p.locked, q.id] }));
       }
     }, 1000);
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearInterval(id);
+      setClock(null);
+    };
   }, [q?.id, limit, locked]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Focus lands on Next once an answer is in, and on Review answers on the summary.

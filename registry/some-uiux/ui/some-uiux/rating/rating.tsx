@@ -121,19 +121,17 @@ export function Rating({
   const [hover, setHover] = useState<number | null>(null);
   const auto = useId();
   const group = name ?? `${auto}-rating`;
-  const stars = useRef<(HTMLSpanElement | null)[]>([]);
   const s = SIZE[size];
   const interactive = !readOnly && !disabled;
   const shown = interactive && hover !== null ? hover : value;
 
-  const set = (next: number, from?: number) => {
+  const set = (next: number, star?: Element | null) => {
     if (next === value) return;
     if (valueProp === undefined) setOwn(next);
     onValueChange?.(next);
     // A small pop on the star that took the press (rare confirm; reduced motion: none).
-    const el = from !== undefined ? stars.current[from] : null;
-    if (el && next > 0 && typeof el.animate === "function" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      el.animate([{ scale: 1 }, { scale: 1.18 }, { scale: 1 }], { duration: 280, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" });
+    if (star && next > 0 && typeof star.animate === "function" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      star.animate([{ scale: 1 }, { scale: 1.18 }, { scale: 1 }], { duration: 280, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" });
     }
   };
   const setHovered = (next: number | null) => {
@@ -161,7 +159,7 @@ export function Rating({
       if (n > max || (n === 0 && !clearable)) return;
       e.preventDefault();
       const root = e.currentTarget;
-      set(n, n > 0 ? n - 1 : undefined);
+      set(n, root.querySelectorAll("[data-slot=rating-star]")[n - 1]);
       // Keep focus on the radio that is now checked, so Tab order and the arrows continue from it.
       if (n > 0) requestAnimationFrame(() => root.querySelector<HTMLInputElement>(`input[value="${n}"]`)?.focus());
     }
@@ -179,9 +177,6 @@ export function Rating({
         return (
           <span
             key={i}
-            ref={(el) => {
-              stars.current[i] = el;
-            }}
             data-slot="rating-star"
             onPointerMove={interactive ? (e) => setHovered(pointerScore(e, i)) : undefined}
             onPointerDown={interactive ? (e) => e.pointerType === "mouse" && e.preventDefault() : undefined}
@@ -190,7 +185,7 @@ export function Rating({
                 ? (e) => {
                     const sc = pointerScore(e as unknown as PointerEvent<HTMLSpanElement>, i);
                     const next = clearable && sc === value ? 0 : sc;
-                    set(next, i);
+                    set(next, e.currentTarget);
                     // The pointer still rests on the star: without this the preview would keep showing the cleared score.
                     if (next === 0) setHovered(null);
                     e.currentTarget.querySelector<HTMLInputElement>(`input[value="${next || sc}"]`)?.focus({ preventScroll: true });
@@ -227,7 +222,7 @@ export function Rating({
                   required={required}
                   disabled={disabled}
                   aria-label={scoreLabel(sc, labels)}
-                  onChange={() => set(sc, i)}
+                  onChange={(e) => set(sc, e.currentTarget.closest("[data-slot=rating-star]"))}
                   onClick={(e) => e.stopPropagation()}
                   // Visually hidden, but anchored at the star's edge so the browser scrolls to the star and tools that look
                   // for the focus ring around the focused element find the star's ring there.

@@ -82,22 +82,17 @@ export function useEased(target: number[]): number[] {
   const first = useRef(true);
   const sig = target.join(",");
   useEffect(() => {
+    // The first render already shows its target.
     if (first.current) {
       first.current = false;
-      cur.current = target;
-      setShown(target);
       return;
     }
     const from = cur.current;
-    if (prefersReducedMotion()) {
-      cur.current = target;
-      setShown(target);
-      return;
-    }
+    const still = prefersReducedMotion();
     const t0 = performance.now();
     let raf = 0;
     const step = (now: number) => {
-      const p = Math.min(1, (now - t0) / MOTION.slow);
+      const p = still ? 1 : Math.min(1, (now - t0) / MOTION.slow);
       const e = EASE_INOUT(p);
       const v = target.map((to, i) => {
         const a = from[i] ?? 0;
