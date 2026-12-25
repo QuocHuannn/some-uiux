@@ -29,7 +29,6 @@
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["noreply@ventrarocket.vn"] }],
   "ratelimits": [
     { "name": "EVENTS_LIMITER", "namespace_id": "4101", "simple": { "limit": 60, "period": 60 } },
-    { "name": "FILE_LIMITER", "namespace_id": "4104", "simple": { "limit": 1, "period": 60 } },
     { "name": "AUTH_LIMITER", "namespace_id": "4103", "simple": { "limit": 120, "period": 60 } },
     { "name": "EMAIL_LIMITER", "namespace_id": "4102", "simple": { "limit": 3, "period": 60 } }
   ],

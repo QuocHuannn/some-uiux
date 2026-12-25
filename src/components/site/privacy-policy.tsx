@@ -34,12 +34,13 @@ export function PrivacyPolicy() {
       <h3 className={H3}>What we don&apos;t</h3>
       <ul className={LIST}>
         <li>No third-party analytics, ads or tracking pixels.</li>
-        <li>No IP addresses or browser details stored with your account. To slow down abuse, sign-in requests are counted under a salted one-way hash of your IP address, which is deleted within a day. The visit counts use such a hash only to limit how fast they can be sent, and do not save it.</li>
+        <li>No IP addresses or browser details stored with your account. To slow down abuse, sign-in requests are counted under a salted one-way hash of your IP address, which is deleted within a day. The counts above use such a hash only to stop floods and to count one download once, and it is gone within minutes.</li>
         <li>We never sell or share this data. Only the site&apos;s maintainers can see it.</li>
       </ul>
       <h3 className={H3}>Cookies and email</h3>
       <ul className={LIST}>
-        <li>One first-party session cookie (HttpOnly, Secure, SameSite=Lax), plus a signed copy of the session that expires after five minutes and saves a database read. No other cookies.</li>
+        <li>When you sign in: one first-party session cookie (HttpOnly, Secure, SameSite=Lax), plus a signed copy of the session that expires after five minutes and saves a database read.</li>
+        <li>Cloudflare, which delivers this site, may set a security cookie of its own (cf_clearance) to tell people from bots. We do not read it. No other cookies.</li>
         <li>Your browser&apos;s own storage remembers which pages this tab has already counted, so a reload is not counted twice. That list never leaves your browser.</li>
         <li>The only email we send is the sign-in link you ask for; replies to it reach {SUPPORT_EMAIL}.</li>
       </ul>
