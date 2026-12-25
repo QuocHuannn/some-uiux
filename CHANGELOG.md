@@ -2,6 +2,17 @@
 
 Every release of some-uiux, newest first.
 
+## 1.10.3 (2026-12-25) - Microphones close when they should, and whiteboard objects resize
+
+If you use Voice Form, or Live Waveform's `useMicrophone` with a choice of device, install them again: both could keep or send sound after the person believed the microphone was off.
+
+### Fixed
+
+- **Voice Form** `voice-form`: closing the form while it records drops the recording. It used to be sent to `transcribe` after the form was gone.
+- **Live Waveform** `live-waveform`: when a newly chosen microphone cannot be opened, the one before it is closed. It used to stay on behind the status "unavailable".
+- **AI Whiteboard** `ai-whiteboard`: the handles around an object resize it, and the dots beside it draw a connector, with a mouse or a finger, in one undo step. Text and `whiteboard-checklist` change width only, and what lies in a frame stays put when the frame's left or top edge moves. A picked connector now has its bar beside it, with Delete. A press without a drag no longer leaves a stray connector, and frames in the overview are always outlines.
+- **Notices of third-party code**: more than 120 files adapted from other open-source projects lost their copyright line on install, because the shadcn CLI drops comments above a file's first statement, and those beside a type in a JavaScript project. The line is now in the files you install, further down. To add it to code you already have, install the item again or copy the line from [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ## 1.10.2 (2026-12-25) - Everything you install passes lint, and a set of bugs found on the way
 
 1.10.1 made the style kits clean under ESLint in a new Next.js app. This release does it for the whole registry: every component, block and template installs without a lint error or warning. Going through 185 files one by one also turned up faults a visitor could run into, fixed here.
