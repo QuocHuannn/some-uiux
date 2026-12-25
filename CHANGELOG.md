@@ -2,6 +2,128 @@
 
 Every release of some-uiux, newest first.
 
+## 1.9.0 (2026-12-25) - Everyday websites, part two: sixteen more, with shop, podcast, form and photo pieces
+
+Forty-five new items. Sixteen are whole websites and apps for everyday jobs, each built around one idea from its subject: a wedding, a charity, walking tours, a fitness studio, a guesthouse, a tool library, a museum, a band, a podcast, a forum, recipes, home repairs, a notary's office, a personal site, a parcel's journey and a household budget. Around them are the parts such sites need: opening hours, a store locator, product reviews, a menu board, add to calendar, an episode player, forms that say what is missing and what a press will do, and new ways to show photos, video and records.
+
+### Added
+
+- **Wedding** `template-wedding`
+  A couple's site built around one group photograph with a hole in it: a guest finds the invitation, answers for the whole household event by event, steps into the picture, and can change the answer until the deadline.
+- **Charity** `template-charity`
+  A small charity where a washing line is the calculator: every piece of laundry is one load your money pays for after the card fee, given once or monthly, with receipts, a declined card handled, and volunteer shifts with real places.
+- **Walking Tours** `template-walking-tours`
+  Guided walks where every day is a strip map timed to your own legs: say how fast you walk and how long a day may be, see which stretches run past sunset, and book places on a departure.
+- **Fitness Studio** `template-fitness-studio`
+  A timetable as a wall of papers with tear-off tabs: every tab is a place, a full class has a waiting list, passes are bought on the way, and giving a place back says what happens to the class you paid for.
+- **Museum** `template-museum`
+  A lock museum whose calendar is a key cabinet: a key is a day, its teeth are the times to come in, cut as deep as the places left, with timed tickets you can move or cancel and three locks to open by hand.
+- **Band** `template-band`
+  A working band's site where you hear the record from the place you would stand: drag the cross across the room on the tour, find the show near you, and put tickets, records and shirts in one basket.
+- **Parcel Tracking** `template-parcel-tracking`
+  A courier's tracking page as one drawing cut open: the boxes before yours are the doors still to visit, and another day, a neighbour or a collection point shows where the parcel would go before you confirm.
+- **Household Budget** `template-household-budget`
+  A money app for two adults where what is safe to spend is a loaf with a slice for every day until payday: sort a purchase, move money between pots, plan a bill or settle up, and see the slice change first.
+- **Recipes** `template-recipes`
+  A cook's site seen from above the hob: servings scale the pan and the batches, what is in the house picks the dish, and in cooking mode the rim of the pan is a timer that survives a reload.
+- **Home Repairs** `template-home-repairs`
+  A repair crew's site where you tap along with the drip: it says when the bucket is full and which visits come before that, narrows a price range with every answer, and puts what to do right now first.
+- **Forum** `template-forum`
+  A forum about one moped where every solved question names the part it was: describe the fault and the drawing lights up the usual causes, with drafts that survive, quotes, follows and moderation that can be undone.
+- **Podcast** `template-podcast`
+  A show about noises in the house, every episode a noise in huge letters you press to hear: spell the one you have to find its episode, or type a word to land on the second it was said.
+- **Guesthouse** `template-guesthouse`
+  Five rooms as a patchwork quilt: every strip is a room, every patch a night, and a missing patch is taken. It finds one room, two for a family or a change halfway, gives the full price before the card, and lets you move or cancel.
+- **Tool Library** `template-tool-library`
+  A neighbourhood lending library as a tool wall: what is home hangs on its hook, what is out leaves a red shape with the day it is back. Pick a job, reserve what it takes, renew, return, and report what broke.
+- **Notary Office** `template-notary-office`
+  A small notary's office that shows the signature page first: a line for everybody who must be there with what each brings, the fee and the time it takes, slots that suit all of them, and a seal that comes up as things are ready.
+- **Personal Site** `template-personal-site`
+  One person's site with writing at its centre: the introduction is made of first sentences, and pressing one unfolds the post right there, with notes, drafts, footnotes, code, search, RSS and mail.
+- **Add to Calendar** `add-to-calendar`
+  One button that puts an event in any calendar, with a file that survives time zones, clock changes and whole days, and that can later move or cancel an entry.
+- **Opening Hours** `opening-hours`
+  Whether a place is open right now, on its own clock, then the week: lunch breaks, nights past midnight, holidays by name and a warning before closing.
+- **Store Locator** `store-locator`
+  Find the nearest shop by name, street, town or your position, with a list and a map in step and each shop's hours.
+- **Product Reviews** `product-reviews`
+  The reviews part of a product page: filter by score, customers' photos, helpful votes, and a form that keeps every word when sending fails.
+- **Menu Board** `menu-board`
+  A menu to read from across the counter, on painted tin, slate or paper, with sizes, dietary marks and dishes struck through when they run out.
+- **Reading Comfort** `reading-comfort`
+  Lets a reader set text size, line spacing, width and paper colour for one article, remembered on the device, with the line being read held in place.
+- **Episode Player** `episode-player`
+  Plays a podcast episode with a waveform split into chapters, a transcript that follows, bookmarks, speed and resume, and a hook for the rest of the page.
+- **Org Chart** `org-chart`
+  Who reports to whom, to drag, zoom, fold and search, and an indented list on a phone.
+- **Email Composer** `email-composer`
+  Write an email inside your product: people as chips, Cc and Bcc, files with progress, a few seconds to stop a send, and Send later.
+- **Energy Flow** `energy-flow`
+  Panels, battery, grid and home with dots that run faster the more power there is, a day to drag through, and totals that always match.
+- **Interest Picker** `interest-picker`
+  A sign-up question where the chips you press fly into a tray whose empty places show how many are still needed.
+- **Blocked Button** `blocked-button`
+  A button that is not ready and says why: it stays focusable, names the first thing missing and takes you to it.
+- **Outcome Button** `outcome-button`
+  A button that widens on hover or focus to say what a press will do, with the room kept free so nothing moves.
+- **Progress Submit** `progress-submit`
+  A submit button that fills as its form does and goes to the next thing to fill in when pressed early.
+- **Score Survey** `score-survey`
+  One question answered 0 to 10 or on an arc, then a second one that depends on the score.
+- **Daylight Range** `daylight-range`
+  Pick a start and an end on the sky of a real place and date, with night, twilight and day where the sun puts them.
+- **Scratch Reveal** `scratch-reveal`
+  Foil to rub off with a finger or the mouse, with a plain button that opens it too.
+- **Price Estimate** `price-estimate`
+  A price range that narrows with every answer, and says how much each answer is worth before you give it.
+- **Donation Form** `donation-form`
+  Give once or monthly, an amount of your own, the card fee covered if you like, and what the money pays for.
+- **RSVP Form** `rsvp-form`
+  One answer for a whole household, person by person and event by event, with meals and a note, changeable until the date.
+- **Stay Calendar** `stay-calendar`
+  Several rooms night by night, with taken nights, minimum stays and the full price of what you pick.
+- **Named Timers** `named-timers`
+  Several timers with names that keep the right time through a reload and ring where you are.
+- **Tear-off Tabs** `tear-off-tabs`
+  A notice with paper tabs along its foot: pull one off to take a place.
+- **Photo Accordion** `photo-accordion`
+  A row of photos where the chosen one opens wide with its words and button, stacked on a phone.
+- **Video Lightbox** `video-lightbox`
+  A poster that grows into its player and shrinks back when you are done.
+- **Clothesline** `clothesline`
+  Prints pegged on a line that sway as you pull them along, and rest when nobody touches them.
+- **Record Player** `record-player`
+  A turntable for an album: set the needle down where you want to listen, or use the plain slider and track list.
+- **Card Index** `card-index`
+  A box of cards with staggered tabs that flips to the one you pick.
+- **Light Dimmer** `light-dimmer`
+  A dimmer that turns the lamps in a photo of a room up and down.
+
+### Changed
+
+- **Templates** page: a new kind, Community and causes, and more local businesses, events and sites built on writing.
+- **Command Menu** `command-menu`: with an `ask` handler, Tab turns the search into a question and the answer streams in place with its sources and next steps.
+- **Approval Prompt** `approval-prompt`: a shell command can be read back in plain words before you approve it, and what it does not understand it says so.
+- **Calendar** `calendar`, **Date Picker** and **Date Range Picker**: `today` and `timeZone`, and the day moves on at midnight while the page is open. **Booking Card** and **Day Agenda** open on today in their own time zone.
+- **Fader** `fader`: an optional motor that drives the cap to a recalled value and lets go when you grab it.
+- **Elastic Slider** `elastic-slider`: `orientation="vertical"`.
+- **Map View** `map-view`: `fit` frames the markers you name.
+- **Switch** `switch`: takes `aria-describedby`.
+- **Pagination** `pagination`: Previous and Next stay in the tab order at either end, and a last page with one item reads "6 of 6".
+- **Switch, Accordion, Checkbox, Alert, Dialog, Card and Pagination** have sixteen new examples from real situations.
+
+### Fixed
+
+- **Dialog, Sheet and Responsive Dialog**: pressing Escape several times while the app refuses to close no longer leaves a dialog that cannot open again, and a closing Dialog keeps its layout to the last frame.
+- **Data Grid** `data-grid`: the grid no longer jumps when you press a column header, a ticked row keeps its cells when columns change, and hiding a column keeps the focus.
+- **Checkbox** `checkbox`: `aria-invalid` shows.
+- **Button, Checkbox, Radio Group and Segmented Control** keep their outline, tick, dot and chosen side in forced-colours mode.
+- **Infinite Moodboard** `infinite-moodboard`: Tab leaves the board instead of going round inside it.
+- **Agent skills** land in the root of a Vite project instead of under `src/`.
+- **Hero Globe** `hero-globe`: no blank frame while the window is resized.
+- **Toc Progress** `toc-progress`: the line stays right after the list was hidden and shown again.
+- **Waveform** `waveform`: dragging to the end no longer widens the page on a phone.
+
 ## 1.8.0 (2026-12-23) - Eight everyday websites, a homepage built around templates, photo pieces, and lighter pages
 
 Twenty-four new items. Eight are whole websites for everyday jobs: a restaurant, an illustrator's portfolio, a conference, a magazine, an estate agency, a job board, a clinic and a learning app, each built around one idea from its subject. Eight are for photos and video, and eight are product controls such as a currency swap, a week rail and a pixel editor. The homepage now shows a real template next to the prompt that builds it, templates have their own page sorted by kind of site, and most pages of the site load far less JavaScript.
