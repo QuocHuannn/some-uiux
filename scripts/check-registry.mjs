@@ -192,7 +192,8 @@ const installed = new Set([...Object.keys(basePkg.dependencies ?? {}), ...Object
 
 /** Files the install created or changed in a worktree. */
 function changedFiles(dir) {
-  const st = git(dir, "status", "--porcelain", "--untracked-files=all").stdout.trim();
+  // Only the end is trimmed: the first line can start with a space (" M app/layout.tsx").
+  const st = git(dir, "status", "--porcelain", "--untracked-files=all").stdout.trimEnd();
   return st ? st.split("\n").map((l) => ({ status: l.slice(0, 2).trim(), file: l.slice(3) })) : [];
 }
 
