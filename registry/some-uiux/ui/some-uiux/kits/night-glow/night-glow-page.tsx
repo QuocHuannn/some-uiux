@@ -18,6 +18,10 @@ import { ANSWER, BILL, BUDGETS, DOUBT, FOOTER, INCOMING, INVOICES, NAME, NAV, PL
 
 const BRAND = <span className="font-heading text-[16px] font-semibold tracking-[-0.01em]">{NAME}</span>;
 
+/** The bar's button in the size and finish of every other main button on the page. */
+const BAR_CTA =
+  "md:[&_a[href='#start']]:h-9 md:[&_a[href='#start']]:rounded-[min(10px,calc(var(--radius,1rem)*99))] md:[&_a[href='#start']]:px-4.5 md:[&_a[href='#start']]:text-sm md:[&_a[href='#start']]:shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.14),0_2px_6px_-2px_rgb(0_0_0/0.18)]";
+
 /** Every section keeps the same distance to the next. */
 const SPACE = "py-14 sm:py-20";
 const SECTION = cn("mx-auto w-full max-w-6xl scroll-mt-16 px-4 sm:px-6", SPACE);
@@ -25,6 +29,15 @@ const SECTION = cn("mx-auto w-full max-w-6xl scroll-mt-16 px-4 sm:px-6", SPACE);
 /** The page has one light, between blue and violet; every glowing piece takes its colours from here. */
 const LIGHT = ["var(--primary)", "var(--chart-3)", "var(--chart-2)"];
 const GLOW = "bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--primary)_26%,transparent),transparent)]";
+/** The orb's deep and lit colours. In the dark --chart-3 is sky blue, which would turn the whole orb blue: violet there instead. */
+const ORB_HUE =
+  "[--orb-hue:var(--chart-3)] [--orb-lit:color-mix(in_oklab,var(--chart-3)_72%,white)] dark:[--orb-hue:color-mix(in_oklab,var(--primary)_80%,var(--secondary))] dark:[--orb-lit:var(--primary)]";
+const ORB_COLORS: [string, string, string, string] = [
+  "var(--chart-2)",
+  "var(--orb-lit)",
+  "color-mix(in oklab, var(--primary) 55%, var(--orb-hue))",
+  "var(--orb-hue)",
+];
 
 /** A picture of the product, lit from behind. */
 function Lit({ children }: { children: ReactNode }) {
@@ -65,7 +78,7 @@ export function NightGlowPage() {
   const [asked, setAsked] = useState(QUESTION);
   return (
     <div className="bg-background text-foreground">
-      <SiteHeader brand={BRAND} brandLabel={NAME} nav={NAV} signIn={{ href: "#sign-in" }} cta={{ label: "Start free", href: "#start" }} className="border-transparent" />
+      <SiteHeader brand={BRAND} brandLabel={NAME} nav={NAV} signIn={{ href: "#sign-in" }} cta={{ label: "Start free", href: "#start" }} className={cn("border-transparent", BAR_CTA)} />
       <main>
         <HeroAurora
           title={
@@ -114,7 +127,7 @@ export function NightGlowPage() {
         </section>
 
         <section className={cn(SECTION, "flex flex-col items-center gap-8 text-center")}>
-          <AuraOrb size={200} state="listening" amplitude={0.4} colors={["var(--chart-2)", "color-mix(in oklab, var(--chart-3) 72%, white)", "color-mix(in oklab, var(--primary) 55%, var(--chart-3))", "var(--chart-3)"]} base="var(--secondary)" caption="Listening" label={`${NAME}, voice`} />
+          <AuraOrb size={200} state="listening" amplitude={0.4} colors={ORB_COLORS} className={ORB_HUE} base="var(--secondary)" caption="Listening" label={`${NAME}, voice`} />
           <SectionHeading title="Or say it on the way home" />
           <div className="flex max-w-xl flex-col gap-2 text-[18px] leading-8 text-pretty">
             <p>{SPOKEN}</p>
