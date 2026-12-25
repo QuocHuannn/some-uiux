@@ -62,20 +62,75 @@ function ReleaseHeading({ r, as: Tag }: { r: ReleaseView; as: "h2" | "span" }) {
   );
 }
 
+/** A release that is not folded: a reel of its style kits' and new items' pictures, then its cards by category. */
+function OpenRelease({ r, latest }: { r: ReleaseView; latest: boolean }) {
+  const groups = groupsOf(r, false);
+  const kits = kitsOf(r);
+  // Whole sites lead the reel, then the rest in sidebar order.
+  const byWeight = [...groups].sort((a, b) => Number(b.section === "Templates") - Number(a.section === "Templates"));
+  const reel = byWeight.flatMap((g) => g.items);
+  return (
+    <section id={anchor(r.version)} aria-labelledby={`${anchor(r.version)}-title`} className="flex scroll-mt-24 flex-col gap-6">
+      <div id={`${anchor(r.version)}-title`} className="flex items-start gap-3">
+        {latest && <span className="mt-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11.5px] font-medium text-emerald-700 dark:text-emerald-300">Latest</span>}
+        <ReleaseHeading r={r} as="h2" />
+      </div>
+      {r.intro && (
+        <div className="max-w-[72ch] text-[14.5px] leading-relaxed text-muted-foreground">
+          <FoldedText text={plain(r.intro)} lines={2} more="Read the full summary" />
+        </div>
+      )}
+      {kits.length + reel.length > 2 ? (
+        <>
+          <ReleaseReel kits={kits} items={reel} label={`New in ${r.version}`} />
+          {kits.length > 0 && (
+            <p>
+              <NextLink href={START_HREF} className={`inline-flex h-10 items-center gap-1.5 rounded-full bg-foreground px-4.5 text-[14px] font-medium text-background pointer-coarse:h-11 ${FOCUS}`}>
+                Pick a style kit
+                <span aria-hidden="true">→</span>
+              </NextLink>
+            </p>
+          )}
+          {/* The reel is the summary; the same pages by category wait behind one click instead of repeating below it. */}
+          {reel.length > 0 && (
+            <details className="group/cat rounded-xl border bg-card">
+              <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-2 rounded-xl px-4 py-3 hover:bg-muted/40 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:py-4 [&::-webkit-details-marker]:hidden">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform duration-(--su-dur-fast) group-open/cat:rotate-90 motion-reduce:transition-none">
+                  <path d="M6 4l4 4-4 4" />
+                </svg>
+                <span className="text-[14px] font-medium">Browse by category</span>
+                <span className="flex flex-wrap gap-1.5">
+                  {groups.map((g) => (
+                    <span key={g.id} className="rounded-full border px-2 text-[12px] leading-[22px] text-muted-foreground">
+                      {g.label} <span className="tabular-nums">{g.items.length}</span>
+                    </span>
+                  ))}
+                </span>
+              </summary>
+              <div className="border-t px-4 py-5">
+                <ReleaseBody version={r.version} groups={groups} />
+              </div>
+            </details>
+          )}
+        </>
+      ) : (
+        kits.length + groups.length > 0 && <ReleaseBody version={r.version} kits={kits} groups={groups} />
+      )}
+    </section>
+  );
+}
+
 /**
- * /docs/whats-new: the releases in CHANGELOG.md. The newest opens with a reel of its style kits' and new items'
- * pictures, then its cards by category; earlier ones are folded and build their cards only when opened. A timeline in
- * the rail jumps between releases.
+ * /docs/whats-new: the releases in CHANGELOG.md. The newest ones are open, down to the last that added something;
+ * earlier ones are folded and build their cards only when opened. A timeline in the rail jumps between releases.
  */
 export default function WhatsNewPage() {
   const views = RELEASES.map(releaseView);
-  const [latest, ...older] = views;
+  // Open down to the newest release that added something: one that only fixed things must not fold the news away.
+  const news = views.findIndex((r) => r.count > 0 || kitsOf(r).length > 0);
+  const open = views.slice(0, Math.max(news, 0) + 1);
+  const older = views.slice(open.length);
   const rail = views.map((r) => ({ id: anchor(r.version), version: r.version, date: releaseDate(r.date), note: railNote(r) }));
-  const latestGroups = latest ? groupsOf(latest, false) : [];
-  const latestKits = latest ? kitsOf(latest) : [];
-  // Whole sites lead the reel, then the rest in sidebar order.
-  const byWeight = [...latestGroups].sort((a, b) => Number(b.section === "Templates") - Number(a.section === "Templates"));
-  const reel = byWeight.flatMap((g) => g.items);
   return (
     <DocsLayout width="wide" toc={<ReleaseRail releases={rail} />}>
       <div className="flex min-w-0 flex-col gap-10">
@@ -87,55 +142,9 @@ export default function WhatsNewPage() {
             </SinceLastVisit>
           }
         />
-        {latest && (
-          <section id={anchor(latest.version)} aria-labelledby="release-latest" className="flex scroll-mt-24 flex-col gap-6">
-            <div id="release-latest" className="flex items-start gap-3">
-              <span className="mt-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11.5px] font-medium text-emerald-700 dark:text-emerald-300">Latest</span>
-              <ReleaseHeading r={latest} as="h2" />
-            </div>
-            {latest.intro && (
-              <div className="max-w-[72ch] text-[14.5px] leading-relaxed text-muted-foreground">
-                <FoldedText text={plain(latest.intro)} lines={2} more="Read the full summary" />
-              </div>
-            )}
-            {latestKits.length + reel.length > 2 ? (
-              <>
-                <ReleaseReel kits={latestKits} items={reel} label={`New in ${latest.version}`} />
-                {latestKits.length > 0 && (
-                  <p>
-                    <NextLink href={START_HREF} className={`inline-flex h-10 items-center gap-1.5 rounded-full bg-foreground px-4.5 text-[14px] font-medium text-background pointer-coarse:h-11 ${FOCUS}`}>
-                      Pick a style kit
-                      <span aria-hidden="true">→</span>
-                    </NextLink>
-                  </p>
-                )}
-                {/* The reel is the summary; the same pages by category wait behind one click instead of repeating below it. */}
-                {reel.length > 0 && (
-                  <details className="group/cat rounded-xl border bg-card">
-                    <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-2 rounded-xl px-4 py-3 hover:bg-muted/40 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:py-4 [&::-webkit-details-marker]:hidden">
-                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform duration-(--su-dur-fast) group-open/cat:rotate-90 motion-reduce:transition-none">
-                        <path d="M6 4l4 4-4 4" />
-                      </svg>
-                      <span className="text-[14px] font-medium">Browse by category</span>
-                      <span className="flex flex-wrap gap-1.5">
-                        {latestGroups.map((g) => (
-                          <span key={g.id} className="rounded-full border px-2 text-[12px] leading-[22px] text-muted-foreground">
-                            {g.label} <span className="tabular-nums">{g.items.length}</span>
-                          </span>
-                        ))}
-                      </span>
-                    </summary>
-                    <div className="border-t px-4 py-5">
-                      <ReleaseBody version={latest.version} groups={latestGroups} />
-                    </div>
-                  </details>
-                )}
-              </>
-            ) : (
-              <ReleaseBody version={latest.version} kits={latestKits} groups={latestGroups} />
-            )}
-          </section>
-        )}
+        {open.map((r, i) => (
+          <OpenRelease key={r.version} r={r} latest={i === 0} />
+        ))}
         {older.length > 0 && (
           <section aria-labelledby="release-earlier" className="flex flex-col gap-3">
             <h2 id="release-earlier" className="text-[13px] font-medium tracking-wide text-muted-foreground uppercase">
