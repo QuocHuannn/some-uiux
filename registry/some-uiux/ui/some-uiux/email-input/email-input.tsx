@@ -70,9 +70,9 @@ export interface EmailInputProps extends Omit<InputHTMLAttributes<HTMLInputEleme
 }
 
 const SIZE = {
-  sm: "h-7 rounded-[8px] px-2.5 text-[12.5px] pointer-coarse:h-9",
+  sm: "h-7 rounded-[min(8px,calc(var(--radius,1rem)*99))] px-2.5 text-[12.5px] pointer-coarse:h-9",
   md: "h-8 px-3 pointer-coarse:h-10",
-  lg: "h-9 rounded-[10px] px-3.5 text-sm pointer-coarse:h-11",
+  lg: "h-9 rounded-[min(10px,calc(var(--radius,1rem)*99))] px-3.5 text-sm pointer-coarse:h-11",
 } as const;
 
 /** A standing warning: amber ring, firmer while typing in it. Not invalid: the address may well be right. */
@@ -80,7 +80,7 @@ const WARN_RING =
   "data-warning:not-focus-visible:shadow-[0_0_0_1px_rgb(217_119_6/0.55),0_0_0_4px_rgb(245_158_11/0.12)] data-warning:focus-visible:shadow-[0_0_0_1.5px_rgb(217_119_6/0.9),0_0_0_4px_rgb(245_158_11/0.25)]";
 const WARN_INK = "text-amber-800 dark:text-amber-200";
 const FIX_BUTTON = cn(
-  "inline-flex h-7 flex-none cursor-pointer items-center gap-1 rounded-[7px] px-2 text-[12px] font-medium pointer-coarse:h-8",
+  "inline-flex h-7 flex-none cursor-pointer items-center gap-1 rounded-[min(7px,calc(var(--radius,1rem)*99))] px-2 text-[12px] font-medium pointer-coarse:h-8",
   "bg-card text-foreground shadow-[0_0_0_1px_rgb(217_119_6/0.35),0_1px_2px_rgb(0_0_0/0.05)] transition-[background-color] duration-(--su-dur-fast) hover:bg-amber-500/10 dark:bg-[color-mix(in_srgb,var(--muted)_55%,var(--card))] dark:shadow-[0_0_0_1px_rgb(251_191_36/0.3)]",
   focusRing,
 );
@@ -314,7 +314,7 @@ export function EmailInput({
                 onPointerDown={(event) => event.preventDefault()}
                 onClick={() => apply(`${local}${domain}`)}
                 onPointerMove={() => setActive(index)}
-                className="flex cursor-pointer items-center truncate rounded-[7px] px-2.5 py-1.5 aria-selected:bg-muted pointer-coarse:py-2.5"
+                className="flex cursor-pointer items-center truncate rounded-[min(7px,calc(var(--radius,1rem)*99))] px-2.5 py-1.5 aria-selected:bg-muted pointer-coarse:py-2.5"
               >
                 <span className="truncate text-muted-foreground">{local}</span>
                 <span className="font-medium">{domain.slice(0, typedDomain.length)}</span>
@@ -361,7 +361,7 @@ export function EmailInput({
                       }}
                       aria-label={say.keepLabel}
                       title={say.keepLabel}
-                      className={cn("grid size-7 cursor-pointer place-items-center rounded-[7px] text-muted-foreground transition-colors duration-(--su-dur-fast) hover:bg-muted hover:text-foreground pointer-coarse:size-8", focusRing)}
+                      className={cn("grid size-7 cursor-pointer place-items-center rounded-[min(7px,calc(var(--radius,1rem)*99))] text-muted-foreground transition-colors duration-(--su-dur-fast) hover:bg-muted hover:text-foreground pointer-coarse:size-8", focusRing)}
                     >
                       <Close />
                     </button>

@@ -175,11 +175,11 @@ const frame = cn(
 
 // Same heights, radius and type as Input and Date Picker (28 / 32 / 36px, taller on touch).
 const SIZE = {
-  sm: "h-7 rounded-[8px] ps-2 pe-0.5 text-[12.5px] pointer-coarse:h-9",
-  md: "h-8 rounded-[9px] ps-2.5 pe-0.5 text-[13.5px] pointer-coarse:h-10",
-  lg: "h-9 rounded-[10px] ps-3 pe-1 text-sm pointer-coarse:h-11",
+  sm: "h-7 rounded-[min(8px,calc(var(--radius,1rem)*99))] ps-2 pe-0.5 text-[12.5px] pointer-coarse:h-9",
+  md: "h-8 rounded-[min(9px,calc(var(--radius,1rem)*99))] ps-2.5 pe-0.5 text-[13.5px] pointer-coarse:h-10",
+  lg: "h-9 rounded-[min(10px,calc(var(--radius,1rem)*99))] ps-3 pe-1 text-sm pointer-coarse:h-11",
 };
-const BUTTON = { sm: "size-6 rounded-[7px]", md: "size-7 rounded-[8px]", lg: "size-7 rounded-[8px]" };
+const BUTTON = { sm: "size-6 rounded-[min(7px,calc(var(--radius,1rem)*99))]", md: "size-7 rounded-[min(8px,calc(var(--radius,1rem)*99))]", lg: "size-7 rounded-[min(8px,calc(var(--radius,1rem)*99))]" };
 
 const ClockIcon = () => (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-4">
@@ -316,7 +316,7 @@ function Column({
       tabIndex={0}
       aria-activedescendant={optId(cursor)}
       onKeyDown={onKey}
-      className="group/col relative h-[13.5rem] w-14 overflow-y-auto overscroll-contain rounded-[9px] p-1 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="group/col relative h-[13.5rem] w-14 overflow-y-auto overscroll-contain rounded-[min(9px,calc(var(--radius,1rem)*99))] p-1 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {options.map((o, i) => {
         const on = o.value === selected;
@@ -333,7 +333,7 @@ function Column({
               go(i);
             }}
             className={cn(
-              "grid h-8 place-items-center rounded-[8px] text-[13px] tabular-nums select-none",
+              "grid h-8 place-items-center rounded-[min(8px,calc(var(--radius,1rem)*99))] text-[13px] tabular-nums select-none",
               on ? "bg-primary font-medium text-primary-foreground" : "text-foreground",
               o.disabled ? "cursor-not-allowed text-muted-foreground line-through decoration-muted-foreground/60" : !on && "cursor-pointer hover:bg-muted",
               i === cursor && "group-focus-visible/col:outline-solid group-focus-visible/col:outline-2 group-focus-visible/col:-outline-offset-2 group-focus-visible/col:outline-ring",
@@ -782,7 +782,7 @@ export function TimePicker({
                   <button
                     type="button"
                     onClick={now}
-                    className={cn("h-7 cursor-pointer rounded-[8px] px-2.5 text-[12.5px] text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted hover:text-foreground", focusRing)}
+                    className={cn("h-7 cursor-pointer rounded-[min(8px,calc(var(--radius,1rem)*99))] px-2.5 text-[12.5px] text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted hover:text-foreground", focusRing)}
                   >
                     Now
                   </button>
@@ -791,7 +791,7 @@ export function TimePicker({
                     disabled={!hasValue}
                     onClick={() => setParts(null)}
                     className={cn(
-                      "h-7 cursor-pointer rounded-[8px] px-2.5 text-[12.5px] text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted hover:text-foreground disabled:cursor-default disabled:opacity-45 disabled:hover:bg-transparent",
+                      "h-7 cursor-pointer rounded-[min(8px,calc(var(--radius,1rem)*99))] px-2.5 text-[12.5px] text-muted-foreground transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted hover:text-foreground disabled:cursor-default disabled:opacity-45 disabled:hover:bg-transparent",
                       focusRing,
                     )}
                   >
@@ -800,7 +800,7 @@ export function TimePicker({
                   <button
                     type="button"
                     onClick={close}
-                    className={cn("ms-auto h-7 cursor-pointer rounded-[8px] bg-foreground px-3 text-[12.5px] font-medium text-background transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) hover:opacity-90", focusRing)}
+                    className={cn("ms-auto h-7 cursor-pointer rounded-[min(8px,calc(var(--radius,1rem)*99))] bg-foreground px-3 text-[12.5px] font-medium text-background transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) hover:opacity-90", focusRing)}
                   >
                     Done
                   </button>

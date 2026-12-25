@@ -63,9 +63,9 @@ export interface NumberFieldProps
 }
 
 const SIZE: Record<NumberFieldSize, { frame: string; button: string; pad: string; split: string }> = {
-  sm: { frame: "h-7 rounded-[8px] text-[12.5px] pointer-coarse:h-9", button: "[&_svg]:size-3.5", pad: "px-2.5", split: "w-7 pointer-coarse:w-9" },
-  md: { frame: "h-8 rounded-[9px] text-[13.5px] pointer-coarse:h-10", button: "[&_svg]:size-4", pad: "px-3", split: "w-8 pointer-coarse:w-10" },
-  lg: { frame: "h-9 rounded-[10px] text-sm pointer-coarse:h-11", button: "[&_svg]:size-[17px]", pad: "px-3.5", split: "w-9 pointer-coarse:w-11" },
+  sm: { frame: "h-7 rounded-[min(8px,calc(var(--radius,1rem)*99))] text-[12.5px] pointer-coarse:h-9", button: "[&_svg]:size-3.5", pad: "px-2.5", split: "w-7 pointer-coarse:w-9" },
+  md: { frame: "h-8 rounded-[min(9px,calc(var(--radius,1rem)*99))] text-[13.5px] pointer-coarse:h-10", button: "[&_svg]:size-4", pad: "px-3", split: "w-8 pointer-coarse:w-10" },
+  lg: { frame: "h-9 rounded-[min(10px,calc(var(--radius,1rem)*99))] text-sm pointer-coarse:h-11", button: "[&_svg]:size-[17px]", pad: "px-3.5", split: "w-9 pointer-coarse:w-11" },
 };
 
 const frameClass = cn(
