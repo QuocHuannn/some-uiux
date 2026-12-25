@@ -20,7 +20,7 @@ const BRAND = <span className="font-heading text-[16px] font-semibold tracking-[
 
 /** The bar's button in the size and finish of every other main button on the page. */
 const BAR_CTA =
-  "md:[&_a[href='#start']]:h-9 md:[&_a[href='#start']]:rounded-[min(10px,calc(var(--radius,1rem)*99))] md:[&_a[href='#start']]:px-4.5 md:[&_a[href='#start']]:text-sm md:[&_a[href='#start']]:shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.14),0_2px_6px_-2px_rgb(0_0_0/0.18)]";
+  "md:[&_span>a]:h-9 md:[&_span>a]:rounded-[min(10px,calc(var(--radius,1rem)*99))] md:[&_span>a]:px-4.5 md:[&_span>a]:text-sm md:[&_span>a]:shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(0_0_0/0.14),0_2px_6px_-2px_rgb(0_0_0/0.18)]";
 
 /** Every section keeps the same distance to the next. */
 const SPACE = "py-14 sm:py-20";
