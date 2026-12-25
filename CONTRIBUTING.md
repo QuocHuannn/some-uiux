@@ -42,7 +42,7 @@ An item is a registry entry (what the CLI installs) plus a docs page (what the s
    }
    ```
 
-4. **List it.** Add the slug to its category in `content/groups.ts`. `pnpm gen` (or `pnpm dev`) picks it up in the sidebar, search and gallery. Then add its line to `content/style-tags.ts`, which says how it looks and where it goes on a page: `node scripts/gen-style-tags.mjs --suggest <slug>` prints one to start from.
+4. **List it.** Add the slug to its category in `content/groups.ts`. `pnpm gen` (or `pnpm dev`) picks it up in the sidebar, search and gallery. Then add its line to `content/style-tags.ts`, which says how it looks and where it goes on a page: `node scripts/gen-style-tags.mjs --suggest <slug>` prints one to start from. Without that line `pnpm gen` stops.
 
 Good pages to copy from: `button` (a stage with several rows), `agent-lanes` (a simulated run with controls) and `auth-card` (two examples, one full-page).
 

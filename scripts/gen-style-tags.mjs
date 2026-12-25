@@ -44,8 +44,9 @@ const SLOTTED = new Set(["Marketing", "Landing pages", "Layout", "Backgrounds", 
 const FIX = {
   // The literals are masks, or the grey a token is resolved from: what shows is a theme colour.
   ...Object.fromEntries(["contours", "flickering-grid", "in-view-title", "light-rays", "lenticular-print", "perspective-grid", "progressive-blur", "rain-field", "topo-background", "video-ambient", "voice-visualizer"].map((s) => [s, "full"])),
-  // The literals are the presets it offers, not its look.
+  // The literals are the presets, or the papers, it offers, not its look.
   "theme-customizer": "full",
+  "reading-comfort": "full",
   // Theme surfaces and text; the literals are data colours (categories, priorities, syntax, a picker's scale) or variants to ask for.
   ...Object.fromEntries(["agent-cli", "color-picker", "content-table", "cube-field", "pixel-wave", "priority-bars", "shine-border", "template-invoices", "template-revenue-dashboard", "word-rotate"].map((s) => [s, "accent"])),
 };
