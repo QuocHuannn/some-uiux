@@ -338,7 +338,7 @@ export function BandTemplate({ band: b = BAND, getShows, onOrder, onWait, defaul
           <a href="#table" className={link}>
             Table
           </a>
-          <button type="button" onClick={() => setOpen(true)} className={cn("cursor-pointer rounded-[4px] bg-foreground px-3 py-1.5 font-semibold text-background", focusRing)}>
+          <button type="button" onClick={() => setOpen(true)} className={cn("cursor-pointer rounded-[min(4px,calc(var(--radius,1rem)*99))] bg-foreground px-3 py-1.5 font-semibold text-background", focusRing)}>
             Basket{pieces ? ` (${pieces})` : ""}
           </button>
         </nav>

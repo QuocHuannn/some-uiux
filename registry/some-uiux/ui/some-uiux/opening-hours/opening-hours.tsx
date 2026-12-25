@@ -211,7 +211,7 @@ export function OpeningHours({ hours, timeZone, holidays, now: fixed, soon, loca
               const isToday = status?.day === day;
               return (
                 <tr key={weekday} aria-current={isToday ? "date" : undefined} className={cn("align-baseline", isToday && "font-medium")}>
-                  <th scope="row" className={cn("rounded-s-[7px] py-1.5 ps-2.5 pe-3 text-start @sm:min-w-30", isToday ? "bg-muted font-medium" : "font-normal")}>
+                  <th scope="row" className={cn("rounded-s-[min(7px,calc(var(--radius,1rem)*99))] py-1.5 ps-2.5 pe-3 text-start @sm:min-w-30", isToday ? "bg-muted font-medium" : "font-normal")}>
                     {dayText(day, locale, { weekday: "long" })}
                     {isToday && <span className="sr-only"> ({t.today})</span>}
                     {holiday && <span className="block text-[12.5px] font-normal text-muted-foreground">{holiday.name}</span>}
@@ -227,7 +227,7 @@ export function OpeningHours({ hours, timeZone, holidays, now: fixed, soon, loca
                       </span>
                     </td>
                   )}
-                  <td className={cn("rounded-e-[7px] py-1.5 pe-2.5 text-end tabular-nums", isToday && "bg-muted")}>{rangeList(ranges)}</td>
+                  <td className={cn("rounded-e-[min(7px,calc(var(--radius,1rem)*99))] py-1.5 pe-2.5 text-end tabular-nums", isToday && "bg-muted")}>{rangeList(ranges)}</td>
                 </tr>
               );
             })}

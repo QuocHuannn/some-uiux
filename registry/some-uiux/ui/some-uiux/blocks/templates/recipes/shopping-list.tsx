@@ -75,8 +75,8 @@ export function ShoppingList({ recipes, basket: b, onBasket, units, kept, onOpen
             {b.dishes.map((d) => {
               const r = recipes.find((x) => x.id === d.recipe);
               return r ? (
-                <li key={d.recipe} className="flex max-w-full items-center rounded-[10px] bg-(--hob) text-[15px] text-(--hob-ink) [--ring:var(--hob-ink)]">
-                  <button type="button" onClick={() => onOpen(r.id)} className={cn("min-h-10 min-w-0 cursor-pointer rounded-[10px] py-1.5 ps-3.5 pe-2 text-start underline-offset-4 hover:underline", focusRing)}>
+                <li key={d.recipe} className="flex max-w-full items-center rounded-[min(10px,calc(var(--radius,1rem)*99))] bg-(--hob) text-[15px] text-(--hob-ink) [--ring:var(--hob-ink)]">
+                  <button type="button" onClick={() => onOpen(r.id)} className={cn("min-h-10 min-w-0 cursor-pointer rounded-[min(10px,calc(var(--radius,1rem)*99))] py-1.5 ps-3.5 pe-2 text-start underline-offset-4 hover:underline", focusRing)}>
                     {r.name}, for {d.people}
                   </button>
                   <button
@@ -86,7 +86,7 @@ export function ShoppingList({ recipes, basket: b, onBasket, units, kept, onOpen
                       onBasket((o) => dropDish(o, r.id));
                       focusSoon(() => heading.current);
                     }}
-                    className={cn("grid size-10 flex-none cursor-pointer place-items-center rounded-[10px]", focusRing)}
+                    className={cn("grid size-10 flex-none cursor-pointer place-items-center rounded-[min(10px,calc(var(--radius,1rem)*99))]", focusRing)}
                   >
                     <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                       <path d="m3 3 10 10M13 3 3 13" />

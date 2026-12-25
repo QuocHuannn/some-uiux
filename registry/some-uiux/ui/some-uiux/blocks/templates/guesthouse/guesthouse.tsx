@@ -491,7 +491,7 @@ export function GuesthouseTemplate({ house: h = COUNTERPANE, getTaken, onBook, o
 
             <div className="mt-7">
               {read.status === "error" ? (
-                <div role="alert" className="grid min-h-72 place-content-center justify-items-center gap-4 rounded-[8px] bg-(--binding) p-8 text-center text-white [--ring:#fff]">
+                <div role="alert" className="grid min-h-72 place-content-center justify-items-center gap-4 rounded-[min(8px,calc(var(--radius,1rem)*99))] bg-(--binding) p-8 text-center text-white [--ring:#fff]">
                   <p className="max-w-[42ch] text-[17px] leading-relaxed">We couldn’t read the book, so we can’t say which nights are free. Try again, or {h.contact.phone ? `ring ${h.contact.phone}` : `write to ${h.contact.email}`}.</p>
                   <Button
                     size="lg"
@@ -511,7 +511,7 @@ export function GuesthouseTemplate({ house: h = COUNTERPANE, getTaken, onBook, o
             </div>
             {/* Down a narrow page the answer is a screen away from the patch that was pressed. */}
             {way && want && step === "choose" && (
-              <div className="sticky bottom-3 z-5 mt-6 flex items-center justify-between gap-3 rounded-[12px] bg-(--field) py-2 ps-4 pe-2 text-foreground shadow-[0_0_0_1px_var(--border),0_8px_24px_rgb(20_10_0/0.35)] [--ring:var(--primary)] @min-[44rem]/cp:hidden">
+              <div className="sticky bottom-3 z-5 mt-6 flex items-center justify-between gap-3 rounded-[min(12px,calc(var(--radius,1rem)*99))] bg-(--field) py-2 ps-4 pe-2 text-foreground shadow-[0_0_0_1px_var(--border),0_8px_24px_rgb(20_10_0/0.35)] [--ring:var(--primary)] @min-[44rem]/cp:hidden">
                 <p className="min-w-0 text-[14.5px] leading-snug">
                   <span className="block truncate font-semibold">{piecesText(h, way.pieces)}</span>
                   {spanText(h, want.from, want.to)}, {money(way.total)}
@@ -556,7 +556,7 @@ export function GuesthouseTemplate({ house: h = COUNTERPANE, getTaken, onBook, o
                     const next = addDays(start, by * SPAN);
                     const off = !today || next < today || nightsBetween(today, next) >= h.ahead;
                     return (
-                      <button key={by} type="button" aria-label={by < 0 ? "Two weeks sooner" : "Two weeks later"} aria-disabled={off || undefined} onClick={() => !off && turnPage(by)} className={cn("h-10 cursor-pointer rounded-[8px] border-[1.5px] border-current px-4 text-[15px] font-semibold hover:bg-(--wall-ink)/10 aria-disabled:cursor-not-allowed aria-disabled:opacity-55 aria-disabled:hover:bg-transparent pointer-coarse:h-11", focusRing)}>
+                      <button key={by} type="button" aria-label={by < 0 ? "Two weeks sooner" : "Two weeks later"} aria-disabled={off || undefined} onClick={() => !off && turnPage(by)} className={cn("h-10 cursor-pointer rounded-[min(8px,calc(var(--radius,1rem)*99))] border-[1.5px] border-current px-4 text-[15px] font-semibold hover:bg-(--wall-ink)/10 aria-disabled:cursor-not-allowed aria-disabled:opacity-55 aria-disabled:hover:bg-transparent pointer-coarse:h-11", focusRing)}>
                         {by < 0 ? "Sooner" : "Later"}
                       </button>
                     );
@@ -730,7 +730,7 @@ export function GuesthouseTemplate({ house: h = COUNTERPANE, getTaken, onBook, o
                 return (
                   <article key={r.id} id={`room-${r.id}`} aria-labelledby={`room-${r.id}-name`} className={cn("min-w-0 scroll-mt-6", wide && "@min-[60rem]/cp:col-span-2 @min-[60rem]/cp:grid @min-[60rem]/cp:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] @min-[60rem]/cp:items-center @min-[60rem]/cp:gap-x-10")}>
                     <div className="relative">
-                      <div aria-hidden={!r.photo || undefined} className="relative aspect-3/2 overflow-hidden rounded-[6px] bg-muted">
+                      <div aria-hidden={!r.photo || undefined} className="relative aspect-3/2 overflow-hidden rounded-[min(6px,calc(var(--radius,1rem)*99))] bg-muted">
                         {r.photo ? (
                           // eslint-disable-next-line @next/next/no-img-element -- the template runs in any React app
                           <img src={r.photo.src} alt={r.photo.alt} width={1200} height={800} loading="lazy" className="size-full object-cover" />

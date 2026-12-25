@@ -242,7 +242,7 @@ const Thumb = ({ filled }: { filled: boolean }) => (
 
 function PhotoButton({ photo, label, onClick, className, more }: { photo: ReviewPhoto; label: string; onClick: () => void; className?: string; more?: string }) {
   return (
-    <button type="button" aria-haspopup="dialog" aria-label={label} onClick={onClick} className={cn("group relative block overflow-hidden rounded-[10px] border border-border bg-muted", focusRing, className)}>
+    <button type="button" aria-haspopup="dialog" aria-label={label} onClick={onClick} className={cn("group relative block overflow-hidden rounded-[min(10px,calc(var(--radius,1rem)*99))] border border-border bg-muted", focusRing, className)}>
       <img src={photo.src} alt="" width={photo.width} height={photo.height} loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-(--su-dur-slow) ease-(--su-ease-out) group-hover:scale-[1.03] motion-reduce:transform-none" />
       {more && <span className="absolute inset-0 grid place-items-center bg-black/60 text-[13px] font-medium text-white">{more}</span>}
     </button>
@@ -369,7 +369,7 @@ function ReviewForm({ open, onOpenChange, draft, setDraft, onSend, t, minLength,
             </span>
             <div className="flex flex-wrap gap-2">
               {draft.photos.map((p, i) => (
-                <span key={p.url} className="relative size-18 overflow-hidden rounded-[10px] border border-border bg-muted">
+                <span key={p.url} className="relative size-18 overflow-hidden rounded-[min(10px,calc(var(--radius,1rem)*99))] border border-border bg-muted">
                   <img src={p.url} alt="" className="size-full object-cover" />
                   <button
                     type="button"
@@ -392,7 +392,7 @@ function ReviewForm({ open, onOpenChange, draft, setDraft, onSend, t, minLength,
                 </span>
               ))}
               {draft.photos.length < maxPhotos && (
-                <button type="button" data-add-photo="" disabled={sending} aria-label={t.addPhoto} aria-describedby={`${id}-photos-hint`} onClick={() => files.current?.click()} className={cn("grid size-18 cursor-pointer place-items-center rounded-[10px] border border-dashed border-[color-mix(in_srgb,var(--foreground)_25%,transparent)] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", focusRing)}>
+                <button type="button" data-add-photo="" disabled={sending} aria-label={t.addPhoto} aria-describedby={`${id}-photos-hint`} onClick={() => files.current?.click()} className={cn("grid size-18 cursor-pointer place-items-center rounded-[min(10px,calc(var(--radius,1rem)*99))] border border-dashed border-[color-mix(in_srgb,var(--foreground)_25%,transparent)] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50", focusRing)}>
                   <svg {...S} className="size-5">
                     <path d="M8 3.5v9M3.5 8h9" />
                   </svg>

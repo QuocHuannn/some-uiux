@@ -487,10 +487,10 @@ function Front({ ctx, header, text, onText, status, onStatus, part, onPart, seen
                 onChange={(e) => onText(e.target.value)}
                 aria-describedby="su-forum-say"
                 placeholder={forum.examples[0]}
-                className={cn("h-14 w-full rounded-[10px] bg-(--field) ps-4 pe-14 text-[19px] text-(--field-ink) placeholder:text-[#5a6b68] [&::-webkit-search-cancel-button]:hidden", focusRing, "outline-offset-3", ON_WALL)}
+                className={cn("h-14 w-full rounded-[min(10px,calc(var(--radius,1rem)*99))] bg-(--field) ps-4 pe-14 text-[19px] text-(--field-ink) placeholder:text-[#5a6b68] [&::-webkit-search-cancel-button]:hidden", focusRing, "outline-offset-3", ON_WALL)}
               />
               {text && (
-                <button type="button" aria-label="Clear the search" onClick={clear} className={cn("absolute end-1.5 top-1.5 grid size-11 cursor-pointer place-items-center rounded-[8px] text-(--field-ink) hover:bg-black/8", focusRing, "focus-visible:-outline-offset-2 focus-visible:outline-(--field-ink)")}>
+                <button type="button" aria-label="Clear the search" onClick={clear} className={cn("absolute end-1.5 top-1.5 grid size-11 cursor-pointer place-items-center rounded-[min(8px,calc(var(--radius,1rem)*99))] text-(--field-ink) hover:bg-black/8", focusRing, "focus-visible:-outline-offset-2 focus-visible:outline-(--field-ink)")}>
                   <svg viewBox="0 0 16 16" aria-hidden="true" className="size-5">
                     <path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.600" strokeLinecap="round" />
                   </svg>
@@ -525,7 +525,7 @@ function Front({ ctx, header, text, onText, status, onStatus, part, onPart, seen
                         onText(x);
                         field.current?.focus({ preventScroll: true });
                       }}
-                      className={cn("min-h-9 cursor-pointer rounded-[8px] bg-(--floor) px-3 text-[15px] hover:bg-(--shadow) pointer-coarse:min-h-11", focusRing, ON_WALL)}
+                      className={cn("min-h-9 cursor-pointer rounded-[min(8px,calc(var(--radius,1rem)*99))] bg-(--floor) px-3 text-[15px] hover:bg-(--shadow) pointer-coarse:min-h-11", focusRing, ON_WALL)}
                     >
                       {x}
                     </button>

@@ -602,10 +602,10 @@ function Kitchen({ first, today, onSave, person }: { first: Household; today: st
       <div className="sticky bottom-0 z-20">
         <div role="status" className={cn(WRAP, "pointer-events-none")}>
           {note && (
-            <div key={note.text} data-note="" tabIndex={-1} className="su-bread-note pointer-events-auto mx-auto mb-3 flex w-fit max-w-full items-center gap-3 rounded-[10px] bg-foreground py-2 ps-4 pe-2 text-[15px] leading-snug text-background shadow-lg outline-none">
+            <div key={note.text} data-note="" tabIndex={-1} className="su-bread-note pointer-events-auto mx-auto mb-3 flex w-fit max-w-full items-center gap-3 rounded-[min(10px,calc(var(--radius,1rem)*99))] bg-foreground py-2 ps-4 pe-2 text-[15px] leading-snug text-background shadow-lg outline-none">
               <span className="min-w-0 [overflow-wrap:anywhere]">{note.text}</span>
               {note.back && (
-                <button type="button" onClick={undo} className={cn("h-9 flex-none cursor-pointer rounded-[7px] px-3 font-semibold underline underline-offset-4 hover:bg-background/15", focusRing)}>
+                <button type="button" onClick={undo} className={cn("h-9 flex-none cursor-pointer rounded-[min(7px,calc(var(--radius,1rem)*99))] px-3 font-semibold underline underline-offset-4 hover:bg-background/15", focusRing)}>
                   {undoing ? "Wait…" : "Undo"}
                 </button>
               )}
@@ -616,7 +616,7 @@ function Kitchen({ first, today, onSave, person }: { first: Household; today: st
                   setNote(null);
                   focusAfter(() => (last.current?.isConnected ? last.current : root.current?.querySelector<HTMLElement>("#sort")));
                 }}
-                className={cn("grid size-9 flex-none cursor-pointer place-items-center rounded-[7px] hover:bg-background/15", focusRing)}
+                className={cn("grid size-9 flex-none cursor-pointer place-items-center rounded-[min(7px,calc(var(--radius,1rem)*99))] hover:bg-background/15", focusRing)}
               >
                 <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4">
                   <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.800" strokeLinecap="round" />
@@ -742,7 +742,7 @@ function ToSort({ h, today, money, me, p, waiting, onSort, onDrop }: { h: Househ
               aria-busy={busy === x.to || undefined}
               onClick={() => run(x.to, () => onSort(x.to, x.words))}
               className={cn(
-                "grid min-h-[4.500rem] items-center gap-x-3 rounded-[10px] bg-muted px-3.5 py-3 text-start transition-colors duration-(--su-dur-fast)",
+                "grid min-h-[4.500rem] items-center gap-x-3 rounded-[min(10px,calc(var(--radius,1rem)*99))] bg-muted px-3.5 py-3 text-start transition-colors duration-(--su-dur-fast)",
                 joint && "grid-cols-[2.500rem_minmax(0,1fr)]",
                 x.off ? "text-muted-foreground" : "cursor-pointer hover:bg-[color-mix(in_srgb,var(--muted)_92%,var(--foreground))]",
                 busy && busy !== x.to && "opacity-50",

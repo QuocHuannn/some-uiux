@@ -25,7 +25,7 @@ export function Noise({ id, text, label, noise, glow, max = 190 }: { id: string;
   const on = noise.id === id;
   const lit: Glow | null = on ? noise : (glow ?? null);
   return (
-    <button type="button" aria-label={on ? `Stop: ${label}` : `Hear it: ${label}`} onClick={() => (on ? noise.stop() : noise.play(id, text))} className={cn("group/noise block w-full cursor-pointer rounded-[6px] text-start text-(--noise)", focusRing, "focus-visible:outline-(--ink)")}>
+    <button type="button" aria-label={on ? `Stop: ${label}` : `Hear it: ${label}`} onClick={() => (on ? noise.stop() : noise.play(id, text))} className={cn("group/noise block w-full cursor-pointer rounded-[min(6px,calc(var(--radius,1rem)*99))] text-start text-(--noise)", focusRing, "focus-visible:outline-(--ink)")}>
       <span ref={ref} dir="ltr" aria-hidden="true" className={cn(FAT, "inline-block max-w-full leading-[0.98] tracking-[-0.02em] whitespace-pre-wrap transition-opacity", size === null && "opacity-0")} style={{ fontSize: size ?? 54 }}>
         {[...text].map((c, i) =>
           c === " " ? (

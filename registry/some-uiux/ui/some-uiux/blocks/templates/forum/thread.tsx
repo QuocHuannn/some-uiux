@@ -307,7 +307,7 @@ function Body({ text }: { text: string }) {
   ));
 }
 
-const QUIET = "min-h-8 cursor-pointer rounded-[6px] text-[14.500px] font-medium text-muted-foreground underline decoration-transparent underline-offset-[3px] hover:text-foreground hover:decoration-current aria-expanded:text-foreground aria-expanded:decoration-current pointer-coarse:min-h-11";
+const QUIET = "min-h-8 cursor-pointer rounded-[min(6px,calc(var(--radius,1rem)*99))] text-[14.500px] font-medium text-muted-foreground underline decoration-transparent underline-offset-[3px] hover:text-foreground hover:decoration-current aria-expanded:text-foreground aria-expanded:decoration-current pointer-coarse:min-h-11";
 
 function PostView({ ctx, thread: t, post: p, first, flash, mayMark, panel, onPanel, onClose, onQuote, canReply, onMarked, onSettled, onJump }: { ctx: Ctx; thread: Thread; post: Post; first: boolean; flash: boolean; mayMark: boolean; panel: "mark" | "report" | "hide" | null; onPanel: (kind: "mark" | "report" | "hide") => void; onClose: (kind: string) => void; onQuote: (words: string) => void; canReply: boolean; onMarked: () => void; onSettled: (say: string) => void; onJump: (id: string) => void }) {
   const { me, person } = ctx;
@@ -357,7 +357,7 @@ function PostView({ ctx, thread: t, post: p, first, flash, mayMark, panel, onPan
             {p.quotes?.map((q) => {
               const from = t.posts.find((x) => x.id === q.post);
               return (
-                <blockquote key={`${q.post}${q.text}`} className="mb-3 rounded-[8px] bg-muted px-3.5 py-2.5 text-[15.500px] leading-relaxed">
+                <blockquote key={`${q.post}${q.text}`} className="mb-3 rounded-[min(8px,calc(var(--radius,1rem)*99))] bg-muted px-3.5 py-2.5 text-[15.500px] leading-relaxed">
                   <p className="mb-0.5 text-[14px] text-muted-foreground">
                     {from && !from.hidden ? (
                       <a href={`#${t.id}/${from.id}`} onClick={() => onJump(from.id)} className={LINK}>
@@ -462,7 +462,7 @@ function PostView({ ctx, thread: t, post: p, first, flash, mayMark, panel, onPan
   );
 }
 
-const PANEL = "su-garage-in mt-3 rounded-[12px] bg-muted p-4 @min-[44rem]/forum:p-5";
+const PANEL = "su-garage-in mt-3 rounded-[min(12px,calc(var(--radius,1rem)*99))] bg-muted p-4 @min-[44rem]/forum:p-5";
 
 function useRun(run: () => Promise<void>, onDone: () => void) {
   const [busy, setBusy] = useState(false);
@@ -590,7 +590,7 @@ function MarkPanel({ ctx, thread, post, onDone, onCancel }: { ctx: Ctx; thread: 
           </Button>
         </div>
       </div>
-      <div className="rounded-[10px] bg-(--wall) px-2 py-3 text-(--wall-ink) @min-[60rem]/forum:-my-1">
+      <div className="rounded-[min(10px,calc(var(--radius,1rem)*99))] bg-(--wall) px-2 py-3 text-(--wall-ink) @min-[60rem]/forum:-my-1">
         <Machine drawing={ctx.drawing} parts={ctx.forum.parts} counts={counts} lit={part ? [part] : []} picked={part || undefined} onPick={(x) => (setPart(x), r.setBad(null))} small label="Pick the part on the drawing" />
       </div>
     </div>

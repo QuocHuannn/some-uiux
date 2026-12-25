@@ -163,7 +163,7 @@ export function GiveBack({ studio: s, session: x, when, spot, waiting, now, alig
     </ConfirmPopover>
   );
 }
-const LARGE = "[&>button]:h-9 [&>button]:rounded-[10px] [&>button]:px-4.5 [&>button]:text-sm pointer-coarse:[&>button]:h-11";
+const LARGE = "[&>button]:h-9 [&>button]:rounded-[min(10px,calc(var(--radius,1rem)*99))] [&>button]:px-4.5 [&>button]:text-sm pointer-coarse:[&>button]:h-11";
 
 export interface PassFormProps {
   studio: Studio;

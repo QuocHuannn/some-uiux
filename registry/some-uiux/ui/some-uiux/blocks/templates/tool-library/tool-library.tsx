@@ -400,7 +400,7 @@ export function ToolLibraryTemplate({ library: lib = SECOND_SHED, getBookings, o
               <div className="flex flex-wrap items-stretch gap-2">
                 {(quick.length ? quick : Array.from({ length: QUICK }, () => "")).map((d, i) =>
                   d ? (
-                    <label key={d} className="relative grid min-w-[5.2rem] cursor-pointer place-content-center rounded-[4px] border-2 border-foreground/25 bg-background px-3 py-1.5 text-center leading-tight hover:border-foreground/60 has-checked:border-foreground has-checked:bg-foreground has-checked:text-background has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring pointer-coarse:py-2">
+                    <label key={d} className="relative grid min-w-[5.2rem] cursor-pointer place-content-center rounded-[min(4px,calc(var(--radius,1rem)*99))] border-2 border-foreground/25 bg-background px-3 py-1.5 text-center leading-tight hover:border-foreground/60 has-checked:border-foreground has-checked:bg-foreground has-checked:text-background has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring pointer-coarse:py-2">
                       <input type="radio" name="su-ss-day" value={d} checked={d === day} onChange={() => setPicked(d)} className="absolute size-px opacity-0" />
                       <span className="text-[15px] font-semibold">{d === today ? "Today" : dayText(d, lib.locale, { weekday: "short" })}</span>
                       <span className="text-[14px] tabular-nums">{dayText(d, lib.locale, { day: "numeric", month: "short" })}</span>
@@ -416,7 +416,7 @@ export function ToolLibraryTemplate({ library: lib = SECOND_SHED, getBookings, o
             </fieldset>
 
             {job && (
-              <div role="status" className="mt-7 grid gap-x-14 gap-y-5 rounded-[6px] bg-background p-5 shadow-[0_0_0_1px_var(--border)] @min-[44rem]/ss:p-6 @min-[60rem]/ss:grid-cols-[minmax(0,1fr)_20rem]">
+              <div role="status" className="mt-7 grid gap-x-14 gap-y-5 rounded-[min(6px,calc(var(--radius,1rem)*99))] bg-background p-5 shadow-[0_0_0_1px_var(--border)] @min-[44rem]/ss:p-6 @min-[60rem]/ss:grid-cols-[minmax(0,1fr)_20rem]">
                 <div className="min-w-0">
                   <h2 className={cn(DISPLAY, "text-[25px] leading-tight")}>To {job.name}</h2>
                   <ul className="mt-3">
@@ -458,7 +458,7 @@ export function ToolLibraryTemplate({ library: lib = SECOND_SHED, getBookings, o
 
             <div className="mt-9">
               {read.status === "error" ? (
-                <div role="alert" className="grid min-h-72 place-content-center justify-items-center gap-4 rounded-[6px] bg-background p-8 text-center shadow-[0_0_0_1px_var(--border)]">
+                <div role="alert" className="grid min-h-72 place-content-center justify-items-center gap-4 rounded-[min(6px,calc(var(--radius,1rem)*99))] bg-background p-8 text-center shadow-[0_0_0_1px_var(--border)]">
                   <p className="max-w-[44ch] text-[17px] leading-relaxed">We can’t see the wall from here, so we don’t know what’s in. Try again, or {lib.contact.phone ? `ring ${lib.contact.phone} while we’re open` : `write to ${lib.contact.email}`}.</p>
                   <Button
                     size="lg"
@@ -495,7 +495,7 @@ export function ToolLibraryTemplate({ library: lib = SECOND_SHED, getBookings, o
             )}
 
             {things.length > 0 && (
-              <div className="sticky bottom-3 z-5 mx-auto mt-5 flex w-full max-w-[34rem] items-center gap-4 rounded-[8px] bg-foreground py-2.5 ps-4 pe-2.5 text-background shadow-[0_10px_28px_rgb(0_0_0/0.4)] [--ring:var(--background)]">
+              <div className="sticky bottom-3 z-5 mx-auto mt-5 flex w-full max-w-[34rem] items-center gap-4 rounded-[min(8px,calc(var(--radius,1rem)*99))] bg-foreground py-2.5 ps-4 pe-2.5 text-background shadow-[0_10px_28px_rgb(0_0_0/0.4)] [--ring:var(--background)]">
                 <span aria-hidden="true" className="hidden items-center gap-1.5 @min-[30rem]/ss:flex">
                   {things.slice(0, 3).map((t) => (
                     <span key={t.id} className="h-8 w-10">

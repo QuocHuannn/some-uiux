@@ -256,7 +256,7 @@ export function RecipesTemplate({ kitchen: k = KITCHEN, recipes: given = RECIPES
 
   const card = (m: Match, dim?: boolean) => (
     <li key={m.recipe.id} className="min-w-0">
-      <button type="button" onClick={() => show(m.recipe.id)} className={cn("group block w-full cursor-pointer rounded-[16px] text-start", focusRing)}>
+      <button type="button" onClick={() => show(m.recipe.id)} className={cn("group block w-full cursor-pointer rounded-[min(16px,calc(var(--radius,1rem)*99))] text-start", focusRing)}>
         <PanPicture recipe={m.recipe} people={Math.min(w.people, m.recipe.most)} className={cn("transition-transform duration-(--su-dur-slow) group-hover:-translate-y-1 motion-reduce:transition-none", dim && "opacity-55 saturate-50")} />
         <span className={cn(DISPLAY, "mt-3 block text-[19px] leading-tight text-balance")}>{m.recipe.name}</span>
         <span className="mt-1.5 block text-[15px] leading-snug text-muted-foreground">

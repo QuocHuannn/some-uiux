@@ -296,7 +296,7 @@ export function AnswerSent({ wedding: w, household: h, reply: r, open, until, fr
             </Button>
           )}
           {!open && (
-            <a href={w.contact.phoneHref} className={cn("inline-flex h-9 items-center rounded-[10px] px-3 text-sm font-medium underline underline-offset-4 pointer-coarse:h-11", focusRing)}>
+            <a href={w.contact.phoneHref} className={cn("inline-flex h-9 items-center rounded-[min(10px,calc(var(--radius,1rem)*99))] px-3 text-sm font-medium underline underline-offset-4 pointer-coarse:h-11", focusRing)}>
               Ring {w.contact.phone}
             </a>
           )}

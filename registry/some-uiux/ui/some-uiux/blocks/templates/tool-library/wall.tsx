@@ -47,7 +47,7 @@ export function Wall({ library: lib, shelf, ready, day, lit, bag, own, onOpen }:
               data-thing={t.id}
               onClick={() => onOpen(t)}
               aria-label={`${t.name}${ready ? `, ${here ? "on the hook" : state.toLowerCase()}` : ""}`}
-              className="group relative flex size-full cursor-pointer flex-col items-center rounded-[6px] outline-offset-4 focus-visible:outline-3 focus-visible:outline-(--ring)"
+              className="group relative flex size-full cursor-pointer flex-col items-center rounded-[min(6px,calc(var(--radius,1rem)*99))] outline-offset-4 focus-visible:outline-3 focus-visible:outline-(--ring)"
             >
               <span aria-hidden="true" className="absolute top-0 left-1/2 z-1 h-2.5 w-2 -translate-x-1/2 rounded-b-full bg-(--hook) shadow-[0_2px_2px_rgb(0_0_0/0.35)]" />
               <span style={{ aspectRatio: `${box[0]} / ${box[1]}` }} className={cn("relative block min-h-0 w-full shrink transition-opacity duration-300 motion-reduce:transition-none", faded && "opacity-15")}>

@@ -329,7 +329,7 @@ export function CharityTemplate({ charity: c = CHARITY, onGive, onMonthly, getSh
                 What it costs
               </a>
             </div>
-            <a href="#help" className={cn("rounded-[4px] bg-(--yard-ink) px-3 py-1.5 font-semibold text-(--yard)", focusRing)}>
+            <a href="#help" className={cn("rounded-[min(4px,calc(var(--radius,1rem)*99))] bg-(--yard-ink) px-3 py-1.5 font-semibold text-(--yard)", focusRing)}>
               {c.help.title}
             </a>
           </nav>
@@ -440,7 +440,7 @@ export function CharityTemplate({ charity: c = CHARITY, onGive, onMonthly, getSh
                         type="button"
                         aria-pressed={amount === o.amount}
                         onClick={() => setAmount(o.amount)}
-                        className={cn("h-12 cursor-pointer rounded-[6px] text-[16px] font-semibold tabular-nums transition-colors duration-(--su-dur-fast)", amount === o.amount ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-[color-mix(in_srgb,var(--muted)_80%,var(--foreground))]", focusRing)}
+                        className={cn("h-12 cursor-pointer rounded-[min(6px,calc(var(--radius,1rem)*99))] text-[16px] font-semibold tabular-nums transition-colors duration-(--su-dur-fast)", amount === o.amount ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-[color-mix(in_srgb,var(--muted)_80%,var(--foreground))]", focusRing)}
                       >
                         {money(o.amount)}
                       </button>

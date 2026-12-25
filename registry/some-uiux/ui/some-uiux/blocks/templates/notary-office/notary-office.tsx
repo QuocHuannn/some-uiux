@@ -587,7 +587,7 @@ export function NotaryOfficeTemplate({ office = OFFICE, getDiary, onBook, onMove
               <div className="mt-6">
                 {!now || diary.status === "loading" ? (
                   <div role="status" aria-label="Reading the diary" className="grid gap-x-14 gap-y-8 @min-[48rem]/desk:grid-cols-[20rem_minmax(0,1fr)]">
-                    <Skeleton className="h-80 w-full max-w-80 rounded-[6px]" />
+                    <Skeleton className="h-80 w-full max-w-80 rounded-[min(6px,calc(var(--radius,1rem)*99))]" />
                     <div className="grid content-start gap-3">
                       <Skeleton className="h-6 w-56 rounded-[4px]" />
                       <Skeleton className="h-28 w-full max-w-md rounded-[4px]" />

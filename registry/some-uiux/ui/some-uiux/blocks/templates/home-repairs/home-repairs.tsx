@@ -407,7 +407,7 @@ export function HomeRepairsTemplate({ crew: c = CREW, getDiary, onBook, onMove, 
                 Who comes
               </a>
             </div>
-            <a href="#urgent" className={cn("rounded-[4px] bg-(--alarm) px-3 py-2 font-semibold text-(--alarm-ink)", focusRing)}>
+            <a href="#urgent" className={cn("rounded-[min(4px,calc(var(--radius,1rem)*99))] bg-(--alarm) px-3 py-2 font-semibold text-(--alarm-ink)", focusRing)}>
               {c.urgentTitle}
             </a>
           </nav>
@@ -481,7 +481,7 @@ export function HomeRepairsTemplate({ crew: c = CREW, getDiary, onBook, onMove, 
                   {c.urgent[0]!.steps[0]} {who?.who === "nobody" ? `We’re asleep${who.next ? ` and pick up again ${whenText(who.next, c, now!)}` : ""}, so follow all the steps until then.` : "Then ring us."}
                 </p>
                 <p className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3">
-                  <a href={c.contact.href} className={cn("rounded-[6px] bg-(--band-ink) px-4 py-2.5 font-semibold text-(--band)", focusRing)}>
+                  <a href={c.contact.href} className={cn("rounded-[min(6px,calc(var(--radius,1rem)*99))] bg-(--band-ink) px-4 py-2.5 font-semibold text-(--band)", focusRing)}>
                     Ring {c.contact.phone}
                   </a>
                   <a href="#urgent" className={cn("rounded-sm underline underline-offset-4", focusRing)}>
@@ -660,7 +660,7 @@ export function HomeRepairsTemplate({ crew: c = CREW, getDiary, onBook, onMove, 
                 </h2>
                 {phoneLine && <p className="mt-3 max-w-[60ch] text-[17px] leading-relaxed">{phoneLine}</p>}
               </div>
-              <a href={c.contact.href} className={cn(DISPLAY, "rounded-[6px] bg-(--urgent-ink) px-5 py-3 text-[22px] whitespace-nowrap text-(--urgent)", focusRing)}>
+              <a href={c.contact.href} className={cn(DISPLAY, "rounded-[min(6px,calc(var(--radius,1rem)*99))] bg-(--urgent-ink) px-5 py-3 text-[22px] whitespace-nowrap text-(--urgent)", focusRing)}>
                 {c.contact.phone}
               </a>
             </div>
@@ -675,7 +675,7 @@ export function HomeRepairsTemplate({ crew: c = CREW, getDiary, onBook, onMove, 
                   </ol>
                   {u.call && (
                     <p className="mt-4 text-[15px] leading-relaxed">
-                      <a href={u.call.href} className={cn("inline-block rounded-[6px] border-2 border-current px-3.5 py-2 text-[17px] font-semibold", focusRing)}>
+                      <a href={u.call.href} className={cn("inline-block rounded-[min(6px,calc(var(--radius,1rem)*99))] border-2 border-current px-3.5 py-2 text-[17px] font-semibold", focusRing)}>
                         {u.call.phone}
                       </a>
                       <span className="mt-2 block">

@@ -190,12 +190,12 @@ export function LetterLock({ word }: { word: string }) {
                 })}
               </div>
               <div className="mt-2 grid grid-cols-2 gap-1">
-                <button type="button" tabIndex={-1} aria-label={`Ring ${i + 1}, next letter`} onClick={() => turn(i, 1)} className="grid h-10 cursor-pointer place-items-center rounded-[5px] bg-muted hover:bg-[color-mix(in_srgb,var(--muted)_85%,var(--foreground))]">
+                <button type="button" tabIndex={-1} aria-label={`Ring ${i + 1}, next letter`} onClick={() => turn(i, 1)} className="grid h-10 cursor-pointer place-items-center rounded-[min(5px,calc(var(--radius,1rem)*99))] bg-muted hover:bg-[color-mix(in_srgb,var(--muted)_85%,var(--foreground))]">
                   <svg viewBox="0 0 12 12" aria-hidden="true" className="size-3">
                     <path d="M2 8l4-4 4 4" fill="none" stroke="currentColor" strokeWidth="1.8" />
                   </svg>
                 </button>
-                <button type="button" tabIndex={-1} aria-label={`Ring ${i + 1}, letter before`} onClick={() => turn(i, -1)} className="grid h-10 cursor-pointer place-items-center rounded-[5px] bg-muted hover:bg-[color-mix(in_srgb,var(--muted)_85%,var(--foreground))]">
+                <button type="button" tabIndex={-1} aria-label={`Ring ${i + 1}, letter before`} onClick={() => turn(i, -1)} className="grid h-10 cursor-pointer place-items-center rounded-[min(5px,calc(var(--radius,1rem)*99))] bg-muted hover:bg-[color-mix(in_srgb,var(--muted)_85%,var(--foreground))]">
                   <svg viewBox="0 0 12 12" aria-hidden="true" className="size-3">
                     <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" />
                   </svg>

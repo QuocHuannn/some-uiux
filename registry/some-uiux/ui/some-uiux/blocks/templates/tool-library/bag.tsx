@@ -135,7 +135,7 @@ export function Bag({ library: lib, shelf, held, loans, now, things, days, day, 
                       {until ? t.carry : next ? `Out on ${dayText(day, lib.locale)}. Free from ${dayText(next, lib.locale)}.` : `Out on ${dayText(day, lib.locale)}, and asked for after that.`}
                     </span>
                   </span>
-                  <button type="button" onClick={() => onRemove(t.id)} aria-label={`Take the ${t.name.toLowerCase()} out of the bag`} className="grid size-9 flex-none cursor-pointer place-items-center rounded-[8px] text-muted-foreground outline-offset-1 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11">
+                  <button type="button" onClick={() => onRemove(t.id)} aria-label={`Take the ${t.name.toLowerCase()} out of the bag`} className="grid size-9 flex-none cursor-pointer place-items-center rounded-[min(8px,calc(var(--radius,1rem)*99))] text-muted-foreground outline-offset-1 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11">
                     <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4">
                       <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                     </svg>

@@ -65,7 +65,7 @@ export function ThingDialog({ library: lib, shelf, ready, thing: t, open, days, 
         )
       }
     >
-      <div className={cn("relative h-44 rounded-[8px] bg-(--wall) p-5", PEGS)}>
+      <div className={cn("relative h-44 rounded-[min(8px,calc(var(--radius,1rem)*99))] bg-(--wall) p-5", PEGS)}>
         <span className="block h-full drop-shadow-[2px_6px_4px_rgb(0_0_0/0.28)]">
           <ThingArt art={t.art} out={ready && !until} />
         </span>
@@ -90,7 +90,7 @@ export function ThingDialog({ library: lib, shelf, ready, thing: t, open, days, 
           {shown.map((d) => {
             const free = ready && latestReturn(shelf, t, d) !== null;
             return (
-              <label key={d} className={cn("relative cursor-pointer rounded-[6px] border-2 px-3 py-2 text-[14px] leading-tight has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring", free ? "border-border has-checked:border-foreground has-checked:bg-muted" : "border-dashed border-(--shadow)/70 has-checked:border-solid has-checked:border-(--shadow)")}>
+              <label key={d} className={cn("relative cursor-pointer rounded-[min(6px,calc(var(--radius,1rem)*99))] border-2 px-3 py-2 text-[14px] leading-tight has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring", free ? "border-border has-checked:border-foreground has-checked:bg-muted" : "border-dashed border-(--shadow)/70 has-checked:border-solid has-checked:border-(--shadow)")}>
                 <input type="radio" name="su-ss-pick" value={d} checked={d === day} onChange={() => onDay(d)} className="absolute size-px opacity-0" />
                 <span className="block font-semibold">{dayText(d, lib.locale)}</span>
                 <span className={cn("block text-[13px]", free ? "text-muted-foreground" : "text-destructive")}>{!ready ? "…" : free ? "On the hook" : "Out"}</span>

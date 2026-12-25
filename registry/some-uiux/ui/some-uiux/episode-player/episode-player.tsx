@@ -101,7 +101,7 @@ const CrossGlyph = () => (
 );
 
 const iconBtn = cn("grid size-10 shrink-0 cursor-pointer place-items-center rounded-full text-foreground/80 transition-[background-color,color,scale] duration-(--su-dur-fast) hover:bg-muted hover:text-foreground active:scale-[.94] motion-reduce:transform-none pointer-coarse:size-11", focusRing);
-const rowBtn = cn("relative w-full cursor-pointer rounded-[10px] text-left transition-colors duration-(--su-dur-fast) hover:bg-muted/60 focus-visible:-outline-offset-2", focusRing);
+const rowBtn = cn("relative w-full cursor-pointer rounded-[min(10px,calc(var(--radius,1rem)*99))] text-left transition-colors duration-(--su-dur-fast) hover:bg-muted/60 focus-visible:-outline-offset-2", focusRing);
 
 export function EpisodePlayer({
   src = "",
@@ -480,7 +480,7 @@ function Track({ player, time, drag, setDrag, peaks, chapters, chapter, chapterE
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-full mb-2.5 flex">
             {/* Two springs share the free width, so the label stays over the pointer and inside the card. */}
             <span className="min-w-0" style={{ flex: `${pct(tip)} 0 0px` }} />
-            <span className="max-w-full shrink-0 truncate rounded-[8px] bg-foreground px-2 py-1 text-[12px] text-background tabular-nums">
+            <span className="max-w-full shrink-0 truncate rounded-[min(8px,calc(var(--radius,1rem)*99))] bg-foreground px-2 py-1 text-[12px] text-background tabular-nums">
               {clock(tip)}
               {tipChapter && ` · ${tipChapter.title}`}
             </span>

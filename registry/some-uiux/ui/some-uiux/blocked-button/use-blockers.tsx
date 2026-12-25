@@ -193,7 +193,7 @@ export function useBlockers<T extends HTMLElement = HTMLButtonElement>({ blocker
             data-state={closing ? "closed" : "open"}
             style={style}
             className={cn(
-              "pointer-events-none z-[70] block w-max max-w-64 rounded-[9px] bg-foreground px-2.5 py-1.5 text-[12.5px] leading-snug font-medium text-background",
+              "pointer-events-none z-[70] block w-max max-w-64 rounded-[min(9px,calc(var(--radius,1rem)*99))] bg-foreground px-2.5 py-1.5 text-[12.5px] leading-snug font-medium text-background",
               "shadow-[0_6px_20px_-8px_rgb(0_0_0/0.35)] forced-colors:outline-1 forced-colors:outline-solid forced-colors:outline-[CanvasText]",
               FLOAT_FADE,
             )}

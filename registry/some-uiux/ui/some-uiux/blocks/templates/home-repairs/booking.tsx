@@ -149,7 +149,7 @@ export function Diary({ crew: c, problem: p, minutes, drip, status, slots, now, 
       <div role="status" className="grid gap-3">
         <span className="text-[16px]">Reading the diary.</span>
         {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-16 rounded-[6px]" />
+          <Skeleton key={i} className="h-16 rounded-[min(6px,calc(var(--radius,1rem)*99))]" />
         ))}
       </div>
     );
@@ -196,7 +196,7 @@ export function Diary({ crew: c, problem: p, minutes, drip, status, slots, now, 
                     aria-pressed={on}
                     onClick={() => onPick(s)}
                     className={cn(
-                      "flex h-full min-h-16 w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-start transition-colors duration-(--su-dur-fast)",
+                      "flex h-full min-h-16 w-full items-center gap-2.5 rounded-[min(6px,calc(var(--radius,1rem)*99))] px-3 py-2 text-start transition-colors duration-(--su-dur-fast)",
                       st !== "open" ? "cursor-default bg-transparent text-muted-foreground" : on ? "cursor-pointer bg-foreground text-background" : "cursor-pointer bg-background shadow-[inset_0_0_0_1.5px_var(--line-strong)] hover:bg-muted",
                       focusRing,
                     )}
@@ -391,7 +391,7 @@ export function Booked({ crew: c, visit: v, problem: p, money, now, title, onMov
                 </Button>
               )}
               {!st.begun && (
-                <ConfirmPopover title="Cancel this visit?" description={st.fee ? `It’s after ${c.cancel.until} the day before, so it costs ${money(st.fee)}: ${c.cancel.why}.` : "It costs nothing, and somebody else gets the time."} confirmLabel="Cancel it" cancelLabel="Keep it" pendingLabel="Cancelling" doneLabel="Cancelled" errorTitle="Still booked" resultDuration={400} onConfirm={onCancel} onDone={onCancelled} className="[&>button]:h-9 [&>button]:rounded-[10px] [&>button]:px-4.5 [&>button]:text-sm pointer-coarse:[&>button]:h-11">
+                <ConfirmPopover title="Cancel this visit?" description={st.fee ? `It’s after ${c.cancel.until} the day before, so it costs ${money(st.fee)}: ${c.cancel.why}.` : "It costs nothing, and somebody else gets the time."} confirmLabel="Cancel it" cancelLabel="Keep it" pendingLabel="Cancelling" doneLabel="Cancelled" errorTitle="Still booked" resultDuration={400} onConfirm={onCancel} onDone={onCancelled} className="[&>button]:h-9 [&>button]:rounded-[min(10px,calc(var(--radius,1rem)*99))] [&>button]:px-4.5 [&>button]:text-sm pointer-coarse:[&>button]:h-11">
                   Cancel
                 </ConfirmPopover>
               )}

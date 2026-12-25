@@ -341,7 +341,7 @@ export function OrgChart({ root, label, defaultDepth = 2, teamColors, selected: 
           {...(list ? undefined : handlers)}
           onPointerDownCapture={list ? undefined : grab}
           onWheelCapture={list ? undefined : grab}
-          className={cn("absolute inset-0", list ? "overflow-y-auto overscroll-contain" : cn("touch-none overflow-clip rounded-b-[15px] bg-muted/30 select-none", panning ? "cursor-grabbing" : "cursor-grab"), !size.w && "invisible")}
+          className={cn("absolute inset-0", list ? "overflow-y-auto overscroll-contain" : cn("touch-none overflow-clip rounded-b-[min(15px,calc(var(--radius,1rem)*99))] bg-muted/30 select-none", panning ? "cursor-grabbing" : "cursor-grab"), !size.w && "invisible")}
         >
           {list ? (
             <div role="tree" aria-label={label} onKeyDown={onTreeKey} className={cn("p-2", picked && "pb-72")}>
@@ -379,7 +379,7 @@ export function OrgChart({ root, label, defaultDepth = 2, teamColors, selected: 
             <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-end gap-3">
               <ZoomControls view={cam} onZoom={(k) => moveTo(zoomAt(cam, k, size.w / 2, size.h / 2))} onFit={() => moveTo(fit())} className="pointer-events-auto" />
               {hues.size > 1 && (
-                <ul aria-label="Teams" className="flex min-w-0 flex-wrap gap-x-3 gap-y-1 rounded-[10px] border bg-card/95 px-2.5 py-1.5 text-[12px] text-muted-foreground shadow-sm">
+                <ul aria-label="Teams" className="flex min-w-0 flex-wrap gap-x-3 gap-y-1 rounded-[min(10px,calc(var(--radius,1rem)*99))] border bg-card/95 px-2.5 py-1.5 text-[12px] text-muted-foreground shadow-sm">
                   {[...hues].map(([team, hue]) => (
                     <li key={team} className="flex items-center gap-1.5">
                       <span aria-hidden="true" className="size-2 rounded-full" style={{ background: hue }} />
@@ -542,7 +542,7 @@ function Overview({ spots, bounds, cam, size, onMove }: { spots: ReadonlyMap<str
     onMove((e.clientX - r.left) / k, (e.clientY - r.top) / k);
   };
   return (
-    <div aria-hidden="true" className="pointer-events-auto ml-auto hidden shrink-0 overflow-hidden rounded-[10px] border bg-card/95 p-2 shadow-sm md:block">
+    <div aria-hidden="true" className="pointer-events-auto ml-auto hidden shrink-0 overflow-hidden rounded-[min(10px,calc(var(--radius,1rem)*99))] border bg-card/95 p-2 shadow-sm md:block">
       <svg
         width={bounds.w * k}
         height={bounds.h * k}

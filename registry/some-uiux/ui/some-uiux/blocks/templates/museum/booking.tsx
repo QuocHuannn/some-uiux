@@ -240,7 +240,7 @@ export function Ticket({ museum: m, visit: v, now, money, title, onMove, onCance
           <CutKey museum={m} visit={v} />
         </div>
       </div>
-      <div className="min-w-0 rounded-[6px] bg-background p-6 text-foreground [--ring:var(--primary)] @min-[44rem]/ward:p-8">
+      <div className="min-w-0 rounded-[min(6px,calc(var(--radius,1rem)*99))] bg-background p-6 text-foreground [--ring:var(--primary)] @min-[44rem]/ward:p-8">
         <Sums
           rows={[
             { label: "Booking", value: <span className="font-semibold select-all">{v.reference}</span> },
@@ -286,7 +286,7 @@ export function Ticket({ museum: m, visit: v, now, money, title, onMove, onCance
               resultDuration={500}
               onConfirm={onCancel}
               onDone={onCancelled}
-              className="[&>button]:h-9 [&>button]:rounded-[10px] [&>button]:px-4.5 [&>button]:text-sm pointer-coarse:[&>button]:h-11"
+              className="[&>button]:h-9 [&>button]:rounded-[min(10px,calc(var(--radius,1rem)*99))] [&>button]:px-4.5 [&>button]:text-sm pointer-coarse:[&>button]:h-11"
             >
               Cancel
             </ConfirmPopover>

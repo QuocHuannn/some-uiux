@@ -204,7 +204,7 @@ export function Rota({ charity: c, status, shifts, now, mine, onRetry, onSignup,
                           setSaid("The place is free again.");
                           focus(`[data-shift="${s.id}"] [data-take]`);
                         }}
-                        className="[&>button]:h-9 [&>button]:rounded-[10px] [&>button]:px-4.5 [&>button]:text-sm pointer-coarse:[&>button]:h-11"
+                        className="[&>button]:h-9 [&>button]:rounded-[min(10px,calc(var(--radius,1rem)*99))] [&>button]:px-4.5 [&>button]:text-sm pointer-coarse:[&>button]:h-11"
                       >
                         Give it back
                       </ConfirmPopover>
@@ -278,7 +278,7 @@ function SignupForm({ charity: c, shift: s, mine, me, onMe, onSubmit }: { charit
   };
 
   return (
-    <form ref={form} noValidate onSubmit={submit} aria-label="Take a place" className="mt-6 grid gap-x-10 gap-y-6 rounded-[4px] bg-card p-5 @min-[44rem]/line:grid-cols-2 @min-[44rem]/line:p-7 @min-[60rem]/line:ms-[19.5rem]">
+    <form ref={form} noValidate onSubmit={submit} aria-label="Take a place" className="mt-6 grid gap-x-10 gap-y-6 rounded-[min(4px,calc(var(--radius,1rem)*99))] bg-card p-5 @min-[44rem]/line:grid-cols-2 @min-[44rem]/line:p-7 @min-[60rem]/line:ms-[19.5rem]">
       <div className="min-w-0">
         <RadioGroup legend="What would you like to do?" value={role?.id ?? ""} onValueChange={setRole} options={c.shifts.roles.map((r) => ({ value: r.id, label: `${r.name} (${freeIn(s, r.id) ? `${freeIn(s, r.id)} free` : "full"})`, description: r.line, disabled: !freeIn(s, r.id) }))} />
         {tried && errors.role && free > 0 && <p className="mt-2 text-[13.500px] font-medium text-(--alarm)">{errors.role}</p>}

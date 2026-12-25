@@ -149,7 +149,7 @@ export function CookMode({ kitchen: k, recipe: r, cooking: c, now, units, alarm,
         <Button variant="secondary" size="lg" onClick={onLeave}>
           Other recipes
         </Button>
-        <span className="rounded-[9px] bg-background">
+        <span className="rounded-[min(9px,calc(var(--radius,1rem)*99))] bg-background">
         <ConfirmPopover align="end" title="Stop cooking this?" description={c.timers.length ? "The timers stop too, and nothing will ring." : "You’ll have to begin again at the first step."} confirmLabel="Stop cooking" cancelLabel="Go on" pendingLabel="Stopping" doneLabel="Stopped" resultDuration={0} onConfirm={() => undefined} onDone={() => onEnd(false)}>
           Stop
         </ConfirmPopover>
@@ -176,7 +176,7 @@ export function CookMode({ kitchen: k, recipe: r, cooking: c, now, units, alarm,
               const over = t.ends <= now;
               const ago = Math.floor((now - t.ends) / 60000);
               return (
-                <li key={t.id} data-timer={t.id} className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[14px] py-2 ps-4 pe-2", over ? "bg-(--alarm) text-(--alarm-ink) [--ring:var(--alarm-ink)]" : "bg-background text-foreground")}>
+                <li key={t.id} data-timer={t.id} className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[min(14px,calc(var(--radius,1rem)*99))] py-2 ps-4 pe-2", over ? "bg-(--alarm) text-(--alarm-ink) [--ring:var(--alarm-ink)]" : "bg-background text-foreground")}>
                   <span className={cn(DISPLAY, "w-[4.6ch] text-[26px] leading-none tabular-nums")}>{over ? "Done" : clockText((t.ends - now) / 1000)}</span>
                   <span className="min-w-0 flex-1 text-[15px] leading-snug">
                     {t.label}
@@ -184,10 +184,10 @@ export function CookMode({ kitchen: k, recipe: r, cooking: c, now, units, alarm,
                     {over && ago > 0 && `, ${minutesText(ago)} ago`}
                   </span>
                   <span className="flex gap-1.5">
-                    <button type="button" onClick={() => more(t.id)} aria-label={`One more minute for ${t.label}`} className={cn("h-11 cursor-pointer rounded-[10px] px-3 text-[15px] font-semibold", over ? "bg-(--alarm-ink)/15 hover:bg-(--alarm-ink)/25" : "bg-muted hover:bg-accent", focusRing)}>
+                    <button type="button" onClick={() => more(t.id)} aria-label={`One more minute for ${t.label}`} className={cn("h-11 cursor-pointer rounded-[min(10px,calc(var(--radius,1rem)*99))] px-3 text-[15px] font-semibold", over ? "bg-(--alarm-ink)/15 hover:bg-(--alarm-ink)/25" : "bg-muted hover:bg-accent", focusRing)}>
                       +1 min
                     </button>
-                    <button type="button" onClick={() => stop(t.id)} aria-label={`${over ? "Turn off" : "Stop"} the timer for ${t.label}`} className={cn("h-11 cursor-pointer rounded-[10px] px-3 text-[15px] font-semibold", over ? "bg-(--alarm-ink) text-(--alarm)" : "bg-muted hover:bg-accent", focusRing)}>
+                    <button type="button" onClick={() => stop(t.id)} aria-label={`${over ? "Turn off" : "Stop"} the timer for ${t.label}`} className={cn("h-11 cursor-pointer rounded-[min(10px,calc(var(--radius,1rem)*99))] px-3 text-[15px] font-semibold", over ? "bg-(--alarm-ink) text-(--alarm)" : "bg-muted hover:bg-accent", focusRing)}>
                       {over ? "OK" : "Stop"}
                     </button>
                   </span>
@@ -230,7 +230,7 @@ export function CookMode({ kitchen: k, recipe: r, cooking: c, now, units, alarm,
           )}
           {unset && <p className="mt-4 text-[16px] leading-relaxed">You didn’t time “{unset.label.toLowerCase()}”. Check that it’s done first.</p>}
           {s.timer && !running && (
-            <button type="button" onClick={() => start(s)} className={cn(DISPLAY, "mt-5 h-16 w-full cursor-pointer rounded-[16px] bg-(--timer) px-5 text-[19px] text-(--timer-ink) transition-transform active:scale-[.985] motion-reduce:transition-none @min-[44rem]/rings:w-auto", focusRing)}>
+            <button type="button" onClick={() => start(s)} className={cn(DISPLAY, "mt-5 h-16 w-full cursor-pointer rounded-[min(16px,calc(var(--radius,1rem)*99))] bg-(--timer) px-5 text-[19px] text-(--timer-ink) transition-transform active:scale-[.985] motion-reduce:transition-none @min-[44rem]/rings:w-auto", focusRing)}>
               {runs > 0 && runs < batches ? `Batch ${runs + 1} of ${batches}: ${s.timer.minutes} min` : `${runs ? "Start again" : "Start"} ${s.timer.minutes} min`}
             </button>
           )}
@@ -239,10 +239,10 @@ export function CookMode({ kitchen: k, recipe: r, cooking: c, now, units, alarm,
 
       <div className="sticky bottom-0 z-10 border-t border-(--well-edge) bg-(--hob)">
         <div className="mx-auto grid w-full max-w-[84rem] grid-cols-[1fr_2fr] gap-3 px-4 py-3 @min-[44rem]/rings:px-10">
-          <button type="button" onClick={() => go(at - 1)} aria-disabled={at === 0} className={cn("h-[4.5rem] cursor-pointer rounded-[16px] border-2 border-(--hob-ink) text-[18px] font-semibold aria-disabled:cursor-default aria-disabled:opacity-45", focusRing)}>
+          <button type="button" onClick={() => go(at - 1)} aria-disabled={at === 0} className={cn("h-[4.5rem] cursor-pointer rounded-[min(16px,calc(var(--radius,1rem)*99))] border-2 border-(--hob-ink) text-[18px] font-semibold aria-disabled:cursor-default aria-disabled:opacity-45", focusRing)}>
             Back
           </button>
-          <button type="button" onClick={() => (last ? onEnd(true) : go(at + 1))} className={cn(DISPLAY, "h-[4.5rem] cursor-pointer rounded-[16px] bg-(--hob-ink) text-[21px] text-(--hob)", focusRing)}>
+          <button type="button" onClick={() => (last ? onEnd(true) : go(at + 1))} className={cn(DISPLAY, "h-[4.5rem] cursor-pointer rounded-[min(16px,calc(var(--radius,1rem)*99))] bg-(--hob-ink) text-[21px] text-(--hob)", focusRing)}>
             {last ? "Dinner’s ready" : "Next"}
           </button>
         </div>

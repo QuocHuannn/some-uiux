@@ -210,7 +210,7 @@ export function BookedVisit({ practice: p, words: w, visit: v, reference, price,
             resultDuration={500}
             onConfirm={onCancel}
             onDone={onCancelled}
-            className="[&>button]:h-9 [&>button]:rounded-[10px] [&>button]:px-4.5 [&>button]:text-sm pointer-coarse:[&>button]:h-11"
+            className="[&>button]:h-9 [&>button]:rounded-[min(10px,calc(var(--radius,1rem)*99))] [&>button]:px-4.5 [&>button]:text-sm pointer-coarse:[&>button]:h-11"
           >
             {w.cancel}
           </ConfirmPopover>

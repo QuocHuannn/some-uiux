@@ -242,7 +242,7 @@ export function CommandAnswer({ state, listId, optId }: { state: AskState; listI
                   <span className="max-w-[45%] flex-none truncate text-[12px] text-muted-foreground">{s.site}</span>
                 </>
               );
-              const row = "flex min-h-7 items-center gap-2.5 rounded-[8px] px-1.5 text-[13px]";
+              const row = "flex min-h-7 items-center gap-2.5 rounded-[min(8px,calc(var(--radius,1rem)*99))] px-1.5 text-[13px]";
               return (
                 <li key={i}>
                   {href ? (
@@ -279,7 +279,7 @@ export function CommandAnswer({ state, listId, optId }: { state: AskState; listI
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => run(i)}
                   className={cn(
-                    "flex min-h-9 items-center gap-2.5 rounded-[8px] px-1.5 py-1.5 text-[13.5px] select-none",
+                    "flex min-h-9 items-center gap-2.5 rounded-[min(8px,calc(var(--radius,1rem)*99))] px-1.5 py-1.5 text-[13.5px] select-none",
                     s?.status === "done" || s?.status === "running" ? "cursor-default" : "cursor-pointer",
                     i === active && "bg-[color-mix(in_srgb,var(--foreground)_7%,transparent)] forced-colors:outline forced-colors:outline-1",
                   )}

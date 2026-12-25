@@ -420,7 +420,7 @@ export function MonthlyGift({ charity: c, money, gift: m, title, onAmount, onSki
               onStopped();
               focusAfter(() => title.current);
             }}
-            className="[&>button]:h-9 [&>button]:rounded-[10px] [&>button]:px-4.5 [&>button]:text-sm pointer-coarse:[&>button]:h-11"
+            className="[&>button]:h-9 [&>button]:rounded-[min(10px,calc(var(--radius,1rem)*99))] [&>button]:px-4.5 [&>button]:text-sm pointer-coarse:[&>button]:h-11"
           >
             Stop it
           </ConfirmPopover>

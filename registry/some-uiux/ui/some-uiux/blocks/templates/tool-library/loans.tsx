@@ -227,7 +227,7 @@ function Slip({ library: lib, loan: l, shelf, ready, now, money, late: owing, ti
             resultDuration={400}
             onConfirm={() => onDrop(l)}
             onDone={() => onDropped(l)}
-            className="[&>button]:h-9 [&>button]:rounded-[10px] [&>button]:px-4.5 [&>button]:text-sm pointer-coarse:[&>button]:h-11"
+            className="[&>button]:h-9 [&>button]:rounded-[min(10px,calc(var(--radius,1rem)*99))] [&>button]:px-4.5 [&>button]:text-sm pointer-coarse:[&>button]:h-11"
           >
             I don’t need it
           </ConfirmPopover>

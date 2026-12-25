@@ -77,7 +77,7 @@ export function Cabinet({ museum: m, days, places, now, value, onValueChange }: 
             onClick={() => o && onValueChange(day, true)}
             onKeyDown={(e) => onKeyDown(e, day)}
             aria-label={`${day === today ? "Today, " : ""}${dayText(day, m.locale)}. ${!o ? `Shut${holiday ? `, ${holiday.name}` : ""}` : `Open ${clock(o.from)} to ${clock(o.to)}${holiday ? `, ${holiday.name}` : ""}${free ? ", free for everybody" : ""}${over ? ", over for today" : left === undefined ? "" : left ? `, ${left} places left` : ", full"}`}`}
-            className={cn("group relative flex min-w-0 flex-col rounded-[8px] pb-2 text-center outline-offset-0!", o ? "cursor-pointer" : "cursor-not-allowed", focusRing)}
+            className={cn("group relative flex min-w-0 flex-col rounded-[min(8px,calc(var(--radius,1rem)*99))] pb-2 text-center outline-offset-0!", o ? "cursor-pointer" : "cursor-not-allowed", focusRing)}
           >
             <span className={cn("mx-auto grid w-full max-w-[4.5rem] justify-items-center rounded-[5px] px-0.5 py-1.5 text-[12px] leading-none transition-colors duration-(--su-dur-fast)", on ? "bg-(--tag) text-(--tag-ink)" : "text-(--wall-ink) group-hover:bg-(--wall-shadow)", !o && "opacity-75 group-hover:bg-transparent")}>
               <span>{day === today ? "Today" : dayText(day, m.locale, { weekday: "short" })}</span>

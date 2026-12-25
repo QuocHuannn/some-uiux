@@ -107,12 +107,12 @@ export function RecipePage({ kitchen: k, recipe: r, people, onPeople, units, onU
                   Start cooking
                 </ConfirmPopover>
               ) : (
-              <button ref={start} type="button" disabled={over && !cooking} onClick={onCook} className={cn(DISPLAY, "h-14 cursor-pointer rounded-[14px] bg-(--hob-ink) px-7 text-[18px] text-(--hob) disabled:cursor-default disabled:opacity-45", focusRing)}>
+              <button ref={start} type="button" disabled={over && !cooking} onClick={onCook} className={cn(DISPLAY, "h-14 cursor-pointer rounded-[min(14px,calc(var(--radius,1rem)*99))] bg-(--hob-ink) px-7 text-[18px] text-(--hob) disabled:cursor-default disabled:opacity-45", focusRing)}>
                 {cooking ? "Back to cooking" : "Start cooking"}
               </button>
               )}
               {over && (
-                <Button size="lg" variant="secondary" className="h-14 rounded-[14px] px-6" onClick={() => {
+                <Button size="lg" variant="secondary" className="h-14 rounded-[min(14px,calc(var(--radius,1rem)*99))] px-6" onClick={() => {
                   onPeople(r.most);
                   focusSoon(() => start.current);
                 }}>

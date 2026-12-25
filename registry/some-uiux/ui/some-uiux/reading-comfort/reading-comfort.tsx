@@ -176,7 +176,7 @@ const CSS = `
 :where([data-su-read]) :where(li)::marker { color: var(--muted-foreground); }
 :where([data-su-read]) :where(blockquote) { border-inline-start: 2px solid var(--border); padding-inline-start: 1.1em; color: var(--muted-foreground); }
 :where([data-su-read]) :where(a) { text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
-:where([data-su-read]) :where(img) { max-inline-size: 100%; block-size: auto; border-radius: 10px; }
+:where([data-su-read]) :where(img) { max-inline-size: 100%; block-size: auto; border-radius: min(10px, calc(var(--radius, 1rem) * 99)); }
 :where([data-su-read]) :where(figcaption) { font-size: 0.82em; line-height: 1.45; color: var(--muted-foreground); margin-block-start: 0.6em; }
 `;
 
@@ -322,7 +322,7 @@ function PaperChoice({ paper, label, name, checked, onPick }: { paper: ReadingPa
       <span
         aria-hidden="true"
         style={colors}
-        className="grid h-9 w-full place-items-center rounded-[9px] text-[15px] font-medium shadow-[inset_0_0_0_1px_color-mix(in_srgb,currentColor_18%,transparent)] transition-shadow peer-checked:shadow-[0_0_0_1.5px_var(--popover),0_0_0_3.5px_var(--foreground)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ring peer-focus-visible:outline-solid"
+        className="grid h-9 w-full place-items-center rounded-[min(9px,calc(var(--radius,1rem)*99))] text-[15px] font-medium shadow-[inset_0_0_0_1px_color-mix(in_srgb,currentColor_18%,transparent)] transition-shadow peer-checked:shadow-[0_0_0_1.5px_var(--popover),0_0_0_3.5px_var(--foreground)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ring peer-focus-visible:outline-solid"
       >
         Aa
       </span>

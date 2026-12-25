@@ -287,7 +287,7 @@ export function BookedWalk({ operator: o, walk: w, booking: b, today, legs, titl
             resultDuration={500}
             onConfirm={onCancel}
             onDone={onCancelled}
-            className="[&>button]:h-9 [&>button]:rounded-[10px] [&>button]:px-4.5 [&>button]:text-sm pointer-coarse:[&>button]:h-11"
+            className="[&>button]:h-9 [&>button]:rounded-[min(10px,calc(var(--radius,1rem)*99))] [&>button]:px-4.5 [&>button]:text-sm pointer-coarse:[&>button]:h-11"
           >
             Cancel the booking
           </ConfirmPopover>

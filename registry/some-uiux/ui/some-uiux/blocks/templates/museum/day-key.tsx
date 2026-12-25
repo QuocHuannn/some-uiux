@@ -189,7 +189,7 @@ export function DayKey({ museum: m, places, party, now, value, own, onValueChang
                   onClick={() => state === "open" && onValueChange(s.time)}
                   onKeyDown={(e) => onKeyDown(e, i)}
                   className={cn(
-                    "group relative z-10 row-start-(--col) grid h-11 @min-[60rem]/ward:col-start-(--col) @min-[60rem]/ward:row-start-1 grid-cols-[3.75rem_1fr_5rem] items-center gap-1.5 rounded-[6px] text-start text-[14px] tabular-nums @min-[60rem]/ward:block @min-[60rem]/ward:h-52 @min-[60rem]/ward:pt-[10.5rem] @min-[60rem]/ward:text-center",
+                    "group relative z-10 row-start-(--col) grid h-11 @min-[60rem]/ward:col-start-(--col) @min-[60rem]/ward:row-start-1 grid-cols-[3.75rem_1fr_5rem] items-center gap-1.5 rounded-[min(6px,calc(var(--radius,1rem)*99))] text-start text-[14px] tabular-nums @min-[60rem]/ward:block @min-[60rem]/ward:h-52 @min-[60rem]/ward:pt-[10.5rem] @min-[60rem]/ward:text-center",
                     state === "open" ? "cursor-pointer hover:bg-[color-mix(in_srgb,var(--foreground)_7%,transparent)]" : "cursor-not-allowed",
                     focusRing,
                   )}

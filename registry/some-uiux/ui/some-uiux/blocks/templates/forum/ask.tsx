@@ -86,7 +86,7 @@ export function AskPage({ ctx, header, draft, kept, onDraft, onAsked }: { ctx: C
           <FormField label="What is it doing?" required error={errors.title} hint="This is the title. What it does, not what you think it is.">
             <Input size="lg" name="title" autoComplete="off" value={draft.title} onChange={(e) => set({ title: e.target.value })} />
           </FormField>
-          <section aria-label="Asked before" className="h-fit overflow-hidden rounded-[12px] bg-(--wall) text-(--wall-ink) @min-[60rem]/forum:col-start-2 @min-[60rem]/forum:row-span-2 @min-[60rem]/forum:row-start-1">
+          <section aria-label="Asked before" className="h-fit overflow-hidden rounded-[min(12px,calc(var(--radius,1rem)*99))] bg-(--wall) text-(--wall-ink) @min-[60rem]/forum:col-start-2 @min-[60rem]/forum:row-span-2 @min-[60rem]/forum:row-start-1">
             <Machine drawing={ctx.drawing} parts={forum.parts} counts={counts} lit={same.length ? [...counts.keys()] : []} className={cn("mx-3 mt-3", !same.length && "hidden @min-[60rem]/forum:block")} />
             <div className="px-4 pt-3 pb-4">
               <p role="status" className="text-[16px] leading-relaxed">

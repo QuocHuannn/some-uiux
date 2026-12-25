@@ -315,7 +315,7 @@ export function StayCard({ house: h, stay: s, now, money, title, onChange, onArr
           <CutPiece house={h} stay={s} />
         </div>
       </div>
-      <div className="min-w-0 rounded-[8px] bg-background p-6 text-foreground [--ring:var(--primary)] @min-[44rem]/cp:p-8">
+      <div className="min-w-0 rounded-[min(8px,calc(var(--radius,1rem)*99))] bg-background p-6 text-foreground [--ring:var(--primary)] @min-[44rem]/cp:p-8">
         <Sums
           rows={[
             { label: "Booking", value: <span className="font-semibold select-all">{s.reference}</span> },
@@ -363,7 +363,7 @@ export function StayCard({ house: h, stay: s, now, money, title, onChange, onArr
                     return onCancel();
                   }}
                   onDone={() => onCancelled(back.current)}
-                  className="[&>button]:h-9 [&>button]:rounded-[10px] [&>button]:px-4.5 [&>button]:text-sm pointer-coarse:[&>button]:h-11"
+                  className="[&>button]:h-9 [&>button]:rounded-[min(10px,calc(var(--radius,1rem)*99))] [&>button]:px-4.5 [&>button]:text-sm pointer-coarse:[&>button]:h-11"
                 >
                   Cancel
                 </ConfirmPopover>

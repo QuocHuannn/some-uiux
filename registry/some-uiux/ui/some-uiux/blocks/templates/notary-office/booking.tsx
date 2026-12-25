@@ -106,7 +106,7 @@ export function Diary({ office, act, plan, busy, now, by, had, day: picked, onDa
                         aria-label={s.state === "open" ? undefined : `${s.from}, ${s.state === "staff" ? `${office.staff?.name.split(" ")[0]} isn’t in` : "taken"}`}
                         onClick={() => onPick(s)}
                         className={cn(
-                          "h-11 w-full rounded-[4px] text-[16px] tabular-nums transition-colors duration-(--su-dur-fast)",
+                          "h-11 w-full rounded-[min(4px,calc(var(--radius,1rem)*99))] text-[16px] tabular-nums transition-colors duration-(--su-dur-fast)",
                           s.state !== "open" ? "text-muted-foreground line-through" : on ? "cursor-pointer bg-(--ink) font-semibold text-(--on-ink)" : "cursor-pointer font-medium shadow-[inset_0_0_0_1.5px_var(--input)] hover:bg-muted",
                           focusRing,
                         )}
@@ -222,7 +222,7 @@ export function Details({ office, act, plan, slot, total, names, onName, draft: 
         {lost && <Problem>{lost}</Problem>}
         {problem && !lost && <Problem>{problem}</Problem>}
         {/* One button for both, so the focus stays on it when the time goes while it is pressed. */}
-        <Button type={lost ? "button" : "submit"} size="lg" loading={busy} onClick={lost ? onDiary : undefined} className="mt-5 h-12! w-full rounded-[4px]!">
+        <Button type={lost ? "button" : "submit"} size="lg" loading={busy} onClick={lost ? onDiary : undefined} className="mt-5 h-12! w-full rounded-[min(4px,calc(var(--radius,1rem)*99))]!">
           {lost ? "Pick another time" : "Book this time"}
         </Button>
         <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">Nothing to pay now. Move or cancel it here for nothing until the visit starts.</p>
@@ -260,7 +260,7 @@ export function Booked({ office, act, plan, visit: v, total, missing, now, title
   const start = startOf(office, v.slot).getTime();
   const begun = now.getTime() >= start;
   const over = now.getTime() >= start + v.minutes * 60000;
-  const tidy = "[&>button]:h-9 [&>button]:rounded-[10px] [&>button]:px-4.5 [&>button]:text-sm pointer-coarse:[&>button]:h-11";
+  const tidy = "[&>button]:h-9 [&>button]:rounded-[min(10px,calc(var(--radius,1rem)*99))] [&>button]:px-4.5 [&>button]:text-sm pointer-coarse:[&>button]:h-11";
   return (
     <div className="grid gap-x-14 gap-y-10 @min-[60rem]/desk:grid-cols-[minmax(0,1fr)_24rem]">
       <div className="min-w-0">

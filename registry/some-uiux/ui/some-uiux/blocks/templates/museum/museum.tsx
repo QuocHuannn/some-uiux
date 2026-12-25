@@ -380,7 +380,7 @@ export function MuseumTemplate({ museum: m = MUSEUM, getDays, onBook, onMove, on
             </div>
             <div className="mt-8 @min-[60rem]/ward:mt-10">
               {desk.status === "error" ? (
-                <div role="alert" className="grid min-h-72 place-content-center justify-items-center gap-4 rounded-[8px] bg-(--rail-wall) p-8 text-center">
+                <div role="alert" className="grid min-h-72 place-content-center justify-items-center gap-4 rounded-[min(8px,calc(var(--radius,1rem)*99))] bg-(--rail-wall) p-8 text-center">
                   <p className="max-w-[40ch] text-[17px] leading-relaxed">The cabinet won’t open: we couldn’t read which times are free. Try again, or ring {m.contact.phone}.</p>
                   <Button
                     size="lg"
@@ -408,7 +408,7 @@ export function MuseumTemplate({ museum: m = MUSEUM, getDays, onBook, onMove, on
                   {([-1, 1] as const).map((by) => {
                     const off = page + by < 0 || page + by >= pages;
                     return (
-                      <button key={by} type="button" aria-disabled={off || undefined} onClick={() => !off && setPage(page + by)} className={cn("h-10 cursor-pointer rounded-[6px] border border-current/45 px-4 font-medium hover:bg-(--rail-wall) aria-disabled:cursor-not-allowed aria-disabled:border-current/20 aria-disabled:opacity-60 aria-disabled:hover:bg-transparent", focusRing)}>
+                      <button key={by} type="button" aria-disabled={off || undefined} onClick={() => !off && setPage(page + by)} className={cn("h-10 cursor-pointer rounded-[min(6px,calc(var(--radius,1rem)*99))] border border-current/45 px-4 font-medium hover:bg-(--rail-wall) aria-disabled:cursor-not-allowed aria-disabled:border-current/20 aria-disabled:opacity-60 aria-disabled:hover:bg-transparent", focusRing)}>
                         {by < 0 ? "Sooner" : "Later"}
                       </button>
                     );

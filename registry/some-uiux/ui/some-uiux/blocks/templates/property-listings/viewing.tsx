@@ -324,7 +324,7 @@ export function ViewingForm({ agency: a, home, booked, onBooked, getViewings, on
                   setDay(v);
                   setStart(null);
                 }}
-                className="grid w-full grid-cols-3 gap-1.5 [&>button]:h-13 [&>button]:w-full [&>button]:rounded-[6px]"
+                className="grid w-full grid-cols-3 gap-1.5 [&>button]:h-13 [&>button]:w-full [&>button]:rounded-[min(6px,calc(var(--radius,1rem)*99))]"
                 options={days.map((d) => {
                   const n = d.slots.filter(free).length;
                   return {
