@@ -1,6 +1,7 @@
 /** @registry part-of="template-fitness-studio" */
 /* The rules of the wall, without React: which classes run on a day, who can still get in, which pass pays, and what a cancellation costs. */
 import type { CalendarEvent } from "@/components/ui/some-uiux/add-to-calendar/calendar-file";
+import { dateText } from "@/lib/some-uiux/utils";
 import { wallTime, zonedInstant } from "@/components/ui/some-uiux/calendar/calendar-zone";
 import { WEEKDAYS, type Weekday } from "@/components/ui/some-uiux/weekly-hours/weekly-hours-utils";
 import type { Closure, Occupancy, Pass, Rules, Spot, Studio } from "./fitness-studio-data";
@@ -34,7 +35,7 @@ export function addDaysIso(iso: string, n: number): string {
 }
 export const weekdayOf = (iso: string): Weekday => WEEKDAYS[(new Date(utc(iso)).getUTCDay() + 6) % 7] ?? "mon";
 export const dayLabel = (iso: string, locale: string, opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) =>
-  new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }).format(new Date(utc(iso) + 43200000));
+  dateText(new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }), new Date(utc(iso) + 43200000));
 
 /** The studio's calendar day and minute at `t`, and the instant itself. */
 export interface Now {

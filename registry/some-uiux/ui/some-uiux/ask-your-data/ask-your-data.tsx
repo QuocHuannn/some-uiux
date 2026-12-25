@@ -423,7 +423,7 @@ export function AskYourData({
               {run.error?.step === "sql" && <p className="mt-1 break-words text-[12.5px] text-red-600 dark:text-red-400">{run.error.message}</p>}
               <div id={`${uid}-sql`}>
                 <Fold open={panelOpen && !!run.sql}>
-                  <pre tabIndex={0} aria-label="Generated SQL" className={cn("mt-2 max-h-[220px] overflow-auto rounded-[10px] bg-muted/50 p-3 font-mono text-[12px] leading-[1.6] shadow-[inset_0_0_0_1px_var(--border)]", focusRing)}>
+                  <pre dir="ltr" tabIndex={0} aria-label="Generated SQL" className={cn("mt-2 max-h-[220px] overflow-auto rounded-[10px] bg-muted/50 p-3 font-mono text-[12px] leading-[1.6] shadow-[inset_0_0_0_1px_var(--border)]", focusRing)}>
                     <code className="grid">
                       {/* An invisible copy of the full SQL sits underneath, reserving the panel's height before a token shows. */}
                       {run.whole && (

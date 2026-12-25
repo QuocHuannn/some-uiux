@@ -10,7 +10,7 @@
  */
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { MotionStyle, Odometer, useFlip } from "@/lib/some-uiux/motion";
 import { useInView, usePageVisible, useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { buttonClass } from "../button";
@@ -50,7 +50,7 @@ export interface HeroAuroraProps {
   product?: string;
   /** Workspace name in the window's header. */
   workspace?: string;
-  /** The lines of the window's sidebar. Default Inbox, Approvals, Vendors and Budgets. */
+  /** The lines of the window's sidebar. Default Inbox, Approvals, Vendors and Budgets, counting only budgets you pass. */
   menu?: HeroAuroraMenuItem[];
   /** The window's words, for a product that does not book invoices. Default HERO_AURORA_LABELS. */
   labels?: Partial<HeroAuroraLabels>;
@@ -91,30 +91,37 @@ const fill = (text: string, words: Record<string, string>) => text.replace(/\{(\
 
 const dotOf = (budget?: HeroAuroraBudget) => budget?.color ?? `oklch(0.68 0.14 ${budget?.hue ?? 0})`;
 
-export function HeroAurora({
-  title = "Invoices that file themselves",
-  as: Heading = "h1",
-  description = "Ferrule reads every bill the moment it lands, finds the purchase order behind it and books it to the right budget. Approvers only see what needs a decision.",
-  startLabel = "Get started",
-  startHref,
-  startDoneLabel = "You're in",
-  sampleLabel = "Send a sample invoice",
-  footnote = "Free for 30 days on your own invoices. Cancel any time.",
-  product = "Ferrule",
-  workspace = "Harbor & Co",
-  menu,
-  labels,
-  budgets = SAMPLE_BUDGETS,
-  invoices = SAMPLE_INVOICES,
-  incoming = SAMPLE_INCOMING,
-  bookedToday = 23,
-  readDelay = 1.6,
-  shortcut = "i",
-  buttons = "pill",
-  onStart,
-  onBook,
-  className,
-}: HeroAuroraProps) {
+export function HeroAurora(props: HeroAuroraProps) {
+  // The sample product fills the window when none of the window's data is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { budgets: SAMPLE_BUDGETS, invoices: SAMPLE_INVOICES, incoming: SAMPLE_INCOMING, bookedToday: 23, workspace: "Harbor & Co", menu: undefined });
+  return <Hero key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function Hero({ data, sample }: { data: HeroAuroraProps; sample: boolean }) {
+  const {
+    title = "Invoices that file themselves",
+    as: Heading = "h1",
+    product = sample ? "Ferrule" : "",
+    description = sample ? `${product} reads every bill the moment it lands, finds the purchase order behind it and books it to the right budget. Approvers only see what needs a decision.` : undefined,
+    startLabel = "Get started",
+    startHref,
+    startDoneLabel = "You're in",
+    sampleLabel = "Send a sample invoice",
+    footnote = sample ? "Free for 30 days on your own invoices. Cancel any time." : undefined,
+    workspace,
+    menu,
+    labels,
+    budgets = NONE,
+    invoices = NONE,
+    incoming = NONE,
+    bookedToday,
+    readDelay = 1.6,
+    shortcut = "i",
+    buttons = "pill",
+    onStart,
+    onBook,
+    className,
+  } = data;
   const text = { ...HERO_AURORA_LABELS, ...labels };
   const idPrefix = invoices[0]?.id.replace(/\d+$/, "") ?? "INV-";
   const uid = useId();
@@ -125,8 +132,16 @@ export function HeroAurora({
   const visible = usePageVisible();
   const reduced = useReducedMotion();
   const [rows, setRows] = useState<Row[]>(() => invoices.slice(0, MAX_ROWS));
-  const [count, setCount] = useState(bookedToday);
-  const [selected, setSelected] = useState<string | null>(invoices[0]?.id ?? null);
+  const [count, setCount] = useState(bookedToday ?? 0);
+  const [picked, setSelected] = useState<string | null>(null);
+  const selected = picked ?? invoices[0]?.id ?? null;
+  // Invoices and a count that come after mount, or change outside, take their place under what arrived here.
+  const [given, setGiven] = useState({ invoices, bookedToday });
+  if (given.invoices !== invoices || given.bookedToday !== bookedToday) {
+    setGiven({ invoices, bookedToday });
+    setRows((rs) => [...rs.filter((r) => ![...given.invoices, ...invoices].some((i) => i.id === r.id)), ...invoices].slice(0, MAX_ROWS));
+    if (given.bookedToday !== bookedToday) setCount(bookedToday ?? 0);
+  }
   const [wide, setWide] = useState(false);
   const [start, setStart] = useState<StartState>("idle");
   const [error, setError] = useState("");
@@ -134,7 +149,11 @@ export function HeroAurora({
   const timers = useRef(new Set<number>());
   const seq = useRef(0);
   const sent = useRef(0);
-  const lastNo = useRef(highestNumber(invoices));
+  const lastNo = useRef(0);
+  // Not read in `send`: an invoice list built on every render would start the wait for the first bill over and over.
+  useEffect(() => {
+    lastNo.current = Math.max(lastNo.current, highestNumber(invoices));
+  }, [invoices]);
   const touched = useRef(false);
   const alive = useRef(true);
   const focusedRow = useRef<string | null>(null);
@@ -192,7 +211,8 @@ export function HeroAurora({
       if (byUser) setAnnounce(fill(arrived, { vendor: item.vendor }));
       later(
         () => {
-          const id = `${idPrefix}${++lastNo.current}`;
+          lastNo.current += 1;
+          const id = `${idPrefix}${lastNo.current}`;
           const booked: HeroAuroraInvoice = { ...item, id, age: "now" };
           setRows((rs) => rs.map((r) => (r.id === key ? booked : r)));
           setCount((c) => c + 1);
@@ -210,13 +230,14 @@ export function HeroAurora({
   // The first invoice arrives on its own once the hero is seen, unless the visitor already sent one.
   const autoDone = useRef(false);
   useEffect(() => {
-    if (!inView || !visible || autoDone.current) return;
+    // With nothing to send yet it waits: what comes in can be there after mount.
+    if (!inView || !visible || autoDone.current || !incoming.length) return;
     const id = window.setTimeout(() => {
       autoDone.current = true;
       if (!touched.current) send(false);
     }, FIRST_ARRIVAL);
     return () => window.clearTimeout(id);
-  }, [inView, visible, send]);
+  }, [inView, visible, send, incoming.length]);
 
   // The shortcut key: only on screen, never in a field, never with modifiers or key repeat.
   useEffect(() => {
@@ -268,7 +289,7 @@ export function HeroAurora({
   const budgetOf = (id: string) => budgets.find((b) => b.id === id);
   const confirm = start === "done" ? (onStart ? `${startDoneLabel}. ${text.done}` : text.demo) : start === "error" ? `${error}. ${text.retry}.` : null;
   const reading = rows.filter((r) => r.reading).length;
-  const lines: HeroAuroraMenuItem[] = menu ?? [{ label: "Inbox" }, { label: "Approvals", count: 4 }, { label: "Vendors" }, { label: "Budgets", count: budgets.length }];
+  const lines: HeroAuroraMenuItem[] = menu ?? [{ label: "Inbox" }, { label: "Approvals", count: sample ? 4 : undefined }, { label: "Vendors" }, { label: "Budgets", count: budgets.length || undefined }];
   const startLook = cn(
     buttons === "standard"
       ? buttonClass("primary", "lg", false, "inline-grid")
@@ -353,7 +374,7 @@ export function HeroAurora({
               </span>
             </button>
           )}
-          <button
+          {incoming.length > 0 && <button
             ref={sampleBtn}
             type="button"
             onClick={() => send(true)}
@@ -371,7 +392,7 @@ export function HeroAurora({
                 {shortcut}
               </Kbd>
             ) : null}
-          </button>
+          </button>}
         </div>
         <p
           className="mt-4 min-h-5 text-xs text-muted-foreground"
@@ -420,22 +441,22 @@ export function HeroAurora({
             <div
               ref={win}
               role="group"
-              aria-label={fill(text.window, { product })}
+              aria-label={fill(text.window, { product }).trim()}
               className="@container relative h-[480px] overflow-hidden rounded-t-[20.5px] bg-background/85 backdrop-blur-xl @3xl:h-[560px]"
             >
               <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
                 <div className="flex min-w-0 items-center gap-2 text-sm">
                   <span aria-hidden="true" className="size-2.5 flex-none rounded-full bg-[var(--su-ha-c)]" />
-                  <span className="truncate font-medium">{workspace}</span>
-                  <span className="text-muted-foreground">/</span>
-                  <span className="text-muted-foreground">{text.list}</span>
+                  {workspace && <span className="truncate font-medium">{workspace}</span>}
+                  {workspace && <span className="text-muted-foreground">/</span>}
+                  <span className={workspace ? "text-muted-foreground" : "font-medium"}>{text.list}</span>
                 </div>
-                <p className="flex-none text-xs text-muted-foreground">
+                {bookedToday !== undefined && <p className="flex-none text-xs text-muted-foreground">
                   <span className="font-semibold text-foreground">
                     <Odometer value={count} />
                   </span>{" "}
                   {text.counter}
-                </p>
+                </p>}
               </div>
               <div className="flex h-full">
                 <div aria-hidden="true" className="hidden w-44 flex-none flex-col gap-0.5 border-r p-2 text-[13px] @min-[620px]:flex">
@@ -453,6 +474,7 @@ export function HeroAurora({
                   )}
                 </div>
                 <ul ref={listRef} aria-label={text.list} className="min-w-0 flex-1 overflow-hidden p-1.5">
+                  {rows.length === 0 && <li className="px-2.5 py-10 text-center text-[13px] text-muted-foreground">{text.empty}</li>}
                   {rows.map((r) => {
                     const b = budgetOf(r.budget);
                     const on = wide && shown?.id === r.id;

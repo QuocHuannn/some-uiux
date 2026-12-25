@@ -29,6 +29,7 @@ const meta: ItemMeta = {
         { name: "thanks / errorText", type: "string | (gift) => string / string", default: "A thank you / what went wrong", description: "Said after it was given, and when it failed without a message." },
         { name: "currency / locale", type: "string / string", default: "\"USD\" / \"en-US\"", description: "ISO 4217 code and the locale for every amount. Fixed by default, so server and client print the same text." },
         { name: "headingLevel / className", type: "2 | 3 | 4 / string", default: "3 / -", description: "The level of the title, and classes for the card." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of title, description, recipient, units or amounts is given. Pass one, and what is missing is left out." },
       ],
     },
   ],

@@ -10,6 +10,7 @@ export interface LeadSignal {
 }
 
 export interface ScorePoint {
+  /** When the score was taken: a moment, written as the reader's day. A day alone, "2026-11-06", is that day for everyone. */
   at: string | number | Date;
   score: number;
 }
@@ -60,15 +61,18 @@ export const signedAscii = (n: number) => (n > 0 ? `+${n}` : String(n));
 export const scaleOf = (signals: LeadSignal[]): number => Math.max(1, ...signals.map((s) => Math.abs(s.weight)));
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-export function shortDate(at: ScorePoint["at"]): string {
-  const d = at instanceof Date ? at : new Date(typeof at === "string" && /^\d{4}-\d{2}-\d{2}$/.test(at) ? `${at}T12:00:00` : at);
-  return Number.isNaN(d.getTime()) ? String(at) : `${MONTHS[d.getMonth()]} ${d.getDate()}`;
+/** "Nov 6" on the reader's calendar, or in `timeZone`: "UTC" until the reader's zone is known. */
+export function shortDate(at: ScorePoint["at"], timeZone?: "UTC"): string {
+  const day = typeof at === "string" && /^\d{4}-\d{2}-\d{2}$/.test(at);
+  const d = new Date(day ? `${at}T12:00:00Z` : at);
+  if (Number.isNaN(d.getTime())) return String(at);
+  return day || timeZone ? `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}` : `${MONTHS[d.getMonth()]} ${d.getDate()}`;
 }
 
 /** The trend: since the first history point (two or more points), else since previousScore, else none. */
-export function trendOf(score: number, history: ScorePoint[] | undefined, previousScore: number | undefined): { delta: number; since?: string } | undefined {
+export function trendOf(score: number, history: ScorePoint[] | undefined, previousScore: number | undefined, timeZone?: "UTC"): { delta: number; since?: string } | undefined {
   const pts = (history ?? []).filter((p) => Number.isFinite(p?.score));
-  if (pts.length >= 2) return { delta: score - clampScore(pts[0].score), since: shortDate(pts[0].at) };
+  if (pts.length >= 2) return { delta: score - clampScore(pts[0].score), since: shortDate(pts[0].at, timeZone) };
   if (typeof previousScore === "number" && Number.isFinite(previousScore)) return { delta: score - clampScore(previousScore) };
   return undefined;
 }

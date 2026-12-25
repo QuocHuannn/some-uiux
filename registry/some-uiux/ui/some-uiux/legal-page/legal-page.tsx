@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
  * sideways on narrow ones. Works on the page or inside a scrolling container.
  */
 
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, dateText, focusRing } from "@/lib/some-uiux/utils";
 import type { MarketingAction } from "../blocks/marketing/marketing-utils";
 import { ScrollSpy, type ScrollSpyContainer } from "../scroll-spy/scroll-spy";
 
@@ -51,7 +51,7 @@ export interface LegalPageProps {
 export function legalDate(iso: string, locale = "en-US"): string {
   const d = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+  return dateText(new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }), d);
 }
 
 /** A privacy policy or terms page: last updated, version, sticky contents, and a plain-language summary per section. */

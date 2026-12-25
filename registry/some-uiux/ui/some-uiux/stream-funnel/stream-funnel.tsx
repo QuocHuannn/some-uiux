@@ -570,7 +570,7 @@ export function StreamFunnel({
             {stages.map((s, i) => (
               <tr key={s.key ?? s.label}>
                 <th scope="row">{s.label}</th>
-                <td>{s.count.toLocaleString()}</td>
+                <td>{s.count.toLocaleString("en-US")}</td>
                 <td>{pct(share(i))}</td>
                 <td>{i === 0 ? "Start" : pct(drop(i))}</td>
               </tr>

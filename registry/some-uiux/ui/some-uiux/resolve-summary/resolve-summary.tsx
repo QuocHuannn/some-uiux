@@ -178,10 +178,13 @@ type Phase = "idle" | "writing" | "failed";
 
 /** A comment thread with Resolve. A long one asks `summarize` for a few labelled lines and keeps them on the resolved line. */
 export function ResolveSummary({ title, comments, foldedReplies = 0, summarize, onResolve, summaryAuthor, summary: given, minComments = 6, defaultResolved, footer, className }: ResolveSummaryProps) {
-  const [resolved, setResolved] = useState(defaultResolved ?? !!given);
+  // Until somebody resolves or reopens, a summary given with the thread, or after mount, shows it resolved.
+  const [own, setResolved] = useState(defaultResolved);
+  const resolved = own ?? !!given;
   const [showComments, setShowComments] = useState(false);
   const [showFolded, setShowFolded] = useState(false);
-  const [lines, setLines] = useState<SummaryLine[] | undefined>(given);
+  const [written, setLines] = useState<SummaryLine[]>();
+  const lines = written ?? given;
   const [phase, setPhase] = useState<Phase>("idle");
   const abort = useRef<AbortController | null>(null);
   const bodyId = useId();

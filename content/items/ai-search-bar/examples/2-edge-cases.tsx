@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AiSearchBar, type AiSearchResult } from "@/components/ui/some-uiux/ai-search-bar/ai-search-bar";
-import { searchSamples, SAMPLE_RESULTS } from "@/components/ui/some-uiux/ai-search-bar/ai-search-bar-utils";
+import { searchSamples, SAMPLE_RESULTS, streamDemoAnswer } from "@/components/ui/some-uiux/ai-search-bar/ai-search-bar-utils";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { ExamplePanel, PanelControls, PanelRow } from "@/components/docs/example-kit";
 
@@ -19,8 +19,8 @@ export default function AiSearchBarEdgeCases() {
   const [kind, setKind] = useState("long");
   return (
     <>
-      {kind === "long" && <AiSearchBar key="long" className="mx-auto" search={(q) => searchSamples(q, ALL, 12)} recent={["customs"]} placeholder="Try “customs” for long rows, many results and an unknown group" />}
-      {kind === "empty" && <AiSearchBar key="empty" className="mx-auto" search={(q) => searchSamples(q)} recent={[]} suggestions={[]} placeholder="No recent searches or suggestions" />}
+      {kind === "long" && <AiSearchBar key="long" className="mx-auto" search={(q) => searchSamples(q, ALL, 12)} answer={streamDemoAnswer} model={{ name: "Lumen 4 Pro" }} recent={["customs"]} placeholder="Try “customs” for long rows, many results and an unknown group" />}
+      {kind === "empty" && <AiSearchBar key="empty" className="mx-auto" search={(q) => searchSamples(q)} answer={streamDemoAnswer} model={{ name: "Lumen 4 Pro" }} recent={[]} suggestions={[]} placeholder="No recent searches or suggestions" />}
       <ExamplePanel>
         <PanelControls>
           <PanelRow label="Case">

@@ -9,16 +9,17 @@ export const title = "Edge cases";
 
 const TWO: MoeExpert[] = [{ name: "Left" }, { name: "Right" }];
 const TWELVE: MoeExpert[] = ["Alpha", "Bravo", "Cedar", "Delta", "Ember", "Fjord", "Grove", "Harbor", "Iris", "Juniper", "Kelp", "Lumen"].map((name) => ({ name }));
+const SIZES = { total: 480, shared: 6, perExpert: 14 };
 const WORDS = "the night shift closed every ticket before sunrise and nobody noticed".split(" ").map((w, i) => ({ text: i === 0 ? w : ` ${w}` }));
 
 export default function MixtureOfExpertsEdgeCases() {
   const [kind, setKind] = useState("two");
   return (
     <>
-      {kind === "two" && <MixtureOfExperts key="two" className="mx-auto" experts={TWO} tokens={WORDS} defaultTopK={1} />}
-      {kind === "twelve" && <MixtureOfExperts key="twelve" className="mx-auto" experts={TWELVE} tokens={WORDS} capacityFactor={1.25} />}
+      {kind === "two" && <MixtureOfExperts key="two" className="mx-auto" experts={TWO} tokens={WORDS} parameters={SIZES} defaultTopK={1} />}
+      {kind === "twelve" && <MixtureOfExperts key="twelve" className="mx-auto" experts={TWELVE} tokens={WORDS} parameters={SIZES} capacityFactor={1.25} />}
       {kind === "paused" && <MixtureOfExperts key="paused" className="mx-auto" defaultPaused />}
-      {kind === "empty" && <MixtureOfExperts key="empty" className="mx-auto" tokens={[]} />}
+      {kind === "empty" && <MixtureOfExperts key="empty" className="mx-auto" experts={TWELVE} parameters={SIZES} tokens={[]} />}
       <ExamplePanel>
         <PanelControls>
           <PanelRow label="Case">

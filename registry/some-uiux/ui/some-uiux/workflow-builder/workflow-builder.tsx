@@ -188,6 +188,10 @@ export function WorkflowBuilder({ value, defaultValue, onChange, models = DEFAUL
     return true;
   };
 
+  /** Stops following the pointer; an editor that goes away mid-drag changes nothing. */
+  const untrack = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => () => untrack.current?.(), []);
+
   const startWire = (e: ReactPointerEvent, n: WorkflowNode, port: Port) => {
     e.stopPropagation();
     e.preventDefault();
@@ -200,15 +204,15 @@ export function WorkflowBuilder({ value, defaultValue, onChange, models = DEFAUL
     const w0 = toWorld(e.clientX, e.clientY);
     setPicked(n.id);
     setDraft({ from: n.id, port, x: w0.x, y: w0.y });
-    trackPointer(
+    untrack.current = trackPointer(
       e,
       (cx, cy) => {
         const w = toWorld(cx, cy);
         const target = hit(cx, cy);
         setDraft({ from: n.id, port, x: w.x, y: w.y, target, problem: target ? linkProblem(wf, n.id, port, target) : undefined });
       },
-      (cx, cy) => {
-        const target = hit(cx, cy);
+      (cx, cy, _ev, cancelled) => {
+        const target = cancelled ? undefined : hit(cx, cy);
         setDraft(null);
         if (target) connect(n.id, port, target);
       },
@@ -224,7 +228,7 @@ export function WorkflowBuilder({ value, defaultValue, onChange, models = DEFAUL
     const sx = e.clientX;
     const sy = e.clientY;
     let moved = false;
-    trackPointer(
+    untrack.current = trackPointer(
       e,
       (cx, cy) => {
         if (!moved && Math.hypot(cx - sx, cy - sy) < 4) return;
@@ -323,7 +327,7 @@ export function WorkflowBuilder({ value, defaultValue, onChange, models = DEFAUL
     e.preventDefault();
     const sx = e.clientX;
     const w0 = inspW;
-    trackPointer(
+    untrack.current = trackPointer(
       e,
       (cx) => setInspW(Math.round(Math.min(Math.max(220, w0 + (sx - cx)), Math.max(260, rootSize.w - 260)))),
       () => undefined,

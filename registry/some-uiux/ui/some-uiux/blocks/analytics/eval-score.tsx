@@ -146,7 +146,8 @@ function useTweened(target: number[]): number[] {
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
-  return shown;
+  // Another number of criteria lands at once: what is drawn never mixes two runs.
+  return shown.length === target.length ? shown : target;
 }
 
 const num = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: 1 });
@@ -168,8 +169,9 @@ const HOVER = "transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) 
 export function EvalScore({ title, description, runs, run, defaultRun, onRunChange, ratings = DEFAULT_RATINGS, shape = "arc", rounded = true, size = 320, onSelect, className }: EvalScoreProps) {
   const id = useId();
   const last = Math.max(0, runs.length - 1);
-  const [own, setOwn] = useState(Math.min(last, defaultRun ?? last));
-  const index = Math.min(last, Math.max(0, run ?? own));
+  // Until somebody steps, the newest run shows: the runs can come after mount.
+  const [own, setOwn] = useState(defaultRun);
+  const index = Math.min(last, Math.max(0, run ?? own ?? last));
   const current = runs[index];
   const criteria = current?.criteria ?? [];
   const [focus, setFocus] = useState<number | null>(null);

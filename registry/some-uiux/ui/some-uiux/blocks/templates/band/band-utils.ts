@@ -1,6 +1,7 @@
 /** @registry part-of="template-band" */
 /* The rules of the tour, without React: how far, what is left, what a basket costs, and what the band sounds like from a spot on the floor. */
 import { wallTime, zonedInstant } from "@/components/ui/some-uiux/calendar/calendar-zone";
+import { dateText } from "@/lib/some-uiux/utils";
 import type { CalendarEvent } from "@/components/ui/some-uiux/add-to-calendar/calendar-file";
 import type { Band, Item, Line, Room, Show, Town } from "./band-data";
 import type { Mix, Part } from "./music";
@@ -13,7 +14,7 @@ const utc = (day: string) => {
 };
 export const addDays = (day: string, n: number) => new Date(utc(day) + n * 86400000).toISOString().slice(0, 10);
 export const weekdayOf = (day: string) => new Date(utc(day)).getUTCDay();
-export const dayText = (day: string, locale: string, opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) => new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }).format(new Date(utc(day)));
+export const dayText = (day: string, locale: string, opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) => dateText(new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }), new Date(utc(day)));
 export function dayIn(timeZone: string, at: Date): string {
   const w = wallTime(at, timeZone);
   return `${w.year}-${String(w.month).padStart(2, "0")}-${String(w.day).padStart(2, "0")}`;

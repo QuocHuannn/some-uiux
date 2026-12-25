@@ -14,6 +14,8 @@ export function useAutoplay(root: RefObject<HTMLElement | null>, o: { interval: 
   const [focused, setFocused] = useState(false);
   const [inView, setInView] = useState(true);
   const [reduced, setReduced] = useState(false);
+  // Without quotes there is no section to listen on: listen once they come.
+  const shown = o.count > 0;
 
   useEffect(() => {
     const el = root.current;
@@ -41,7 +43,7 @@ export function useAutoplay(root: RefObject<HTMLElement | null>, o: { interval: 
       mq?.removeEventListener("change", syncMotion);
       io?.disconnect();
     };
-  }, [root]);
+  }, [root, shown]);
 
   return shouldAutoAdvance({ interval: o.interval, count: o.count, hovered, focused, paused: o.paused, reduced, inView });
 }

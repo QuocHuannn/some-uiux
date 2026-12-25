@@ -16,7 +16,7 @@ import { useInView, usePageVisible, useReducedMotion } from "@/components/ui/som
 import { ShimmerText } from "@/components/ui/some-uiux/text-animation/shimmer-text";
 import { Fold, MotionStyle, RowShell, SwapText, prefersReducedMotion, useMotionList } from "@/lib/some-uiux/motion";
 import { safeHref } from "@/lib/some-uiux/safe-href";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, orSample } from "@/lib/some-uiux/utils";
 import { sampleScript, useSimulatedRun, type AgentRunState, type AgentRunStep, type AgentRunStepKind, type ChangedFile, type ProposedChange, type PullRequest, type RunScript } from "./agent-run-data";
 
 export { advanceRun, approveRun, rejectRun, sampleScript, skipToGate, startRun, stopRun, useSimulatedRun } from "./agent-run-data";
@@ -29,13 +29,13 @@ export interface AgentRunProps {
   model?: { name: string; mark?: ReactNode };
   /** The simulated run. Ignored when `run` is set. */
   script?: RunScript;
-  /** A live run from your runtime. The card renders exactly this; leave it out to play `script`. */
+  /** A live run from your runtime. The card renders exactly this; leave it out to play `script`; without either the card waits. */
   run?: AgentRunState;
   /** Plays the script as soon as a third of the card is visible; false waits for the Start run button. */
   autoPlay?: boolean;
   onApprove?: (change: ProposedChange) => void;
   onReject?: (change: ProposedChange, note: string) => void;
-  /** Creates the pull request from the result; throwing shows its message. The fallback is a labelled demo. */
+  /** Creates the pull request from the result; throwing shows its message. Without it only the sample has the button, as a labelled demo. */
   onOpenPullRequest?: () => Promise<PullRequest | void> | PullRequest | void;
   onRestart?: () => void;
   className?: string;
@@ -84,18 +84,27 @@ function stepLabel(step: AgentRunStep): string {
   return join(step.doneVerb, step.doneTarget ?? step.target);
 }
 
-export function AgentRun({
-  task = "Show reading time on blog posts",
-  model = { name: "Lumen 4 Pro" },
-  script = sampleScript,
-  run,
-  autoPlay = true,
-  onApprove,
-  onReject,
-  onOpenPullRequest,
-  onRestart,
-  className,
-}: AgentRunProps) {
+const NO_SCRIPT: RunScript = { steps: [], result: { summary: "", files: [], checks: [] } };
+
+export function AgentRun(props: AgentRunProps) {
+  // The sample run plays when no data is given.
+  const data = orSample(props, { task: "Show reading time on blog posts", script: sampleScript, run: undefined });
+  return <AgentRunView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function AgentRunView({ data, sample }: { data: AgentRunProps; sample: boolean }) {
+  const {
+    task = "Agent run",
+    model = sample ? { name: "Lumen 4 Pro" } : undefined,
+    script,
+    run,
+    autoPlay = true,
+    onApprove,
+    onReject,
+    onOpenPullRequest,
+    onRestart,
+    className,
+  } = data;
   const id = useId();
   const root = useRef<HTMLElement>(null);
   const restartRef = useRef<HTMLButtonElement>(null);
@@ -103,8 +112,9 @@ export function AgentRun({
   const inView = useInView(root, "0px");
   const visible = usePageVisible();
   const reduced = useReducedMotion();
-  const sim = useSimulatedRun(script, { running: inView && visible });
-  const live = run !== undefined;
+  const sim = useSimulatedRun(script ?? NO_SCRIPT, { running: inView && visible });
+  // Without a run or a script there is nothing to play: the card waits.
+  const live = run !== undefined || !script;
   const state = run ?? sim.state;
   const { status, steps, result } = state;
 
@@ -290,10 +300,10 @@ export function AgentRun({
         </div>
         <div className="mt-1 flex items-center justify-between gap-3 text-[12.5px] leading-5 text-muted-foreground">
           <span className="flex min-w-0 items-center gap-1.5">
-            <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center text-primary [&_svg]:size-3.5">
+            {model && <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center text-primary [&_svg]:size-3.5">
               {model.mark ?? <Spark />}
-            </span>
-            <span className="truncate">{model.name}</span>
+            </span>}
+            {model && <span className="truncate">{model.name}</span>}
           </span>
           <span className="flex shrink-0 items-center gap-2.5">
             <span className={cn("inline-flex items-center gap-1.5", statusInfo.tone)}>
@@ -373,7 +383,7 @@ export function AgentRun({
                 </li>
               ))}
             </ul>
-            <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-2">
+            {(sample || onOpenPullRequest) && <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-2">
               <Button size="sm" variant={pr.phase === "open" ? "secondary" : "primary"} icon={pr.phase === "opening" ? <Spinner label="" className="size-[1.1em]" /> : <GitPullRequest />} onClick={openPr} aria-busy={pr.phase === "opening" || undefined}>
                 <span className="grid [&>*]:[grid-area:1/1]">
                   {(["idle", "opening", "open", "failed"] as const).map((p) => (
@@ -384,7 +394,7 @@ export function AgentRun({
                 </span>
               </Button>
               {pr.phase === "failed" && <span className="text-[12.5px] leading-5 text-red-700 dark:text-red-400">{pr.error}</span>}
-            </div>
+            </div>}
           </div>
         )}
       </Fold>
@@ -531,7 +541,7 @@ function StepDetail({ step }: { step: AgentRunStep }) {
           {step.io.input}
         </p>
         {step.io.output && (
-          <pre className="mt-1 whitespace-pre text-foreground/85">
+          <pre dir="ltr" className="mt-1 whitespace-pre text-foreground/85">
             <span className="sr-only">Output: </span>
             {step.io.output}
           </pre>

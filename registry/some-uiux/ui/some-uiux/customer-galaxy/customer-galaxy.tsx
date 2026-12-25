@@ -143,12 +143,17 @@ function spiralLayout(customers: GalaxyCustomer[], radii: Float32Array) {
   return { rr, th, R };
 }
 
-export function CustomerGalaxy({
+export function CustomerGalaxy(props: CustomerGalaxyProps) {
+  // Data that comes after the sample starts afresh.
+  return <CustomerGalaxyView key={props.customers ? "data" : "sample"} {...props} />;
+}
+
+function CustomerGalaxyView({
   customers = SAMPLE_CUSTOMERS,
   groupings = SAMPLE_GROUPINGS,
   defaultGrouping,
   title = "Who spends what",
-  description = "Every customer of the API, sized by monthly spend and coloured by where that spend is heading.",
+  description = `Every customer${customers === SAMPLE_CUSTOMERS ? " of the API" : ""}, sized by monthly spend and coloured by where that spend is heading.`,
   formatMoney = compactUsd,
   onSelectCustomer,
   className,

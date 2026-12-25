@@ -43,7 +43,12 @@ export interface ModelPricingTableProps {
 
 const SORT_LABEL: Record<SortKey, string> = { name: "Model", context: "Context", input: "Input", output: "Output" };
 
-export function ModelPricingTable({
+export function ModelPricingTable(props: ModelPricingTableProps) {
+  // The models can come after mount; until one is there, there is nothing to price.
+  return props.models.length ? <PricingTable {...props} /> : null;
+}
+
+function PricingTable({
   models,
   packs = [],
   batchDiscount,

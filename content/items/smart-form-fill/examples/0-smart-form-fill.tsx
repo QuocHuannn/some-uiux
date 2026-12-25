@@ -17,6 +17,7 @@ export default function SmartFormFillExample() {
   return (
     <>
       <SmartFormFill
+        model={{ name: "Lumen Swift 2" }}
         className="mx-auto"
         title="Delivery request"
         description="Paste the customer's message or your call notes and the fields fill themselves. Anything uncertain is marked for you to check."

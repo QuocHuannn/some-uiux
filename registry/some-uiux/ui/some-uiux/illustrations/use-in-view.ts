@@ -1,7 +1,7 @@
 "use client";
 /** @registry part-of="illustrations-core" */
 
-import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 
 /**
  * Shared motion gate for the illustrations: animate only while on screen, in a visible tab, not paused
@@ -28,13 +28,25 @@ export function isLive({ paused, inView, visible, reduced }: LiveInputs): boolea
  */
 export function useInView(ref: RefObject<Element | null>, rootMargin = "120px"): boolean {
   const [inView, setInView] = useState(true);
+  const watched = useRef<{ el: Element; stop: () => void } | null>(null);
+  // Looked at after every render: an element that is only there with data can come after mount.
   useEffect(() => {
     const el = ref.current;
+    if (watched.current?.el === el) return;
+    watched.current?.stop();
+    watched.current = null;
     if (!el || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver((entries) => setInView(entries.some((e) => e.isIntersecting)), { rootMargin });
     io.observe(el);
-    return () => io.disconnect();
-  }, [ref, rootMargin]);
+    watched.current = { el, stop: () => io.disconnect() };
+  });
+  useEffect(
+    () => () => {
+      watched.current?.stop();
+      watched.current = null;
+    },
+    [ref, rootMargin],
+  );
   return inView;
 }
 

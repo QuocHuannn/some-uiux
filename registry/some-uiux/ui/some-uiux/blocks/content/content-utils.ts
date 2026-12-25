@@ -5,6 +5,8 @@
  * client-side search. No React, so they are easy to test.
  */
 
+import { dateText } from "@/lib/some-uiux/utils";
+
 /* ── Text ── */
 
 /** "Getting started with runs" → "getting-started-with-runs". Unique ids come from `uniqueSlugs`. */
@@ -36,11 +38,11 @@ export function readingMinutes(text: string, wpm = 230): number {
 
 export const readingLabel = (minutes: number) => `${minutes} min read`;
 
-/** "Nov 6, 2026" in English; pass `locale` to change. Accepts ms, Date or an ISO date. */
-export function formatDate(date: number | string | Date, locale = "en-US"): string {
-  const d = typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T12:00:00`) : new Date(date);
-  return d.toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
-}
+/** A date as a Date. A day alone ("2026-11-06") is noon in UTC. */
+export const toDate = (date: number | string | Date) => new Date(typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T12:00:00Z` : date);
+
+/** "Nov 6, 2026" in English; pass `locale` to change. Accepts ms, Date or an ISO date, read in UTC so every reader sees the same day. */
+export const formatDate = (date: number | string | Date, locale = "en-US") => dateText(new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }), toDate(date));
 
 /** Two-letter initials for an author without a photo. */
 export function initialsOf(name: string): string {

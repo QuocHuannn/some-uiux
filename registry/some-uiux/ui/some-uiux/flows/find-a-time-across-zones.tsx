@@ -12,7 +12,8 @@ import { cn } from "@/lib/some-uiux/utils";
 import type { Actor, Span } from "@/lib/some-uiux/types";
 import type { PlanStep } from "@/components/ui/some-uiux/agent-plan/agent-plan";
 import { Button } from "@/components/ui/some-uiux/button";
-import { localZone, wallTime } from "@/components/ui/some-uiux/calendar/calendar-zone";
+import { useZone } from "@/components/ui/some-uiux/calendar/calendar";
+import { wallTime } from "@/components/ui/some-uiux/calendar/calendar-zone";
 import { ScheduleAssistant, instantRange, longDay, shortDay, type AssistantStatus, type SlotConflict, type SlotProposal } from "@/components/ui/some-uiux/blocks/schedule/schedule-assistant";
 import { DayAgenda, type AgendaEvent, type AgendaPerson } from "@/components/ui/some-uiux/blocks/schedule/day-agenda";
 
@@ -32,7 +33,7 @@ export interface FindATimeAcrossZonesFlowProps {
   proposals: SlotProposal[];
   /** Times ruled out, struck through with the reason. */
   conflicts?: SlotConflict[];
-  /** The asker's IANA zone; slots are written in it. Default the viewer's. */
+  /** The asker's IANA zone; slots are written in it. Default the viewer's, read after mount: server HTML shows UTC until then. */
   timeZone?: string;
   /** The picked slot's id (controlled). Default the first proposal. */
   value?: string;
@@ -101,7 +102,7 @@ export function FindATimeAcrossZonesFlow({
   onStageChange,
   className,
 }: FindATimeAcrossZonesFlowProps) {
-  const tz = timeZone ?? localZone();
+  const tz = useZone(timeZone);
   const [own, setOwn] = useState<FindATimeAcrossZonesStage>(defaultStage);
   const stage = stageProp ?? own;
   const go = (s: FindATimeAcrossZonesStage) => {

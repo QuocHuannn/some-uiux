@@ -2,7 +2,7 @@
 /** @registry name="gantt-timeline" type="block" title="Gantt Timeline" description="Work items as bars on a day grid, grouped in phases, with today, weekends and the dependencies between them. Drag a bar or its ends, or use the arrow keys; a link a move breaks turns red. A proposal shows the old dates beside the new ones and changes nothing on its own." */
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FocusEvent as ReactFocusEvent, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, dateText, focusRing } from "@/lib/some-uiux/utils";
 import { modelIcon } from "@/lib/some-uiux/icons/model-icons";
 import {
   applyChanges,
@@ -464,7 +464,7 @@ export function GanttTimeline({
 
   const dayCells = useMemo(() => Array.from({ length: days }, (_, i) => rangeStart + i), [days, rangeStart]);
   const dow = (d: number) => new Date(d * 86_400_000).getUTCDay();
-  const month = (d: number, opt: Intl.DateTimeFormatOptions) => new Date(d * 86_400_000).toLocaleDateString(locale, { ...opt, timeZone: "UTC" });
+  const month = (d: number, opt: Intl.DateTimeFormatOptions) => dateText(new Intl.DateTimeFormat(locale, { ...opt, timeZone: "UTC" }), new Date(d * 86_400_000));
   const monthStarts = dayCells.filter((d, i) => i === 0 || new Date(d * 86_400_000).getUTCDate() === 1);
   const mondays = dayCells.filter((d) => dow(d) === 1);
   const edgeList = depEdges(eff).filter((e) => centers.has(e.from) && centers.has(e.to));

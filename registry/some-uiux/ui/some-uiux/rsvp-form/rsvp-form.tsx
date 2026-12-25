@@ -2,7 +2,7 @@
 /** @registry name="rsvp-form" type="ui" title="RSVP Form" description="One person answers an invitation for the whole household, event by event: who comes to what, a plate for those who do, a name for the guest they bring. What is missing is pointed out where it is, and the answer can be read back and changed later." */
 
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, NONE, orSample } from "@/lib/some-uiux/utils";
 import { STATE_TEXT } from "@/lib/some-uiux/status";
 import { Fold, MotionStyle } from "@/lib/some-uiux/motion";
 import { Button } from "../button";
@@ -49,22 +49,29 @@ const EVENTS: readonly RsvpEvent[] = [
   { id: "walk", name: "Walk to the lighthouse", when: "Sunday 9 May, 10 am", where: "From the harbour steps", note: "Two miles, mostly flat. Bring a coat." },
 ];
 
-export function RsvpForm({
-  title = "Grandad is turning 80",
-  description = "Please answer for everybody at your address by 24 April.",
-  guests = GUESTS,
-  events = EVENTS,
-  defaultReply,
-  editable = true,
-  onSubmit,
-  needsLabel = "Anything they can’t eat",
-  noteLabel = "A note to us",
-  after = "You can change this until 24 April.",
-  errorText = "That didn’t reach us. Your answers are still here.",
-  locale = "en-US",
-  headingLevel = 3,
-  className,
-}: RsvpFormProps) {
+export function RsvpForm(props: RsvpFormProps) {
+  // The sample invitation shows when neither guests nor events are given.
+  const data = orSample(props, { guests: GUESTS, events: EVENTS });
+  return <RsvpFormView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function RsvpFormView({ data, sample }: { data: RsvpFormProps; sample: boolean }) {
+  const {
+    title = sample ? "Grandad is turning 80" : "Will you be there?",
+    description = sample ? "Please answer for everybody at your address by 24 April." : undefined,
+    guests = NONE,
+    events = NONE,
+    defaultReply,
+    editable = true,
+    onSubmit,
+    needsLabel = "Anything they can’t eat",
+    noteLabel = "A note to us",
+    after = sample ? "You can change this until 24 April." : undefined,
+    errorText = "That didn’t reach us. Your answers are still here.",
+    locale = "en-US",
+    headingLevel = 3,
+    className,
+  } = data;
   const id = useId();
   const Heading = `h${headingLevel}` as "h2" | "h3" | "h4";
   const Sub = `h${headingLevel + 1}` as "h3" | "h4" | "h5";

@@ -49,7 +49,12 @@ type Row = "waiting" | "working" | "done" | "failed";
 const ROW_MS = 520;
 const ROW_MS_REDUCED = 200;
 
-export function OnboardingSurvey({
+export function OnboardingSurvey(props: OnboardingSurveyProps) {
+  // Data that comes after the sample starts afresh.
+  return <OnboardingSurveyView key={props.questions ? "data" : "sample"} {...props} />;
+}
+
+function OnboardingSurveyView({
   questions = SURVEY_SAMPLE_QUESTIONS,
   initialAnswers,
   checklist,

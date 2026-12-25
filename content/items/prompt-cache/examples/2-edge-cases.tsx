@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PromptCache } from "@/components/ui/some-uiux/prompt-cache/prompt-cache";
+import { defaultFirstToken, PromptCache, SAMPLE_MODEL, SAMPLE_SEGMENTS } from "@/components/ui/some-uiux/prompt-cache/prompt-cache";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { ExamplePanel, PanelControls, PanelRow } from "@/components/docs/example-kit";
 
@@ -15,6 +15,9 @@ export default function PromptCacheEdgeCases() {
         <PromptCache
           key="expire"
           className="mx-auto"
+          segments={SAMPLE_SEGMENTS}
+          model={SAMPLE_MODEL}
+          firstToken={defaultFirstToken}
           ttl={60}
           loop={false}
           requests={[
@@ -24,7 +27,7 @@ export default function PromptCacheEdgeCases() {
           ]}
         />
       )}
-      {kind === "single" && <PromptCache key="single" className="mx-auto" changeSegment={null} requests={[{ message: "Summarize the handbook", tokens: 400 }]} />}
+      {kind === "single" && <PromptCache key="single" className="mx-auto" segments={SAMPLE_SEGMENTS} model={SAMPLE_MODEL} firstToken={defaultFirstToken} changeSegment={null} requests={[{ message: "Summarize the handbook", tokens: 400 }]} />}
       {kind === "paused" && <PromptCache key="paused" className="mx-auto" autoPlay={false} />}
       <ExamplePanel>
         <PanelControls>

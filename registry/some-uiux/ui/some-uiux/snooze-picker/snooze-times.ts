@@ -1,5 +1,7 @@
 import { addDays, daysBetween, resolveWall, wallAt, weekdayOf, zonedFormat, type Wall } from "../timezone-picker/zoned-time";
 
+import { dateText } from "@/lib/some-uiux/utils";
+
 export type SnoozePresetId = "later-today" | "tomorrow" | "this-weekend" | "next-week";
 
 /** A preset of your own: `resolve` returns the instant (ms) for the reader's `now` in `zone`, or null to hide it. */
@@ -150,12 +152,12 @@ export function snoozeProblem(at: number, now: number, min?: number, max?: numbe
  */
 export function snoozeWhen(at: number, now: number, zone: string, options: { locale?: string; twelve?: boolean; today?: string; tomorrow?: string } = {}): string {
   const { locale, twelve = false } = options;
-  const time = zonedFormat(zone, { hour: twelve ? "numeric" : "2-digit", minute: "2-digit", hourCycle: twelve ? "h12" : "h23" }, locale).format(at);
+  const time = dateText(zonedFormat(zone, { hour: twelve ? "numeric" : "2-digit", minute: "2-digit", hourCycle: twelve ? "h12" : "h23" }, locale), at);
   const from = wallAt(now, zone);
   const to = wallAt(at, zone);
   // Calendar dates only: 23:30 to 00:30 is tomorrow, though an hour apart.
   const days = daysBetween({ year: from.year, month: from.month, day: from.day }, { year: to.year, month: to.month, day: to.day });
-  const day = (o: Intl.DateTimeFormatOptions) => zonedFormat(zone, o, locale).format(at);
+  const day = (o: Intl.DateTimeFormatOptions) => dateText(zonedFormat(zone, o, locale), at);
   if (days === 0) return `${options.today ?? "Today"} ${time}`;
   if (days === 1) return `${options.tomorrow ?? "Tomorrow"} · ${day({ weekday: "short" })} ${time}`;
   if (days > 1 && days < 7) return `${day({ weekday: "short" })} ${time}`;

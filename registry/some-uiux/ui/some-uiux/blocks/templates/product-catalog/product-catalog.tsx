@@ -20,7 +20,7 @@ import { SegmentedControl } from "../../../segmented-control";
 import { Sheet } from "../../../sheet";
 import { ToastProvider, useToast } from "../../../toast";
 import { TickNumber } from "@/lib/some-uiux/motion";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, dateText, focusRing } from "@/lib/some-uiux/utils";
 import { ProductPicture } from "./product-catalog-art";
 import {
   SAMPLE_CHANNELS,
@@ -200,7 +200,7 @@ function ProductCatalog({
   const days = useMemo(() => {
     const fmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
     const end = Date.parse(`${today}T00:00:00Z`);
-    return Array.from({ length: 14 }, (_, i) => fmt.format(new Date(end - (13 - i) * 86400000)));
+    return Array.from({ length: 14 }, (_, i) => dateText(fmt, new Date(end - (13 - i) * 86400000)));
   }, [today]);
 
   /* ── Changes on the products screen ── */

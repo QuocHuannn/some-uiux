@@ -1,6 +1,7 @@
 /** @registry part-of="template-museum" */
 /* The rules of the ticket desk, without React: which times a day has, who fits into one, what a party pays, and what can still be changed. */
 import { wallTime } from "@/components/ui/some-uiux/calendar/calendar-zone";
+import { dateText } from "@/lib/some-uiux/utils";
 import { rangesOn } from "@/components/ui/some-uiux/opening-hours/opening-hours-utils";
 import type { CalendarEvent } from "@/components/ui/some-uiux/add-to-calendar/calendar-file";
 import type { DayPlaces, Event, Exhibition, Museum, Party, Slot, Visit } from "./museum-data";
@@ -16,7 +17,7 @@ const utc = (day: string) => {
 export const addDays = (day: string, n: number) => new Date(utc(day) + n * 86400000).toISOString().slice(0, 10);
 export const daysBetween = (a: string, b: string) => Math.round((utc(b) - utc(a)) / 86400000);
 export const weekdayOf = (day: string) => new Date(utc(day)).getUTCDay();
-export const dayText = (day: string, locale: string, opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) => new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }).format(new Date(utc(day)));
+export const dayText = (day: string, locale: string, opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) => dateText(new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }), new Date(utc(day)));
 
 export interface Clock {
   day: string;

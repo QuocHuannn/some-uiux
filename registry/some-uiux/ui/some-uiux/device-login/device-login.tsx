@@ -11,7 +11,7 @@
  * after unmount or a new attempt is dropped.
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, dateText } from "@/lib/some-uiux/utils";
 import { Button } from "../button";
 import { OtpInput } from "../otp-input";
 
@@ -83,7 +83,7 @@ export function formatDeviceCode(code: string, groups: number[]): string {
   return out;
 }
 
-const when = (iso: string) => new Intl.DateTimeFormat("en-US", { timeStyle: "short", dateStyle: "medium", timeZone: "UTC" }).format(new Date(iso)) + " UTC";
+const when = (iso: string) => dateText(new Intl.DateTimeFormat("en-US", { timeStyle: "short", dateStyle: "medium", timeZone: "UTC" }), new Date(iso)) + " UTC";
 
 export function DeviceLogin({
   defaultCode = "",

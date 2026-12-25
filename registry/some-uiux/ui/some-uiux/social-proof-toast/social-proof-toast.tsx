@@ -7,7 +7,7 @@
  * feed for good, every note can be dismissed, and the feed rests off screen and in a hidden tab; reduced motion only
  * removes the travel. Feed it real events from your own backend: the component draws them, it never makes any up.
  */
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { SPRING, springEasing } from "@/lib/some-uiux/motion-utils";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 
@@ -152,12 +152,18 @@ export function SocialProofToast({
   const uid = useId();
   const top = position.startsWith("top");
   const seed = Math.min(prefill, events.length, maxVisible);
-  const [shown, setShown] = useState<Shown[]>(() =>
+  const prefilled = () =>
     events
       .slice(0, seed)
-      .map((event, i) => ({ key: i, event, still: true }))
-      .reverse(),
-  );
+      .map((event, i): Shown => ({ key: i, event, still: true }))
+      .reverse();
+  const [shown, setShown] = useState(prefilled);
+  // The first events can come after mount: they start with the same notes in place.
+  const [begun, setBegun] = useState(events.length > 0);
+  if (!begun && events.length) {
+    setBegun(true);
+    setShown(prefilled());
+  }
   const [userPaused, setUserPaused] = useState(false);
   const [hover, setHover] = useState(false);
   const [focusIn, setFocusIn] = useState<"list" | "bar" | null>(null);
@@ -172,6 +178,10 @@ export function SocialProofToast({
   const listRef = useRef<HTMLOListElement>(null);
   // The feed's clock: where it is in `events`, how many notes it showed, the time left until the next one.
   const clock = useRef({ next: seed, count: seed, left: seed > 0 ? interval : firstDelay, key: seed });
+  useLayoutEffect(() => {
+    if (begun && !clock.current.count) clock.current = { next: seed, count: seed, left: seed > 0 ? interval : firstDelay, key: seed };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, with the first events
+  }, [begun]);
   const dismissed = useRef(new Set<string>());
   const latest = useRef({ events, loop, limit, onShow, interval, maxVisible });
   useEffect(() => {

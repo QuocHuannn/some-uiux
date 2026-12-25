@@ -1,5 +1,7 @@
 // Calendar arithmetic for Week Rail. Days are "YYYY-MM-DD" keys counted in UTC, so no time zone can shift them.
 
+import { dateText } from "@/lib/some-uiux/utils";
+
 const DAY = 86_400_000;
 
 /** 0 is Sunday, 6 is Saturday. */
@@ -37,6 +39,5 @@ export function monthLabel(days: readonly string[], locale: string) {
   const b = new Date(`${days[6]}T00:00:00Z`);
   const same = a.getUTCMonth() === b.getUTCMonth();
   const f = new Intl.DateTimeFormat(locale, { month: same ? "long" : "short", year: "numeric", calendar: "gregory", timeZone: "UTC" });
-  // Engines disagree on the thin spaces round the dash; plain ones keep server and client alike.
-  return same ? f.format(a) : f.formatRange(a, b).replace(/[\u00a0\u2009\u202f]/g, " ");
+  return same ? dateText(f, a) : dateText(f, a, b);
 }

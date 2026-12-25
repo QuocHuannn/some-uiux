@@ -6,6 +6,7 @@
  * 25th leaves the late end of the 24th alone. Spans that touch count as one, so a place that never closes is written
  * as `allDay()` on every day and reads "Open 24 hours".
  */
+import { dateText } from "@/lib/some-uiux/utils";
 import { wallTime, zonedInstant } from "../calendar/calendar-zone";
 import { WEEKDAYS, dayRanges, overnight, rangeLength, toMinutes, type TimeRange, type Weekday, type WeeklyHoursRange } from "../weekly-hours/weekly-hours-utils";
 
@@ -136,11 +137,8 @@ export function openingStatus(now: Date, schedule: OpeningSchedule, soon = 60): 
 
 /* ── Words ── */
 
-/** Browsers and servers disagree about the narrow space before AM and PM. */
-const plain = (s: string) => s.replace(/[\u202f\u00a0\u2009]/g, " ");
-
 export const timeText = (at: Date, timeZone: string, locale: string, hourCycle: 12 | 24) =>
-  plain(new Intl.DateTimeFormat(locale, { timeZone, hour: hourCycle === 24 ? "2-digit" : "numeric", minute: "2-digit", hourCycle: hourCycle === 24 ? "h23" : "h12" }).format(at));
+  dateText(new Intl.DateTimeFormat(locale, { timeZone, hour: hourCycle === 24 ? "2-digit" : "numeric", minute: "2-digit", hourCycle: hourCycle === 24 ? "h23" : "h12" }), at);
 
 /** "18:00 – 02:00" as the place writes it. Midnight at the end stays 00:00, or 12:00 AM. */
 export function rangeText(range: TimeRange, locale: string, hourCycle: 12 | 24): string {
@@ -148,7 +146,7 @@ export function rangeText(range: TimeRange, locale: string, hourCycle: 12 | 24):
   return `${at(range.start)} – ${at(range.end)}`;
 }
 
-export const dayText = (day: string, locale: string, options: Intl.DateTimeFormatOptions) => plain(new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(new Date(`${day}T12:00:00Z`)));
+export const dayText = (day: string, locale: string, options: Intl.DateTimeFormatOptions) => dateText(new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }), new Date(`${day}T12:00:00Z`));
 
 /** Every visible and spoken string of the status line. `{time}`, `{day}`, `{minutes}`, `{name}` are filled in. */
 export const OPENING_WORDS = {

@@ -55,9 +55,9 @@ export function formatPercent(_value: number, pct: number): string {
 
 /**
  * Value text through Intl: `style: "percent"` formats the share (0…1 of max), anything else (currency, unit, decimal)
- * formats the raw value. `locale` defaults to the runtime's.
+ * formats the raw value. `locale` defaults to "en-US", so the server and the browser write the same text.
  */
-export function formatWithOptions(value: number, pct: number, options: Intl.NumberFormatOptions, locale?: string): string {
+export function formatWithOptions(value: number, pct: number, options: Intl.NumberFormatOptions, locale = "en-US"): string {
   const nf = new Intl.NumberFormat(locale, options);
   return nf.format(options.style === "percent" ? pct / 100 : value);
 }
@@ -117,7 +117,7 @@ export type ProgressProps = Named & {
   format?: (value: number, pct: number) => string;
   /** Format the value with Intl.NumberFormat (percent, currency, unit...). */
   formatOptions?: Intl.NumberFormatOptions;
-  /** Locale for `formatOptions`. Default: the runtime's. */
+  /** Locale for `formatOptions`. Default "en-US". */
   locale?: string;
   /** A line under the bar: "12.4 MB, about 20 seconds left". */
   helper?: ReactNode;

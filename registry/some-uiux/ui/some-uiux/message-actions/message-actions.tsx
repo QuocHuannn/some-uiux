@@ -175,9 +175,14 @@ export function MessageActions({
   const [reading, setReading] = useState(false);
   const [focusIndex, setFocusIndex] = useState(0);
   const pickerId = useId();
+  // What this message is reading aloud. The browser has one voice for the whole page: only the message it reads may stop it.
+  const spoken = useRef<SpeechSynthesisUtterance | null>(null);
 
   useEffect(() => () => {
-    if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+    if (spoken.current) {
+      spoken.current = null;
+      speechSynthesis.cancel();
+    }
     send.current?.abort();
     clearTimeout(thanksTimer.current);
     clearTimeout(copyTimer.current);
@@ -311,13 +316,18 @@ export function MessageActions({
     setReading(next);
     onReadAloud?.(next);
     if (typeof speechSynthesis === "undefined") return;
+    spoken.current = null;
     speechSynthesis.cancel();
     if (next) {
       const u = new SpeechSynthesisUtterance(text);
-      u.onend = () => {
+      // Read to the end, or cut off by another message (some browsers call that an error).
+      u.onend = u.onerror = () => {
+        if (spoken.current !== u) return;
+        spoken.current = null;
         setReading(false);
         onReadAloud?.(false);
       };
+      spoken.current = u;
       speechSynthesis.speak(u);
     }
   };

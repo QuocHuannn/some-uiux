@@ -16,7 +16,7 @@ const meta: ItemMeta = {
   props: [
     {
       rows: [
-        { name: "title / description", type: "string", default: '"How the tracking screen stacks"', description: "Heading and intro beside (or above) the stage." },
+        { name: "title / description", type: "string", default: '"How the tracking screen stacks" for the sample', description: "Heading and intro beside (or above) the stage. Beside your own layers nothing is written for you." },
         {
           name: "layers",
           type: "ExplodedLayer[]",
@@ -28,6 +28,7 @@ const meta: ItemMeta = {
         { name: "length", type: "number", default: "0.8", description: "Scroll per stop as a share of the frame height. More gives each layer longer in focus." },
         { name: "onStopChange", type: "(stop) => void", description: "Fires when the stop nearest the scroll changes: 0 assembled, 1 to n the layers, n + 1 back together." },
         { name: "SAMPLE_LAYERS / SAMPLE_CAPTIONS / SAMPLE_SIZE", type: "exports", description: "The courier-tracking sample." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of layers or captions is given. Pass one, and what is missing is left out." },
       ],
     },
   ],

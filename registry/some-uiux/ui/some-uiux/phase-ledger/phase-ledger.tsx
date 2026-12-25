@@ -3,7 +3,7 @@
 /* Adapted from educlopez/smoothui (MIT, Copyright (c) 2024 Eduardo Calvo) packages/smoothui/components/phase-ledger at dae24ee. */
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, dateText, focusRing } from "@/lib/some-uiux/utils";
 import { MotionStyle, TickNumber, prefersReducedMotion } from "@/lib/some-uiux/motion";
 import { Button } from "../button";
 import { SegmentedControl } from "../segmented-control";
@@ -101,9 +101,6 @@ const LABELS: PhaseLedgerLabels = {
   scale: (minutes) => (!minutes ? "0" : minutes % 60 ? `${minutes}m` : `${minutes / 60}h`),
 };
 
-/** Engines disagree on which thin space goes round a dash or before PM; one plain space keeps server and client alike. */
-const plain = (text: string) => text.replace(/[\u00a0\u2009\u202f]/g, " ");
-
 const Arrow = ({ back }: { back?: boolean }) => (
   <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="rtl:-scale-x-100">
     <path d={back ? "m9.75 4.5-3.5 3.5 3.5 3.5" : "m6.25 4.5 3.5 3.5-3.5 3.5"} />
@@ -170,10 +167,10 @@ export function PhaseLedger({ phases, days, title = "Phases", totalLabel = "Tota
   /* ── Words ── */
   const clock = useMemo(() => {
     const f = new Intl.DateTimeFormat(locale, { hour: hour12 ? "numeric" : "2-digit", minute: "2-digit", hourCycle: hour12 ? "h12" : "h23", timeZone: "UTC" });
-    return (minutes: number) => plain(f.format(new Date((((minutes % 1440) + 1440) % 1440) * 60_000)));
+    return (minutes: number) => dateText(f, new Date((((minutes % 1440) + 1440) % 1440) * 60_000));
   }, [locale, hour12]);
-  const day = (key: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...options, calendar: "gregory", timeZone: "UTC" }).format(new Date(`${key}T00:00:00Z`));
-  const span = (a: string, b: string) => plain(new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", calendar: "gregory", timeZone: "UTC" }).formatRange(new Date(`${a}T00:00:00Z`), new Date(`${b}T00:00:00Z`)));
+  const day = (key: string, options: Intl.DateTimeFormatOptions) => dateText(new Intl.DateTimeFormat(locale, { ...options, calendar: "gregory", timeZone: "UTC" }), new Date(`${key}T00:00:00Z`));
+  const span = (a: string, b: string) => dateText(new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", calendar: "gregory", timeZone: "UTC" }), new Date(`${a}T00:00:00Z`), new Date(`${b}T00:00:00Z`));
   const period = view === "day" ? day(date, { weekday: "short", day: "numeric", month: "short" }) : view === "week" ? span(slots[0]!, slots[6]!) : day(date, { month: "long", year: "numeric" });
 
   const inView = slots.flatMap((s) => byDate.get(s) ?? []).filter((d) => d.blocks.some((b) => b.end > b.start));

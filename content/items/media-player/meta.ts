@@ -23,6 +23,7 @@ const meta: ItemMeta = {
         { name: "speeds", type: "number[]", default: "[0.75, 1, 1.25]", description: "What the speed button cycles through. Pitch is kept by the browser." },
         { name: "autoAdvance", type: "boolean", default: "true", description: "Plays the next track when one ends. Repeat this track wins over it." },
         { name: "onTrackChange / onPlayingChange", type: "(track) => void / (playing) => void", description: "Fired after the change commits, so you can save progress or count plays." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of tracks or collection is given. Pass one, and what is missing is left out." },
       ],
     },
   ],

@@ -74,8 +74,11 @@ export function SegmentedControl({
   className?: string;
   "aria-label": string;
 }) {
-  const [own, setOwn] = useState(defaultValue ?? options[0]?.value);
-  const current = value ?? own;
+  const [own, setOwn] = useState(defaultValue);
+  // Without a pick the first option is on, also when the options come after mount. It stays on when another is put before it.
+  const [first, setFirst] = useState(options[0]?.value);
+  if (options[0] && !options.some((o) => o.value === first)) setFirst(options[0].value);
+  const current = value ?? own ?? first;
   const name = useId();
   const ref = useRef<HTMLDivElement>(null);
   const tabs = role === "tablist";

@@ -10,7 +10,7 @@
  * off behind a current code. Callbacks only; each gets an AbortSignal, aborted when the dialog closes or the block unmounts.
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { cn, writeClipboard } from "@/lib/some-uiux/utils";
+import { cn, dateText, writeClipboard } from "@/lib/some-uiux/utils";
 import { Badge } from "../badge";
 import { Button } from "../button";
 import { Checkbox } from "../checkbox";
@@ -310,7 +310,7 @@ export function TwoFactorSetup({
   };
 
   const stepNo = step === "scan" ? 1 : step === "verify" ? 2 : 3;
-  const since = enabledAt ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(enabledAt)) : null;
+  const since = enabledAt ? dateText(new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }), new Date(enabledAt)) : null;
   const low = backupCodesLeft !== undefined && backupCodesLeft <= 2;
 
   let dialogTitle: ReactNode = "";

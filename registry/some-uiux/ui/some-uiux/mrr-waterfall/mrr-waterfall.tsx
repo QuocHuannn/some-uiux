@@ -118,12 +118,13 @@ export function MrrWaterfall({
   const kinds = useMemo(() => kindsOf(periods), [periods]);
   const keys = useMemo<MrrBarKey[]>(() => ["start", ...kinds, "end"], [kinds]);
 
-  const [ownPeriod, setOwnPeriod] = useState(defaultPeriod ?? periods[periods.length - 1]?.id ?? "");
+  const [ownPeriod, setOwnPeriod] = useState(defaultPeriod ?? "");
   const current = periods.find((p) => p.id === (periodProp ?? ownPeriod)) ?? periods[periods.length - 1];
   const [ownUnit, setOwnUnit] = useState<MrrUnit>(defaultUnit);
   const unit = unitProp ?? ownUnit;
-  const [ownSelected, setOwnSelected] = useState<MrrBarKey>(defaultSelected ?? kinds[0] ?? "start");
-  const wanted = selectedProp ?? ownSelected;
+  // Until somebody picks, the newest period and its first change are open: the periods can come after mount.
+  const [ownSelected, setOwnSelected] = useState(defaultSelected);
+  const wanted = selectedProp ?? ownSelected ?? kinds[0] ?? "start";
   // A key that is not in the bridge (a kind no period has) falls back to the first bar.
   const selected: MrrBarKey = keys.includes(wanted) ? wanted : (keys[0] ?? "start");
   const selIdx = Math.max(0, keys.indexOf(selected));

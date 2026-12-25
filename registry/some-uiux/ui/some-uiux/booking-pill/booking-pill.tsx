@@ -8,7 +8,7 @@
  */
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, dateText, focusRing } from "@/lib/some-uiux/utils";
 import { createSpring, Odometer, type SpringHandle } from "@/lib/some-uiux/motion";
 import { SPRING, releaseVelocity, rubberBand, springEasing } from "@/lib/some-uiux/motion-utils";
 import { useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
@@ -161,7 +161,7 @@ export function BookingPill({
     const mm = String(m % 60).padStart(2, "0");
     return cycle === 24 ? `${String(h).padStart(2, "0")}:${mm}` : `${h % 12 === 0 ? 12 : h % 12}:${mm} ${h < 12 ? "AM" : "PM"}`;
   };
-  const fmtDay = (iso: string, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }).format(asDate(iso));
+  const fmtDay = (iso: string, opts: Intl.DateTimeFormatOptions) => dateText(new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }), asDate(iso));
   const noun = (n: number) => (n === 1 ? partyNoun[0] : partyNoun[1]);
 
   const STEP_WORDS: Record<BookingStep, string> = {
@@ -575,7 +575,8 @@ function DayStrip({
       className={cn("relative mt-2 h-14 cursor-grab touch-pan-y overflow-hidden rounded-2xl select-none active:cursor-grabbing", focusRing)}
     >
       <div aria-hidden="true" className="absolute top-1 bottom-1 left-1/2 w-11 -translate-x-1/2 rounded-xl bg-primary" />
-      <div ref={track} aria-hidden="true" className="absolute inset-y-0 left-[calc(50%-24px)] flex will-change-transform" style={{ transform: `translateX(${-index * CHIP}px)` }}>
+      {/* The strip is a time axis: it runs left to right in every writing direction, as the drag and the arrow keys do. */}
+      <div ref={track} aria-hidden="true" dir="ltr" className="absolute inset-y-0 left-[calc(50%-24px)] flex will-change-transform" style={{ transform: `translateX(${-index * CHIP}px)` }}>
         {Array.from({ length: count }, (_, i) => {
           const d = addDays(firstDay, i);
           const on = i === index;

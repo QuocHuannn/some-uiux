@@ -90,11 +90,14 @@ export function FeatureFlagRollout({ environments, segments = [], value, default
   const base = useId();
 
   // A new saved value from the parent becomes the new draft.
-  const savedKey = JSON.stringify(environments.map((e) => stateOf(saved, e.id)));
-  const [seenKey, setSeenKey] = useState(savedKey);
-  if (seenKey !== savedKey) {
-    setSeenKey(savedKey);
-    setDraft(saved);
+  // Environments that come after mount only add theirs, so a draft that was restored stays.
+  const savedNow = Object.fromEntries(environments.map((e) => [e.id, JSON.stringify(stateOf(saved, e.id))]));
+  const savedKey = JSON.stringify(savedNow);
+  const [seen, setSeen] = useState({ envs: savedNow, saved });
+  if (JSON.stringify(seen.envs) !== savedKey) {
+    setSeen({ envs: savedNow, saved });
+    const edits = Object.fromEntries(Object.entries(draft).filter(([id, s]) => JSON.stringify(s) !== JSON.stringify(seen.saved[id])));
+    setDraft(environments.some((e) => seen.envs[e.id] !== undefined && seen.envs[e.id] !== savedNow[e.id]) ? saved : { ...saved, ...edits });
     setArmed(false);
   }
 

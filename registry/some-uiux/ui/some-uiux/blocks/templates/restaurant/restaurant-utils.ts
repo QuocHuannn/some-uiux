@@ -1,6 +1,7 @@
 /** @registry part-of="template-restaurant" */
 /* The restaurant page's maths, without React: the fire curve, which dishes a start time gets, and whether the door is open now. */
 import { wallTime, zonedInstant } from "@/components/ui/some-uiux/calendar/calendar-zone";
+import { dateText } from "@/lib/some-uiux/utils";
 import { WEEKDAYS, dayRanges, overnight, type Weekday, type WeeklyHoursRange } from "@/components/ui/some-uiux/weekly-hours/weekly-hours-utils";
 import type { Allergen, Closure, Dish, Fire, Seating } from "./restaurant-data";
 
@@ -29,7 +30,7 @@ export function localDay(iso: string): Date {
 export const weekdayName = (day: Weekday, locale: string) => dayLabel(addDaysIso("2024-01-01", WEEKDAYS.indexOf(day)), locale, { weekday: "long" });
 export const weekdayOf = (iso: string): Weekday => WEEKDAYS[(new Date(`${iso}T12:00:00Z`).getUTCDay() + 6) % 7] ?? "mon";
 export function dayLabel(iso: string, locale: string, opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }): string {
-  return new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
+  return dateText(new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }), new Date(`${iso}T12:00:00Z`));
 }
 /** The restaurant's calendar day at `t`. */
 export function todayIn(timeZone: string, t: Date): string {

@@ -190,7 +190,7 @@ export function TimeDial({
 }: TimeDialProps) {
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
   const cycle = hourCycle ?? localeCycle(locale);
-  const [innerHome, setInnerHome] = useState(defaultHomeId ?? cities[0]?.id ?? "");
+  const [innerHome, setInnerHome] = useState(defaultHomeId ?? "");
   const home = cities.find((c) => c.id === (homeId ?? innerHome)) ?? cities[0];
   const others = cities.filter((c) => c !== home);
 
@@ -198,7 +198,8 @@ export function TimeDial({
   const target = value ?? committed;
   /** The knob's position in UTC minutes, continuous while it moves. */
   const [shown, setShown] = useState(target);
-  const [first] = useState(() => ({ value: value ?? defaultValue, home: defaultHomeId ?? homeId ?? cities[0]?.id ?? "" }));
+  const [first] = useState({ value: value ?? defaultValue, home: defaultHomeId ?? homeId });
+  const firstHome = first.home ?? cities[0]?.id ?? "";
   const [announce, setAnnounce] = useState("");
   const helpId = useId();
   const dialRef = useRef<HTMLDivElement>(null);
@@ -353,7 +354,7 @@ export function TimeDial({
   }, [target, cities, workingHours, step, homeOffset]);
   const workingNow = cities.filter((c) => inHours(snap(target) + c.utcOffset, workingHours)).map((c) => c.name);
   const atBest = workingNow.length >= best.count;
-  const atStart = snap(target) === first.value && (home?.id ?? "") === first.home;
+  const atStart = snap(target) === first.value && (home?.id ?? "") === firstHome;
 
   // A button that turns disabled under the keyboard hands focus to the dial.
   const bestRef = useRef<HTMLButtonElement>(null);
@@ -497,7 +498,7 @@ export function TimeDial({
           size="sm"
           disabled={atStart}
           onClick={() => {
-            pickHome(first.home);
+            pickHome(firstHome);
             go(first.value);
           }}
         >

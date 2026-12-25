@@ -195,6 +195,14 @@ export function StoreLocator({ stores, timeZone, label, services: servicesProp, 
     if (by) list.scrollBy({ top: by, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [shown, place]);
 
+  // Nobody is there to pick a shop for once the finder is gone.
+  useEffect(
+    () => () => {
+      asked.current++;
+    },
+    [],
+  );
+
   /** Sorts from a point and opens the shop closest to it. */
   const startFrom = (point: LatLng & { label?: string; query?: string }) => {
     setOrigin(point);

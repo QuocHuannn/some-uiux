@@ -29,7 +29,7 @@ export interface DecisionCriterion<T> {
   hint?: ReactNode;
   /** Reads the criterion off an option. A number can win the row; text and true/false only describe. */
   value: (option: T) => MatrixValue;
-  /** How the value is shown. Default: numbers with locale grouping, true/false as a check or a dash, text as is. */
+  /** How the value is shown. Default: numbers as "7,810", true/false as a check or a dash, text as is. */
   format?: (value: MatrixValue, option: T) => ReactNode;
   /** Which way is better. Left out, the row never marks a winner. */
   better?: "higher" | "lower";
@@ -107,7 +107,7 @@ function defaultFormat(v: MatrixValue): ReactNode {
       </span>
     );
   }
-  return typeof v === "number" ? v.toLocaleString() : v;
+  return typeof v === "number" ? v.toLocaleString("en-US") : v;
 }
 
 /** A comparison table with options in columns and criteria in grouped rows. */
@@ -131,8 +131,10 @@ export function DecisionMatrix<T>({
   const ids = options.map(getId);
   const max = Math.max(1, Math.min(maxColumns, ids.length));
   const min = Math.max(1, Math.min(minColumns, max));
-  const [own, setOwn] = useState<string[]>(() => cleanColumns(defaultColumns ?? ids.slice(0, Math.min(3, max)), ids));
-  const columns = cleanColumns(columnsProp ?? own, ids).slice(0, max);
+  // The first options are compared once they are there, which can be after mount, and stay when others come before them.
+  const [own, setOwn] = useState(defaultColumns);
+  if (!own && ids.length >= Math.min(3, Math.max(1, maxColumns))) setOwn(ids.slice(0, Math.min(3, max)));
+  const columns = cleanColumns(columnsProp ?? own ?? ids.slice(0, Math.min(3, max)), ids).slice(0, max);
   const [markBest, setMarkBest] = useState(defaultMarkBest);
   const [diffOnly, setDiffOnly] = useState(defaultDifferencesOnly);
   const [scrolled, setScrolled] = useState(false);

@@ -106,8 +106,8 @@ export function leaseCommand({ branch, remote = "origin", remoteSha, lease = tru
   return `git push ${flag} ${quote(remote)} ${quote(branch)}`;
 }
 
-/** "3 hours ago" in the reader's locale; empty for missing or invalid dates. */
-export function commitAge(date: RemoteCommit["date"], now: number, locale?: string): string {
+/** "3 hours ago", in English unless `locale` says otherwise; empty for missing or invalid dates. */
+export function commitAge(date: RemoteCommit["date"], now: number, locale = "en-US"): string {
   if (date === undefined || date === null || !Number.isFinite(now)) return "";
   const time = new Date(date).getTime();
   if (!Number.isFinite(time)) return "";

@@ -356,7 +356,7 @@ export function AgentLanes({
           <>
             <p className="mt-3 text-[13px] font-medium [overflow-wrap:anywhere]">{approval.title}</p>
             {approval.detail && (
-              <pre className="su-scroll mt-2 max-h-32 overflow-auto rounded-lg border bg-muted/40 px-2.5 py-2 font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">
+              <pre dir="ltr" className="su-scroll mt-2 max-h-32 overflow-auto rounded-lg border bg-muted/40 px-2.5 py-2 font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">
                 {approval.detail}
               </pre>
             )}

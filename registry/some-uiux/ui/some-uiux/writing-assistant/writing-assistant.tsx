@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="writing-assistant" type="ui" title="Writing Assistant" description="A compact writing helper for editors and sidebars: a cloud avatar, rewrites as a word-level diff you accept or discard, dictation, and the host's selected text handed in and out." */
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button } from "@/components/ui/some-uiux/button";
 import { TokenStream } from "@/components/ui/some-uiux/text-animation/token-stream";
 import { cn, writeClipboard } from "@/lib/some-uiux/utils";
@@ -34,7 +34,7 @@ export type RespondResult = string | Promise<string> | AsyncIterable<string>;
 export interface WritingAssistantProps {
   /** The text highlighted in your editor. Rewrite actions act on it and are disabled when it is empty. */
   selection?: string;
-  /** Your model call. For a rewrite action return the whole new text; a plain message may stream chunks. Without it a small stand-in answers. */
+  /** Your model call. For a rewrite action return the whole new text; a plain message may stream chunks. Without it a small stand-in writes while selection is left out; text of yours is never changed by it. */
   respond?: (message: string, ctx: RespondContext) => RespondResult;
   /** The person accepted a rewrite or inserted a draft: replace the selection with text. */
   onAccept?: (text: string, info: { action?: RewriteAction; original: string }) => void;
@@ -48,7 +48,7 @@ export interface WritingAssistantProps {
   greeting?: ReactNode;
   /** Default "Ask, or select text and pick an action". */
   placeholder?: string;
-  /** "auto" dictates with the Web Speech API and plays a sample take when the browser has none; "simulate" always plays it. */
+  /** "auto" dictates with the Web Speech API and hides the button where the browser has none (the sample plays its take); "simulate" always plays it. */
   speech?: "auto" | "simulate";
   /** Dictation language (BCP 47). Default: the page language. */
   lang?: string;
@@ -128,6 +128,7 @@ const speechCtor = (): (new () => SpeechRecognitionLike) | null => {
   const w = window as unknown as { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 };
+const noSubscribe = () => () => {};
 const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 async function collect(r: RespondResult): Promise<string> {
@@ -138,8 +139,13 @@ async function collect(r: RespondResult): Promise<string> {
   return out;
 }
 
-export function WritingAssistant({
-  selection = "",
+export function WritingAssistant(props: WritingAssistantProps) {
+  // Data that comes after the sample starts afresh.
+  return <WritingAssistantView key={props.respond || props.selection !== undefined ? "data" : "sample"} {...props} />;
+}
+
+function WritingAssistantView({
+  selection: selectionProp,
   respond,
   onAccept,
   onUndo,
@@ -154,6 +160,10 @@ export function WritingAssistant({
   paused,
   className,
 }: WritingAssistantProps) {
+  const selection = selectionProp ?? "";
+  // Answers come from respond. The stand-in writes only while there is no text of yours to change.
+  const canWrite = !!respond || selectionProp === undefined;
+  const pretends = !respond && selectionProp === undefined;
   const uid = useId();
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
@@ -170,6 +180,9 @@ export function WritingAssistant({
   const recog = useRef<SpeechRecognitionLike | null>(null);
   const moodTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
+  // The server cannot know, so the button shows there and leaves after hydration where the browser has no recognition.
+  const hears = useSyncExternalStore(noSubscribe, () => speechCtor() !== null, () => true);
+  const canDictate = speech === "simulate" || pretends || hears;
   const hasSel = selection.trim() !== "";
   const nextId = () => idRef.current++;
   const patch = useCallback((id: number, fn: (m: Msg) => Msg) => setMsgs((all) => all.map((m) => (m.id === id ? fn(m) : m))), []);
@@ -246,6 +259,7 @@ export function WritingAssistant({
           }
         }
         patch(id, (m) => (m.role === "assistant" && m.kind === "draft" ? { ...m, streaming: false } : m));
+        if (c.signal.aborted) return;
         setAnnounce(`${name}: draft ready. Press Command or Control and Enter to insert it.`);
       } catch (e) {
         if ((e as Error)?.name === "AbortError" || c.signal.aborted) {
@@ -319,6 +333,7 @@ export function WritingAssistant({
     stop();
     const Ctor = speech === "auto" ? speechCtor() : null;
     if (!Ctor) {
+      if (speech === "auto" && !pretends) return;
       setDictating({ transcript: "", simulated: true });
       return;
     }
@@ -339,7 +354,8 @@ export function WritingAssistant({
       setDictating({ transcript: heard, simulated: false });
     };
     r.onerror = () => {
-      // Recognition failed (no microphone, permission denied): play the sample take instead.
+      // Recognition failed (no microphone, permission denied): the sample plays its take, a real message keeps what was heard.
+      if (!pretends) return finishDictation(heard);
       recog.current = null;
       setDictating({ transcript: "", simulated: true });
     };
@@ -352,19 +368,16 @@ export function WritingAssistant({
       r.start();
     } catch {
       recog.current = null;
-      setDictating({ transcript: "", simulated: true });
+      setDictating(pretends ? { transcript: "", simulated: true } : null);
     }
   };
   const stopDictation = () => {
     const r = recog.current;
     if (r) {
       recog.current = null;
-      r.onend = null;
-      try {
-        r.stop();
-      } catch {
-        /* already stopped */
-      }
+      // The words on screen are taken now. Anything it still says would open the panel again.
+      r.onresult = r.onerror = r.onend = null;
+      r.abort();
     }
     finishDictation(dictating?.transcript ?? "");
   };
@@ -611,11 +624,11 @@ export function WritingAssistant({
         </div>
       </header>
 
-      <div ref={logRef} role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions" className="flex max-h-[min(26rem,60vh)] min-h-[188px] flex-col gap-2.5 overflow-y-auto px-4 pb-3 pt-3">
+      <div ref={logRef} role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions" className={cn("flex max-h-[min(26rem,60vh)] flex-col gap-2.5 overflow-y-auto px-4 pb-3 pt-3", canWrite && "min-h-[188px]")}>
         {empty && (
           <>
-            <div className={`${BUBBLE} rounded-bl-md bg-muted`}>{greeting ?? `Hi, I’m ${name}. Select some text and I’ll tighten it, fix the tone or translate it. Or tell me what to write.`}</div>
-            {chips}
+            {(canWrite || greeting) && <div className={`${BUBBLE} rounded-bl-md bg-muted`}>{greeting ?? `Hi, I’m ${name}. Select some text and I’ll tighten it, fix the tone or translate it. Or tell me what to write.`}</div>}
+            {canWrite && chips}
           </>
         )}
         {msgs.map((m) =>
@@ -669,17 +682,17 @@ export function WritingAssistant({
       </div>
 
       <footer className="flex flex-col gap-2 px-3 pb-3">
-        {!empty && chips}
+        {canWrite && !empty && chips}
         <div className="px-1 text-[11.5px] text-muted-foreground" id={selId}>
           {hasSel ? (
             <>
               Working on <span className="text-foreground/80">“{clip(selection)}”</span> · {countWords(selection)} words
             </>
           ) : (
-            "Nothing selected. Highlight text in your draft to rewrite it."
+            canWrite ? "Nothing selected. Highlight text in your draft to rewrite it." : "Nothing selected."
           )}
         </div>
-        <div className="flex items-end gap-1.5 rounded-[14px] border bg-background/80 p-1.5 focus-within:border-(--su-focus)" style={{ ["--su-focus" as string]: "color-mix(in srgb, var(--su-accent, var(--primary)) 55%, var(--border))" }}>
+        {canWrite && <div className="flex items-end gap-1.5 rounded-[14px] border bg-background/80 p-1.5 focus-within:border-(--su-focus)" style={{ ["--su-focus" as string]: "color-mix(in srgb, var(--su-accent, var(--primary)) 55%, var(--border))" }}>
           <textarea
             ref={areaRef}
             rows={1}
@@ -696,13 +709,13 @@ export function WritingAssistant({
             }}
             className="max-h-32 min-h-8 flex-1 resize-none bg-transparent px-2 py-1.5 text-[13.5px] leading-5 outline-none placeholder:text-muted-foreground"
           />
-          <Button variant={dictating ? "primary" : "ghost"} size="md" aria-label="Dictate" aria-pressed={!!dictating} icon={<Mic />} onClick={() => (dictating ? stopDictation() : startDictation())} />
+          {canDictate && <Button variant={dictating ? "primary" : "ghost"} size="md" aria-label="Dictate" aria-pressed={!!dictating} icon={<Mic />} onClick={() => (dictating ? stopDictation() : startDictation())} />}
           {busy ? (
             <Button variant="secondary" size="md" aria-label="Stop" icon={<Stop />} onClick={stop} />
           ) : (
             <Button variant="secondary" size="md" aria-label="Send" icon={<Send />} disabled={!text.trim()} onClick={submit} />
           )}
-        </div>
+        </div>}
       </footer>
       <span className="sr-only" aria-live="polite">
         {announce}

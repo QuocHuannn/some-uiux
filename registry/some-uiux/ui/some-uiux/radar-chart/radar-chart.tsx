@@ -323,7 +323,7 @@ export function RadarChart({
   const live = keyedAxis !== null && !hidden ? `${axes[keyedAxis]!.label}: ${shown.map((s) => `${s.label} ${valueText(s.values[keyedAxis])}`).join(", ")}` : "";
   const strongest = (s: RadarSeries) => {
     let best = -1;
-    s.values.forEach((v, i) => {
+    s.values.slice(0, n).forEach((v, i) => {
       if (typeof v === "number" && (best < 0 || v > (s.values[best] ?? -Infinity))) best = i;
     });
     return best >= 0 ? axes[best]!.label : null;

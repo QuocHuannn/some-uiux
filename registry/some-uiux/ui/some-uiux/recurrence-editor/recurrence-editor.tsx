@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, dateText, focusRing } from "@/lib/some-uiux/utils";
 import { MotionStyle } from "@/lib/some-uiux/motion";
 import { Button } from "../button";
 import { DatePicker } from "../date-picker";
@@ -111,7 +111,7 @@ function dayChoices(freq: Frequency, start: Wall): DayChoice[] {
   const nth = Math.ceil(start.day / 7);
   const last = start.day + 7 > daysInMonth(start.year, start.month);
   const month = freq === "YEARLY" ? { byMonth: [start.month] } : {};
-  const of = freq === "YEARLY" ? ` of ${zonedFormat("UTC", { month: "long" }, "en-GB").format(Date.UTC(2000, start.month - 1, 1))}` : "";
+  const of = freq === "YEARLY" ? ` of ${dateText(zonedFormat("UTC", { month: "long" }, "en-GB"), Date.UTC(2000, start.month - 1, 1))}` : "";
   const list: DayChoice[] = [];
   if (freq === "MONTHLY") list.push({ key: "day", label: `On day ${start.day}`, patch: { byDay: [], byMonthDay: [start.day], bySetPos: [] } });
   else list.push({ key: "date", label: `On ${start.day}${of.replace(" of", "")}`, patch: { byDay: [], byMonthDay: [], bySetPos: [], byMonth: [] } });
@@ -319,7 +319,7 @@ export function RecurrenceEditor({
     }
   };
 
-  const fmtDate = (w: Wall, withYear: boolean) => zonedFormat("UTC", { weekday: "short", day: "numeric", month: "short", ...(withYear ? { year: "numeric" } : {}) }, locale).format(Date.UTC(w.year, w.month - 1, w.day, 12));
+  const fmtDate = (w: Wall, withYear: boolean) => dateText(zonedFormat("UTC", { weekday: "short", day: "numeric", month: "short", ...(withYear ? { year: "numeric" } : {}) }, locale), Date.UTC(w.year, w.month - 1, w.day, 12));
   const fmtTime = (w: Wall) => (cycle === 24 ? `${pad(w.hour)}:${pad(w.minute)}` : `${w.hour % 12 || 12}:${pad(w.minute)} ${w.hour < 12 ? "AM" : "PM"}`);
   const thisYear = now === null ? null : wallAt(now, zone).year;
   const dstNote = (o: Occurrence): ReactNode =>

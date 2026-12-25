@@ -1,6 +1,7 @@
 /** @registry part-of="template-property-listings" */
 /* Matching, running costs, viewing times and the kept list of PropertyListingsTemplate. No React. */
 import { buildSlots, type TimeSlot } from "@/components/ui/some-uiux/time-slots/slots";
+import { dateText } from "@/lib/some-uiux/utils";
 import type { Agency, Home } from "./property-listings-data";
 
 /* ── What someone is looking for ── */
@@ -142,13 +143,13 @@ export interface Viewing {
   reference: string;
 }
 
-export const isoDay = (at: Date, timeZone: string) => new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
+export const isoDay = (at: Date, timeZone: string) => dateText(new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }), at);
 export const localDay = (iso: string) => {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(y!, m! - 1, d!);
 };
-export const dayText = (iso: string, locale: string, o: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) => new Intl.DateTimeFormat(locale, o).format(localDay(iso));
-export const timeText = (at: Date, a: Pick<Agency, "locale" | "timeZone">) => new Intl.DateTimeFormat(a.locale, { timeZone: a.timeZone, hour: "2-digit", minute: "2-digit", hour12: false }).format(at);
+export const dayText = (iso: string, locale: string, o: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) => dateText(new Intl.DateTimeFormat(locale, o), localDay(iso));
+export const timeText = (at: Date, a: Pick<Agency, "locale" | "timeZone">) => dateText(new Intl.DateTimeFormat(a.locale, { timeZone: a.timeZone, hour: "2-digit", minute: "2-digit", hour12: false }), at);
 
 const seed = (s: string) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
 

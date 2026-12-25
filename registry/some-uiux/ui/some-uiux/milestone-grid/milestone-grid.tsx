@@ -2,7 +2,7 @@
 /** @registry name="milestone-grid" type="ui" title="Milestone Grid" description="A collection of milestones as medals: earned ones in bronze, silver, gold or your accent with the date, locked ones in grey with a ring and a count of how far along they are, hidden ones kept a surprise. A summary bar counts what is earned, filter chips rearrange the grid with a glide, a medal that is earned while you watch pops in and its ring fills, and each medal can open its details. MilestoneBadge is one medal tile on its own." */
 /* Adapted from trophyso/ui (MIT, © 2026 Trophy) apps/www/registry/trophy/ui/milestone-grid.tsx and milestone-badge.tsx @bf4d489. */
 
-import { useId, useMemo, useState, type ReactNode } from "react";
+import { useId, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { MotionStyle } from "@/lib/some-uiux/motion";
 import { MilestoneMedal, type MedalTier } from "../milestone-unlocked/milestone-unlocked";
@@ -38,10 +38,12 @@ export interface MilestoneBadgeProps {
 }
 
 const isEarned = (m: MilestoneItem) => !!m.earnedAt;
-const earnedDate = (at: string) => {
+const noSubscribe = () => () => {};
+/** The day in the reader's zone. The server does not know it, so `hydrated` false (there and while hydrating) reads UTC. */
+const earnedDate = (at: string, hydrated: boolean) => {
   const dayOnly = /^\d{4}-\d{2}-\d{2}$/.test(at);
   const d = new Date(dayOnly ? `${at}T12:00:00Z` : at);
-  return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: dayOnly ? "UTC" : undefined });
+  return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: dayOnly || !hydrated ? "UTC" : undefined });
 };
 
 const Lock = () => (
@@ -66,7 +68,8 @@ export function MilestoneBadge({ milestone: m, size = 64, onSelect, selected, se
     setWasEarned(earned);
     setFresh(earned);
   }
-  const date = earned ? earnedDate(m.earnedAt!) : null;
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const date = earned ? earnedDate(m.earnedAt!, hydrated) : null;
   const name = hidden ? secretLabel : m.name;
   const sub = earned ? (date ? `Earned ${date}` : "Earned") : hidden ? "Keep going to find out" : m.progress ? `${m.progress.value} of ${m.progress.goal}${m.progress.unit ? ` ${m.progress.unit}` : ""}` : "Not earned yet";
 

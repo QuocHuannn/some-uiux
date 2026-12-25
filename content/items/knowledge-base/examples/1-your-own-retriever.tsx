@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { KnowledgeBase, type KnowledgeSource, type RetrievalHit } from "@/components/ui/some-uiux/knowledge-base/knowledge-base";
+import { KnowledgeBase, sampleEmbeddingModels, type KnowledgeSource, type RetrievalHit } from "@/components/ui/some-uiux/knowledge-base/knowledge-base";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { ExamplePanel, PanelControls, PanelRow } from "@/components/docs/example-kit";
 
@@ -35,6 +35,7 @@ export default function KnowledgeBaseOwnRetriever() {
         className="mx-auto"
         title="Bistro questions"
         sources={sources}
+        embeddingModels={sampleEmbeddingModels}
         defaultView="retrieval"
         suggestions={["Is the dessert safe for a nut allergy?", "Can a group of ten book the terrace?"]}
         defaultSettings={{ topK: 3 }}

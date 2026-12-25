@@ -42,6 +42,8 @@ export interface HeroAuroraLabels {
   window: string;
   /** What the list holds: in the title bar after the workspace, and the list's name for screen readers. */
   list: string;
+  /** In place of the list when no invoice has come in. */
+  empty: string;
   /** After the counter in the title bar. */
   counter: string;
   /** The line with a dot under the sidebar. "" leaves it out. */
@@ -77,6 +79,7 @@ export interface HeroAuroraLabels {
 export const HERO_AURORA_LABELS: HeroAuroraLabels = {
   window: "{product} invoice inbox, sample",
   list: "Invoices",
+  empty: "Nothing has come in yet",
   counter: "booked since 08:00",
   status: "Auto-booking on",
   reading: "Reading the invoice…",

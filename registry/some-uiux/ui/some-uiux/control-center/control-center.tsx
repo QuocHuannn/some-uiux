@@ -8,7 +8,7 @@
  */
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { EASE, MOTION, isSettled, rubberBand, stepSpring, type SpringConfig } from "@/lib/some-uiux/motion-utils";
 import { useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { Button } from "@/components/ui/some-uiux/button";
@@ -39,7 +39,7 @@ export interface ControlCenterState {
 }
 
 export interface ControlCenterProps {
-  /** Lighting zones switched in the lights sheet. Default sampleZones. */
+  /** Lighting zones switched in the lights sheet. Default sampleZones, while no nextBooking is given either. */
   zones?: ControlCenterZone[];
   /** The next booking, to warn when a hold runs into it. Default: none. */
   nextBooking?: { title: string; at: Date } | null;
@@ -336,18 +336,25 @@ function Dial({ minutes, onChange, until }: { minutes: number; onChange: (m: num
 
 type Sheet = "hold" | "lights";
 
-export function ControlCenter({
-  zones = sampleZones,
-  nextBooking = null,
-  defaultHoldMinutes = 30,
-  defaultSpeaker = 45,
-  defaultBlinds = 20,
-  formatTime = defaultTime,
-  onStateChange,
-  label = "Room controls",
-  className,
-  style,
-}: ControlCenterProps) {
+export function ControlCenter(props: ControlCenterProps) {
+  // The sample zones show when neither zones nor a booking is given.
+  const data = orSample(props, { zones: sampleZones, nextBooking: undefined });
+  return <ControlCenterView key={data === props ? "data" : "sample"} data={data} />;
+}
+
+function ControlCenterView({ data }: { data: ControlCenterProps }) {
+  const {
+    zones = NONE,
+    nextBooking = null,
+    defaultHoldMinutes = 30,
+    defaultSpeaker = 45,
+    defaultBlinds = 20,
+    formatTime = defaultTime,
+    onStateChange,
+    label = "Room controls",
+    className,
+    style,
+  } = data;
   const uid = useId();
   const reduced = useReducedMotion();
   const panel = useRef<HTMLElement>(null);
@@ -364,6 +371,10 @@ export function ControlCenter({
     speaker: clamp(defaultSpeaker, 0, 100),
     blinds: clamp(defaultBlinds, 0, 100),
   }));
+  // Zones can come after mount: each starts as its default says when it first shows up. Only the first ones turn the
+  // lights on; a zone added later never does.
+  const fresh = zones.filter((z) => !(z.id in state.zones));
+  if (fresh.length) setState({ ...state, lights: state.lights || (!Object.keys(state.zones).length && fresh.some((z) => z.defaultOn)), zones: { ...state.zones, ...Object.fromEntries(fresh.map((z) => [z.id, !!z.defaultOn])) } });
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [settled, setSettled] = useState(false);
   const [draft, setDraft] = useState(state.holdMinutes);
@@ -546,14 +557,14 @@ export function ControlCenter({
             </span>
             <span>
               <span className="block text-[14px] font-medium">Lights</span>
-              <span className={cn("block text-[12.5px]", state.lights ? "text-background/75" : "text-muted-foreground")}>{state.lights ? `${zonesOn} ${zonesOn === 1 ? "zone" : "zones"} lit` : "Dark"}</span>
+              <span className={cn("block text-[12.5px]", state.lights ? "text-background/75" : "text-muted-foreground")}>{state.lights ? (zones.length ? `${zonesOn} ${zonesOn === 1 ? "zone" : "zones"} lit` : "On") : "Dark"}</span>
             </span>
           </button>
           <button
             ref={(el) => void (chevrons.current.lights = el)}
             type="button"
             aria-haspopup="dialog"
-            aria-label="Lighting zones and scene"
+            aria-label={zones.length ? "Lighting zones and scene" : "Lighting scene"}
             onClick={() => openSheet("lights")}
             className={cn("absolute top-2.5 right-2.5 z-10 grid size-8 place-items-center rounded-full transition-colors", state.lights ? "hover:bg-background/15" : "hover:bg-background", focusRing)}
           >
@@ -662,7 +673,7 @@ export function ControlCenter({
                       />
                     </div>
                   </div>
-                  <ul className="flex flex-col divide-y rounded-2xl bg-background px-3.5">
+                  {zones.length > 0 && <ul className="flex flex-col divide-y rounded-2xl bg-background px-3.5">
                     {zones.map((z) => (
                       <li key={z.id} className="flex h-12 items-center justify-between gap-3">
                         <span className="text-[13.5px]" id={`${uid}-zone-${z.id}`}>
@@ -671,7 +682,7 @@ export function ControlCenter({
                         <Switch checked={!!state.zones[z.id]} onCheckedChange={(c) => setZone(z.id, c)} aria-label={z.label} />
                       </li>
                     ))}
-                  </ul>
+                  </ul>}
                 </div>
               )}
             </div>

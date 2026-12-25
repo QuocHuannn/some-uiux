@@ -128,7 +128,10 @@ export function CreditsWallet({
 
   /* ── Top-up ── */
   const popular = packs.find((p) => p.popular) ?? packs[0];
-  const [choice, setChoice] = useState<string>(popular?.id ?? "custom");
+  const [picked, setChoice] = useState<string | null>(null);
+  // The popular one is picked once the packs are there, which can be after mount, and stays when they change.
+  if (picked === null && popular?.popular) setChoice(popular.id);
+  const choice = picked === "custom" || packs.some((p) => p.id === picked) ? picked! : (popular?.id ?? "custom");
   const [amount, setAmount] = useState<number | null>(custom ? Math.max(custom.min, 5000) / 100 : null);
   const [buying, setBuying] = useState(false);
   const [buyMsg, setBuyMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -149,7 +152,8 @@ export function CreditsWallet({
   };
 
   /* ── Auto-recharge ── */
-  const [auto, setAuto] = useState<AutoRecharge | undefined>(autoRecharge);
+  const [edited, setAuto] = useState<AutoRecharge>();
+  const auto = edited ?? autoRecharge;
   const [saving, setSaving] = useState(false);
   const [autoMsg, setAutoMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const dirty = !!auto && !!autoRecharge && (auto.enabled !== autoRecharge.enabled || auto.threshold !== autoRecharge.threshold || auto.packId !== autoRecharge.packId);

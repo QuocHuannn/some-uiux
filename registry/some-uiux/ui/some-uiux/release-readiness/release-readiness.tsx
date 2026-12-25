@@ -10,7 +10,7 @@
  */
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, mergeRows } from "@/lib/some-uiux/utils";
 import { STATE_TEXT } from "@/lib/some-uiux/status";
 import { MotionStyle, SwapText } from "@/lib/some-uiux/motion";
 import { useInView, usePageVisible } from "@/components/ui/some-uiux/illustrations/use-in-view";
@@ -35,7 +35,7 @@ export interface ReleaseReadinessProps {
   live?: number;
   /** A sign-off was ticked or cleared. */
   onSignOff?: (id: string, done: boolean) => void;
-  /** Runs a machine check. Resolve to pass (optionally with a new detail line); reject with an Error to fail with its message. Simulated when omitted. */
+  /** Runs a machine check. Resolve to pass (optionally with a new detail line); reject with an Error to fail with its message. Without it only the sample checks run, simulated; yours show the state you pass. */
   onRunCheck?: (check: AutoCheck, signal: AbortSignal) => Promise<CheckResult | void>;
   /** Starts or widens the rollout. Reject with an Error whose message is a full sentence; it is shown with Try again. Simulated when omitted. */
   onRelease?: (stage: number, signal: AbortSignal) => Promise<void>;
@@ -89,10 +89,15 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 type Phase = "idle" | "starting" | "failed";
 
-export function ReleaseReadiness({
-  title = "Summary model v3",
-  description = "Meeting notes · rollout planned for Thursday",
+export function ReleaseReadiness(props: ReleaseReadinessProps) {
+  // Data that comes after the sample starts afresh.
+  return <ReleaseReadinessView key={props.checks ? "data" : "sample"} {...props} />;
+}
+
+function ReleaseReadinessView({
   checks: initialChecks = SAMPLE_CHECKS,
+  title = initialChecks === SAMPLE_CHECKS ? "Summary model v3" : "Release readiness",
+  description = initialChecks === SAMPLE_CHECKS ? "Meeting notes · rollout planned for Thursday" : undefined,
   stages = [5, 25, 100],
   live: initialLive = 0,
   onSignOff,
@@ -101,6 +106,8 @@ export function ReleaseReadiness({
   onChecksChange,
   className,
 }: ReleaseReadinessProps) {
+  // Only the sample checks run without a handler.
+  const canRun = initialChecks === SAMPLE_CHECKS || !!onRunCheck;
   const uid = useId();
   const [checks, setChecks] = useState(initialChecks);
   const [liveStage, setLiveStage] = useState(initialLive);
@@ -120,6 +127,17 @@ export function ReleaseReadiness({
   // True for a moment after the rollout button changes its job, so a double click does not press the new job.
   const swapGuard = useRef(false);
   const checksRef = useRef(checks);
+  // Checks that come after mount, or change outside, replace the ones here. One that did not change outside keeps what happened to it here.
+  const [given, setGiven] = useState({ checks: initialChecks, live: initialLive, shown: initialChecks });
+  if (given.live !== initialLive || (given.checks !== initialChecks && JSON.stringify(given.checks) !== JSON.stringify(initialChecks))) {
+    const shown = mergeRows(checks, given.checks, initialChecks);
+    setGiven({ checks: initialChecks, live: initialLive, shown });
+    setChecks(shown);
+    if (given.live !== initialLive) setLiveStage(initialLive);
+  }
+  useLayoutEffect(() => {
+    checksRef.current = given.shown;
+  }, [given]);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
 
   const inView = useInView(root, "0px");
@@ -138,6 +156,7 @@ export function ReleaseReadiness({
     const ts = timers.current;
     return () => {
       all.forEach((c) => c.abort());
+      all.clear();
       ts.forEach(clearTimeout);
     };
   }, []);
@@ -198,13 +217,13 @@ export function ReleaseReadiness({
   // Checks handed in as running go through onRunCheck once.
   useEffect(() => {
     if (!onRunCheck) return;
-    for (const c of checksRef.current) if (c.kind === "auto" && c.status === "running") void runWithHandler(c, false);
-    // Mount only: later runs start from Run again.
+    for (const c of given.shown) if (c.kind === "auto" && c.status === "running" && !controllers.current.has(c.id)) void runWithHandler(c, false);
+    // Once per set of checks handed in: other runs start from Run again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [given]);
 
   // Simulated runs: progress advances on one frame loop while the card is on screen in a visible tab.
-  const simulatedRunning = !onRunCheck && checks.some((c) => c.kind === "auto" && c.status === "running");
+  const simulatedRunning = canRun && !onRunCheck && checks.some((c) => c.kind === "auto" && c.status === "running");
   useEffect(() => {
     if (!simulatedRunning || !clockOn) return;
     let raf = 0;
@@ -422,7 +441,7 @@ export function ReleaseReadiness({
                       </Button>
                     ) : (
                       <span className={cn("text-[12px] font-medium tabular-nums", AUTO_TONE[c.status])}>
-                        {c.status === "running" && !onRunCheck ? `${Math.round((c.progress ?? 0) * 100)}%` : AUTO_WORD[c.status]}
+                        {c.status === "running" && !onRunCheck && (canRun || c.progress !== undefined) ? `${Math.round((c.progress ?? 0) * 100)}%` : AUTO_WORD[c.status]}
                       </span>
                     )}
                   </span>

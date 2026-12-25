@@ -185,7 +185,11 @@ export function ExportDialog({
 
   const [name, setName] = useState(defaultName);
   const [formatValue, setFormatValue] = useState(startFormat);
-  const [folderId, setFolderId] = useState(startFolder);
+  // The start folder is picked once it is there, which can be after mount, and stays when others come before it. A
+  // folder that is gone gives way to the start folder.
+  const [pickedFolder, setFolderId] = useState("");
+  if (!pickedFolder && startFolder && (!defaultFolder || requested)) setFolderId(startFolder);
+  const folderId = index.has(pickedFolder) ? pickedFolder : startFolder;
   const [browsing, setBrowsing] = useState(defaultBrowsing);
   const [tried, setTried] = useState(false);
   const [pending, setPending] = useState(false);
@@ -336,6 +340,8 @@ export function ExportDialog({
             {browsing && (
               <div id={treeId}>
                 <TreeView
+                  // The open branches lead to the start folder, so the tree starts again when the first folders come.
+                  key={folders.length ? "folders" : "empty"}
                   label="Folders"
                   items={toNodes(folders)}
                   selected={folderId ? [folderId] : []}

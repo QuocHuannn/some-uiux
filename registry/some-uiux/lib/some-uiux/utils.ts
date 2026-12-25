@@ -29,6 +29,64 @@ export function registerFadeProps(css: { registerProperty?: (d: { name: string; 
 }
 registerFadeProps();
 
+/** No rows: the value of a list prop left out. One array for every render, so memos and effects that read it hold still. */
+export const NONE: never[] = [];
+
+/**
+ * The props of a component that shows sample data when it gets none. `sample` fills them in only while every prop it
+ * names is missing. One of them given means real data, and nothing made up may stand beside it, so the props come back
+ * untouched: `orSample(props, sample) !== props` tells whether the sample shows. Use that as the `key` of what is drawn
+ * with them, so real data that comes later starts afresh: no pick, timer or scripted run of the sample is left.
+ */
+export function orSample<P extends object>(props: P, sample: Partial<P>): P {
+  return (Object.keys(sample) as (keyof P)[]).some((k) => props[k] !== undefined) ? props : { ...props, ...sample };
+}
+
+/**
+ * The rows of a list prop that changed, with what was done here since still in them. `mine` are the rows on screen,
+ * `before` and `next` the prop before and after. A row the prop left as it was keeps its edits here, and rows added or
+ * removed here stay so. A row changed on both sides goes to `clash`; left out, the new one wins.
+ */
+export function mergeRows<T extends { id: string }>(mine: readonly T[], before: readonly T[], next: readonly T[], clash: (mine: T, next: T, before: T) => T = (_, n) => n): T[] {
+  const same = (a: T, b: T) => a === b || JSON.stringify(a) === JSON.stringify(b);
+  const was = new Map(before.map((r) => [r.id, r]));
+  const here = new Map(mine.map((r) => [r.id, r]));
+  const ids = new Set(next.map((r) => r.id));
+  const kept = next.flatMap((n) => {
+    const b = was.get(n.id);
+    const m = here.get(n.id);
+    if (!b) return [n];
+    if (!m) return same(b, n) ? [] : [n];
+    return [same(b, n) ? m : same(b, m) ? n : clash(m, n, b)];
+  });
+  const added = (rows: readonly T[]) => rows.filter((r) => !was.has(r.id) && !ids.has(r.id));
+  const lead = Math.max(0, mine.findIndex((r) => was.has(r.id)));
+  return [...added(mine.slice(0, lead)), ...kept, ...added(mine.slice(lead))];
+}
+
+/**
+ * `f.format(at)` in words that the server and every browser agree on, so the HTML from the server is what React finds in
+ * the browser. With the same locale and zone the engines still differ: Safari writes "Nov 19 at 9:10 AM", "3 Sep" and
+ * "ngày 7 thg 1, 2026" where Node and Chrome write "Nov 19, 9:10 AM", "3 Sept" and "7 thg 1, 2026", and some put narrow
+ * or no-break spaces around the time. Use it for a short date with a time, for a short month outside "en-US", and
+ * wherever the caller picks the locale. With `to` it writes the range, as `f.formatRange(at, to)` does. The formatter
+ * still needs a fixed locale and time zone.
+ */
+export function dateText(f: Intl.DateTimeFormat, at: Date | number, to?: Date | number): string {
+  if (Number.isNaN(Number(at)) || Number.isNaN(Number(to ?? at))) return "Invalid Date";
+  const { locale, month, dateStyle } = f.resolvedOptions();
+  const short = month === "short" || dateStyle === "medium";
+  return (to === undefined ? f.formatToParts(at) : f.formatRangeToParts(at, to))
+    .map(({ type, value }) => {
+      if (type === "month") return value === "Sep" && /^en-(?!US|CA|PH)/.test(locale) ? "Sept" : value;
+      // Not only between the parts: Spanish writes "a. m." with one inside.
+      const text = value.replace(/[\u00a0\u2009\u202f]/g, " ");
+      if (type !== "literal") return text;
+      return short ? text.replace("ngày ", "").replace(/^ (at|à) $/, ", ") : text.replace("ngày ", "");
+    })
+    .join("");
+}
+
 /** Shared focus ring for interactive elements. */
 export const focusRing = "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 

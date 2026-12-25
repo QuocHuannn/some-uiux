@@ -458,7 +458,9 @@ export function AgentCheckpoints({
     if (active) lastFocus.current = active;
   });
 
-  const pair = compared.length === 2 ? compared.map((id) => ordered.findIndex((c) => c.id === id)).filter((i) => i >= 0).sort((a, b) => a - b) : null;
+  // Two are compared only while both are in the list: checkpoints can come late or go.
+  const found = compared.map((id) => ordered.findIndex((c) => c.id === id)).filter((i) => i >= 0).sort((a, b) => a - b);
+  const pair = found.length === 2 ? found : null;
   const latest = ordered[ordered.length - 1];
   const askIdx = asking ? ordered.findIndex((c) => c.id === asking) : -1;
   const impact = asking && askIdx >= 0 && currentIdx >= 0 ? restoreImpact(ordered, currentIdx, askIdx) : null;

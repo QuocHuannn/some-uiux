@@ -16,7 +16,7 @@ const meta: ItemMeta = {
   props: [
     {
       rows: [
-        { name: "title / description", type: "string", default: '"A year of field recordings"', description: "Heading and intro above the view switch." },
+        { name: "title / description", type: "string", default: '"Collection"; for the sample, "A year of field recordings"', description: "Heading and intro above the view switch." },
         { name: "items", type: "MorphItem[]", default: "SAMPLE_ITEMS (20)", description: "{ id, title, place, kind, seconds, year, tone }. place is the second line; the text after its last comma counts as the country in the totals. Up to about 30 cards stay smooth." },
         { name: "views", type: "MorphView[]", default: "all six", description: 'Which views the switch offers, in order: "grid", "scatter", "fan", "deck", "carousel", "ring".' },
         { name: "defaultView", type: "MorphView", default: '"grid"', description: "View on first render." },
@@ -26,6 +26,7 @@ const meta: ItemMeta = {
         { name: "onViewChange", type: "(view) => void", description: "Fires when the view switch changes." },
         { name: "fieldLabels", type: "{ place, length, year }", default: "Place, Length, Recorded", description: "Names of the three facts in the open view." },
         { name: "stats", type: "{ label, value }[]", default: "count, countries, total length", description: "Figures in the strip under the stage; any number of them." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of items or stats is given. Pass one, and what is missing is left out." },
       ],
     },
   ],

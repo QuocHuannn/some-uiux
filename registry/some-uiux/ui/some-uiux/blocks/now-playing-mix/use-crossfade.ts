@@ -100,10 +100,21 @@ export function useCrossfade({ current, next, duration = 6, curve = "equal-power
         reset();
       }
     };
+    // Pausing in the overlap pauses both, and playing brings both back.
+    const onPause = () => {
+      if (running && !current.ended) next.pause();
+    };
+    const onPlay = () => {
+      if (running) void next.play().catch(() => {});
+    };
     current.addEventListener("seeked", onSeeked);
+    current.addEventListener("pause", onPause);
+    current.addEventListener("play", onPlay);
     return () => {
       cancelAnimationFrame(raf);
       current.removeEventListener("seeked", onSeeked);
+      current.removeEventListener("pause", onPause);
+      current.removeEventListener("play", onPlay);
       if (running) next.pause();
       reset();
     };

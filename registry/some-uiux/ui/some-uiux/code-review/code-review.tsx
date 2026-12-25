@@ -6,13 +6,13 @@
  * Conversations offer Accept proposal, Reply and Close thread, and collapse to a summary row once settled. Request changes
  * or Approve sends everything written so far.
  *
- * Files and threads are taken from props on mount and edited locally afterwards (applying replacement code edits the
- * file's rows); threads point at row ids, so edits around them never move them. The submit request is aborted on
+ * Files and threads are edited locally (applying replacement code edits the file's rows). When the props change, the
+ * files and threads that changed outside replace the ones here and the others keep their edits. Threads point at row ids, so edits around them never move them. The submit request is aborted on
  * unmount and a late answer from an earlier attempt is ignored.
  */
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, mergeRows, NONE, orSample } from "@/lib/some-uiux/utils";
 import { STATE_TEXT } from "@/lib/some-uiux/status";
 import { Fold, MotionStyle, Odometer } from "@/lib/some-uiux/motion";
 import { Avatar } from "../avatar";
@@ -29,7 +29,7 @@ export interface CodeReviewProps {
   pullRequest?: PullRequest;
   files?: ReviewFile[];
   threads?: ReviewThread[];
-  /** The person signing every comment and reply typed in this card. */
+  /** The person signing every comment and reply typed in this card. Left out beside your own data: "You". */
   reviewer?: Person;
   /** Which file opens first. Without it, the earliest file that still has an unresolved thread. */
   initialFileId?: string;
@@ -107,24 +107,48 @@ function wait(ms: number, signal: AbortSignal) {
 const lineName = (l: Numbered) => (l.kind === "add" ? `line ${l.newNo} (added)` : l.kind === "del" ? `old line ${l.oldNo} (removed)` : `line ${l.newNo}`);
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-export function CodeReview({
-  pullRequest = SAMPLE_PULL,
-  files: initialFiles = SAMPLE_FILES,
-  threads: initialThreads = SAMPLE_THREADS,
-  reviewer = SAMPLE_REVIEWER,
-  initialFileId,
-  onCommentAdd,
-  onReplyAdd,
-  onResolvedChange,
-  onSuggestionApply,
-  onViewedChange,
-  onSubmit,
-  className,
-}: CodeReviewProps) {
+const NO_FILE: ReviewFile = { id: "", path: "", status: "modified", lines: [] };
+const YOU: Person = { name: "You" };
+
+export function CodeReview(props: CodeReviewProps) {
+  // The sample review shows when no data is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { pullRequest: SAMPLE_PULL, files: SAMPLE_FILES, threads: SAMPLE_THREADS, reviewer: SAMPLE_REVIEWER });
+  return <CodeReviewView key={data === props ? "data" : "sample"} data={data} />;
+}
+
+function CodeReviewView({ data }: { data: CodeReviewProps }) {
+  const {
+    pullRequest,
+    files: initialFiles = NONE,
+    threads: initialThreads = NONE,
+    reviewer = YOU,
+    initialFileId,
+    onCommentAdd,
+    onReplyAdd,
+    onResolvedChange,
+    onSuggestionApply,
+    onViewedChange,
+    onSubmit,
+    className,
+  } = data;
   const uid = useId();
   const [files, setFiles] = useState(initialFiles);
   const [threads, setThreads] = useState(initialThreads);
-  const [fileId, setFileId] = useState(() => initialFiles.find((f) => f.id === initialFileId)?.id ?? initialFiles.find((f) => initialThreads.some((t) => t.fileId === f.id && !t.resolved))?.id ?? initialFiles[0]?.id ?? "");
+  // Files and threads that come after mount, or change outside, replace the ones here; the others keep what was done to
+  // them, and comments not sent yet stay.
+  const [given, setGiven] = useState({ files: initialFiles, threads: initialThreads });
+  if (given.files !== initialFiles || given.threads !== initialThreads) {
+    setGiven({ files: initialFiles, threads: initialThreads });
+    setFiles(mergeRows(files, given.files, initialFiles));
+    const known = new Set(given.threads.map((t) => t.id));
+    // A thread that moved with the code accepted here stays under the new line.
+    setThreads(mergeRows(threads.filter((t) => t.pending || known.has(t.id)), given.threads, initialThreads, (mine, next, was) => (mine.lineId === was.lineId ? next : { ...next, lineId: mine.lineId })));
+  }
+  const [openId, setFileId] = useState("");
+  const startFile = files.find((f) => f.id === initialFileId) ?? initialFiles.find((f) => initialThreads.some((t) => t.fileId === f.id && !t.resolved)) ?? files[0];
+  // It stays open when threads are resolved or files come before it.
+  if (!openId && startFile) setFileId(startFile.id);
+  const fileId = (files.find((f) => f.id === openId) ?? startFile)?.id ?? "";
   const [dir, setDir] = useState<1 | -1 | 0>(0);
   const [viewed, setViewed] = useState<Set<string>>(() => new Set());
   const [box, setBox] = useState<Box | null>(null);
@@ -171,7 +195,7 @@ export function CodeReview({
   };
 
   const fileIndex = Math.max(0, files.findIndex((f) => f.id === fileId));
-  const file = files[fileIndex];
+  const file = files[fileIndex] ?? NO_FILE;
   const openCount = (fid: string) => threads.filter((t) => t.fileId === fid && !t.resolved).length;
   const pendingThreads = threads.filter((t) => t.pending);
   const locked = phase.state === "sending" || phase.state === "done";
@@ -409,7 +433,7 @@ export function CodeReview({
             {t.suggestion && (
               <div className="overflow-hidden rounded-[8px] shadow-[0_0_0_1px_var(--border)]">
                 <p className="bg-muted/60 px-2.5 py-1 text-[11.5px] font-medium text-muted-foreground">Proposed code</p>
-                <div className="font-mono text-[12px] leading-5">
+                <div dir="ltr" className="font-mono text-[12px] leading-5">
                   {t.suggestion.replaces.map((id) => {
                     const old = file.lines.find((l) => l.id === id) ?? initialFiles.find((f) => f.id === t.fileId)?.lines.find((l) => l.id === id);
                     return old && !applied.has(t.id) ? (
@@ -529,9 +553,9 @@ export function CodeReview({
       <div className="flex flex-col gap-3 p-4 @lg:flex-row @lg:items-start @lg:justify-between @md:p-5">
         <div className="min-w-0">
           <h2 id={`${uid}-h`} className="text-[17px] leading-6 font-semibold tracking-tight break-words">
-            {pullRequest.title} <span className="font-normal text-muted-foreground">#{pullRequest.number}</span>
+            {pullRequest ? <>{pullRequest.title} <span className="font-normal text-muted-foreground">#{pullRequest.number}</span></> : "Review changes"}
           </h2>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px] text-muted-foreground">
+          {pullRequest && <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px] text-muted-foreground">
             <span className="inline-flex min-w-0 items-center gap-1.5">
               <Avatar label={pullRequest.author.name} src={pullRequest.author.avatar} size="xs" shape="circle" decorative />
               <span className="truncate">
@@ -546,7 +570,7 @@ export function CodeReview({
               <span className="truncate">{pullRequest.base}</span>
             </span>
             <span>{plural(pullRequest.commits, "commit", "commits")}</span>
-          </div>
+          </div>}
         </div>
         {phase.state === "done" ? (
           <span className={cn("inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-muted px-3 py-1.5 text-[13px] font-medium [animation:su-code-review-in_240ms_var(--su-ease-out)] motion-reduce:animate-none", phase.verdict === "approve" ? STATE_TEXT.finished : STATE_TEXT.blocked)}>
@@ -575,14 +599,15 @@ export function CodeReview({
           className={cn("mx-4 mb-3 rounded-[10px] px-3 py-2.5 text-[13px] break-words outline-none @md:mx-5", phase.state === "error" ? cn("bg-red-500/[0.07] dark:bg-red-400/10", STATE_TEXT.failed) : phase.state === "done" ? "bg-muted" : cn("bg-amber-500/10", STATE_TEXT.blocked))}
         >
           {phase.state === "done"
-            ? `${phase.verdict === "approve" ? "You approved this pull request" : "You asked for changes"}${phase.sent ? `, with ${plural(phase.sent, "comment", "comments")}` : ""}. ${pullRequest.author.name} has been notified.`
+            ? `${phase.verdict === "approve" ? "You approved this pull request" : "You asked for changes"}${phase.sent ? `, with ${plural(phase.sent, "comment", "comments")}` : ""}.${pullRequest ? ` ${pullRequest.author.name} has been notified.` : ""}`
             : phase.state === "error"
               ? phase.message
               : hint}
         </div>
       </Fold>
 
-      <div className="border-t border-border px-4 pt-3 @md:px-5">
+      {files.length === 0 && <p className="border-t border-border px-4 py-8 text-center text-[13px] text-muted-foreground @md:px-5">No changed files to review.</p>}
+      {files.length > 0 && <div className="border-t border-border px-4 pt-3 @md:px-5">
         <div className="flex items-center justify-between gap-3 text-[12.5px]">
           <span className="font-medium">Files</span>
           <span className="text-muted-foreground tabular-nums">
@@ -639,9 +664,9 @@ export function CodeReview({
             );
           })}
         </div>
-      </div>
+      </div>}
 
-      <div id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${file.id}`} className="border-t border-border">
+      {files.length > 0 && <div id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${file.id}`} className="border-t border-border">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 @md:px-5">
           <span className="min-w-0 flex-1 truncate font-mono text-[12.5px]">{file.path}</span>
           <span className="rounded-full bg-muted px-1.5 py-px text-[11px] text-muted-foreground capitalize">{file.status}</span>
@@ -781,7 +806,7 @@ export function CodeReview({
             );
           })}
         </div>
-      </div>
+      </div>}
       <p className="sr-only" aria-live="polite">
         {say}
       </p>

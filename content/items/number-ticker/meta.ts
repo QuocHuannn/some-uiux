@@ -42,8 +42,8 @@ const meta: ItemMeta = {
         {
           name: "locale",
           type: "string",
-          default: "the browser's",
-          description: "Locale for Intl.NumberFormat."
+          default: "\"en-US\"",
+          description: "Locale for Intl.NumberFormat. Fixed by default so the server and the browser write the same number."
         },
         {
           name: "duration",

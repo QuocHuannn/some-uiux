@@ -136,8 +136,9 @@ export function RangeHistogramSlider({
     const b = clamp(v?.[1] ?? max, min, max);
     return a <= b ? [a, b] : [b, a];
   };
-  const [own, setOwn] = useState<RangeHistogramValue>(() => normal(defaultValue));
-  const values = value === undefined ? own : normal(value);
+  // Until a thumb moves, the range is the default one of the data there is: it can come after mount.
+  const [own, setOwn] = useState(defaultValue);
+  const values = normal(value ?? own);
   const format = formatValue ?? ((v: number) => v.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }));
   const counts = useMemo(() => histogram(data, min, max, bins), [data, min, max, bins]);
   const tallest = Math.max(1, ...counts);

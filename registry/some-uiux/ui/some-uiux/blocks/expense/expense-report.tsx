@@ -106,7 +106,9 @@ export function ExpenseReport({
   const fmt0 = (n: number) => money(n, { currency, locale, digits: Number.isInteger(n) ? 0 : 2 });
   const side = useSheetSide();
 
-  const [returned, setReturned] = useState<Set<string>>(() => new Set([...report.items.filter((i) => i.returned).map((i) => i.id), ...(suggestion?.items ?? [])]));
+  // What was chosen here, true for returned; the others are out when the report or the agent says so, also when that comes after mount.
+  const [chosen, setChosen] = useState<Readonly<Record<string, boolean>>>({});
+  const returned = useMemo(() => new Set(report.items.filter((i) => chosen[i.id] ?? (!!i.returned || !!suggestion?.items.includes(i.id))).map((i) => i.id)), [report.items, suggestion, chosen]);
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [receipts, setReceipts] = useState<Set<string>>(() => new Set());
   const [status, setStatus] = useState<ReportStatus | null>(null);
@@ -155,13 +157,7 @@ export function ExpenseReport({
     onDecision?.({ decision: d, approved: kept, returned: out, total: approved });
   };
 
-  const toggleReturn = (id: string) =>
-    setReturned((s) => {
-      const next = new Set(s);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  const toggleReturn = (id: string) => setChosen((c) => ({ ...c, [id]: !returned.has(id) }));
 
   const submit = async () => {
     setSubmitting(true);

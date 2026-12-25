@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/some-uiux/button";
 import { CopyButton } from "@/components/ui/some-uiux/copy-button/copy-button";
 import { TagsInput } from "@/components/ui/some-uiux/tags-input/tags-input";
 import { Odometer, RowShell, SwapText, useMotionList } from "@/lib/some-uiux/motion";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, dateText, focusRing } from "@/lib/some-uiux/utils";
 
 export type ReferralStage = "invited" | "joined" | "paid";
 
@@ -222,7 +222,7 @@ export function ReferralCard({
   const code = slash >= 0 ? link.slice(slash + 1) : link;
   const date = (v: string | number) => {
     const d = new Date(v);
-    return Number.isNaN(d.getTime()) ? "" : new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" }).format(d);
+    return Number.isNaN(d.getTime()) ? "" : dateText(new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" }), d);
   };
 
   return (

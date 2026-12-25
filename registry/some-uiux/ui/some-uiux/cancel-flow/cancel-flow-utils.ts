@@ -1,3 +1,5 @@
+import { dateText } from "@/lib/some-uiux/utils";
+
 export interface CancelReason {
   id: string;
   label: string;
@@ -47,7 +49,7 @@ export type CancelResult = { ok: true } | { ok: false; error: string };
 export const cancelMoney = (cents: number, currency = "USD", locale = "en-US") =>
   new Intl.NumberFormat(locale, { style: "currency", currency, minimumFractionDigits: cents % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 }).format(cents / 100);
 
-export const cancelDate = (iso: string, locale = "en-US") => new Date(iso).toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+export const cancelDate = (iso: string, locale = "en-US") => dateText(new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }), new Date(iso));
 
 /** ISO date `months` after `iso` (UTC, day clamped to the month's end): when a pause ends. */
 export function addMonths(iso: string, months: number) {

@@ -232,7 +232,7 @@ export function PromptBlock({ label = "Prompt", text }: { label?: string; text: 
         <CopyBtn text={text} label="Copy prompt" kind="prompt" />
       </div>
       <div className={cn("relative", !open && "max-h-[280px] overflow-hidden")}>
-        <pre tabIndex={0} className="p-4 font-mono text-[12px] leading-relaxed whitespace-pre-wrap break-words text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
+        <pre dir="ltr" tabIndex={0} className="p-4 font-mono text-[12px] leading-relaxed whitespace-pre-wrap break-words text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
           {text}
         </pre>
         {!open && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-card to-transparent" />}

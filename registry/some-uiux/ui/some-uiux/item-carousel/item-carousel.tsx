@@ -103,7 +103,8 @@ function ItemRow({ label, perView, perViewWide, children }: { label: string; per
     const ro = new ResizeObserver(sync);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [sync]);
+    // More items than before can overflow a track that keeps its size.
+  }, [sync, slides.length]);
   const behavior = (): ScrollBehavior => (prefersReducedMotion() ? "auto" : "smooth");
   const step = (dir: 1 | -1) => {
     const el = track.current;

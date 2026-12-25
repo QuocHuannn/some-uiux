@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/some-uiux/button";
 import { Kbd } from "@/components/ui/some-uiux/kbd";
 import { Spinner } from "@/components/ui/some-uiux/spinner";
 import { MotionStyle, prefersReducedMotion } from "@/lib/some-uiux/motion";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, orSample } from "@/lib/some-uiux/utils";
 import {
   DEFAULT_ACTIONS,
   isHunk,
@@ -36,9 +36,9 @@ export type { CompletionRequest, EditorDocument, EditRequest, QuickAction } from
 
 export interface AiInlineEditProps {
   defaultDocument?: EditorDocument;
-  /** Returns the replacement for the selection, streamed or whole. Stop aborts the signal. Default: scripted rewrites. */
+  /** Returns the replacement for the selection, streamed or whole. Stop aborts the signal. Without it only the sample draft can be rewritten, by a script. */
   onRequestEdit?: (request: EditRequest, signal: AbortSignal) => Promise<string> | AsyncIterable<string>;
-  /** Returns ghost text to finish a paragraph, or null. Typing or moving the caret aborts it. Default: scripted. */
+  /** Returns ghost text to finish a paragraph, or null. Typing or moving the caret aborts it. Without it only the sample draft gets some. */
   onSuggest?: ((request: CompletionRequest, signal: AbortSignal) => Promise<string | null>) | null;
   actions?: QuickAction[];
   onChange?: (document: EditorDocument) => void;
@@ -160,7 +160,17 @@ const highlights = (): Highlights | null => (typeof CSS !== "undefined" && "high
 const highlightCtor = () => (typeof window !== "undefined" ? (window as unknown as { Highlight?: new (...r: Range[]) => unknown }).Highlight : undefined);
 
 
-export function AiInlineEdit({ defaultDocument = SAMPLE_DOCUMENT, onRequestEdit, onSuggest = scriptedCompletion, actions = DEFAULT_ACTIONS, onChange, author = { name: "Dario Mendes" }, className }: AiInlineEditProps) {
+const EMPTY_DOCUMENT: EditorDocument = { title: "", paragraphs: [""] };
+
+export function AiInlineEdit(props: AiInlineEditProps) {
+  // The sample draft shows when no data is given, and only it is rewritten by the script.
+  const data = orSample(props, { defaultDocument: SAMPLE_DOCUMENT, author: { name: "Dario Mendes" } });
+  return <AiInlineEditView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function AiInlineEditView({ data, sample }: { data: AiInlineEditProps; sample: boolean }) {
+  const { defaultDocument = EMPTY_DOCUMENT, onRequestEdit, onSuggest = sample ? scriptedCompletion : null, actions = DEFAULT_ACTIONS, onChange, author, className } = data;
+  const canEdit = sample || !!onRequestEdit;
   const id = useId();
   // CSS highlight names are global: make them unique to this editor.
   const hlTarget = `su-ai-inline-target-${id.replace(/[^\w-]/g, "")}`;
@@ -329,7 +339,7 @@ export function AiInlineEdit({ defaultDocument = SAMPLE_DOCUMENT, onRequestEdit,
   const openPrompt = useCallback(() => {
     const col = column.current;
     const sel = window.getSelection();
-    if (!col || !sel || !sel.rangeCount) return;
+    if (!canEdit || !col || !sel || !sel.rangeCount) return;
     const r = sel.getRangeAt(0);
     const el = (r.startContainer instanceof Element ? r.startContainer : r.startContainer.parentElement)?.closest<HTMLElement>("[data-su-pid]");
     if (!el || !col.contains(el)) return;
@@ -353,7 +363,7 @@ export function AiInlineEdit({ defaultDocument = SAMPLE_DOCUMENT, onRequestEdit,
     setActive(0);
     setPrompt({ pid: el.dataset.suPid!, start, end, scope: a === b ? "sentence" : "selection", x: Math.min(Math.max(0, rect.left - c.left), Math.max(0, c.width - PROMPT_W)), y: rect.bottom - c.top + 8 });
     requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));
-  }, [removeGhost, hlTarget]);
+  }, [canEdit, removeGhost, hlTarget]);
 
   const closePrompt = (restore: boolean) => {
     const p = prompt;
@@ -719,21 +729,21 @@ export function AiInlineEdit({ defaultDocument = SAMPLE_DOCUMENT, onRequestEdit,
       <MotionStyle />
       <style>{`::highlight(${hlTarget}){background-color:color-mix(in srgb,var(--primary) 16%,transparent)}::highlight(${hlAccepted}){background-color:color-mix(in srgb,var(--color-emerald-500) 30%,transparent)}`}</style>
       <header className="flex items-center gap-3 border-b border-border px-5 py-3 @max-[559px]:px-4">
-        <Avatar label={author.name} src={author.avatar} size="sm" shape="circle" decorative />
+        {author && <Avatar label={author.name} src={author.avatar} size="sm" shape="circle" decorative />}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[13px] font-medium leading-5">{author.name}</p>
+          {author && <p className="truncate text-[13px] font-medium leading-5">{author.name}</p>}
           <p className="truncate text-[11.5px] leading-4 text-muted-foreground">Draft, saved on this device</p>
         </div>
-        <span className="hidden items-center gap-1 text-[11.5px] text-muted-foreground @min-[420px]:inline-flex" aria-hidden="true">
+        {canEdit && <span className="hidden items-center gap-1 text-[11.5px] text-muted-foreground @min-[420px]:inline-flex" aria-hidden="true">
           <Sparkles className="size-3.5" />
           <span className="mr-0.5">Rewrite with AI</span>
           <Kbd size="sm">{mod}</Kbd>
           <Kbd size="sm">K</Kbd>
-        </span>
+        </span>}
       </header>
 
-      <div ref={column} role="region" aria-label={`Document: ${defaultDocument.title}`} className="su-scroll-auto relative max-h-(--su-inline-edit-height,460px) overflow-y-auto px-10 pb-16 pt-7 @max-[559px]:px-5">
-        <h2 className="text-[24px] font-semibold leading-8 tracking-[-0.02em] @max-[559px]:text-[20px] @max-[559px]:leading-7">{defaultDocument.title}</h2>
+      <div ref={column} role="region" aria-label={defaultDocument.title ? `Document: ${defaultDocument.title}` : "Document"} className="su-scroll-auto relative max-h-(--su-inline-edit-height,460px) overflow-y-auto px-10 pb-16 pt-7 @max-[559px]:px-5">
+        {defaultDocument.title && <h2 className="text-[24px] font-semibold leading-8 tracking-[-0.02em] @max-[559px]:text-[20px] @max-[559px]:leading-7">{defaultDocument.title}</h2>}
         <div className="mt-4 flex flex-col gap-3.5">
           {paras.map((p, i) =>
             session?.pid === p.id ? (
@@ -753,7 +763,7 @@ export function AiInlineEdit({ defaultDocument = SAMPLE_DOCUMENT, onRequestEdit,
           )}
         </div>
 
-        {bubble && !prompt && !session && (
+        {canEdit && bubble && !prompt && !session && (
           <button
             type="button"
             onPointerDown={(e) => e.preventDefault()}
@@ -875,14 +885,14 @@ export function AiInlineEdit({ defaultDocument = SAMPLE_DOCUMENT, onRequestEdit,
         )}
       </div>
 
-      <footer className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border px-5 py-2.5 text-[11.5px] text-muted-foreground transition-opacity duration-150 @max-[559px]:px-4 motion-reduce:transition-none", session && "opacity-0")} aria-hidden={session ? true : undefined}>
-        <span>
+      {(canEdit || onSuggest) && <footer className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border px-5 py-2.5 text-[11.5px] text-muted-foreground transition-opacity duration-150 @max-[559px]:px-4 motion-reduce:transition-none", session && "opacity-0")} aria-hidden={session ? true : undefined}>
+        {canEdit && <span>
           Highlight words, then <Kbd size="sm">{mod}</Kbd> <Kbd size="sm">K</Kbd>
-        </span>
-        <span>
+        </span>}
+        {onSuggest && <span>
           Grey ending: <Kbd size="sm">Tab</Kbd> keeps, <Kbd size="sm">Esc</Kbd> clears
-        </span>
-      </footer>
+        </span>}
+      </footer>}
       <p role="status" aria-live="polite" className="sr-only">
         {status}
       </p>

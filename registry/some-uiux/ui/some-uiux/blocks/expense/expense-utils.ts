@@ -3,6 +3,8 @@
    report policy checks and subscription dates. Dates are plain calendar days ("2026-12-03"), so a list reads the same
    in every time zone. No React. */
 
+import { dateText } from "@/lib/some-uiux/utils";
+
 /** A calendar day, "YYYY-MM-DD". */
 export type Day = string;
 
@@ -77,18 +79,18 @@ export function dayHeading(day: Day, today: Day, locale = "en-US"): string {
   if (diff === 1) return "Yesterday";
   const d = dayDate(day);
   const sameYear = d.getUTCFullYear() === dayDate(today).getUTCFullYear();
-  return new Intl.DateTimeFormat(locale, { timeZone: "UTC", weekday: "long", month: "short", day: "numeric", year: sameYear ? undefined : "numeric" }).format(d);
+  return dateText(new Intl.DateTimeFormat(locale, { timeZone: "UTC", weekday: "long", month: "short", day: "numeric", year: sameYear ? undefined : "numeric" }), d);
 }
 
 /** "Dec 3" (or "Dec 3, 2025" in another year). */
 export function shortDay(day: Day, today?: Day, locale = "en-US"): string {
   const d = dayDate(day);
   const sameYear = !today || d.getUTCFullYear() === dayDate(today).getUTCFullYear();
-  return new Intl.DateTimeFormat(locale, { timeZone: "UTC", month: "short", day: "numeric", year: sameYear ? undefined : "numeric" }).format(d);
+  return dateText(new Intl.DateTimeFormat(locale, { timeZone: "UTC", month: "short", day: "numeric", year: sameYear ? undefined : "numeric" }), d);
 }
 
 /** "Fri" for a day. */
-export const weekdayShort = (day: Day, locale = "en-US"): string => new Intl.DateTimeFormat(locale, { timeZone: "UTC", weekday: "short" }).format(dayDate(day));
+export const weekdayShort = (day: Day, locale = "en-US"): string => dateText(new Intl.DateTimeFormat(locale, { timeZone: "UTC", weekday: "short" }), dayDate(day));
 
 /* ── Transactions ── */
 

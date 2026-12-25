@@ -10,7 +10,7 @@
  */
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { createSpring, MotionStyle, type SpringHandle } from "@/lib/some-uiux/motion";
 import { useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { SampleScreen, SCREEN_SIZE } from "./zoom-into-ui-screen";
@@ -83,7 +83,33 @@ interface Rect {
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
-export function ZoomIntoUi({ levels = SAMPLE_LEVELS, screen, screenSize = SCREEN_SIZE, label = "Sollen product tour", onLevelChange, className }: ZoomIntoUiProps) {
+export function ZoomIntoUi(props: ZoomIntoUiProps) {
+  // The sample tour shows when neither levels nor a screen is given.
+  const data = orSample(props, { levels: SAMPLE_LEVELS, screen: undefined });
+  const sample = data !== props;
+  const { levels = NONE, screen, label = sample ? "Sollen product tour" : "Product tour" } = data;
+  if (sample || (screen !== undefined && levels.length)) return <Tour key={sample ? "sample" : "data"} {...data} levels={levels} label={label} />;
+  // A screen alone stands still; levels alone read as a list.
+  if (screen !== undefined) return <Tour key="data" {...data} levels={WHOLE} label={label} />;
+  return (
+    <section aria-label={label} className={cn("w-full rounded-2xl border bg-card px-5 py-5", data.className)}>
+      {levels.length === 0 && <p className="text-center text-sm text-muted-foreground">Nothing to look at yet.</p>}
+      <ol className="flex flex-col gap-5">
+        {levels.map((l, i) => (
+          <li key={l.id}>
+            <p className="font-mono text-[11px] text-muted-foreground tabular-nums">{String(i + 1).padStart(2, "0")}</p>
+            <h3 className="mt-0.5 text-lg font-semibold tracking-tight text-balance">{l.title}</h3>
+            <p className="mt-1 text-sm text-pretty text-muted-foreground">{l.body}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+const WHOLE: ZoomLevel[] = [{ id: "screen", target: "screen", title: "", body: "" }];
+
+function Tour({ levels, screen, screenSize = SCREEN_SIZE, label, onLevelChange, className }: ZoomIntoUiProps & { levels: ZoomLevel[]; label: string }) {
   const uid = useId();
   const region = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -267,7 +293,7 @@ export function ZoomIntoUi({ levels = SAMPLE_LEVELS, screen, screenSize = SCREEN
                   className="pointer-events-none absolute top-0 left-0 size-[1000px] origin-top-left rounded-[12px] opacity-0 shadow-[0_0_0_40000px_color-mix(in_oklab,var(--background)_62%,transparent)]"
                 />
               </div>
-              <p
+              {n > 1 && <p
                 aria-hidden="true"
                 className={cn(
                   "pointer-events-none absolute right-3 bottom-3 flex items-center gap-1.5 rounded-full border bg-background/90 px-2.5 py-1 text-xs text-muted-foreground shadow-xs transition-opacity duration-(--su-dur-slow)",
@@ -279,10 +305,10 @@ export function ZoomIntoUi({ levels = SAMPLE_LEVELS, screen, screenSize = SCREEN
                   <path d="M8 4v2.5M5.5 14.5h5" />
                 </svg>
                 Scroll to look closer
-              </p>
+              </p>}
             </div>
 
-            <div className="flex flex-col gap-3 border-t bg-card px-4 py-4 @xl:flex-row @xl:items-start @xl:gap-6 @xl:px-6 @xl:py-5">
+            {levels !== WHOLE && <div className="flex flex-col gap-3 border-t bg-card px-4 py-4 @xl:flex-row @xl:items-start @xl:gap-6 @xl:px-6 @xl:py-5">
               <div className="order-2 min-w-0 flex-1 @xl:order-1">
                 <div
                   key={current}
@@ -322,7 +348,7 @@ export function ZoomIntoUi({ levels = SAMPLE_LEVELS, screen, screenSize = SCREEN
                   </button>
                 ))}
               </div>
-            </div>
+            </div>}
           </div>
         </div>
       </div>

@@ -111,10 +111,15 @@ function arcPath(a: [number, number], b: [number, number]) {
  * Shows a team's offices on a dotted world with live local times, open state, day and night, flying arcs and a card
  * that travels to the chosen office. For pages that introduce a team working across time zones.
  */
-export function OfficesMap({
+export function OfficesMap(props: OfficesMapProps) {
+  // Data that comes after the sample starts afresh.
+  return <OfficesMapView key={props.offices ? "data" : "sample"} {...props} />;
+}
+
+function OfficesMapView({
   offices = sampleOffices,
   title = "Where to find us",
-  description = "Six studios on local hours. Pick one to see who works there and when they are in.",
+  description = offices === sampleOffices ? "Six studios on local hours. Pick one to see who works there and when they are in." : "Pick one to see who works there and when they are in.",
   activeOfficeId,
   defaultActiveOfficeId,
   onActiveOfficeChange,
@@ -140,8 +145,9 @@ export function OfficesMap({
   const ordered = useMemo(() => [...offices].sort((a, b) => a.lon - b.lon), [offices]);
   const point = useMemo(() => new Map(offices.map((o) => [o.id, geo.project(o.lat, o.lon)])), [offices, geo]);
 
-  const [innerActive, setInnerActive] = useState<string | null>(() => (defaultActiveOfficeId !== undefined ? defaultActiveOfficeId : (ordered[0]?.id ?? null)));
-  const requested = activeOfficeId !== undefined ? activeOfficeId : innerActive;
+  // Undefined until somebody opens or closes one: then the first is open, also when the offices come after mount.
+  const [innerActive, setInnerActive] = useState(defaultActiveOfficeId);
+  const requested = activeOfficeId !== undefined ? activeOfficeId : innerActive !== undefined ? innerActive : (ordered[0]?.id ?? null);
   const active = offices.find((o) => o.id === requested) ?? null;
   const setActive = (id: string | null) => {
     if (id === requested) return;

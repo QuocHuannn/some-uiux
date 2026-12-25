@@ -31,7 +31,7 @@ const meta: ItemMeta = {
       title: "UnreadDivider, DatePill, JumpToLatest",
       rows: [
         { name: "UnreadDivider count", type: "number", description: "“3 new messages”; or pass children." },
-        { name: "DatePill date / now / locale / sticky", type: "Date | string / Date | string / string / boolean", default: "– / reader's clock / en-US / true", description: "Today, Yesterday, a weekday this week, then dates. Sticks to the top while its day scrolls by." },
+        { name: "DatePill date / now / locale / sticky", type: "Date | string / Date | string / string / boolean", default: "– / reader's clock / en-US / true", description: "Today, Yesterday, a weekday this week, then dates. Sticks to the top while its day scrolls by. A date of a day alone, \"2026-12-11\", is that day for everyone; a moment counts on the reader's calendar (in UTC in server HTML)." },
         { name: "JumpToLatest visible / count / label", type: "boolean / number / string", default: "– / 0 / Jump to latest", description: "Floats over the thread while the reader is scrolled up; inert and out of the tab order when hidden." },
         { name: "typingText / formatDay", type: "helpers", description: "The sentences the parts use, for your own UI." },
       ],

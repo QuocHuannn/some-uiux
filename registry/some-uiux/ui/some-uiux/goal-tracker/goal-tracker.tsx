@@ -59,7 +59,7 @@ export interface GoalTrackerProps {
    * Cancel or Escape aborts the signal. Left out, nothing is stored and the card says so.
    */
   onCheckIn?: (checkIn: GoalCheckIn, signal: AbortSignal) => Promise<void> | void;
-  /** Acts out one sample check-in on first appearance. Default on with the sample data and no onCheckIn; never under reduced motion. */
+  /** Acts out one sample check-in on first appearance. Only with the sample data; default on without onCheckIn, never under reduced motion. */
   autoPlay?: boolean;
   className?: string;
 }
@@ -169,16 +169,29 @@ function findKr(cycle: GoalCycle | undefined, krId: string): { objective: GoalOb
   return null;
 }
 
-export function GoalTracker({ cycles = sampleGoalCycles, title = "Team goals", cycleId: cycleProp, defaultCycleId, onCycleChange, defaultExpanded, onCheckIn, autoPlay, className }: GoalTrackerProps) {
+export function GoalTracker(props: GoalTrackerProps) {
+  // Data that comes after the sample starts afresh.
+  return <GoalTrackerView key={props.cycles ? "data" : "sample"} {...props} />;
+}
+
+function GoalTrackerView({ cycles = sampleGoalCycles, title = "Team goals", cycleId: cycleProp, defaultCycleId, onCycleChange, defaultExpanded, onCheckIn, autoPlay, className }: GoalTrackerProps) {
   const uid = useId();
   const [data, setData] = useState(cycles);
-  const [ownCycle, setOwnCycle] = useState(() => defaultCycleId ?? cycles.find((c) => c.status === "current")?.id ?? cycles[cycles.length - 1]?.id ?? "");
-  const cycleId = cycleProp ?? ownCycle;
+  // Goals that come after mount, or change outside, replace the ones here.
+  const [given, setGiven] = useState(cycles);
+  if (given !== cycles && JSON.stringify(given) !== JSON.stringify(cycles)) {
+    setGiven(cycles);
+    setData(cycles);
+  }
+  const [ownCycle, setOwnCycle] = useState(defaultCycleId);
+  const startId = defaultCycleId ?? cycles.find((c) => c.status === "current")?.id ?? cycles[cycles.length - 1]?.id ?? "";
+  const cycleId = cycleProp ?? ownCycle ?? startId;
   const cycleIndex = Math.max(0, data.findIndex((c) => c.id === cycleId));
   const cycle = data[cycleIndex];
-  const [expanded, setExpanded] = useState<Set<string>>(() => {
-    if (defaultExpanded) return new Set(defaultExpanded);
-    const start = cycles.find((c) => c.id === (defaultCycleId ?? cycles.find((x) => x.status === "current")?.id)) ?? cycles[cycles.length - 1];
+  // Null until the goals are there, which can be after mount.
+  const [ownExpanded, setExpanded] = useState<Set<string> | null>(() => (defaultExpanded ? new Set(defaultExpanded) : null));
+  const startExpanded = useMemo(() => {
+    const start = cycles.find((c) => c.id === startId) ?? cycles[cycles.length - 1];
     let best: GoalObjective | undefined;
     let most = 0;
     for (const o of start?.objectives ?? []) {
@@ -186,7 +199,13 @@ export function GoalTracker({ cycles = sampleGoalCycles, title = "Team goals", c
       if (due > most) [best, most] = [o, due];
     }
     return new Set(best ? [best.id] : start?.objectives[0] ? [start.objectives[0].id] : []);
-  });
+  }, [cycles, startId]);
+  const expanded = ownExpanded ?? startExpanded;
+  // Once the first cycle is there, what is open stays open when the numbers change.
+  if ((ownCycle === undefined || !ownExpanded) && cycles.some((c) => c.id === startId && (defaultCycleId !== undefined || c.status === "current"))) {
+    setOwnCycle(ownCycle ?? startId);
+    setExpanded(expanded);
+  }
   const [form, setForm] = useState<FormState | null>(null);
   const [deltas, setDeltas] = useState<Record<string, { text: string; n: number }>>({});
   const [say, setSay] = useState("");
@@ -216,7 +235,7 @@ export function GoalTracker({ cycles = sampleGoalCycles, title = "Team goals", c
     if (inView && !seen) setSeen(true);
   }, [inView, seen]);
   const simulated = !onCheckIn;
-  const scriptOn = (autoPlay ?? (simulated && cycles === sampleGoalCycles)) && playing && !reduced;
+  const scriptOn = (autoPlay ?? simulated) && cycles === sampleGoalCycles && playing && !reduced;
   const live = scriptOn && seen && inView && visible;
 
   useEffect(() => {
@@ -279,7 +298,7 @@ export function GoalTracker({ cycles = sampleGoalCycles, title = "Team goals", c
     attempt.current++;
     controller.current?.abort();
     controller.current = null;
-    setExpanded((s) => (s.has(hit.objective.id) ? s : new Set(s).add(hit.objective.id)));
+    if (!expanded.has(hit.objective.id)) setExpanded(new Set(expanded).add(hit.objective.id));
     setForm({ krId, value: hit.kr.current.toFixed(hit.kr.decimals ?? 0), confidence: hit.kr.confidence, note: "", invalid: "", phase: "editing", failure: "", scripted });
     if (!scripted) pendingFocus.current = { kind: "value" };
   };
@@ -287,12 +306,10 @@ export function GoalTracker({ cycles = sampleGoalCycles, title = "Team goals", c
   const toggleObjective = (id: string) => {
     const closing = expanded.has(id);
     if (closing && form && cycle?.objectives.find((o) => o.id === id)?.keyResults.some((k) => k.id === form.krId)) cancelForm(false);
-    setExpanded((s) => {
-      const next = new Set(s);
-      if (closing) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+    const next = new Set(expanded);
+    if (closing) next.delete(id);
+    else next.add(id);
+    setExpanded(next);
   };
 
   const changeCycle = (id: string) => {

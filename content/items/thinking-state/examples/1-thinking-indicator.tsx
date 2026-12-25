@@ -17,6 +17,13 @@ const Check = () => (
   </svg>
 );
 
+const MODELS = [
+  { id: "auto", name: "Auto", detail: "Picks a model for each task" },
+  { id: "deep", name: "Deep", detail: "Deepest reasoning" },
+  { id: "balanced", name: "Balanced", detail: "Fast and capable" },
+  { id: "quick", name: "Quick", detail: "Quickest, for small tasks" },
+];
+
 export default function ThinkingIndicatorExample() {
   const [variant, setVariant] = useState<ThinkingIndicatorVariant>("grid");
   const [tone, setTone] = useState<ThinkingIndicatorTone>("accent");
@@ -39,8 +46,7 @@ export default function ThinkingIndicatorExample() {
             setRun((r) => r + 1);
             setActive(true);
           }}
-          apps={[]}
-          folders={[]}
+          models={MODELS}
         />
         <div className="mt-[22px] grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {THINKING_VARIANTS.map((v) => (

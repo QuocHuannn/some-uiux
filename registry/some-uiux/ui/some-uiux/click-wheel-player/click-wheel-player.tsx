@@ -212,6 +212,12 @@ export function ClickWheelPlayer({ tracks, playlists, title = "Music", tint = "s
     setView({ now: tr ? Math.min(elapsed(), lengthOf(tr)) : 0, length: lengthOf(tr) });
   };
 
+  /** Starts the sound. A start that was cut off by a pause or another track says nothing about what plays now. */
+  const sound = (a: HTMLAudioElement) =>
+    void a.play().catch((e: unknown) => {
+      if (!(e instanceof DOMException && e.name === "AbortError")) setPlaying(false);
+    });
+
   const startTrack = (q: string[], at: number, play: boolean) => {
     const tr = catalog.byId.get(q[at]) ?? null;
     clock.current = { base: 0, startedAt: play ? nowMs() : null };
@@ -221,7 +227,7 @@ export function ClickWheelPlayer({ tracks, playlists, title = "Music", tint = "s
         if (a.getAttribute("src") !== tr.src) a.src = tr.src;
         a.currentTime = 0;
         a.volume = live.current.volume / 100;
-        if (play) void a.play().catch(() => setPlaying(false));
+        if (play) sound(a);
         else a.pause();
       } else a.pause();
     }
@@ -242,7 +248,7 @@ export function ClickWheelPlayer({ tracks, playlists, title = "Music", tint = "s
       c.startedAt = null;
     }
     if (tr.src && audio.current) {
-      if (play) void audio.current.play().catch(() => setPlaying(false));
+      if (play) sound(audio.current);
       else audio.current.pause();
     }
     setPlaying(play);

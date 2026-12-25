@@ -907,6 +907,15 @@ export function RichEditor({
   const [rows, setRows] = useState<(RichTaskRow & { top: number; height: number })[]>([]);
   const [visibleGroups, setVisibleGroups] = useState(99);
   const askAbort = useRef<AbortController | null>(null);
+  const uploads = useRef(new Set<AbortController>());
+  // Leaving the editor drops the answer and the pictures that are still on their way.
+  useEffect(() => {
+    const running = uploads.current;
+    return () => {
+      askAbort.current?.abort();
+      running.forEach((c) => c.abort());
+    };
+  }, []);
   const ex = useMemo(() => new Set(exclude), [exclude]);
 
   // Tiptap keeps the extensions of the first render, so what they use is read from these refs. Written in the commit,
@@ -934,15 +943,18 @@ export function RichEditor({
     const up = live.current.onUploadImage;
     if (!up) return false;
     const ac = new AbortController();
+    uploads.current.add(ac);
     setAnnounce(`Uploading ${file.name}`);
     try {
       const { src, alt } = await up(file, ac.signal);
       const ed = editorRef.current;
-      if (!ed || !safeUrl(src) && !src.startsWith("blob:")) return true;
+      if (ac.signal.aborted || !ed || !safeUrl(src) && !src.startsWith("blob:")) return true;
       ed.chain().focus().insertContentAt(at ?? ed.state.selection.from, { type: "image", attrs: { src, alt: alt ?? file.name.replace(/\.[^.]+$/, "") } }).run();
       setAnnounce("Image added");
     } catch (e) {
       setAnnounce(`The image did not upload: ${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      uploads.current.delete(ac);
     }
     return true;
   };

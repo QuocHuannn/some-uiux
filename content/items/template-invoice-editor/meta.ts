@@ -21,7 +21,7 @@ const meta: ItemMeta = {
         { name: "business", type: "InvoiceBusiness", default: "Birchmoor Landscapes", description: "{ name, address, email, bank }: the sender printed on every invoice and signed under the send message." },
         { name: "today", type: "string", default: '"2026-12-17"', description: "The ISO day due dates are measured from. Pass the real date from your server." },
         { name: "defaultInvoice / defaultView", type: "string / InvoiceView", default: 'first draft / "all"', description: 'Where it opens. Views: "all", "draft", "late", "waiting", "paid" or "client:<id>".' },
-        { name: "onSave", type: "(invoice) => void | Promise<void>", description: "Autosave: 700 ms after you stop editing a draft, as long as no line is missing its text. Throw to show Not saved." },
+        { name: "onSave", type: "(invoice) => void | Promise<void>", description: "Autosave: 700 ms after you stop editing a draft, as long as no line is missing its text; at once when the editor goes away before that. Throw to show Not saved." },
         { name: "onSend", type: "(invoice, { to, message, attachPdf, payLink }) => void | Promise<void>", description: "Runs from the send dialog. If it throws, the dialog stays up and shows what went wrong. Leave it out and a short stand-in wait takes its place, which the toast mentions." },
         { name: "onRecordPayment / onInvoicesChange", type: "(invoice) => void / (invoices) => void", description: "A payment recorded on an invoice; the whole list after every change." },
         { name: "layout", type: '"fill" | "page"', default: '"fill"', description: "fill: fills its parent, which needs a height, and each pane scrolls on its own. page: one viewport tall under a sticky topbar." },

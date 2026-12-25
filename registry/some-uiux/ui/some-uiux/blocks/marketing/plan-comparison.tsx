@@ -210,10 +210,12 @@ export function PlanComparison({
   className,
 }: PlanComparisonProps) {
   const uid = useId();
-  const [period, setPeriod] = useControllable(periodProp, defaultPeriod ?? periods?.[0]?.value ?? "", onPeriodChange);
+  const [pickedPeriod, setPeriod] = useControllable(periodProp, defaultPeriod ?? "", onPeriodChange);
+  const period = pickedPeriod || (periods?.[0]?.value ?? "");
   const [selected, setSelected] = useControllable<string | null>(selectedProp, defaultSelected, onSelectedChange);
   const [onlyDiff, setOnlyDiff] = useState(defaultDifferencesOnly);
-  const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set(groups.filter((g) => g.defaultOpen === false).map((g) => g.id)));
+  // Groups whose fold was turned here; the others follow `defaultOpen`, also when they come after mount.
+  const [turned, setTurned] = useState<ReadonlySet<string>>(() => new Set());
   const [status, setStatus] = useState("");
 
   const differs = (row: PlanComparisonRow) => !sameValues(plans.map((p) => row.values[p.id]));
@@ -276,7 +278,7 @@ export function PlanComparison({
     setStatus(on ? `Showing ${n} of ${total} features that differ` : `Showing all ${total} features`);
   };
   const toggleGroup = (id: string) =>
-    setFolded((prev) => {
+    setTurned((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
@@ -439,7 +441,7 @@ export function PlanComparison({
           </thead>
           {groups.map((g) => {
             const visibleRows = onlyDiff ? g.rows.filter(differs) : g.rows;
-            const isFolded = collapsible && folded.has(g.id);
+            const isFolded = collapsible && (g.defaultOpen === false) !== turned.has(g.id);
             const showHeader = groups.length > 1 || collapsible;
             return (
               <tbody key={g.id} role="rowgroup" className="contents">

@@ -1,3 +1,4 @@
+import { dateText } from "@/lib/some-uiux/utils";
 import { createMemoryImportAdapter, fieldsInWords, missingRequired, undecided } from "../import-core";
 import type { ColumnMapping, ImportAdapter, Member, OwnerPlan, OwnerRule, TargetField } from "../import-core";
 
@@ -24,7 +25,7 @@ export const JOB_TITLE = { confirm: "Confirm", running: "Importing", result: "Im
 export const rowsWord = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "row" : "rows"}`;
 
 /** "Import 27 Nov": the tag every imported contact gets. */
-export const importTag = (now = new Date()) => `Import ${now.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`;
+export const importTag = (now = new Date()) => `Import ${dateText(new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }), now)}`;
 
 /** What the Map columns step still needs before Review, in words; null when it can go on. */
 export function mappingBlocker(mapping: ColumnMapping[], fields: TargetField[]): string | null {

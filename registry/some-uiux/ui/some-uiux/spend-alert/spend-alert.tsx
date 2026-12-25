@@ -7,7 +7,7 @@
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { BellRing, Bot, CircleAlert, CircleCheck, Mail, MessagesSquare, OctagonAlert, TriangleAlert } from "lucide-react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, orSample } from "@/lib/some-uiux/utils";
 import { MotionStyle, SwapText, useChangeCount } from "@/lib/some-uiux/motion";
 import { EASE } from "@/lib/some-uiux/motion-utils";
 import { Button } from "@/components/ui/some-uiux/button";
@@ -38,9 +38,9 @@ export * from "./spend-alert-utils";
 export interface SpendAlertProps {
   /** Card heading. Default "Budget alert". */
   title?: string;
-  /** What the budget covers, in the subtitle and the message. Default "Halftone Studio". */
+  /** What the budget covers, in the subtitle and the message. */
   project?: string;
-  /** What is metered. Default "Render minutes". */
+  /** What is metered. */
   meter?: string;
   /** Spend so far this period. */
   spent?: number;
@@ -94,30 +94,36 @@ const sleep = (ms: number, signal: AbortSignal) =>
 
 type Job = { state: "idle" | "busy" | "ok" | "error"; message?: string };
 
-export function SpendAlert({
-  title = "Budget alert",
-  project = "Halftone Studio",
-  meter = "Render minutes",
-  spent = 1874.4,
-  projected: projectedProp,
-  period = SAMPLE_PERIOD,
-  currency = "EUR",
-  locale = "en-GB",
-  initial,
-  marks = [50, 75, 90, 100],
-  recipients: recipientsProp,
-  sender = "Budget bot",
-  savedNote = "Ines Okafor saved this on 12 Mar",
-  onEdit,
-  onSave,
-  onTest,
-  className,
-}: SpendAlertProps) {
+export function SpendAlert(props: SpendAlertProps) {
+  // The sample budget shows when no data is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { project: "Halftone Studio", meter: "Render minutes", spent: 1874.4, projected: undefined, period: SAMPLE_PERIOD, initial: DEFAULT_CONFIG, recipients: SAMPLE_RECIPIENTS, savedNote: "Ines Okafor saved this on 12 Mar" });
+  return <SpendAlertView key={data === props ? "data" : "sample"} data={data} />;
+}
+
+function SpendAlertView({ data }: { data: SpendAlertProps }) {
+  const {
+    title = "Budget alert",
+    project,
+    meter,
+    spent,
+    projected: projectedProp,
+    period,
+    currency = "EUR",
+    locale = "en-GB",
+    initial,
+    marks = [50, 75, 90, 100],
+    recipients = {},
+    sender = "Budget bot",
+    savedNote,
+    onEdit,
+    onSave,
+    onTest,
+    className,
+  } = data;
   const ids = { budget: useId(), budgetHelp: useId(), slider: useId(), limit: useId() };
-  const recipients = { ...SAMPLE_RECIPIENTS, ...recipientsProp };
-  const [saved, setSaved] = useState<SpendAlertConfig>(() => ({ ...DEFAULT_CONFIG, ...initial, channels: { ...DEFAULT_CONFIG.channels, ...initial?.channels } }));
+  const [saved, setSaved] = useState<SpendAlertConfig>(() => ({ ...DEFAULT_CONFIG, budget: 0, ...initial, channels: { ...DEFAULT_CONFIG.channels, ...initial?.channels } }));
   const [draft, setDraft] = useState<SpendAlertConfig>(saved);
-  const [budgetText, setBudgetText] = useState(() => plainNumber(saved.budget, locale));
+  const [budgetText, setBudgetText] = useState(() => (saved.budget ? plainNumber(saved.budget, locale) : ""));
   const [save, setSave] = useState<Job>({ state: "idle" });
   const [test, setTest] = useState<Job>({ state: "idle" });
   const [tests, setTests] = useState(0);
@@ -135,18 +141,22 @@ export function SpendAlert({
   useEffect(() => () => (saveCtrl.current?.abort(), testCtrl.current?.abort()), []);
 
   const typedBudget = parseBudget(budgetText);
-  const error = budgetError(typedBudget);
-  const budget = error ? saved.budget : (typedBudget as number);
+  // No budget yet: an empty field with a hint, not an error, and nothing worked out from it.
+  const unset = !budgetText.trim() && !saved.budget;
+  const error = unset ? null : budgetError(typedBudget);
+  const budget = error || unset ? saved.budget : (typedBudget as number);
   const config: SpendAlertConfig = { ...draft, budget };
-  const projected = projectedProp ?? projectSpend(spent, period);
+  const projected = projectedProp ?? (spent !== undefined && period ? projectSpend(spent, period) : undefined);
+  const known = spent !== undefined && budget > 0;
   const line = (budget * config.threshold) / 100;
-  const status = statusOf(spent, projected, config);
-  const cross = crossingDay(spent, line, period);
-  const mon = period.month.slice(0, 3);
-  const dirty = !sameConfig(config, saved) || Boolean(error);
-  const daysLeft = Math.max(0, period.length - period.day + 1);
-  const share = (n: number) => Math.min(1, Math.max(0, budget > 0 ? n / budget : 0));
+  const status = known ? statusOf(spent, projected ?? spent, config) : "calm";
+  const cross = known && period ? crossingDay(spent, line, period) : null;
   const m = (n: number, cents = false) => money(n, currency, locale, cents);
+  const mon = period?.month.slice(0, 3);
+  const pace = projected === undefined ? null : `${m(projected)}${period ? ` by ${period.length} ${mon}` : ""}`;
+  const dirty = !sameConfig(config, saved) || Boolean(error);
+  const daysLeft = period ? Math.max(0, period.length - period.day + 1) : 0;
+  const share = (n: number) => Math.min(1, Math.max(0, budget > 0 ? n / budget : 0));
 
   // First sight sweeps both fills in from zero; later edits are CSS transitions.
   useLayoutEffect(() => {
@@ -284,10 +294,13 @@ export function SpendAlert({
                 : { text: savedNote, tone: "text-muted-foreground" };
   const budgetHelp = error
     ? { text: error, tone: "text-red-600 dark:text-red-400" }
-    : spent >= budget
+    : unset
+      ? { text: "Set a budget to be told before it runs out", tone: "text-muted-foreground" }
+    : spent !== undefined && spent >= budget
       ? { text: `Already ${m(spent - budget)} past this budget`, tone: "text-amber-700 dark:text-amber-400" }
-      : { text: `${daysLeft} ${daysLeft === 1 ? "day" : "days"} of ${period.month} to go; the count resets ${period.renews}`, tone: "text-muted-foreground" };
+      : { text: period ? `${daysLeft} ${daysLeft === 1 ? "day" : "days"} of ${period.month} to go; the count resets ${period.renews}` : "", tone: "text-muted-foreground" };
   const washes = useChangeCount(tests);
+  const via = (channel: string, to?: string) => (to ? `${channel} · ${to}` : channel);
 
   return (
     <section ref={card} aria-label={title} className={cn("@container w-full max-w-[580px] rounded-2xl border border-border bg-card text-card-foreground shadow-sm", className)}>
@@ -296,25 +309,23 @@ export function SpendAlert({
       <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3.5 @[440px]:px-5">
         <div className="min-w-0">
           <h2 className="truncate text-[15px] font-semibold">{title}</h2>
-          <p className="truncate text-[12.5px] text-muted-foreground">
-            {project} · {meter}, {period.month}
-          </p>
+          <p className="truncate text-[12.5px] text-muted-foreground">{[[project, meter].filter(Boolean).join(" · "), period?.month].filter(Boolean).join(", ")}</p>
         </div>
-        <span className={cn("mt-0.5 grid flex-none text-[12.5px] font-medium", STATUS[status].tone)}>
+        {known && <span className={cn("mt-0.5 grid flex-none text-[12.5px] font-medium", STATUS[status].tone)}>
           <SwapText value={statusText} className="col-start-1 row-start-1">
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
               {STATUS[status].icon}
               {statusText}
             </span>
           </SwapText>
-        </span>
+        </span>}
       </div>
 
       {/* Spend and budget */}
       <div className="grid gap-4 px-4 pt-4 @[440px]:grid-cols-[minmax(0,1fr)_auto] @[440px]:items-end @[440px]:px-5">
         <div className="min-w-0">
           <p className="text-[12px] text-muted-foreground">Spent so far</p>
-          <p className="text-[26px] leading-tight font-semibold tracking-[-0.02em] tabular-nums">{m(spent, true)}</p>
+          <p className="text-[26px] leading-tight font-semibold tracking-[-0.02em] tabular-nums">{spent === undefined ? <span className="text-muted-foreground">-</span> : m(spent, true)}</p>
         </div>
         <div className="grid gap-1 @[440px]:justify-items-end">
           <label htmlFor={ids.budget} className="text-[12px] text-muted-foreground">
@@ -359,7 +370,7 @@ export function SpendAlert({
           </span>
           <span className="tabular-nums">
             <span className="font-semibold">{config.threshold}%</span>
-            <span className="text-muted-foreground"> · {m(line)}</span>
+            {budget > 0 && <span className="text-muted-foreground"> · {m(line)}</span>}
           </span>
         </div>
         <div
@@ -375,14 +386,14 @@ export function SpendAlert({
               data-fill
               className={cn(
                 "absolute inset-0 origin-left transition-transform duration-(--su-dur) ease-(--su-ease-out)",
-                projected > budget ? "bg-[repeating-linear-gradient(135deg,color-mix(in_srgb,var(--foreground)_28%,transparent)_0_3px,color-mix(in_srgb,var(--foreground)_14%,transparent)_3px_6px)]" : "bg-foreground/22",
+                (projected ?? 0) > budget ? "bg-[repeating-linear-gradient(135deg,color-mix(in_srgb,var(--foreground)_28%,transparent)_0_3px,color-mix(in_srgb,var(--foreground)_14%,transparent)_3px_6px)]" : "bg-foreground/22",
               )}
-              style={{ transform: `scaleX(${share(projected)})` }}
+              style={{ transform: `scaleX(${share(projected ?? 0)})` }}
             />
             <div
               data-fill
               className={cn("absolute inset-0 origin-left transition-transform duration-(--su-dur) ease-(--su-ease-out)", status === "over" ? "bg-red-600 dark:bg-red-500" : "bg-foreground")}
-              style={{ transform: `scaleX(${share(spent)})` }}
+              style={{ transform: `scaleX(${share(spent ?? 0)})` }}
             />
           </div>
           {/* A full-width layer slid by its own width moves the thumb with a transform. The clip around it, 16px wider
@@ -400,7 +411,7 @@ export function SpendAlert({
                 aria-valuemin={10}
                 aria-valuemax={100}
                 aria-valuenow={config.threshold}
-                aria-valuetext={`${config.threshold}%, ${m(line)}`}
+                aria-valuetext={budget > 0 ? `${config.threshold}%, ${m(line)}` : `${config.threshold}%`}
                 onKeyDown={onSliderKey}
                 className={cn(
                   "pointer-events-auto absolute top-1/2 left-0 size-4.5 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 border-amber-600 bg-card shadow-sm active:cursor-grabbing dark:border-amber-400",
@@ -430,17 +441,17 @@ export function SpendAlert({
             );
           })}
         </div>
-        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-muted-foreground">
+        {known && <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-muted-foreground">
           <span className="tabular-nums text-foreground">{spent <= budget ? `${m(budget - spent, true)} left` : `${m(spent - budget, true)} past the budget`}</span>
           <span className="ml-auto inline-flex items-center gap-1.5">
             <span aria-hidden="true" className={cn("size-2 rounded-[2px]", status === "over" ? "bg-red-600 dark:bg-red-500" : "bg-foreground")} />
             So far
           </span>
-          <span className="inline-flex items-center gap-1.5" title={`${m(projected)} by ${period.length} ${mon}`}>
+          {pace && <span className="inline-flex items-center gap-1.5" title={pace}>
             <span aria-hidden="true" className="size-2 rounded-[2px] bg-foreground/25" />
             At this pace
-          </span>
-        </div>
+          </span>}
+        </div>}
       </div>
 
       {/* Channels */}
@@ -455,7 +466,7 @@ export function SpendAlert({
                 type="button"
                 role="switch"
                 aria-checked={on}
-                aria-label={c.id === "pager" ? `${c.name}, pages ${recipients.pager} once the budget is used up` : `${c.name}, ${recipients[c.id]}`}
+                aria-label={c.id === "pager" ? `${c.name}, pages ${recipients.pager ?? "someone"} once the budget is used up` : [c.name, recipients[c.id]].filter(Boolean).join(", ")}
                 onClick={() => edit({ ...config, channels: { ...config.channels, [c.id]: !on } })}
                 className={cn(
                   "group relative flex min-w-0 items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-[border-color,background-color] duration-(--su-dur-fast) ease-(--su-ease-out) @[440px]:flex-col @[440px]:items-start @[440px]:gap-1.5",
@@ -469,7 +480,7 @@ export function SpendAlert({
                 <span className="min-w-0 flex-1 @[440px]:w-full">
                   <span className="block text-[13px] font-medium">{c.name}</span>
                   <span className="line-clamp-2 text-[12px] text-muted-foreground [overflow-wrap:anywhere]">
-                    {c.id === "pager" ? `Pages ${recipients.pager} when it runs out` : recipients[c.id]}
+                    {c.id === "pager" ? `Pages ${recipients.pager ? `${recipients.pager} ` : ""}when it runs out` : recipients[c.id]}
                   </span>
                 </span>
                 <span
@@ -495,7 +506,7 @@ export function SpendAlert({
           </p>
           <p className="grid text-[12px] text-muted-foreground">
             <SwapText value={config.onLimit} className="col-start-1 row-start-1">
-              {config.onLimit === "pause" ? `New jobs wait until ${period.renews} or a higher budget.` : "Work keeps running and the overage is billed."}
+              {config.onLimit === "pause" ? `New jobs wait until ${period?.renews ?? "the next period"} or a higher budget.` : "Work keeps running and the overage is billed."}
             </SwapText>
           </p>
         </div>
@@ -515,7 +526,7 @@ export function SpendAlert({
       <div className="border-t border-border px-4 py-4 @[440px]:px-5">
         <div className="flex items-center justify-between gap-3">
           <p className="flex-none text-[13px] font-medium whitespace-nowrap">What the alert says</p>
-          <p className="min-w-0 truncate text-[12px] text-muted-foreground">{config.channels.chat ? `Team chat · ${recipients.chat}` : config.channels.email ? `Email · ${recipients.email}` : config.channels.pager ? `Pager · ${recipients.pager}` : "Nothing turned on"}</p>
+          <p className="min-w-0 truncate text-[12px] text-muted-foreground">{config.channels.chat ? via("Team chat", recipients.chat) : config.channels.email ? via("Email", recipients.email) : config.channels.pager ? via("Pager", recipients.pager) : "Nothing turned on"}</p>
         </div>
         <div key={washes} className={cn("mt-2.5 rounded-xl border border-border bg-background/60 p-3", washes > 0 && "su-m-flash")}>
           <Preview
@@ -525,12 +536,12 @@ export function SpendAlert({
             sender={sender}
             project={project}
             threshold={config.threshold}
-            month={period.month}
-            usedText={`${m(line)} of ${m(budget)}`}
-            paceText={`${m(projected)} by ${period.length} ${mon}`}
+            month={period?.month}
+            usedText={budget > 0 ? `${m(line)} of ${m(budget)}` : null}
+            paceText={pace}
             share={config.threshold / 100}
-            also={config.channels.chat && config.channels.email ? `${recipients.email} gets the same note by email` : null}
-            pager={config.channels.pager ? `${recipients.pager} is paged if spend reaches 100%` : null}
+            also={config.channels.chat && config.channels.email ? `${recipients.email ?? "Email"} gets the same note${recipients.email ? " by email" : ""}` : null}
+            pager={config.channels.pager ? `${recipients.pager ?? "The pager"} is paged if spend reaches 100%` : null}
           />
         </div>
       </div>
@@ -546,7 +557,7 @@ export function SpendAlert({
           <Button variant="secondary" size="sm" loading={test.state === "busy"} aria-disabled={!anyChannel || undefined} onClick={() => void doTest()} className="aria-disabled:opacity-50">
             Try the alert
           </Button>
-          <Button size="sm" loading={save.state === "busy"} aria-disabled={(!dirty || Boolean(error)) && save.state !== "busy" ? true : undefined} onClick={() => void doSave()} className="aria-disabled:opacity-50">
+          <Button size="sm" loading={save.state === "busy"} aria-disabled={(!dirty || Boolean(error) || !budget) && save.state !== "busy" ? true : undefined} onClick={() => void doSave()} className="aria-disabled:opacity-50">
             Save
           </Button>
         </div>
@@ -574,11 +585,11 @@ function Preview({
   kind: "chat" | "email" | "pager" | "none";
   reduced: boolean;
   sender: string;
-  project: string;
+  project?: string;
   threshold: number;
-  month: string;
-  usedText: string;
-  paceText: string;
+  month?: string;
+  usedText: string | null;
+  paceText: string | null;
   share: number;
   also: string | null;
   pager: string | null;
@@ -592,7 +603,7 @@ function Preview({
     return () => a.cancel();
   }, [reduced]);
 
-  const headline = `${project} has reached ${threshold}% of its ${month} budget`;
+  const headline = `${project || "Spend"} has reached ${threshold}% of ${project ? "its" : "the"} ${month ? `${month} ` : ""}budget`;
   return (
     <div ref={box} className="min-h-[104px]">
       {kind === "chat" && (
@@ -612,14 +623,14 @@ function Preview({
                 <span className="absolute inset-0 origin-left rounded-full bg-amber-600 dark:bg-amber-400" style={{ transform: `scaleX(${share})` }} />
               </span>
               <span className="flex flex-wrap justify-between gap-x-3 text-[12px] tabular-nums">
-                <span>
+                {usedText && <span>
                   <span className="text-muted-foreground">Spent </span>
                   {usedText}
-                </span>
-                <span>
+                </span>}
+                {paceText && <span>
                   <span className="text-muted-foreground">Pace </span>
                   {paceText}
-                </span>
+                </span>}
               </span>
             </div>
             {(also || pager) && <p className="mt-1.5 text-[11.5px] text-muted-foreground [overflow-wrap:anywhere]">{[also, pager].filter(Boolean).join(" · ")}</p>}
@@ -629,12 +640,10 @@ function Preview({
       {kind === "email" && (
         <div className="grid gap-1 text-[13px]">
           <p className="text-[12px] text-muted-foreground [overflow-wrap:anywhere]">
-            From {sender} · Subject: <span className="text-foreground">Budget alert for {project}</span>
+            From {sender} · Subject: <span className="text-foreground">Budget alert{project && ` for ${project}`}</span>
           </p>
           <p className="mt-1">{headline}.</p>
-          <p className="text-muted-foreground tabular-nums">
-            Spent {usedText}. At this pace: {paceText}.
-          </p>
+          {(usedText || paceText) && <p className="text-muted-foreground tabular-nums">{[usedText && `Spent ${usedText}.`, paceText && `At this pace: ${paceText}.`].filter(Boolean).join(" ")}</p>}
           {pager && <p className="text-[11.5px] text-muted-foreground [overflow-wrap:anywhere]">{pager}</p>}
         </div>
       )}

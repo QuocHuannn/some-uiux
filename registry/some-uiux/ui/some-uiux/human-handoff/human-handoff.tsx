@@ -7,7 +7,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/some-uiux/avatar";
 import { Fold, MotionStyle, SwapText } from "@/lib/some-uiux/motion";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 
 export type HandoffStage = "ai" | "queued" | "joined" | "solved" | "unstaffed";
 
@@ -109,26 +109,33 @@ function Divider({ children }: { children: ReactNode }) {
   );
 }
 
-export function HumanHandoff({
-  stage = "ai",
-  entries = HANDOFF_SAMPLE,
-  typingBy = null,
-  brief,
-  assistant = { name: "Lumen Swift 2", mark: <SparkMark /> },
-  agent,
-  queuePosition,
-  wait = "a few minutes",
-  title = "Support",
-  subtitle,
-  onSend,
-  onAskForPerson,
-  onLeaveQueue,
-  onQueueAgain,
-  placeholder,
-  height = 560,
-  announce,
-  className,
-}: HumanHandoffProps) {
+export function HumanHandoff(props: HumanHandoffProps) {
+  // The sample chat shows when no data is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { entries: HANDOFF_SAMPLE, brief: undefined, agent: undefined });
+  return <HumanHandoffView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function HumanHandoffView({ data, sample }: { data: HumanHandoffProps; sample: boolean }) {
+  const {
+    stage = "ai",
+    entries = NONE,
+    typingBy = null,
+    brief,
+    assistant = { name: sample ? "Lumen Swift 2" : "Assistant", mark: <SparkMark /> },
+    agent,
+    queuePosition,
+    wait,
+    title = "Support",
+    subtitle,
+    onSend,
+    onAskForPerson,
+    onLeaveQueue,
+    onQueueAgain,
+    placeholder,
+    height = 560,
+    announce,
+    className,
+  } = data;
   const uid = useId();
   const root = useRef<HTMLElement>(null);
   const thread = useRef<HTMLDivElement>(null);
@@ -176,7 +183,7 @@ export function HumanHandoff({
     else if (heard.stage !== stage)
       setSaid(
         stage === "queued"
-          ? `Connecting you with a person.${queuePosition ? (queuePosition === 1 ? " You're next in line." : ` You're ${ordinal(queuePosition)} in line.`) : ""} Usual wait ${wait}.`
+          ? `Connecting you with a person.${queuePosition ? (queuePosition === 1 ? " You're next in line." : ` You're ${ordinal(queuePosition)} in line.`) : ""}${wait ? ` Usual wait ${wait}.` : ""}`
           : stage === "joined"
             ? `${agent?.name ?? "A person"} joined the chat.`
             : stage === "solved"
@@ -240,7 +247,7 @@ export function HumanHandoff({
                 <SwapText value={stage}>{done ? `Handed to ${agent?.name ?? "the team"}` : stage === "unstaffed" ? "Nobody is free right now" : "Connecting you with a person"}</SwapText>
               </h3>
               <p className="text-[12px] leading-5 text-muted-foreground">
-                {waiting ? (queuePosition ? `${queuePosition === 1 ? "Next" : ordinal(queuePosition)} in line · usually ${wait}` : `Usually ${wait}`) : done ? "They have the brief below" : "Your brief is kept for when someone is back"}
+                {waiting ? (queuePosition ? `${queuePosition === 1 ? "Next" : ordinal(queuePosition)} in line${wait ? ` · usually ${wait}` : ""}` : wait ? `Usually ${wait}` : "Waiting for a person") : done ? "They have the brief below" : "Your brief is kept for when someone is back"}
               </p>
             </div>
             {waiting && onLeaveQueue ? (

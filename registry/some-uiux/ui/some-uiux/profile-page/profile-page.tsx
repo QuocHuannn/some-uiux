@@ -10,7 +10,7 @@
  */
 
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { STATE_TEXT } from "@/lib/some-uiux/status";
 import { Avatar } from "../avatar";
 import { Button } from "../button";
@@ -78,25 +78,34 @@ export function profileProblems(d: Pick<ProfileDetails, EditKey>): Partial<Recor
 
 const number = (n: number) => n.toLocaleString("en-US");
 
-export function ProfilePage({
-  profile: profileProp = SAMPLE_PROFILE,
-  stats = SAMPLE_STATS,
-  log = SAMPLE_LOG,
-  stations = SAMPLE_STATIONS,
-  tab,
-  defaultTab = "log",
-  onTabChange,
-  onSave,
-  onFollowChange,
-  shareUrl,
-  editable = true,
-  className,
-}: ProfilePageProps) {
-  const [profile, setProfile] = useState(profileProp);
+const NO_PROFILE: ProfileDetails = { name: "", role: "", handle: "", bio: "", base: "", link: "", since: "" };
+
+export function ProfilePage(props: ProfilePageProps) {
+  // The sample person shows when no data is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { profile: SAMPLE_PROFILE, stats: SAMPLE_STATS, log: SAMPLE_LOG, stations: SAMPLE_STATIONS });
+  return <ProfilePageView key={data === props ? "data" : "sample"} data={data} />;
+}
+
+function ProfilePageView({ data }: { data: ProfilePageProps }) {
+  const {
+    profile: profileProp,
+    stats = NONE,
+    log = NONE,
+    stations = NONE,
+    tab,
+    defaultTab = "log",
+    onTabChange,
+    onSave,
+    onFollowChange,
+    shareUrl,
+    editable = true,
+    className,
+  } = data;
+  const [profile, setProfile] = useState(profileProp ?? NO_PROFILE);
   const [seenProp, setSeenProp] = useState(profileProp);
   if (seenProp !== profileProp) {
     setSeenProp(profileProp);
-    setProfile(profileProp);
+    setProfile(profileProp ?? NO_PROFILE);
   }
   // Lives here, not in the Stations panel, because the panel unmounts while Field log is shown.
   const [followed, setFollowed] = useState<Record<string, boolean>>(() => Object.fromEntries(stations.map((s) => [s.id, !!s.followed])));
@@ -110,7 +119,9 @@ export function ProfilePage({
     onFollowChange?.(id, on);
   };
   const [innerTab, setInnerTab] = useState<ProfileTab>(defaultTab);
-  const current = tab ?? innerTab;
+  const tabs = [data.log && "log", data.stations && "stations"].filter((t): t is ProfileTab => !!t);
+  const wanted = tab ?? innerTab;
+  const current = tabs.includes(wanted) ? wanted : tabs[0];
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState<{ run: number; keys: EditKey[] }>({ run: 0, keys: [] });
   const [status, setStatus] = useState("");
@@ -135,10 +146,10 @@ export function ProfilePage({
   };
 
   return (
-    <section aria-labelledby={headingId} className={cn("@container w-full max-w-[960px] overflow-hidden rounded-2xl border border-border bg-card text-card-foreground", className)}>
+    <section aria-label={profileProp ? undefined : "Profile"} aria-labelledby={profileProp && headingId} className={cn("@container w-full max-w-[960px] overflow-hidden rounded-2xl border border-border bg-card text-card-foreground", className)}>
       <Cover />
       <div className="px-4 pb-6 @2xl:px-8">
-        <div className="-mt-10 flex items-end justify-between gap-3 @2xl:-mt-12">
+        {profileProp && <div className="-mt-10 flex items-end justify-between gap-3 @2xl:-mt-12">
           <div className="shrink-0 rounded-full bg-card p-1">
             <Avatar label={profile.name} src={profile.avatarSrc} size="2xl" shape="circle" decorative className="@2xl:size-24 @2xl:text-2xl" />
           </div>
@@ -150,9 +161,9 @@ export function ProfilePage({
               </Button>
             )}
           </div>
-        </div>
+        </div>}
 
-        <div className="mt-3 min-w-0">
+        {profileProp && <div className="mt-3 min-w-0">
           <h2 id={headingId} className="relative w-fit max-w-full text-xl font-semibold tracking-tight text-balance break-words">
             <Glow run={glow("name")} />
             {profile.name}
@@ -187,17 +198,17 @@ export function ProfilePage({
               Member since {profile.since}
             </li>
           </ul>
-        </div>
+        </div>}
 
-        <div className="mt-6 grid gap-6 @3xl:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] @3xl:gap-8">
-          <aside aria-label="About" className="min-w-0">
-            <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">About</h3>
-            <p className="relative mt-2 text-sm leading-relaxed text-pretty break-words">
+        <div className={cn("mt-6 grid gap-6 @3xl:gap-8", tabs.length > 0 && (profileProp || stats.length > 0) && "@3xl:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]")}>
+          {(profileProp || stats.length > 0) && <aside aria-label="About" className="min-w-0">
+            {profileProp && <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">About</h3>}
+            {profileProp && <p className="relative mt-2 text-sm leading-relaxed text-pretty break-words">
               <Glow run={glow("bio")} />
               {profile.bio || <span className="text-muted-foreground">No bio yet.</span>}
-            </p>
+            </p>}
             {stats.length > 0 && (
-              <dl className="mt-4 grid grid-cols-2 gap-2">
+              <dl className={cn("grid grid-cols-2 gap-2", profileProp && "mt-4")}>
                 {stats.map((s) => (
                   <div key={s.id} className="rounded-xl border border-border bg-muted/40 px-3 py-2">
                     <dt className="text-xs text-muted-foreground">{s.label}</dt>
@@ -206,17 +217,17 @@ export function ProfilePage({
                 ))}
               </dl>
             )}
-          </aside>
+          </aside>}
 
-          <div className="min-w-0">
+          {current && <div className="min-w-0">
             <Tabs value={current} onValueChange={changeTab}>
               <TabsList aria-label="Profile sections">
-                <TabsTrigger value="log" badge={log.length}>
+                {data.log && <TabsTrigger value="log" badge={log.length}>
                   Field log
-                </TabsTrigger>
-                <TabsTrigger value="stations" badge={stations.length}>
+                </TabsTrigger>}
+                {data.stations && <TabsTrigger value="stations" badge={stations.length}>
                   Stations
-                </TabsTrigger>
+                </TabsTrigger>}
               </TabsList>
               <TabsContent value="log" className="pt-4">
                 <FieldLog entries={log} />
@@ -225,7 +236,7 @@ export function ProfilePage({
                 <StationList stations={stations} followed={followed} onToggle={toggleFollow} />
               </TabsContent>
             </Tabs>
-          </div>
+          </div>}
         </div>
       </div>
 
@@ -233,7 +244,7 @@ export function ProfilePage({
         {status}
       </p>
 
-      <EditSheet open={editing && editable} profile={profile} onClose={() => setEditing(false)} onSave={onSave} onSaved={commit} />
+      <EditSheet open={editing && editable && !!profileProp} profile={profile} onClose={() => setEditing(false)} onSave={onSave} onSaved={commit} />
     </section>
   );
 }

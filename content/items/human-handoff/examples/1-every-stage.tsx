@@ -18,7 +18,7 @@ export default function EveryStageExample() {
   const [stage, setStage] = useState<HandoffStage>("queued");
   return (
     <>
-      <HumanHandoff className="mx-auto" height={520} title="Harbour Stays" subtitle="Guest help, open all night" stage={stage} entries={ENTRIES[stage]} brief={BRIEF} agent={AGENT} queuePosition={2} wait="about 3 min" />
+      <HumanHandoff className="mx-auto" height={520} title="Harbour Stays" subtitle="Guest help, open all night" stage={stage} assistant={{ name: "Lumen Swift 2" }} entries={ENTRIES[stage]} brief={BRIEF} agent={AGENT} queuePosition={2} wait="about 3 min" />
       <ExamplePanel>
         <PanelControls>
           <PanelRow label="Stage">

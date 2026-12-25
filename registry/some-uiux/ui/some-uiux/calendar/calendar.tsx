@@ -91,6 +91,15 @@ const Arrow = ({ dir }: { dir: "left" | "right" }) => (
 const noopSubscribe = () => () => {};
 
 /**
+ * `timeZone`, else the reader's own zone. The server cannot know that one: the server and the hydrating render both write
+ * UTC, so the HTML matches, then the reader's zone applies.
+ */
+export function useZone(timeZone?: string): string {
+  const own = useSyncExternalStore(noopSubscribe, localZone, () => "UTC");
+  return timeZone ?? own;
+}
+
+/**
  * Today as a plain calendar day: the day given, else the clock's day in `timeZone`. The clock is unknown to the server, so
  * without a given day this is null until after mount. It moves on at midnight there, and when a sleeping tab comes back.
  * The same Date comes back until the day changes.

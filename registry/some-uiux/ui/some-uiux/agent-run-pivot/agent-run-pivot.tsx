@@ -100,7 +100,7 @@ export function AgentRunPivot({
   maxHeight = 420,
   className,
 }: AgentRunPivotProps) {
-  const [own, setOwn] = useState<PivotLayout>(() => normalizeLayout(defaultLayout ?? EMPTY_LAYOUT, fields));
+  const [own, setOwn] = useState<PivotLayout>(defaultLayout ?? EMPTY_LAYOUT);
   const layout = useMemo(() => normalizeLayout(controlled ?? own, fields), [controlled, own, fields]);
   const dimValues = useMemo(() => dimensionValues(records, fields), [records, fields]);
   const fieldsWithOptions = useMemo<PivotFieldWithOptions[]>(() => fields.map((f) => (isDimension(f) ? { ...f, options: dimValues[f.id] } : f)), [fields, dimValues]);

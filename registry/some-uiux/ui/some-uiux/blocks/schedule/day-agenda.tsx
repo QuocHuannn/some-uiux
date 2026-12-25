@@ -6,8 +6,8 @@ import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { Avatar, AvatarGroup } from "../../avatar";
 import { Badge, type BadgeTone } from "../../badge";
 import { Button } from "../../button";
-import { Calendar } from "../../calendar/calendar";
-import { localZone, todayIn } from "../../calendar/calendar-zone";
+import { Calendar, useZone } from "../../calendar/calendar";
+import { todayIn } from "../../calendar/calendar-zone";
 import { SegmentedControl } from "../../segmented-control";
 import { dayKeyIn, dayLabel, daySummary, eventDays, eventsOnDay, filterEvents, formatDuration, initialsOf, statusOf, timeRangeLabel, type AgendaEvent, type AgendaFilter, type AgendaStatus } from "./schedule-utils";
 
@@ -145,7 +145,7 @@ export interface DayAgendaProps {
   /** Shows Add, with the selected day. */
   onAdd?: (day: Date) => void;
   onEventClick?: (event: AgendaEvent) => void;
-  /** The zone events are placed and shown in, IANA. Default the viewer's. */
+  /** The zone events are placed and shown in, IANA. Default the viewer's, read after mount: server HTML shows UTC until then. */
   timeZone?: string;
   /** Labels and the calendar's month and weekday names. Default "en-US", so the server and the browser write the same text. */
   locale?: string;
@@ -161,15 +161,15 @@ export interface DayAgendaProps {
  * earliest first. Stacks under 640px. Controlled or not; events come in as props.
  */
 export function DayAgenda({ events, value, defaultValue, onValueChange, filter, defaultFilter = "all", onFilterChange, filters = true, onAdd, onEventClick, timeZone, locale = "en-US", hourCycle, empty, className }: DayAgendaProps) {
-  const tz = timeZone ?? localZone();
+  const tz = useZone(timeZone);
   const [ownDay, setOwnDay] = useState<Date | null>(() => (defaultValue ? new Date(defaultValue.getFullYear(), defaultValue.getMonth(), defaultValue.getDate()) : null));
   // Without a value or default, the day starts as today in `timeZone`, which follows the clock: it is read after mount so
   // the server render matches, and until then the day pane stays blank.
   useEffect(() => {
     if (ownDay) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock is read after mount so the server render matches
-    setOwnDay(todayIn(tz));
-  }, [ownDay, tz]);
+    setOwnDay(todayIn(timeZone));
+  }, [ownDay, timeZone]);
   const day = value ?? ownDay;
   const [ownFilter, setOwnFilter] = useState<AgendaFilter>(defaultFilter);
   const current = filter ?? ownFilter;

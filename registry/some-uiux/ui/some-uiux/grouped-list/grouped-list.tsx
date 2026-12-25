@@ -154,7 +154,7 @@ export function GroupedList<T extends GroupedItem = GroupedItem>({
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [height]);
+  }, [height, hasItems]); // the empty state has no scroller: measure once items come
 
   const first = Math.max(0, indexAtOffset(offsets, top) - OVERSCAN);
   const last = Math.min(rows.length - 1, indexAtOffset(offsets, top + viewport) + OVERSCAN);

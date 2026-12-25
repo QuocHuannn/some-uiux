@@ -44,6 +44,7 @@ import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { Tooltip } from "@/components/ui/some-uiux/tooltip";
 import { AiEmailDraft, type DraftRequest, type DraftResult, type OutgoingEmail } from "@/components/ui/some-uiux/blocks/crm/ai-email-draft/ai-email-draft";
 import { WritingAssistant } from "@/components/ui/some-uiux/writing-assistant/writing-assistant";
+import { sampleRespond } from "@/components/ui/some-uiux/writing-assistant/writing-assistant-utils";
 import {
   DEFAULT_FACTS,
   EMAIL_RE,
@@ -868,7 +869,7 @@ export function ComposeDialog({ open, initial, from, onClose, onSend, onSaveDraf
         </div>
         {help && (
           <div className="min-w-0">
-            <WritingAssistant name="Margin" tagline="Writing help for this message" selection={selection} onAccept={(text) => replace(text)} onUndo={(original) => replace(original)} className="mx-auto w-full max-w-none" />
+            <WritingAssistant name="Margin" tagline="Writing help for this message" selection={selection} respond={sampleRespond} onAccept={(text) => replace(text)} onUndo={(original) => replace(original)} className="mx-auto w-full max-w-none" />
           </div>
         )}
       </form>

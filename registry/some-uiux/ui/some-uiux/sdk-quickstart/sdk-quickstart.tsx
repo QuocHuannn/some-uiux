@@ -156,7 +156,7 @@ function KeyFile({ filename, code, keyText, isPlaceholder }: { filename: string;
         </Button>
       </div>
       {/* Wraps rather than scrolls, so a long key never needs a keyboard-scrollable region. */}
-      <pre className="m-0 px-3.5 py-3 font-mono text-[12.5px] leading-[1.7] whitespace-pre-wrap [overflow-wrap:anywhere]">
+      <pre dir="ltr" className="m-0 px-3.5 py-3 font-mono text-[12.5px] leading-[1.7] whitespace-pre-wrap [overflow-wrap:anywhere]">
         <code>
           {parts.map((p, i) => (
             <span key={i}>
@@ -233,8 +233,9 @@ export function SdkQuickstart({
       setKeyState({ phase: "failed", message: err instanceof Error && err.message ? err.message : "The key could not be created." });
     }
   };
-  const [lang, setLang] = useState(snippets[0]?.label ?? "");
-  const snippet = snippets.find((s) => s.label === lang) ?? snippets[0];
+  const [picked, setLang] = useState("");
+  const snippet = snippets.find((s) => s.label === picked) ?? snippets[0];
+  const lang = snippet?.label ?? "";
   const out = snippet?.output ?? output;
   const hasRun = snippets.some((s) => s.output) || output !== undefined;
 

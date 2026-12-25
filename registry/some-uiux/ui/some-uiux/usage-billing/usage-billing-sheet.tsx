@@ -38,7 +38,7 @@ export function UpgradeSheet({
   next: BillingPlan;
   meters: UsageMeter[];
   cycle: BillingCycle;
-  card: BillingCard;
+  card?: BillingCard;
   locale: string;
   format: (n: number) => string;
   simulated: boolean;
@@ -227,7 +227,7 @@ export function UpgradeSheet({
             </div>
           </dl>
           <p className="mt-1.5 text-[12px] text-muted-foreground">
-            After that, {format(next.price)} every month on {card.label} ending {card.last4}.
+            After that, {format(next.price)} every month{card && ` on ${card.label} ending ${card.last4}`}.
           </p>
 
           {error && (

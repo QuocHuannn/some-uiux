@@ -143,8 +143,9 @@ export function TreeView({
   const index = useMemo(() => indexTree(items, loaded), [items, loaded]);
   const base = useId();
 
-  const [ownExpanded, setOwnExpanded] = useState<ReadonlySet<string>>(() => new Set(defaultExpanded === "all" ? branchIds(indexTree(items)) : (defaultExpanded ?? [])));
-  const expanded = useMemo<ReadonlySet<string>>(() => (expandedProp ? new Set(expandedProp) : ownExpanded), [expandedProp, ownExpanded]);
+  // Null while "all" stands: the items can come after mount, so the open branches are worked out from what is there.
+  const [ownExpanded, setOwnExpanded] = useState<ReadonlySet<string> | null>(() => (defaultExpanded === "all" ? null : new Set(defaultExpanded)));
+  const expanded = useMemo<ReadonlySet<string>>(() => (expandedProp ? new Set(expandedProp) : (ownExpanded ?? new Set(branchIds(indexTree(items))))), [expandedProp, ownExpanded, items]);
   const visible = useMemo(() => visibleIds(index, expanded), [index, expanded]);
   const visibleSet = useMemo(() => new Set(visible), [visible]);
 
@@ -153,8 +154,9 @@ export function TreeView({
   const [ownSelected, setOwnSelected] = useState<ReadonlySet<string>>(() => new Set(defaultSelected));
   const selected = useMemo<ReadonlySet<string>>(() => (selectedProp ? new Set(selectedProp) : ownSelected), [selectedProp, ownSelected]);
 
-  const [ownLeaves, setOwnLeaves] = useState<ReadonlySet<string>>(() => normalizeChecked(indexTree(items), defaultChecked));
-  const leaves = useMemo<ReadonlySet<string>>(() => (checkedProp ? normalizeChecked(index, checkedProp) : ownLeaves), [checkedProp, index, ownLeaves]);
+  const [firstChecked] = useState(defaultChecked);
+  const [ownLeaves, setOwnLeaves] = useState<ReadonlySet<string> | null>(null);
+  const leaves = useMemo<ReadonlySet<string>>(() => (checkedProp ? normalizeChecked(index, checkedProp) : (ownLeaves ?? normalizeChecked(index, firstChecked))), [checkedProp, index, ownLeaves, firstChecked]);
   const checks = useMemo(() => (checkable ? checkStates(index, leaves) : new Map<string, CheckState>()), [checkable, index, leaves]);
 
   const [focusId, setFocusId] = useState<string | null>(null);
@@ -222,7 +224,7 @@ export function TreeView({
         // A node checked before it loaded passes the check down to its children.
         if (checkable && !checkedProp) {
           setOwnLeaves((cur) => {
-            if (!cur.has(e.id)) return cur;
+            if (!cur?.has(e.id)) return cur;
             const n = new Set(cur);
             n.delete(e.id);
             for (const k of kids) if (!k.disabled) n.add(k.id);

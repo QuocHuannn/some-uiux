@@ -58,12 +58,18 @@ export function useWidth<T extends HTMLElement>(): [MeasuredRef<T>, number] {
 /** True once the element has been a third on screen (and stays true); on the next frame where there is no observer. Intros driven by it land at once with reduced motion. */
 export function useSeen(ref: RefObject<Element | null>, amount = 0.3): boolean {
   const [seen, setSeen] = useState(false);
+  const watched = useRef<{ el: Element; stop: () => void } | null>(null);
+  // Looked at after every render: an element that is only there with data can come after mount.
   useEffect(() => {
     const el = ref.current;
+    if (watched.current?.el === el) return;
+    watched.current?.stop();
+    watched.current = null;
     if (!el || seen) return;
     if (typeof IntersectionObserver === "undefined") {
       const f = requestAnimationFrame(() => setSeen(true));
-      return () => cancelAnimationFrame(f);
+      watched.current = { el, stop: () => cancelAnimationFrame(f) };
+      return;
     }
     const io = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) {
@@ -72,8 +78,15 @@ export function useSeen(ref: RefObject<Element | null>, amount = 0.3): boolean {
       }
     }, { threshold: amount });
     io.observe(el);
-    return () => io.disconnect();
-  }, [ref, amount, seen]);
+    watched.current = { el, stop: () => io.disconnect() };
+  });
+  useEffect(
+    () => () => {
+      watched.current?.stop();
+      watched.current = null;
+    },
+    [ref, amount],
+  );
   return seen;
 }
 

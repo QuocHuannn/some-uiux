@@ -13,7 +13,7 @@ import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { Spinner } from "@/components/ui/some-uiux/spinner";
 import { useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { MotionStyle, prefersReducedMotion, useFlip } from "@/lib/some-uiux/motion";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { sampleAgents, sampleCategories, sampleWorkspaces, type AgentTemplate, type AgentWorkspace } from "./agent-gallery-data";
 
 export { sampleAgents, sampleCategories, sampleWorkspaces } from "./agent-gallery-data";
@@ -30,7 +30,7 @@ export interface AgentGalleryProps {
   query?: string;
   defaultQuery?: string;
   onQueryChange?: (query: string) => void;
-  /** With one workspace the first install step is skipped. */
+  /** With one workspace, or none, the first install step is skipped. Without any, onInstall gets one with an empty id and name. */
   workspaces?: AgentWorkspace[];
   installed?: string[];
   defaultInstalled?: string[];
@@ -66,26 +66,35 @@ const matches = (a: AgentTemplate, q: string) => {
   return !t || [a.name, a.job, a.model.name, ...a.apps.map((x) => x.name)].some((s) => s.toLowerCase().includes(t));
 };
 
-export function AgentGallery({
-  agents = sampleAgents,
-  categories = sampleCategories,
-  category: categoryProp,
-  defaultCategory = "all",
-  onCategoryChange,
-  query: queryProp,
-  defaultQuery = "",
-  onQueryChange,
-  workspaces = sampleWorkspaces,
-  installed: installedProp,
-  defaultInstalled = [],
-  onInstalledChange,
-  onInstall,
-  onPreview,
-  onOpen,
-  title = "Agent library",
-  description = "Ready-made agents for each team, installed from this card.",
-  className,
-}: AgentGalleryProps) {
+const NO_WORKSPACE: AgentWorkspace = { id: "", name: "" };
+
+export function AgentGallery(props: AgentGalleryProps) {
+  // The sample catalog shows when no data is given. With agents given, their own teams make the chips.
+  const data = orSample(props, { agents: sampleAgents, categories: sampleCategories, workspaces: sampleWorkspaces });
+  return <AgentGalleryView key={data === props ? "data" : "sample"} data={data} />;
+}
+
+function AgentGalleryView({ data }: { data: AgentGalleryProps }) {
+  const {
+    agents = NONE,
+    categories = [...new Set(agents.map((a) => a.category))],
+    category: categoryProp,
+    defaultCategory = "all",
+    onCategoryChange,
+    query: queryProp,
+    defaultQuery = "",
+    onQueryChange,
+    workspaces = NONE,
+    installed: installedProp,
+    defaultInstalled = [],
+    onInstalledChange,
+    onInstall,
+    onPreview,
+    onOpen,
+    title = "Agent library",
+    description = "Ready-made agents for each team, installed from this card.",
+    className,
+  } = data;
   const id = useId();
   const searchRef = useRef<HTMLInputElement>(null);
   const gridRef = useRef<HTMLUListElement>(null);
@@ -175,9 +184,9 @@ export function AgentGallery({
           }
         />
       </header>
-      <div className="mt-3 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-20px),transparent)] [scrollbar-width:none] @min-[440px]:px-5 @min-[600px]:[mask-image:none]">
+      {categories.length > 0 && <div className="mt-3 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-20px),transparent)] [scrollbar-width:none] @min-[440px]:px-5 @min-[600px]:[mask-image:none]">
         <SegmentedControl aria-label="Team" size="sm" className="w-max" value={category} onValueChange={setCategory} options={[{ value: "all", label: "All" }, ...categories.map((c) => ({ value: c, label: c }))].map((o) => ({ ...o, label: <span className="whitespace-nowrap">{o.label}</span> }))} />
-      </div>
+      </div>}
 
       <div className="px-4 pb-4 pt-3 @min-[440px]:px-5">
         {shown.length === 0 ? (
@@ -267,7 +276,8 @@ function AgentCard({
   const abort = useRef<AbortController | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const wantFocus = useRef(false);
-  const ws = workspaces.find((w) => w.id === workspace) ?? workspaces[0];
+  // No workspaces: the install still runs, and hands on one without a name.
+  const ws = workspaces.find((w) => w.id === workspace) ?? workspaces[0] ?? NO_WORKSPACE;
 
   const clearTimers = () => {
     timers.current.forEach(clearTimeout);
@@ -323,7 +333,7 @@ function AgentCard({
   };
 
   const allow = () => {
-    if (connecting || !ws) return;
+    if (connecting) return;
     setConnecting(true);
     setConnected(0);
     setError("");
@@ -346,7 +356,7 @@ function AgentCard({
             if (ctrl.signal.aborted) return;
             setConnecting(false);
             onInstalled();
-            announce(`${agent.name} is installed in ${ws.name}.${onInstall ? "" : " Simulated, nothing was connected."}`);
+            announce(`${agent.name} is installed${ws.name && ` in ${ws.name}`}.${onInstall ? "" : " Simulated, nothing was connected."}`);
             go("done");
           } catch (e) {
             if (ctrl.signal.aborted) return;
@@ -490,7 +500,7 @@ function AgentCard({
         return (
           <div className="flex h-full flex-col">
             <p className="text-[12px] font-medium leading-4 text-muted-foreground">
-              {agent.name} asks for{ws && workspaces.length > 1 ? ` · ${ws.name}` : ""}
+              {agent.name} asks for{workspaces.length > 1 ? ` · ${ws.name}` : ""}
             </p>
             <ul aria-label={`Access ${agent.name} asks for`} className="-mr-2 mt-2 flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pr-2">
               {agent.apps.map((a, i) => {

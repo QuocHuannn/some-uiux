@@ -3,13 +3,14 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Pause, PenLine, Play, RotateCcw, ScissorsIcon, Send, Zap } from "lucide-react";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, NONE, orSample } from "@/lib/some-uiux/utils";
 import { MotionStyle, Odometer, SPRING, SwapText, stepSpring } from "@/lib/some-uiux/motion";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Tooltip } from "@/components/ui/some-uiux/tooltip";
 import { MOTION_GATE, useInView, useLive, usePageVisible } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { cacheSummary, defaultFirstToken, planCache, requestTimes, type FirstTokenModel, type PromptCacheKind, type PromptCacheRequest, type PromptCacheResult, type PromptCacheSegment } from "./prompt-cache-plan";
 
+export { defaultFirstToken } from "./prompt-cache-plan";
 export type { FirstTokenModel, PromptCacheKind, PromptCacheRequest, PromptCacheResult, PromptCacheSegment } from "./prompt-cache-plan";
 
 export interface PromptCacheModel {
@@ -26,7 +27,7 @@ export interface PromptCacheProps {
   segments?: PromptCacheSegment[];
   /** One to four requests per round. */
   requests?: PromptCacheRequest[];
-  /** Name and prices behind every cost. Sample prices by default. */
+  /** Name and prices behind every cost. Left out beside your own data, no cost is shown. */
   model?: PromptCacheModel;
   /** How long the cache survives without use, in seconds; each read restarts the countdown. Default 300. */
   ttl?: number;
@@ -38,7 +39,7 @@ export interface PromptCacheProps {
   loop?: boolean;
   /** Multiplies the simulated clock and all motion; 0 freezes it. Default 1. */
   speed?: number;
-  /** Time to first output token, in seconds, for a given prompt. Illustrative by default. */
+  /** Time to first output token, in seconds, for a given prompt. Left out beside your own data, no wait is shown; `defaultFirstToken` is the sample's made-up formula. */
   firstToken?: FirstTokenModel;
   onRequest?: (result: PromptCacheResult) => void;
   onExpire?: () => void;
@@ -51,20 +52,23 @@ export interface PromptCacheProps {
 
 const SERIES = ["var(--chart-4)", "var(--chart-1)", "var(--chart-3)", "var(--color-sky-500)", "var(--chart-5)", "var(--chart-2)"];
 
-const DEFAULT_SEGMENTS: PromptCacheSegment[] = [
+export const SAMPLE_SEGMENTS: PromptCacheSegment[] = [
   { id: "tools", label: "Tool schemas", tokens: 1_600 },
   { id: "rules", label: "House rules", tokens: 900 },
   { id: "catalogue", label: "Product catalogue", tokens: 22_400 },
   { id: "returns", label: "Return policy", tokens: 5_100 },
   { id: "chat", label: "Chat so far", tokens: 2_700 },
 ];
-const DEFAULT_REQUESTS: PromptCacheRequest[] = [
+const SAMPLE_REQUESTS: PromptCacheRequest[] = [
   { message: "Do the trail shoes run large?", tokens: 140 },
   { message: "Can I swap the blue jacket for a medium?", tokens: 260, gap: 22 },
   { message: "Which tents fit in a 40-litre pack?", tokens: 380, gap: 61 },
   { message: "Is the camping stove allowed on flights?", tokens: 120, gap: 18 },
 ];
-const DEFAULT_MODEL: PromptCacheModel = { name: "Lumen 4 Pro", inputPrice: 3, cacheWritePrice: 3.75, cacheReadPrice: 0.3 };
+export const SAMPLE_MODEL: PromptCacheModel = { name: "Lumen 4 Pro", inputPrice: 3, cacheWritePrice: 3.75, cacheReadPrice: 0.3 };
+/** Stand in for a missing model or wait formula; what they give is never shown. */
+const NO_PRICES = { inputPrice: 0, cacheWritePrice: 0, cacheReadPrice: 0 };
+const NO_WAIT: FirstTokenModel = () => 0;
 
 /* ── Timeline ── */
 
@@ -109,28 +113,37 @@ const KIND: Record<PromptCacheKind, { label: string; icon: ReactNode }> = {
   partial: { label: "Partly reused", icon: <ScissorsIcon /> },
 };
 
-export function PromptCache({
-  segments = DEFAULT_SEGMENTS,
-  requests = DEFAULT_REQUESTS,
-  model = DEFAULT_MODEL,
-  ttl = 300,
-  changeSegment = "rules",
-  autoPlay = true,
-  loop = true,
-  speed = 1,
-  firstToken = defaultFirstToken,
-  onRequest,
-  onExpire,
-  messageLabel = "Latest turn",
-  title = "Prompt cache",
-  className,
-  style,
-}: PromptCacheProps) {
+export function PromptCache(props: PromptCacheProps) {
+  // The sample round plays when no data is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { segments: SAMPLE_SEGMENTS, requests: SAMPLE_REQUESTS, model: SAMPLE_MODEL, firstToken: defaultFirstToken });
+  return <PromptCacheView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function PromptCacheView({ data, sample }: { data: PromptCacheProps; sample: boolean }) {
+  const {
+    segments = NONE,
+    requests = NONE,
+    model,
+    ttl = 300,
+    changeSegment = "rules",
+    autoPlay = true,
+    loop = true,
+    speed = 1,
+    firstToken,
+    onRequest,
+    onExpire,
+    messageLabel = "Latest turn",
+    title = "Prompt cache",
+    className,
+    style,
+  } = data;
   const reqs = useMemo(() => requests.slice(0, 4), [requests]);
   const changeIndex = changeSegment ? segments.findIndex((s) => s.id === changeSegment) : -1;
   const [edits, setEdits] = useState<number[]>([]);
   const times = useMemo(() => requestTimes(reqs), [reqs]);
-  const results = useMemo(() => planCache(segments, reqs, model, ttl, edits, changeIndex, firstToken), [segments, reqs, model, ttl, edits, changeIndex, firstToken]);
+  const results = useMemo(() => planCache(segments, reqs, model ?? NO_PRICES, ttl, edits, changeIndex, firstToken ?? NO_WAIT), [segments, reqs, model, ttl, edits, changeIndex, firstToken]);
+  // A round needs a prompt to keep and somebody to ask.
+  const playable = segments.length > 0 && reqs.length > 0;
   const beats = useMemo(() => beatsFor(results, times), [results, times]);
   const last = beats.length - 1;
   const prefix = segments.reduce((a, s) => a + s.tokens, 0);
@@ -155,7 +168,7 @@ export function PromptCache({
   // Under reduced motion the first frame is a completed round: all calls settled, the store still valid.
   const settledEnd = beats.findIndex((b) => b.beat.k === "idle");
   const [pos, setPos] = useState({ b: 0, reducedStart: false, jump: 0 });
-  if (reduced && !pos.reducedStart) {
+  if (reduced && !pos.reducedStart && playable) {
     setPos((p) => ({ b: settledEnd, reducedStart: true, jump: p.jump + 1 }));
     setUserPaused(true);
   }
@@ -199,7 +212,7 @@ export function PromptCache({
     return times[x.beat.j]!;
   };
 
-  const running = onScreen && !userPaused && !stopped && speed > 0 && reqs.length > 0;
+  const running = onScreen && !userPaused && !stopped && speed > 0 && playable;
 
   // The ring follows the time left on a critically damped spring; the countdown is written straight to the DOM.
   const ringState = useRef({ x: 0, v: 0 });
@@ -323,6 +336,8 @@ export function PromptCache({
     setStepping(false);
     setAnnounce(userPaused ? "Playing." : "Paused.");
   };
+  /** The cost and the wait of one call, as far as they are known. */
+  const costAndWait = (r: PromptCacheResult) => `${model ? `, input cost ${money(r.cost)}` : ""}${firstToken ? `, first token in ${r.firstToken.toFixed(2)} seconds` : ""}`;
   const sendNext = () => {
     if (nextJ >= reqs.length) return;
     const target = beats.findIndex((x) => x.beat.k === "process" && x.beat.j === nextJ);
@@ -333,7 +348,7 @@ export function PromptCache({
     setStepping(true);
     setUserPaused(false);
     const r = results[nextJ]!;
-    setAnnounce(`Request ${nextJ + 1} sent. ${KIND[r.kind].label}: ${tokensLabel(r.cachedTokens)} tokens read from the cache, ${tokensLabel(r.processedTokens)} processed, input cost ${money(r.cost)}, first token in ${r.firstToken.toFixed(2)} seconds.`);
+    setAnnounce(`Request ${nextJ + 1} sent. ${KIND[r.kind].label}: ${tokensLabel(r.cachedTokens)} tokens read from the cache, ${tokensLabel(r.processedTokens)} processed${costAndWait(r)}.`);
   };
   const reset = () => {
     if (b === 0) return;
@@ -353,15 +368,16 @@ export function PromptCache({
   };
 
   const caption = (() => {
+    if (!playable) return segments.length ? "No requests yet." : "No prompt blocks to cache yet.";
     if (expired) return `No request for ${spokenDuration(ttl)}, so the cache expired. The next request writes the whole prefix again.`;
     if (beat.k === "ready") return `Every request starts with the same ${tokensLabel(prefix)}-token prefix. Watch what the cache does with it.`;
     if (beat.k === "idle") return "No more requests. The cache keeps counting down until it expires.";
     const j = beat.k === "gap" ? beat.j - 1 : beat.j;
     const r = results[j];
     if (!r) return "";
-    const writeCost = model.cacheWritePrice === model.inputPrice ? "at no extra cost" : `at ${(model.cacheWritePrice / model.inputPrice).toFixed(2)}x the input price`;
-    if (r.kind === "write") return r.cold && j > 0 ? `The cache had expired: ${tokensLabel(r.writtenTokens)} tokens written again ${writeCost}.` : j > 0 ? `The first segment changed, so nothing matches: ${tokensLabel(r.writtenTokens)} tokens written again ${writeCost}.` : `First request: the whole prefix is processed and written to the cache ${writeCost}.`;
-    if (r.kind === "hit") return `Reused ${tokensLabel(r.cachedTokens)} tokens from the cache, billed at ${(model.cacheReadPrice / model.inputPrice).toFixed(1)}x input. ${tokensLabel(r.processedTokens)} fresh tokens went through the model.`;
+    const writeCost = !model ? "" : model.cacheWritePrice === model.inputPrice ? " at no extra cost" : ` at ${(model.cacheWritePrice / model.inputPrice).toFixed(2)}x the input price`;
+    if (r.kind === "write") return r.cold && j > 0 ? `The cache had expired: ${tokensLabel(r.writtenTokens)} tokens written again${writeCost}.` : j > 0 ? `The first segment changed, so nothing matches: ${tokensLabel(r.writtenTokens)} tokens written again${writeCost}.` : `First request: the whole prefix is processed and written to the cache${writeCost}.`;
+    if (r.kind === "hit") return `Reused ${tokensLabel(r.cachedTokens)} tokens from the cache${model ? `, billed at ${(model.cacheReadPrice / model.inputPrice).toFixed(1)}x input` : ""}. ${tokensLabel(r.processedTokens)} fresh tokens went through the model.`;
     return `The ${segments[r.breakAt]!.label.toLowerCase()} changed, so the match stops there: ${tokensLabel(r.cachedTokens)} read, ${tokensLabel(r.writtenTokens)} written again.`;
   })();
 
@@ -416,14 +432,15 @@ export function PromptCache({
 
   const metric = (j: number, pick: (r: PromptCacheResult) => number, format: (n: number) => string) => (j < settledCount ? <RollFrom key={`${j}-${results[j]!.kind}`} from={j > 0 ? pick(results[j - 1]!) : null} to={pick(results[j]!)} format={format} /> : <span className="text-muted-foreground">–</span>);
 
-  const canSend = nextJ < reqs.length && reqs.length > 0;
+  const canSend = playable && nextJ < reqs.length;
   const canEdit = changeIndex >= 0 && canSend;
+  const columns = { gridTemplateColumns: `repeat(${1 + Number(!!model) + Number(!!firstToken)}, minmax(0, 1fr))` };
 
   return (
     <div
       ref={root}
       role="group"
-      aria-label={`${title}, a simulation with sample prices`}
+      aria-label={`${title}, a simulation${sample ? " with sample prices" : ""}`}
       data-su-ill="prompt-cache"
       data-live={live}
       data-held={userPaused || undefined}
@@ -439,25 +456,25 @@ export function PromptCache({
         <div className="min-w-0">
           <h3 className="text-[15px] font-semibold">{title}</h3>
           <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-muted-foreground">
-            {model.mark && (
+            {model?.mark && (
               <span aria-hidden="true" className="flex [&_svg]:size-3.5">
                 {model.mark}
               </span>
             )}
-            <span className="truncate">{model.name}</span>
-            <span aria-hidden="true">·</span>
+            {model && <span className="truncate">{model.name}</span>}
+            {model && <span aria-hidden="true">·</span>}
             <span className="whitespace-nowrap tabular-nums">TTL {clock(ttl)}</span>
           </p>
         </div>
         <div className="flex items-center gap-2">
           <Tooltip content={stopped ? "Play again" : userPaused ? "Play" : "Pause"}>
-            <Button variant="secondary" size="sm" className="[&_svg]:size-3.5" aria-label={stopped ? "Play again" : userPaused ? "Play" : "Pause"} icon={userPaused || stopped ? <Play /> : <Pause />} onClick={togglePlay} disabled={reqs.length === 0} />
+            <Button variant="secondary" size="sm" className="[&_svg]:size-3.5" aria-label={stopped ? "Play again" : userPaused ? "Play" : "Pause"} icon={userPaused || stopped ? <Play /> : <Pause />} onClick={togglePlay} disabled={!playable} />
           </Tooltip>
           <Tooltip content="Send the next request">
-            <Button variant="secondary" size="sm" className={ICON_BTN} aria-label="Send the next request" icon={<Send />} onClick={sendNext} disabled={reqs.length === 0} aria-disabled={!canSend || undefined} />
+            <Button variant="secondary" size="sm" className={ICON_BTN} aria-label="Send the next request" icon={<Send />} onClick={sendNext} disabled={!playable} aria-disabled={!canSend || undefined} />
           </Tooltip>
           <Tooltip content="Reset">
-            <Button variant="secondary" size="sm" className={ICON_BTN} aria-label="Reset" icon={<RotateCcw />} onClick={reset} disabled={reqs.length === 0} aria-disabled={b === 0 || undefined} />
+            <Button variant="secondary" size="sm" className={ICON_BTN} aria-label="Reset" icon={<RotateCcw />} onClick={reset} disabled={!playable} aria-disabled={b === 0 || undefined} />
           </Tooltip>
         </div>
       </div>
@@ -510,7 +527,7 @@ export function PromptCache({
             </span>
             <span className="sr-only">{cachedTokens}</span> tokens stored
           </p>
-          <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-3 text-[12px] text-muted-foreground">
+          {model && <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-3 text-[12px] text-muted-foreground">
             {[
               ["Base input", model.inputPrice],
               ["Write", model.cacheWritePrice],
@@ -521,8 +538,8 @@ export function PromptCache({
                 <dd className="font-medium text-foreground tabular-nums">${(v as number).toFixed(2)}</dd>
               </div>
             ))}
-          </dl>
-          <p className="mt-1 text-[12px] text-muted-foreground">Dollars for each million tokens</p>
+          </dl>}
+          {model && <p className="mt-1 text-[12px] text-muted-foreground">Dollars for each million tokens</p>}
         </div>
 
         {/* Requests */}
@@ -537,10 +554,10 @@ export function PromptCache({
               Reused
             </span>
           </div>
-          <div aria-hidden="true" className="mt-3 grid grid-cols-3 gap-3 border-b border-border pb-2 text-[12px] text-muted-foreground">
+          <div aria-hidden="true" className="mt-3 grid gap-3 border-b border-border pb-2 text-[12px] text-muted-foreground" style={columns}>
             <span>Fresh tokens</span>
-            <span>Billed</span>
-            <span>Latency</span>
+            {model && <span>Billed</span>}
+            {firstToken && <span>Latency</span>}
           </div>
           <ol className="divide-y divide-transparent">
             {reqs.map((r, j) => {
@@ -551,7 +568,7 @@ export function PromptCache({
                 <li key={j} className="pt-3">
                   <span className="sr-only">
                     {settled
-                      ? `Request ${j + 1} at ${clock(times[j]!)}${r.message ? `: ${r.message}${/[.!?]$/.test(r.message) ? "" : "."}` : "."} ${KIND[res.kind].label}. ${res.cachedTokens} tokens read from the cache, ${res.processedTokens} processed, input cost ${money(res.cost)}, first token in ${res.firstToken.toFixed(2)} seconds.`
+                      ? `Request ${j + 1} at ${clock(times[j]!)}${r.message ? `: ${r.message}${/[.!?]$/.test(r.message) ? "" : "."}` : "."} ${KIND[res.kind].label}. ${res.cachedTokens} tokens read from the cache, ${res.processedTokens} processed${costAndWait(res)}.`
                       : `Request ${j + 1}: ${j <= startedJ ? "processing" : "not sent yet"}.`}
                   </span>
                   <div aria-hidden="true">
@@ -562,10 +579,10 @@ export function PromptCache({
                       {statusFor(j)}
                     </div>
                     <div className="mt-1.5">{promptBar(j, mode)}</div>
-                    <div className="mt-1.5 grid grid-cols-3 gap-3 text-[13px] tabular-nums">
+                    <div className="mt-1.5 grid gap-3 text-[13px] tabular-nums" style={columns}>
                       <span className="inline-flex">{metric(j, (x) => x.processedTokens, tokensLabel)}</span>
-                      <span className="inline-flex">{metric(j, (x) => x.cost, money)}</span>
-                      <span className="inline-flex">{metric(j, (x) => x.firstToken, (n) => `${n.toFixed(2)}s`)}</span>
+                      {model && <span className="inline-flex">{metric(j, (x) => x.cost, money)}</span>}
+                      {firstToken && <span className="inline-flex">{metric(j, (x) => x.firstToken, (n) => `${n.toFixed(2)}s`)}</span>}
                     </div>
                   </div>
                 </li>
@@ -579,8 +596,8 @@ export function PromptCache({
       </div>
 
       {/* Totals */}
-      <dl className="mt-4 grid gap-4 border-t border-border pt-4 @min-[480px]:grid-cols-2">
-        <div>
+      {(model || firstToken) && <dl className="mt-4 grid gap-4 border-t border-border pt-4 @min-[480px]:grid-cols-2">
+        {model && <div>
           <dt className="sr-only">Input cost saved</dt>
           <dd>
             <span aria-hidden="true" className="inline-flex text-[22px] font-semibold tabular-nums">
@@ -590,8 +607,8 @@ export function PromptCache({
             <span className="block text-[13px]">{summary.saved < 0 && summary.hits ? "extra on input" : "saved on input"}</span>
             <span className="block text-[12px] text-muted-foreground tabular-nums">{done.length ? `${money(summary.cost)} paid, ${money(summary.uncached)} without the cache` : "Shown after the first reuse"}</span>
           </dd>
-        </div>
-        <div>
+        </div>}
+        {firstToken && <div>
           <dt className="sr-only">First token speedup on cache hits</dt>
           <dd>
             <span aria-hidden="true" className="inline-flex text-[22px] font-semibold tabular-nums">
@@ -601,8 +618,8 @@ export function PromptCache({
             <span className="block text-[13px]">quicker to start replying</span>
             <span className="block text-[12px] text-muted-foreground tabular-nums">{summary.hits ? `${summary.firstToken.toFixed(2)}s cached, ${summary.uncachedFirstToken.toFixed(2)}s cold` : "Shown after the first reuse"}</span>
           </dd>
-        </div>
-      </dl>
+        </div>}
+      </dl>}
 
       {changeIndex >= 0 && (
         <Button variant="secondary" size="md" className={cn("mt-4 w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-50", armed && "shadow-[0_0_0_1.5px_color-mix(in_oklab,var(--foreground)_55%,transparent)]")} aria-pressed={armed} icon={<PenLine />} onClick={toggleEdit} aria-disabled={!canEdit || undefined}>

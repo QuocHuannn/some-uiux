@@ -1,7 +1,7 @@
 "use client";
 /** The comment thread the four comment blocks share: comments with mentions, reactions and sources, a folded reply list and a composer with an @ picker. */
 
-import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Menu } from "@/components/ui/some-uiux/menu";
 import { Tooltip } from "@/components/ui/some-uiux/tooltip";
@@ -189,12 +189,14 @@ function Pill({ emoji, count, mine, onClick }: { emoji: string; count: number; m
   );
 }
 
+const noSubscribe = () => () => {};
+
 function CommentItem({ c, me, onReact, onReplyTo, onEdit, onDelete, onStop }: { c: CommentData; me?: string; onReact?: CommentThreadProps["onReact"]; onReplyTo?: (a: CommentAuthor) => void; onEdit?: CommentThreadProps["onEdit"]; onDelete?: CommentThreadProps["onDelete"]; onStop?: CommentThreadProps["onStop"] }) {
   const [hot, setHot] = useState<number | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const agent = isAgent(c.author);
   const mine = !!me && c.author.id === me;
-  const time = commentTime(c);
+  const time = commentTime(c, useSyncExternalStore(noSubscribe, () => true, () => false));
   const writing = !!c.streaming;
   const reactable = !writing;
   return (

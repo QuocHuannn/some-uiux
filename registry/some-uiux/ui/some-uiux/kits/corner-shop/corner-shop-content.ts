@@ -123,6 +123,8 @@ export const STAGES: DeliveryStage[] = [
   { id: "riding", label: "On the bike" },
   { id: "done", label: "At your door" },
 ];
+/** The bike's way, on the 320 × 128 map of the tracker. */
+export const ROUTE: [number, number][] = [[30, 98], [96, 98], [96, 42], [206, 42], [206, 78], [290, 78]];
 export const RIDER: DeliveryCourier = { name: "Tomas Birch", vehicle: "Cargo bike" };
 export const REPLIES = ["Please ring twice", "Leave it with the neighbour", "I am on my way down"];
 export const STATUS: DeliveryStatus = {

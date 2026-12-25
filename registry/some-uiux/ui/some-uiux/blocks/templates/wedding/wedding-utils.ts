@@ -1,6 +1,7 @@
 /** @registry part-of="template-wedding" */
 /* The rules of the page, without React: who is still unanswered, whether answers are still taken, which boat arrives in time. */
 import { wallTime, zonedInstant } from "@/components/ui/some-uiux/calendar/calendar-zone";
+import { dateText } from "@/lib/some-uiux/utils";
 import type { Dish, Found, Guest, Household, Reply, Stay, Wedding, WeddingEvent } from "./wedding-data";
 
 /* ── Days and clocks at the venue ── */
@@ -17,7 +18,7 @@ const utc = (iso: string) => {
 };
 export const addDays = (iso: string, n: number) => new Date(utc(iso) + n * 86400000).toISOString().slice(0, 10);
 export const daysBetween = (from: string, to: string) => Math.round((utc(to) - utc(from)) / 86400000);
-export const dayLabel = (iso: string, locale: string, opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) => new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }).format(new Date(utc(iso)));
+export const dayLabel = (iso: string, locale: string, opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) => dateText(new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }), new Date(utc(iso)));
 
 export function todayAt(timeZone: string, now: Date): string {
   const w = wallTime(now, timeZone);

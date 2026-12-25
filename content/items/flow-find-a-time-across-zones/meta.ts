@@ -24,7 +24,7 @@ const meta: ItemMeta = {
         { name: "tools / actors", type: "Span[] / Actor[]", description: "Tool calls behind the steps, folded under the plan until the invites are out." },
         { name: "proposals", type: "SlotProposal[]", description: "Ranked slots, best first, each with a reason and everyone's local time. `findSlots` makes them." },
         { name: "conflicts", type: "SlotConflict[]", default: "[]", description: "Times ruled out, struck through with the reason." },
-        { name: "timeZone", type: "string", default: "the viewer's", description: "The asker's IANA zone; slots and the agenda are written in it." },
+        { name: "timeZone", type: "string", default: "the viewer's", description: "The asker's IANA zone; slots and the agenda are written in it. Server HTML shows UTC until the browser reads the viewer's zone." },
         { name: "value / defaultValue / onValueChange", type: "string / (id) => void", default: "the first proposal", description: "The picked slot. Picking one from the ask moves the flow to the approval." },
         { name: "invite", type: "(slot) => { title, detail?, sent? }", default: "the event, its day and time", description: "What the approval asks, the invite preview and the line once sent." },
         { name: "status", type: "\"proposing\" | \"sent\"", description: "Control the sent line yourself; otherwise it shows once onApprove resolves." },

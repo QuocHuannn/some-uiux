@@ -263,6 +263,8 @@ export function EventTimeline({
 
   // Drag: the window carries the gesture once it starts, so a fast first move or a release outside still ends it.
   // The spring stops here and the drag paints the track directly; glideTo starts the spring again from that spot.
+  const stopDrag = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => () => stopDrag.current?.(), []);
   const down = (e: PointerEvent<HTMLElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     readRtl();
@@ -292,11 +294,14 @@ export function EventTimeline({
       samples.push({ x: ev.clientX, t: performance.now() });
       if (samples.length > 8) samples.shift();
     };
-    const up = (ev: globalThis.PointerEvent) => {
-      if (ev.pointerId !== e.pointerId) return;
+    const stop = () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", up);
+    };
+    const up = (ev: globalThis.PointerEvent) => {
+      if (ev.pointerId !== e.pointerId) return;
+      stop();
       dragging.current = false;
       const L = latest.current.last;
       if (!moved) {
@@ -316,6 +321,7 @@ export function EventTimeline({
       const projected = pos.current + clamp(v * 1000 * FLICK, -MAX_FLICK, MAX_FLICK);
       glideTo(clamp(Math.round(projected), 0, L), v * 1000);
     };
+    stopDrag.current = stop;
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", up);

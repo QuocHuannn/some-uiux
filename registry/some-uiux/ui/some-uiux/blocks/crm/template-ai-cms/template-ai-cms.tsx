@@ -15,7 +15,7 @@ import { Badge, type BadgeTone } from "@/components/ui/some-uiux/badge";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Checkbox } from "@/components/ui/some-uiux/checkbox";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, mergeRows } from "@/lib/some-uiux/utils";
 import { AssetArt, ICON, Sparkle } from "./ai-cms-art";
 import { DEFAULT_ASSETS, DEFAULT_POSTS, DEFAULT_REVISIONS, ME, NOW, SITE } from "./ai-cms-data";
 import {
@@ -170,6 +170,18 @@ export function AiCmsTemplate({ posts: postsProp, assets: assetsProp, renderHist
   const [posts, setPosts] = useState<Post[]>(() => postsProp ?? DEFAULT_POSTS);
   const [assets, setAssets] = useState<MediaAsset[]>(() => assetsProp ?? DEFAULT_ASSETS);
   const [revisions, setRevisions] = useState<Record<string, Revision[]>>(() => (postsProp ? {} : DEFAULT_REVISIONS));
+  // Posts and media that come after mount, or change outside, show here; what was edited here stays as it is.
+  const [given, setGiven] = useState({ posts: postsProp, assets: assetsProp });
+  if (given.posts !== postsProp || given.assets !== assetsProp) {
+    setGiven({ posts: postsProp, assets: assetsProp });
+    if (given.posts && postsProp) setPosts(mergeRows(posts, given.posts, postsProp, (mine) => mine));
+    else if (given.posts !== postsProp) {
+      setPosts(postsProp ?? DEFAULT_POSTS);
+      setRevisions(postsProp ? {} : DEFAULT_REVISIONS);
+    }
+    if (given.assets && assetsProp) setAssets(mergeRows(assets, given.assets, assetsProp, (mine) => mine));
+    else if (given.assets !== assetsProp) setAssets(assetsProp ?? DEFAULT_ASSETS);
+  }
   const [view, setView] = useState<View>({ kind: "posts" });
   const [historyOpen, setHistoryOpen] = useState(false);
 
@@ -693,10 +705,22 @@ function EditorPage({
   const area = useRef<HTMLTextAreaElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const latest = useRef(post);
+  const autosaved = useRef(onAutosave);
   useEffect(() => {
     latest.current = post;
+    autosaved.current = onAutosave;
   });
-  useEffect(() => () => clearTimeout(timer.current), []);
+  // Leaving within the pause before an autosave saves at once.
+  useEffect(
+    () => () => {
+      if (timer.current === undefined) return;
+      clearTimeout(timer.current);
+      timer.current = undefined;
+      const last = latest.current;
+      savePost(last).then(() => autosaved.current(last), () => undefined);
+    },
+    [],
+  );
 
   const checks = seoChecks(post, assets);
   const score = seoScore(checks);
@@ -706,6 +730,7 @@ function EditorPage({
     setSave({ state: "saving" });
     clearTimeout(timer.current);
     timer.current = setTimeout(async () => {
+      timer.current = undefined;
       await savePost(latest.current);
       onAutosave(latest.current);
       setSave({ state: "saved", at: stamp() });
@@ -802,9 +827,13 @@ function EditorPage({
             onClick={async () => {
               setPublishing(true);
               const at = stamp();
+              // Publishing saves the last words too. An autosave after it would put the draft back.
+              clearTimeout(timer.current);
+              timer.current = undefined;
               const scheduled = post.publishAt && post.publishAt > at;
               await savePost({ ...post, status: scheduled ? "scheduled" : "published" });
               onChange({ status: scheduled ? "scheduled" : "published", publishAt: post.publishAt && scheduled ? post.publishAt : at, updatedAt: at });
+              setSave({ state: "saved", at: stamp() });
               setPublishing(false);
             }}
           >

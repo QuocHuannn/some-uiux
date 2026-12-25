@@ -51,12 +51,14 @@ export interface CommentData {
 
 export const isAgent = (a: CommentAuthor) => a.kind === "agent";
 
-/** "09:12" today, "Jan 18, 09:12" on another day. */
-export function formatCommentTime(at: number, now = Date.now()): string {
+/** "09:12" today, "Jan 18, 09:12" on another day, on the reader's clock. `now` null: no clock yet, the full time in UTC. */
+export function formatCommentTime(at: number, now: number | null = Date.now()): string {
   const d = new Date(at);
-  const hm = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-  if (new Date(now).toDateString() === d.toDateString()) return hm;
-  return `${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })}, ${hm}`;
+  const timeZone = now === null ? "UTC" : undefined;
+  const hm = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone });
+  if (now !== null && new Date(now).toDateString() === d.toDateString()) return hm;
+  return `${d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone })}, ${hm}`;
 }
 
-export const commentTime = (c: Pick<CommentData, "at" | "time">) => c.time ?? (c.at !== undefined ? formatCommentTime(c.at) : "");
+/** The time as given, else from `at`. `hydrated` false on the server and while hydrating, where the reader's clock and zone are unknown. */
+export const commentTime = (c: Pick<CommentData, "at" | "time">, hydrated = true) => c.time ?? (c.at !== undefined ? formatCommentTime(c.at, hydrated ? Date.now() : null) : "");

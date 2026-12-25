@@ -1,13 +1,13 @@
 "use client";
 /** @registry name="schedule-assistant" type="block" title="Schedule Assistant" description="An agent that finds a meeting time and shows its work: the ask, its steps and tool calls, three ranked slots with a one-line reason and everyone's local time, the days it ruled out struck through, an approval before any invite goes out, and the event in the day's agenda. findSlots does the ranking across time zones; the block never reads a calendar or sends anything itself." */
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import type { Actor, Approval, Span } from "@/lib/some-uiux/types";
 import { AgentPlan, type PlanStep } from "@/components/ui/some-uiux/agent-plan/agent-plan";
 import { ApprovalPrompt } from "@/components/ui/some-uiux/approval-prompt/approval-prompt";
 import { Badge } from "@/components/ui/some-uiux/badge";
-import { localZone } from "@/components/ui/some-uiux/calendar/calendar-zone";
+import { useZone } from "@/components/ui/some-uiux/calendar/calendar";
 import { ToolCallGroup } from "@/components/ui/some-uiux/tool-call-card/tool-call-card";
 import { AgendaEventCard, type AgendaEvent, type AgendaPerson } from "@/components/ui/some-uiux/blocks/schedule/day-agenda";
 import { CheckIcon, GlobeIcon, SparkIcon } from "./schedule-assistant-icons";
@@ -52,12 +52,15 @@ export interface ScheduleAssistantProps {
   agenda?: AgendaEvent[];
   eventTitle?: string;
   people?: AgendaPerson[];
-  /** The asker's IANA zone; slots are written in it. Default the viewer's. */
+  /** The asker's IANA zone; slots are written in it. Default the viewer's, read after mount: server HTML shows UTC until then. */
   timeZone?: string;
   className?: string;
 }
 
 const ASSISTANT: Actor = { id: "assistant", type: "agent", label: "Assistant", root: true, icon: <SparkIcon /> };
+
+const noSubscribe = () => () => {};
+const serverHourCycle = () => "12" as const;
 
 /** An agent that finds a meeting time and shows its work, then asks before any invite goes out. */
 export function ScheduleAssistant({
@@ -83,8 +86,9 @@ export function ScheduleAssistant({
   timeZone,
   className,
 }: ScheduleAssistantProps) {
-  const tz = timeZone ?? localZone();
-  const hc = localHourCycle();
+  const tz = useZone(timeZone);
+  // The viewer's clock, 12 or 24 hours, is read after mount too: the server and the hydrating render write 12.
+  const hc = useSyncExternalStore(noSubscribe, localHourCycle, serverHourCycle);
   const [ownValue, setOwnValue] = useState(defaultValue ?? proposals[0]?.id);
   const [ownState, setOwnState] = useState<"proposing" | "sent" | "denied">("proposing");
   const [collapsed, setCollapsed] = useState(planCollapsed);

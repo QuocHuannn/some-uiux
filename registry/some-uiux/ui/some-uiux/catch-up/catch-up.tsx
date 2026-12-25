@@ -15,7 +15,7 @@ import { Tooltip } from "@/components/ui/some-uiux/tooltip";
 import { MotionStyle, prefersReducedMotion, SwapText } from "@/lib/some-uiux/motion";
 import { safeHref } from "@/lib/some-uiux/safe-href";
 import { AGENT_PALETTE } from "@/lib/some-uiux/status";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { SAMPLE_COUNTS, SAMPLE_RANGES, SECTION_ORDER, sampleDigest, type CatchUpItem, type CatchUpRange, type CatchUpSection, type CatchUpSource } from "./catch-up-data";
 
 export type { CatchUpItem, CatchUpPerson, CatchUpRange, CatchUpSection, CatchUpSource } from "./catch-up-data";
@@ -29,7 +29,7 @@ export interface CatchUpSourceInfo {
 }
 
 export interface CatchUpProps {
-  /** Returns the lines for one range; cancel the work once the signal aborts (Stop, switching ranges, unmounting). Omit it to replay the sample. */
+  /** Returns the lines for one range; cancel the work once the signal aborts (Stop, switching ranges, unmounting). Without it the sample replays, and your own ranges and counts show without a button. */
   generate?: (range: string, signal: AbortSignal) => Promise<CatchUpItem[]>;
   ranges?: CatchUpRange[];
   range?: string;
@@ -129,31 +129,37 @@ function useHeightTween(panel: Panel) {
   return { outer, inner };
 }
 
-export function CatchUp({
-  generate,
-  ranges = SAMPLE_RANGES,
-  range: rangeProp,
-  defaultRange,
-  onRangeChange,
-  counts = generate ? undefined : SAMPLE_COUNTS,
-  sources: sourcesProp,
-  onOpen,
-  onMarkRead,
-  model = { name: "Lumen 4 Mini" },
-  title = "Since you left",
-  autoStart,
-  className,
-}: CatchUpProps) {
-  const sample = !generate;
+export function CatchUp(props: CatchUpProps) {
+  // The sample digest plays when no data is given.
+  const data = orSample(props, { generate: undefined, ranges: SAMPLE_RANGES, counts: SAMPLE_COUNTS, sources: undefined });
+  return <CatchUpView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function CatchUpView({ data, sample }: { data: CatchUpProps; sample: boolean }) {
+  const {
+    generate,
+    ranges = NONE,
+    range: rangeProp,
+    defaultRange,
+    onRangeChange,
+    counts,
+    sources: sourcesProp,
+    onOpen,
+    onMarkRead,
+    model = sample ? { name: "Lumen 4 Mini" } : null,
+    title = "Since you left",
+    autoStart,
+    className,
+  } = data;
   const sources = useMemo(() => ({ ...SOURCES, ...sourcesProp }), [sourcesProp]);
-  const [ownRange, setOwnRange] = useState(defaultRange ?? ranges[1]?.value ?? ranges[0]?.value ?? "");
+  const [ownRange, setOwnRange] = useState(defaultRange ?? ranges[1]?.value ?? ranges[0]?.value ?? Object.keys(counts ?? {})[0] ?? "");
   const range = rangeProp ?? ownRange;
   const rangeInfo = ranges.find((r) => r.value === range) ?? ranges[0];
   const rangeCounts = useMemo(() => counts?.[range] ?? {}, [counts, range]);
   const sourceIds = useMemo(() => {
     const ids = Object.keys(rangeCounts);
-    return ids.length ? ids : Object.keys(SOURCES);
-  }, [rangeCounts]);
+    return ids.length ? ids : Object.keys(sample ? SOURCES : sourcesProp ?? {});
+  }, [rangeCounts, sample, sourcesProp]);
   const total = sourceIds.reduce((sum, id) => sum + (rangeCounts[id] ?? 0), 0);
 
   const [phase, setPhase] = useState<Phase>("idle");
@@ -257,7 +263,7 @@ export function CatchUp({
       setRead(new Set());
       setGone(new Set());
       const label = ranges.find((r) => r.value === forRange)?.label ?? forRange;
-      setStatus(`Reading ${total ? `${total} updates` : "your updates"}, range ${label}.`);
+      setStatus(`Reading ${total ? `${total} updates` : "your updates"}${label && `, range ${label}`}.`);
       // The checks walk down the sources while the request runs; the last one waits for the answer.
       if (!reduced) for (let k = 1; k < n; k++) later(() => setSourcesDone((d) => Math.max(d, k)), SOURCE_STEP * k);
       try {
@@ -298,7 +304,8 @@ export function CatchUp({
   };
 
   // Autostart once, when the card first comes into view.
-  const shouldAutoStart = autoStart ?? sample;
+  const canRun = sample || !!generate;
+  const shouldAutoStart = canRun && (autoStart ?? sample);
   const started = useRef(false);
   useEffect(() => {
     const el = root.current;
@@ -385,11 +392,12 @@ export function CatchUp({
   }, [target, panel]);
   const { outer, inner } = useHeightTween(panel);
 
+  const since = rangeInfo ? ` since ${rangeInfo.since}` : "";
   const summary =
     phase === "idle" || phase === "error"
       ? total
-        ? `${total} updates since ${rangeInfo?.since ?? ""}`
-        : `Updates since ${rangeInfo?.since ?? ""}`
+        ? `${total} updates${since}`
+        : `Updates${since}`
       : phase === "reading"
         ? `Reading ${total ? `${total} updates` : "updates"}`
         : left.length
@@ -408,7 +416,7 @@ export function CatchUp({
           ? { label: "Try again", variant: "primary" as const, onClick: () => void run(range) }
           : phase === "ready"
           ? { label: "Check again", variant: "secondary" as const, onClick: () => void run(range) }
-          : { label: rangeInfo?.action ?? `Summarize the last ${(rangeInfo?.label ?? "").toLowerCase()}`, variant: "primary" as const, onClick: () => ((started.current = true), void run(range)) };
+          : { label: rangeInfo?.action ?? (rangeInfo ? `Summarize the last ${rangeInfo.label.toLowerCase()}` : "Summarize"), variant: "primary" as const, onClick: () => ((started.current = true), void run(range)) };
 
   return (
     <section
@@ -433,7 +441,8 @@ export function CatchUp({
 
       <div ref={outer} className="overflow-clip [overflow-clip-margin:6px]">
         <div ref={inner} className={cn("px-4 pb-1 pt-3 transition-opacity @min-[440px]:px-5 motion-reduce:transition-none", leaving ? "opacity-0 duration-100" : "opacity-100 duration-160 ease-out")}>
-          {panel === "sources" && (
+          {panel === "sources" && !sourceIds.length && <p className="pb-3 text-[13px] leading-5 text-muted-foreground">{phase === "reading" ? "Reading your updates." : "The digest shows here."}</p>}
+          {panel === "sources" && sourceIds.length > 0 && (
             <ul key="sources" aria-label="Sources" className="grid grid-cols-1 gap-2 pb-3 @min-[400px]:grid-cols-2 animate-[su-catch-up-in_160ms_ease-out] motion-reduce:animate-none">
               {sourceIds.map((sid, k) => {
                 const info = sources[sid] ?? { label: sid, unit: "updates" };
@@ -519,7 +528,7 @@ export function CatchUp({
         </div>
       </div>
 
-      <footer className="flex items-center justify-between gap-3 border-t border-border px-4 py-3 @min-[440px]:px-5">
+      {(model || canRun) && <footer className="flex items-center justify-between gap-3 border-t border-border px-4 py-3 @min-[440px]:px-5">
         {model ? (
           <span className="flex min-w-0 items-center gap-2 text-[12.5px] text-muted-foreground">
             <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center text-primary [&_svg]:size-3.5">
@@ -530,10 +539,10 @@ export function CatchUp({
         ) : (
           <span />
         )}
-        <Button ref={actionRef} size="sm" variant={action.variant} className="min-w-36 shrink-0" onClick={action.onClick} aria-busy={busy && phase === "reading" ? true : undefined}>
+        {canRun && <Button ref={actionRef} size="sm" variant={action.variant} className="min-w-36 shrink-0" onClick={action.onClick} aria-busy={busy && phase === "reading" ? true : undefined}>
           <SwapText value={action.label}>{action.label}</SwapText>
-        </Button>
-      </footer>
+        </Button>}
+      </footer>}
       <p role="status" aria-live="polite" className="sr-only">
         {status}
       </p>

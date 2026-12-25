@@ -12,7 +12,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { CircleAlert, CircleCheck, Flag, LoaderCircle, Pause, Play, RotateCcw, ShieldAlert, Tag, TriangleAlert, Video } from "lucide-react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { MotionStyle, SwapText } from "@/lib/some-uiux/motion";
 import { Avatar } from "@/components/ui/some-uiux/avatar";
 import { Checkbox } from "@/components/ui/some-uiux/checkbox";
@@ -105,22 +105,29 @@ const initials = (name: string) =>
     .map((w) => w[0]!.toUpperCase())
     .join("");
 
-export function CallInsights({
-  call = SAMPLE_CALL,
-  speakers = SAMPLE_SPEAKERS,
-  moments = SAMPLE_MOMENTS,
-  summary = SAMPLE_SUMMARY,
-  summaryModel = "Lumen 4 Pro",
-  nextSteps = SAMPLE_NEXT_STEPS,
-  risk,
-  autoPlay = true,
-  defaultMomentId,
-  loadClip,
-  onMomentChange,
-  onNextStepChange,
-  onPlaybackChange,
-  className,
-}: CallInsightsProps) {
+export function CallInsights(props: CallInsightsProps) {
+  // The sample call plays when nothing of a call is given. Of a call that is given, a missing part has no section.
+  const data = orSample(props, { call: SAMPLE_CALL, speakers: SAMPLE_SPEAKERS, moments: SAMPLE_MOMENTS, summary: SAMPLE_SUMMARY, nextSteps: SAMPLE_NEXT_STEPS });
+  return <CallInsightsView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function CallInsightsView({ data, sample }: { data: CallInsightsProps; sample: boolean }) {
+  const {
+    call,
+    speakers = NONE,
+    moments = NONE,
+    summary,
+    summaryModel = sample ? "Lumen 4 Pro" : undefined,
+    nextSteps = NONE,
+    risk,
+    autoPlay = true,
+    defaultMomentId,
+    loadClip,
+    onMomentChange,
+    onNextStepChange,
+    onPlaybackChange,
+    className,
+  } = data;
   const uid = useId();
   const root = useRef<HTMLElement>(null);
   const inView = useInView(root, "0px");
@@ -376,29 +383,31 @@ export function CallInsights({
     setStepsSeen(stepKey);
     setDone(doneFromProps());
   }
-  const currentRisk = risk ?? deriveRisk(nextSteps, done);
+  // Without steps to count there is no risk to derive.
+  const currentRisk = risk ?? (data.nextSteps && deriveRisk(nextSteps, done));
   const doneCount = nextSteps.filter((s) => done[s.id]).length;
   const toggleStep = (s: CallNextStep, on: boolean) => {
     const next = { ...done, [s.id]: on };
     setDone(next);
     onNextStepChange?.(s, on);
     const after = risk ?? deriveRisk(nextSteps, next);
-    setAnnounce(`${on ? "Done" : "Reopened"}: ${s.text}.${after !== currentRisk ? ` Deal status: ${RISK[after].label}.` : ""}`);
+    setAnnounce(`${on ? "Done" : "Reopened"}: ${s.text}.${after && after !== currentRisk ? ` Deal status: ${RISK[after].label}.` : ""}`);
   };
 
   /* ── Render ── */
 
   const talkLabel = `Share of speaking time: ${ordered.map((s, i) => `${s.name} ${shares[i]}%`).join(", ")}`;
-  const fillPct = selected ? Math.min(100, (selected.at / Math.max(1, call.duration)) * 100) : 0;
+  const span = Math.max(1, call?.duration ?? Math.max(0, ...moments.map((m) => m.at + m.length)));
+  const fillPct = selected ? Math.min(100, (selected.at / span) * 100) : 0;
   const bars = selected ? waveform(selected.id) : waveform("none");
   const playLabel = clip.kind === "playing" ? "Pause clip" : clip.kind === "loading" ? "Cancel loading" : clip.kind === "error" ? "Retry loading the clip" : "Play clip";
-  const r = RISK[currentRisk];
+  const r = currentRisk && RISK[currentRisk];
   const sectionPad = "px-4 py-4 @min-[460px]:px-5";
 
   return (
     <section
       ref={root}
-      aria-label={`Call with ${call.company}`}
+      aria-label={call ? `Call with ${call.company}` : "Recorded call"}
       onPointerDownCapture={touch}
       onKeyDownCapture={touch}
       onFocusCapture={touch}
@@ -407,12 +416,12 @@ export function CallInsights({
       <MotionStyle />
       {/* Header */}
       <header className={cn("flex items-center gap-3", sectionPad)}>
-        <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-[9px] bg-foreground text-[13px] font-semibold text-background [&_svg]:size-5">
+        {call && <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-[9px] bg-foreground text-[13px] font-semibold text-background [&_svg]:size-5">
           {call.logo ?? initials(call.company)}
-        </span>
+        </span>}
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[14.5px] font-semibold leading-5">{call.title}</h3>
-          <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-[12.5px] leading-5 text-muted-foreground">
+          <h3 className="truncate text-[14.5px] font-semibold leading-5">{call?.title ?? "Recorded call"}</h3>
+          {call && <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-[12.5px] leading-5 text-muted-foreground">
             <span className="truncate @max-[459px]:hidden">{call.company}</span>
             {call.platform && (
               <>
@@ -425,9 +434,9 @@ export function CallInsights({
             <span className="shrink-0">{call.date}</span>
             <span aria-hidden="true">·</span>
             <span className="shrink-0 tabular-nums">{Math.round(call.duration / 60)} min</span>
-          </p>
+          </p>}
         </div>
-        <span className={cn("inline-grid h-7 shrink-0 items-center rounded-full px-2.5 text-[12px] font-medium transition-colors duration-200", r.className)}>
+        {r && <span className={cn("inline-grid h-7 shrink-0 items-center rounded-full px-2.5 text-[12px] font-medium transition-colors duration-200", r.className)}>
           {(Object.keys(RISK) as CallRisk[]).map((k) => (
             <span key={k} aria-hidden="true" className="invisible flex items-center gap-1.5 [grid-area:1/1] [&_svg]:size-3.5">
               {RISK[k].icon}
@@ -442,20 +451,20 @@ export function CallInsights({
               {r.label}
             </span>
           </SwapText>
-        </span>
-        <span className="flex shrink-0 pl-1 @max-[559px]:hidden" aria-label={`Attendees: ${speakers.map((s) => s.name).join(", ")}`} role="img">
+        </span>}
+        {speakers.length > 0 && <span className="flex shrink-0 pl-1 @max-[559px]:hidden" aria-label={`Attendees: ${speakers.map((s) => s.name).join(", ")}`} role="img">
           {speakers.slice(0, 4).map((s) => (
             <Avatar key={s.id} label={s.name} src={s.avatar} size="sm" shape="circle" ring decorative className="-ml-1" />
           ))}
-        </span>
+        </span>}
       </header>
 
       {/* Talk time */}
-      <div className={sectionPad}>
+      {speakers.length > 0 && <div className={sectionPad}>
         <div className="flex items-baseline justify-between gap-3">
           <h4 className="shrink-0 text-[13px] font-medium">Who spoke</h4>
           <p className="min-w-0 truncate text-[12px] tabular-nums text-muted-foreground">
-            Our side {ourShare}% <span aria-hidden="true">/</span> <span className="sr-only">,</span> {call.company} {100 - ourShare}%
+            Our side {ourShare}% <span aria-hidden="true">/</span> <span className="sr-only">,</span> {call?.company ?? "Their side"} {100 - ourShare}%
           </p>
         </div>
         <div role="img" aria-label={talkLabel} className="mt-2.5 overflow-hidden rounded-full">
@@ -474,10 +483,10 @@ export function CallInsights({
             </li>
           ))}
         </ul>
-      </div>
+      </div>}
 
       {/* Key moments */}
-      <div className={sectionPad}>
+      {data.moments && <div className={sectionPad}>
         <div className="flex items-baseline justify-between">
           <h4 id={`${uid}-moments`} className="text-[13px] font-medium">
             Moments to replay
@@ -495,7 +504,7 @@ export function CallInsights({
               <span aria-hidden="true" className="absolute inset-x-0 top-1/2 h-0.5 origin-left rounded-full bg-foreground transition-transform duration-[240ms] ease-out motion-reduce:transition-none" style={{ transform: `translateY(-50%) scaleX(${fillPct / 100})` }} />
               <div role="radiogroup" aria-labelledby={`${uid}-moments`} className="absolute inset-0">
                 {sortedMoments.map((m, i) => {
-                  const pct = Math.min(100, (m.at / Math.max(1, call.duration)) * 100);
+                  const pct = Math.min(100, (m.at / span) * 100);
                   const checked = i === selIndex;
                   const who = speakerOf(m.speaker)?.name;
                   return (
@@ -540,7 +549,7 @@ export function CallInsights({
                     </span>
                   ))}
               </span>
-              <span>{clock(call.duration)}</span>
+              {call && <span>{clock(call.duration)}</span>}
             </div>
 
             <div className="mt-3 rounded-[12px] bg-muted/50 p-3 shadow-[inset_0_0_0_1px_var(--border)]">
@@ -619,16 +628,16 @@ export function CallInsights({
             </div>
           </>
         )}
-      </div>
+      </div>}
 
       {/* Summary */}
-      <div className={sectionPad}>
+      {summary !== undefined && <div className={sectionPad}>
         <div className="flex h-7 items-center gap-2">
           <span aria-hidden="true" className="flex size-4 items-center justify-center text-primary [&_svg]:size-4">
             <SparkGlyph />
           </span>
           <h4 className="text-[13px] font-medium">Recap</h4>
-          <span className="truncate text-[12px] text-muted-foreground">by {summaryModel}</span>
+          {summaryModel && <span className="truncate text-[12px] text-muted-foreground">by {summaryModel}</span>}
           <span className="ml-auto">{summary && phase === "done" && <CopyButton value={summary} iconOnly variant="ghost" size="xs" label="Copy recap" />}</span>
         </div>
         {summary ? (
@@ -653,10 +662,10 @@ export function CallInsights({
         ) : (
           <p className="mt-2 text-[13px] text-muted-foreground">No recap yet. It appears once the recording has been processed.</p>
         )}
-      </div>
+      </div>}
 
       {/* Next steps */}
-      <div className={sectionPad}>
+      {data.nextSteps && <div className={sectionPad}>
         <div className="flex items-baseline justify-between">
           <h4 className="text-[13px] font-medium">Follow-ups</h4>
           <span className="text-[12px] tabular-nums text-muted-foreground">
@@ -685,7 +694,7 @@ export function CallInsights({
             })}
           </ul>
         )}
-      </div>
+      </div>}
       <p className="sr-only" role="status" aria-live="polite">
         {announce}
       </p>

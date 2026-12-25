@@ -44,6 +44,8 @@ export function AddServerDialog({
   const [adding, setAdding] = useState(false);
   const [result, setResult] = useState<McpTestResult | null>(null);
   const abort = useRef<AbortController | null>(null);
+  // Counts closings: a server that was added after one must not close the dialog that is open now.
+  const turn = useRef(0);
 
   // Closing stops a running test and empties the form.
   const [wasOpen, setWasOpen] = useState(open);
@@ -58,10 +60,19 @@ export function AddServerDialog({
     }
   }
   useEffect(() => {
-    if (!open) abort.current?.abort();
+    if (!open) return;
+    return () => {
+      turn.current += 1;
+      abort.current?.abort();
+    };
   }, [open]);
 
   const set = (patch: Partial<McpDraft>) => {
+    // A test that is still running was for the old draft. The name is not part of what it tests.
+    if (!("name" in patch)) {
+      abort.current?.abort();
+      setTesting(false);
+    }
     setDraft((d) => ({ ...d, ...patch }));
     setResult(null);
   };
@@ -80,9 +91,10 @@ export function AddServerDialog({
     setTesting(true);
     setResult(null);
     try {
-      setResult(await onTest(clean(), ctl.signal));
+      const tested = await onTest(clean(), ctl.signal);
+      if (!ctl.signal.aborted) setResult(tested);
     } catch (e) {
-      if ((e as Error).name !== "AbortError") setResult({ ok: false, message: (e as Error).message || "Could not reach the server." });
+      if (!ctl.signal.aborted) setResult({ ok: false, message: (e as Error).message || "Could not reach the server." });
     } finally {
       if (!ctl.signal.aborted) setTesting(false);
     }
@@ -91,11 +103,12 @@ export function AddServerDialog({
     setTouched(true);
     if (blocked) return;
     setAdding(true);
+    const mine = turn.current;
     try {
       await onAdd(clean());
-      onOpenChange(false);
+      if (mine === turn.current) onOpenChange(false);
     } finally {
-      setAdding(false);
+      if (mine === turn.current) setAdding(false);
     }
   };
 

@@ -533,6 +533,7 @@ export function JsonInspector({ value, text, defaultExpandDepth = 2, height = 36
           ref={treeRef}
           id={`${uid}-tree`}
           role="tree"
+          dir="ltr"
           aria-label={typeof label === "string" ? label : "JSON"}
           aria-activedescendant={row ? rowId(at) : undefined}
           tabIndex={0}

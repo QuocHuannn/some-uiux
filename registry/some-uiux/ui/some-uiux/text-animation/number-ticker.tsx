@@ -14,6 +14,7 @@ export interface NumberTickerProps {
   from?: number;
   /** Intl.NumberFormat options, or your own formatter. */
   format?: Intl.NumberFormatOptions | ((n: number) => string);
+  /** Default "en-US", so the server and the browser write the same number. */
   locale?: string;
   /** Ms for a digit to roll. Default 900. */
   duration?: number;
@@ -25,7 +26,7 @@ export interface NumberTickerProps {
 }
 
 /** Format with Intl options or a function. */
-export function formatNumber(n: number, format: NumberTickerProps["format"], locale?: string): string {
+export function formatNumber(n: number, format: NumberTickerProps["format"], locale = "en-US"): string {
   if (typeof format === "function") return format(n);
   return new Intl.NumberFormat(locale, format).format(n);
 }

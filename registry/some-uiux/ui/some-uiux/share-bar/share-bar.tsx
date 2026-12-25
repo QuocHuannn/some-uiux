@@ -27,7 +27,7 @@ export interface ShareBarProps {
   caption?: ReactNode;
   /** How values are written in the headline, the rows and the table. Default: the locale's number format. */
   format?: (value: number) => string;
-  /** Locale for numbers and percentages. */
+  /** Locale for numbers and percentages. Default "en-US", so the server and the browser write the same text. */
   locale?: string;
   className?: string;
 }
@@ -69,7 +69,7 @@ export function rankItems(items: ShareBarItem[]) {
 }
 
 /** "48%", "6.8%": one decimal under 10%, whole numbers above. */
-export function sharePercent(share: number, locale?: string) {
+export function sharePercent(share: number, locale = "en-US") {
   return new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: share < 0.1 ? 1 : 0 }).format(share);
 }
 
@@ -80,7 +80,7 @@ const textOf = (n: ReactNode) => (typeof n === "string" || typeof n === "number"
  * (Breakdown) and back (Collapse); pointing at, focusing or touching a part dims the others and makes the headline read
  * that part's figure. A hidden table lists every part for screen readers.
  */
-export function ShareBar({ items, expanded: expandedProp, defaultExpanded = false, onExpandedChange, title, caption = "Total", format, locale, className }: ShareBarProps) {
+export function ShareBar({ items, expanded: expandedProp, defaultExpanded = false, onExpandedChange, title, caption = "Total", format, locale = "en-US", className }: ShareBarProps) {
   const id = useId();
   const stageId = `${id}-stage`;
   const ranked = useMemo(() => rankItems(items), [items]);

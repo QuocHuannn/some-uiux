@@ -16,7 +16,7 @@ import { useInView, usePageVisible, useReducedMotion } from "@/components/ui/som
 import { ShimmerText } from "@/components/ui/some-uiux/text-animation/shimmer-text";
 import { Fold, MotionStyle, SwapText, TickNumber, prefersReducedMotion } from "@/lib/some-uiux/motion";
 import { AGENT_PALETTE } from "@/lib/some-uiux/status";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import {
   sampleGoal,
   sampleLead,
@@ -42,7 +42,7 @@ export interface AgentOrchestratorProps {
   /** Worker models in order. */
   workers?: OrchestratorWorker[];
   lead?: { name: string; mark?: ReactNode };
-  /** Your orchestration as an async generator; the fallback is a labelled demo run. */
+  /** Your orchestration as an async generator. Without it the sample has a labelled demo run, and your own goal or plan has no Run button. */
   run?: OrchestratorRun;
   concurrency?: number;
   defaultConcurrency?: number;
@@ -327,19 +327,26 @@ function sameGeometry(a: Geometry | null, b: Geometry) {
   return !!a && JSON.stringify(a) === JSON.stringify(b);
 }
 
-export function AgentOrchestrator({
-  goal = sampleGoal,
-  plan = samplePlan,
-  workers = sampleWorkers,
-  lead = sampleLead,
-  run,
-  concurrency: concurrencyProp,
-  defaultConcurrency,
-  onConcurrencyChange,
-  autoStart = true,
-  onComplete,
-  className,
-}: AgentOrchestratorProps) {
+export function AgentOrchestrator(props: AgentOrchestratorProps) {
+  // The sample goal runs when no data is given. A goal, plan or team of your own runs only through `run`, which never gets the sample goal.
+  const data = orSample(props, { goal: sampleGoal, plan: samplePlan, workers: sampleWorkers, lead: sampleLead, run: undefined });
+  return <Orchestrator key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function Orchestrator({ data, sample }: { data: AgentOrchestratorProps; sample: boolean }) {
+  const {
+    goal = "Agent run",
+    plan = NONE,
+    workers = NONE,
+    lead,
+    run,
+    concurrency: concurrencyProp,
+    defaultConcurrency,
+    onConcurrencyChange,
+    autoStart = true,
+    onComplete,
+    className,
+  } = data;
   const id = useId();
   const root = useRef<HTMLElement>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -349,9 +356,12 @@ export function AgentOrchestrator({
   const visible = usePageVisible();
   const reduced = useReducedMotion();
   const simulated = !run;
+  const canRun = sample || !!run;
+  // It starts by itself only with something to work on, which can come after mount.
+  const starts = canRun && autoStart && (data.goal !== undefined || data.plan !== undefined);
 
-  const maxConcurrency = Math.max(1, Math.min(4, workers.length));
-  const [ownConcurrency, setOwnConcurrency] = useState(() => Math.min(maxConcurrency, defaultConcurrency ?? Math.min(3, maxConcurrency)));
+  const maxConcurrency = Math.max(1, Math.min(4, data.workers ? workers.length : 4));
+  const [ownConcurrency, setOwnConcurrency] = useState(defaultConcurrency ?? 3);
   const concurrency = Math.min(maxConcurrency, Math.max(1, concurrencyProp ?? ownConcurrency));
   const concurrencyRef = useRef(concurrency);
   useEffect(() => {
@@ -454,7 +464,7 @@ export function AgentOrchestrator({
   const started = useRef(false);
   useEffect(() => {
     const el = root.current;
-    if (!autoStart || started.current || !el || prefersReducedMotion()) return;
+    if (!starts || started.current || !el || prefersReducedMotion()) return;
     const io = new IntersectionObserver(
       (entries) => {
         if (!entries.some((e) => e.isIntersecting) || started.current || prefersReducedMotion()) return;
@@ -466,7 +476,7 @@ export function AgentOrchestrator({
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [autoStart, start]);
+  }, [starts, start]);
 
   const active = state.phase === "planning" || state.phase === "running" || state.phase === "merging";
   const ticker = useTicker(active && inView && visible);
@@ -497,7 +507,7 @@ export function AgentOrchestrator({
       announce(`Done in ${fmtSecs(t.wallMs)}${t.speedup >= 1.05 ? `, ${t.speedup.toFixed(1)} times faster than one at a time` : ""}. ${fmtTokens(t.tokens)} tokens, ${fmtCost(t.cost)}.`);
       return;
     }
-    if (state.phase === "merging" && !state.summary.includes("\n")) announce(`All lanes are back. ${lead.name} is writing the summary.`);
+    if (state.phase === "merging" && !state.summary.includes("\n")) announce(`All lanes are back. ${lead?.name ?? "The lead"} is writing the summary.`);
     else if (retrying.length) announce(`${retrying.map((sid) => state.lanes[sid]?.subtask.title).join(", ")} failed and will retry.`);
     else if (state.phase === "running" && returned) announce(`${returned} of ${state.order.length} returned.`);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the milestone string, which covers what is read
@@ -587,7 +597,7 @@ export function AgentOrchestrator({
         <h3 id={`${id}-goal`} className="text-[15px] font-semibold leading-6 tracking-[-0.01em] [overflow-wrap:anywhere]">
           {goal}
         </h3>
-        <div className="mt-3 flex items-center justify-between gap-3">
+        {canRun && <div className="mt-3 flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <span id={`${id}-cc`} className="text-[12.5px] text-muted-foreground @max-[439px]:sr-only">
               At once
@@ -603,7 +613,7 @@ export function AgentOrchestrator({
               ))}
             </span>
           </Button>
-        </div>
+        </div>}
       </header>
 
       <div ref={body} className="relative px-4 pb-4 pt-4 @min-[440px]:px-5">
@@ -617,10 +627,10 @@ export function AgentOrchestrator({
         <section aria-labelledby={`${id}-lead`} className="relative">
           <div className="flex items-center gap-2.5">
             <span data-su-orch-anchor="lead" aria-hidden="true" className="relative z-[1] inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-card text-primary [&_svg]:size-4">
-              {lead.mark ?? <Spark />}
+              {lead?.mark ?? <Spark />}
             </span>
             <h4 id={`${id}-lead`} className="min-w-0 flex-1 truncate text-[13.5px] font-medium leading-5">
-              {lead.name} <span className="font-normal text-muted-foreground">Lead</span>
+              {lead ? <>{lead.name} <span className="font-normal text-muted-foreground">Lead</span></> : "Lead"}
             </h4>
             <span className={cn("inline-flex shrink-0 items-center gap-1.5 text-[12.5px] leading-5", leadStatus.tone)}>
               <span aria-hidden="true" className="inline-flex size-3.5 items-center justify-center [&_svg]:size-3.5">
@@ -676,7 +686,7 @@ export function AgentOrchestrator({
         <section aria-labelledby={`${id}-summary`} className="relative mt-4">
           <div className="flex items-center gap-2.5">
             <span data-su-orch-anchor="summary" aria-hidden="true" className="relative z-[1] inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-card text-primary [&_svg]:size-4">
-              {lead.mark ?? <Spark />}
+              {lead?.mark ?? <Spark />}
             </span>
             <h4 id={`${id}-summary`} className="min-w-0 flex-1 text-[13.5px] font-medium leading-5">
               Summary

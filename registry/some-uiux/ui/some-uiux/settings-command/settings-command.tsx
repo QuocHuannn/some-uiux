@@ -7,7 +7,7 @@
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { Check, CircleAlert, Search } from "lucide-react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { MotionStyle, Odometer, useIndicator } from "@/lib/some-uiux/motion";
 import { EASE, MOTION } from "@/lib/some-uiux/motion-utils";
 import { Button } from "@/components/ui/some-uiux/button";
@@ -69,16 +69,25 @@ function controlOf(row: HTMLElement | null | undefined): HTMLElement | null {
 const subscribeNone = () => () => {};
 const shortcutLabel = () => (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘K" : "Ctrl K");
 
-export function SettingsCommand({
-  groups = SAMPLE_GROUPS,
-  fields = SAMPLE_FIELDS,
-  saved: savedProp = SAMPLE_VALUES,
-  pinned = SAMPLE_PINNED,
-  onSave,
-  onDraftChange,
-  heading = "Settings",
-  className,
-}: SettingsCommandProps) {
+const NO_VALUES: SettingValues = {};
+
+export function SettingsCommand(props: SettingsCommandProps) {
+  // The sample settings show when no data is given. Fields without groups make their own from the group ids.
+  const data = orSample(props, { groups: SAMPLE_GROUPS, fields: SAMPLE_FIELDS, saved: SAMPLE_VALUES, pinned: SAMPLE_PINNED });
+  return <SettingsCommandView key={data === props ? "data" : "sample"} data={data} />;
+}
+
+function SettingsCommandView({ data }: { data: SettingsCommandProps }) {
+  const {
+    fields = NONE,
+    groups = fields.length ? [...new Set(fields.map((f) => f.group))].map((id): SettingsGroup => ({ id, label: id })) : NONE,
+    saved: savedProp = NO_VALUES,
+    pinned = NONE,
+    onSave,
+    onDraftChange,
+    heading = "Settings",
+    className,
+  } = data;
   // Ids are scoped per instance: a docs page shows several of these at once.
   const uid = useId();
   const root = useRef<HTMLElement>(null);
@@ -90,10 +99,19 @@ export function SettingsCommand({
 
   const [saved, setSaved] = useState<SettingValues>(savedProp);
   const [draft, setDraft] = useState<SettingValues>(savedProp);
+  // Saved values that come after mount, or change outside, show up under the edits made here.
+  const savedKey = JSON.stringify(savedProp);
+  const [seenKey, setSeenKey] = useState(savedKey);
+  if (seenKey !== savedKey) {
+    setSeenKey(savedKey);
+    setSaved(savedProp);
+    setDraft({ ...savedProp, ...Object.fromEntries(changedFields(fields, draft, saved).map((id) => [id, draft[id]])) });
+  }
   const [touched, setTouched] = useState<Record<string, true>>({});
   const [tried, setTried] = useState(false);
   const [palette, setPalette] = useState<"closed" | "open" | "fold" | "leave">("closed");
-  const [section, setSection] = useState(groups[0]?.id ?? "");
+  const [at, setSection] = useState("");
+  const section = (groups.find((g) => g.id === at) ?? groups[0])?.id ?? "";
   const [bar, setBar] = useState<Bar>("hidden");
   const [barError, setBarError] = useState("");
   const [announce, setAnnounce] = useState("");
@@ -184,7 +202,7 @@ export function SettingsCommand({
       let current = heads[0]?.dataset.group ?? "";
       for (const h of heads) if (h.getBoundingClientRect().top <= edge) current = h.dataset.group ?? current;
       if (atEnd && heads.length) current = heads[heads.length - 1].dataset.group ?? current;
-      setSection((s) => (s === current ? s : current));
+      setSection(current);
     });
   };
   useEffect(() => () => cancelAnimationFrame(spyFrame.current), []);
@@ -372,6 +390,7 @@ export function SettingsCommand({
           {/* The page */}
           <div ref={scroller} tabIndex={-1} aria-label={`${heading} page`} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto outline-none">
             <div className="px-3 pt-2 pb-24 @[480px]:px-4">
+              {fields.length === 0 && <p className="px-2 py-6 text-[13px] text-muted-foreground @[480px]:px-3">No settings yet.</p>}
               {groups.map((g) => (
                 <section key={g.id} aria-labelledby={`${uid}-grp-${g.id}`} className="pt-4 first:pt-2">
                   <div data-group={g.id} className="px-2 @[480px]:px-3">

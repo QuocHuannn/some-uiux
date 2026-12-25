@@ -214,10 +214,10 @@ function SplitCard({ plan, billing, switchNode, ctaSize }: { plan: PricingPlan; 
 
 /** Pricing cards: a grid whose cards share one subgrid, or a split layout with one wide featured card. */
 export function PricingPlans({ plans, billing, audience, layout = "grid", accent = DEFAULT_ACCENT, ctaSize = "md", className, "aria-label": label = "Plans" }: PricingPlansProps) {
-  const [ownBilling, setOwnBilling] = useState(billing?.defaultValue ?? billing?.options[0]?.value);
-  const [ownAudience, setOwnAudience] = useState(audience?.defaultValue ?? audience?.options[0]?.value);
-  const billingValue = billing?.value ?? ownBilling;
-  const audienceValue = audience?.value ?? ownAudience;
+  const [ownBilling, setOwnBilling] = useState<string>();
+  const [ownAudience, setOwnAudience] = useState<string>();
+  const billingValue = billing?.value ?? ownBilling ?? billing?.defaultValue ?? billing?.options[0]?.value;
+  const audienceValue = audience?.value ?? ownAudience ?? audience?.defaultValue ?? audience?.options[0]?.value;
   const setBilling = (v: string) => {
     if (billing?.value === undefined) setOwnBilling(v);
     billing?.onValueChange?.(v);

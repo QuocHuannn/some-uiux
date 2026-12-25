@@ -17,7 +17,7 @@ const meta: ItemMeta = {
   props: [
     {
       rows: [
-        { name: "featureName", type: "string", default: '"Copperline Assist"', description: "The assistant being switched on, used in the title and the confirmation." },
+        { name: "featureName", type: "string", default: 'for the sample, "Copperline Assist"', description: "The assistant being switched on, used in the title and the confirmation." },
         { name: "audience", type: "string", default: "the sample help desk", description: "A quiet subtitle, for instance the team that will receive answers. Pass an empty string to drop it." },
         { name: "logo", type: "ReactNode | null", default: "the sample wheel mark", description: "24px mark before the title. null removes it." },
         { name: "sources", type: "WizardSource[]", default: "help center, shared drive, team wiki, solved tickets", description: "Rows for the first step: { id, name, description, total, noun, mark? }, where total and noun drive the running count (\"412 articles\"). Four fit without crowding." },
@@ -27,12 +27,13 @@ const meta: ItemMeta = {
         { name: "suggestions", type: "string[]", default: "three sample questions", description: "Offered in the test step until the first question is asked." },
         { name: "defaultModelId / defaultTone", type: "string", default: "the first of each", description: "Starting selections." },
         { name: "onConnect", type: "(source, { report, signal }) => Promise<void>", description: "Runs one sync. The row reads Connecting until report(0..1) is first called, then shows the count so far and a progress line. Resolve when it is done; throw to put the message on the row with Retry. Cancel and unmount abort signal. Simulated when left out." },
-        { name: "onAsk", type: "(question, { config, signal }) => Promise<WizardAnswer>", description: "Answers a test question with the settings on screen. Return { text, citations: { sourceId, title }[] } with [1], [2] in the text in citation order. Stop aborts signal. Simulated when left out." },
+        { name: "onAsk", type: "(question, { config, signal }) => Promise<WizardAnswer>", description: "Answers a test question with the settings on screen. Return { text, citations: { sourceId, title }[] } with [1], [2] in the text in citation order. Stop aborts signal. Without it only the sample setup answers, and your own has no test question field." },
         { name: "onGoLive", type: "(config, { signal }) => Promise<void>", description: "Switches the assistant on. When it resolves the confirmation appears; when it throws, the footer shows the reason and the button offers another attempt. Without it, going live is simulated." },
         { name: "onStepChange", type: "(step) => void", description: "Receives the step index, 0 to 2, or 3 once the confirmation shows." },
         { name: "onConfigChange", type: "(config) => void", description: "Called with { sources, modelId, tone, guardrails } after a sync finishes or is removed, or a setting changes." },
-        { name: "autoPlay", type: "boolean", default: "true when no handler is passed", description: "Plays the whole setup and starts over while the card is on screen and the tab is visible. The first press or key inside the card stops it. Off with reduced motion." },
+        { name: "autoPlay", type: "boolean", default: "true for the sample when no handler is passed", description: "Plays the whole setup and starts over while the card is on screen and the tab is visible. The first press or key inside the card stops it. Off with reduced motion." },
         { name: "className", type: "string", description: "Applied to the card, which fills its container up to 600px." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of featureName, audience, sources, models, tones, guardrails or suggestions is given. Pass one, and what is missing is left out." },
       ],
     },
   ],

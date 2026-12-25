@@ -51,7 +51,12 @@ const Check = () => (
 );
 
 /** Let people work out what a plan costs: seats (and usage) sliders, the plan that fits, the overage and the yearly saving. */
-export function PricingCalculator({
+export function PricingCalculator(props: PricingCalculatorProps) {
+  // The plans can come after mount; until one is there, there is nothing to work out.
+  return props.plans.length ? <Calculator {...props} /> : null;
+}
+
+function Calculator({
   plans,
   mode = "seats",
   metric,

@@ -93,6 +93,12 @@ export function standIn(action: string, selection: string): string {
   return selection;
 }
 
+/** A stand-in for `respond`, for demos: small rewrites of the selection, and one fixed draft for a plain message. */
+export async function sampleRespond(_message: string, { selection, action }: { selection: string; action?: RewriteAction; signal: AbortSignal }): Promise<string> {
+  await new Promise((r) => setTimeout(r, 900));
+  return action ? standIn(action, selection) : SAMPLE_DRAFT;
+}
+
 export function* chunkWords(text: string): Generator<string> {
   for (const m of text.matchAll(/\S+\s*/g)) yield m[0];
 }

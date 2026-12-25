@@ -125,8 +125,9 @@ export function FileTree({
   className,
 }: FileTreeProps) {
   const index = useMemo(() => indexTree(items, sort), [items, sort]);
-  const [ownExpanded, setOwnExpanded] = useState<ReadonlySet<string>>(() => new Set(defaultExpanded === "all" ? folderIds(index) : (defaultExpanded ?? [])));
-  const expanded = useMemo<ReadonlySet<string>>(() => (expandedProp ? new Set(expandedProp) : ownExpanded), [expandedProp, ownExpanded]);
+  // Null while "all" stands: the items can come after mount, so the open folders are worked out from what is there.
+  const [ownExpanded, setOwnExpanded] = useState<ReadonlySet<string> | null>(() => (defaultExpanded === "all" ? null : new Set(defaultExpanded)));
+  const expanded = useMemo<ReadonlySet<string>>(() => (expandedProp ? new Set(expandedProp) : (ownExpanded ?? new Set(folderIds(index)))), [expandedProp, ownExpanded, index]);
   const [ownSelected, setOwnSelected] = useState<string | null>(defaultSelected);
   const selected = selectedProp !== undefined ? selectedProp : ownSelected;
   const visible = useMemo(() => visibleIds(index, expanded), [index, expanded]);

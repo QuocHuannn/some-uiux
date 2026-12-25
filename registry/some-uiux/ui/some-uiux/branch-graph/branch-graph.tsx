@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="branch-graph" type="ui" title="Branch graph" description="A git commit graph for coding agents: coloured branch lanes, merge / rebase / squash preview, agent checkpoints with Restore." */
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { Avatar, initials } from "@/components/ui/some-uiux/avatar";
 import { Button } from "@/components/ui/some-uiux/button";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
@@ -59,11 +59,12 @@ export interface BranchGraphProps {
   /** Shows a Restore button on checkpoint commits. */
   onRestore?: (commit: Commit) => void;
   restoreLabel?: string;
-  /** Clock for relative times. Default Date.now. */
+  /** Clock for relative times. Default Date.now, read after mount: server HTML shows the day until then. */
   now?: () => number;
   className?: string;
 }
 
+const noSubscribe = () => () => {};
 const STRATEGIES: Strategy[] = ["open", "merge", "rebase", "squash"];
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 const DEFAULT_MERGER: CommitAuthor = { name: "You" };
@@ -190,7 +191,7 @@ export function BranchGraph({
   onSelect,
   onRestore,
   restoreLabel = "Restore",
-  now: nowFn = Date.now,
+  now: nowFn,
   className,
 }: BranchGraphProps) {
   const descId = useId();
@@ -202,7 +203,9 @@ export function BranchGraph({
   const [visible, setVisible] = useState(true);
   const [active, setActive] = useState<string | null>(null);
   const [focusKey, setFocusKey] = useState<string | null>(null);
-  const clock = nowFn();
+  // The server's clock is not the browser's, and a static page is older still: no clock until after hydration.
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const clock = nowFn || hydrated ? (nowFn ?? Date.now)() : Infinity;
   const minute = Math.floor(clock / 60_000);
 
   const g = useMemo(() => buildGraph(commits, base, head), [commits, base, head]);

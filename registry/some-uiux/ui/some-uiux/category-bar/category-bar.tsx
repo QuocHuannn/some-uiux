@@ -68,6 +68,9 @@ export function CategoryBar({ values, label, labels, colors = CATEGORY_BAR_COLOR
   const [tipX, setTipX] = useState<number | null>(null);
   const [tipBelow, setTipBelow] = useState(false);
 
+  const total = useMemo(() => values.reduce((s, v) => s + Math.max(0, v), 0), [values]);
+  // The bar is only there with values to draw, which can come after mount.
+  const drawn = total > 0;
   useLayoutEffect(() => {
     const el = track.current;
     if (!el) return;
@@ -76,9 +79,8 @@ export function CategoryBar({ values, label, labels, colors = CATEGORY_BAR_COLOR
     const ro = new ResizeObserver(read);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [drawn]);
 
-  const total = useMemo(() => values.reduce((s, v) => s + Math.max(0, v), 0), [values]);
   const ranges = useMemo(() => {
     const out: Range[] = [];
     let start = 0;

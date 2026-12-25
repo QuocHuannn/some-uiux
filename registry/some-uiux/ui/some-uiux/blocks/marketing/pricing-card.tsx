@@ -86,8 +86,8 @@ export function PricingCard({
   const root = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(false);
   const [entered, setEntered] = useState(false);
-  const [own, setOwn] = useState(billing?.defaultValue ?? billing?.options[0]?.value);
-  const bill = billing?.value ?? own;
+  const [own, setOwn] = useState<string>();
+  const bill = billing?.value ?? own ?? billing?.defaultValue ?? billing?.options[0]?.value;
   const p = PATTERNS[pattern];
   const shown = pickPrice(price, bill);
   const patterned = layout !== "plain";

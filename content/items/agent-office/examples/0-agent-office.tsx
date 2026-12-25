@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check } from "lucide-react";
-import { AgentOffice, DEMO_AGENTS, type OfficeAgent } from "@/components/ui/some-uiux/agent-office/agent-office";
+import { AgentOffice, DEMO_AGENTS, DEMO_ROOMS, type OfficeAgent } from "@/components/ui/some-uiux/agent-office/agent-office";
 import { Button } from "@/components/ui/some-uiux/button";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { ExamplePanel, PanelControls, PanelRow, PRESSED, UNPRESSED } from "@/components/docs/example-kit";
@@ -21,6 +21,14 @@ const STEPS: { label: string; run: (a: OfficeAgent[]) => OfficeAgent[] }[] = [
   { label: "Smith hands the tests to Juno", run: (a) => patch(a, "smith", { state: "done", tool: undefined, say: "42 of 42 green, over to Juno", handoffTo: "juno" }) },
 ];
 
+const HEADLINE = (
+  <>
+    Five agents.
+    <br />
+    <span className="text-muted-foreground">One floor you can watch.</span>
+  </>
+);
+
 export default function AgentOfficeExample() {
   const [variant, setVariant] = useState<"floor" | "hero">("floor");
   const [bubbles, setBubbles] = useState(true);
@@ -32,6 +40,8 @@ export default function AgentOfficeExample() {
       <AgentOffice
         variant={variant}
         bubbles={bubbles}
+        rooms={DEMO_ROOMS}
+        headline={HEADLINE}
         agents={agents}
         onApprove={(a) => setAgents((list) => patch(list, a.id, { state: "working", tool: "issue_refund", say: "Refunded $240.00 to order 4471" }))}
         onDecline={(a) => setAgents((list) => patch(list, a.id, { state: "idle", tool: undefined, say: "Declined, writing to the customer" }))}

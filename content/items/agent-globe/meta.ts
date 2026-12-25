@@ -79,7 +79,8 @@ const meta: ItemMeta = {
           name: "Data",
           type: "-",
           description: "Land from Natural Earth 1:110m (public domain), shipped as a 4.8 KB bitmap."
-        }
+        },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of regions, stats, events or ranges is given. Pass one, and what is missing is left out." },
       ]
     }
   ],

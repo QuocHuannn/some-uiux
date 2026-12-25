@@ -216,6 +216,7 @@ export function TraceWaterfall({
   // with no spans yet it is now - anchor = 0 on both sides anyway.
   const [initialVars] = useState<Vars>(() => ({ "--su-v0": view[0] - anchor, "--su-vlen": Math.max(1, view[1] - view[0]), "--su-now": (spans.length && !live ? view[1] : now) - anchor }));
   const shownView = useRef<{ v0: number; v1: number } | null>(null);
+  const drawn = useRef(false);
   const trackW = useRef(0);
   const latest = useRef({ spans, zoom, fixedNow, reduce });
   useLayoutEffect(() => {
@@ -264,9 +265,11 @@ export function TraceWaterfall({
   // After every commit, before paint: new and re-rendered elements get their px placement.
   useLayoutEffect(() => {
     const wall = fixedNow ?? Date.now();
-    if (!shownView.current) {
+    // The first spans can come after mount: they open at their view instead of gliding there from an empty one.
+    if (!shownView.current || drawn.current !== spans.length > 0) {
       const [t0, t1] = targetView(wall);
       shownView.current = { v0: t0, v1: t1 };
+      drawn.current = spans.length > 0;
     }
     place(false, wall);
   });
@@ -734,6 +737,10 @@ export function TraceWaterfall({
           onPointerDown={onAxisDown}
           onPointerMove={onAxisMove}
           onPointerUp={onAxisUp}
+          onPointerCancel={() => {
+            brushStart.current = null;
+            setBrush(null);
+          }}
           onPointerLeave={() => !brush && setCursor(null)}
           onDoubleClick={() => setZoom(null)}
           className={cn("relative flex-1 cursor-col-resize overflow-x-clip border-l [border-color:color-mix(in_srgb,var(--foreground)_6%,transparent)]", focusRing)}

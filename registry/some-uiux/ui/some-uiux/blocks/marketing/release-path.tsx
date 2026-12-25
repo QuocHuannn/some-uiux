@@ -99,7 +99,7 @@ function Diff({ file, lines }: { file: string; lines: ReleaseDiffLine[] }) {
         <span className="ml-auto text-emerald-700 dark:text-emerald-300">+{added}</span>
         <span className="text-red-700 dark:text-red-300">-{removed}</span>
       </figcaption>
-      <pre className="overflow-x-auto py-1.5 font-mono text-[12.5px] leading-[21px]">
+      <pre dir="ltr" className="overflow-x-auto py-1.5 font-mono text-[12.5px] leading-[21px]">
         {lines.map((l, i) => (
           <div key={i} className={cn("flex gap-3 px-3.5", l.t === "+" && "bg-emerald-500/12 text-emerald-900 dark:text-emerald-100", l.t === "-" && "bg-red-500/10 text-red-900 dark:text-red-100")}>
             <span aria-hidden="true" className="w-2 flex-none text-muted-foreground select-none">

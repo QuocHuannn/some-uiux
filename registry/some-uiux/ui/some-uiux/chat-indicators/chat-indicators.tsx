@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, dateText, focusRing } from "@/lib/some-uiux/utils";
 
 /** Line icon on a 24px grid, 2px stroke, in the current colour. */
 const Svg = ({ d, className }: { d: string; className?: string }) => (
@@ -189,6 +189,13 @@ export function parseDay(value: Date | string): Date {
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(value);
 }
 
+/** The same before the reader's zone is known: a time written with a zone ("2026-12-11T20:00:00Z") gives its day in UTC. */
+function utcDay(value: Date | string): Date {
+  if (typeof value !== "string" || !/T.*(Z|[+-]\d{2}:?\d{2})$/.test(value)) return parseDay(value);
+  const d = new Date(value);
+  return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+}
+
 const noSubscribe = () => () => {};
 const todayKey = () => isoDay(new Date());
 
@@ -206,14 +213,14 @@ export function formatDay(date: Date | string, now?: Date | string, locale = "en
     const days = Math.round((startOfDay(n) - startOfDay(d)) / DAY);
     if (days === 0) return "Today";
     if (days === 1) return "Yesterday";
-    if (days > 1 && days < 7) return new Intl.DateTimeFormat(locale, { weekday: "long" }).format(d);
-    if (d.getFullYear() === n.getFullYear()) return new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short" }).format(d);
+    if (days > 1 && days < 7) return dateText(new Intl.DateTimeFormat(locale, { weekday: "long" }), d);
+    if (d.getFullYear() === n.getFullYear()) return dateText(new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short" }), d);
   }
-  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" }).format(d);
+  return dateText(new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" }), d);
 }
 
 export interface DatePillProps extends Omit<ComponentProps<"div">, "children"> {
-  /** The day this group of messages is from. */
+  /** The day this group of messages is from. A day alone, "2026-12-11", is that day for everyone; a moment counts on the reader's calendar ("2026-12-11T20:00:00Z" in UTC until the page has loaded). */
   date: Date | string;
   /** Today, for the relative words. Leave out to use the reader's clock once the page has loaded. */
   now?: Date | string;
@@ -228,15 +235,16 @@ export interface DatePillProps extends Omit<ComponentProps<"div">, "children"> {
 export function DatePill({ date, now, locale = "en-US", sticky = true, children, className, ...props }: DatePillProps) {
   // The reader's own day, only after hydration (the server renders the plain date): no mismatch, no effect.
   const clientDay = useSyncExternalStore(noSubscribe, todayKey, () => undefined);
-  const today = now ?? clientDay;
-  const d = parseDay(date);
+  const read = clientDay === undefined ? utcDay : parseDay;
+  const today = now === undefined ? clientDay : read(now);
+  const d = read(date);
   return (
     <div data-slot="date-pill" className={cn("pointer-events-none z-10 my-2 flex justify-center", sticky && "sticky top-2", className)} {...props}>
       <time
         dateTime={Number.isNaN(d.getTime()) ? undefined : isoDay(d)}
         className="rounded-full border bg-background/90 px-2.5 py-0.5 text-[11.5px] font-medium text-muted-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04)] backdrop-blur-sm"
       >
-        {children ?? formatDay(date, today, locale)}
+        {children ?? formatDay(d, today, locale)}
       </time>
     </div>
   );

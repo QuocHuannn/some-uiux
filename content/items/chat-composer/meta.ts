@@ -161,7 +161,8 @@ const meta: ItemMeta = {
           name: "edge",
           type: "ReactNode",
           description: "A layer along the card's bottom edge behind everything (voice dots in a voice mode). It adds no height; the toolbar buttons get a solid fill so it never shows through them."
-        }
+        },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of models, apps, folders, defaultConnectedApps, agents or skills is given. Pass one, and what is missing is left out." },
       ]
     }
   ],

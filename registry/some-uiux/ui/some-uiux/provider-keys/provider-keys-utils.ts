@@ -1,4 +1,6 @@
 /** @registry part-of="provider-keys" */
+import { dateText } from "@/lib/some-uiux/utils";
+
 export interface ModelProvider {
   id: string;
   /** Shown on the row: "Arcwell". */
@@ -115,7 +117,7 @@ export function timeAgo(iso: string | null | undefined, now: number, locale = "e
     const d = Math.floor(ms / 86_400_000);
     return `${d} ${d === 1 ? "day" : "days"} ago`;
   }
-  return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone }).format(Date.parse(iso));
+  return dateText(new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone }), Date.parse(iso));
 }
 
 /** The currency's symbol as the locale writes it ("$", "€", "CHF"), for the prefix of money fields. */

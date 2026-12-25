@@ -134,7 +134,10 @@ export function useTranscriptPlayer({ src, duration: guess = 0, onEnded }: Trans
   const play = useCallback(() => {
     const el = audio.current;
     if (el) {
-      void el.play().catch(() => setError("Playback was blocked. Press play again."));
+      void el.play().catch((e: unknown) => {
+        // A pause or a new file cut it off before it began: nothing was blocked.
+        if (!(e instanceof DOMException && e.name === "AbortError")) setError("Playback was blocked. Press play again.");
+      });
       return;
     }
     const end = durRef.current;

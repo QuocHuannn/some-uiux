@@ -11,7 +11,7 @@ import { ArrowUp, Check, CircleAlert, FileText, MessageSquareQuote, PanelRightCl
 import { Button } from "@/components/ui/some-uiux/button";
 import { Tooltip } from "@/components/ui/some-uiux/tooltip";
 import { MotionStyle, prefersReducedMotion } from "@/lib/some-uiux/motion";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import {
   blockLabel,
   createScriptedResponder,
@@ -33,7 +33,7 @@ export type { AppliedChange, PageBlock, PanelChange, PanelPage, PanelReply, Pane
 export interface AiSidePanelProps {
   /** The document shown on the left. Edits land in a local copy; handing in a new object starts over. */
   page?: PanelPage;
-  /** Answers a prompt; throw to show the error with Retry. Default: a scripted demo. */
+  /** Answers a prompt; throw to show the error with Retry. Without it the sample is scripted, and your own page shows without the panel. */
   respond?: (request: PanelRequest) => PanelReply | Promise<PanelReply>;
   onApply?: (change: AppliedChange, page: PanelPage) => void;
   onUndo?: (change: AppliedChange, page: PanelPage) => void;
@@ -76,9 +76,18 @@ async function* asDeltas(text: string | AsyncIterable<string>): AsyncGenerator<s
   else for await (const d of text) yield d;
 }
 
-export function AiSidePanel({ page: pageProp = SAMPLE_PAGE, respond, onApply, onUndo, defaultOpen = true, suggestions = SAMPLE_SUGGESTIONS, assistant, className, style }: AiSidePanelProps) {
+const NO_PAGE: PanelPage = { title: "", blocks: [] };
+
+export function AiSidePanel(props: AiSidePanelProps) {
+  // The sample page and its script play when no data is given. Your own page has the panel once `respond` can answer.
+  const data = orSample(props, { page: SAMPLE_PAGE, suggestions: SAMPLE_SUGGESTIONS, assistant: undefined });
+  return <AiSidePanelView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function AiSidePanelView({ data, sample }: { data: AiSidePanelProps; sample: boolean }) {
+  const { page: pageProp = NO_PAGE, respond, onApply, onUndo, defaultOpen = true, suggestions = NONE, assistant, className, style } = data;
   const name = assistant?.name ?? "Assistant";
-  const model = assistant?.model ?? "Lumen 4";
+  const model = assistant?.model ?? (sample ? "Lumen 4" : undefined);
   const mark = assistant?.mark ?? <Spark />;
 
   const [page, setPage] = useState(pageProp);
@@ -87,7 +96,9 @@ export function AiSidePanel({ page: pageProp = SAMPLE_PAGE, respond, onApply, on
     setPageSource(pageProp);
     setPage(pageProp);
   }
-  const [open, setOpen] = useState(defaultOpen);
+  const canAsk = sample || !!respond;
+  const [shown, setOpen] = useState(defaultOpen);
+  const open = shown && canAsk;
   const [narrow, setNarrow] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
@@ -274,7 +285,7 @@ export function AiSidePanel({ page: pageProp = SAMPLE_PAGE, respond, onApply, on
   const readSelection = useCallback(() => {
     const col = pageCol.current;
     const sel = typeof window !== "undefined" ? window.getSelection() : null;
-    if (!col || !sel || sel.isCollapsed || !sel.rangeCount) return setAsk(null);
+    if (!canAsk || !col || !sel || sel.isCollapsed || !sel.rangeCount) return setAsk(null);
     const range = sel.getRangeAt(0);
     const blockOf = (n: Node | null) => (n instanceof Element ? n : n?.parentElement)?.closest<HTMLElement>("[data-su-block]");
     const a = blockOf(range.startContainer);
@@ -286,7 +297,7 @@ export function AiSidePanel({ page: pageProp = SAMPLE_PAGE, respond, onApply, on
     const r = range.getBoundingClientRect();
     const c = col.getBoundingClientRect();
     setAsk({ sel: { blockId, label: blockLabel(block), text }, x: Math.min(Math.max(8, r.left - c.left + r.width / 2 - 70), c.width - 150), y: r.bottom - c.top + col.scrollTop + 6 });
-  }, []);
+  }, [canAsk]);
   useEffect(() => {
     const onChange = () => {
       const sel = window.getSelection();
@@ -345,7 +356,7 @@ export function AiSidePanel({ page: pageProp = SAMPLE_PAGE, respond, onApply, on
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[13.5px] font-semibold leading-5">{name}</span>
-          <span className="block truncate text-[11.5px] leading-4 text-muted-foreground">{model}</span>
+          {model && <span className="block truncate text-[11.5px] leading-4 text-muted-foreground">{model}</span>}
         </span>
         <Tooltip content="Close the panel">
           <button type="button" aria-label={`Close ${name}`} aria-expanded={open} aria-controls={panelId} onClick={close} className={cn("inline-flex size-8 items-center justify-center rounded-[8px] text-muted-foreground hover:bg-muted hover:text-foreground [&_svg]:size-4", focusRing)}>
@@ -357,8 +368,8 @@ export function AiSidePanel({ page: pageProp = SAMPLE_PAGE, respond, onApply, on
       <div ref={thread} onScroll={(e) => (follow.current = e.currentTarget.scrollHeight - e.currentTarget.scrollTop - e.currentTarget.clientHeight < 40)} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
         {!messages.length && (
           <div className="pb-3">
-            <p className="text-[13.5px] font-medium">Working on &ldquo;{page.title}&rdquo;</p>
-            <p className="mt-1 text-[12.5px] leading-5 text-muted-foreground">Ask a question about this document or request a change. Proposed changes arrive here as a diff for you to review first.</p>
+            {page.title && <p className="mb-1 text-[13.5px] font-medium">Working on &ldquo;{page.title}&rdquo;</p>}
+            <p className="text-[12.5px] leading-5 text-muted-foreground">Ask a question about this document or request a change. Proposed changes arrive here as a diff for you to review first.</p>
           </div>
         )}
         <ol className="flex flex-col gap-4">
@@ -467,9 +478,10 @@ export function AiSidePanel({ page: pageProp = SAMPLE_PAGE, respond, onApply, on
       <div ref={pageCol} inert={(sheet && open) || undefined} onPointerUp={() => requestAnimationFrame(readSelection)} onKeyUp={(e) => {
           if (e.shiftKey || e.key === "Shift") readSelection();
         }} className="relative min-w-0 flex-1 overflow-y-auto">
-        <article className={cn("mx-auto w-full max-w-(--su-side-panel-page,600px) px-5 pb-16 @min-[560px]:px-10", open ? "pt-8" : "pt-14")}>
+        <article className={cn("mx-auto w-full max-w-(--su-side-panel-page,600px) px-5 pb-16 @min-[560px]:px-10", open || !canAsk ? "pt-8" : "pt-14")}>
           <h2 className="text-[22px] font-semibold leading-8 tracking-[-0.02em] text-balance">{page.title}</h2>
           {page.meta && <p className="mt-1 text-[12.5px] text-muted-foreground">{page.meta}</p>}
+          {pageProp === NO_PAGE && <p className="text-[13.5px] text-muted-foreground">No page is open.</p>}
           <div className="mt-6 flex flex-col gap-4">
             {page.blocks.map((b) => (
               <Block key={b.id} block={b} sweep={sweep?.blockId === b.id ? sweep.n : 0} />
@@ -488,7 +500,7 @@ export function AiSidePanel({ page: pageProp = SAMPLE_PAGE, respond, onApply, on
             {`Ask ${name} about this`}
           </button>
         )}
-        {!open && (
+        {!open && canAsk && (
           <button
             ref={reopen}
             type="button"
@@ -504,7 +516,7 @@ export function AiSidePanel({ page: pageProp = SAMPLE_PAGE, respond, onApply, on
           </button>
         )}
       </div>
-      {sheet ? (
+      {!canAsk ? null : sheet ? (
         <>
           <div aria-hidden="true" onClick={close} className={cn("absolute inset-0 z-10 bg-black/30 transition-opacity duration-200 motion-reduce:transition-none", open ? "opacity-100" : "pointer-events-none opacity-0")} />
           {panel}

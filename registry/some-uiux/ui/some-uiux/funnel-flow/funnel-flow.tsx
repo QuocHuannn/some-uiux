@@ -95,6 +95,8 @@ export function FunnelFlow({
   }, [steps]);
 
   // Width decides whether the label sits beside the bar or above it (the same breakpoint as the container query).
+  // The funnel is only there with stages to draw, which can come after mount.
+  const drawn = stages.length > 0;
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -103,7 +105,7 @@ export function FunnelFlow({
     const ro = new ResizeObserver(read);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [drawn]);
 
   const tabAt = Math.min(tab, Math.max(0, stages.length - 1));
   const raw = hover ?? focus;

@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/some-uiux/button";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { Fold, MotionStyle, SwapText, TickNumber } from "@/lib/some-uiux/motion";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { baselineScore, compare, sampleRuns, sampleSuite, simulateRun, wordDiff, type EvalCase, type EvalCaseResult, type EvalFilter, type EvalModel, type EvalOutcome, type EvalRunRecord, type EvalSuiteData } from "./eval-run-data";
 
 export { baselineScore, compare, sampleRuns, sampleSuite, simulateRun, wordDiff } from "./eval-run-data";
@@ -22,7 +22,7 @@ export interface EvalRunProps {
   suite?: EvalSuiteData;
   /** Earlier runs, oldest first; the last one is the baseline. */
   runs?: EvalRunRecord[];
-  /** Yield each result as it is scored, or resolve them all at once. Call started(caseId) for a case in flight. Throw to fail the run. */
+  /** Yield each result as it is scored, or resolve them all at once. Call started(caseId) for a case in flight. Throw to fail the run. Without it the sample is simulated, and your own suite has no Run button. */
   onRun?: (suite: EvalSuiteData, run: EvalRunContext) => AsyncIterable<EvalCaseResult> | Promise<EvalCaseResult[]>;
   /** Accept as intended or File an issue. Return an issue key to show it; reject to bring the buttons back. */
   onTriage?: (id: string, decision: EvalTriage) => TriageReply | Promise<TriageReply>;
@@ -59,7 +59,22 @@ const FILTER_LABEL: Record<EvalFilter, string> = { broke: "Newly failing", fixed
 /** Labels for narrow cards, so the four segments fit at 320px. */
 const FILTER_SHORT: Record<EvalFilter, string> = { broke: "Broke", fixed: "Fixed", failing: "Failing", all: "All" };
 
-export function EvalRun({ suite = sampleSuite, runs = sampleRuns, onRun, onTriage, defaultFilter = "broke", className }: EvalRunProps) {
+export function EvalRun(props: EvalRunProps) {
+  // The sample suite shows when no data is given; earlier runs without a suite show as their history alone.
+  const data = orSample(props, { suite: sampleSuite, runs: sampleRuns });
+  const { suite, runs = NONE, className } = data;
+  const reduced = useReducedMotion();
+  if (suite) return <SuiteRun key={data === props ? "data" : "sample"} {...data} suite={suite} runs={runs} sample={data !== props} />;
+  return (
+    <section aria-label="Eval runs" className={cn("@container w-full max-w-[760px] rounded-[14px] bg-card p-4 text-card-foreground shadow-[0_0_0_1px_var(--border)] @min-[440px]:px-5", className)}>
+      {runs.length ? <History runs={runs} current={null} reduced={reduced} /> : <p className="py-2 text-center text-[13px] text-muted-foreground">No runs yet.</p>}
+    </section>
+  );
+}
+
+function SuiteRun({ suite, runs, onRun, onTriage, defaultFilter = "broke", className, sample }: EvalRunProps & { suite: EvalSuiteData; runs: EvalRunRecord[]; sample: boolean }) {
+  // Results come from onRun, or from the script of the sample.
+  const canRun = sample || !!onRun;
   const id = useId();
   const reduced = useReducedMotion();
   const simulated = !onRun;
@@ -238,7 +253,7 @@ export function EvalRun({ suite = sampleSuite, runs = sampleRuns, onRun, onTriag
               {suite.candidate.version} vs {suite.baseline.version} · {suite.cases.length} cases
             </p>
           </div>
-          <Button size="sm" variant={running ? "secondary" : "primary"} icon={running ? <Square /> : phase === "idle" ? <Play /> : <RotateCcw />} onClick={running ? stop : () => void run()}>
+          {canRun && <Button size="sm" variant={running ? "secondary" : "primary"} icon={running ? <Square /> : phase === "idle" ? <Play /> : <RotateCcw />} onClick={running ? stop : () => void run()}>
             <span className="grid [&>*]:[grid-area:1/1]">
               {["Run", "Stop", "Run again"].map((l) => (
                 <span key={l} aria-hidden={runLabel !== l || undefined} className={cn("whitespace-nowrap transition-opacity motion-reduce:transition-none", runLabel === l ? "opacity-100 duration-160" : "invisible opacity-0 duration-100")}>
@@ -246,7 +261,7 @@ export function EvalRun({ suite = sampleSuite, runs = sampleRuns, onRun, onTriag
                 </span>
               ))}
             </span>
-          </Button>
+          </Button>}
         </div>
         <dl className="mt-3 grid grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-1.5 text-[12.5px] leading-5 @min-[480px]:flex @min-[480px]:flex-wrap @min-[480px]:gap-x-2">
           <ModelChip label={suite.candidate.version} model={suite.candidate.model} />
@@ -266,7 +281,7 @@ export function EvalRun({ suite = sampleSuite, runs = sampleRuns, onRun, onTriag
         <div className="min-w-0 @min-[620px]:order-first">
           {phase === "idle" ? (
             <p className="text-[13px] leading-5 text-muted-foreground">
-              {suite.candidate.version} has not been graded. A full pass takes around {suite.estimate?.seconds ?? 0}s and {money(suite.estimate?.costUsd ?? 0)} of judge calls.
+              {suite.candidate.version} has not been graded.{suite.estimate && ` A full pass takes around ${suite.estimate.seconds}s and ${money(suite.estimate.costUsd)} of judge calls.`}
             </p>
           ) : (
             <>
@@ -346,7 +361,7 @@ export function EvalRun({ suite = sampleSuite, runs = sampleRuns, onRun, onTriag
         )}
         {visible.length === 0 ? (
           <p className="px-1 py-6 text-center text-[13px] leading-5 text-muted-foreground">
-            {phase === "idle" ? `Press Run to score ${suite.candidate.version} on every case and see which ones moved against ${suite.baseline.version}.` : running ? "Cases land here as they are scored." : filter === "broke" ? "Nothing that passed before fails now." : filter === "fixed" ? "No case that failed before passes now." : phase === "stopped" ? "None of the cases graded before the stop fails in both versions." : filter === "failing" ? "No case fails in both versions." : "No cases in this suite."}
+            {phase === "idle" && !canRun ? "No case has been scored yet." : phase === "idle" ? `Press Run to score ${suite.candidate.version} on every case and see which ones moved against ${suite.baseline.version}.` : running ? "Cases land here as they are scored." : filter === "broke" ? "Nothing that passed before fails now." : filter === "fixed" ? "No case that failed before passes now." : phase === "stopped" ? "None of the cases graded before the stop fails in both versions." : filter === "failing" ? "No case fails in both versions." : "No cases in this suite."}
           </p>
         ) : (
           <ul className="mt-2 flex flex-col">
@@ -369,7 +384,7 @@ export function EvalRun({ suite = sampleSuite, runs = sampleRuns, onRun, onTriag
                   }
                   suite={suite}
                   triage={triage[cid]}
-                  onTriage={(a) => void doTriage(cid, a)}
+                  onTriage={sample || onTriage ? (a) => void doTriage(cid, a) : undefined}
                   onUndo={() => undoTriage(cid)}
                   simulated={!onTriage}
                 />
@@ -392,7 +407,7 @@ export function EvalRun({ suite = sampleSuite, runs = sampleRuns, onRun, onTriag
             Show {Math.min(10, listIds.length - limit)} more
           </Button>
         )}
-        <p className="mt-2 text-[12px] leading-4 text-muted-foreground">{simulated ? "Simulated run with sample costs and timings." : `Scored by ${suite.judge.name}.`}</p>
+        <p className="mt-2 text-[12px] leading-4 text-muted-foreground">{simulated && sample ? "Simulated run with sample costs and timings." : `Scored by ${suite.judge.name}.`}</p>
       </div>
 
       <p role="status" aria-live="polite" className="sr-only">
@@ -486,6 +501,8 @@ function History({ runs, current, reduced }: { runs: EvalRunRecord[]; current: {
   const [index, setIndex] = useState<number | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(0);
+  // The line is only there with a run to draw, which can come after mount.
+  const drawn = points.length > 0;
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -493,7 +510,7 @@ function History({ runs, current, reduced }: { runs: EvalRunRecord[]; current: {
     ro.observe(el);
     setW(el.clientWidth);
     return () => ro.disconnect();
-  }, []);
+  }, [drawn]);
   const sel = index === null ? points.length - 1 : Math.min(index, points.length - 1);
   const pick = points[sel];
   const H = 40;
@@ -566,7 +583,7 @@ function OutcomeMark({ outcome, label }: { outcome?: EvalOutcome; label: string 
   );
 }
 
-function CaseRow({ c, result, expanded, onToggle, suite, triage, onTriage, onUndo, simulated }: { c: EvalCase; result?: EvalCaseResult; expanded: boolean; onToggle: () => void; suite: EvalSuiteData; triage?: Triage; onTriage: (a: "expected" | "issue") => void; onUndo: () => void; simulated: boolean }) {
+function CaseRow({ c, result, expanded, onToggle, suite, triage, onTriage, onUndo, simulated }: { c: EvalCase; result?: EvalCaseResult; expanded: boolean; onToggle: () => void; suite: EvalSuiteData; triage?: Triage; onTriage?: (a: "expected" | "issue") => void; onUndo: () => void; simulated: boolean }) {
   const region = useId();
   const detail = !!c.input && !!result;
   const tag = triage && !triage.pending ? (triage.action === "issue" ? (triage.key ?? "Issue filed") : "Intended") : null;
@@ -608,7 +625,7 @@ function CaseRow({ c, result, expanded, onToggle, suite, triage, onTriage, onUnd
         <Fold open={expanded} ms={260}>
           <div id={region} role="region" aria-label={c.title} className="px-2 pb-4 pt-1">
             <Drilldown c={c} result={result!} suite={suite} />
-            <div className="mt-3 flex flex-wrap items-center gap-2">
+            {onTriage && <div className="mt-3 flex flex-wrap items-center gap-2">
               {triage && !triage.pending ? (
                 <>
                   <span className="text-[12.5px] leading-5 text-muted-foreground">
@@ -628,7 +645,7 @@ function CaseRow({ c, result, expanded, onToggle, suite, triage, onTriage, onUnd
                   </Button>
                 </>
               )}
-            </div>
+            </div>}
           </div>
         </Fold>
       )}

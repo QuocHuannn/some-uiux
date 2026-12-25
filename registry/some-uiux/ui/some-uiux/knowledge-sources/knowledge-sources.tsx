@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Badge } from "@/components/ui/some-uiux/badge";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Sparkline } from "@/components/ui/some-uiux/chart/sparkline";
@@ -9,7 +9,7 @@ import { Progress } from "@/components/ui/some-uiux/progress";
 import { Tooltip } from "@/components/ui/some-uiux/tooltip";
 import { toolIcon } from "@/lib/some-uiux/icons/tool-icons";
 import { Fold } from "@/lib/some-uiux/motion";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, dateText } from "@/lib/some-uiux/utils";
 
 export type KnowledgeStatus = "ready" | "queued" | "indexing" | "failed" | "paused";
 
@@ -43,6 +43,7 @@ export interface KnowledgeSourcesProps {
   onRemove?: (source: KnowledgeSource) => void;
   /** Total chunks per day, oldest first. */
   history?: number[];
+  /** Default the clock, read after mount: server HTML shows the day of the last sync until then. */
   now?: Date | number | string;
   title?: ReactNode;
   className?: string;
@@ -56,8 +57,10 @@ export function compactCount(n: number): string {
   return `${String(k).replace(/\.0$/, "")}k`;
 }
 
-export function syncedAgo(at: number | undefined, now: number): string {
+/** "2 h ago"; without a clock yet the day in UTC, "Dec 8". */
+export function syncedAgo(at: number | undefined, now: number | null): string {
   if (at === undefined) return "Never synced";
+  if (now === null) return dateText(new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }), at);
   const mins = Math.floor((now - at) / 60000);
   if (mins < 1) return "just now";
   if (mins < 60) return `${mins} min ago`;
@@ -67,8 +70,7 @@ export function syncedAgo(at: number | undefined, now: number): string {
   return `${Math.floor(h / 24)} days ago`;
 }
 
-const toMs = (v: Date | number | string | undefined) => (v === undefined ? Date.now() : new Date(v).getTime());
-
+const noSubscribe = () => () => {};
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 const PlusIcon = () => (
   <svg viewBox="0 0 16 16" {...stroke} aria-hidden="true">
@@ -109,8 +111,10 @@ const COLS = "@[44rem]:grid-cols-[minmax(0,1fr)_9.5rem_4.5rem_6.5rem_4.75rem]";
 export function KnowledgeSources({ sources, connectors = [], onUpload, accept, onConnect, onResync, onRetry, onRemove, history, now: nowProp, title = "Knowledge sources", className }: KnowledgeSourcesProps) {
   const titleId = useId();
   const fileRef = useRef<HTMLInputElement>(null);
-  const [fixedNow] = useState(() => toMs(nowProp));
-  const now = nowProp === undefined ? fixedNow : toMs(nowProp);
+  // The server's clock is not the browser's: no clock until after hydration.
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const [clock] = useState(() => Date.now());
+  const now = nowProp !== undefined ? new Date(nowProp).getTime() : hydrated ? clock : null;
   const [announce, setAnnounce] = useState("");
   // Status changes are announced: each new list is compared with the one shown before it.
   const [shown, setShown] = useState(sources);
@@ -223,7 +227,7 @@ export function KnowledgeSources({ sources, connectors = [], onUpload, accept, o
   );
 }
 
-function Row({ s, now, onResync, onRetry, onRemove }: { s: KnowledgeSource; now: number; onResync?: (id: string) => void; onRetry?: (id: string) => void; onRemove?: (s: KnowledgeSource) => void }) {
+function Row({ s, now, onResync, onRetry, onRemove }: { s: KnowledgeSource; now: number | null; onResync?: (id: string) => void; onRetry?: (id: string) => void; onRemove?: (s: KnowledgeSource) => void }) {
   const busy = s.status === "queued" || s.status === "indexing";
   const failed = s.status === "failed";
   const pct = s.progress === undefined ? undefined : Math.round(Math.min(1, Math.max(0, s.progress)) * 100);

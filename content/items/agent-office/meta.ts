@@ -32,6 +32,7 @@ const meta: ItemMeta = {
         { name: "theme", type: "\"auto\" | \"light\" | \"dark\"", default: "\"auto\"", description: "auto follows the page's dark class. Light has a wooden floor; dark uses the kit's card and foreground tokens." },
         { name: "labels", type: "Partial<AgentOfficeLabels>", description: "review, approvalDesk, close, floor and the state words, for other languages." },
         { name: "className", type: "string", description: "On the outer element." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of rooms, agents or events is given. Pass one, and what is missing is left out. Rooms then come from the agents." },
       ],
     },
   ],

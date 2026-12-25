@@ -50,8 +50,8 @@ const meta: ItemMeta = {
         {
           name: "timeZone / locale / hourCycle",
           type: "string / string / \"12\" | \"24\"",
-          default: "viewer's / browser / locale",
-          description: "The zone the times are written in, an IANA id. The label under the list names it and its offset."
+          default: "viewer's / \"en-US\" / locale's",
+          description: "The zone the times are written in, an IANA id. The label under the list names it and its offset. Server HTML shows UTC until the browser reads the viewer's zone."
         },
         {
           name: "showZone / label / empty",

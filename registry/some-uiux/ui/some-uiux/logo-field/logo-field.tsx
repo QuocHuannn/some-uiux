@@ -11,7 +11,7 @@
  */
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { MotionStyle, Odometer, SPRING, isSettled, springEasing, stepSpring, type SpringConfig, type SpringState } from "@/lib/some-uiux/motion";
 import { useInView, useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { Avatar } from "../avatar";
@@ -54,14 +54,21 @@ interface Body {
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
-export function LogoField({
-  brands = SAMPLE_BRANDS,
-  count = 3412,
-  title = "{count} workshops plan their week with us",
-  description = "Pick a mark to see what changed for them.",
-  onOpenStory,
-  className,
-}: LogoFieldProps) {
+export function LogoField(props: LogoFieldProps) {
+  // The sample customers show when neither brands nor a count is given.
+  const data = orSample(props, { brands: SAMPLE_BRANDS, count: 3412 });
+  return <LogoFieldView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function LogoFieldView({ data, sample }: { data: LogoFieldProps; sample: boolean }) {
+  const {
+    brands = NONE,
+    count,
+    title = sample ? "{count} workshops plan their week with us" : data.count === undefined ? "Our customers" : "{count} customers",
+    description = data.brands && !data.brands.some((b) => b.story) ? "" : "Pick a mark to see what changed for them.",
+    onOpenStory,
+    className,
+  } = data;
   const uid = useId();
   const root = useRef<HTMLElement>(null);
   const grid = useRef<HTMLUListElement>(null);
@@ -80,7 +87,7 @@ export function LogoField({
   const [turn, setTurn] = useState<Turn>({ n: 0, dir: 1, walked: false });
   /** Counts openings: each one mounts a fresh panel, so focus moves into it even when reopened mid-close. */
   const [session, setSession] = useState(0);
-  const shownCount = useCountOnView(count, inView);
+  const shownCount = useCountOnView(count ?? 0, inView);
 
   /* ── Field physics ── */
   const bodies = useRef<Body[]>([]);
@@ -305,8 +312,9 @@ export function LogoField({
     setTurn((t) => ({ n: t.n + 1, dir, walked: true }));
   };
 
-  const parts = title.split("{count}");
-  const headingText = parts.join(fmt(count));
+  // Without a number its place in the title closes up.
+  const parts = count === undefined ? [title.replace(/\s*\{count\}/g, "").trim()] : title.split("{count}");
+  const headingText = parts.join(fmt(count ?? 0));
   const shown = open >= 0 ? brands[open] : undefined;
   const fieldHidden = open >= 0 && !closing;
 

@@ -3,7 +3,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { Braces, Calendar, Hash, Link2, MapPin, Pause, Play, Quote, RotateCcw, TriangleAlert, UserRound, Zap } from "lucide-react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { MotionStyle, Odometer, SwapText } from "@/lib/some-uiux/motion";
 import { Button } from "@/components/ui/some-uiux/button";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
@@ -23,16 +23,16 @@ export interface MoeExpert {
 }
 
 export interface MixtureOfExpertsProps {
-  /** Words to route, leading spaces kept. Defaults to an invented release sentence. */
+  /** Words to route, leading spaces kept. Words without scores get made-up ones, always the same for the same text. */
   tokens?: MoeTokenInput[];
-  /** The routed experts, 2 to 12. Default: eight sample specialties. */
+  /** The routed experts, 2 to 12. Left out beside your own scored tokens, they are numbered. */
   experts?: MoeExpert[];
   /** Experts per token, controlled. */
   topK?: 1 | 2;
   /** Experts per token when uncontrolled. Default 2. */
   defaultTopK?: 1 | 2;
   onTopKChange?: (topK: 1 | 2) => void;
-  /** Billions, used by the header figure (shared + topK × perExpert). Invented by default. */
+  /** Billions, used by the header figure (shared + topK × perExpert). Left out beside your own data, the figure is not shown. */
   parameters?: { total: number; shared: number; perExpert: number };
   /** How many tokens each expert may take, relative to a perfectly even split; once full it skips further tokens. Infinity never drops. Default 1. */
   capacityFactor?: number;
@@ -52,7 +52,7 @@ export interface MixtureOfExpertsProps {
   style?: CSSProperties;
 }
 
-const DEFAULT_EXPERTS: MoeExpert[] = [
+const SAMPLE_EXPERTS: MoeExpert[] = [
   { name: "Code", handles: "Identifiers, versions and build words", icon: <Braces /> },
   { name: "Math", handles: "Digits, decimals and quantities", icon: <Hash /> },
   { name: "Places", handles: "Cities, countries and directions", icon: <MapPin /> },
@@ -63,7 +63,7 @@ const DEFAULT_EXPERTS: MoeExpert[] = [
   { name: "Marks", handles: "Punctuation and separators", icon: <Quote /> },
 ];
 
-const DEFAULT_TOKENS: MoeTokenInput[] = [
+const SAMPLE_TOKENS: MoeTokenInput[] = [
   { text: "Before", scores: [2, 3, 4, 2, 50, 6, 30, 3] },
   { text: " 22", scores: [3, 40, 1, 1, 48, 2, 2, 3] },
   { text: ":40", scores: [3, 18, 1, 1, 46, 2, 1, 28] },
@@ -80,7 +80,7 @@ const DEFAULT_TOKENS: MoeTokenInput[] = [
   { text: "?", scores: [3, 2, 1, 1, 2, 3, 26, 62] },
 ];
 
-const DEFAULT_PARAMS = { total: 480, shared: 6, perExpert: 14 };
+const SAMPLE_PARAMETERS = { total: 480, shared: 6, perExpert: 14 };
 
 /* Phases of one token, in ms at speed 1. Reduced motion lands each token in place on a slower cadence. */
 const PHASES = ["in", "toRouter", "score", "toExperts", "light", "merge", "hold"] as const;
@@ -108,25 +108,39 @@ const f = (n: number) => n.toFixed(1);
 const show = (text: string) => (text.trim() === "" ? "␣" : text.trim());
 const quoted = (text: string) => `“${show(text)}”`;
 
-export function MixtureOfExperts({
-  tokens = DEFAULT_TOKENS,
-  experts = DEFAULT_EXPERTS,
-  topK,
-  defaultTopK = 2,
-  onTopKChange,
-  parameters = DEFAULT_PARAMS,
-  capacityFactor = 1,
-  speed = 1,
-  paused: pausedProp,
-  defaultPaused = false,
-  onPausedChange,
-  loop = true,
-  onRoute,
-  label = "Mixture of experts routing",
-  className,
-  style,
-}: MixtureOfExpertsProps) {
+export function MixtureOfExperts(props: MixtureOfExpertsProps) {
+  // The sample sentence plays when no data is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { tokens: SAMPLE_TOKENS, experts: SAMPLE_EXPERTS, parameters: SAMPLE_PARAMETERS });
+  return <MixtureOfExpertsView key={data === props ? "data" : "sample"} data={data} />;
+}
+
+function MixtureOfExpertsView({ data }: { data: MixtureOfExpertsProps }) {
+  const {
+    tokens: words = NONE,
+    experts: named,
+    topK,
+    defaultTopK = 2,
+    onTopKChange,
+    parameters,
+    capacityFactor = 1,
+    speed = 1,
+    paused: pausedProp,
+    defaultPaused = false,
+    onPausedChange,
+    loop = true,
+    onRoute,
+    label = "Mixture of experts routing",
+    className,
+    style,
+  } = data;
+  // Without experts, one for each score a word has, by number.
+  const experts = useMemo(
+    () => named ?? Array.from({ length: Math.max(0, ...words.map((w) => w.scores?.length ?? 0)) }, (_, e): MoeExpert => ({ name: `Expert ${e + 1}`, icon: <span className="text-[11px] font-semibold">{e + 1}</span> })),
+    [named, words],
+  );
   const E = experts.length;
+  // No experts, nothing to route to.
+  const tokens = E ? words : NONE;
   const T = tokens.length;
   const [innerK, setInnerK] = useState<1 | 2>(defaultTopK);
   const k = topK ?? innerK;
@@ -158,7 +172,9 @@ export function MixtureOfExperts({
   const ended = i >= T;
   const elapsed = useRef(0);
   const [finished, setFinished] = useState(false); // the summary has run its course (no loop)
-  const [inspect, setInspect] = useState<{ kind: "token" | "expert"; index: number; pinned: boolean } | null>(null);
+  const [looking, setInspect] = useState<{ kind: "token" | "expert"; index: number; pinned: boolean } | null>(null);
+  // What it points at can go when the tokens or experts change.
+  const inspect = looking && looking.index < (looking.kind === "token" ? T : E) ? looking : null;
   const [tokenFocus, setTokenFocus] = useState(0);
   const [tileFocus, setTileFocus] = useState(0);
   const [announce, setAnnounce] = useState("");
@@ -236,7 +252,8 @@ export function MixtureOfExperts({
 
   // Connector paths: 0 input → router, 1..E router bar → tile, E+1..2E tile → merge → output.
   const d = useMemo(() => {
-    if (!geo) return [] as string[];
+    // Measured for another number of experts: drawn once the new tiles are measured.
+    if (!geo || geo.bars.length !== E) return [] as string[];
     const out: string[] = [`M ${f(geo.input.x)} ${f(geo.input.y)} L ${f(geo.routerIn.x)} ${f(geo.routerIn.y)}`];
     for (let e = 0; e < E; e++) out.push(`M ${f(geo.bars[e]!.x)} ${f(geo.bars[e]!.y)} L ${f(geo.tilesIn[e]!.x)} ${f(geo.tilesIn[e]!.y)}`);
     for (let e = 0; e < E; e++) {
@@ -255,7 +272,7 @@ export function MixtureOfExperts({
   const loadsNow = ended ? plan.loads : pos.p >= at("light") ? (plan.routes[i]?.loads ?? plan.loads) : i > 0 ? plan.routes[i - 1]!.loads : new Array<number>(E).fill(0);
   const routed = ended ? T : pos.p >= at("light") ? i + 1 : i;
   const balance = balanceOf(loadsNow);
-  const active = parameters.shared + k * parameters.perExpert;
+  const active = parameters && parameters.shared + k * parameters.perExpert;
 
   const placeDots = (pi: number, progress: number) => {
     // Dots: 0 the input packet, 1-2 packets to the chosen experts, 3-4 packets from them to the output.
@@ -366,7 +383,7 @@ export function MixtureOfExperts({
     onTopKChange?.(next);
     setInspect(null);
     elapsed.current = 0;
-    say(`Top ${next}: ${parameters.shared + next * parameters.perExpert}B of ${parameters.total}B parameters active per token. Starting over.`);
+    say(`Top ${next}${parameters ? `: ${parameters.shared + next * parameters.perExpert}B of ${parameters.total}B parameters active per token` : ""}. Starting over.`);
   };
 
   const pin = (kind: "token" | "expert", index: number) => {
@@ -409,7 +426,7 @@ export function MixtureOfExperts({
   const header = (
     <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3">
       <SegmentedControl className="col-start-1 row-start-1 justify-self-start" aria-label="Experts per token" size="sm" value={String(k)} onValueChange={changeK} options={[{ value: "1", label: "1 expert" }, { value: "2", label: "2 experts" }]} />
-      <span className="col-span-full col-start-1 row-start-2 flex items-baseline gap-1.5 text-[13px] text-muted-foreground @min-[520px]:col-span-1 @min-[520px]:col-start-2 @min-[520px]:row-start-1">
+      {parameters && active !== undefined && <span className="col-span-full col-start-1 row-start-2 flex items-baseline gap-1.5 text-[13px] text-muted-foreground @min-[520px]:col-span-1 @min-[520px]:col-start-2 @min-[520px]:row-start-1">
         Per token
         <span aria-hidden="true" className="inline-flex font-semibold text-foreground">
           <Odometer value={active} />B
@@ -418,7 +435,7 @@ export function MixtureOfExperts({
         <span className="sr-only">
           {active}B of {parameters.total}B parameters active per token
         </span>
-      </span>
+      </span>}
       <Tooltip content={playLabel} className="col-start-3 row-start-1">
         <Button variant="secondary" size="sm" className="[&_svg]:size-3.5" aria-label={playLabel} icon={finished || (ended && reduced) ? <RotateCcw /> : paused ? <Play /> : <Pause />} onClick={togglePlay} disabled={T === 0} />
       </Tooltip>
@@ -544,7 +561,7 @@ export function MixtureOfExperts({
       );
     }
     if (!route || viewP < at("light")) {
-      return <p className="text-[13px] text-muted-foreground">{!route ? "No tokens to route." : ended ? "" : `Scoring ${quoted(route.token)} against ${E} experts…`}</p>;
+      return <p className="text-[13px] text-muted-foreground">{!route ? (words.length ? "No experts to route to." : "No tokens to route.") : ended ? "" : `Scoring ${quoted(route.token)} against ${E} experts…`}</p>;
     }
     const kept = route.experts.filter((e) => !route.dropped.includes(e));
     return (
@@ -595,7 +612,7 @@ export function MixtureOfExperts({
       </style>
       {header}
 
-      <div ref={stage} className={cn("relative mt-5", wide ? "grid grid-cols-[96px_minmax(0,1fr)_minmax(0,1.15fr)_28px_96px] items-center gap-x-5" : "flex flex-col")}>
+      {E > 0 && <div ref={stage} className={cn("relative mt-5", wide ? "grid grid-cols-[96px_minmax(0,1fr)_minmax(0,1.15fr)_28px_96px] items-center gap-x-5" : "flex flex-col")}>
         <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible">
           {lines}
           {[0, 1, 2, 3, 4].map((s) => (
@@ -630,7 +647,7 @@ export function MixtureOfExperts({
           <span className={cn("text-[12px] text-muted-foreground", !wide && "absolute left-0")}>Output</span>
           {tokenChip(route, viewP >= at("hold"), outEl, true)}
         </div>
-      </div>
+      </div>}
 
       {/* Sequence */}
       <div className="mt-5 border-t border-border pt-4">
@@ -675,7 +692,7 @@ export function MixtureOfExperts({
       </div>
 
       {/* Load evenness */}
-      <div className="mt-4">
+      {E > 0 && <div className="mt-4">
         <div className="flex items-baseline justify-between gap-2 text-[13px]">
           <span className="text-muted-foreground">Load evenness</span>
           <span className="font-semibold tabular-nums">
@@ -692,7 +709,7 @@ export function MixtureOfExperts({
             <span key={e} className={cn("h-full transition-[flex-grow] duration-(--su-dur-slow) ease-(--su-ease-out)", l >= plan.capacity ? "bg-amber-600 dark:bg-amber-400" : "bg-[color-mix(in_oklab,var(--foreground)_32%,transparent)]")} style={{ flexGrow: l, flexBasis: 0 }} />
           ))}
         </div>
-      </div>
+      </div>}
 
       <p className="sr-only" role="status" aria-live="polite">
         {announce}

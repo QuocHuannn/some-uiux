@@ -1,6 +1,8 @@
 /** @registry part-of="stay-calendar" */
 /* The rules of the calendar, without React. Days are "YYYY-MM-DD". A stay runs from the day of arrival to the day of leaving; its last night is the one before. */
 
+import { dateText } from "@/lib/some-uiux/utils";
+
 export interface StayRoom {
   id: string;
   name: string;
@@ -30,7 +32,7 @@ const utc = (day: string) => Date.parse(`${day}T00:00:00Z`);
 export const addDays = (day: string, n: number) => new Date(utc(day) + n * 86400000).toISOString().slice(0, 10);
 export const nightsBetween = (from: string, to: string) => Math.round((utc(to) - utc(from)) / 86400000);
 export const isWeekend = (day: string) => [5, 6].includes(new Date(utc(day)).getUTCDay());
-export const dayText = (day: string, locale: string, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }).format(utc(day));
+export const dayText = (day: string, locale: string, opts: Intl.DateTimeFormatOptions) => dateText(new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }), utc(day));
 /** The day it is now in a time zone, or on this device. */
 export function dayIn(timeZone: string | undefined, now: Date): string {
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now).map((p) => [p.type, p.value]));

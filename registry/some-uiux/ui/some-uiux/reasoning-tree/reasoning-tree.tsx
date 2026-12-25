@@ -3,7 +3,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { Check, CircleCheck, CircleDot, Pause, Play, RotateCcw, StepForward } from "lucide-react";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, NONE, orSample } from "@/lib/some-uiux/utils";
 import { MotionStyle, Odometer, SwapText } from "@/lib/some-uiux/motion";
 import { Button } from "@/components/ui/some-uiux/button";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
@@ -124,24 +124,31 @@ function outlineOrder(plan: SearchPlan): string[] {
   return out;
 }
 
-export function ReasoningTree({
-  question = SAMPLE_QUESTION,
-  questionDetail,
-  thoughts = SAMPLE,
-  beamWidth: beamProp,
-  defaultBeamWidth = 2,
-  onBeamWidthChange,
-  seed = 7,
-  autoPlay = true,
-  loop = false,
-  speed = 1,
-  controls = true,
-  model = { name: "Lumen 4 Pro" },
-  title = "Branch search",
-  onAnswer,
-  className,
-  style,
-}: ReasoningTreeProps) {
+export function ReasoningTree(props: ReasoningTreeProps) {
+  // The sample search plays when no data is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { question: SAMPLE_QUESTION, questionDetail: undefined, thoughts: SAMPLE });
+  return <Tree key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function Tree({ data, sample }: { data: ReasoningTreeProps; sample: boolean }) {
+  const {
+    question = "The question",
+    questionDetail,
+    thoughts = NONE,
+    beamWidth: beamProp,
+    defaultBeamWidth = 2,
+    onBeamWidthChange,
+    seed = 7,
+    autoPlay = true,
+    loop = false,
+    speed = 1,
+    controls = true,
+    model = !sample ? null : { name: "Lumen 4 Pro" },
+    title = "Branch search",
+    onAnswer,
+    className,
+    style,
+  } = data;
   const [innerBeam, setInnerBeam] = useState(defaultBeamWidth);
   const beam = Math.max(1, Math.min(3, beamProp ?? innerBeam));
   const plan = useMemo(() => beamSearch(thoughts, beam, seed), [thoughts, beam, seed]);
@@ -201,10 +208,11 @@ export function ReasoningTree({
     io.observe(el);
     return () => io.disconnect();
   }, [seen]);
-  if (seen && !autoStarted) {
+  // It waits for something to play: the thoughts can come after mount.
+  if (seen && !autoStarted && total > 0) {
     setAutoStarted(true);
     // Only when the reader has not taken over yet (paused, stepped or restarted).
-    if (autoPlay && !reduced && total > 0 && !userPaused && step === 0 && !playing) setPlaying(true);
+    if (autoPlay && !reduced && !userPaused && step === 0 && !playing) setPlaying(true);
   }
 
   const describeStep = (i: number): string => {

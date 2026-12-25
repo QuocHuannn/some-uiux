@@ -160,7 +160,7 @@ function Payload({ run, timeOf }: { run: Run; timeOf: (ms: number) => string }) 
           </button>
         )}
       </div>
-      <pre tabIndex={0} aria-label={`${run.last.name} payload`} className={cn("m-0 max-h-64 overflow-auto px-3 py-2 font-mono text-[12px] leading-[1.6] whitespace-pre-wrap break-words text-foreground", focusRing, "focus-visible:-outline-offset-2")}>
+      <pre dir="ltr" tabIndex={0} aria-label={`${run.last.name} payload`} className={cn("m-0 max-h-64 overflow-auto px-3 py-2 font-mono text-[12px] leading-[1.6] whitespace-pre-wrap break-words text-foreground", focusRing, "focus-visible:-outline-offset-2")}>
         {data === undefined ? <span className="text-muted-foreground">No payload</span> : <Json value={data} />}
       </pre>
     </div>

@@ -2,7 +2,7 @@
 /** @registry name="observability-trace" type="ui" title="Observability Trace" description="How to read a distributed trace: a playhead sweeps the waterfall as spans start and grow, a service map below carries the request from service to service, then the slow span, the failed call and the critical path are pointed out one step at a time." */
 
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, NONE, orSample } from "@/lib/some-uiux/utils";
 import { cubic, type Pt } from "@/components/ui/some-uiux/illustrations/illust-utils";
 import { useStory } from "@/components/ui/some-uiux/illustration-story/use-story";
 import { StepScrubber, type ScrubberStep } from "@/components/ui/some-uiux/illustration-story/step-scrubber";
@@ -96,21 +96,30 @@ function mapLayout(rows: readonly TraceRow[]): MapLayout {
   return { services, at, depths: count.length, rows: Math.max(1, ...count), edges };
 }
 
-export function ObservabilityTrace({
-  spans = DEFAULT_SPANS,
-  services: names = DEFAULT_SERVICES,
-  slow: slowIn,
-  title: titleIn,
-  hideMap = false,
-  speed = 1,
-  paused = false,
-  autoPlay = true,
-  loop = true,
-  controls = true,
-  label,
-  className,
-  style,
-}: ObservabilityTraceProps) {
+const NO_NAMES: Record<string, string> = {};
+
+export function ObservabilityTrace(props: ObservabilityTraceProps) {
+  // The sample request shows when no trace is given.
+  const data = orSample(props, { spans: DEFAULT_SPANS, services: DEFAULT_SERVICES });
+  return <ObservabilityTraceView key={data === props ? "data" : "sample"} data={data} />;
+}
+
+function ObservabilityTraceView({ data }: { data: ObservabilityTraceProps }) {
+  const {
+    spans = NONE,
+    services: names = NO_NAMES,
+    slow: slowIn,
+    title: titleIn,
+    hideMap = false,
+    speed = 1,
+    paused = false,
+    autoPlay = true,
+    loop = true,
+    controls = true,
+    label,
+    className,
+    style,
+  } = data;
   const rows = useMemo(() => traceRows(spans), [spans]);
   const root = rows[0];
   const total = root?.end ?? 0;

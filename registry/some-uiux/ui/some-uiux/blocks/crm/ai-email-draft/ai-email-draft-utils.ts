@@ -1,5 +1,7 @@
 /* Pure helpers for AiEmailDraft (no React), exported for tests. */
 
+import { dateText } from "@/lib/some-uiux/utils";
+
 export type EmailTone = "warm" | "direct" | "formal";
 export type EmailLength = "short" | "medium" | "long";
 
@@ -112,5 +114,5 @@ export function emailPreview(subject: string, body: string): string {
 export function messageTime(at: string): string {
   const t = Date.parse(at);
   if (Number.isNaN(t) || !/\d{4}-\d{2}-\d{2}/.test(at)) return at;
-  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(t);
+  return dateText(new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "UTC" }), t);
 }

@@ -210,6 +210,21 @@ function roomyPad(pad: Required<MapPadding>, width: number, height: number): Req
   return out;
 }
 
+/** The start view of points and routes: all of them, or closer in on a single place. Null with none. */
+function startView(points: MapPoint[], routes: MapRoute[]): { bounds: LngLatBoundsLike; maxZoom: number } | null {
+  const all = [...points.map((p) => [p.lng, p.lat] as [number, number]), ...routes.flatMap((r) => r.coords)];
+  if (!all.length) return null;
+  const lngs = all.map((c) => c[0]);
+  const lats = all.map((c) => c[1]);
+  return {
+    bounds: [
+      [Math.min(...lngs), Math.min(...lats)],
+      [Math.max(...lngs), Math.max(...lats)],
+    ],
+    maxZoom: all.length > 1 ? 15 : 12,
+  };
+}
+
 /** Screen offsets that push overlapping markers apart (a few px at low zoom), so every pin keeps its own hit area. Boxes: [x, y, w, h] centred. */
 function spreadBoxes(boxes: [number, number, number, number][]): [number, number][] {
   const off = boxes.map((): [number, number] => [0, 0]);
@@ -328,6 +343,8 @@ export function MapView({
   const libRef = useRef<MapLibre | null>(null);
   const markersRef = useRef(new Map<string, Marker>());
   const popupRef = useRef<Popup | null>(null);
+  /** The map started on the whole world, for want of a point, and nobody moved it yet. */
+  const unframed = useRef(false);
   const [near, setNear] = useState(false);
   const [state, setState] = useState<"idle" | "ready" | "nowebgl">("idle");
   const [els, setEls] = useState<Record<string, HTMLElement>>({});
@@ -384,16 +401,9 @@ export function MapView({
       const opts: ConstructorParameters<MapLibre["Map"]>[0] = { container: box, cooperativeGestures: o.cooperativeGestures, attributionControl: { compact: false } };
       if (o.center) Object.assign(opts, { center: o.center, zoom: o.zoom });
       else {
-        const all = [...o.points.map((p) => [p.lng, p.lat] as [number, number]), ...o.routes.flatMap((r) => r.coords)];
-        if (all.length > 1) {
-          const lngs = all.map((c) => c[0]);
-          const lats = all.map((c) => c[1]);
-          const bounds: LngLatBoundsLike = [
-            [Math.min(...lngs), Math.min(...lats)],
-            [Math.max(...lngs), Math.max(...lats)],
-          ];
-          Object.assign(opts, { bounds, fitBoundsOptions: { padding: roomyPad(o.pad, box.clientWidth, box.clientHeight), maxZoom: 15 } });
-        } else if (all.length === 1) Object.assign(opts, { center: all[0], zoom: 12 });
+        const view = startView(o.points, o.routes);
+        unframed.current = !view;
+        if (view) Object.assign(opts, { bounds: view.bounds, fitBoundsOptions: { padding: roomyPad(o.pad, box.clientWidth, box.clientHeight), maxZoom: view.maxZoom } });
         else Object.assign(opts, { center: [0, 20], zoom: o.zoom });
       }
       map = new ml.Map(opts);
@@ -409,6 +419,9 @@ export function MapView({
       map.on("rotate", () => setBearing(map!.getBearing()));
       map.on("style.load", () => setStyleTick((t) => t + 1));
       map.on("click", () => selectRef.current?.(null));
+      map.on("movestart", (e) => {
+        if (e.originalEvent) unframed.current = false;
+      });
       // One popup for the map's life; React renders the picked point into its element.
       const el = document.createElement("div");
       popupRef.current = new ml.Popup({ closeButton: false, closeOnClick: false, offset: 18, maxWidth: "280px", className: "su-mv-popup", focusAfterOpen: false }).setDOMContent(el);
@@ -545,11 +558,29 @@ export function MapView({
     };
   }, [state, routes, styleTick, dark]);
 
+  const zoomBy = (d: 1 | -1) => {
+    unframed.current = false;
+    if (d > 0) mapRef.current?.zoomIn();
+    else mapRef.current?.zoomOut();
+  };
+
   // Selection: camera and popup.
   const point = points.find((p) => p.id === selected) ?? null;
   const framed = fit && points.filter((p) => fit.includes(p.id));
   // Order does not matter, so a list that is only sorted another way leaves the camera alone.
   const frame = framed && framed.map((p) => `${p.id} ${p.lat} ${p.lng}`).sort().join("\n");
+  // A map that started with nothing to show frames the points and routes that come later as it would have at the start.
+  const placed = points.length + routes.length > 0;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (state !== "ready" || !map || !placed || !unframed.current) return;
+    unframed.current = false;
+    const view = startView(points, routes);
+    if (!view || fit || point) return;
+    const host = map.getContainer();
+    map.fitBounds(view.bounds, { padding: roomyPad(pad, host.clientWidth, host.clientHeight), maxZoom: view.maxZoom, duration: 0 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the first ones come
+  }, [state, placed]);
   const lastFrame = useRef<string | undefined>(undefined);
   useEffect(() => {
     const map = mapRef.current;
@@ -634,12 +665,12 @@ export function MapView({
         <div className="absolute top-3 right-3 z-[2] flex flex-col overflow-hidden rounded-[10px] border bg-background/90 shadow-sm backdrop-blur-sm [&>*+*]:border-t">
           {show.zoom && (
             <>
-              <CtrlButton label="Zoom in" onClick={() => mapRef.current?.zoomIn()}>
+              <CtrlButton label="Zoom in" onClick={() => zoomBy(1)}>
                 <svg {...glyph}>
                   <path d="M8 3.5v9M3.5 8h9" />
                 </svg>
               </CtrlButton>
-              <CtrlButton label="Zoom out" onClick={() => mapRef.current?.zoomOut()}>
+              <CtrlButton label="Zoom out" onClick={() => zoomBy(-1)}>
                 <svg {...glyph}>
                   <path d="M3.5 8h9" />
                 </svg>

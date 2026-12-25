@@ -13,7 +13,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { ArrowUp, Check, CircleAlert, CircleCheck, CircleDashed, Lock, Square } from "lucide-react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { MotionStyle, SwapText } from "@/lib/some-uiux/motion";
 import { Button } from "@/components/ui/some-uiux/button";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
@@ -41,7 +41,7 @@ import {
 export type { WizardAnswer, WizardConfig, WizardGuardrail, WizardModel, WizardOption, WizardSource } from "./ai-setup-wizard-data";
 
 export interface AiSetupWizardProps {
-  /** The feature being switched on. Default "Copperline Assist". */
+  /** The feature being switched on. */
   featureName?: string;
   /** One muted line under the title. */
   audience?: string;
@@ -59,7 +59,7 @@ export interface AiSetupWizardProps {
   defaultTone?: string;
   /** Connects and syncs one source. Call report(0..1) as it goes; reject to show the message with Retry. Simulated when omitted. */
   onConnect?: (source: WizardSource, sync: { report: (progress: number) => void; signal: AbortSignal }) => Promise<void>;
-  /** Answers a test question with the unsaved config. The signal aborts on Stop. Simulated when omitted. */
+  /** Answers a test question with the unsaved config. The signal aborts on Stop. Without it only the sample can be tried; yours shows its setup there instead. */
   onAsk?: (question: string, context: { config: WizardConfig; signal: AbortSignal }) => Promise<WizardAnswer>;
   /** Turns the feature on. Reject to show the message with Try again. Simulated when omitted. */
   onGoLive?: (config: WizardConfig, context: { signal: AbortSignal }) => Promise<void>;
@@ -67,7 +67,7 @@ export interface AiSetupWizardProps {
   onStepChange?: (step: number) => void;
   /** Called when a sync finishes or is removed, or a setting changes. */
   onConfigChange?: (config: WizardConfig) => void;
-  /** Plays the whole flow and loops while on screen, until the first press or key inside. Default true when no handler is passed; off with reduced motion. */
+  /** Plays the whole flow and loops while on screen, until the first press or key inside. Default true for the sample when no handler is passed; off with reduced motion. */
   autoPlay?: boolean;
   className?: string;
 }
@@ -134,25 +134,32 @@ const SCRIPT: ScriptStep[] = [
   { wait: 3400, until: "live", run: "reset" },
 ];
 
-export function AiSetupWizard({
-  featureName = "Copperline Assist",
-  audience = "Copperline help desk · 22 agents",
-  logo,
-  sources = SAMPLE_SOURCES,
-  models = SAMPLE_MODELS,
-  tones = SAMPLE_TONES,
-  guardrails = SAMPLE_GUARDRAILS,
-  suggestions = SAMPLE_QUESTIONS,
-  defaultModelId,
-  defaultTone,
-  onConnect,
-  onAsk,
-  onGoLive,
-  onStepChange,
-  onConfigChange,
-  autoPlay = !onConnect && !onAsk && !onGoLive,
-  className,
-}: AiSetupWizardProps) {
+export function AiSetupWizard(props: AiSetupWizardProps) {
+  // The sample company sets up its assistant when no data is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { featureName: "Copperline Assist", audience: "Copperline help desk · 22 agents", sources: SAMPLE_SOURCES, models: SAMPLE_MODELS, tones: SAMPLE_TONES, guardrails: SAMPLE_GUARDRAILS, suggestions: SAMPLE_QUESTIONS });
+  return <AiSetupWizardView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function AiSetupWizardView({ data, sample }: { data: AiSetupWizardProps; sample: boolean }) {
+  const {
+    featureName = "your assistant",
+    audience,
+    logo,
+    sources = NONE,
+    models = NONE,
+    tones = NONE,
+    guardrails = NONE,
+    suggestions = NONE,
+    defaultModelId,
+    defaultTone,
+    onConnect,
+    onAsk,
+    onGoLive,
+    onStepChange,
+    onConfigChange,
+    autoPlay = sample && !onConnect && !onAsk && !onGoLive,
+    className,
+  } = data;
   const uid = useId();
   const root = useRef<HTMLElement>(null);
   const inView = useInView(root, "0px");
@@ -163,10 +170,14 @@ export function AiSetupWizard({
   const [srcState, setSrcState] = useState<Record<string, SourceState>>({});
   const [step, setStep] = useState(0);
   const [reached, setReached] = useState(0);
-  const [modelId, setModelId] = useState(defaultModelId ?? models[0]?.id ?? "");
+  // Nothing picked yet means the first choice, also when the choices come after mount.
+  const [pickedModel, setModelId] = useState(defaultModelId);
+  const modelId = pickedModel ?? models[0]?.id ?? "";
   const questionRef = useRef<HTMLInputElement>(null);
-  const [tone, setTone] = useState(defaultTone ?? tones[0]?.value ?? "");
-  const [guards, setGuards] = useState<Record<string, boolean>>(initialGuards);
+  const [pickedTone, setTone] = useState(defaultTone);
+  const tone = pickedTone ?? tones[0]?.value ?? "";
+  const [flipped, setGuards] = useState<Record<string, boolean>>({});
+  const guards = { ...initialGuards(), ...flipped };
   const [test, setTest] = useState<Test | null>(null);
   const [question, setQuestion] = useState("");
   const [isLive, setIsLive] = useState(false);
@@ -363,9 +374,9 @@ export function AiSetupWizard({
     setSrcState({});
     setStep(0);
     setReached(0);
-    setModelId(defaultModelId ?? models[0]?.id ?? "");
-    setTone(defaultTone ?? tones[0]?.value ?? "");
-    setGuards(initialGuards());
+    setModelId(defaultModelId);
+    setTone(defaultTone);
+    setGuards({});
     setTest(null);
     setQuestion("");
     setIsLive(false);
@@ -383,7 +394,9 @@ export function AiSetupWizard({
     else if (step === 2) goLive();
     else go(0);
   };
-  const blocked = step === 0 && !synced.length;
+  // Test answers come from onAsk, or from the script of the sample.
+  const canTest = sample || !!onAsk;
+  const blocked = step === 0 && !!data.sources && !synced.length;
   const primaryLabel = step === 3 ? "Edit setup" : step === 2 ? (going.kind === "error" ? "Try again" : isLive ? "Save changes" : "Turn on") : "Next";
 
   /* ── Sample autoplay ── */
@@ -397,7 +410,7 @@ export function AiSetupWizard({
     setTouched(true);
   };
   const script = useRef({ step: 0, elapsed: 0 });
-  const flipGuard = (id: string) => setGuards((g) => ({ ...g, [id]: !g[id] }));
+  const flipGuard = (id: string) => setGuards((g) => ({ ...g, [id]: !guards[id] }));
   const pickModel = (id: string) => setModelId(id);
   const pickTone = (value: string) => setTone(value);
   const acts = useRef({ connect, go, goLive, ask, resetAll, pickModel, pickTone, flipGuard, sources, models, tones, shownGuards, suggestions, synced: false, answered: false, live: false });
@@ -467,14 +480,27 @@ export function AiSetupWizard({
           ? { key: `sync-${busy.length}`, node: `Syncing ${busy.length} ${busy.length === 1 ? "source" : "sources"}` }
           : synced.length
             ? { key: `ready-${synced.length}`, node: `${synced.length} of ${sources.length} sources ready` }
-            : { key: "none", node: "Answers need at least one source" }
+            : { key: "none", node: data.sources ? "Answers need at least one source" : "No sources to connect" }
         : step === 1
-          ? { key: `cfg-${modelId}-${tone}-${guardsOn.length}`, node: `${model?.name ?? ""} in a ${toneLabel.toLowerCase()} tone, ${guardsOn.length} of ${shownGuards.length} rules on` }
+          ? { key: `cfg-${modelId}-${tone}-${guardsOn.length}`, node: [[model?.name, toneLabel && `${model ? "in a" : "A"} ${toneLabel.toLowerCase()} tone`].filter(Boolean).join(" "), shownGuards.length > 0 && `${guardsOn.length} of ${shownGuards.length} rules on`].filter(Boolean).join(", ") }
           : step === 2
             ? test?.phase === "done" && test.ms !== undefined
-              ? { key: `ms-${test.id}`, node: `${model?.name} replied in ${(test.ms / 1000).toFixed(1)}s` }
-              : { key: "try", node: "Try a question before turning it on" }
+              ? { key: `ms-${test.id}`, node: `${model?.name ?? "It"} replied in ${(test.ms / 1000).toFixed(1)}s` }
+              : { key: "try", node: canTest ? "Try a question before turning it on" : "Check the setup, then turn it on" }
             : { key: "live", node: "On for the whole team" };
+
+  const recap = (className: string) => (
+    <dl className={cn("grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-[10px] p-3 text-left text-[12.5px] shadow-[inset_0_0_0_1px_var(--border)]", className)}>
+      <dt className="text-muted-foreground">Knowledge</dt>
+      <dd className="truncate">{synced.length ? synced.map((s) => s.name).join(", ") : "None"}</dd>
+      {model && <dt className="text-muted-foreground">Model</dt>}
+      {model && <dd className="truncate">{model.name}</dd>}
+      {toneLabel && <dt className="text-muted-foreground">Tone</dt>}
+      {toneLabel && <dd className="truncate">{toneLabel}</dd>}
+      <dt className="text-muted-foreground">Rules</dt>
+      <dd>{guardsOn.length ? guardsOn.map((g) => g.label).join("; ") : "None"}</dd>
+    </dl>
+  );
 
   return (
     <section
@@ -493,7 +519,7 @@ export function AiSetupWizard({
     >
       <MotionStyle />
       <header className="flex items-start gap-3 px-4 pt-4 @min-[480px]:px-6 @min-[480px]:pt-5">
-        {logo !== null && (
+        {logo !== null && (logo || sample) && (
           <span aria-hidden="true" className="mt-0.5 flex size-6 shrink-0 items-center justify-center text-foreground [&_svg]:size-6">
             {logo ?? <CopperlineMark />}
           </span>
@@ -548,13 +574,14 @@ export function AiSetupWizard({
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)] overflow-hidden">
         {/* Step 1: knowledge */}
         <Pane index={0} step={step}>
-          <div className="flex items-center justify-between text-[12.5px] text-muted-foreground">
+          {sources.length === 0 && <p className="rounded-[10px] px-3 py-6 text-center text-[13px] text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)]">No sources yet.</p>}
+          {sources.length > 0 && <div className="flex items-center justify-between text-[12.5px] text-muted-foreground">
             <span>Sources</span>
             <span className="tabular-nums">
               {synced.length} of {sources.length} ready
             </span>
-          </div>
-          <ul className="mt-2 divide-y divide-border overflow-hidden rounded-[10px] shadow-[inset_0_0_0_1px_var(--border)]">
+          </div>}
+          {sources.length > 0 && <ul className="mt-2 divide-y divide-border overflow-hidden rounded-[10px] shadow-[inset_0_0_0_1px_var(--border)]">
             {sources.map((s) => {
               const st = stateOf(s.id);
               const progress = st.kind === "syncing" ? st.progress : st.kind === "synced" ? 1 : 0;
@@ -601,7 +628,7 @@ export function AiSetupWizard({
                 </li>
               );
             })}
-          </ul>
+          </ul>}
           <p className="mt-2.5 flex items-center gap-1.5 text-[12px] text-muted-foreground">
             <Lock aria-hidden="true" className="size-3 shrink-0" />
             Read-only access. Agents only see answers from what they could open themselves.
@@ -610,10 +637,11 @@ export function AiSetupWizard({
 
         {/* Step 2: behavior */}
         <Pane index={1} step={step}>
-          <p id={`${uid}-model`} className="text-[12.5px] text-muted-foreground">
+          {!shownModels.length && !tones.length && !shownGuards.length && <p className="rounded-[10px] px-3 py-6 text-center text-[13px] text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)]">Nothing to choose here.</p>}
+          {shownModels.length > 0 && <p id={`${uid}-model`} className="mb-2 text-[12.5px] text-muted-foreground">
             Model
-          </p>
-          <div role="radiogroup" aria-labelledby={`${uid}-model`} className="mt-2 grid grid-cols-3 gap-2">
+          </p>}
+          {shownModels.length > 0 && <div role="radiogroup" aria-labelledby={`${uid}-model`} className="mb-3 grid grid-cols-3 gap-2">
             {shownModels.map((m, i) => {
               const checked = m.id === model?.id;
               return (
@@ -648,24 +676,25 @@ export function AiSetupWizard({
                 </button>
               );
             })}
-          </div>
-          <div className="mt-3 divide-y divide-border rounded-[10px] shadow-[inset_0_0_0_1px_var(--border)]">
-            <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 px-3 py-1.5">
+          </div>}
+          {(tones.length > 0 || shownGuards.length > 0) && <div className="divide-y divide-border rounded-[10px] shadow-[inset_0_0_0_1px_var(--border)]">
+            {tones.length > 0 && <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 px-3 py-1.5">
               <span className="text-[13.5px]">Tone</span>
               <SegmentedControl aria-label="Tone" size="sm" value={tone} onValueChange={setTone} options={tones} />
-            </div>
+            </div>}
             {shownGuards.map((g) => (
               <label key={g.id} className="flex min-h-11 cursor-pointer items-center justify-between gap-3 px-3 py-1.5">
                 <span className="min-w-0 text-[13.5px]">{g.label}</span>
                 <Switch aria-label={g.label} checked={!!guards[g.id]} onCheckedChange={(on) => setGuards((prev) => ({ ...prev, [g.id]: on }))} />
               </label>
             ))}
-          </div>
+          </div>}
         </Pane>
 
         {/* Step 3: test */}
         <Pane index={2} step={step}>
-          <form onSubmit={submitTest} className="flex h-11 items-center gap-2 rounded-[10px] pl-3 pr-1.5 shadow-[inset_0_0_0_1px_var(--border)] focus-within:shadow-[inset_0_0_0_1px_var(--ring)]">
+          {!canTest && recap("w-full")}
+          {canTest && <form onSubmit={submitTest} className="flex h-11 items-center gap-2 rounded-[10px] pl-3 pr-1.5 shadow-[inset_0_0_0_1px_var(--border)] focus-within:shadow-[inset_0_0_0_1px_var(--ring)]">
             <input
               ref={questionRef}
               aria-label="Question to try"
@@ -675,11 +704,11 @@ export function AiSetupWizard({
               className="h-full min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-muted-foreground @min-[480px]:text-[14px]"
             />
             <Button type="submit" size="sm" aria-label={streaming ? "Stop the answer" : "Ask"} icon={streaming ? <Square className="fill-current" /> : <ArrowUp />} aria-disabled={(!streaming && !question.trim()) || undefined} className={cn(!streaming && !question.trim() && "opacity-50")} />
-          </form>
-          <div className="mt-3 h-[188px] overflow-y-auto rounded-[10px] bg-muted/50 p-3">
+          </form>}
+          {canTest && <div className="mt-3 h-[188px] overflow-y-auto rounded-[10px] bg-muted/50 p-3">
             {!test ? (
               <div>
-                <p className="text-[12.5px] text-muted-foreground">Questions agents get every week</p>
+                <p className="text-[12.5px] text-muted-foreground">{suggestions.length || data.suggestions ? "Questions agents get every week" : "The answer shows here."}</p>
                 <ul className="mt-2 flex flex-col items-start gap-1.5">
                   {suggestions.slice(0, 3).map((q) => (
                     <li key={q}>
@@ -749,7 +778,7 @@ export function AiSetupWizard({
                 )}
               </section>
             )}
-          </div>
+          </div>}
         </Pane>
 
         {/* Live confirmation */}
@@ -759,18 +788,9 @@ export function AiSetupWizard({
               <circle key={`c-${step}`} cx="24" cy="24" r="21" pathLength={1} strokeDasharray="1" className={cn(step === 3 && "animate-[su-ai-setup-wizard-draw_520ms_var(--su-ease-out)_both] motion-reduce:animate-none")} />
               <path key={`p-${step}`} d="M15 24.5l6 6 12-13" pathLength={1} strokeDasharray="1" className={cn(step === 3 && "animate-[su-ai-setup-wizard-draw_320ms_var(--su-ease-out)_380ms_both] motion-reduce:animate-none")} />
             </svg>
-            <p className="mt-3 text-[15px] font-semibold">{featureName} is on</p>
+            <p className="mt-3 text-[15px] font-semibold first-letter:uppercase">{featureName} is on</p>
             <p className="mt-1 text-[13px] text-muted-foreground">Agents see suggested answers in every new conversation.</p>
-            <dl className="mt-4 grid w-full max-w-[360px] grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-[10px] p-3 text-left text-[12.5px] shadow-[inset_0_0_0_1px_var(--border)]">
-              <dt className="text-muted-foreground">Knowledge</dt>
-              <dd className="truncate">{synced.length ? synced.map((s) => s.name).join(", ") : "None"}</dd>
-              <dt className="text-muted-foreground">Model</dt>
-              <dd className="truncate">{model?.name}</dd>
-              <dt className="text-muted-foreground">Tone</dt>
-              <dd className="truncate">{toneLabel}</dd>
-              <dt className="text-muted-foreground">Rules</dt>
-              <dd>{guardsOn.length ? guardsOn.map((g) => g.label).join("; ") : "None"}</dd>
-            </dl>
+            {recap("mt-4 w-full max-w-[360px]")}
           </div>
         </Pane>
       </div>

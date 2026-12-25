@@ -54,7 +54,7 @@ const meta: ItemMeta = {
         {
           name: "due",
           type: "Date | string | number",
-          description: "Target date, e.g. “Sep 30”."
+          description: "The target day. A day alone, \"2026-09-30\", reads “Sep 30” for everyone; other text is shown as it is. A Date or a number is read on the calendar of whoever runs it, as the date picker gives it, so send a day from your server as text."
         },
         {
           name: "meta",

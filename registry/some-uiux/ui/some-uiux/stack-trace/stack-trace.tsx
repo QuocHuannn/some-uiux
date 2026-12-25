@@ -113,7 +113,7 @@ function FrameRow({ frame, origin, flavor, href, onClick }: { frame: StackFrame;
           ))}
         {origin && <span className="text-[11.5px] font-medium text-red-700 dark:text-red-300">Thrown here</span>}
       </div>
-      {frame.code && <pre className="m-0 mt-1 overflow-x-auto font-mono text-[12px] leading-[1.6] whitespace-pre text-foreground/80">{frame.code}</pre>}
+      {frame.code && <pre dir="ltr" className="m-0 mt-1 overflow-x-auto font-mono text-[12px] leading-[1.6] whitespace-pre text-foreground/80">{frame.code}</pre>}
     </li>
   );
 }

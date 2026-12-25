@@ -187,7 +187,7 @@ export function DiffBody({ hunks, folds, view, wrap = true, decisions, onDecide,
   };
 
   return (
-    <div className={cn(boxed && "rounded-lg border", "@container overflow-x-auto font-mono text-[12.5px] leading-5", className)}>
+    <div dir="ltr" className={cn(boxed && "rounded-lg border", "@container overflow-x-auto font-mono text-[12.5px] leading-5", className)}>
       <div className={wrapped ? "w-full" : "w-max min-w-full"}>
         {hunks.map((h, i) => {
           const decision = decisions[i];

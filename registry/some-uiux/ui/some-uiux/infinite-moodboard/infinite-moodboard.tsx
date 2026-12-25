@@ -182,7 +182,8 @@ export function InfiniteMoodboard({ photos, cellSize, onOpenChange, label = "Moo
     }
     if (!size || !cell) return;
     write();
-  }, [size, cell, range, write]);
+    // The photos can come after mount or change, and other photos are other tiles.
+  }, [size, cell, range, write, photos]);
   // Runs after the one above on every commit, so a flag a plain re-render raised never outlives its commit.
   useLayoutEffect(() => {
     lostFocus.current = false;

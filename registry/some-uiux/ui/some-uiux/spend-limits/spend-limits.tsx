@@ -149,13 +149,33 @@ export function SpendLimits({
   const [draft, setDraft] = useState(defaultConfig);
   const [savedProjects, setSavedProjects] = useState<ProjectSpend[]>(projectsProp ?? []);
   const [projects, setProjects] = useState<ProjectSpend[]>(projectsProp ?? []);
+  // Projects that come after mount, or whose spend moves, show at once; a limit being edited here stays.
+  const projectsKey = JSON.stringify(projectsProp ?? []);
+  const [seenProjects, setSeenProjects] = useState(projectsKey);
+  if (seenProjects !== projectsKey) {
+    setSeenProjects(projectsKey);
+    const before: ProjectSpend[] = JSON.parse(seenProjects);
+    // A limit that did not change outside is the one saved here, not the old one an update may still carry.
+    const now = (projectsProp ?? []).map((p) => {
+      const here = savedProjects.find((q) => q.id === p.id);
+      return here && before.find((q) => q.id === p.id)?.limit === p.limit ? { ...p, limit: here.limit } : p;
+    });
+    setSavedProjects(now);
+    setProjects(
+      now.map((p) => {
+        const mine = projects.find((q) => q.id === p.id);
+        return mine && mine.limit !== savedProjects.find((q) => q.id === p.id)?.limit ? { ...p, limit: mine.limit } : p;
+      }),
+    );
+  }
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [status, setStatus] = useState("");
   const [showErrors, setShowErrors] = useState(false);
 
   const [action, setAction] = useState<"raise" | "remove">("raise");
-  const [raiseTo, setRaiseTo] = useState<number | null>(() => suggestedLimit(spend, defaultConfig.amount));
+  const [raised, setRaiseTo] = useState<number | null>();
+  const raiseTo = raised === undefined ? suggestedLimit(spend, defaultConfig.amount) : raised;
   const [queuedChoice, setQueuedChoice] = useState<"run" | "drop">("run");
   const [resolving, setResolving] = useState(false);
   const [resolveError, setResolveError] = useState<string | null>(null);
@@ -205,7 +225,8 @@ export function SpendLimits({
       await onSave?.(clean, projects);
       setSaved(clean);
       setDraft(clean);
-      setSavedProjects(projects);
+      // Only the limits: the spend may have moved while it was saving.
+      setSavedProjects((now) => now.map((p) => ({ ...p, limit: (projects.find((q) => q.id === p.id) ?? p).limit })));
       setShowErrors(false);
       setStatus("Spend limits saved.");
       if (clean.amount != null) setRaiseTo(suggestedLimit(spend, clean.amount));

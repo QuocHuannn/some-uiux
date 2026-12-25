@@ -13,7 +13,7 @@
  */
 
 import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type ReactNode, type Ref } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, dateText, focusRing } from "@/lib/some-uiux/utils";
 import { MotionStyle } from "@/lib/some-uiux/motion";
 import { fieldClass } from "../field-class";
 import { TimezonePicker, useMinute, usesTwelveHours } from "../timezone-picker/timezone-picker";
@@ -241,7 +241,7 @@ export function CronInput({
   const expanded = parsed.ok ? parsed.schedule.expression.split(" ") : null;
   const trimmed = value.trim();
 
-  const dateFmt = (ms: number, withYear: boolean) => zonedFormat(zone, { weekday: "short", day: "numeric", month: "short", ...(withYear ? { year: "numeric" } : {}) }, locale).format(ms);
+  const dateFmt = (ms: number, withYear: boolean) => dateText(zonedFormat(zone, { weekday: "short", day: "numeric", month: "short", ...(withYear ? { year: "numeric" } : {}) }, locale), ms);
   const timeFmt = (w: Pick<Wall, "hour" | "minute">) => (cycle === 24 ? `${pad(w.hour)}:${pad(w.minute)}` : `${w.hour % 12 || 12}:${pad(w.minute)} ${w.hour < 12 ? "AM" : "PM"}`);
   const relative = (ms: number) => {
     if (now === null) return "";
@@ -251,7 +251,7 @@ export function CronInput({
     if (Math.abs(mins) < 48 * 60) return rtf.format(Math.round(mins / 60), "hour");
     return rtf.format(Math.round(mins / 1440), "day");
   };
-  const thisYear = now === null ? null : Number(zonedFormat(zone, { year: "numeric" }, "en-US").format(now));
+  const thisYear = now === null ? null : Number(dateText(zonedFormat(zone, { year: "numeric" }, "en-US"), now));
   const zoneOffset = now === null ? null : formatOffset(offsetAt(fromMs ?? now, zone));
 
   const dstNote = (r: CronRun): ReactNode => {

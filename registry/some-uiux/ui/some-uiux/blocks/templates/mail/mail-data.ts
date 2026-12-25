@@ -1,4 +1,5 @@
 import type { DraftRequest, DraftResult, EmailFact } from "@/components/ui/some-uiux/blocks/crm/ai-email-draft/ai-email-draft";
+import { dateText } from "@/lib/some-uiux/utils";
 
 export type MailFolder = "inbox" | "drafts" | "sent" | "archive" | "junk" | "trash";
 /** "starred" is a view over every folder but trash and junk, not a folder of its own. */
@@ -443,7 +444,7 @@ export function shortTime(iso: string, now = NOW): string {
   return dayFmt.format(t);
 }
 
-export const fullTime = (iso: string) => fullFmt.format(Date.parse(iso));
+export const fullTime = (iso: string) => dateText(fullFmt, Date.parse(iso));
 
 export const initials = (name: string) =>
   name

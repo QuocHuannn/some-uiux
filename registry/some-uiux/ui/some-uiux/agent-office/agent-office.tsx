@@ -15,7 +15,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { ApprovalPrompt } from "@/components/ui/some-uiux/approval-prompt/approval-prompt";
 import { MotionStyle, SwapText, prefersReducedMotion } from "@/lib/some-uiux/motion";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, NONE, orSample } from "@/lib/some-uiux/utils";
 import { drawBox, drawDeskLabel, drawFloor, drawHandoff, drawWalls, OFFICE_CSS } from "./office-art";
 import { bubbleSize, placeBubbles, type BubbleIn, type Rect } from "./office-bubbles";
 import { figureBoxes, HEAD_TOP, type FigurePose } from "./office-figure";
@@ -145,13 +145,22 @@ function latestEvents(events: OfficeEvent[] | undefined) {
   return out;
 }
 
-export function AgentOffice({ rooms: roomsProp = DEMO_ROOMS, agents: agentsProp = DEMO_AGENTS, events, onApprove, onDecline, renderApproval, variant = "floor", headline = DEFAULT_HEADLINE, bubbles = true, theme = "auto", labels: labelsProp, className }: AgentOfficeProps) {
+const EMPTY_FLOOR: OfficeRoom[] = [{ id: "", label: "" }];
+
+export function AgentOffice(props: AgentOfficeProps) {
+  // The demo floor shows when no data is given.
+  const data = orSample(props, { rooms: DEMO_ROOMS, agents: DEMO_AGENTS, events: undefined });
+  return <AgentOfficeView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function AgentOfficeView({ data, sample }: { data: AgentOfficeProps; sample: boolean }) {
+  const { rooms: roomsProp, agents: agentsProp = NONE, events, onApprove, onDecline, renderApproval, variant = "floor", headline = !sample ? undefined : DEFAULT_HEADLINE, bubbles = true, theme = "auto", labels: labelsProp, className } = data;
   const labels = { ...AGENT_OFFICE_LABELS, ...labelsProp, states: { ...AGENT_OFFICE_LABELS.states, ...labelsProp?.states } };
   const titleId = useId();
   const dialogId = useId();
 
-  // Rooms past the sixth are left out, and the agents in them.
-  const rooms = useMemo(() => roomsProp.slice(0, 6), [roomsProp]);
+  // Rooms past the sixth are left out, and the agents in them. Without rooms, the ones the agents name.
+  const rooms = useMemo(() => (roomsProp ?? [...new Set(agentsProp.map((a) => a.room))].map((id) => ({ id, label: id }))).slice(0, 6), [roomsProp, agentsProp]);
   const agents = useMemo(() => {
     const ids = new Set(rooms.map((r) => r.id));
     return agentsProp.filter((a) => ids.has(a.room));
@@ -162,8 +171,9 @@ export function AgentOffice({ rooms: roomsProp = DEMO_ROOMS, agents: agentsProp 
     return c;
   }, [agents]);
   const planKey = JSON.stringify([rooms, counts]);
+  // A floor needs a room: with none yet, one empty office stands there.
   // eslint-disable-next-line react-hooks/exhaustive-deps -- planKey stands for rooms and counts
-  const office = useMemo(() => buildOffice(rooms, counts), [planKey]);
+  const office = useMemo(() => buildOffice(rooms.length ? rooms : EMPTY_FLOOR, counts), [planKey]);
   const { at: rest, handoffs } = useMemo(() => placeAgents(office, agents), [office, agents]);
   const looks = useMemo(() => new Map(agents.map((a, i) => [a.id, { color: a.color ?? AGENT_COLORS[i % AGENT_COLORS.length], hair: a.hair, accessory: a.accessory }])), [agents]);
   const latest = useMemo(() => latestEvents(events), [events]);

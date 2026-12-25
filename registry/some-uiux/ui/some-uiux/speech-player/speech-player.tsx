@@ -8,7 +8,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent
 import { Menu } from "@/components/ui/some-uiux/menu";
 import { Tooltip } from "@/components/ui/some-uiux/tooltip";
 import { MotionStyle, prefersReducedMotion } from "@/lib/some-uiux/motion";
-import { cn, focusRing, writeClipboard } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample, writeClipboard } from "@/lib/some-uiux/utils";
 
 export interface SpeechVoice {
   id: string;
@@ -52,7 +52,7 @@ export interface SpeechEvent {
 export interface SpeechPlayerProps {
   /** The reply. Blank lines start paragraphs; every whitespace-separated word is one step. */
   text?: string;
-  /** Your TTS call. Without it the player is a silent simulation with estimated timing. */
+  /** Your TTS call. Without it the sample is a silent simulation with estimated timing, and your own text has no Listen button. */
   synthesize?: (request: SpeechRequest) => Promise<SpeechAudio>;
   voices?: SpeechVoice[];
   voice?: string;
@@ -161,28 +161,37 @@ const ghostBtn = cn("inline-flex h-8 items-center gap-1.5 rounded-[8px] px-2 tex
 
 type Phase = "idle" | "preparing" | "playing" | "paused" | "ended" | "failed";
 
-export function SpeechPlayer({
-  text = SPEECH_SAMPLE_TEXT,
-  synthesize,
-  voices = SPEECH_SAMPLE_VOICES,
-  voice: voiceProp,
-  defaultVoice,
-  onVoiceChange,
-  speed: speedProp,
-  defaultSpeed = 1,
-  onSpeedChange,
-  onPlay,
-  onPause,
-  onEnd,
-  onSeek,
-  author = { name: "Lumen Swift 2", mark: <SparkMark /> },
-  simulated: simulatedProp,
-  actions,
-  variant = "card",
-  className,
-}: SpeechPlayerProps) {
+export function SpeechPlayer(props: SpeechPlayerProps) {
+  // The sample reply is read when no data is given.
+  const data = orSample(props, { text: SPEECH_SAMPLE_TEXT, voices: SPEECH_SAMPLE_VOICES });
+  return <SpeechPlayerView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function SpeechPlayerView({ data, sample }: { data: SpeechPlayerProps; sample: boolean }) {
+  const {
+    text = "",
+    synthesize,
+    voices = NONE,
+    voice: voiceProp,
+    defaultVoice,
+    onVoiceChange,
+    speed: speedProp,
+    defaultSpeed = 1,
+    onSpeedChange,
+    onPlay,
+    onPause,
+    onEnd,
+    onSeek,
+    author = sample ? { name: "Lumen Swift 2", mark: <SparkMark /> } : null,
+    simulated: simulatedProp,
+    actions,
+    variant = "card",
+    className,
+  } = data;
   const uid = useId();
   const simulated = simulatedProp ?? !synthesize;
+  // Your own reply is read by synthesize, or pretended when you say so.
+  const canListen = sample || !!synthesize || simulatedProp === true;
   const paragraphs = text.split(/\n\s*\n/).map((p) => p.split(/\s+/).filter(Boolean));
   const wordCount = paragraphs.reduce((n, p) => n + p.length, 0);
 
@@ -272,7 +281,9 @@ export function SpeechPlayer({
     if (audio.current) {
       audio.current.playbackRate = cb.current.speed;
       audio.current.currentTime = pos.current / 1000;
-      void audio.current.play().catch(() => {
+      void audio.current.play().catch((e: unknown) => {
+        // Cut off by a pause, a close or another voice: that one has set the state already.
+        if (e instanceof DOMException && e.name === "AbortError") return;
         // Playback refused (no user gesture, missing file): wait paused at the same spot.
         stopLoop();
         setPhase("paused");
@@ -577,12 +588,12 @@ export function SpeechPlayer({
       <div ref={row} className="relative mt-3 h-9 @max-[360px]:h-10">
         {!open ? (
           <div className="su-sp-face -ml-2 flex h-full items-center gap-0.5">
-            <button type="button" data-sp="listen" aria-describedby={`${uid}-text`} onClick={listen} className={ghostBtn}>
+            {canListen && <button type="button" data-sp="listen" aria-describedby={`${uid}-text`} onClick={listen} className={ghostBtn}>
               <Svg>
                 <path d="M3 6.25h2l3-2.5v8.5l-3-2.5H3zM10.5 6a2.5 2.5 0 0 1 0 4M12.25 4.25a5 5 0 0 1 0 7.5" />
               </Svg>
               Listen
-            </button>
+            </button>}
             {actions === undefined ? (
               <Tooltip content={copied ? "Copied" : "Copy reply"}>
                 <button type="button" aria-label={copied ? "Copied" : "Copy reply"} onClick={() => void copy()} className={cn(ghostBtn, "w-8 justify-center px-0")}>
@@ -596,7 +607,7 @@ export function SpeechPlayer({
             )}
           </div>
         ) : (
-          <div role="group" aria-label={`Reading aloud with ${voice.name}`} className="su-sp-face -ml-1 flex h-full items-center gap-2">
+          <div role="group" aria-label={voices.length ? `Reading aloud with ${voice.name}` : "Reading aloud"} className="su-sp-face -ml-1 flex h-full items-center gap-2">
             <button
               type="button"
               data-sp="play"
@@ -629,7 +640,7 @@ export function SpeechPlayer({
             {phase === "preparing" || phase === "failed" ? (
               <p className={cn("min-w-0 flex-1 truncate text-[13px]", phase === "preparing" ? "su-sp-shimmer" : "text-foreground")}>
                 {phase === "preparing" ? (
-                  `Loading ${voice.name}…`
+                  voices.length ? `Loading ${voice.name}…` : "Loading the voice…"
                 ) : (
                   <>
                     <span className="font-medium text-destructive">The voice didn&apos;t load.</span> <span className="text-muted-foreground">{error}</span>
@@ -680,7 +691,7 @@ export function SpeechPlayer({
                 {speed}×
               </button>
             </Tooltip>
-            <Menu
+            {voices.length > 0 && <Menu
               aria-label="Voice"
               align="end"
               onSelect={(item) => pickVoice(item.id)}
@@ -694,7 +705,7 @@ export function SpeechPlayer({
                   </Svg>
                 </button>
               }
-            />
+            />}
             <Tooltip content="Stop listening" description="Esc">
               <button type="button" aria-label="Stop listening" onClick={close} className={cn(ghostBtn, "w-8 shrink-0 justify-center px-0")}>
                 <Svg>

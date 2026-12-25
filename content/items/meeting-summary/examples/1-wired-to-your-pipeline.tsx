@@ -61,7 +61,7 @@ export default function WiredToYourPipelineExample() {
 
   return (
     <>
-      <MeetingSummary className="mx-auto" notes={SHOOT} status={status} error="The summarizer timed out after 30 seconds. The transcript is safe." onRegenerate={regenerate} onCreateTask={createTask} />
+      <MeetingSummary model={{ name: "Lumen Swift 2" }} className="mx-auto" notes={SHOOT} status={status} error="The summarizer timed out after 30 seconds. The transcript is safe." onRegenerate={regenerate} onCreateTask={createTask} />
       <ExamplePanel>
         <PanelControls>
           <PanelRow label="Next regenerate">

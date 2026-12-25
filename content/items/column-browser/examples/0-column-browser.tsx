@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/some-uiux/badge";
 import { Button } from "@/components/ui/some-uiux/button";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { StatusDot } from "@/components/ui/some-uiux/status-dot";
+import { dateText } from "@/lib/some-uiux/utils";
 import { ExamplePanel, PanelControls, PanelRow } from "@/components/docs/example-kit";
 
 export const title = "Column Browser";
@@ -101,7 +102,7 @@ function RunPreview({ run, onOpen }: { run: Run; onOpen: () => void }) {
   const s = STATUS[run.status];
   const rows: [string, string][] = [
     ["Model", run.model],
-    ["Started", `${DATE.format(new Date(run.started))} UTC`],
+    ["Started", `${dateText(DATE, new Date(run.started))} UTC`],
     ["Duration", run.status === "running" ? "In progress" : duration(run.seconds)],
     ["Tokens", `${INT.format(run.tokensIn)} in · ${INT.format(run.tokensOut)} out`],
     ["Cost", USD.format(cost(run))],

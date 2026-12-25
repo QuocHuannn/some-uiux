@@ -1,6 +1,8 @@
 /* Shared by notification-center and activity-feed: day grouping and short relative times. Pure, no DOM.
    Days are cut in a fixed time zone (default UTC) so server and client group identically. */
 
+import { dateText } from "@/lib/some-uiux/utils";
+
 const formatters = new Map<string, Intl.DateTimeFormat>();
 function parts(tz: string) {
   let f = formatters.get(tz);
@@ -67,5 +69,5 @@ export function relativeTime(ts: number, now: number): string {
 
 /** Full time for a title/tooltip, in the given zone: "7 Nov 2026, 14:05". */
 export function fullTime(ts: number, timeZone = "UTC"): string {
-  return new Intl.DateTimeFormat("en-GB", { timeZone, day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ts)).replace(" at ", ", ");
+  return dateText(new Intl.DateTimeFormat("en-GB", { timeZone, day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }), new Date(ts));
 }

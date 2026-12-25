@@ -95,6 +95,7 @@ export function CoverFlow<T extends CoverFlowItem>({ items, label, index, defaul
   const itemsRef = useRef(items);
   const onIndexRef = useRef(onIndexChange);
   const userMoved = useRef(false);
+  const dealt = useRef(n > 0);
   const drag = useRef<{ id: number; x0: number; p0: number; moved: boolean; samples: { x: number; t: number }[]; card: number | null } | null>(null);
   const wheelTimer = useRef(0);
 
@@ -142,8 +143,18 @@ export function CoverFlow<T extends CoverFlowItem>({ items, label, index, defaul
   useEffect(() => {
     const spring = springRef.current;
     if (!spring) return;
-    if (spring.target > last) spring.jump(last);
+    if (!n) dealt.current = false;
+    else if (!dealt.current) {
+      // The first cards can come after mount: they open on the one they would have.
+      dealt.current = true;
+      const at = clamp(index ?? defaultIndex, 0, last);
+      frontRef.current = at;
+      setFront(at);
+      spring.jump(at);
+      apply(at);
+    } else if (spring.target > last) spring.jump(last);
     else apply(spring.value);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the index matters only for the first cards; the effect below follows it
   }, [reduced, n, last, apply]);
 
   // Controlled index from outside (ignored mid-drag: the hand wins). An index equal to the card now in front is the

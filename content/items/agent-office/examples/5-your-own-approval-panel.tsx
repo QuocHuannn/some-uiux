@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AgentOffice, DEMO_AGENTS, type OfficeAgent } from "@/components/ui/some-uiux/agent-office/agent-office";
+import { AgentOffice, DEMO_AGENTS, DEMO_ROOMS, type OfficeAgent } from "@/components/ui/some-uiux/agent-office/agent-office";
 import { Button } from "@/components/ui/some-uiux/button";
 
 export const title = "Your own approval panel";
@@ -13,6 +13,7 @@ export default function YourOwnApprovalPanelExample() {
   const set = (id: string, change: Partial<OfficeAgent>) => setAgents((list) => list.map((a) => (a.id === id ? { ...a, ...change } : a)));
   return (
     <AgentOffice
+      rooms={DEMO_ROOMS}
       agents={agents}
       onApprove={(a) => set(a.id, { state: "working", tool: "issue_refund", say: "Refunded $240.00 to order 4471" })}
       onDecline={(a) => set(a.id, { state: "working", tool: "offer_credit", say: "Offering store credit instead" })}

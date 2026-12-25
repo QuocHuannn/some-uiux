@@ -17,15 +17,16 @@ const meta: ItemMeta = {
   props: [
     {
       rows: [
+        { name: "Sample data", type: "-", description: "The sample shows only while none of segments, requests, model or firstToken is given. Pass one, and what is missing is left out: no costs without model, no waits without firstToken, and no round without both segments and requests." },
         { name: "segments", type: "{ id, label, tokens, color? }[]", default: "five blocks of an outdoor shop assistant, 32.7K tokens", description: "The repeated opening of every call, in order. The store matches from the first block onward and stops at the first change, so keep the steadiest blocks first. Colours come from the chart series unless given. Bars are drawn on a square-root scale and the legend prints the true counts." },
         { name: "requests", type: "{ message?, tokens, gap? }[]", default: "four shopper questions, 18 to 61 s apart", description: "At most four calls per round. tokens is the length of the call's own question, never stored; gap is how many pretend seconds passed since the call before; message appears in that row's spoken summary and in onRequest." },
-        { name: "model", type: "{ name, mark?, inputPrice, cacheWritePrice, cacheReadPrice }", default: "Lumen 4 Pro at $3.00, $3.75, $0.30", description: "The heading's model line and the per-million-token prices behind every figure. These are sample prices; set cacheWritePrice equal to inputPrice for a provider that charges nothing extra to store." },
+        { name: "model", type: "{ name, mark?, inputPrice, cacheWritePrice, cacheReadPrice }", default: "Lumen 4 Pro at $3.00, $3.75, $0.30", description: "The heading's model line and the per-million-token prices behind every figure. The defaults are sample prices. Beside your own data without a model, no cost is shown and the costs in onRequest are 0. Set cacheWritePrice equal to inputPrice for a provider that charges nothing extra to store." },
         { name: "ttl", type: "number", default: "300", description: "How long the cache survives without use, in seconds. Each read restarts the countdown; a request after it runs out writes the prefix again." },
         { name: "changeSegment", type: "string | null", default: '"rules"', description: "Which block the edit button changes for the coming call; null removes the button." },
         { name: "autoPlay", type: "boolean", default: "true", description: "Runs while on screen. Under reduced motion the first frame is a completed round, and nothing moves until play or Send." },
         { name: "loop", type: "boolean", default: "true", description: "After the store expires, a new round begins. When false the card halts on Expired and Play begins a new round." },
         { name: "speed", type: "number", default: "1", description: "Scales the pretend clock, the fills and the flight; 0 freezes everything." },
-        { name: "firstToken", type: "({ processed, cached }) => number", default: "0.38 + processed / 36000 + cached / 450000", description: "Wait, in seconds, until the first word of the answer. The default is a made-up formula; pass measured numbers if you have them." },
+        { name: "firstToken", type: "({ processed, cached }) => number", default: "0.38 + processed / 36000 + cached / 450000", description: "Wait, in seconds, until the first word of the answer. The sample uses this made-up formula, exported as defaultFirstToken. Beside your own data pass one built on measured numbers; without it no wait is shown and the waits in onRequest are 0." },
         { name: "onRequest / onExpire", type: "(result) => void / () => void", description: "onRequest gets a result per settled request: its outcome (kind: write, hit or partial), timing (time, firstToken, uncachedFirstToken), token counts (cachedTokens, writtenTokens, processedTokens), costs (cost, uncachedCost), where matching stopped (breakAt), the flags changed and cold, plus index and message. onExpire fires when the cache runs out." },
         { name: "messageLabel / title", type: "string", default: '"Latest turn" / "Prompt cache"', description: "Legend name of the per-call question, and the heading (part of the group name too)." },
         { name: "className / style", type: "string / CSSProperties", description: "Applied to the outer card." },
@@ -57,14 +58,14 @@ const meta: ItemMeta = {
     {
       title: "Accessibility",
       paragraphs: [
-        "The card is a group whose name marks it as a simulation using sample prices. Each call is a list item read as one sentence covering its time, question, result, tokens taken from the store, tokens read, price and wait. Bars and ticking digits are decorative.",
+        "The card is a group whose name marks it as a simulation, and for the sample that its prices are samples too. Each call is a list item read as one sentence covering its time, question, result, tokens taken from the store, tokens read, price and wait. Bars and ticking digits are decorative.",
         "Results are spelled out next to an icon, and stored blocks wear an outline as well as a lighter fill, so nothing depends on colour. The store's state is written in words (Empty, Writing, Reading, a countdown such as \"Expires in 3:41\", Expired). Send, the edit button, pause and reset are announced politely; automatic playback says nothing. The edit button keeps its name and reports its state with aria-pressed. Buttons that are briefly unavailable stay focusable with aria-disabled.",
       ],
     },
     {
       title: "Prices and order",
       paragraphs: [
-        "Order the blocks the way a real prompt is built: tools and instructions, then reference material, then the running chat. Pass your provider's current prices. Waits are invented unless you supply firstToken.",
+        "Order the blocks the way a real prompt is built: tools and instructions, then reference material, then the running chat. Pass your provider's current prices. Waits show only when you supply firstToken; the sample's are invented.",
       ],
     },
   ],

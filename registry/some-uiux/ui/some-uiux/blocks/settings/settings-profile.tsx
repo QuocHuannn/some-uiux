@@ -271,7 +271,10 @@ function EmailChangeDialog({
   const next = email.trim();
   const emailError = next && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next) ? "Enter a valid email address." : next.toLowerCase() === current.toLowerCase() ? "That's your current email." : null;
   const reset = () => (setStep("email"), setEmail(""), setCode(""), setError(null), setBusy(false));
+  // Counts closings: an answer that comes after one is not for the dialog that is open now.
+  const turn = useRef(0);
   const close = (o: boolean) => {
+    if (!o) turn.current++;
     onOpenChange(o);
     if (!o) reset();
   };
@@ -279,7 +282,9 @@ function EmailChangeDialog({
     if (!next || emailError) return;
     setBusy(true);
     setError(null);
+    const mine = turn.current;
     const r = await settleResult(onRequest(next));
+    if (mine !== turn.current) return;
     setBusy(false);
     if (r.ok) setStep("code");
     else setError(r.error);
@@ -288,10 +293,13 @@ function EmailChangeDialog({
     if (c.length !== codeLength) return;
     setBusy(true);
     setError(null);
+    const mine = turn.current;
     const r = await settleResult(onConfirm(next, c));
+    // The address did change, whether or not anybody waited for it.
+    if (r.ok) onDone(next, r.message);
+    if (mine !== turn.current) return;
     setBusy(false);
     if (r.ok) {
-      onDone(next, r.message);
       close(false);
     } else {
       setError(r.error);
@@ -330,7 +338,7 @@ function EmailChangeDialog({
       {step === "email" ? (
         <form onSubmit={(e) => (e.preventDefault(), void send())}>
           <Field label="New email" id={ids.email} error={(emailError || error) ?? undefined}>
-            <Input id={ids.email} type="email" autoComplete="email" autoFocus value={email} onChange={(e) => (setEmail(e.target.value), setError(null))} invalid={Boolean(emailError || error)} />
+            <Input id={ids.email} type="email" autoComplete="email" autoFocus readOnly={busy} value={email} onChange={(e) => (setEmail(e.target.value), setError(null))} invalid={Boolean(emailError || error)} />
           </Field>
         </form>
       ) : (

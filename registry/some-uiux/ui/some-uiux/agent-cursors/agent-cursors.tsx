@@ -787,7 +787,7 @@ export function AgentCursors({
           );
         case "code":
           return (
-            <pre className={cn("overflow-x-auto rounded-lg border border-border bg-muted/40 px-3.5 py-3 font-mono text-[12.5px] leading-relaxed", HAIRLINE)}>
+            <pre dir="ltr" className={cn("overflow-x-auto rounded-lg border border-border bg-muted/40 px-3.5 py-3 font-mono text-[12.5px] leading-relaxed", HAIRLINE)}>
               <code data-su-text="">{renderText(b.id, b.text)}</code>
             </pre>
           );

@@ -15,6 +15,7 @@ export default function ReasoningTreeEdgeCases() {
         <ReasoningTree
           key="shallow"
           className="mx-auto"
+          model={{ name: "Lumen 4 Pro" }}
           question="Which name should the new CLI ship with?"
           thoughts={[
             { label: "dock", score: 0.62 },
@@ -27,6 +28,7 @@ export default function ReasoningTreeEdgeCases() {
         <ReasoningTree
           key="long"
           className="mx-auto"
+          model={{ name: "Lumen 4 Pro" }}
           question="A question long enough to wrap onto three lines in the root node, to check that it clamps without pushing the first column around"
           thoughts={[
             { label: "A thought label far longer than four words that must truncate", score: 0.8, children: [{ label: "Another very long label that keeps going and going", score: 0.9 }] },

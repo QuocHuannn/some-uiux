@@ -218,12 +218,13 @@ function Arena({ prompt, entries, simulate = true, blind: blindProp, defaultBlin
     { label: two ? "Both bad" : "All bad", vote: { kind: "bad" } },
   ];
   const same = (a: ArenaVote | null | undefined, b: ArenaVote) => !!a && a.kind === b.kind && (a.kind !== "best" || (b.kind === "best" && a.id === b.id));
-  const message = !allDone
+  const best = vote?.kind === "best" ? (views.find((v) => v.id === vote.id) ?? views[0]) : undefined;
+  const message = !allDone || !views.length
     ? "Vote when the answers are in."
     : !voted
       ? "Which answer is better?"
       : vote.kind === "best"
-        ? `You picked ${nameOf(views.find((v) => v.id === vote.id) ?? views[0])}.`
+        ? best && `You picked ${nameOf(best)}.`
         : vote.kind === "tie"
           ? "You called it a tie."
           : two

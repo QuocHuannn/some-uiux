@@ -4,6 +4,8 @@
  * server and the browser render the same text.
  */
 
+import { dateText } from "@/lib/some-uiux/utils";
+
 export type AuditActorKind = "person" | "api-key" | "system";
 
 export interface AuditActor {
@@ -82,7 +84,7 @@ export const clock = (ms: number, timeZone: string) => new Intl.DateTimeFormat("
 
 /** "Dec 4, 2026, 14:32:05 UTC": the full time for a title or the details. */
 export function fullTime(ms: number, timeZone: string, locale = "en-US"): string {
-  return new Intl.DateTimeFormat(locale, { timeZone, month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZoneName: "short" }).format(ms);
+  return dateText(new Intl.DateTimeFormat(locale, { timeZone, month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZoneName: "short" }), ms);
 }
 
 /** Events newest first, in runs of one day each. */

@@ -66,17 +66,26 @@ export function ReceiptCapture({ read, onSave, fields: keys = DEFAULT_FIELDS, th
   const camera = useRef<HTMLInputElement>(null);
   const side = useSheetSide();
 
+  const first = samples.find((s) => s.id === defaultSample);
+  const opened = useRef(false);
   useEffect(() => {
-    const first = samples.find((s) => s.id === defaultSample);
-    if (first) void start({ kind: "sample", sample: first });
-    return () => abort.current?.abort();
-    // The sample is read once, when the block opens.
+    if (!first || opened.current) return;
+    void start({ kind: "sample", sample: first });
+    // The sample is read once, when the block opens or, if the samples come later, when it is there and nothing was read yet.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [first]);
+  useEffect(
+    () => () => {
+      opened.current = false;
+      abort.current?.abort();
+    },
+    [],
+  );
 
   useEffect(() => () => (preview ? URL.revokeObjectURL(preview) : undefined), [preview]);
 
   async function start(next: ReceiptSource) {
+    opened.current = true;
     abort.current?.abort();
     const ctl = new AbortController();
     abort.current = ctl;

@@ -14,7 +14,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { prefersReducedMotion } from "@/lib/some-uiux/motion";
-import { decideRelease, releaseVelocity, rubberBand } from "@/lib/some-uiux/motion-utils";
+import { decideRelease, EASE, MOTION, releaseVelocity, rubberBand } from "@/lib/some-uiux/motion-utils";
 import { TOKEN_CLASS } from "../code-block/code-block-utils";
 import { caretAt, cleanCode, linesAt, moveMs, planMove, wordAt, type MovePlan } from "./code-magic-move-plan";
 
@@ -328,7 +328,7 @@ export function CodeMagicMove({ steps, language = "ts", filename, value, default
       if (code) {
         const from = code.style.translate || "0px 0";
         code.style.translate = "";
-        if (!prefersReducedMotion()) code.animate([{ translate: from }, { translate: "0px 0" }], { duration: 320, easing: "var(--su-ease-glide, cubic-bezier(.2,.9,.3,1))" });
+        if (!prefersReducedMotion()) code.animate([{ translate: from }, { translate: "0px 0" }], { duration: MOTION.glide, easing: EASE.glide });
       }
       return;
     }
@@ -336,7 +336,7 @@ export function CodeMagicMove({ steps, language = "ts", filename, value, default
     if (!m) return;
     const width = stageRef.current?.clientWidth || 300;
     const v = releaseVelocity(d.samples, e.timeStamp) * -d.dir;
-    const commit = decideRelease({ offset: m.p * width * 0.5, velocity: v, size: width * 0.5, threshold: 0.33 });
+    const commit = e.type !== "pointercancel" && decideRelease({ offset: m.p * width * 0.5, velocity: v, size: width * 0.5, threshold: 0.33 });
     m.aim = commit ? 1 : 0;
     if (commit) choose(m.to, "user");
     api.current.run();
@@ -425,7 +425,7 @@ export function CodeMagicMove({ steps, language = "ts", filename, value, default
         <pre className="sr-only whitespace-pre">
           {codes[current]}
         </pre>
-        <div aria-hidden className="relative font-mono" style={{ fontSize: font, lineHeight: LINE_EM }}>
+        <div aria-hidden dir="ltr" className="relative font-mono" style={{ fontSize: font, lineHeight: LINE_EM }}>
           {Array.from({ length: maxLines }, (_, i) => (
             <span
               key={`band-${i}`}

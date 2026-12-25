@@ -3,7 +3,7 @@
 // Adapted from All-Hands-AI/OpenHands (MIT, © 2025 OpenHands contributors) src/components/features/skills/{skill-card,skill-detail-modal,skill-filter}.tsx @73d5cea
 // and danny-avila/LibreChat (MIT, © 2026 LibreChat) client/src/components/Skills/{dialogs/UploadSkillDialog,utils/parseSkillMd}.tsx @0587a81. Rewritten for some-uiux.
 
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { initials } from "@/lib/some-uiux/status";
 import { Button } from "@/components/ui/some-uiux/button";
@@ -364,7 +364,7 @@ function Details({ skill, onToggle }: { skill: Skill; onToggle?: (on: boolean) =
           <p className={sectionTitle} id={`skill-md-${skill.id}`}>
             SKILL.md
           </p>
-          <pre tabIndex={0} aria-labelledby={`skill-md-${skill.id}`} className="max-h-80 overflow-auto rounded-xl bg-muted/60 px-3 py-2.5 font-mono text-[12.5px] leading-relaxed whitespace-pre-wrap outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid">
+          <pre dir="ltr" tabIndex={0} aria-labelledby={`skill-md-${skill.id}`} className="max-h-80 overflow-auto rounded-xl bg-muted/60 px-3 py-2.5 font-mono text-[12.5px] leading-relaxed whitespace-pre-wrap outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid">
             {skill.content}
           </pre>
         </div>
@@ -384,8 +384,11 @@ function AddSkillDialog({ open, onOpenChange, onAdd, taken }: { open: boolean; o
   const problems = parsed.name && taken.includes(parsed.name) ? [...parsed.problems, `A skill called ${parsed.name} already exists.`] : parsed.problems;
   const show = tried || text.trim().length > 0;
 
+  // Counts closings: an answer that comes after one must not empty or close the dialog that is open now.
+  const turn = useRef(0);
   const reset = (v: boolean) => {
     if (!v) {
+      turn.current++;
       setText("");
       setTried(false);
       setSaid("");
@@ -403,10 +406,12 @@ function AddSkillDialog({ open, onOpenChange, onAdd, taken }: { open: boolean; o
     if (pending) return;
     setPending(true);
     setError(null);
+    const mine = turn.current;
     try {
       await onAdd(parsed, text);
-      reset(false);
+      if (mine === turn.current) reset(false);
     } catch (e) {
+      if (mine !== turn.current) return;
       setError(e instanceof Error && e.message ? e.message : "The skill could not be added. Try again.");
       setPending(false);
     }

@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { springEasing } from "@/lib/some-uiux/motion";
 import { useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { formatLength, hash, SAMPLE_ITEMS, seeded, type MorphItem } from "./layout-morph-data";
@@ -168,20 +168,27 @@ function DefaultArt({ item }: { item: MorphItem }) {
   );
 }
 
-export function LayoutMorph({
-  title = "A year of field recordings",
-  description = "Twenty sounds recorded on five continents. Pick a view to rearrange the cards, then open any card for the details.",
-  items = SAMPLE_ITEMS,
-  defaultView = "grid",
-  views = ALL_VIEWS,
-  renderArt,
-  defaultFavourites = [],
-  onFavouriteChange,
-  onViewChange,
-  fieldLabels = { place: "Place", length: "Length", year: "Recorded" },
-  stats,
-  className,
-}: LayoutMorphProps) {
+export function LayoutMorph(props: LayoutMorphProps) {
+  // The sample recordings show when no data is given.
+  const data = orSample(props, { items: SAMPLE_ITEMS, stats: undefined });
+  return <LayoutMorphView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function LayoutMorphView({ data, sample }: { data: LayoutMorphProps; sample: boolean }) {
+  const {
+    title = sample ? "A year of field recordings" : "Collection",
+    description = sample ? "Twenty sounds recorded on five continents. Pick a view to rearrange the cards, then open any card for the details." : "Pick a view to rearrange the cards, then open any card for the details.",
+    items = NONE,
+    defaultView = "grid",
+    views = ALL_VIEWS,
+    renderArt,
+    defaultFavourites = [],
+    onFavouriteChange,
+    onViewChange,
+    fieldLabels = { place: "Place", length: "Length", year: "Recorded" },
+    stats,
+    className,
+  } = data;
   const uid = useId();
   const reduced = useReducedMotion();
   const n = items.length;
@@ -547,7 +554,7 @@ export function LayoutMorph({
         <dl style={{ gridTemplateColumns: `repeat(${(stats ?? [0, 0, 0]).length}, minmax(0, 1fr))` }} className="grid divide-x overflow-hidden rounded-xl border text-[12px] [&>div]:border-border">
           {(
             stats ?? [
-              { label: "Recordings", value: String(n) },
+              { label: sample ? "Recordings" : "Items", value: String(n) },
               { label: "Countries", value: String(countries) },
               { label: "Total length", value: `${Math.floor(totalSeconds / 3600) ? `${Math.floor(totalSeconds / 3600)} h ` : ""}${Math.round((totalSeconds % 3600) / 60)} min` },
             ]

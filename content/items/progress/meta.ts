@@ -102,7 +102,7 @@ const meta: ItemMeta = {
         {
           name: "formatOptions / locale",
           type: "Intl.NumberFormatOptions / string",
-          description: "Format the value with Intl: percent, currency, unit. style percent formats the share of max."
+          description: "Format the value with Intl: percent, currency, unit. style percent formats the share of max. The locale is \"en-US\" unless you pass one."
         },
         {
           name: "helper",

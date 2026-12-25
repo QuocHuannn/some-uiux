@@ -81,6 +81,8 @@ export function PricingCompare({
   className,
 }: PricingCompareProps) {
   const [onlyDiff, setOnlyDiff] = useState(false);
+  // Until somebody opens or closes one, the featured plan is open.
+  const [openPlan, setOpenPlan] = useState<string>();
   const shown = groups
     .map((g) => ({ ...g, rows: onlyDiff ? g.rows.filter((r) => !rowIsSame(r, plans)) : g.rows }))
     .filter((g) => g.rows.length > 0);
@@ -158,7 +160,7 @@ export function PricingCompare({
       </div>
       {narrow === "accordion" && (
         <div className="@[720px]:hidden">
-          <Accordion defaultValue={featuredId ?? ""} className={cn("rounded-2xl border px-4", HAIRLINE)}>
+          <Accordion value={openPlan ?? featuredId ?? ""} onValueChange={(v) => setOpenPlan(String(v))} className={cn("rounded-2xl border px-4", HAIRLINE)}>
             {plans.map((p) => (
               <AccordionItem key={p.id} value={p.id} className={cn("last:border-b-0", HAIRLINE)}>
                 <AccordionTrigger>

@@ -9,7 +9,7 @@
  * no backend and no image files.
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Spinner } from "@/components/ui/some-uiux/spinner";
 import {
@@ -58,7 +58,7 @@ export interface ImageStudioProps {
   /**
    * Makes one image; called four times in parallel per batch (Generate, Remix, and Try again for one). Report
    * progress (0 to 1) and, as soon as you have one, a preview URL the dots take their colours from. Throw to fail
-   * that variation. Default: the built-in generator.
+   * that variation. Without it only the sample generates, with the built-in drawing generator.
    */
   onGenerate?: (request: ImageStudioRequest, context: ImageStudioContext) => Promise<ImageStudioImage>;
   /** Called by Upscale with the picture currently shown; resolve with the larger one. Default: the built-in one (twice the size). */
@@ -69,7 +69,7 @@ export interface ImageStudioProps {
   onSelect?: (image: ImageStudioImage | null) => void;
   /** Prompt ideas shown before the first batch. */
   suggestions?: string[];
-  /** One batch once the card is first in view, unless it was touched before. Default: true with the built-in generator. */
+  /** One batch once the card is first in view, unless it was touched before. Default: true for the sample. */
   autoGenerate?: boolean;
   placeholder?: string;
   className?: string;
@@ -254,28 +254,37 @@ const slug = (s: string) =>
     .slice(0, 6)
     .join("-") || "image";
 
+const NO_MODEL: ImageStudioModel = { id: "", name: "" };
+
 /** A text-to-image card: prompt, one canvas where images form on a field of dots, four variations, upscale, vary, download. */
-export function ImageStudio({
-  prompt: promptProp,
-  defaultPrompt = DEFAULT_SUGGESTIONS[0],
-  onPromptChange,
-  models = IMAGE_STUDIO_MODELS,
-  model: modelProp,
-  defaultModel,
-  onModelChange,
-  aspects = IMAGE_STUDIO_ASPECTS,
-  aspect: aspectProp,
-  defaultAspect,
-  onAspectChange,
-  onGenerate,
-  onUpscale,
-  onDownload,
-  onSelect,
-  suggestions = DEFAULT_SUGGESTIONS,
-  autoGenerate,
-  placeholder = "Describe the picture you want",
-  className,
-}: ImageStudioProps) {
+export function ImageStudio(props: ImageStudioProps) {
+  // The sample models and ideas show when none of them is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { prompt: undefined, defaultPrompt: DEFAULT_SUGGESTIONS[0], models: IMAGE_STUDIO_MODELS, suggestions: DEFAULT_SUGGESTIONS });
+  return <ImageStudioView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function ImageStudioView({ data, sample }: { data: ImageStudioProps; sample: boolean }) {
+  const {
+    prompt: promptProp,
+    defaultPrompt = "",
+    onPromptChange,
+    models = NONE,
+    model: modelProp,
+    defaultModel,
+    onModelChange,
+    aspects = IMAGE_STUDIO_ASPECTS,
+    aspect: aspectProp,
+    defaultAspect,
+    onAspectChange,
+    onGenerate,
+    onUpscale,
+    onDownload,
+    onSelect,
+    suggestions = NONE,
+    autoGenerate,
+    placeholder = "Describe the picture you want",
+    className,
+  } = data;
   const [ownPrompt, setOwnPrompt] = useState(defaultPrompt);
   const prompt = promptProp ?? ownPrompt;
   const setPrompt = (v: string) => {
@@ -284,12 +293,14 @@ export function ImageStudio({
   };
   const [ownModel, setOwnModel] = useState(defaultModel ?? models[0]?.id ?? "");
   const modelId = modelProp ?? ownModel;
-  const model = models.find((m) => m.id === modelId) ?? models[0];
+  const model = models.find((m) => m.id === modelId) ?? models[0] ?? NO_MODEL;
   const [ownAspect, setOwnAspect] = useState(defaultAspect ?? aspects[0]?.id ?? "");
   const aspectId = aspectProp ?? ownAspect;
   const aspect = aspects.find((a) => a.id === aspectId) ?? aspects[0];
   const simulated = !onGenerate;
-  const auto = autoGenerate ?? simulated;
+  // Pictures come from onGenerate, or from the drawing generator of the sample.
+  const canGenerate = sample || !!onGenerate;
+  const auto = canGenerate && (autoGenerate ?? simulated);
   const reduced = useReduced();
 
   const [batch, setBatch] = useState<Batch | null>(null);
@@ -505,7 +516,7 @@ export function ImageStudio({
   };
 
   const generate = (from?: ImageStudioImage, isAuto = false) => {
-    if (!model || !aspect) return;
+    if (!canGenerate || !aspect) return;
     const text = prompt.trim();
     if (!text && !from) {
       promptRef.current?.focus();
@@ -698,7 +709,7 @@ export function ImageStudio({
           className="block w-full resize-none rounded-md bg-transparent px-1.5 py-1 text-[13.5px] leading-5 text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
         />
         <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-          <ChipGroup
+          {models.length > 0 && <ChipGroup
             label="Model"
             items={models}
             value={model?.id ?? ""}
@@ -707,8 +718,8 @@ export function ImageStudio({
               onModelChange?.(id);
             }}
             render={(m) => m.name}
-          />
-          <span aria-hidden="true" className="hidden h-4 w-px bg-[color-mix(in_srgb,var(--foreground)_12%,transparent)] @lg:block" />
+          />}
+          {models.length > 0 && <span aria-hidden="true" className="hidden h-4 w-px bg-[color-mix(in_srgb,var(--foreground)_12%,transparent)] @lg:block" />}
           <ChipGroup
             label="Shape"
             items={aspects}
@@ -724,7 +735,7 @@ export function ImageStudio({
               </>
             )}
           />
-          <Button
+          {canGenerate && <Button
             size="sm"
             variant={generating ? "secondary" : "primary"}
             icon={generating ? <StopIcon /> : <Sparkles />}
@@ -733,7 +744,7 @@ export function ImageStudio({
             className="ml-auto min-w-[6.5rem]"
           >
             {generating ? "Stop" : "Generate"}
-          </Button>
+          </Button>}
         </div>
       </div>
 
@@ -791,7 +802,7 @@ export function ImageStudio({
           )}
           {!batch && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4">
-              <p className="text-[12.5px] text-muted-foreground">Start from a prompt, or try one of these:</p>
+              <p className="text-[12.5px] text-muted-foreground">{suggestions.length ? "Start from a prompt, or try one of these:" : "Start from a prompt."}</p>
               <div className="flex max-w-full flex-col items-stretch gap-1.5">
                 {suggestions.map((s) => (
                   <button

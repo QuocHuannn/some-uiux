@@ -167,7 +167,7 @@ export function JsonBlock({ value, label }: { value: unknown; label: string }) {
         <span>JSON</span>
         <CopyButton text={text} label="Copy" />
       </figcaption>
-      <pre aria-label={label} tabIndex={0} className={cn("max-h-[26rem] overflow-auto px-5 py-4 font-mono text-[13px] leading-[1.6] text-foreground", focusRing)}>
+      <pre dir="ltr" aria-label={label} tabIndex={0} className={cn("max-h-[26rem] overflow-auto px-5 py-4 font-mono text-[13px] leading-[1.6] text-foreground", focusRing)}>
         {text.split("\n").map((l, i) => (
           <div key={i}>
             <JsonLine line={l} />
@@ -215,7 +215,7 @@ export function Inspector({ event, id, state, onRetry }: { event: string; id: st
                 Time <span className="text-foreground tabular-nums">{state.detail.response.durationMs} ms</span>
               </span>
             </p>
-            {state.detail.response.body != null && <pre className="overflow-x-auto rounded-xl border border-border px-3.5 py-2.5 font-mono text-[13px] text-foreground">{state.detail.response.body}</pre>}
+            {state.detail.response.body != null && <pre dir="ltr" className="overflow-x-auto rounded-xl border border-border px-3.5 py-2.5 font-mono text-[13px] text-foreground">{state.detail.response.body}</pre>}
           </div>
           <div className="px-5 pt-3 pb-5">
             <div role="tablist" aria-label="Request" className="flex gap-5 border-b border-border">

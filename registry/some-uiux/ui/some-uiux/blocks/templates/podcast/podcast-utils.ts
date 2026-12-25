@@ -1,5 +1,6 @@
 /** @registry part-of="template-podcast" */
 /* The show as data, the timing of its episodes, and the search through everything that was said. No React. */
+import { dateText } from "@/lib/some-uiux/utils";
 import { alike, looksLikeNoise, sounds } from "./noise";
 import { lineSeconds } from "./voices";
 
@@ -166,4 +167,4 @@ export const minutes = (s: number) => {
   const m = Math.floor(all / 60);
   return m ? `${m} min ${all % 60 ? `${all % 60} s` : ""}`.trim() : `${all} s`;
 };
-export const dayText = (day: string, locale: string, o: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }) => new Intl.DateTimeFormat(locale, { ...o, timeZone: "UTC" }).format(new Date(`${day}T12:00:00Z`));
+export const dayText = (day: string, locale: string, o: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }) => dateText(new Intl.DateTimeFormat(locale, { ...o, timeZone: "UTC" }), new Date(`${day}T12:00:00Z`));

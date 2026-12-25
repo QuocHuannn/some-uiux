@@ -82,7 +82,7 @@ export interface UndoToastProps<T> {
   onRemove?: (entries: UndoEntry<T>[]) => void;
   /** On undo. A promise shows Restoring; a rejection keeps the rows removed and restarts the countdown. */
   onUndo?: (entries: UndoEntry<T>[]) => void | Promise<unknown>;
-  /** When the window closes. A rejection opens the rows again and says so. */
+  /** When the window closes, or when the list goes away before that. A rejection opens the rows again and says so. */
   onCommit?: (entries: UndoEntry<T>[]) => void | Promise<unknown>;
   /** Cmd+Z (Apple) or Ctrl+Z undoes the pending batch, except inside a text field. Default true. */
   undoShortcut?: boolean;
@@ -214,9 +214,11 @@ export function UndoToast<T>({
     }
   }, []);
 
-  const commit = useCallback(() => {
+  const commit = useCallback((leaving = false) => {
     const { batch: entries, onCommit: commitFn, actions: acts, noun: nn } = latest.current;
     if (!entries.length) return;
+    // Taken: a callback that closes the list must not have them committed again on the way out.
+    latest.current.batch = [];
     anim.current?.cancel();
     anim.current = null;
     const keys = new Set(entries.map((e) => e.key));
@@ -232,11 +234,11 @@ export function UndoToast<T>({
     }
     setBatch([]);
     setToast(null);
+    const rest = () => latest.current.items.filter((it) => !keys.has(latest.current.getKey(it)));
     const finish = () => {
-      const { items: cur, own: isOwn, onItemsChange: change, getKey: keyOf } = latest.current;
-      const next = cur.filter((it) => !keys.has(keyOf(it)));
-      if (isOwn) setOwn(next);
-      change?.(next);
+      const next = rest();
+      if (latest.current.own) setOwn(next);
+      if (!leaving) latest.current.onItemsChange?.(next);
       setRemoved((m) => {
         const n2 = new Map(m);
         keys.forEach((k) => n2.delete(k));
@@ -246,6 +248,8 @@ export function UndoToast<T>({
     let result: void | Promise<unknown>;
     try {
       result = commitFn?.(entries);
+      // Not after the answer: by then the page may keep another list in the same place.
+      if (leaving) latest.current.onItemsChange?.(rest());
     } catch (err) {
       result = Promise.reject(err);
     }
@@ -264,6 +268,8 @@ export function UndoToast<T>({
     (fromToast = false) => {
       const { batch: entries, onUndo: undoFn, toast: t } = latest.current;
       if (!entries.length || t?.phase === "restoring") return;
+      // Taken back: an onUndo that closes the list must not commit them. The next render puts them back if it fails.
+      latest.current.batch = [];
       anim.current?.pause();
       if (fromToast) pendingFocus.current = { key: [...entries].sort((a, b) => a.index - b.index)[0]!.key, control: 0 };
       let result: void | Promise<unknown>;
@@ -325,7 +331,7 @@ export function UndoToast<T>({
     [firstKey, apple],
   );
 
-  useImperativeHandle(ref, () => ({ remove, undo: () => undo(false), commit }), [remove, undo, commit]);
+  useImperativeHandle(ref, () => ({ remove, undo: () => undo(false), commit: () => commit() }), [remove, undo, commit]);
 
   // The countdown: one linear animation on the ring, restarted (full) whenever a row joins the batch.
   const exit = useExit(!!toast, 160);
@@ -359,7 +365,14 @@ export function UndoToast<T>({
     }, 200);
     return () => clearInterval(tick);
   }, [refill, duration, commit]);
-  useEffect(() => () => anim.current?.cancel(), []);
+  // A list that goes away does not wait out the countdown: what was removed is committed at once.
+  useEffect(
+    () => () => {
+      anim.current?.cancel();
+      if (latest.current.toast?.phase !== "restoring") commit(true);
+    },
+    [commit],
+  );
 
   const hold = useCallback((reason: string, on: boolean) => {
     if (on) holds.current.add(reason);

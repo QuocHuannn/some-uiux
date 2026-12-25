@@ -34,7 +34,7 @@ export const REST = swingOf(DISC + 15);
 export const FURTHEST_IN = swingOf(INNER);
 
 /** The arm is drawn pointing straight down; this turns it to a swing. */
-export const armTurn = (swing: number) => TOWARD - 90 - swing;
+export const armTurn = (swing: number) => Math.round((TOWARD - 90 - swing) * 1e4) / 1e4;
 /** The swing that points the arm at a spot of the deck, kept between the last groove and the rest. */
 export function swingTo(x: number, y: number): number {
   const angle = deg(Math.atan2(y - PIVOT.y, x - PIVOT.x));

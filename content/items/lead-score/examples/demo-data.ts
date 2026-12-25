@@ -17,12 +17,7 @@ export function sleep(ms: number, signal?: AbortSignal): Promise<void> {
 }
 
 function series(start: string, scores: number[]): ScorePoint[] {
-  const day = new Date(`${start}T12:00:00`);
-  return scores.map((score, i) => {
-    const at = new Date(day);
-    at.setDate(day.getDate() + i);
-    return { at: at.toISOString(), score };
-  });
+  return scores.map((score, i) => ({ at: new Date(Date.parse(start) + i * 86_400_000).toISOString().slice(0, 10), score }));
 }
 
 export interface DemoLead {

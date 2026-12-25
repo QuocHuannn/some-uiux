@@ -6,7 +6,7 @@
  * Download is a link (`downloadHref`) or a callback; Email calls `onEmail(email)` and shows Sent, or the reason it
  * failed with a retry. A slot for the next step (Open workspace) goes last. All amounts are cents.
  */
-import { useState, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { Button, buttonClass } from "../../button";
 import { CardBrandGlyph } from "../../card-input/card-brand-glyph";
@@ -19,9 +19,8 @@ export interface ReceiptCardProps {
   currency?: string;
   locale?: string;
   /**
-   * IANA time zone for the paid-at time, e.g. "UTC". Default: the viewer's zone, which only matches when the card
-   * renders in the browser alone. Set it whenever the receipt is server-rendered or statically exported, so the
-   * server HTML and the browser print the same time.
+   * IANA time zone for the paid-at time, e.g. "UTC". Default: the viewer's zone, read after mount; server HTML shows UTC
+   * until then. Set it to your customer's zone to print the right time from the start.
    */
   timeZone?: string;
   /** Locale of the paid-at date. Default "en-GB" ("30 Nov 2026, 21:05"). */
@@ -66,6 +65,8 @@ const Mail = () => (
   </svg>
 );
 
+const noSubscribe = () => () => {};
+
 export function ReceiptCard({
   lines,
   promo,
@@ -87,6 +88,8 @@ export function ReceiptCard({
 }: ReceiptCardProps) {
   const t = orderTotals(lines, promo, tax);
   const m = (c: number) => formatMoney(c, currency, locale);
+  // The viewer's zone is unknown to the server: the server and the hydrating render write UTC, then the zone applies.
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
   // When any line has a photo, the others keep its column so the names line up.
   const thumbs = lines.some((l) => l.image);
   const [mail, setMail] = useState<"idle" | "sending" | "sent" | "failed">("idle");
@@ -128,7 +131,7 @@ export function ReceiptCard({
         <dt className="text-muted-foreground">Receipt</dt>
         <dd className="text-right font-mono text-[12px] tabular-nums">{result.receiptNumber}</dd>
         <dt className="text-muted-foreground">Date</dt>
-        <dd className="text-right tabular-nums">{receiptDate(result.paidAt, dateLocale, timeZone)}</dd>
+        <dd className="text-right tabular-nums">{receiptDate(result.paidAt, dateLocale, timeZone ?? (hydrated ? undefined : "UTC"))}</dd>
         <dt className="text-muted-foreground">Paid with</dt>
         <dd className="flex items-center justify-end gap-1.5">
           {"last4" in method ? (

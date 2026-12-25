@@ -11,7 +11,7 @@
  */
 
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { stepSpring, type SpringState } from "@/lib/some-uiux/motion";
 import { useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 
@@ -97,7 +97,14 @@ const SIGNATURE =
  * Big-type statement read by scrolling: words darken as the reading head passes, sentences lock one after another,
  * and a traced signature closes it. Suits an about page's values block or a deliberate pause in a long page.
  */
-export function ManifestoScroll({ sentences = manifestoSample, signatory = SAMPLE_SIGNATORY, scroll = "container", length = 3.2, onLockedChange, className }: ManifestoScrollProps) {
+export function ManifestoScroll(props: ManifestoScrollProps) {
+  // The sample manifesto shows when no data is given; your own is signed only by who you name.
+  const data = orSample(props, { sentences: manifestoSample, signatory: SAMPLE_SIGNATORY });
+  return <ManifestoScrollView key={data === props ? "data" : "sample"} data={data} />;
+}
+
+function ManifestoScrollView({ data }: { data: ManifestoScrollProps }) {
+  const { sentences = NONE, signatory, scroll = "container", length = 3.2, onLockedChange, className } = data;
   const reduced = useReducedMotion();
   const { list, count } = useMemo(() => parse(sentences), [sentences]);
   const [locked, setLocked] = useState(0);

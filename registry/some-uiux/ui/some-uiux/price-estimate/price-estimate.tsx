@@ -2,7 +2,7 @@
 /** @registry name="price-estimate" type="ui" title="Price Estimate" description="A price range that narrows with every answer. Each question says how much its answer can take off the range, and then how much it did; not knowing is an answer too, and the lines always add up to the range on show." */
 
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, NONE, orSample } from "@/lib/some-uiux/utils";
 import { Fold, MotionStyle, SwapText } from "@/lib/some-uiux/motion";
 import { RadioGroup } from "../radio-group";
 import { addOf, askedAnswers, chosenOption, estimatePrice, isAsked, priceText, rangeOf, tookOff, UNSURE, widthOf, worthOf, type PriceAnswers, type PriceQuestion, type PriceRange } from "./price-estimate-utils";
@@ -69,28 +69,35 @@ function Scale({ range, widest, money }: { range: PriceRange; widest: PriceRange
   );
 }
 
-export function PriceEstimate({
-  title = "Moving a piano",
-  description = "Answer what you can. Every answer narrows the price.",
-  base = { label: "Three movers, a van and insurance", price: 24000 },
-  questions = PIANO,
-  value,
-  defaultValue = {},
-  onValueChange,
-  currency = "USD",
-  locale = "en-US",
-  unsureLabel = "I don’t know",
-  footer,
-  headingLevel = 3,
-  className,
-}: PriceEstimateProps) {
+export function PriceEstimate(props: PriceEstimateProps) {
+  // The sample job shows when neither a base nor questions are given.
+  const data = orSample(props, { base: { label: "Three movers, a van and insurance", price: 24000 }, questions: PIANO });
+  return <PriceEstimateView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function PriceEstimateView({ data, sample }: { data: PriceEstimateProps; sample: boolean }) {
+  const {
+    title = sample ? "Moving a piano" : "Your price",
+    description = "Answer what you can. Every answer narrows the price.",
+    base,
+    questions = NONE,
+    value,
+    defaultValue = {},
+    onValueChange,
+    currency = "USD",
+    locale = "en-US",
+    unsureLabel = "I don’t know",
+    footer,
+    headingLevel = 3,
+    className,
+  } = data;
   const id = useId();
   const Heading = `h${headingLevel}` as "h2" | "h3" | "h4";
   const Sub = `h${headingLevel + 1}` as "h3" | "h4" | "h5";
   const [own, setOwn] = useState<PriceAnswers>(defaultValue);
   const answers = value ?? own;
   const money = priceText(locale, currency);
-  const basis = addOf({ add: base.price });
+  const basis = addOf({ add: base?.price ?? 0 });
 
   const resultOf = (a: PriceAnswers): PriceEstimateResult => ({
     answers: askedAnswers(questions, a),
@@ -166,7 +173,7 @@ export function PriceEstimate({
         <div className="min-w-0 border-t pt-4 @min-[42rem]:col-start-2 @min-[42rem]:row-start-3">
           <dl className="grid gap-2 text-[13px] leading-snug">
             {[
-              { key: "base", label: base.label, add: basis, soft: false },
+              ...(base ? [{ key: "base", label: base.label, add: basis, soft: false }] : []),
               ...asked.flatMap((q) => {
                 const o = chosenOption(q, answers);
                 const add = o && addOf(o);

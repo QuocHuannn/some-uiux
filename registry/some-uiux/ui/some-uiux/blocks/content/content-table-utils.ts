@@ -1,3 +1,5 @@
+import { dateText } from "@/lib/some-uiux/utils";
+
 export type PostStatus = "draft" | "review" | "scheduled" | "published" | "archived";
 export type BulkAction = "publish" | "schedule" | "archive";
 
@@ -71,7 +73,7 @@ const when = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", 
 const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
 /** "Dec 6, 12:58 AM", in UTC so the same post reads the same everywhere. */
-export const formatWhen = (ts: number) => when.format(ts);
+export const formatWhen = (ts: number) => dateText(when, ts);
 export const formatDay = (ts: number) => day.format(ts);
 
 /** A generated cover: a gradient, a sun and a hill, as a data URI. */

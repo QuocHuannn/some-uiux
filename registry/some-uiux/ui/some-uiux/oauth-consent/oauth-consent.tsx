@@ -12,7 +12,7 @@
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { MotionStyle, RowShell, useMotionList } from "@/lib/some-uiux/motion";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, dateText } from "@/lib/some-uiux/utils";
 import { Avatar } from "../avatar";
 import { Badge } from "../badge";
 import { Button } from "../button";
@@ -389,7 +389,7 @@ export interface AuthorizedAppsProps {
   className?: string;
 }
 
-const day = (iso: string, locale: string) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(iso));
+const day = (iso: string, locale: string) => dateText(new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }), new Date(iso));
 
 export function AuthorizedApps({
   apps,

@@ -92,8 +92,11 @@ export function NodeGraphEditor({ nodeTypes, value, defaultValue, onChange, run,
 
   const [own, setOwn] = useState<Graph>(defaultValue ?? EMPTY_GRAPH);
   const graph = value ?? own;
+  // Once the start view is set, or somebody edits: a graph that comes after mount is still framed.
+  const fitted = useRef(false);
   const commit = useCallback(
     (next: Graph) => {
+      fitted.current = true;
       if (value === undefined) setOwn(next);
       onChange?.(next);
     },
@@ -148,13 +151,12 @@ export function NodeGraphEditor({ nodeTypes, value, defaultValue, onChange, run,
     });
     setViewState(fitView(boundsOf(rects), { w: size.w, h: size.h }, 24, 1));
   }, [size.w, size.h, graph.nodes, types]);
-  const fitted = useRef(false);
   useEffect(() => {
-    if (size.w && !fitted.current) {
+    if (size.w && graph.nodes.length && !fitted.current) {
       fitted.current = true;
       fit();
     }
-  }, [size.w, fit]);
+  }, [size.w, graph.nodes.length, fit]);
   const zoomTo = (k: number) => setView((v) => zoomAt(v, k, size.w / 2, size.h / 2));
   const toWorld = (cx: number, cy: number) => {
     const r = surface.current?.getBoundingClientRect();
@@ -292,6 +294,10 @@ export function NodeGraphEditor({ nodeTypes, value, defaultValue, onChange, run,
     setSel(null);
   };
 
+  /** Stops following the pointer; an editor that goes away mid-drag changes nothing. */
+  const untrack = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => () => untrack.current?.(), []);
+
   const startWire = (e: ReactPointerEvent, n: GraphNode, port: string) => {
     e.stopPropagation();
     e.preventDefault();
@@ -303,15 +309,15 @@ export function NodeGraphEditor({ nodeTypes, value, defaultValue, onChange, run,
       const el = document.elementsFromPoint(cx, cy).find((x) => (x as HTMLElement).dataset?.portSide === "in") as HTMLElement | undefined;
       return el ? { node: el.dataset.nodeId!, port: el.dataset.portId! } : undefined;
     };
-    trackPointer(
+    untrack.current = trackPointer(
       e,
       (cx, cy) => {
         const w = toWorld(cx, cy);
         const target = hit(cx, cy);
         setDraft({ node: n.id, port, x: w.x, y: w.y, target, problem: target ? connectProblem(graphRef.current, types, n.id, port, target.node, target.port, compatible) : undefined });
       },
-      (cx, cy) => {
-        const target = hit(cx, cy);
+      (cx, cy, _ev, cancelled) => {
+        const target = cancelled ? undefined : hit(cx, cy);
         setDraft(null);
         if (target) connect(n.id, port, target.node, target.port);
       },
@@ -327,7 +333,7 @@ export function NodeGraphEditor({ nodeTypes, value, defaultValue, onChange, run,
     const sx = e.clientX;
     const sy = e.clientY;
     let moved = false;
-    trackPointer(
+    untrack.current = trackPointer(
       e,
       (cx, cy) => {
         if (!moved && Math.hypot(cx - sx, cy - sy) < 4) return;

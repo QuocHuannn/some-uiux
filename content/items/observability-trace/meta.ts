@@ -28,6 +28,7 @@ const meta: ItemMeta = {
         { name: "controls", type: "boolean", default: "true", description: "Shows the step scrubber and the caption under it. Traces without a failed span have five steps instead of six." },
         { name: "label", type: "string", description: "Your own text alternative. Left out, it is written from the spans: count, services, total, the slow span, the failure and the critical path." },
         { name: "className / style", type: "string / CSSProperties", description: "On the outer card. --su-trace-accent colours the playhead, running and slow spans, packets and the critical path (default --chart-1)." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of spans or services is given. Pass one, and what is missing is left out." },
       ],
     },
   ],

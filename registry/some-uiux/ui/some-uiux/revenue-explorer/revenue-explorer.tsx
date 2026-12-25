@@ -77,9 +77,10 @@ export function RevenueExplorer({ months, window: windowProp, onWindowChange, de
   const uid = useId();
   const clipId = `su-re-${uid.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const n = months.length;
-  const [ownWindow, setOwnWindow] = useState<RevenueWindow>(() => presetWindow(defaultRange, n));
+  // Until somebody picks a window it is the default range of the months there are: they can come after mount.
+  const [ownWindow, setOwnWindow] = useState<RevenueWindow>();
   // Clamped, so a window left past the end of shorter data stays valid.
-  const win = clampWindow(windowProp ?? ownWindow, n);
+  const win = clampWindow(windowProp ?? ownWindow ?? presetWindow(defaultRange, n), n);
   const [a, b] = win;
   const [on, setOn] = useState<Record<RevenueSeries, boolean>>(() => ({ new: defaultSeries.includes("new"), expansion: defaultSeries.includes("expansion"), churn: defaultSeries.includes("churn") }));
   const [ownCompare, setOwnCompare] = useState(defaultCompare);

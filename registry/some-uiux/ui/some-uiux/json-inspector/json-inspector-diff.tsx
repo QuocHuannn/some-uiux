@@ -323,6 +323,7 @@ export function JsonDiff({ before, after, beforeText, afterText, beforeLabel = "
         ref={treeRef}
         id={`${uid}-tree`}
         role="tree"
+        dir="ltr"
         aria-label={`${beforeLabel} to ${afterLabel}`}
         aria-activedescendant={row ? `${uid}-r${at}` : undefined}
         tabIndex={0}

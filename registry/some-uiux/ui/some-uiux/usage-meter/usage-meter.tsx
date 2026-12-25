@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="usage-meter" type="ui" title="Usage meter" description="Credits, tokens or spend against a plan: a stacked bar by category, agent or model, plan limits that open in place, a daily sparkline, when it resets and an upgrade call to action. Point it at a run and it follows the spend live." */
 
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { Fold } from "@/lib/some-uiux/motion";
 import { useAgentSnapshot, type AgentRun } from "@/lib/some-uiux/run";
@@ -163,6 +163,10 @@ function LimitRow({ limit, open, onToggle }: { limit: UsageLimit; open: boolean;
 
 /* ---------- The card ---------- */
 
+const noSubscribe = () => () => {};
+const readerZone = () => undefined;
+const serverZone = () => "UTC" as const;
+
 /**
  * Credits, tokens or spend against a plan: a stacked bar split by category, agent or model, the plan's other limits
  * (they open in place, one at a time), a daily sparkline with a range switch, when it resets, and a call to action
@@ -230,8 +234,10 @@ export function UsageMeter({
   /* Daily range. */
   const [ownPeriod, setOwnPeriod] = useState<UsagePeriod>(defaultPeriod);
   const period = periodProp ?? ownPeriod;
-  const days = useMemo(() => (daily && now ? periodDays(daily, period, now) : []), [daily, period, now]);
-  const chartData = days.map((d) => ({ day: dayLabel(d.date), value: d.value }));
+  // With `now` the days are on the server too, where the reader's zone is unknown: UTC there and while hydrating.
+  const zone = useSyncExternalStore(noSubscribe, readerZone, serverZone);
+  const days = useMemo(() => (daily && now ? periodDays(daily, period, now, zone) : []), [daily, period, now, zone]);
+  const chartData = days.map((d) => ({ day: dayLabel(d.date, zone), value: d.value }));
 
   const pct = hasTotal ? Math.min(100, (used / (total as number)) * 100) : 100;
   const left = hasTotal ? Math.max(0, (total as number) - used) : 0;
@@ -380,7 +386,7 @@ export function UsageMeter({
             data={chartData}
             x="day"
             series={[{ key: "value", label: "Usage", color: "color-mix(in srgb, var(--foreground) 28%, transparent)" }]}
-            label={dailyCaption(days, fmt, word)}
+            label={dailyCaption(days, fmt, word, zone)}
             format={(v) => `${fmt(v)}${word}`}
             className="mt-2.5"
           />

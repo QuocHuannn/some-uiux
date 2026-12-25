@@ -158,12 +158,15 @@ function Template({ text }: { text: string }) {
 export function PromptRegistry({ prompt, labels: controlled, defaultLabels, onLabelChange, protectedLabels = [PRODUCTION], labelOptions = [PRODUCTION, "staging"], defaultVersion, className }: PromptRegistryProps) {
   const uid = useId();
   const versions = useMemo(() => [...prompt.versions].sort((a, b) => b.version - a.version), [prompt.versions]);
-  const [own, setOwn] = useState<LabelMap>(() => defaultLabels ?? labelsFromVersions(prompt.versions));
-  const labels = controlled ?? own;
+  // Until a label moves here, the labels are those of the versions there are: they can come after mount.
+  const [own, setOwn] = useState<LabelMap | null>(defaultLabels ?? null);
+  const labels = useMemo(() => controlled ?? own ?? labelsFromVersions(prompt.versions), [controlled, own, prompt.versions]);
   const prodVersion = labels[PRODUCTION];
   const newest = versions[0]?.version;
-  const [selected, setSelected] = useState<number | undefined>(() => defaultVersion ?? prodVersion ?? newest);
-  const current = versions.find((v) => v.version === selected) ?? versions[0];
+  const [selected, setSelected] = useState(defaultVersion);
+  const current = versions.find((v) => v.version === (selected ?? prodVersion ?? newest)) ?? versions[0];
+  // The production version stays open when production moves on elsewhere: the text must not change under a reader.
+  if (selected === undefined && prodVersion !== undefined && current?.version === prodVersion) setSelected(prodVersion);
   const [tab, setTab] = useState("prompt");
   const [compareWith, setCompareWith] = useState<number | null>(null);
   // `from` is read when the dialog opens: the optimistic move must not rewrite what the dialog compares.
@@ -199,6 +202,8 @@ export function PromptRegistry({ prompt, labels: controlled, defaultLabels, onLa
     if (version === null) delete next[label];
     else next[label] = version;
     if (controlled === undefined) setOwn(next);
+    // The open version stays open when the label that opened it moves on.
+    setSelected(current?.version);
     setBusy(label);
     setNote(null);
     try {

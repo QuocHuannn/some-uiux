@@ -117,7 +117,12 @@ const TAG = "M2.5 2.5h5.2l5.8 5.8-5.2 5.2-5.8-5.8zM5.25 5.25h.01";
 const CHECK = "M3.5 8.5 6.5 11.5 12.5 4.5";
 const X = "M4.5 4.5l7 7M11.5 4.5l-7 7";
 
-export function Checkout({
+export function Checkout(props: CheckoutProps) {
+  // The plans can come after mount; until one is there, there is nothing to buy.
+  return props.plans.length ? <CheckoutForm {...props} /> : null;
+}
+
+function CheckoutForm({
   plans,
   defaultPlanId,
   defaultInterval = "month",

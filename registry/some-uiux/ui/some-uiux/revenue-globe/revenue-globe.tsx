@@ -1,10 +1,10 @@
 "use client";
 /** Revenue Globe: orders fly from the cities that place them to the home city on a dotted globe, beside a day timeline you can scrub or play back and the totals by region and city at that moment. */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { AgentGlobe, type GlobeEvent, type GlobeRegion } from "@/components/ui/some-uiux/agent-globe/agent-globe";
 import { AnimatedNumber } from "@/components/ui/some-uiux/animated-number";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, NONE, orSample } from "@/lib/some-uiux/utils";
 import { SAMPLE_CITIES, SAMPLE_DAY, SAMPLE_HOME, SAMPLE_NOW, SAMPLE_REGIONS, type RevenueCity, type RevenueDay, type RevenueHome, type RevenueRegion } from "./revenue-globe-data";
 
 export type { RevenueCity, RevenueDay, RevenueHome, RevenueRegion } from "./revenue-globe-data";
@@ -17,7 +17,7 @@ export interface RevenueGlobeProps {
   cities?: RevenueCity[];
   /** Orders and sales per city per bucket. */
   day?: RevenueDay;
-  /** Seconds after the home city's midnight at first render. While `live`, the clock keeps running from here. */
+  /** Seconds after the home city's midnight at first render. While `live`, the clock keeps running from here. Left out beside your own day, the whole day counts and nothing runs. */
   now?: number;
   /** Run the clock and fly new orders. Default true. */
   live?: boolean;
@@ -93,25 +93,47 @@ const totalAt = (prefix: Prefix, ids: string[], t: number) => {
 const ring = "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const hairline = "[border-color:color-mix(in_srgb,var(--foreground)_7%,transparent)]";
 
-export function RevenueGlobe({
-  home = SAMPLE_HOME,
-  regions = SAMPLE_REGIONS,
-  cities = SAMPLE_CITIES,
-  day = SAMPLE_DAY,
-  now = SAMPLE_NOW,
-  live = true,
-  formatMoney = dollars,
-  regionColors = COLORS,
-  title = "Orders by city",
-  description = "Each order flies to the studio in Singapore. Turn the globe, pick a city, or play the day back.",
-  onTimeChange,
-  className,
-}: RevenueGlobeProps) {
+const NO_DAY: RevenueDay = { bucket: 3600, orders: {}, sales: {} };
+
+export function RevenueGlobe(props: RevenueGlobeProps) {
+  // The sample shop shows when no data is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { home: SAMPLE_HOME, regions: SAMPLE_REGIONS, cities: SAMPLE_CITIES, day: SAMPLE_DAY, now: SAMPLE_NOW });
+  return <RevenueGlobeView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function RevenueGlobeView({ data, sample }: { data: RevenueGlobeProps; sample: boolean }) {
+  const {
+    home,
+    regions = NONE,
+    cities = NONE,
+    day = NO_DAY,
+    now,
+    live: liveProp = true,
+    formatMoney = dollars,
+    regionColors = COLORS,
+    title = "Orders by city",
+    description = sample ? "Each order flies to the studio in Singapore. Turn the globe, pick a city, or play the day back." : `Turn the globe${data.cities ? ", pick a city" : ""}${data.day ? ", or play the day back" : ""}.`,
+    onTimeChange,
+    className,
+  } = data;
   const prefix = usePrefix(day, cities);
-  const start = Math.max(0, Math.min(DAY - 1, now));
+  // Without a time of day the whole day counts and the clock stands still.
+  const timed = now !== undefined;
+  const live = liveProp && timed;
+  const start = Math.max(0, Math.min(DAY - 1, now ?? DAY - 1));
   // The clock: `nowT` is the real present, `t` the moment on screen. Both live in a ref that every control writes first.
   const clock = useRef({ t: start, nowT: start, mode: (live ? "live" : "hold") as Mode });
   const [view, setView] = useState({ t: start, nowT: start, mode: (live ? "live" : "hold") as Mode });
+  // A time of day that comes after mount sets the clock as it would have at the start.
+  const [wasTimed, setWasTimed] = useState(timed);
+  if (wasTimed !== timed) {
+    setWasTimed(timed);
+    setView({ t: start, nowT: start, mode: live ? "live" : "hold" });
+  }
+  useLayoutEffect(() => {
+    clock.current = { t: start, nowT: start, mode: live ? "live" : "hold" };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when a time of day comes or goes
+  }, [timed]);
   const [regionId, setRegionId] = useState<string | null>(null);
   const [cityId, setCityId] = useState<string | null>(null);
   const [events, setEvents] = useState<GlobeEvent[]>([]);
@@ -156,11 +178,11 @@ export function RevenueGlobe({
       const fresh: GlobeEvent[] = due.slice(0, max).map(({ id }) => {
         carry.current[id] = Math.min(1.5, (carry.current[id] ?? 1) - 1);
         seq.current += 1;
-        return { id: `o${seq.current}`, from: id, to: home.id, color: colorOf.get(cityById.get(id)?.region ?? "") };
+        return { id: `o${seq.current}`, from: id, to: home?.id ?? id, color: colorOf.get(cityById.get(id)?.region ?? "") };
       });
-      setEvents((list) => [...list, ...fresh].slice(-24));
+      if (home) setEvents((list) => [...list, ...fresh].slice(-24));
     },
-    [cities, prefix, home.id, colorOf, cityById],
+    [cities, prefix, home, colorOf, cityById],
   );
 
   // One ticking clock, only while the block is on screen and the tab is visible.
@@ -274,7 +296,7 @@ export function RevenueGlobe({
   const totals = totalAt(prefix, scopeIds, t);
   const average = totals.orders >= 1 ? totals.sales / totals.orders : 0;
   const scopeName = city ? city.name : region ? region.name : "All cities";
-  const timeLine = !playing && t >= nowT ? "so far today" : `up to ${clockText(t, false)}`;
+  const timeLine = !playing && t >= nowT ? (timed ? "so far today" : "the whole day") : `up to ${clockText(t, false)}`;
 
   const regionRows = regions.map((r) => {
     const ids = cities.filter((c) => c.region === r.id).map((c) => c.id);
@@ -306,15 +328,19 @@ export function RevenueGlobe({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prefix, cityId, regionId]);
 
-  const globeRegions = useMemo<GlobeRegion[]>(() => [{ id: home.id, name: home.name, lat: home.lat, lon: home.lon }, ...cities.map((c) => ({ id: c.id, name: c.name, lat: c.lat, lon: c.lon }))], [home, cities]);
+  const globeRegions = useMemo<GlobeRegion[]>(() => [...(home ? [{ id: home.id, name: home.name, lat: home.lat, lon: home.lon }] : []), ...cities.map((c) => ({ id: c.id, name: c.name, lat: c.lat, lon: c.lon }))], [home, cities]);
+
+  const centre = home ?? cities[0];
+  const ranks = !!data.day && cities.length > 0;
 
   const say = (scope: string, ids: string[]) => {
+    if (!data.day) return `${scope}.`;
     const x = totalAt(prefix, ids, clock.current.t);
     const c = clock.current;
-    return `${scope}: ${formatMoney(x.sales)} from ${int.format(Math.round(x.orders))} orders ${c.mode !== "play" && c.t >= c.nowT ? "so far today" : `up to ${clockText(c.t, false)}`}.`;
+    return `${scope}: ${formatMoney(x.sales)} from ${int.format(Math.round(x.orders))} orders ${c.mode !== "play" && c.t >= c.nowT ? (timed ? "so far today" : "over the whole day") : `up to ${clockText(c.t, false)}`}.`;
   };
   const pickCity = (id: string | null) => {
-    const next = id === home.id ? null : id;
+    const next = id === home?.id ? null : id;
     setCityId(next);
     const c = next ? cityById.get(next) : undefined;
     if (c && regionId && c.region !== regionId) setRegionId(null);
@@ -371,11 +397,11 @@ export function RevenueGlobe({
             <h3 className="text-[15px] font-semibold tracking-tight">{title}</h3>
             <p className="mt-0.5 text-[12.5px] text-muted-foreground">{description}</p>
           </div>
-          <div className="flex items-baseline gap-1.5 text-[12.5px]">
+          {data.day && (timed || !isLive) && <div className="flex items-baseline gap-1.5 text-[12.5px]">
             <span className="text-muted-foreground">{isLive ? "Now" : playing ? "Playing back" : "Paused at"}</span>
             <span className="font-medium tabular-nums">{clockText(t)}</span>
-            <span className="text-muted-foreground">{home.zone}</span>
-          </div>
+            {home && <span className="text-muted-foreground">{home.zone}</span>}
+          </div>}
         </div>
         <p className="sr-only" aria-live="polite">
           {message}
@@ -387,9 +413,9 @@ export function RevenueGlobe({
               events={events}
               selected={cityId}
               onSelect={pickCity}
-              initialView={{ lat: Math.max(-40, Math.min(40, home.lat + 12)), lon: home.lon - 8 }}
+              initialView={{ lat: Math.max(-40, Math.min(40, (centre?.lat ?? 10) + 12)), lon: (centre?.lon ?? 28) - 8 }}
               spin={5}
-              label={`Orders globe, ${home.name} at the centre of the arcs. Drag or use the arrow keys to turn it; click a city to select it, Escape clears.`}
+              label={`Orders globe${home ? `, ${home.name} at the centre of the arcs` : ""}. Drag or use the arrow keys to turn it; click a city to select it, Escape clears.`}
               className="max-w-[520px]"
             />
             <div aria-hidden="true" className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11.5px] text-muted-foreground">
@@ -400,7 +426,7 @@ export function RevenueGlobe({
                 </span>
               ))}
             </div>
-            <div className="w-full">
+            {data.day && <div className="w-full">
               <div className="flex items-center gap-3">
                 <button
                   ref={playRef}
@@ -432,7 +458,7 @@ export function RevenueGlobe({
                   aria-valuemin={0}
                   aria-valuemax={Math.floor(nowT)}
                   aria-valuenow={Math.floor(t)}
-                  aria-valuetext={`${clockText(t, false)} ${home.zone}${isLive ? ", now" : ""}`}
+                  aria-valuetext={`${clockText(t, false)}${home ? ` ${home.zone}` : ""}${isLive && timed ? ", now" : ""}`}
                   onKeyDown={onSliderKey}
                   onPointerDown={(e) => {
                     if (e.button !== 0) return;
@@ -485,15 +511,15 @@ export function RevenueGlobe({
                   )}
                 >
                   <span aria-hidden="true" className={cn("size-1.5 rounded-full", isLive ? "bg-emerald-500" : "bg-[color-mix(in_srgb,var(--foreground)_35%,transparent)]")} />
-                  {isLive ? "Showing now" : "Back to now"}
+                  {timed ? (isLive ? "Showing now" : "Back to now") : isLive ? "Showing the whole day" : "Show the whole day"}
                 </button>
               </div>
-            </div>
+            </div>}
           </div>
           <div className="flex min-w-0 flex-col gap-5 p-4 sm:p-5">
             <div>
               <p className="mb-2 text-[12px] text-muted-foreground">
-                {scopeName}, {timeLine}
+                {scopeName}{data.day && `, ${timeLine}`}
               </p>
               <dl className={cn("grid grid-cols-3 divide-x rounded-xl border [&>div]:border-[inherit]", hairline)}>
                 {[
@@ -504,16 +530,16 @@ export function RevenueGlobe({
                   <div key={m.k} className="min-w-0 px-3 py-2.5 @max-[440px]:px-2.5">
                     <dt className="text-[11.5px] text-muted-foreground">{m.label}</dt>
                     <dd className="mt-0.5 truncate text-[18px] font-semibold leading-tight tracking-tight tabular-nums @max-[440px]:text-[15px]">
-                      <AnimatedNumber value={Math.round(m.v)} format={m.f} />
+                      {data.day ? <AnimatedNumber value={Math.round(m.v)} format={m.f} /> : <span className="text-muted-foreground">-</span>}
                     </dd>
                   </div>
                 ))}
               </dl>
             </div>
-            <div>
+            {regions.length > 0 && <div>
               <h4 className="mb-1.5 flex justify-between text-[12px] font-medium text-muted-foreground">
                 <span>By region</span>
-                <span className="font-normal">Share of sales</span>
+                {ranks && <span className="font-normal">Share of sales</span>}
               </h4>
               <ul className="-mx-1.5 grid gap-0.5">
                 {regionRows.map(({ r, sales }) => {
@@ -525,7 +551,7 @@ export function RevenueGlobe({
                         type="button"
                         data-su-region={r.id}
                         aria-pressed={on}
-                        aria-label={`${r.name}: ${formatMoney(sales)}, ${Math.round(share * 100)}% of sales`}
+                        aria-label={ranks ? `${r.name}: ${formatMoney(sales)}, ${Math.round(share * 100)}% of sales` : r.name}
                         onClick={() => pickRegion(r.id)}
                         className={cn(
                           "grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg px-1.5 py-1.5 text-left text-[13px] transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-[color-mix(in_srgb,var(--foreground)_4%,transparent)]",
@@ -536,22 +562,22 @@ export function RevenueGlobe({
                         <span className="flex min-w-0 items-center gap-2">
                           <span aria-hidden="true" className="size-2 flex-none rounded-full" style={{ background: colorOf.get(r.id) }} />
                           <span className="truncate font-medium">{r.name}</span>
-                          <span className="flex-none text-[11.5px] tabular-nums text-muted-foreground">{Math.round(share * 100)}%</span>
+                          {ranks && <span className="flex-none text-[11.5px] tabular-nums text-muted-foreground">{Math.round(share * 100)}%</span>}
                         </span>
-                        <span className="text-[12.5px] tabular-nums">{formatMoney(sales)}</span>
-                        <span aria-hidden="true" className="col-span-2 mt-1.5 block h-[3px] overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)]">
+                        {ranks && <span className="text-[12.5px] tabular-nums">{formatMoney(sales)}</span>}
+                        {ranks && <span aria-hidden="true" className="col-span-2 mt-1.5 block h-[3px] overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)]">
                           <span className="block h-full origin-left rounded-full transition-transform duration-(--su-dur-slow) ease-(--su-ease-inout) motion-reduce:transition-none" style={{ transform: `scaleX(${(share / topShare).toFixed(4)})`, background: colorOf.get(r.id) }} />
-                        </span>
+                        </span>}
                       </button>
                     </li>
                   );
                 })}
               </ul>
-            </div>
-            <div>
+            </div>}
+            {cities.length > 0 && <div>
               <h4 className="mb-1.5 flex justify-between text-[12px] font-medium text-muted-foreground">
-                <span>Busiest cities{region ? `, ${region.name}` : ""}</span>
-                <span className="font-normal">Sales and orders</span>
+                <span>{data.day ? "Busiest cities" : "Cities"}{region ? `, ${region.name}` : ""}</span>
+                {data.day && <span className="font-normal">Sales and orders</span>}
               </h4>
               <ul data-su-city-list="" className="-mx-1.5 grid gap-0.5">
                 {cityRows.map((c) => {
@@ -562,7 +588,7 @@ export function RevenueGlobe({
                       <button
                         type="button"
                         aria-pressed={on}
-                        aria-label={`${c.name}, ${c.country}: ${formatMoney(x.sales)} from ${int.format(Math.round(x.orders))} orders`}
+                        aria-label={`${c.name}, ${c.country}${data.day ? `: ${formatMoney(x.sales)} from ${int.format(Math.round(x.orders))} orders` : ""}`}
                         onClick={() => pickCity(on ? null : c.id)}
                         className={cn(
                           "grid w-full grid-cols-[minmax(0,1fr)_auto_4.5rem] items-center gap-x-3 rounded-lg px-1.5 py-1.5 text-left text-[13px] transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-[color-mix(in_srgb,var(--foreground)_4%,transparent)]",
@@ -574,14 +600,14 @@ export function RevenueGlobe({
                           <span className="truncate font-medium">{c.name}</span>
                           <span className="flex-none text-[11px] text-muted-foreground">{c.country}</span>
                         </span>
-                        <span className="text-[12.5px] tabular-nums">{formatMoney(x.sales)}</span>
-                        <span className="text-right text-[12px] tabular-nums text-muted-foreground">{int.format(Math.round(x.orders))}</span>
+                        {data.day && <span className="text-[12.5px] tabular-nums">{formatMoney(x.sales)}</span>}
+                        {data.day && <span className="text-right text-[12px] tabular-nums text-muted-foreground">{int.format(Math.round(x.orders))}</span>}
                       </button>
                     </li>
                   );
                 })}
               </ul>
-            </div>
+            </div>}
           </div>
         </div>
       </div>

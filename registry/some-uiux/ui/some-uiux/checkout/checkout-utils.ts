@@ -1,4 +1,5 @@
 import { luhn } from "@/components/ui/some-uiux/mask-input/mask-input";
+import { dateText } from "@/lib/some-uiux/utils";
 
 export type CheckoutInterval = "month" | "year";
 
@@ -95,7 +96,7 @@ export function addInterval(iso: string, interval: CheckoutInterval) {
   return new Date(Date.UTC(y, m, Math.min(d.getUTCDate(), last))).toISOString();
 }
 
-export const shortDate = (iso: string, locale = "en-US") => new Date(iso).toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+export const shortDate = (iso: string, locale = "en-US") => dateText(new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }), new Date(iso));
 
 /** The sentence under the pay button: what today costs and what renews when. */
 export function renewalText(o: { plan: CheckoutPlan; interval: CheckoutInterval; seats: number; discount: CheckoutDiscount | null; tax: CheckoutTax | null; startsAt: string; currency?: string; locale?: string }) {

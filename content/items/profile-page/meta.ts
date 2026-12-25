@@ -27,6 +27,7 @@ const meta: ItemMeta = {
         { name: "editable", type: "boolean", default: "true", description: "false hides the edit button, for pages viewed by anyone but their owner." },
         { name: "className", type: "string", description: "Class on the root section (up to 960px wide)." },
         { name: "Helpers", type: "functions", description: "profileProblems(draft) returns the validation messages by field, so a server can check the same rules." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of profile, stats, log or stations is given. Pass one, and what is missing is left out." },
       ],
     },
   ],

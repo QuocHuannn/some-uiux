@@ -15,7 +15,7 @@
  * cut into small slices of wheel travel for the collision, so even the fastest throw cannot tunnel a peg through it.
  */
 
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { prefersReducedMotion, releaseVelocity } from "@/lib/some-uiux/motion";
 import { Button } from "@/components/ui/some-uiux/button";
@@ -106,7 +106,9 @@ const BUTTON_SPEED = 1.25;
 const MIN_TRAVEL = 720;
 
 const rad = (deg: number) => (deg * Math.PI) / 180;
-const polar = (r: number, deg: number) => [r * Math.sin(rad(deg)), -r * Math.cos(rad(deg))] as const;
+/** Rounded: browsers work out sin and cos with different last digits, and the server's drawing must match theirs. */
+const round = (n: number) => Math.round(n * 1000) / 1000;
+const polar = (r: number, deg: number) => [round(r * Math.sin(rad(deg))), round(-r * Math.cos(rad(deg)))] as const;
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 const wrap180 = (deg: number) => mod(deg + 180, 360) - 180;
 
@@ -179,8 +181,9 @@ export function PrizeWheel({ segments, title, description, seed = 1, drawIndex, 
 
   // Live physics, never rendered: angle (deg), bend (deg) and its speed (deg/s), the current spin, the drag.
   // With two slices a label would sit under the pointer at rest; start with the pointer on a peg instead.
-  const angle = useRef(n <= 2 ? POINTER_AT : 0);
-  const seen = useRef(n <= 2 ? POINTER_AT : 0); // the angle the pointer collision last saw
+  const rest = n === 1 || n === 2 ? POINTER_AT : 0;
+  const angle = useRef(rest);
+  const seen = useRef(rest); // the angle the pointer collision last saw
   const bend = useRef(0);
   const bendV = useRef(0);
   const spin = useRef<Spin | null>(null);
@@ -201,12 +204,20 @@ export function PrizeWheel({ segments, title, description, seed = 1, drawIndex, 
     // Bent by a clockwise wheel, the tip is pushed down: a negative SVG rotation about the pivot.
     pointerRef.current?.setAttribute("transform", `rotate(${(-bend.current).toFixed(2)} 99 0)`);
   }, []);
+  // The slices can come after mount: a wheel nobody touched yet rests where they need it.
+  useLayoutEffect(() => {
+    if (spins.current || spin.current || drag.current) return;
+    angle.current = seen.current = rest;
+    paint();
+  }, [rest, paint]);
 
   const finish = useCallback((s: Spin) => {
     spin.current = null;
     angle.current = s.from + s.travel;
     const { segments: segs, onLand: cb, words: w } = latest.current;
     const seg = segs[s.winner];
+    // The slices changed under a running wheel and this one is gone: nobody won, spin again.
+    if (!seg) return setPhase("ready");
     setPhase("won");
     setWinner(s.winner);
     setAnnounce(`${w.won} ${seg.name}.${seg.note ? ` ${seg.note}.` : ""}${seg.code ? ` Code ${seg.code.split("").join(" ")}.` : ""}`);

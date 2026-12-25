@@ -12,7 +12,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Check, ChevronDown, CircleAlert, RefreshCw, RotateCcw } from "lucide-react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { Fold, MotionStyle, SwapText, useFlip } from "@/lib/some-uiux/motion";
 import { countCurve } from "@/lib/some-uiux/motion-utils";
 import { Avatar } from "@/components/ui/some-uiux/avatar";
@@ -53,7 +53,7 @@ type Send = { kind: "sending" } | { kind: "done" } | { kind: "error"; message: s
 
 const BAND_RING: Record<LeadBand, string> = { hot: "stroke-emerald-500", warm: "stroke-amber-500", cold: "stroke-sky-500" };
 const BAND_TEXT: Record<LeadBand, string> = { hot: "text-emerald-700 dark:text-emerald-400", warm: "text-amber-700 dark:text-amber-400", cold: "text-sky-700 dark:text-sky-400" };
-const DEFAULT_MODEL = { name: "Lumen 4 Pro" };
+const DEFAULT_MODEL: NonNullable<LeadScoringProps["model"]> = { name: "Lumen 4 Pro" };
 const RING = 34;
 const R = 14;
 const C = 2 * Math.PI * R;
@@ -73,32 +73,40 @@ function wait(ms: number, signal: AbortSignal) {
   return promise;
 }
 
-export function LeadScoring({
-  leads = SAMPLE_LEADS,
-  title = "New leads",
-  description,
-  sort,
-  defaultSort,
-  onSortChange,
-  destinations = SAMPLE_DESTINATIONS,
-  onSend,
-  onRescore,
-  autoPlay = leads === SAMPLE_LEADS,
-  defaultExpandedId = null,
-  model = DEFAULT_MODEL,
-  className,
-}: LeadScoringProps) {
+export function LeadScoring(props: LeadScoringProps) {
+  // The sample leads show when no data is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { leads: SAMPLE_LEADS, destinations: SAMPLE_DESTINATIONS });
+  return <LeadScoringView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function LeadScoringView({ data, sample }: { data: LeadScoringProps; sample: boolean }) {
+  const {
+    leads = NONE,
+    title = "New leads",
+    description,
+    sort,
+    defaultSort,
+    onSortChange,
+    destinations = NONE,
+    onSend,
+    onRescore,
+    autoPlay = sample,
+    defaultExpandedId = null,
+    model = sample ? DEFAULT_MODEL : undefined,
+    className,
+  } = data;
   const uid = useId();
   const root = useRef<HTMLElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const inView = useInView(root, "0px");
   const reduced = useReducedMotion();
-  const sample = leads === SAMPLE_LEADS;
   const [touched, setTouched] = useState(false);
   const [announce, setAnnounce] = useState("");
 
   // Intro: 0 waiting for the first view, 1 rings counting, 2 done (or never played).
-  const introOn = autoPlay && !reduced && leads.length > 0;
+  const introOn = autoPlay && !reduced;
+  // It waits for leads, which can come after mount.
+  const filled = leads.length > 0;
   const [intro, setIntro] = useState<0 | 1 | 2>(introOn ? 0 : 2);
   const [ownSort, setOwnSort] = useState<LeadSort>(defaultSort ?? (autoPlay ? "newest" : "score"));
   // Reduced motion is only known after hydration: skip the intro and start on the order it would have ended on.
@@ -212,17 +220,17 @@ export function LeadScoring({
   });
   const firstLead = sortLeads(shown, "score")[0];
   useEffect(() => {
-    if (!introOn || touched) return;
+    if (!introOn || touched || !filled) return;
     const timers: number[] = [];
     if (intro === 0 && inView) timers.push(window.setTimeout(() => setIntro(1), 300));
     if (intro === 1) {
       timers.push(window.setTimeout(() => setOwnSort("score"), 1500));
       timers.push(window.setTimeout(() => firstLead && setExpanded(firstLead.id), 2400));
-      timers.push(window.setTimeout(() => firstLead && sendRef.current(firstLead, true), 3600));
+      timers.push(window.setTimeout(() => sample && firstLead && sendRef.current(firstLead, true), 3600));
       timers.push(window.setTimeout(() => setIntro(2), 3700));
     }
     return () => timers.forEach(clearTimeout);
-  }, [introOn, touched, intro, inView, firstLead]);
+  }, [introOn, touched, filled, intro, inView, firstLead, sample]);
   const touch = () => {
     if (touched) return;
     setTouched(true);
@@ -246,10 +254,10 @@ export function LeadScoring({
   const desc = description ?? (
     <span className="flex min-w-0 items-center gap-1.5">
       <span aria-hidden="true" className="flex size-3.5 shrink-0 items-center justify-center text-primary [&_svg]:size-3.5">
-        {model.mark ?? <SparkGlyph />}
+        {model?.mark ?? <SparkGlyph />}
       </span>
       <span className="truncate">
-        Ranked by {model.name} · {leads.length} waiting
+        {model && `Ranked by ${model.name} · `}{leads.length} waiting
       </span>
     </span>
   );

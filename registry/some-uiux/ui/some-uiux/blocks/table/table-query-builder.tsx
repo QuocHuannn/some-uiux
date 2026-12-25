@@ -104,6 +104,9 @@ export function FilterBuilder<T>({ fields, value, defaultValue = EMPTY_GROUP, on
           {rows.map((row) => {
             const rule = row.item;
             const index = group.rules.findIndex((r) => r.id === rule.id);
+            const field = fieldOf(rule.field);
+            // Saved rules can be here before the fields they name.
+            if (!field) return null;
             return (
               <RowShell key={row.key} row={row} innerClassName={ROW}>
                 <FilterRow
@@ -112,7 +115,7 @@ export function FilterBuilder<T>({ fields, value, defaultValue = EMPTY_GROUP, on
                   join={group.join}
                   onJoin={(join) => setGroup({ ...group, join })}
                   fields={fields}
-                  field={fieldOf(rule.field)}
+                  field={field}
                   onChange={update}
                   onRemove={() => setGroup({ ...group, rules: group.rules.filter((r) => r.id !== rule.id) })}
                 />

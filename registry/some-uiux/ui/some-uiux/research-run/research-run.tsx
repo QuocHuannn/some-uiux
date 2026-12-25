@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/some-uiux/button";
 import { Spinner } from "@/components/ui/some-uiux/spinner";
 import { MotionStyle, prefersReducedMotion } from "@/lib/some-uiux/motion";
 import { safeHref } from "@/lib/some-uiux/safe-href";
-import { cn, focusRing, writeClipboard } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample, writeClipboard } from "@/lib/some-uiux/utils";
 import { SAMPLE_QUESTION, SAMPLE_SUGGESTIONS, scriptedResearch, type ResearchEvent, type ResearchSource, type ResearchTurn } from "./research-run-data";
 import { countWords, parseAnswer, plainAnswer, type Inline } from "./research-run-markdown";
 
@@ -23,7 +23,7 @@ export interface ResearchRunProps {
   /** The first question; asked on mount when autoStart is on. */
   question?: string;
   autoStart?: boolean;
-  /** Runs one turn and yields events as they happen. Abort when the signal fires. Default: a scripted sample. */
+  /** Runs one turn and yields events as they happen. Abort when the signal fires. Without it only the sample question has a scripted answer. */
   onAsk?: (question: string, earlier: ResearchTurn[], signal: AbortSignal) => AsyncIterable<ResearchEvent>;
   /** Questions offered in the empty state. */
   suggestions?: string[];
@@ -60,7 +60,15 @@ function wordEnd(text: string, want: number, limit: number) {
   return m ? want + m.index + 1 : limit;
 }
 
-export function ResearchRun({ question = SAMPLE_QUESTION, autoStart = true, onAsk, suggestions = SAMPLE_SUGGESTIONS, pace = 70, onComplete, title, className, style }: ResearchRunProps) {
+export function ResearchRun(props: ResearchRunProps) {
+  // The sample question is researched by a script when no question, suggestions or onAsk is given. Yours need onAsk.
+  const data = orSample(props, { question: SAMPLE_QUESTION, suggestions: SAMPLE_SUGGESTIONS, onAsk: undefined });
+  return <ResearchRunView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function ResearchRunView({ data, sample }: { data: ResearchRunProps; sample: boolean }) {
+  const canAsk = sample || !!data.onAsk;
+  const { question, autoStart = true, onAsk, suggestions = NONE, pace = 70, onComplete, title, className, style } = data;
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
   const [status, setStatus] = useState("");
@@ -271,13 +279,13 @@ export function ResearchRun({ question = SAMPLE_QUESTION, autoStart = true, onAs
   // First question on mount. Deferred a tick, so a remount in development (Strict Mode) cancels it cleanly instead of aborting a live run.
   const started = useRef(false);
   useEffect(() => {
-    if (!autoStart || started.current) return;
+    if (!autoStart || !question || !canAsk || started.current) return;
     const t = setTimeout(() => {
       started.current = true;
       void ask(question);
     }, 0);
     return () => clearTimeout(t);
-  }, [autoStart, ask, question]);
+  }, [autoStart, ask, question, canAsk]);
 
   const running = turns.some((t) => t.status === "running");
   // Elapsed time ticks while a turn runs.
@@ -398,10 +406,10 @@ export function ResearchRun({ question = SAMPLE_QUESTION, autoStart = true, onAs
             <div ref={content} className="mx-auto w-full max-w-[680px] px-4 pb-6 pt-5 @min-[520px]:px-6">
               {turns.length === 0 && (
                 <div className="flex flex-col items-start gap-3 py-10">
-                  <h3 className="text-[18px] font-semibold tracking-[-0.01em]">What should I dig into?</h3>
+                  <h3 className="text-[18px] font-semibold tracking-[-0.01em]">{canAsk ? "What should I dig into?" : question ?? "No research yet"}</h3>
                   <p className="text-[13.5px] text-muted-foreground">It plans a few searches, reads what they find and writes an answer with every claim linked to its source.</p>
                   <ul className="mt-1 flex flex-col gap-1.5">
-                    {suggestions.map((s) => (
+                    {canAsk && suggestions.map((s) => (
                       <li key={s}>
                         <button type="button" onClick={() => void ask(s)} className={cn("inline-flex items-start gap-2 rounded-[8px] px-2 py-1 text-start text-[13.5px] text-foreground/85 hover:bg-muted", focusRing)}>
                           <CornerDownRight aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
@@ -450,7 +458,7 @@ export function ResearchRun({ question = SAMPLE_QUESTION, autoStart = true, onAs
               Jump to latest
             </button>
           )}
-          <form
+          {canAsk && <form
             className="px-3 pb-3 pt-1 @min-[520px]:px-5"
             onSubmit={(e) => {
               e.preventDefault();
@@ -474,7 +482,7 @@ export function ResearchRun({ question = SAMPLE_QUESTION, autoStart = true, onAs
                 <Button type="submit" size="sm" icon={<ArrowUp />} aria-label="Send question" disabled={!draft.trim()} className="rounded-full" />
               )}
             </div>
-          </form>
+          </form>}
         </div>
         {last && last.sources.length > 0 && (
           <aside aria-label="Sources" className="hidden w-[272px] shrink-0 flex-col border-l border-border @min-[820px]:flex">

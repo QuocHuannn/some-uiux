@@ -9,6 +9,7 @@ export interface AnimatedNumberProps {
   value: number;
   /** Intl.NumberFormat options (currency, percent, decimals, signDisplay), or your own formatter. Default: grouped integers. */
   format?: Intl.NumberFormatOptions | ((n: number) => string);
+  /** Default "en-US", so the server and the browser write the same number. */
   locale?: string;
   /** Text before / after the number (not animated), e.g. "$" or " runs". */
   prefix?: string;
@@ -17,7 +18,7 @@ export interface AnimatedNumberProps {
 }
 
 /** The text a value shows: Intl options, or a function. */
-export function formatValue(n: number, format: AnimatedNumberProps["format"], locale?: string): string {
+export function formatValue(n: number, format: AnimatedNumberProps["format"], locale = "en-US"): string {
   if (typeof format === "function") return format(n);
   return new Intl.NumberFormat(locale, format).format(n);
 }

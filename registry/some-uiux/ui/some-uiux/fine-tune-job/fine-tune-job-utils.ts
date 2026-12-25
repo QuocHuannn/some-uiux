@@ -5,6 +5,8 @@
  * checkpoint. No React, safe on a server.
  */
 
+import { dateText } from "@/lib/some-uiux/utils";
+
 export interface BaseModel {
   id: string;
   name: string;
@@ -149,4 +151,4 @@ export const minutes = (m: number) => (m < 60 ? `${Math.max(1, Math.round(m))} m
 
 const DATE = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" });
 /** "Dec 9, 14:05 UTC", the same on the server and in every browser. */
-export const formatWhen = (iso: string) => `${DATE.format(new Date(iso))} UTC`;
+export const formatWhen = (iso: string) => `${dateText(DATE, new Date(iso))} UTC`;

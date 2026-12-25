@@ -257,6 +257,8 @@ export function Whiteboard({ doc, onChange, viewport, onViewportChange, defaultV
   useLayoutEffect(() => {
     docRef.current = doc;
   }, [doc]);
+  // True once the start view is set, or somebody draws; "empty" after the start view of a board with nothing on it.
+  const fitted = useRef<boolean | "empty">(false);
 
   // History
   const hist = useRef<{ undo: Entry[]; redo: Entry[] }>({ undo: [], redo: [] });
@@ -264,6 +266,7 @@ export function Whiteboard({ doc, onChange, viewport, onViewportChange, defaultV
   const historyChanged = useCallback(() => setCan({ undo: hist.current.undo.length > 0, redo: hist.current.redo.length > 0 }), []);
   const emit = useCallback((res: ApplyResult, author: string, group: string, kind: ChangeMeta["kind"]) => {
     docRef.current = res.doc;
+    fitted.current = true;
     onChangeRef.current?.(res.doc, { author, group, ops: res.applied, inverse: res.inverse, touched: res.touched, kind });
   }, []);
 
@@ -389,13 +392,15 @@ export function Whiteboard({ doc, onChange, viewport, onViewportChange, defaultV
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const fitted = useRef(false);
+  // An empty board fits once a document comes from outside; what is drawn here never moves the view.
+  const filled = doc.objects.length > 0;
   useLayoutEffect(() => {
-    if (fitOnMount && !fitted.current && size.w > 0) {
-      fitted.current = true;
+    if (fitOnMount && fitted.current !== true && size.w > 0 && (filled || !fitted.current)) {
+      fitted.current = filled || "empty";
       setVp(fitBox(contentBox(docRef.current), size, { maxK: 1, inset: size.w < NARROW ? { bottom: 64 } : {} }));
     }
-  }, [fitOnMount, size, setVp]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once at the start and once when the first objects come; following the setter would loop on an empty board
+  }, [fitOnMount, size, filled]);
 
   // Drop selected ids that no longer exist
   useEffect(() => {

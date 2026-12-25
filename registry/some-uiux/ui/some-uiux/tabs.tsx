@@ -260,7 +260,8 @@ export function TabsList({ children, className, "aria-label": label, "aria-label
     return () => ro.disconnect();
   }, [measure, children]);
 
-  /* Keep the selected tab in view when it changes (scroll the list only, never the page). */
+  /* Keep the selected tab in view when it changes or first appears (scroll the list only, never the page). */
+  const shown = ind !== null;
   useLayoutEffect(() => {
     const l = list.current;
     const sel = tabs().find(isSel);
@@ -268,7 +269,7 @@ export function TabsList({ children, className, "aria-label": label, "aria-label
     const pad = 24;
     if (sel.offsetLeft - pad < l.scrollLeft) l.scrollLeft = Math.max(0, sel.offsetLeft - pad);
     else if (sel.offsetLeft + sel.offsetWidth + pad > l.scrollLeft + l.clientWidth) l.scrollLeft = sel.offsetLeft + sel.offsetWidth + pad - l.clientWidth;
-  }, [t.value, vertical]);
+  }, [t.value, vertical, shown]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const all = tabs();

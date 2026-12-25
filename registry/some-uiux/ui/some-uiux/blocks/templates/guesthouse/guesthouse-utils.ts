@@ -1,6 +1,7 @@
 /** @registry part-of="template-guesthouse" */
 /* The rules of the book, without React: which nights go together in which rooms, what they cost, and until when they can change. A stay runs from the day of arrival to the day of leaving; the last night is the one before. */
 import { wallTime, zonedInstant } from "@/components/ui/some-uiux/calendar/calendar-zone";
+import { dateText } from "@/lib/some-uiux/utils";
 import type { CalendarEvent } from "@/components/ui/some-uiux/add-to-calendar/calendar-file";
 import type { House, Party, Piece, Room, Stay, Taken } from "./guesthouse-data";
 
@@ -11,7 +12,7 @@ export const addDays = (day: string, n: number) => new Date(utc(day) + n * 86400
 export const nightsBetween = (from: string, to: string) => Math.round((utc(to) - utc(from)) / 86400000);
 export const nightsOf = (from: string, to: string) => Array.from({ length: Math.max(0, nightsBetween(from, to)) }, (_, i) => addDays(from, i));
 export const isWeekend = (day: string) => [5, 6].includes(new Date(utc(day)).getUTCDay());
-export const dayText = (day: string, locale: string, opts: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" }) => new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }).format(new Date(utc(day)));
+export const dayText = (day: string, locale: string, opts: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" }) => dateText(new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }), new Date(utc(day)));
 export const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
 
 export interface Clock {

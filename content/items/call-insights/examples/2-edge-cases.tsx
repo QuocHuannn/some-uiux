@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CallInsights } from "@/components/ui/some-uiux/call-insights/call-insights";
+import { SAMPLE_CALL, SAMPLE_SPEAKERS } from "@/components/ui/some-uiux/call-insights/call-insights-data";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { ExamplePanel, PanelControls, PanelRow } from "@/components/docs/example-kit";
 
@@ -25,10 +26,12 @@ export default function CallInsightsEdgeCases() {
             { id: "x1", kind: "pricing", at: 30, speaker: "b", quote: "This quote is deliberately long, well past the twenty words a quote should have, to check that the well clamps it to two lines without growing.", length: 12 },
             { id: "x2", kind: "objection", at: 4340, speaker: "b", quote: "Right at the end of the call.", length: 4 },
           ]}
+          summary="The cooperative wants to renew, but not at the price in the current quote. Sun Li asked for the regional volume discounts to be broken out by quarter before the board meets, and named the notice period as the second open point. Maximilian will send revised terms this week."
+          summaryModel="Lumen 4 Pro"
           nextSteps={[{ id: "n1", text: "Send the revised renewal terms with the regional volume discounts broken out by quarter", owner: "a", due: "Apr 22" }]}
         />
       )}
-      {kind === "empty" && <CallInsights key="empty" className="mx-auto" moments={[]} summary="" nextSteps={[]} risk="low" />}
+      {kind === "empty" && <CallInsights key="empty" className="mx-auto" call={SAMPLE_CALL} speakers={SAMPLE_SPEAKERS} moments={[]} summary="" summaryModel="Lumen 4 Pro" nextSteps={[]} risk="low" />}
       <ExamplePanel>
         <PanelControls>
           <PanelRow label="Case">

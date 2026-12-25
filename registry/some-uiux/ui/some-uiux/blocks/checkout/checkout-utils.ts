@@ -4,6 +4,7 @@
  * servers can use them. Card data never leaves the caller's own form: send it to your payment
  * provider's tokeniser, not to your server.
  */
+import { dateText } from "@/lib/some-uiux/utils";
 import { cardFieldErrors } from "../../card-input/card-input-utils";
 
 /* ── Money ── */
@@ -214,13 +215,9 @@ export function checkoutReducer(s: CheckoutState, e: CheckoutEvent): CheckoutSta
   }
 }
 
-/**
- * Dates on a receipt: "30 Nov 2026, 14:05". Without `timeZone` the time is the viewer's local time, which differs
- * between a server render and the browser: pass an IANA zone ("UTC", "Europe/Berlin") when the page is rendered on
- * a server or exported statically.
- */
+/** Dates on a receipt: "30 Nov 2026, 14:05". Without `timeZone` (IANA) the time is that of whoever runs it: the server's or the viewer's. */
 export function receiptDate(d: Date | string | number, locale = "en-GB", timeZone?: string): string {
   const date = d instanceof Date ? d : new Date(d);
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone }).format(date);
+  return dateText(new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone }), date);
 }

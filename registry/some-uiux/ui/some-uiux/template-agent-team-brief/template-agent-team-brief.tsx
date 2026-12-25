@@ -330,8 +330,13 @@ export function TemplateAgentTeamBrief({
 }: TemplateAgentTeamBriefProps) {
   const [queue, setQueue] = useState(() => decisions.map((d) => d.id));
   const [decided, setDecided] = useState<string[]>([]);
+  // Decisions that come after mount join the queue, and ones that are gone leave it.
+  const fresh = decisions.filter((d) => !queue.includes(d.id) && !decided.includes(d.id)).map((d) => d.id);
+  const gone = queue.filter((id) => !decisions.some((d) => d.id === id));
+  if (fresh.length || gone.length) setQueue([...queue.filter((id) => !gone.includes(id)), ...fresh]);
   const [autonomy, setAutonomy] = useState(defaultAutonomy);
-  const [open, setOpen] = useState<string[]>(() => defaultOpenGaps ?? gaps.slice(0, 1).map((g) => g.id));
+  const [ownOpen, setOpen] = useState(defaultOpenGaps);
+  const open = ownOpen ?? gaps.slice(0, 1).map((g) => g.id);
   const [wide, setWide] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const byId = new Map(bots.map((b) => [b.id, b]));
@@ -452,7 +457,7 @@ export function TemplateAgentTeamBrief({
             </div>
             <ul className={cn(CARD, "overflow-hidden")}>
               {gaps.map((g) => (
-                <GapRow key={g.id} gap={g} open={open.includes(g.id)} note={gapNote(g)} onToggle={() => setOpen((o) => (o.includes(g.id) ? o.filter((x) => x !== g.id) : [...o, g.id]))} />
+                <GapRow key={g.id} gap={g} open={open.includes(g.id)} note={gapNote(g)} onToggle={() => setOpen(open.includes(g.id) ? open.filter((x) => x !== g.id) : [...open, g.id])} />
               ))}
             </ul>
             <p className="mt-3 text-[12px] leading-relaxed text-muted-foreground">Every gap climbs the same ladder: reuse what the team has, install a tool, build one, then hire a bot. Installs always ask you first.</p>

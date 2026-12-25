@@ -4,6 +4,8 @@
  * and start options, and the pace maths. Replace COURSE with yours; the page reads nothing else.
  */
 
+import { dateText } from "@/lib/some-uiux/utils";
+
 export interface Lesson {
   title: string;
   minutes: number;
@@ -177,7 +179,7 @@ export const PACE_MAX = 8;
 
 /** "12 Jan 2027", in UTC so server and browser agree. */
 export function dayLabel(iso: string): string {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  return dateText(new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }), new Date(`${iso}T00:00:00Z`));
 }
 
 /** Weeks to finish `hours` at `pace` hours a week, and the finish day counted from `from`. */

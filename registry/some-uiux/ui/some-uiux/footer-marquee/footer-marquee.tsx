@@ -9,7 +9,7 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { releaseVelocity, stepSpring, type SpringState } from "@/lib/some-uiux/motion";
 import { useInView, usePageVisible, useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { FooterColumn, FooterLegal, FooterSocials, wordmarkSize, type FooterLinkColumn, type FooterLinkItem, type FooterNavigate } from "../blocks/marketing/footer-parts";
@@ -128,20 +128,27 @@ const MAX_BOOST = 2600;
  * A footer for a marketing site whose last line is the brand name running past at display size. It gains pace and
  * leans with the page scroll, can be dragged and thrown, slows under the pointer and has a pause button.
  */
-export function FooterMarquee({
-  wordmark = "Saltmarsh",
-  tagline = "Island ferries on a fixed timetable, with room for bikes, dogs and the weekly shop.",
-  columns = footerMarqueeColumns,
-  socials = DEFAULT_SOCIALS,
-  legal = DEFAULT_LEGAL,
-  copyright = "© 2026 Saltmarsh Crossings",
-  clock = { timeZone: "Atlantic/Faroe", place: "Tórshavn" },
-  speed = 44,
-  scrollContainer,
-  onNavigate,
-  onBackToTop,
-  className,
-}: FooterMarqueeProps) {
+export function FooterMarquee(props: FooterMarqueeProps) {
+  // The sample footer shows when none of it is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { wordmark: "Saltmarsh", tagline: "Island ferries on a fixed timetable, with room for bikes, dogs and the weekly shop.", columns: footerMarqueeColumns, socials: DEFAULT_SOCIALS, legal: DEFAULT_LEGAL, copyright: "© 2026 Saltmarsh Crossings", clock: { timeZone: "Atlantic/Faroe", place: "Tórshavn" } });
+  return <FooterMarqueeView key={data === props ? "data" : "sample"} data={data} />;
+}
+
+function FooterMarqueeView({ data }: { data: FooterMarqueeProps }) {
+  const {
+    wordmark = "",
+    tagline,
+    columns = NONE,
+    socials = NONE,
+    legal = NONE,
+    copyright,
+    clock,
+    speed = 44,
+    scrollContainer,
+    onNavigate,
+    onBackToTop,
+    className,
+  } = data;
   const band = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const unit = useRef<HTMLSpanElement>(null);
@@ -397,7 +404,7 @@ export function FooterMarquee({
         </div>
       </div>
 
-      <div className="relative mt-8">
+      <div className={cn("relative mt-8", !wordmark && "hidden")}>
         {/* The moving band is decoration: the brand name above is the text that is read. */}
         <div
           ref={band}

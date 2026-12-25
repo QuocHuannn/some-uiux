@@ -19,7 +19,7 @@ const meta: ItemMeta = {
       rows: [
         { name: "spent / projected", type: "number", default: "1874.4 / today's pace carried to the last day", description: "Spend so far (the solid fill) and the expected total at the end of the period (the lighter fill, hatched once it passes the budget)." },
         { name: "period", type: "{ month, day, length, renews }", default: '{ month: "March", day: 19, length: 31, renews: "1 April" }', description: "The billing month, today, its number of days and when it starts over. Used for the projection, the crossing date and the budget hint." },
-        { name: "initial", type: "Partial<SpendAlertConfig>", default: "{ budget: 2600, threshold: 75, channels: { email: true, chat: true, pager: false }, onLimit: \"continue\" }", description: "The saved settings. Edits are compared with these to show that changes are not saved yet." },
+        { name: "initial", type: "Partial<SpendAlertConfig>", default: "{ budget: 2600, threshold: 75, channels: { email: true, chat: true, pager: false }, onLimit: \"continue\" }", description: "The saved settings. With your own data the budget has no default: the field starts empty. Edits are compared with these to show that changes are not saved yet." },
         { name: "marks", type: "number[]", default: "[50, 75, 90, 100]", description: "Percent marks under the bar. The thumb sticks to one within 2% while dragging; PageUp and PageDown jump between them." },
         { name: "recipients", type: "{ email?, chat?, pager? }", description: "Where each channel delivers, shown on its switch and in the preview. The pager pages only at 100%." },
         { name: "onSave / onTest", type: "(config, signal) => Promise<void>", description: "Save the settings, or send a test to the channels that are on. Reject to show your message; a new request or unmounting aborts signal. Left out, both are simulated and say so." },
@@ -27,6 +27,7 @@ const meta: ItemMeta = {
         { name: "title / project / meter / sender / savedNote", type: "string / ReactNode", description: "Heading, what the budget covers and what is metered (subtitle and message), the preview's sender, and the footer line while nothing has changed." },
         { name: "currency / locale", type: "string", default: '"EUR" / "en-GB"', description: "Money formatting, fixed so server and browser agree." },
         { name: "className", type: "string", description: "Applied to the card, which fits 320px to 580px." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of project, meter, spent, projected, period, recipients, initial or savedNote is given. Pass one, and what is missing is left out. A missing figure shows as a dash and nothing is worked out from it." },
       ],
     },
     {

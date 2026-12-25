@@ -34,10 +34,16 @@ const LIGHT = { stiffness: 260, damping: 30, rest: 0.5 };
 
 const SPAN = { regular: "", tall: "@lg:col-span-2 @3xl:col-span-1 @3xl:row-span-2", wide: "@lg:col-span-2" } as const;
 
-export function SpotlightGrid({
-  title = "What keeps working after the issue leaves your outbox",
-  description = "A newsletter tool in four parts, each with the screen it really opens.",
+export function SpotlightGrid(props: SpotlightGridProps) {
+  // Data that comes after the sample starts afresh.
+  return <SpotlightGridView key={props.cards ? "data" : "sample"} {...props} />;
+}
+
+function SpotlightGridView({
   cards = SAMPLE_CARDS,
+  // Beside your own cards nothing is written about the sample tool.
+  title = cards === SAMPLE_CARDS ? "What keeps working after the issue leaves your outbox" : "A closer look",
+  description = cards === SAMPLE_CARDS ? "A newsletter tool in four parts, each with the screen it really opens." : undefined,
   onOpenChange,
   className,
 }: SpotlightGridProps) {

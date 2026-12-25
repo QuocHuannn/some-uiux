@@ -275,6 +275,10 @@ export function DealPipeline({
 
   /* ── Pointer ── */
 
+  /** Ends the drag's listeners; a board that goes away mid-drag moves nothing. */
+  const stopDrag = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => () => stopDrag.current?.(), []);
+
   const onPointerDown = (e: ReactPointerEvent<HTMLElement>, deal: Deal) => {
     if (e.button !== 0 || gesture) return;
     const onGrip = (e.target as HTMLElement).closest("[data-grip]") !== null;
@@ -345,6 +349,7 @@ export function DealPipeline({
       stop();
       setGesture(null);
     };
+    stopDrag.current = stop;
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", cancel);

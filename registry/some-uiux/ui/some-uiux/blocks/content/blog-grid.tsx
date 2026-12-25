@@ -6,7 +6,7 @@ import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { Button } from "../../button";
 import { Pagination } from "../../pagination";
 import { Toggle } from "../../toggle-group";
-import { filterByTags, formatDate, pageOf, readingLabel, tagCounts } from "./content-utils";
+import { filterByTags, formatDate, pageOf, readingLabel, tagCounts, toDate } from "./content-utils";
 import { AuthorChip, Cover, type ContentAuthor } from "./prose";
 
 export interface BlogPostSummary {
@@ -53,7 +53,7 @@ function Meta({ post, locale }: { post: BlogPostSummary; locale?: string }) {
     <span className="flex min-w-0 items-center gap-2 text-[13px] text-muted-foreground">
       <AuthorChip author={post.author} />
       <span aria-hidden="true">·</span>
-      <time dateTime={new Date(typeof post.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(post.date) ? `${post.date}T12:00:00` : post.date).toISOString()} className="shrink-0">
+      <time dateTime={toDate(post.date).toISOString()} className="shrink-0">
         {formatDate(post.date, locale)}
       </time>
       {post.minutes !== undefined && (

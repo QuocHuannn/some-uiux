@@ -138,7 +138,9 @@ export function ModelTraining({
   const checkValue = useRef<HTMLSpanElement>(null);
   const checkState = useRef<HTMLSpanElement>(null);
   const checkRing = useRef<SVGCircleElement>(null);
-  const [geo, setGeo] = useState<Geo | null>(null);
+  const [measured, setGeo] = useState<Geo | null>(null);
+  // Measured for another network: drawn once the new one is measured.
+  const geo = measured && [inputs, hidden, classCount].every((n, i) => measured.nodes[i]?.length === n) ? measured : null;
 
   useLayoutEffect(() => {
     const r = row.current;

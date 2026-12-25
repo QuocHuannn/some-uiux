@@ -116,6 +116,8 @@ export function WaterfallChart({
   const [hidden, setHidden] = useState(false);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
 
+  // The chart is only there with steps to draw, which can come after mount.
+  const drawn = steps.length > 0;
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -125,7 +127,7 @@ export function WaterfallChart({
     const ro = new ResizeObserver(read);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [drawn]);
 
   const measure = (text: string, weight = 400) => (font ? textWidth(text, `${weight} ${FONT}px ${font}`) : null) ?? text.length * FONT * 0.56;
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ControlCenter, type ControlCenterState } from "@/components/ui/some-uiux/control-center/control-center";
+import { sampleZones, ControlCenter, type ControlCenterState } from "@/components/ui/some-uiux/control-center/control-center";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { ExamplePanel, PanelControls, PanelRow } from "@/components/docs/example-kit";
 
@@ -23,7 +23,7 @@ export default function ControlCenterExample() {
   return (
     <>
       <div className="grid place-items-center px-4 py-10 sm:py-14">
-        <ControlCenter label="Room 4B controls" nextBooking={nextBooking} onStateChange={setLast} />
+        <ControlCenter label="Room 4B controls" zones={sampleZones} nextBooking={nextBooking} onStateChange={setLast} />
       </div>
       <ExamplePanel>
         <PanelControls>

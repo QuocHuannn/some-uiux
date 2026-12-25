@@ -73,6 +73,8 @@ export function ImageTrail({ images, children, spacing = 80, lifetime = 900, siz
     }
   }, [images]);
 
+  // The wave waits for photos, which can come after mount.
+  const filled = images.length > 0;
   useEffect(() => {
     const el = root.current;
     const box = layer.current;
@@ -190,7 +192,7 @@ export function ImageTrail({ images, children, spacing = 80, lifetime = 900, siz
 
     // Intro: one wave from left to right through the middle, the first time the area is mostly in view.
     let io: IntersectionObserver | null = null;
-    if (intro && typeof IntersectionObserver !== "undefined") {
+    if (intro && filled && typeof IntersectionObserver !== "undefined") {
       io = new IntersectionObserver(
         (entries) => {
           if (!entries.some((e) => e.isIntersecting) || moved) return;
@@ -227,7 +229,7 @@ export function ImageTrail({ images, children, spacing = 80, lifetime = 900, siz
       el.removeEventListener("pointercancel", leave);
       for (const list of anims.values()) for (const a of list) a.cancel();
     };
-  }, [intro, pool]);
+  }, [intro, pool, filled]);
 
   return (
     <div ref={root} data-su-image-trail="" className={cn("relative isolate overflow-hidden", !disabled && "touch-pan-y", className)} style={style}>

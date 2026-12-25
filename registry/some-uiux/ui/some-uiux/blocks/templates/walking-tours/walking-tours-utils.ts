@@ -1,6 +1,7 @@
 /** @registry part-of="template-walking-tours" */
 /* The road as maths, without React: when a pair of legs reaches each stop, when the sun sets there, and what a party pays. */
 import type { CalendarEvent } from "@/components/ui/some-uiux/add-to-calendar/calendar-file";
+import { dateText } from "@/lib/some-uiux/utils";
 import { wallTime } from "@/components/ui/some-uiux/calendar/calendar-zone";
 import type { Booking, Departure, Operator, Stop, Terms, Walk, WalkDay } from "./walking-tours-data";
 
@@ -32,7 +33,7 @@ export function addDaysIso(iso: string, n: number): string {
 }
 export const daysBetween = (from: string, to: string) => Math.round((utc(to) - utc(from)) / 86400000);
 export const dayLabel = (iso: string, locale: string, opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) =>
-  new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }).format(new Date(utc(iso) + 43200000));
+  dateText(new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }), new Date(utc(iso) + 43200000));
 export function todayIn(timeZone: string, t: Date): string {
   const w = wallTime(t, timeZone);
   return isoOf(w.year, w.month, w.day);

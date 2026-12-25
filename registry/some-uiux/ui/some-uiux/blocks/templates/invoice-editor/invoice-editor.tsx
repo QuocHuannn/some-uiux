@@ -54,7 +54,7 @@ export interface InvoiceEditorTemplateProps {
   /** The invoice open at first. Default: the first draft. */
   defaultInvoice?: string;
   defaultView?: InvoiceView;
-  /** Called with a draft's lines 700 ms after an edit, once every line has a description. A rejection shows "Not saved". */
+  /** Called with a draft's lines 700 ms after an edit, once every line has a description, or when the editor goes away before that. A rejection shows "Not saved". */
   onSave?: (invoice: EditorInvoice) => void | Promise<void>;
   /** Called from the send dialog. A rejection keeps the dialog open with an error. Default: a short stand-in wait. */
   onSend?: (invoice: EditorInvoice, details: SendDetails) => void | Promise<void>;
@@ -146,9 +146,29 @@ function InvoiceEditor({
   const saveTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const mounted = useRef(false);
 
+  const saveRef = useRef(onSave);
+  useEffect(() => {
+    saveRef.current = onSave;
+  });
+  // Leaving within the pause before an autosave saves at once.
   useEffect(() => {
     const timers = saveTimers.current;
-    return () => timers.forEach(clearTimeout);
+    return () => {
+      timers.forEach(async (t, id) => {
+        clearTimeout(t);
+        const inv = invRef.current.find((i) => i.id === id);
+        if (!inv) return;
+        // The state is for an editor that was only hidden and comes back.
+        if (inv.lines.some((l) => !l.description.trim())) return setSave((s) => ({ ...s, [id]: "incomplete" }));
+        try {
+          await saveRef.current?.(inv);
+          setSave((s) => ({ ...s, [id]: "saved" }));
+        } catch {
+          setSave((s) => ({ ...s, [id]: "failed" }));
+        }
+      });
+      timers.clear();
+    };
   }, []);
   useEffect(() => {
     invRef.current = invoices;

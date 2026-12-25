@@ -1,6 +1,7 @@
 /** @registry part-of="template-parcel-tracking" */
 /* The rules of the page, without React: reading a tracking number, when the van gets to you, what can still be changed, and what customs costs. */
 import { wallTime } from "@/components/ui/some-uiux/calendar/calendar-zone";
+import { dateText } from "@/lib/some-uiux/utils";
 import type { Courier, Instruction, Parcel, PickupPoint } from "./parcel-tracking-data";
 
 /* ── The number: letters of the courier, eight digits and a check digit ── */
@@ -40,7 +41,7 @@ const utc = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
 export const addDays = (iso: string, n: number) => new Date(utc(iso) + n * 86400000).toISOString().slice(0, 10);
 export const weekdayOf = (iso: string) => new Date(utc(iso)).getUTCDay();
 export const daysBetween = (a: string, b: string) => Math.round((utc(b) - utc(a)) / 86400000);
-export const dayText = (iso: string, locale: string, opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) => new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }).format(new Date(utc(iso)));
+export const dayText = (iso: string, locale: string, opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) => dateText(new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }), new Date(utc(iso)));
 export const minutesOf = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
 export const clockText = (minute: number) => {
   const m = ((minute % 1440) + 1440) % 1440;

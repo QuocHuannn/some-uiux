@@ -49,7 +49,7 @@ export interface DitherPieChartProps {
   footer?: ReactNode;
   /** Small text over the total in donut mode. Default "Total". */
   centerLabel?: ReactNode;
-  /** The value format of the legend, centre and data table. Default integer with the locale's grouping. */
+  /** The value format of the legend, centre and data table. Default a grouped integer, "28,140". */
   format?: (v: number) => string;
   /** The highlighted slice, controlled. null for none. */
   activeIndex?: number | null;
@@ -62,7 +62,7 @@ export interface DitherPieChartProps {
 }
 
 const TAU = Math.PI * 2;
-const intFormat = (v: number) => Math.round(v).toLocaleString();
+const intFormat = (v: number) => Math.round(v).toLocaleString("en-US");
 
 /** The Bayer matrix of size n (4 or 8) as thresholds 0..1, row-major. */
 function bayer(n: 4 | 8): number[] {

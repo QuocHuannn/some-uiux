@@ -334,6 +334,7 @@ export function RaceBarChart({
 
   // Place everything before the first paint, and again when the data or the size changes (rows spring to new ranks).
   const placed = useRef(false);
+  const drawable = n > 0 && count > 0;
   useLayoutEffect(() => {
     if (!width) return;
     // Fewer frames than before: never index past the new data.
@@ -342,8 +343,13 @@ export function RaceBarChart({
     s.clock = { x: clamp(s.clock.x, 0, last), v: s.clock.v };
     // Springs of items that are gone are dropped.
     for (const id of s.ys.keys()) if (!items.some((it) => it.id === id)) s.ys.delete(id);
+    // The first data can come after mount, and is placed where it would have been.
+    if (!placed.current) {
+      s.target = start;
+      s.clock = { x: start, v: 0 };
+    }
     paintRef.current(placed.current ? 0 : -1);
-    placed.current = true;
+    placed.current = drawable;
     kick();
   }, [width, matrix, shown, rowH, last]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -406,7 +412,7 @@ export function RaceBarChart({
           if (!e) return;
           inView = e.isIntersecting;
           sync();
-          if (e.intersectionRatio >= 0.35 && !autoDone.current) {
+          if (drawable && e.intersectionRatio >= 0.35 && !autoDone.current) {
             autoDone.current = true;
             if (auto.current.autoPlay && !prefersReducedMotion() && !s.playing) auto.current.start();
           }
@@ -419,7 +425,7 @@ export function RaceBarChart({
       document.removeEventListener("visibilitychange", sync);
       io?.disconnect();
     };
-  }, []);
+  }, [drawable]);
 
   const toggle = () => {
     const s = sim.current;

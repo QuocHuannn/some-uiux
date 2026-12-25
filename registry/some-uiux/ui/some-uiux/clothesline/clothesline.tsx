@@ -200,6 +200,8 @@ export function Clothesline({ photos, label, onSelect, speed = 22, loop = true, 
     const s = st.current;
     return () => cancelAnimationFrame(s.raf);
   }, []);
+  // The line is only there with photos on it, which can come after mount.
+  const drawn = n > 0;
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -208,7 +210,7 @@ export function Clothesline({ photos, label, onSelect, speed = 22, loop = true, 
     const ro = new ResizeObserver(() => setWidth(el.clientWidth));
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [drawn]);
 
   const drifting = loop && speed !== 0 && !reduced;
   /** Everything hangs in view and there is nowhere to go. */

@@ -24,7 +24,7 @@ export function SpendChart({
 }: {
   daily: number[];
   cycle: BillingCycle;
-  budget: number;
+  budget?: number;
   rules: BudgetRule[];
   format: (n: number) => string;
   summary: string;
@@ -52,7 +52,7 @@ export function SpendChart({
 
   const totals = runningTotals(daily);
   const proj = projectTotals(daily, cycle.days);
-  const top = Math.max(budget, proj.total, ...rules.map((r) => r.amount), 1) * 1.08;
+  const top = Math.max(budget ?? 0, proj.total, ...rules.map((r) => r.amount), 1) * 1.08;
   const innerW = width - PAD.left - PAD.right;
   const innerH = H - PAD.top - PAD.bottom;
   const x = (day: number) => PAD.left + ((day - 1) / Math.max(1, cycle.days - 1)) * innerW;
@@ -120,10 +120,10 @@ export function SpendChart({
             </linearGradient>
           </defs>
           {/* Budget */}
-          <line x1={PAD.left} x2={PAD.left + innerW} y1={y(budget)} y2={y(budget)} className="stroke-foreground/60" strokeWidth="1" />
-          <text x={PAD.left + innerW + 6} y={y(budget) + 4} className="fill-muted-foreground text-[10.5px] tabular-nums">
+          {budget !== undefined && <line x1={PAD.left} x2={PAD.left + innerW} y1={y(budget)} y2={y(budget)} className="stroke-foreground/60" strokeWidth="1" />}
+          {budget !== undefined && <text x={PAD.left + innerW + 6} y={y(budget) + 4} className="fill-muted-foreground text-[10.5px] tabular-nums">
             {format(budget)}
-          </text>
+          </text>}
           {/* Alert rules glide to a new height as the amount changes. */}
           {rules.map((r) => (
             <g key={r.id} className="transition-transform duration-(--su-dur-slow) ease-(--su-ease-out) motion-reduce:transition-none" style={{ transform: `translateY(${y(r.amount).toFixed(1)}px)` }}>

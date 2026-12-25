@@ -105,7 +105,11 @@ export function StorageSweep({ items, capacity, title = "Storage", unit = "GB", 
   const words = { ...LABELS, ...labels };
   const text = format ?? ((n: number) => (n > 0 && n < 0.05 ? `<0.1 ${unit}` : `${n.toFixed(1)} ${unit}`));
   const canClear = (i: StorageItem) => !!onClear && !!i.clearable && sizeOf(i.size) > 0;
-  const [ticked, setTicked] = useState(() => new Set(defaultSelected ?? items.filter((i) => i.clearable).map((i) => i.id)));
+  // All that can be cleared is ticked at first, also when the items come after mount. What turns up later is never
+  // ticked by itself: it would be deleted without anybody having picked it.
+  const [picks, setTicked] = useState(defaultSelected && new Set(defaultSelected));
+  if (!picks && items.length) setTicked(new Set(items.filter((i) => i.clearable).map((i) => i.id)));
+  const ticked: ReadonlySet<string> = picks ?? new Set<string>();
   const [busy, setBusy] = useState<ReadonlySet<string> | null>(null);
   const [scanning, setScanning] = useState(false);
   const [problem, setProblem] = useState("");
@@ -158,7 +162,7 @@ export function StorageSweep({ items, capacity, title = "Storage", unit = "GB", 
       await onClear(ids);
       if (!alive.current) return;
       setSaid(words.cleared(text(freed)));
-      setTicked((t) => new Set([...t].filter((id) => !ids.includes(id))));
+      setTicked(new Set([...ticked].filter((id) => !ids.includes(id))));
     } catch (e) {
       if (!alive.current) return;
       setSaid("");
@@ -250,7 +254,7 @@ export function StorageSweep({ items, capacity, title = "Storage", unit = "GB", 
                       onBlur={() => setHot(null)}
                       onChange={(e) => {
                         const on = e.currentTarget.checked;
-                        if (!clearing) setTicked((t) => (on ? new Set([...t, i.id]) : new Set([...t].filter((id) => id !== i.id))));
+                        if (!clearing) setTicked(on ? new Set([...ticked, i.id]) : new Set([...ticked].filter((id) => id !== i.id)));
                       }}
                     />
                   ) : null}

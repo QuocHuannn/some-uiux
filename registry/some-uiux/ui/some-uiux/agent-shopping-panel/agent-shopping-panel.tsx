@@ -168,7 +168,7 @@ function ResultRow({ label, children }: { label: string; children: ReactNode[] }
     const ro = new ResizeObserver(sync);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [sync]);
+  }, [sync, children.length]); // more results widen the track, not its box
   const step = (dir: 1 | -1) => {
     const el = track.current;
     const first = el?.firstElementChild;

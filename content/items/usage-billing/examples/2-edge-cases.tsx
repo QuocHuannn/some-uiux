@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { UsageBilling, SAMPLE_METERS, SAMPLE_NEXT_PLAN } from "@/components/ui/some-uiux/usage-billing/usage-billing";
+import { SAMPLE_CARD, SAMPLE_INVOICES, SAMPLE_PLAN } from "@/components/ui/some-uiux/usage-billing/usage-billing-data";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { ExamplePanel, PanelControls, PanelRow } from "@/components/docs/example-kit";
 
@@ -17,6 +18,8 @@ export default function UsageBillingEdgeCases() {
           className="mx-auto max-w-[920px]"
           cycle={{ month: "May", days: 31, today: 2 }}
           dailySpend={[64, 71]}
+          budget={4500}
+          card={SAMPLE_CARD}
           plan={SAMPLE_NEXT_PLAN}
           nextPlan={null}
           rules={[]}
@@ -32,6 +35,11 @@ export default function UsageBillingEdgeCases() {
           cycle={{ month: "September", days: 30, today: 28 }}
           dailySpend={[160, 171, 182, 190, 175, 168, 201, 210, 199, 205, 220, 231, 225, 240, 238, 251, 260, 255, 262, 270, 281, 279, 290, 301, 296, 310, 322, 330]}
           budget={5200}
+          meters={SAMPLE_METERS}
+          plan={SAMPLE_PLAN}
+          nextPlan={SAMPLE_NEXT_PLAN}
+          invoices={SAMPLE_INVOICES}
+          card={SAMPLE_CARD}
           rules={[
             { id: "a", amount: 1000, email: true, chat: false },
             { id: "b", amount: 2000, email: false, chat: true },

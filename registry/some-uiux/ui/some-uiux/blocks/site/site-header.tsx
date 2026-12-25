@@ -203,7 +203,7 @@ function SearchButton({ search, wide }: { search: NonNullable<SiteHeaderProps["s
       )}
     >
       <SearchIcon />
-      <span className="flex-1 text-left">{label}</span>
+      <span className="min-w-0 flex-1 truncate text-left">{label}</span>
       <span className="flex gap-0.5" aria-hidden="true">
         {keys.map((k) => (
           <Kbd key={k}>{k}</Kbd>

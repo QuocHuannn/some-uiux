@@ -99,7 +99,7 @@ const meta: ItemMeta = {
           name: "timeZone",
           type: "string",
           default: "the viewer's",
-          description: "The asker's IANA zone; slots are written in it."
+          description: "The asker's IANA zone; slots are written in it. Server HTML shows UTC until the browser reads the viewer's zone."
         }
       ]
     }

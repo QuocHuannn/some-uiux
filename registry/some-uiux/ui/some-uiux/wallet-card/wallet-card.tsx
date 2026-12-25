@@ -6,12 +6,13 @@
  * open one inline form at a time; once `onAction` resolves the balances update, the new rows fold into the activity
  * and focus goes back to the action that opened the form.
  *
- * Data is read once on mount and then kept in the card, so the preview works without a backend; a rejected
- * `onAction` keeps the form open with the message. A submit that settles after the form was closed is ignored.
+ * The card keeps its own copy of the data, so the preview works without a backend; pots or entries whose content
+ * changes on the page replace it. A rejected `onAction` keeps the form open with the message. A submit that settles
+ * after the form was closed is ignored.
  */
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, mergeRows, NONE, orSample } from "@/lib/some-uiux/utils";
 import { STATE_TEXT } from "@/lib/some-uiux/status";
 import { Fold, MotionStyle, Odometer, RowShell, useMotionList } from "@/lib/some-uiux/motion";
 import { Button } from "../button";
@@ -33,9 +34,9 @@ export interface WalletCardProps {
   defaultPotId?: string;
   /** A note under the balance about money on its way, such as "€1,240.00 from Marlow & Finch Legal on Friday". */
   incoming?: string;
-  /** Bank accounts Pay out can send to. */
+  /** Bank accounts Pay out can send to. Without any there is no Pay out. */
   payoutAccounts?: string[];
-  /** Cards Add money can charge. */
+  /** Cards Add money can charge. Without any there is no Add money. */
   cards?: string[];
   /** Most Add money takes at once, in cents. Default 500,000. */
   topUpLimit?: number;
@@ -91,20 +92,29 @@ function wait(ms: number, signal: AbortSignal) {
   return promise;
 }
 
-export function WalletCard({
-  pots: initialPots = SAMPLE_POTS,
-  entries: initialEntries = SAMPLE_ENTRIES,
-  currency = "EUR",
-  locale = "en-IE",
-  defaultPotId,
-  incoming = "€1,240.00 from Marlow & Finch Legal on Friday",
-  payoutAccounts = SAMPLE_PAYOUT_ACCOUNTS,
-  cards = SAMPLE_CARDS,
-  topUpLimit = 500000,
-  onAction,
-  todayLabel = "Today",
-  className,
-}: WalletCardProps) {
+const differ = (a: unknown, b: unknown) => a !== b && JSON.stringify(a) !== JSON.stringify(b);
+
+export function WalletCard(props: WalletCardProps) {
+  // The sample wallet shows when no data is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { pots: SAMPLE_POTS, entries: SAMPLE_ENTRIES, incoming: "€1,240.00 from Marlow & Finch Legal on Friday", payoutAccounts: SAMPLE_PAYOUT_ACCOUNTS, cards: SAMPLE_CARDS });
+  return <WalletCardView key={data === props ? "data" : "sample"} data={data} />;
+}
+
+function WalletCardView({ data }: { data: WalletCardProps }) {
+  const {
+    pots: initialPots = NONE,
+    entries: initialEntries = NONE,
+    currency = "EUR",
+    locale = "en-IE",
+    defaultPotId,
+    incoming,
+    payoutAccounts = NONE,
+    cards = NONE,
+    topUpLimit = 500000,
+    onAction,
+    todayLabel = "Today",
+    className,
+  } = data;
   const uid = useId();
   const [fmt] = useState(() => new Intl.NumberFormat(locale, { style: "currency", currency }));
   const money = (cents: number) => fmt.format(cents / 100);
@@ -112,8 +122,19 @@ export function WalletCard({
 
   const [pots, setPots] = useState(initialPots);
   const [entries, setEntries] = useState(initialEntries);
-  const [potId, setPotId] = useState(() => initialPots.find((p) => p.id === defaultPotId)?.id ?? initialPots[0]?.id ?? "");
-  const pot = pots.find((p) => p.id === potId) ?? pots[0];
+  // Pots and entries that come after mount, or change outside, replace the ones here. A pot that did not change keeps what was moved here.
+  const [given, setGiven] = useState({ pots: initialPots, entries: initialEntries });
+  if (given.pots !== initialPots || given.entries !== initialEntries) {
+    setGiven({ pots: initialPots, entries: initialEntries });
+    if (differ(given.pots, initialPots)) setPots(mergeRows(pots, given.pots, initialPots));
+    if (differ(given.entries, initialEntries)) setEntries(initialEntries);
+  }
+  const latest = useRef(given);
+  useEffect(() => {
+    latest.current = given;
+  }, [given]);
+  const [pickedPot, setPotId] = useState("");
+  const pot = pots.find((p) => p.id === pickedPot) ?? pots.find((p) => p.id === defaultPotId) ?? pots[0];
   const [hidden, setHidden] = useState(false);
   const [week, setWeek] = useState<number | null>(null);
   const [filter, setFilter] = useState("all");
@@ -141,6 +162,8 @@ export function WalletCard({
   }
 
   const others = pots.filter((p) => p.id !== pot.id);
+  // An action needs somewhere for the money to go or come from.
+  const actions = (["payout", "move", "topup"] as const).filter((k) => (k === "topup" ? cards.length : k === "payout" ? payoutAccounts.length : others.length) > 0);
   const choices = action === "payout" ? payoutAccounts : action === "topup" ? cards : others.map((p) => p.id);
   const maxFor = action === "topup" ? topUpLimit : pot.balance;
   const selWeek = Math.min(week ?? pot.weeks.length - 1, pot.weeks.length - 1);
@@ -211,7 +234,9 @@ export function WalletCard({
     const id = () => `n${nextId.current++}`;
     const target = pots.find((p) => p.id === to);
     const delta = act.kind === "topup" ? amount : -amount;
-    setPots((ps) => ps.map((p) => (p.id === pot.id ? { ...p, balance: p.balance + delta } : act.kind === "move" && p.id === to ? { ...p, balance: p.balance + amount } : p)));
+    // What the page changed while the action ran already has it: applied here too, it would count twice.
+    const fresh = new Set(latest.current.pots.filter((p) => differ(p, given.pots.find((x) => x.id === p.id))).map((p) => p.id));
+    setPots((ps) => ps.map((p) => (fresh.has(p.id) ? p : p.id === pot.id ? { ...p, balance: p.balance + delta } : act.kind === "move" && p.id === to ? { ...p, balance: p.balance + amount } : p)));
     const rows: WalletEntry[] =
       act.kind === "payout"
         ? [{ id: id(), potId: pot.id, at: todayLabel, title: "Paid out", detail: to, amount: -amount }]
@@ -221,7 +246,7 @@ export function WalletCard({
               { id: id(), potId: pot.id, at: todayLabel, title: `To ${target?.name ?? "another pot"}`, amount: -amount },
               { id: id(), potId: to, at: todayLabel, title: `From ${pot.name}`, amount },
             ];
-    setEntries((es) => [...rows, ...es]);
+    if (!differ(latest.current.entries, given.entries)) setEntries((es) => [...rows, ...es]);
     setFilter("all");
     // With amounts hidden the announcement names no figures either.
     const sum = hidden ? "" : `${money(amount)} `;
@@ -353,8 +378,8 @@ export function WalletCard({
             )}
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            {(["payout", "move", "topup"] as const).map((k) => (
+          {actions.length > 0 && <div className="mt-4 grid gap-2" style={{ gridTemplateColumns: `repeat(${actions.length}, minmax(0, 1fr))` }}>
+            {actions.map((k) => (
               <Button
                 key={k}
                 ref={(el) => {
@@ -366,14 +391,13 @@ export function WalletCard({
                 icon={ACTION_ICON[k]}
                 aria-expanded={action === k}
                 aria-controls={`${uid}-form`}
-                aria-disabled={(k === "move" && others.length === 0) || undefined}
-                onClick={() => (k === "move" && others.length === 0 ? setSay("There is no other pot to move money to.") : openAction(k))}
+                onClick={() => openAction(k)}
                 className={cn("min-w-0 px-2 @max-sm:h-auto @max-sm:flex-col @max-sm:gap-1 @max-sm:py-2 @max-sm:text-[12.5px]", action === k && "bg-muted shadow-[0_0_0_1px_var(--foreground)]")}
               >
                 <span className="truncate">{ACTION_LABEL[k]}</span>
               </Button>
             ))}
-          </div>
+          </div>}
 
           <div className="-mx-1">
             <Fold open={action !== null} ms={180}>
@@ -424,7 +448,7 @@ export function WalletCard({
         </div>
       </div>
 
-      <div className="border-t border-border px-4 pt-4 pb-3 @sm:px-5">
+      {(data.entries || entries.length > 0) && <div className="border-t border-border px-4 pt-4 pb-3 @sm:px-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-[13px] font-medium">Activity</h3>
           <SegmentedControl
@@ -474,7 +498,7 @@ export function WalletCard({
             {more ? "Show fewer" : `Show ${mine.length - 4} more`}
           </button>
         )}
-      </div>
+      </div>}
       <p className="sr-only" aria-live="polite">
         {say}
       </p>

@@ -15,7 +15,7 @@
  */
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { cn, focusRing, writeClipboard } from "@/lib/some-uiux/utils";
+import { cn, dateText, focusRing, writeClipboard } from "@/lib/some-uiux/utils";
 import { HoverCard } from "../hover-card";
 
 export type RelativeTimeStyle = "long" | "short" | "narrow";
@@ -63,7 +63,7 @@ export function relativeUnit(diff: number, absoluteAfter = 7 * DAY): { value: nu
 /** A short date: "Mar 4", with the year when it is not the year of `now` (or when there is no `now`). */
 export function shortDate(date: number, o: { now?: number; locale?: string; timeZone?: string } = {}): string {
   const sameYear = o.now !== undefined && new Date(date).getUTCFullYear() === new Date(o.now).getUTCFullYear();
-  return new Intl.DateTimeFormat(o.locale, { month: "short", day: "numeric", year: sameYear ? undefined : "numeric", timeZone: o.timeZone }).format(date);
+  return dateText(new Intl.DateTimeFormat(o.locale, { month: "short", day: "numeric", year: sameYear ? undefined : "numeric", timeZone: o.timeZone }), date);
 }
 
 /** The label for `date` seen at `now`. */
@@ -140,8 +140,8 @@ function ZoneRow({ date, zone, label, locale }: { date: number; zone?: string; l
     const off = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "shortOffset" }).formatToParts(at).find((p) => p.type === "timeZoneName")?.value;
     return {
       // The year is in the card's heading; a row only says which day it is there.
-      day: new Intl.DateTimeFormat(locale, { timeZone: zone, month: "short", day: "numeric" }).format(at),
-      time: new Intl.DateTimeFormat(locale, { timeZone: zone, hour: "numeric", minute: "2-digit", second: "2-digit" }).format(at),
+      day: dateText(new Intl.DateTimeFormat(locale, { timeZone: zone, month: "short", day: "numeric" }), at),
+      time: dateText(new Intl.DateTimeFormat(locale, { timeZone: zone, hour: "numeric", minute: "2-digit", second: "2-digit" }), at),
       offset: off === "GMT" ? "UTC" : off?.replace("GMT", "UTC"),
     };
   }, [date, zone, locale]);
@@ -189,7 +189,7 @@ export function RelativeTime({ date, now, format = "long", absoluteAfter = 7 * D
   }, [copied]);
 
   const full = useMemo(
-    () => (valid ? new Intl.DateTimeFormat(locale, { dateStyle: "full" }).format(at) : undefined),
+    () => (valid ? dateText(new Intl.DateTimeFormat(locale, { dateStyle: "full" }), at) : undefined),
     [at, valid, locale],
   );
 

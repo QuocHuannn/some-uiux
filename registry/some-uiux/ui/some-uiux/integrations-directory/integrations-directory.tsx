@@ -321,6 +321,7 @@ export function IntegrationsDirectory({
   const connect = async (i: Integration) => {
     if (progress) return connectInPlace(i);
     const c = new AbortController();
+    ctls.current[i.id] = c;
     setPending(i.id);
     setError(null);
     try {
@@ -329,8 +330,9 @@ export function IntegrationsDirectory({
       setConfirm(null);
       setSaid(`${i.name} connected`);
     } catch (e) {
-      setError(errorText(e));
+      if (!c.signal.aborted) setError(errorText(e));
     } finally {
+      if (ctls.current[i.id] === c) delete ctls.current[i.id];
       setPending(null);
     }
   };

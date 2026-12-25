@@ -567,17 +567,24 @@ export function EventCalendar({
     const start = new Date(ev.start.getTime() + shift);
     commit(ev, { start, end: new Date(start.getTime() + dur) }, "move");
   };
+  /** Lets go of the chip being held, without a move. */
+  const dropChip = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => () => dropChip.current?.(), []);
   const onChipPointerDown = (e: ReactPointerEvent<HTMLElement>, ev: CalendarEvent) => {
     if (e.button !== 0 || gesture.current) return;
     const touch = e.pointerType === "touch";
     const g: Gesture = { kind: "chip", id: ev.id, mode: "move", x: e.clientX, y: e.clientY, pointerId: e.pointerId, touch, armed: false, col: 0, min: 0, anchorEl: e.currentTarget };
     if (touch && !isLocked(ev)) g.timer = setTimeout(() => (g.armed = true), HOLD_MS);
     gesture.current = g;
-    const up = (u: PointerEvent) => {
+    const stop = () => {
       document.removeEventListener("pointerup", up);
+      document.removeEventListener("pointercancel", up);
       document.removeEventListener("pointermove", move);
       clearTimeout(g.timer);
       gesture.current = null;
+    };
+    const up = (u: PointerEvent) => {
+      stop();
       setHoverDay(null);
       if (u.type === "pointercancel") return;
       if (!g.armed) return openDetail(ev, g.anchorEl ?? null);
@@ -592,7 +599,10 @@ export function EventCalendar({
       if (!g.armed && !g.touch && Math.hypot(m.clientX - g.x, m.clientY - g.y) > MOVE_PX && !isLocked(ev)) g.armed = true;
       if (g.armed) setHoverDay(document.elementFromPoint(m.clientX, m.clientY)?.closest<HTMLElement>("[data-day]")?.dataset.day ?? null);
     };
+    dropChip.current = stop;
     document.addEventListener("pointerup", up);
+    // The page took the touch for a scroll: nothing is moved.
+    document.addEventListener("pointercancel", up);
     document.addEventListener("pointermove", move);
   };
   const [hoverDay, setHoverDay] = useState<string | null>(null);

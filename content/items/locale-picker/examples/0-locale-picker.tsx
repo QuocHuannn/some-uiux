@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { FormField } from "@/components/ui/some-uiux/form-field/form-field";
 import { LocalePicker, localeInfo } from "@/components/ui/some-uiux/locale-picker/locale-picker";
+import { dateText } from "@/lib/some-uiux/utils";
 import { ExamplePanel, PanelControls, PanelRow } from "@/components/docs/example-kit";
 
 export const title = "Locale Picker";
@@ -21,7 +22,7 @@ export default function LocalePickerExample() {
     if (!info) return null;
     const currency = info.region === "VN" ? "VND" : info.region === "JP" ? "JPY" : info.region === "GB" ? "GBP" : info.region === "US" ? "USD" : "EUR";
     return {
-      date: new Intl.DateTimeFormat(info.tag, { dateStyle: "full", timeZone: "UTC" }).format(DAY),
+      date: dateText(new Intl.DateTimeFormat(info.tag, { dateStyle: "full", timeZone: "UTC" }), DAY),
       time: new Intl.DateTimeFormat(info.tag, { timeStyle: "short", timeZone: "UTC" }).format(DAY),
       money: new Intl.NumberFormat(info.tag, { style: "currency", currency }).format(AMOUNT),
       due: new Intl.RelativeTimeFormat(info.tag, { numeric: "auto" }).format(3, "day"),

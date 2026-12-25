@@ -85,7 +85,12 @@ function focusRect(rooms: OfficeRoom[], agents: OfficeAgent[], focus: string | u
   return { office, rect: { left: cx - 200, right: cx + 200, top: cy - 150, bottom: cy + 110 } };
 }
 
-export function OfficeWalkthrough({ rooms, agents, stops, onChoice, onStop, events, title, description, onApprove, onDecline, scrollLength, root, subscribe, viewHeight = "100svh", layout = "auto", theme = "auto", labels: labelsProp, insetTop = 0, top, as: Heading = "h2", className }: OfficeWalkthroughProps) {
+export function OfficeWalkthrough(props: OfficeWalkthroughProps) {
+  // The rooms and the stops can come after mount; until both are there, there is no walk.
+  return props.rooms.length && props.stops.length ? <Walk {...props} /> : null;
+}
+
+function Walk({ rooms, agents, stops, onChoice, onStop, events, title, description, onApprove, onDecline, scrollLength, root, subscribe, viewHeight = "100svh", layout = "auto", theme = "auto", labels: labelsProp, insetTop = 0, top, as: Heading = "h2", className }: OfficeWalkthroughProps) {
   const labels = { ...OFFICE_WALKTHROUGH_LABELS, ...labelsProp };
   const n = stops.length;
   const reduced = useReducedScroll();

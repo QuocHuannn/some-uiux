@@ -1,6 +1,7 @@
 /** @registry part-of="template-household-budget" */
 /* The sums of the app, without React. Money is in minor units and never divided without saying where the odd cents go. */
 import { wallTime } from "@/components/ui/some-uiux/calendar/calendar-zone";
+import { dateText } from "@/lib/some-uiux/utils";
 import type { Bill, Every, Household, Person, Purchase, Settlement } from "./household-budget-data";
 
 /* ── Days: ISO strings on the household's calendar ── */
@@ -9,7 +10,7 @@ const utc = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
 const isoOf = (t: number) => new Date(t).toISOString().slice(0, 10);
 export const addDays = (iso: string, n: number) => isoOf(utc(iso) + n * 86400000);
 export const daysBetween = (a: string, b: string) => Math.round((utc(b) - utc(a)) / 86400000);
-export const dayText = (iso: string, locale: string, opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) => new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }).format(new Date(utc(iso)));
+export const dayText = (iso: string, locale: string, opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) => dateText(new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }), new Date(utc(iso)));
 export function dayWord(iso: string, today: string, locale: string): string {
   const n = daysBetween(today, iso);
   return n === 0 ? "today" : n === 1 ? "tomorrow" : n === -1 ? "yesterday" : dayText(iso, locale, Math.abs(n) < 7 ? { weekday: "long" } : { weekday: "short", day: "numeric", month: "short" });

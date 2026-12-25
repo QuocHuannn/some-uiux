@@ -23,7 +23,7 @@ const meta: ItemMeta = {
         { name: "autoPlay", type: "boolean", default: "false", description: "Reads the first sample once the card has been half on screen for a second. Silent; any press, key or focus inside stops a read in flight or lands the fill at once." },
         { name: "onFill / onUndo", type: "(result) => void / (restored) => void", description: "After the last value of a read has landed, and after Undo fill." },
         { name: "onSubmit", type: "(values) => void | Promise<void>", description: "Saves. The button shows a spinner while the promise runs; a rejection's message shows in the footer and the form stays." },
-        { name: "model", type: "{ name: string; mark?: ReactNode }", default: '{ name: "Lumen Swift 2" }', description: "Named while the text is read." },
+        { name: "model", type: "{ name: string; mark?: ReactNode }", description: "Named while the text is read. Left out, nothing is named." },
         { name: "title / description / submitLabel", type: "ReactNode / ReactNode / string", default: '"Fill from text" / – / "Save"', description: "Card heading, the line under it and the submit button." },
         { name: "simulated", type: "boolean", default: "false", description: "Adds Simulated, nothing was sent to the announcements." },
         { name: "className", type: "string", description: "On the root section." },

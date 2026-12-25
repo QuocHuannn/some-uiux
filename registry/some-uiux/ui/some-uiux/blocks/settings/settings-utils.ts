@@ -4,6 +4,8 @@
  * dirty tracking and the words shown for dates, money and statuses. No React, so tests and servers can use them.
  */
 
+import { dateText } from "@/lib/some-uiux/utils";
+
 /** What every settings callback resolves to. `message` is shown on success ("Saved."), `error` on failure. */
 export type SettingsResult = { ok: true; message?: string } | { ok: false; error: string };
 
@@ -324,7 +326,7 @@ export const time = (t: Date | string | number | null | undefined): number | nul
 /** "Nov 6, 2026", in UTC so server and client render the same text. */
 export function shortDate(t: Date | string | number | null | undefined, locale = "en-US"): string {
   const n = time(t);
-  return n === null ? "" : new Date(n).toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  return n === null ? "" : dateText(new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }), new Date(n));
 }
 
 /** "Never", "Today", "Yesterday", "5 days ago", then a short date. */

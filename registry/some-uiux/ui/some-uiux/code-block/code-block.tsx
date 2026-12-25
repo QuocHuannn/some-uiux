@@ -231,6 +231,7 @@ export function CodeBlock({
       <div
         id={bodyId}
         ref={region}
+        dir="ltr"
         onScroll={follow ? (e) => (stuck.current = e.currentTarget.scrollHeight - e.currentTarget.scrollTop - e.currentTarget.clientHeight < 24) : undefined}
         style={maxHeight === undefined ? undefined : { maxHeight }}
         role="region"

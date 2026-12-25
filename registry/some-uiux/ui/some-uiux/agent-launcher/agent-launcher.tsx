@@ -3,7 +3,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { ComposerSkills, ChatComposer, type ComposerAgent, type ComposerMessage, type ComposerModel, type ComposerSkill } from "@/components/ui/some-uiux/chat-composer/chat-composer";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, NONE, orSample } from "@/lib/some-uiux/utils";
 
 export interface LauncherIdentity {
   name: string;
@@ -67,26 +67,30 @@ const WASH = "bg-[radial-gradient(120%_90%_at_20%_10%,color-mix(in_srgb,var(--ac
 const ICON = { viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true, className: "size-3.5" } as const;
 const iconBtn = "grid size-7 place-items-center rounded-lg text-white/70 outline-none transition-[background-color,color] duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-ring/70";
 
-export function AgentLauncher({
-  background,
-  controls = "above",
-  bleed = false,
-  identity = { name: "Assistant", role: "On-call agent" },
-  agents = DEFAULT_AGENTS,
-  defaultAgent,
-  models = DEFAULT_MODELS,
-  defaultModel,
-  effort = "High",
-  skills = DEFAULT_SKILLS,
-  placeholder,
-  onSubmit,
-  onAttach,
-  onDictate,
-  edge,
-  value: valueProp,
-  onValueChange,
-  className,
-}: AgentLauncherProps) {
+export function AgentLauncher(props: AgentLauncherProps) {
+  // The sample assistant, agents, models and skills show when none of them is given.
+  const data = orSample(props, { identity: { name: "Assistant", role: "On-call agent" }, agents: DEFAULT_AGENTS, models: DEFAULT_MODELS, skills: DEFAULT_SKILLS });
+  const sample = data !== props;
+  const {
+    background,
+    controls = "above",
+    bleed = false,
+    identity = { name: "Assistant" },
+    agents = NONE,
+    defaultAgent,
+    models = NONE,
+    defaultModel,
+    effort = sample ? "High" : undefined,
+    skills = NONE,
+    placeholder,
+    onSubmit,
+    onAttach,
+    onDictate,
+    edge,
+    value: valueProp,
+    onValueChange,
+    className,
+  } = data;
   const root = useRef<HTMLDivElement>(null);
   const [own, setOwn] = useState("");
   const value = valueProp ?? own;
@@ -94,8 +98,11 @@ export function AgentLauncher({
     if (valueProp === undefined) setOwn(v);
     onValueChange?.(v);
   };
-  const [agent, setAgent] = useState(defaultAgent ?? agents[0]?.id ?? "");
-  const [model, setModel] = useState(defaultModel ?? models[0]?.id ?? "");
+  // Nothing picked yet, or a pick that is gone, means the default one: the lists can come after mount.
+  const [pickedAgent, setAgent] = useState(defaultAgent);
+  const agent = (agents.find((a) => a.id === pickedAgent) ?? agents[0])?.id ?? "";
+  const [pickedModel, setModel] = useState(defaultModel);
+  const model = (models.find((m) => m.id === pickedModel) ?? models[0])?.id ?? "";
   const [listening, setListening] = useState(false);
   const toolbar = controls === "toolbar";
 
@@ -147,7 +154,7 @@ export function AgentLauncher({
               size="lg"
               className="max-w-none bg-transparent text-white"
               header={{ name: identity.name, role: identity.role, avatar: identity.avatar, avatarNode: identity.avatarNode }}
-              placeholder={placeholder ?? `Ask ${identity.name} about any incident..`}
+              placeholder={placeholder ?? (sample ? `Ask ${identity.name} about any incident..` : `Ask ${identity.name}`)}
               value={value}
               onValueChange={setValue}
               agents={agents}
@@ -167,11 +174,11 @@ export function AgentLauncher({
               }}
             />
           </div>
-          <ComposerSkills
+          {skills.length > 0 && <ComposerSkills
             skills={skills}
             onPick={pick}
             className={cn("gap-(--su-launcher-gap) pr-4 pl-4 text-white @max-[419px]:pr-2 [&_p]:text-white/70 [&_button]:bg-white/10 [&_button]:text-white/90 [&_button:hover]:bg-white/16")}
-          />
+          />}
         </div>
       </div>
     </div>

@@ -9,7 +9,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { Button } from "../button";
-import { localZone, wallTime, zonedInstant } from "../calendar/calendar-zone";
+import { useZone } from "../calendar/calendar";
+import { wallTime, zonedInstant } from "../calendar/calendar-zone";
 import type { TimeSlot } from "../time-slots/time-slots";
 import { BookingCard, type Booking, type Recurrence } from "../blocks/schedule/booking-card";
 import { TimeRangeCard, type TimeRange } from "../blocks/schedule/time-range-card";
@@ -35,7 +36,7 @@ export interface BookAMeetingFlowProps {
   min?: Date;
   max?: Date;
   isDateDisabled?: (d: Date) => boolean;
-  /** IANA zone the times are shown in. Default the viewer's. */
+  /** IANA zone the times are shown in. Default the viewer's, read after mount: server HTML shows UTC until then. */
   timeZone?: string;
   host?: { name: string; timeZone?: string };
   where?: { label: string; detail?: string };
@@ -67,7 +68,7 @@ const ACTION_MOTION = "transition-[background-color,color,box-shadow,transform] 
 
 /** Pick a day and a time, confirm, see it on the day. */
 export function BookAMeetingFlow({ getSlots, title, description, durations, defaultDuration, recurrences, defaultRecurrence, defaultDay, defaultTime, defaultConfirm = false, min, max, isDateDisabled, timeZone, host, where, onConfirm, onRequestTime, requestHours = { min: 7 * 60, max: 21 * 60 }, events, eventTitle = "New meeting", people, onEventClick, locale = "en-US", hourCycle, stage: stageProp, defaultStage = "book", onStageChange, className }: BookAMeetingFlowProps) {
-  const tz = timeZone ?? localZone();
+  const tz = useZone(timeZone);
   const [own, setOwn] = useState<BookAMeetingStage>(defaultStage);
   const stage = stageProp ?? own;
   const [requesting, setRequesting] = useState(false);
@@ -123,7 +124,7 @@ export function BookAMeetingFlow({ getSlots, title, description, durations, defa
             min={min}
             max={max}
             isDateDisabled={isDateDisabled}
-            timeZone={tz}
+            timeZone={timeZone}
             host={host}
             where={where}
             locale={locale}
@@ -200,7 +201,7 @@ export function BookAMeetingFlow({ getSlots, title, description, durations, defa
             events={[...events, ...added]}
             defaultValue={day ?? undefined}
             onEventClick={onEventClick}
-            timeZone={tz}
+            timeZone={timeZone}
             locale={locale}
             hourCycle={hourCycle}
             className={cn(

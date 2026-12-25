@@ -25,6 +25,7 @@ const meta: ItemMeta = {
         { name: "onDraftChange", type: "(values) => void", description: "Every edit, with the whole draft." },
         { name: "heading", type: "string", default: '"Settings"', description: "Heading next to the search field, and the name of the block." },
         { name: "className", type: "string", description: "Applied to the root, 620px tall by default. The page scrolls inside it." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of groups, fields, saved or pinned is given. Pass one, and what is missing is left out. Groups then come from the fields." },
       ],
     },
     {

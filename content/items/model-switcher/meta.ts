@@ -26,6 +26,7 @@ const meta: ItemMeta = {
         { name: "samplePrices", type: "boolean", default: "true with the built-in catalog", description: "Adds a note that the figures are samples." },
         { name: "align", type: '"start" | "center" | "end"', default: '"center"', description: "Which edge of the pill the menu lines up with." },
         { name: "className", type: "string", description: "On the root, a centered column; pass items-start to line the pill up on the left." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of models or providers is given. Pass one, and what is missing is left out." },
       ],
     },
   ],

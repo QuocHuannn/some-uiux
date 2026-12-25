@@ -31,6 +31,7 @@ const meta: ItemMeta = {
         { name: "onPlaybackChange", type: "(moment, { playing, position }) => void", description: "Keeps a real audio player in step: called on play, pause, seek and the end of a clip, and with playing false when the card leaves the screen or the tab is hidden. Without it playback is visual only." },
         { name: "onNextStepChange", type: "(step, done) => void", description: "Called when a step is ticked or unticked; save it here." },
         { name: "className", type: "string", description: "Applied to the card, which is fluid from 360px to 680px." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of call, speakers, moments, summary or nextSteps is given. Pass one, and what is missing is left out. Without call there is no clip playback, and lines without a named speaker leave the name out." },
       ],
     },
     {

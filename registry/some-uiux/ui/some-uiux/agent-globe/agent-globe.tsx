@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { AnimatedNumber } from "@/components/ui/some-uiux/animated-number";
 import { ToggleGroup } from "@/components/ui/some-uiux/toggle-group";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, NONE, orSample } from "@/lib/some-uiux/utils";
 import { isLand, toVec, type Vec3 } from "@/lib/some-uiux/world-land";
 import {
   DEMO_LIVE,
@@ -100,7 +100,14 @@ function slerp(a: Vec3, b: Vec3, omega: number, t: number): Vec3 {
 }
 
 /** The globe alone: land dots, region points with their live pulse, and an arc for every new event. */
-export function AgentGlobe({ regions = DEMO_REGIONS, events = [], selected = null, onSelect, spin = 6, initialView = { lat: 22, lon: 20 }, paused = false, label = "Agent activity globe. Drag or use the arrow keys to turn it; click a region to select it.", className }: AgentGlobeProps) {
+export function AgentGlobe(given: AgentGlobeProps) {
+  // The demo regions show when neither regions nor events are given.
+  const data = orSample(given, { regions: DEMO_REGIONS, events: NONE });
+  return <AgentGlobeView key={data === given ? "data" : "sample"} data={data} />;
+}
+
+function AgentGlobeView({ data }: { data: AgentGlobeProps }) {
+  const { regions = NONE, events = NONE, selected = null, onSelect, spin = 6, initialView = { lat: 22, lon: 20 }, paused = false, label = "Agent activity globe. Drag or use the arrow keys to turn it; click a region to select it.", className } = data;
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [live, setLive] = useState(false);
@@ -611,7 +618,7 @@ export interface AgentActivityGlobeProps {
   regions?: GlobeRegion[];
   /** Totals per range and region; selecting a region filters them. */
   stats?: GlobeStats;
-  /** Append as things happen. Leave out for the demo feed. */
+  /** Append as things happen. The demo feed plays only when no data is given at all. */
   events?: GlobeEvent[];
   ranges?: GlobeRange[];
   range?: string;
@@ -702,39 +709,49 @@ function useDemoFeed(regions: GlobeRegion[], active: boolean, enabled: boolean):
 }
 
 /** The block: the globe, with live runs, spend and tokens per region and the latest events beside it. */
-export function AgentActivityGlobe({
-  regions = DEMO_REGIONS,
-  stats = DEMO_STATS,
-  events,
-  ranges = DEMO_RANGES,
-  range,
-  onRangeChange,
-  title = "Agent activity",
-  description = "Runs, tool calls and hand-offs between regions, live.",
-  paused = false,
-  className,
-}: AgentActivityGlobeProps) {
-  const [ownRange, setOwnRange] = useState(ranges[0]?.id ?? "");
-  const current = range ?? ownRange;
+export function AgentActivityGlobe(props: AgentActivityGlobeProps) {
+  // The demo data and its feed play when no data is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { regions: DEMO_REGIONS, stats: DEMO_STATS, events: undefined, ranges: DEMO_RANGES });
+  return <AgentActivityGlobeView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function AgentActivityGlobeView({ data, sample }: { data: AgentActivityGlobeProps; sample: boolean }) {
+  const demo = sample;
+  const {
+    regions = NONE,
+    stats,
+    events,
+    ranges = NONE,
+    range,
+    onRangeChange,
+    title = "Agent activity",
+    description = "Runs, tool calls and hand-offs between regions, live.",
+    paused = false,
+    className,
+  } = data;
+  // Until somebody picks, or when the pick is gone, the first range shows: ranges and numbers can come after mount.
+  const [ownRange, setOwnRange] = useState("");
+  const current = range ?? (ranges.some((r) => r.id === ownRange) ? ownRange : (ranges[0]?.id ?? Object.keys(stats ?? {})[0] ?? ""));
   const [selected, setSelected] = useState<string | null>(null);
-  const feed = useDemoFeed(regions, !paused, events === undefined);
-  const stream = events ?? feed.events;
-  const demo = events === undefined;
+  const feed = useDemoFeed(regions, !paused, demo);
+  const stream = demo ? feed.events : events ?? NONE;
 
   const rows = useMemo(
     () => regions.map((r) => ({ ...r, live: demo ? feed.live[r.id] ?? 0 : r.live ?? 0 })),
     [regions, demo, feed.live],
   );
   const live = rows.reduce((n, r) => n + (r.live ?? 0), 0);
-  const base = stats[current] ?? {};
+  const base = stats?.[current] ?? {};
   const grown = (id: string): Totals | undefined => {
     const b = base[id];
     if (!b) return undefined;
     return demo ? { runs: b.runs + (feed.runs[id] ?? 0), spend: b.spend + (feed.spend[id] ?? 0), tokens: b.tokens + (feed.tokens[id] ?? 0) } : b;
   };
-  const totals = sum(rows.flatMap((r) => (selected && r.id !== selected ? [] : [grown(r.id)].filter((x): x is Totals => !!x))));
-  const prev = sum(rows.flatMap((r) => (selected && r.id !== selected ? [] : [base[r.id]?.prev].filter((x): x is Totals => !!x))));
-  const hasPrev = rows.some((r) => base[r.id]?.prev);
+  // Totals without regions to name still add up.
+  const ids = selected ? [selected] : rows.length ? rows.map((r) => r.id) : Object.keys(base);
+  const totals = sum(ids.map(grown).filter((x): x is Totals => !!x));
+  const prev = sum(ids.map((id) => base[id]?.prev).filter((x): x is Totals => !!x));
+  const hasPrev = ids.some((id) => base[id]?.prev);
   const list = rows
     .map((r) => ({ r, runs: grown(r.id)?.runs ?? 0 }))
     .sort((a, b) => b.runs - a.runs)
@@ -742,7 +759,8 @@ export function AgentActivityGlobe({
   const top = list[0]?.runs || 1;
   const selectedRegion = rows.find((r) => r.id === selected);
   const rangeLabel = ranges.find((r) => r.id === current)?.label ?? current;
-  const scope = selectedRegion ? selectedRegion.name : "All regions";
+  const scope = `${selectedRegion ? selectedRegion.name : "All regions"}${rangeLabel && `, last ${rangeLabel}`}`;
+  const hasLive = demo || regions.some((r) => r.live !== undefined);
   const names = new Map(rows.map((r) => [r.id, r.name]));
   const latest = stream.slice(-5).reverse();
   const tokensText = (n: number) => compact.format(n);
@@ -761,14 +779,14 @@ export function AgentActivityGlobe({
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h3 className="text-[15px] font-semibold tracking-tight">{title}</h3>
-              <span className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11.5px] font-medium text-muted-foreground shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_9%,transparent)]">
+              {hasLive && <span className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11.5px] font-medium text-muted-foreground shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_9%,transparent)]">
                 <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-500" />
                 {live} live
-              </span>
+              </span>}
             </div>
             <p className="mt-0.5 text-[12.5px] text-muted-foreground">{description}</p>
           </div>
-          <ToggleGroup
+          {ranges.length > 0 && <ToggleGroup
             type="single"
             required
             variant="outline"
@@ -781,10 +799,10 @@ export function AgentActivityGlobe({
               setOwnRange(v);
               onRangeChange?.(v);
             }}
-          />
+          />}
         </div>
         <p className="sr-only" aria-live="polite">
-          {scope}, last {rangeLabel}: {int.format(totals.runs)} runs, {usd(totals.spend)} spend, {int.format(Math.round(totals.tokens))} tokens.{list[0] ? ` Busiest region: ${list[0].r.name}.` : ""}
+          {stats && `${scope}: ${int.format(totals.runs)} runs, ${usd(totals.spend)} spend, ${int.format(Math.round(totals.tokens))} tokens.`}{stats && list[0] ? ` Busiest region: ${list[0].r.name}.` : ""}
         </p>
         <div className="grid grid-cols-1 @[760px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <div className="relative flex flex-col items-center justify-center gap-2 border-b px-3 pb-4 pt-3 @[760px]:border-b-0 @[760px]:border-r [border-color:color-mix(in_srgb,var(--foreground)_7%,transparent)]">
@@ -805,9 +823,7 @@ export function AgentActivityGlobe({
           <div className="flex min-w-0 flex-col gap-5 p-4 sm:p-5">
             <div>
               <div className="mb-2 flex items-center justify-between text-[12px] text-muted-foreground">
-                <span>
-                  {scope}, last {rangeLabel}
-                </span>
+                <span>{scope}</span>
                 {selectedRegion && (
                   <button type="button" onClick={() => setSelected(null)} className="rounded-md px-1 text-[12px] font-medium text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
                     Show all
@@ -819,7 +835,7 @@ export function AgentActivityGlobe({
                   <div key={m.key} className="min-w-0 px-3 py-2.5 first:pl-3.5">
                     <dt className="text-[11.5px] text-muted-foreground">{m.label}</dt>
                     <dd className="mt-0.5 truncate text-[19px] font-semibold leading-tight tracking-tight">
-                      <AnimatedNumber value={m.value} format={m.fmt} />
+                      {stats ? <AnimatedNumber value={m.value} format={m.fmt} /> : <span className="text-muted-foreground">-</span>}
                     </dd>
                     {/* The change is a second value for the same term, so it is a dd too (a dl's divs hold only dt and dd). */}
                     {hasPrev && m.d !== null && (
@@ -831,7 +847,7 @@ export function AgentActivityGlobe({
                 ))}
               </dl>
             </div>
-            <div>
+            {list.length > 0 && <div>
               <h4 className="mb-1.5 text-[12px] font-medium text-muted-foreground">Regions</h4>
               <ul className="-mx-1.5 grid gap-0.5">
                 {list.map(({ r, runs }) => (
@@ -850,21 +866,21 @@ export function AgentActivityGlobe({
                         <span className="truncate font-medium">{r.name}</span>
                         {(r.live ?? 0) > 0 && <span className="text-[11.5px] text-muted-foreground tabular-nums">{r.live} live</span>}
                       </span>
-                      <span className="text-[12.5px] text-muted-foreground tabular-nums">
+                      {stats && <span className="text-[12.5px] text-muted-foreground tabular-nums">
                         <AnimatedNumber value={runs} suffix=" runs" />
-                      </span>
-                      <span aria-hidden="true" className="col-span-2 mt-1.5 block h-[3px] overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)]">
+                      </span>}
+                      {stats && <span aria-hidden="true" className="col-span-2 mt-1.5 block h-[3px] overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)]">
                         <span
                           className="block h-full origin-left rounded-full transition-transform duration-(--su-dur-slow) ease-(--su-ease-inout) motion-reduce:transition-none"
                           style={{ transform: `scaleX(${runs / top})`, background: (r.live ?? 0) > 0 ? "rgb(99, 102, 241)" : "color-mix(in srgb, var(--foreground) 24%, transparent)" }}
                         />
-                      </span>
+                      </span>}
                     </button>
                   </li>
                 ))}
               </ul>
-            </div>
-            <div>
+            </div>}
+            {(demo || events) && <div>
               <h4 className="mb-1.5 text-[12px] font-medium text-muted-foreground">Latest</h4>
               <ol className="grid gap-1.5" aria-label="Latest events">
                 {latest.map((e) => (
@@ -880,7 +896,8 @@ export function AgentActivityGlobe({
                   </li>
                 ))}
               </ol>
-            </div>
+              {latest.length === 0 && <p className="text-[12.5px] text-muted-foreground">Nothing has happened yet.</p>}
+            </div>}
           </div>
         </div>
       </div>

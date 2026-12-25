@@ -146,7 +146,12 @@ function CardFace({ card }: { card: WalletStackCard }) {
   );
 }
 
-export function WalletStack({ cards = sampleWalletCards, label = "Cards", currency = "USD", locale = "en-US", onOpenChange, className, style }: WalletStackProps) {
+export function WalletStack(props: WalletStackProps) {
+  // Data that comes after the sample starts afresh.
+  return <WalletStackView key={props.cards ? "data" : "sample"} {...props} />;
+}
+
+function WalletStackView({ cards = sampleWalletCards, label = "Cards", currency = "USD", locale = "en-US", onOpenChange, className, style }: WalletStackProps) {
   const n = cards.length;
   const uid = useId();
   const panelId = `${uid}-panel`;

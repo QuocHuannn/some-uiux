@@ -55,7 +55,9 @@ export function UseCaseRail({ items, children, value, defaultValue, onValueChang
   const rail = useRef<HTMLDivElement>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const id = useId();
-  const [own, setOwn] = useState(defaultValue ?? items[0]?.id ?? "");
+  const [own, setOwn] = useState(defaultValue ?? "");
+  // The first one is open once it is there, which can be after mount, and stays open when others come before it.
+  if (!own && items[0]) setOwn(items[0].id);
   const current = value ?? own;
   const index = Math.max(0, items.findIndex((i) => i.id === current));
   const item = items[index];
@@ -100,7 +102,8 @@ export function UseCaseRail({ items, children, value, defaultValue, onValueChang
       r.removeEventListener("scroll", read);
       ro?.disconnect();
     };
-  }, []);
+    // Other items can overflow a rail that keeps its size.
+  }, [items.length]);
 
   const onKey = (e: KeyboardEvent) => {
     const next = railKeyTarget(e.key, index, items.length);

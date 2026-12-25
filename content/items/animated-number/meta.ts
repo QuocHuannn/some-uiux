@@ -56,8 +56,8 @@ const meta: ItemMeta = {
         {
           name: "locale",
           type: "string",
-          default: "the runtime locale",
-          description: "Passed to Intl.NumberFormat."
+          default: "\"en-US\"",
+          description: "Passed to Intl.NumberFormat. Fixed by default so the server and the browser write the same number."
         },
         {
           name: "prefix / suffix",

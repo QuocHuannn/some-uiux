@@ -108,12 +108,20 @@ export function AnnotationQueue({ items, criteria, annotations: controlled, defa
   const [own, setOwn] = useState<Annotations>(defaultAnnotations ?? {});
   const annotations = controlled ?? own;
   const ids = useMemo(() => items.map((i) => i.id), [items]);
-  const [index, setIndex] = useState(() => {
+  const startAt = () => {
     const at = defaultItemId ? ids.indexOf(defaultItemId) : -1;
     if (at >= 0) return at;
     const open = ids.findIndex((id) => ["new", "draft"].includes(statusOf((defaultAnnotations ?? {})[id])));
     return Math.max(0, open);
-  });
+  };
+  const [index, setIndex] = useState(startAt);
+  // New items keep the open one if it is still there; the first items, which can come after mount, open where they would have.
+  const [seen, setSeen] = useState(ids);
+  if (seen !== ids) {
+    setSeen(ids);
+    const at = ids.indexOf(seen[Math.min(index, seen.length - 1)] ?? "");
+    setIndex(at >= 0 ? at : seen.length ? index : startAt());
+  }
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [announce, setAnnounce] = useState("");
   const [note, setNote] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
@@ -578,7 +586,10 @@ function PushDialog({ open, onClose, datasets, progress, current, onPush }: { op
   const uid = useId();
   const annotated = progress.done + progress.draft;
   const [scope, setScope] = useState<PushScope>("done");
-  const [dataset, setDataset] = useState(datasets[0]?.id ?? "");
+  const [picked, setDataset] = useState("");
+  // The first one, once it is there; it stays when others come before it.
+  if (!picked && datasets[0]) setDataset(datasets[0].id);
+  const dataset = (datasets.find((d) => d.id === picked) ?? datasets[0])?.id ?? "";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Null, so a dialog that starts open sets its scope too.

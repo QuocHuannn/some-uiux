@@ -11,7 +11,7 @@
  */
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { createSpring, MotionStyle, type SpringHandle } from "@/lib/some-uiux/motion";
 import { useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 
@@ -28,7 +28,7 @@ export interface ScrollStoryProps {
   /**
    * The product card, drawn from the scroll. Gets `step` (the current index) and reads the CSS custom properties
    * --su-s0, --su-s1, … (each 0 to 1, how far that step has played). `setText(id, text)` targets are elements with
-   * data-su-text="id" for per-frame text. Defaults to the sample editor, which expects three steps.
+   * data-su-text="id" for per-frame text. The sample editor shows only with the sample steps; your own steps without a card read as text alone.
    */
   renderProduct?: (step: number) => ReactNode;
   /** Per-frame text for your own card: called with the overall progress (0 to steps.length); return { [data-su-text id]: text }. */
@@ -177,7 +177,14 @@ function SampleProduct({ step }: { step: number }) {
   );
 }
 
-export function ScrollStory({ steps = SAMPLE_STEPS, renderProduct, frameText, label = "Interview editor walkthrough", onStepChange, className }: ScrollStoryProps) {
+export function ScrollStory(props: ScrollStoryProps) {
+  // The sample editor plays when neither steps nor a card is given. Steps without a card read as text alone.
+  const data = orSample(props, { steps: SAMPLE_STEPS, renderProduct: undefined });
+  return <ScrollStoryView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function ScrollStoryView({ data, sample }: { data: ScrollStoryProps; sample: boolean }) {
+  const { steps = NONE, renderProduct, frameText, label = sample ? "Interview editor walkthrough" : "Walkthrough", onStepChange, className } = data;
   const uid = useId();
   const region = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
@@ -190,7 +197,7 @@ export function ScrollStory({ steps = SAMPLE_STEPS, renderProduct, frameText, la
   const [step, setStep] = useState(0);
   const [announce, setAnnounce] = useState("");
   const n = steps.length;
-  const text = frameText ?? (renderProduct ? undefined : sampleFrameText);
+  const text = frameText ?? (sample ? sampleFrameText : undefined);
   // Callback props are read through a ref, so an inline frameText or onStepChange does not rebuild the spring (which
   // would snap the card to the scroll position mid-glide).
   const latest = useRef({ text, steps, onStepChange });
@@ -306,7 +313,8 @@ export function ScrollStory({ steps = SAMPLE_STEPS, renderProduct, frameText, la
     g.rg.scrollTo({ top: Math.ceil(first.offsetTop + (at + LEAD) * first.offsetHeight - g.line), behavior: reduced ? "auto" : "smooth" });
   };
 
-  const current = Math.min(step, n - 1);
+  const current = Math.max(0, Math.min(step, n - 1));
+  const hasCard = sample || !!renderProduct;
   return (
     <section aria-labelledby={`${uid}-name`} className={cn("@container w-full overflow-hidden rounded-2xl border bg-muted/30", className)}>
       <MotionStyle />
@@ -320,16 +328,16 @@ export function ScrollStory({ steps = SAMPLE_STEPS, renderProduct, frameText, la
         aria-label={`${label}, scroll to read`}
         className="relative h-[clamp(500px,80vh,640px)] overflow-y-auto outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
-        <div className="relative grid grid-cols-1 @3xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @3xl:gap-10 @3xl:px-10">
+        <div className={cn("relative grid grid-cols-1 @3xl:px-10", hasCard && "@3xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @3xl:gap-10")}>
           {/* The card: pinned at the top on narrow containers, pinned in the right column on wide ones. */}
           <div
             ref={pinned}
-            className="sticky top-0 z-10 order-1 bg-[color-mix(in_oklab,var(--muted)_30%,var(--background))] px-4 pt-4 pb-3 @3xl:order-2 @3xl:flex @3xl:h-[clamp(500px,80vh,640px)] @3xl:flex-col @3xl:justify-center @3xl:bg-transparent @3xl:px-0 @3xl:py-8"
+            className={cn("sticky top-0 z-10 order-1 bg-[color-mix(in_oklab,var(--muted)_30%,var(--background))] px-4 pt-4 pb-3 @3xl:px-0", hasCard && "@3xl:order-2 @3xl:flex @3xl:h-[clamp(500px,80vh,640px)] @3xl:flex-col @3xl:justify-center @3xl:bg-transparent @3xl:py-8")}
           >
-            <div ref={card} aria-hidden="true" className="h-[260px] @3xl:h-[400px]">
-              {renderProduct ? renderProduct(current) : <SampleProduct step={current} />}
+            <div ref={card} aria-hidden="true" className={hasCard ? "h-[260px] @3xl:h-[400px]" : undefined}>
+              {renderProduct ? renderProduct(current) : sample && <SampleProduct step={current} />}
             </div>
-            <div className="mt-3 flex items-center gap-2">
+            {n > 0 && <div className={cn("flex items-center gap-2", hasCard && "mt-3")}>
               <button
                 type="button"
                 aria-label="Previous step"
@@ -358,10 +366,10 @@ export function ScrollStory({ steps = SAMPLE_STEPS, renderProduct, frameText, la
               <span className="text-right font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums">
                 {current + 1}/{n} {steps[current]?.label}
               </span>
-            </div>
+            </div>}
           </div>
 
-          <ol ref={listRef} className="order-2 px-5 @3xl:order-1 @3xl:px-0">
+          <ol ref={listRef} className={cn("order-2 px-5 @3xl:px-0", hasCard && "@3xl:order-1")}>
             {steps.map((s, i) => (
               <li
                 key={s.id}

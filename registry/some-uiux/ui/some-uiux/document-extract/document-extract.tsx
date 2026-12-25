@@ -695,12 +695,12 @@ export function DocumentExtract({ document: doc, schema, extract, renderPage, re
               {missingRequired ? <p className="sr-only">{plural(missingRequired, "required field was", "required fields were")} not found.</p> : null}
             </TabsContent>
             <TabsContent value="json" className="pt-3">
-              <pre tabIndex={0} aria-label="Extracted record as JSON" className="m-0 max-h-[28rem] overflow-auto rounded-xl border border-border bg-background p-3 font-mono text-[12.5px] leading-5 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid">
+              <pre dir="ltr" tabIndex={0} aria-label="Extracted record as JSON" className="m-0 max-h-[28rem] overflow-auto rounded-xl border border-border bg-background p-3 font-mono text-[12.5px] leading-5 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid">
                 {JSON.stringify(record, null, 2)}
               </pre>
             </TabsContent>
             <TabsContent value="schema" className="pt-3">
-              <pre tabIndex={0} aria-label="Schema as JSON Schema" className="m-0 max-h-[28rem] overflow-auto rounded-xl border border-border bg-background p-3 font-mono text-[12.5px] leading-5 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid">
+              <pre dir="ltr" tabIndex={0} aria-label="Schema as JSON Schema" className="m-0 max-h-[28rem] overflow-auto rounded-xl border border-border bg-background p-3 font-mono text-[12.5px] leading-5 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid">
                 {JSON.stringify(toJsonSchema(doc, schema), null, 2)}
               </pre>
             </TabsContent>

@@ -20,7 +20,7 @@ const meta: ItemMeta = {
         { name: "catalog", type: "PermissionGroup[]", default: "required", description: "Groups of { id, label, description?, dependsOn? }. dependsOn lists ids a permission needs; unknown ids are skipped and cycles are safe." },
         { name: "value", type: "PermissionId[]", default: "required", description: "The edited role's set. Controlled." },
         { name: "onValueChange", type: "(next, change) => void", description: "next is the new set. change is { toggled, granted, alsoGranted, alsoRevoked }: toggled is the permission id, the group id for a group checkbox, or the role id for Start from." },
-        { name: "baseline", type: "PermissionId[]", default: "first value", description: "The saved set, for the row tints, the diff and dirty." },
+        { name: "baseline", type: "PermissionId[]", default: "first value that is not empty", description: "The saved set, for the row tints, the diff and dirty. Pass [] for a new role that your page can prefill." },
         { name: "onDirtyChange", type: "(dirty) => void", description: "Called when the set starts or stops differing from baseline." },
         { name: "readOnly / readOnlyReason", type: "boolean / string", default: "false", description: "Marks instead of checkboxes, a lock in the header and the reason above the table. Start from is hidden." },
         { name: "isDisabled", type: "(id) => string | false", description: "The reason a cell cannot change, shown in its tooltip." },

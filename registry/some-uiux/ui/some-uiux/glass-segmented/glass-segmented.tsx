@@ -55,7 +55,9 @@ type Box = { x: number; w: number };
 export function GlassSegmented({ options, label, value, defaultValue, onValueChange, size = "md", fullWidth = false, className, style }: GlassSegmentedProps) {
   const name = useId();
   const firstEnabled = options.find((o) => !o.disabled)?.value;
-  const [own, setOwn] = useState(defaultValue ?? firstEnabled);
+  const [own, setOwn] = useState(defaultValue);
+  // Without a pick the first option is on once it is there, which can be after mount, and stays on when the options change.
+  if (own === undefined && firstEnabled !== undefined) setOwn(firstEnabled);
   const current = value ?? own;
   const found = options.findIndex((o) => o.value === current);
   const index = Math.max(0, found);

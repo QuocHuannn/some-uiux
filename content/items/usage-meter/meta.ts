@@ -86,7 +86,7 @@ const meta: ItemMeta = {
         {
           name: "daily",
           type: "{ date, value, future? }[]",
-          description: "Bar sparkline with a tooltip per day; days after today are flat stubs."
+          description: "Bar sparkline with a tooltip per day; days after today are flat stubs. A date of a day alone, \"2026-12-08\", is that day for everyone; a moment counts on the reader's calendar."
         },
         {
           name: "period / defaultPeriod / onPeriodChange",

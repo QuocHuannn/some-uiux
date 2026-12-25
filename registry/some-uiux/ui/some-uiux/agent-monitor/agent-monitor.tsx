@@ -277,7 +277,7 @@ function Block({ label, children }: { label: string; children: string }) {
   return (
     <div className="flex flex-col gap-1">
       <span className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{label}</span>
-      <pre className="max-h-32 overflow-auto rounded-[8px] bg-[color-mix(in_srgb,var(--foreground)_5%,transparent)] px-2 py-1.5 font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap break-words">
+      <pre dir="ltr" className="max-h-32 overflow-auto rounded-[8px] bg-[color-mix(in_srgb,var(--foreground)_5%,transparent)] px-2 py-1.5 font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap break-words">
         {children}
       </pre>
     </div>

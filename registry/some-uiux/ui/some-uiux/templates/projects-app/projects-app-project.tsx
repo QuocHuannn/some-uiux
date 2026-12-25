@@ -176,11 +176,9 @@ function Standup({ project }: { project: Project }) {
     }
   };
   // With your own onStandup, the first one is written on mount.
-  const fetched = useRef(false);
   useEffect(() => {
-    if (!handlers.onStandup || fetched.current) return;
-    fetched.current = true;
-    void write("9:30");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- it starts as "writing", so nothing draws twice
+    if (handlers.onStandup) void write("9:30");
     return () => run.current?.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
   }, []);

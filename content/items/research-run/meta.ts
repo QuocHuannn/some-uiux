@@ -16,7 +16,7 @@ const meta: ItemMeta = {
   props: [
     {
       rows: [
-        { name: "onAsk", type: "(question, history, signal) => AsyncIterable<ResearchEvent>", default: "scriptedResearch", description: "Runs one turn. Yield events in order (plan, searched, source, read, text, followUps, done); history holds the finished turns before this one. Stop, New thread, a rerun and unmount abort the signal. Throwing shows an alert in the turn with Try again." },
+        { name: "onAsk", type: "(question, history, signal) => AsyncIterable<ResearchEvent>", default: "scriptedResearch for the sample", description: "Runs one turn. Yield events in order (plan, searched, source, read, text, followUps, done); history holds the finished turns before this one. Stop, New thread, a rerun and unmount abort the signal. Throwing shows an alert in the turn with Try again." },
         { name: "ResearchEvent", type: "union", description: "{ type: \"plan\", queries } · { type: \"searched\", query, results } · { type: \"source\", source, query? } · { type: \"read\", id, progress 0–1 } · { type: \"text\", delta } · { type: \"followUps\", questions } · { type: \"done\" }. In the text, [2] points at the second source this turn produced." },
         { name: "ResearchSource", type: "{ id, title, domain, url?, snippet?, date? }", description: "The domain's first letter stands in as the mark. url is checked by safeHref and opens in a new tab from the source's details." },
         { name: "question", type: "string", default: "the library sample question", description: "The first question, asked on mount when autoStart is on." },
@@ -26,6 +26,7 @@ const meta: ItemMeta = {
         { name: "onComplete", type: "(turn: ResearchTurn) => void", description: "Called when a turn's answer is fully on screen, with its question, queries, sources and answer markdown." },
         { name: "title", type: "string", default: "the first question", description: "Header text; also names the region." },
         { name: "className / style", type: "string / CSSProperties", description: "On the root. Height comes from --su-research-height (default 640px)." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of question, suggestions or onAsk is given. Pass one, and what is missing is left out." },
       ],
     },
   ],

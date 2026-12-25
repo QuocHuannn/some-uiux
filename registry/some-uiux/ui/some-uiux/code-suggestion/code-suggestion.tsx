@@ -315,6 +315,7 @@ export function CodeSuggestion({
           ref={codeRef}
           id={regionId}
           role="region"
+          dir="ltr"
           aria-label={`${file}${hunks.length ? `, ${plural(hunks.length, "suggested change")}` : ""}`}
           tabIndex={0}
           className={cn("relative overflow-auto bg-[var(--cs-bg)] py-2 font-mono text-[12.5px] text-foreground @max-md:text-[12px]", "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70")}

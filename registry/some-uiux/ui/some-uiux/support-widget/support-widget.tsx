@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { STATE_TEXT } from "@/lib/some-uiux/status";
 import { MotionStyle } from "@/lib/some-uiux/motion";
 import { useExit } from "@/components/ui/some-uiux/use-floating";
@@ -31,7 +31,7 @@ export interface SupportWidgetProps {
   replyTime?: string;
   /** Questions offered in an empty chat. */
   starters?: string[];
-  /** Sends a chat message. Resolve with the team's reply to show it, or with nothing; reject to offer Retry. */
+  /** Sends a chat message. Resolve with the team's reply to show it, or with nothing; reject to offer Retry. Without it your own help center has no chat. */
   onSend?: (message: string, signal: AbortSignal) => Promise<string | void>;
   /** "Did this help?" answers. */
   onFeedback?: (guideId: string, helpful: boolean) => void;
@@ -105,19 +105,27 @@ const focusEnd = (el: HTMLTextAreaElement | null) => {
   el.setSelectionRange(el.value.length, el.value.length);
 };
 
-export function SupportWidget({
-  guides = SAMPLE_GUIDES,
-  suggested = SAMPLE_SUGGESTED,
-  team = SAMPLE_TEAM,
-  replyTime = "Usually replies within 10 minutes",
-  starters = ["How do I skip next week?", "Can I print the list by aisle?"],
-  onSend,
-  onFeedback,
-  open: openProp,
-  defaultOpen = false,
-  onOpenChange,
-  className,
-}: SupportWidgetProps) {
+export function SupportWidget(props: SupportWidgetProps) {
+  // The sample help center shows when no data is given. Your own team answers only through onSend.
+  const data = orSample(props, { guides: SAMPLE_GUIDES, suggested: SAMPLE_SUGGESTED, team: SAMPLE_TEAM, replyTime: "Usually replies within 10 minutes", starters: ["How do I skip next week?", "Can I print the list by aisle?"] });
+  return <SupportWidgetView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function SupportWidgetView({ data, sample }: { data: SupportWidgetProps; sample: boolean }) {
+  const canChat = sample || !!data.onSend;
+  const {
+    guides = NONE,
+    suggested,
+    team = NONE,
+    replyTime,
+    starters = NONE,
+    onSend,
+    onFeedback,
+    open: openProp,
+    defaultOpen = false,
+    onOpenChange,
+    className,
+  } = data;
   const uid = useId();
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const open = openProp ?? ownOpen;
@@ -205,7 +213,7 @@ export function SupportWidget({
     go({ name: "home" }, "back", () => (id && rows.current.get(id) ? rows.current.get(id)?.focus() : searchRef.current?.focus()), "Help home.");
   };
 
-  const results = query.trim() ? searchGuides(guides, query) : topic ? guides.filter((g) => g.topic === topic) : guides.filter((g) => suggested.includes(g.id));
+  const results = query.trim() ? searchGuides(guides, query) : topic ? guides.filter((g) => g.topic === topic) : suggested ? guides.filter((g) => suggested.includes(g.id)) : guides;
   const topics = [...new Set(guides.map((g) => g.topic))];
   const shownActive = Math.min(active, results.length - 1);
 
@@ -309,7 +317,7 @@ export function SupportWidget({
               <h2 id={`${uid}-title`} className="truncate text-[14px] leading-5 font-semibold">
                 {title}
               </h2>
-              <p className="truncate text-[12px] leading-4 text-muted-foreground">{replyTime}</p>
+              {replyTime && <p className="truncate text-[12px] leading-4 text-muted-foreground">{replyTime}</p>}
             </div>
             {view.name === "home" && (
               <span className="flex -space-x-1 [--avatar-ring:var(--popover)]" aria-hidden="true">
@@ -369,13 +377,13 @@ export function SupportWidget({
                     </div>
                   )}
 
-                  <h3 className="mt-4 mb-1 text-[12px] font-medium text-muted-foreground">{query.trim() ? `${results.length} ${results.length === 1 ? "guide" : "guides"}` : topic ? topic : "Suggested for this page"}</h3>
+                  <h3 className="mt-4 mb-1 text-[12px] font-medium text-muted-foreground">{query.trim() ? `${results.length} ${results.length === 1 ? "guide" : "guides"}` : topic ? topic : suggested ? "Suggested for this page" : "Guides"}</h3>
                   {results.length === 0 ? (
                     <div className="rounded-[10px] bg-muted/50 px-3 py-4 text-[13px]">
-                      <p className="break-words">No guide mentions “{query.trim()}”.</p>
-                      <button type="button" onClick={() => openChat("home", undefined, query.trim())} className={cn("mt-1 rounded-[4px] font-medium underline decoration-foreground/30 underline-offset-2 hover:decoration-foreground", focusRing)}>
+                      <p className="break-words">{query.trim() ? `No guide mentions “${query.trim()}”.` : "No guides here yet."}</p>
+                      {canChat && <button type="button" onClick={() => openChat("home", undefined, query.trim())} className={cn("mt-1 rounded-[4px] font-medium underline decoration-foreground/30 underline-offset-2 hover:decoration-foreground", focusRing)}>
                         Ask the team instead
-                      </button>
+                      </button>}
                     </div>
                   ) : (
                     <ul id={`${uid}-results`} className="-mx-1">
@@ -407,11 +415,11 @@ export function SupportWidget({
                     </ul>
                   )}
                 </div>
-                <div className="border-t border-border p-3">
+                {canChat && <div className="border-t border-border p-3">
                   <Button variant="secondary" size="lg" className="w-full" onClick={() => openChat("home")}>
                     Message the team
                   </Button>
-                </div>
+                </div>}
               </>
             )}
 
@@ -465,9 +473,9 @@ export function SupportWidget({
                       {helpful[guide.id] ? "Glad it helped. Thanks for letting us know." : "Thanks, we'll use that to improve this guide."}
                     </p>
                   )}
-                  <button type="button" onClick={() => openChat("guide", guide.id)} className={cn("mt-3 rounded-[4px] text-[13px] font-medium underline decoration-foreground/30 underline-offset-2 hover:decoration-foreground", focusRing)}>
+                  {canChat && <button type="button" onClick={() => openChat("guide", guide.id)} className={cn("mt-3 rounded-[4px] text-[13px] font-medium underline decoration-foreground/30 underline-offset-2 hover:decoration-foreground", focusRing)}>
                     Still stuck? Message the team
-                  </button>
+                  </button>}
                 </div>
               </div>
             )}
@@ -479,7 +487,7 @@ export function SupportWidget({
                     <Avatar label={team[0]?.name ?? "Support"} src={team[0]?.avatar} size="sm" shape="circle" decorative />
                     <span className="max-w-[80%] rounded-[12px] rounded-bl-[4px] bg-muted px-3 py-2 text-[13px] leading-[19px] break-words">
                       <span className="sr-only">{lead}: </span>
-                      Hi, I&apos;m {lead}. Ask anything about your plan, your list or billing and someone from the team will answer here.
+                      {sample ? `Hi, I'm ${lead}. Ask anything about your plan, your list or billing and someone from the team will answer here.` : `Hi${team[0] ? `, I'm ${lead}` : ""}. Ask anything and someone from the team will answer here.`}
                     </span>
                   </li>
                   {msgs.map((m) => (

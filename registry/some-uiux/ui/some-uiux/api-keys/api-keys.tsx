@@ -14,7 +14,7 @@
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { MotionStyle, useMotionList } from "@/lib/some-uiux/motion";
-import { cn, writeClipboard } from "@/lib/some-uiux/utils";
+import { cn, dateText, writeClipboard } from "@/lib/some-uiux/utils";
 import { Avatar } from "../avatar";
 import { Badge } from "../badge";
 import { Button } from "../button";
@@ -123,7 +123,7 @@ export function accessSummary(access: Record<string, ApiAccess>, resources: ApiR
 }
 
 const DAY = 86_400_000;
-const dateFmt = (iso: string, locale: string) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(iso));
+const dateFmt = (iso: string, locale: string) => dateText(new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }), new Date(iso));
 
 /** "Today", "Yesterday", "12 days ago", or the date past a month. */
 export function usedAgo(iso: string | null | undefined, now: number, locale = "en-US"): string {

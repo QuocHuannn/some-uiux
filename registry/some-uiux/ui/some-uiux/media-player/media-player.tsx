@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { STATE_TEXT } from "@/lib/some-uiux/status";
 import { MotionStyle, SwapText, useIndicator } from "@/lib/some-uiux/motion";
 import { useInView, usePageVisible, useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
@@ -143,17 +143,24 @@ function IconButton({ label, pressed, onClick, children, className }: { label: s
   );
 }
 
-export function MediaPlayer({
-  tracks = SAMPLE_TRACKS,
-  collection = SAMPLE_PACK,
-  defaultTrackId,
-  defaultVolume = 0.8,
-  speeds = [0.75, 1, 1.25],
-  autoAdvance = true,
-  onTrackChange,
-  onPlayingChange,
-  className,
-}: MediaPlayerProps) {
+export function MediaPlayer(props: MediaPlayerProps) {
+  // The sample pack plays when no data is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { tracks: SAMPLE_TRACKS, collection: SAMPLE_PACK });
+  return <MediaPlayerView key={data === props ? "data" : "sample"} data={data} />;
+}
+
+function MediaPlayerView({ data }: { data: MediaPlayerProps }) {
+  const {
+    tracks = NONE,
+    collection,
+    defaultTrackId,
+    defaultVolume = 0.8,
+    speeds = [0.75, 1, 1.25],
+    autoAdvance = true,
+    onTrackChange,
+    onPlayingChange,
+    className,
+  } = data;
   const uid = useId();
   const root = useRef<HTMLElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
@@ -161,23 +168,26 @@ export function MediaPlayer({
   const visible = usePageVisible();
   const reduced = useReducedMotion();
 
-  const [index, setIndexState] = useState(() => Math.max(0, tracks.findIndex((t) => t.id === defaultTrackId)));
-  const safeIndex = Math.min(index, Math.max(0, tracks.length - 1));
+  // The track is held by its id, so a list that comes after mount or changes order keeps the right one.
+  const [trackId, setTrackId] = useState(defaultTrackId);
+  const safeIndex = Math.max(0, tracks.findIndex((t) => t.id === trackId));
   const track = tracks[safeIndex];
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [time, setTime] = useState(0);
-  const [duration, setDuration] = useState(track?.duration ?? 0);
+  const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(Math.round(Math.min(1, Math.max(0, defaultVolume)) * 100));
   const [muted, setMuted] = useState(false);
   const [rate, setRate] = useState(speeds.includes(1) ? 1 : (speeds[0] ?? 1));
   const [repeat, setRepeat] = useState(false);
   const [say, setSay] = useState("");
-  const [focusRow, setFocusRow] = useState(safeIndex);
+  const [focusRow, setFocusRow] = useState<number | null>(null);
 
   // Which track id the <audio> element holds, and a counter so a late loader result for an older pick is ignored.
   const loaded = useRef<string | null>(null);
+  // The track that was asked for last; `loaded` follows once its URL is known.
+  const asked = useRef<string | null>(null);
   const attempt = useRef(0);
   const indexRef = useRef(safeIndex);
   const rows = useRef(new Map<number, HTMLButtonElement>());
@@ -188,25 +198,41 @@ export function MediaPlayer({
   useEffect(() => {
     indexRef.current = safeIndex;
   }, [safeIndex]);
+  // The <audio> element is only there with a track to play, which can come after mount.
+  const drawn = !!track;
   useEffect(() => {
     const a = audio.current;
     return () => a?.pause();
-  }, []);
+  }, [drawn]);
   useEffect(() => {
     if (audio.current) audio.current.volume = volume / 100;
-  }, [volume]);
+  }, [volume, drawn]);
   useEffect(() => {
     if (audio.current) audio.current.muted = muted;
-  }, [muted]);
+  }, [muted, drawn]);
   useEffect(() => {
     const a = audio.current;
     if (!a) return;
     a.defaultPlaybackRate = rate;
     a.playbackRate = rate;
-  }, [rate]);
+  }, [rate, drawn]);
   useEffect(() => {
     if (audio.current) audio.current.loop = repeat;
-  }, [repeat]);
+  }, [repeat, drawn]);
+
+  // The track that was loaded, or still loading, left the list: stop it, the card shows another one now.
+  useEffect(() => {
+    if (!asked.current || asked.current === track?.id) return;
+    asked.current = loaded.current = null;
+    attempt.current++;
+    audio.current?.pause();
+    setTime(0);
+    setDuration(0);
+    setLoading(false);
+    setError("");
+    // With no track left the <audio> element is gone, and its pause event with it.
+    setPlaying(false);
+  }, [track?.id]);
 
   const notified = useRef({ playing, id: track?.id });
   useEffect(() => {
@@ -221,7 +247,8 @@ export function MediaPlayer({
     const a = audio.current;
     if (!t || !a) return;
     const mine = ++attempt.current;
-    setIndexState(i);
+    asked.current = t.id;
+    setTrackId(t.id);
     setFocusRow(i);
     setTime(from);
     setError("");
@@ -327,7 +354,7 @@ export function MediaPlayer({
     const ro = new ResizeObserver(() => place(true));
     ro.observe(el);
     return () => ro.disconnect();
-  }, [safeIndex, placeRail]);
+  }, [safeIndex, placeRail, drawn]);
 
   const total = tracks.reduce((s, t) => s + (t.duration ?? 0), 0);
   const max = duration || track?.duration || 0;
@@ -364,7 +391,7 @@ export function MediaPlayer({
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[12px] text-muted-foreground">
-              {collection} · {safeIndex + 1} of {tracks.length}
+              {collection && `${collection} · `}{safeIndex + 1} of {tracks.length}
             </p>
             <h2 id={`${uid}-h`} className="mt-0.5 text-base leading-6 font-semibold tracking-tight break-words">
               <SwapText value={track.id}>{track.title}</SwapText>
@@ -465,7 +492,7 @@ export function MediaPlayer({
                     else rows.current.delete(i);
                   }}
                   type="button"
-                  tabIndex={i === Math.min(focusRow, tracks.length - 1) ? 0 : -1}
+                  tabIndex={i === Math.min(focusRow ?? safeIndex, tracks.length - 1) ? 0 : -1}
                   aria-current={current || undefined}
                   aria-label={current && (playing || loading) ? `Pause ${t.title}` : `Play ${t.title}`}
                   onClick={() => pick(i)}

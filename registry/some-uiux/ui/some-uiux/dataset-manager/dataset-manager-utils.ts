@@ -1,3 +1,5 @@
+import { dateText } from "@/lib/some-uiux/utils";
+
 export type MetaValue = string | number | boolean;
 export type Metadata = Record<string, MetaValue>;
 
@@ -270,4 +272,4 @@ const DATE_TIME = new Intl.DateTimeFormat("en-US", { month: "short", day: "numer
 /** "Dec 9, 2026", the same on the server and in every browser (UTC). */
 export const formatDate = (iso: string) => DATE.format(new Date(iso));
 /** "Dec 9, 14:05" in UTC. */
-export const formatDateTime = (iso: string) => `${DATE_TIME.format(new Date(iso))} UTC`;
+export const formatDateTime = (iso: string) => `${dateText(DATE_TIME, new Date(iso))} UTC`;

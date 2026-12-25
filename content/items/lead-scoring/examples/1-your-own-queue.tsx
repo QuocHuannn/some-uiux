@@ -39,6 +39,7 @@ export default function YourOwnQueueExample() {
   return (
     <div className="mx-auto w-full max-w-[640px] space-y-3">
       <LeadScoring
+        model={{ name: "Lumen 4 Pro" }}
         leads={leads}
         title="Trial sign-ups"
         sort={sort}

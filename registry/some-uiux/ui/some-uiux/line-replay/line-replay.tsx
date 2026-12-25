@@ -309,6 +309,7 @@ export function LineReplay({
   }, [playing]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // New data stops playback and keeps the playhead on the new clock.
+  const had = useRef(false);
   const [shownData, setShownData] = useState(data);
   if (shownData !== data) {
     setShownData(data);
@@ -316,7 +317,10 @@ export function LineReplay({
   }
   useLayoutEffect(() => {
     spring.current?.stop();
-    pos.current = clamp(pos.current, t0, t1);
+    // The first data can come after mount, and starts where it would have; a head at the end stays at the end.
+    if (!had.current) pos.current = defaultPosition === "end" ? t1 : t0;
+    else pos.current = atEnd ? t1 : clamp(pos.current, t0, t1);
+    had.current = data.length > 1;
     paintRef.current(pos.current);
   }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -336,10 +340,11 @@ export function LineReplay({
 
   // Autoplay the first time the chart is 40% in view; leaving the screen while playing pauses.
   const autoDone = useRef(false);
+  const playable = data.length > 1;
   const autoRef = useRef(autoPlay);
   useLayoutEffect(() => {
-    autoRef.current = autoPlay && data.length > 1;
-  }, [autoPlay, data.length]);
+    autoRef.current = autoPlay && playable;
+  }, [autoPlay, playable]);
   useEffect(() => {
     const el = root.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
@@ -360,7 +365,7 @@ export function LineReplay({
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [t0]);
+  }, [t0, playable]);
 
   const jumpTo = (m: ReplayMoment) => {
     const resume = playingRef.current;

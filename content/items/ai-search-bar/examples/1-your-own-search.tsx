@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { BookOpen, Truck, LifeBuoy } from "lucide-react";
 import { AiSearchBar, type AiSearchAnswerRequest } from "@/components/ui/some-uiux/ai-search-bar/ai-search-bar";
-import { searchSamples, streamDemoAnswer } from "@/components/ui/some-uiux/ai-search-bar/ai-search-bar-utils";
+import { SAMPLE_RECENT, searchSamples, streamDemoAnswer } from "@/components/ui/some-uiux/ai-search-bar/ai-search-bar-utils";
 import { Switch } from "@/components/ui/some-uiux/switch";
 import { ExamplePanel, PanelControls, PanelRow } from "@/components/docs/example-kit";
 
@@ -47,6 +47,9 @@ export default function YourOwnSearchExample() {
           { id: "shipments", label: "Shipments", icon: <Truck />, origin: "Live orders" },
           { id: "tickets", label: "Tickets", icon: <LifeBuoy />, origin: "Support desk" },
         ]}
+        placeholder="Search help, shipments and tickets"
+        recent={SAMPLE_RECENT}
+        model={{ name: "Lumen 4 Pro" }}
         suggestions={["Why is a parcel stuck at customs?", "How do I get duties refunded?"]}
         onSelect={(result) => setOpened(result.title)}
         onAsk={() => setAsked((n) => n + 1)}

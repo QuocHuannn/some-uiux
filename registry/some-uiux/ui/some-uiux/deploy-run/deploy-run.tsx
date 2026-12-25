@@ -355,7 +355,7 @@ function FixDetail({ fix }: { fix: DeployFix }) {
     <div className="mx-4 mb-3">
       {fix.summary && <p className="mb-2.5 text-[13px] leading-5 text-muted-foreground">{fix.summary}</p>}
       {body && (
-        <pre className="overflow-x-auto rounded-lg bg-[color-mix(in_srgb,var(--foreground)_4%,var(--card))] py-1.5 font-mono text-[12px] leading-5">
+        <pre dir="ltr" className="overflow-x-auto rounded-lg bg-[color-mix(in_srgb,var(--foreground)_4%,var(--card))] py-1.5 font-mono text-[12px] leading-5">
           {body.split("\n").map((line, i) => {
             const add = fix.patch && line.startsWith("+");
             const del = fix.patch && line.startsWith("-");

@@ -1,6 +1,7 @@
 /** @registry part-of="template-clinic-booking" */
 /* The bench as maths, without React: which cushions a day has, which are free, and who sits beside each one. */
 import { wallTime, zonedInstant } from "@/components/ui/some-uiux/calendar/calendar-zone";
+import { dateText } from "@/lib/some-uiux/utils";
 import { WEEKDAYS, dayRanges, type Weekday, type WeeklyHoursRange } from "@/components/ui/some-uiux/weekly-hours/weekly-hours-utils";
 import type { Appointment, Booked, Closure, Kind, Practice, QuietOption, Service } from "./clinic-booking-data";
 import type { Sitter } from "./animals";
@@ -21,7 +22,7 @@ export function addDaysIso(iso: string, n: number): string {
 export const weekdayOf = (iso: string): Weekday => WEEKDAYS[(new Date(`${iso}T12:00:00Z`).getUTCDay() + 6) % 7] ?? "mon";
 
 export function dayLabel(iso: string, locale: string, opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }): string {
-  return new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
+  return dateText(new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }), new Date(`${iso}T12:00:00Z`));
 }
 
 /** The practice's calendar day and minute of the day at `t`. */

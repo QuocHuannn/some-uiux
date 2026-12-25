@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AgentGallery } from "@/components/ui/some-uiux/agent-gallery/agent-gallery";
+import { AgentGallery, sampleAgents, sampleCategories } from "@/components/ui/some-uiux/agent-gallery/agent-gallery";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { ExamplePanel, PanelControls, PanelRow } from "@/components/docs/example-kit";
 
@@ -22,6 +22,8 @@ export default function AgentGalleryRealInstalls() {
         className="mx-auto"
         title="Support agents"
         description=""
+        agents={sampleAgents}
+        categories={sampleCategories}
         workspaces={[{ id: "care", name: "Care team", detail: "Business · 12 seats" }]}
         category={category}
         onCategoryChange={(c) => {

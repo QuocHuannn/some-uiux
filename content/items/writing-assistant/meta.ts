@@ -53,7 +53,7 @@ const meta: ItemMeta = {
           name: "respond",
           type: "(message, { selection, action, signal }) => string | Promise<string> | AsyncIterable<string>",
           default: "stand-in",
-          description: "Your model call. For a rewrite action return the whole new text; a plain message may stream chunks. signal aborts when the person stops or sends again. Without it a small built-in stand-in answers, so the card runs with no model."
+          description: "Your model call. For a rewrite action return the whole new text; a plain message may stream chunks. signal aborts when the person stops or sends again. Without it a small stand-in answers only while selection is left out; with your own text there are no chips and no message field until you pass it. sampleRespond (in writing-assistant-utils) is that stand-in, for demos."
         },
         {
           name: "onAccept",
@@ -81,7 +81,7 @@ const meta: ItemMeta = {
           name: "speech",
           type: "\"auto\" | \"simulate\"",
           default: "\"auto\"",
-          description: "auto dictates with the Web Speech API in the page language and plays a sample take when the browser has none or recognition fails; simulate always plays it. The dictated words land in the message box, ready to edit."
+          description: "auto dictates with the Web Speech API in the page language and hides the button where the browser has none; if recognition fails, the words heard so far stay. The sample plays a take instead. simulate always plays it. The dictated words land in the message box, ready to edit."
         },
         {
           name: "lang / simulatedTake",

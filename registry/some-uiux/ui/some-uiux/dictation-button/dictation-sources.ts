@@ -110,10 +110,18 @@ export function browserSpeechSource({ lang = "en-US", levels = true }: { lang?: 
     let ctx: AudioContext | null = null;
     let raf = 0;
     if (levels && typeof AudioContext !== "undefined") {
-      ctx = new AudioContext();
-      const analyser = ctx.createAnalyser();
+      let analyser: AnalyserNode;
+      try {
+        ctx = new AudioContext();
+        analyser = ctx.createAnalyser();
+        ctx.createMediaStreamSource(stream).connect(analyser);
+      } catch (e) {
+        // No level, no dictation: the microphone must not stay open behind an error.
+        stream.getTracks().forEach((t) => t.stop());
+        void ctx?.close().catch(() => {});
+        throw new DictationError("unknown", (e as Error)?.message);
+      }
       analyser.fftSize = 512;
-      ctx.createMediaStreamSource(stream).connect(analyser);
       const buf = new Uint8Array(analyser.fftSize);
       const tick = () => {
         analyser.getByteTimeDomainData(buf);

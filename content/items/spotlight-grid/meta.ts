@@ -19,7 +19,7 @@ const meta: ItemMeta = {
         {
           name: "title / description",
           type: "string",
-          default: '"What keeps working after the issue leaves your outbox"',
+          default: '"A closer look"',
           description: "Section heading and one line under it. An empty description hides it.",
         },
         {

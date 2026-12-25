@@ -2,7 +2,7 @@
 /** @registry name="date-range-picker" type="ui" title="Date range picker" description="Range or single date in a popover: one or two month calendar, presets, keyboard grid navigation, min/max and disabled days, Field label/hint/error. Intl only, no date library." */
 
 import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, dateText, focusRing } from "@/lib/some-uiux/utils";
 import { Popover } from "./popover";
 import { SURFACE } from "./field-class";
 import { Calendar, useToday } from "./calendar/calendar";
@@ -37,16 +37,11 @@ export function defaultPresets(today = new Date()): DatePreset[] {
 
 const noopSubscribe = () => () => {};
 
-/** "Mar 3 – Mar 9, 2026", "Mar 3, 2026" or "" - via Intl.DateTimeFormat.formatRange where available. */
+/** "Mar 3 – Mar 9, 2026", "Mar 3, 2026" or "". */
 export function formatRange(range: DateRange | null | undefined, locale?: string): string {
   if (!range) return "";
   const fmt = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: "numeric" });
-  if (!range.to || sameDay(range.from, range.to)) return fmt.format(range.from);
-  const f = fmt as Intl.DateTimeFormat & { formatRange?: (a: Date, b: Date) => string };
-  const out = f.formatRange ? f.formatRange(range.from, range.to) : `${fmt.format(range.from)} – ${fmt.format(range.to)}`;
-  // ICU versions differ on the spaces around the dash (thin or narrow no-break in some): plain spaces, so the
-  // server's text and the browser's match.
-  return out.replace(/[\u2009\u202f]/g, " ");
+  return !range.to || sameDay(range.from, range.to) ? dateText(fmt, range.from) : dateText(fmt, range.from, range.to);
 }
 
 /** Same range (by day)? */

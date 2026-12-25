@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 import { ReceiptCard } from "../../blocks/checkout/receipt-card";
 import { CartFly } from "../../cart-fly/cart-fly";
 import { DeliveryTracker } from "../../delivery-tracker/delivery-tracker";
-import { LINES, NAME, ORDER, PAID_AT, REPLIES, RIDER, STAGES, STATUS, VAT } from "./corner-shop-content";
+import { LINES, NAME, ORDER, PAID_AT, REPLIES, RIDER, ROUTE, STAGES, STATUS, VAT } from "./corner-shop-content";
 import { CornerShopFrame, SECTION } from "./corner-shop-frame";
 
 /** A lamp, where the route starts. */
@@ -22,7 +22,7 @@ export function CornerShopOrder() {
           <h1 className="font-heading text-[34px] leading-[42px] font-semibold tracking-[-0.02em]">Thank you, Imogen</h1>
           <p className="mt-2 text-[16px] leading-7 text-muted-foreground">Your lamp and your teapot are on their way.</p>
           <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-8">
-            <DeliveryTracker status={STATUS} stages={STAGES} order={ORDER} courier={RIDER} startGlyph={LAMP} quickReplies={REPLIES} onMessage={async () => {}} onCall={async () => {}} className="max-w-none rounded-2xl border shadow-none [&_h3]:text-[15px] [&_h3]:[font-family:var(--font-heading,inherit)] [&_h3]:font-semibold" />
+            <DeliveryTracker status={STATUS} stages={STAGES} order={ORDER} courier={RIDER} route={ROUTE} startGlyph={LAMP} quickReplies={REPLIES} onMessage={async () => {}} onCall={async () => {}} className="max-w-none rounded-2xl border shadow-none [&_h3]:text-[15px] [&_h3]:[font-family:var(--font-heading,inherit)] [&_h3]:font-semibold" />
             <ReceiptCard
               lines={LINES}
               tax={VAT}

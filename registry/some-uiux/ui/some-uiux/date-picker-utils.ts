@@ -1,5 +1,6 @@
 /** @registry part-of="date-picker" */
 /** Pure logic of the date picker: reading a typed date and time, formatting, bounds and the quick picks. Intl only. */
+import { dateText } from "@/lib/some-uiux/utils";
 import { addDays, addMonths, startOfDay } from "./calendar/calendar-utils";
 
 export interface DateQuickPick {
@@ -128,13 +129,14 @@ export const withTime = (d: Date, t: { h: number; m: number } | null | undefined
 /** "Fri, Nov 20, 2026" or with time "Fri, Nov 20, 2026, 3:00 PM", in the locale's own order. */
 export function formatDate(d: Date | null | undefined, o: { locale?: string; time?: boolean; weekday?: boolean } = {}): string {
   if (!d) return "";
-  return new Intl.DateTimeFormat(o.locale, {
+  const f = new Intl.DateTimeFormat(o.locale, {
     weekday: o.weekday === false ? undefined : "short",
     month: "short",
     day: "numeric",
     year: "numeric",
     ...(o.time ? { hour: "numeric", minute: "2-digit" } : {}),
-  }).format(d);
+  });
+  return dateText(f, d);
 }
 
 export interface DateSanityOptions {

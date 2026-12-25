@@ -13,7 +13,7 @@
  */
 
 import { memo, useCallback, useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { STATE_TEXT } from "@/lib/some-uiux/status";
 import { createSpring, MotionStyle, Odometer, RowShell, useMotionList, type SpringHandle } from "@/lib/some-uiux/motion";
 import { Button } from "../button";
@@ -29,7 +29,7 @@ export interface SeatMapProps {
   tiers?: SeatTier[];
   /** Most seats one order can hold. Default 8. */
   maxSeats?: number;
-  /** Booking fee per seat in cents. Default 375. */
+  /** Booking fee per seat in cents. Without it your own seats have no fee line; the sample charges 375. */
   fee?: number;
   currency?: string;
   /** Fixed by default so the server and the browser print the same text. */
@@ -137,21 +137,30 @@ function wait(ms: number, signal: AbortSignal) {
   return promise;
 }
 
-export function SeatMap({
-  event = SAMPLE_EVENT,
-  venue = SAMPLE_VENUE,
-  tiers = SAMPLE_TIERS,
-  maxSeats = 8,
-  fee = 375,
-  currency = "EUR",
-  locale = "en-IE",
-  holdMinutes = 8,
-  defaultSelected = SAMPLE_SELECTION,
-  onSelectionChange,
-  onHold,
-  onRelease,
-  className,
-}: SeatMapProps) {
+const NO_VENUE: SeatVenue = { extent: 100, stage: { path: "", label: "", labelX: 0, labelY: 0 }, sections: [], seats: [] };
+
+export function SeatMap(props: SeatMapProps) {
+  // The sample show is on when no data is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { event: SAMPLE_EVENT, venue: SAMPLE_VENUE, tiers: SAMPLE_TIERS, defaultSelected: SAMPLE_SELECTION });
+  return <SeatMapView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function SeatMapView({ data, sample }: { data: SeatMapProps; sample: boolean }) {
+  const {
+    event,
+    venue = NO_VENUE,
+    tiers = NONE,
+    maxSeats = 8,
+    fee = !sample ? 0 : 375,
+    currency = "EUR",
+    locale = "en-IE",
+    holdMinutes = 8,
+    defaultSelected = NONE,
+    onSelectionChange,
+    onHold,
+    onRelease,
+    className,
+  } = data;
   const uid = useId();
   const [fmt] = useState(() => new Intl.NumberFormat(locale, { style: "currency", currency }));
   const money = useCallback((cents: number) => fmt.format(cents / 100), [fmt]);
@@ -160,7 +169,14 @@ export function SeatMap({
   const sectionName = (id: string) => venue.sections.find((s) => s.id === id)?.name ?? id;
   const seatTitle = (s: Seat) => `${sectionName(s.section)}, row ${s.row}, seat ${s.number}`;
 
-  const [picked, setPicked] = useState<string[]>(() => defaultSelected.filter((id) => seatById.get(id)?.status === "available").slice(0, maxSeats));
+  const startPicked = () => defaultSelected.filter((id) => seatById.get(id)?.status === "available").slice(0, maxSeats);
+  const [picked, setPicked] = useState(startPicked);
+  // The seats can come after mount: the default ones are picked when they are there.
+  const [seated, setSeated] = useState(venue.seats.length > 0);
+  if (!seated && venue.seats.length) {
+    setSeated(true);
+    setPicked(startPicked());
+  }
   const [tierFilter, setTierFilter] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
   const [tabId, setTabId] = useState<string | null>(null);
@@ -564,9 +580,9 @@ export function SeatMap({
   const focused = focusId ? seatById.get(focusId) : undefined;
 
   return (
-    <section aria-labelledby={`${uid}-h`} className={cn("@container w-full max-w-[980px] overflow-hidden rounded-[14px] bg-card text-card-foreground shadow-[0_0_0_1px_var(--border)]", className)}>
+    <section aria-label={event ? undefined : "Seat map"} aria-labelledby={event && `${uid}-h`} className={cn("@container w-full max-w-[980px] overflow-hidden rounded-[14px] bg-card text-card-foreground shadow-[0_0_0_1px_var(--border)]", className)}>
       <MotionStyle />
-      <div className="flex items-center gap-3 border-b border-border p-4 @md:px-5">
+      {event && <div className="flex items-center gap-3 border-b border-border p-4 @md:px-5">
         <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-[10px] bg-primary/10 text-primary">
           <TentIcon />
         </span>
@@ -578,11 +594,12 @@ export function SeatMap({
             {event.date} · {event.venue}
           </p>
         </div>
-      </div>
+      </div>}
 
-      <div className="grid @[52rem]:grid-cols-[minmax(0,1fr)_300px]">
+      {venue.seats.length === 0 && <p className="px-4 py-10 text-center text-[13px] text-muted-foreground">No seating plan yet.</p>}
+      {venue.seats.length > 0 && <div className="grid @[52rem]:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 @[52rem]:border-r @[52rem]:border-border">
-          <div role="group" aria-label="Price tiers" className="flex gap-2 overflow-x-auto px-4 py-3 @md:px-5">
+          {tiers.length > 0 && <div role="group" aria-label="Price tiers" className="flex gap-2 overflow-x-auto px-4 py-3 @md:px-5">
             {tiers.map((t) => (
               <button
                 key={t.id}
@@ -603,7 +620,7 @@ export function SeatMap({
                 <span className="text-muted-foreground tabular-nums">{left(t.id)} free</span>
               </button>
             ))}
-          </div>
+          </div>}
 
           <div className="relative h-[380px] overflow-hidden bg-muted/40 @max-lg:h-[330px]" data-su-seat-map="">
             <svg
@@ -739,14 +756,13 @@ export function SeatMap({
               const t = tierById.get(s.tier);
               return (
                 <RowShell key={row.key} row={row} innerClassName="flex items-center gap-3 py-2">
-                  <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: t?.color }} />
+                  <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: t?.color ?? "var(--muted-foreground)" }} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[13px] leading-5 break-words">
                       {sectionName(s.section)} · Row {s.row} · Seat {s.number}
                     </span>
                     <span className="block text-[12px] leading-4 text-muted-foreground">
-                      {t?.name}
-                      {s.access ? " · Wheelchair bay" : ""}
+                      {[t?.name, s.access && "Wheelchair bay"].filter(Boolean).join(" · ")}
                     </span>
                   </span>
                   <span className="shrink-0 text-[13px] tabular-nums">{t ? money(t.price) : ""}</span>
@@ -771,26 +787,26 @@ export function SeatMap({
             })}
           </ul>
 
-          <dl className="mt-3 flex flex-col gap-1.5 border-t border-border pt-3 text-[13px]">
+          {tiers.length > 0 && <dl className="mt-3 flex flex-col gap-1.5 border-t border-border pt-3 text-[13px]">
             <div className="flex justify-between gap-3">
               <dt className="text-muted-foreground">Seats</dt>
               <dd className="tabular-nums">
                 <Odometer value={subtotal} format={money} />
               </dd>
             </div>
-            <div className="flex justify-between gap-3">
+            {data.fee === undefined && !sample ? null : <div className="flex justify-between gap-3">
               <dt className="text-muted-foreground">Booking fee</dt>
               <dd className="tabular-nums">
                 <Odometer value={fees} format={money} />
               </dd>
-            </div>
+            </div>}
             <div className="mt-1 flex items-baseline justify-between gap-3">
               <dt className="font-medium">To pay</dt>
               <dd className="text-[20px] font-semibold tabular-nums">
                 <Odometer value={subtotal + fees} format={money} />
               </dd>
             </div>
-          </dl>
+          </dl>}
 
           {hold.state === "held" && (
             <p className={cn("mt-3 rounded-[10px] bg-muted px-3 py-2 text-[12.5px]", hold.left <= 60 && STATE_TEXT.blocked)}>
@@ -816,7 +832,7 @@ export function SeatMap({
             {fee > 0 ? `Fees are ${money(fee)} a seat. ` : ""}A hold lasts {holdMinutes} min.
           </p>
         </div>
-      </div>
+      </div>}
       <p className="sr-only" aria-live="polite">
         {say}
       </p>

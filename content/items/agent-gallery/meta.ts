@@ -27,6 +27,7 @@ const meta: ItemMeta = {
         { name: "onOpen", type: "(agent) => void", description: "Open on an installed card, for example its settings page." },
         { name: "title / description", type: "string", default: '"Agent library"', description: "Heading and the line under it; an empty description hides the line." },
         { name: "className", type: "string", description: "On the root section, up to 760px wide." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of agents, categories or workspaces is given. Pass one, and what is missing is left out. Categories then come from the agents, and without workspaces onInstall gets one with an empty id and name." },
       ],
     },
   ],

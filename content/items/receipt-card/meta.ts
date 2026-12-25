@@ -15,7 +15,7 @@ const meta: ItemMeta = {
         { name: "lines / promo / tax", type: "OrderLine[] / Promo | null / TaxLine | null", description: "The order as it was shown before paying, so the totals match. Amounts are in cents." },
         { name: "currency / locale", type: "string", default: "\"usd\" / \"en-US\"", description: "How the money is written." },
         { name: "result", type: "{ receiptNumber, paidAt, method }", description: "What the payment came back with. method is { brand, last4 } for a card or { label } for anything else." },
-        { name: "timeZone / dateLocale", type: "string", default: "viewer's zone / \"en-GB\"", description: "How the paid-at time is printed. Pass a fixed zone such as \"UTC\" (or your customer's zone) whenever the receipt is rendered on a server or exported statically, so the server HTML and the browser show the same time; leave it out only for a receipt that renders in the browser alone." },
+        { name: "timeZone / dateLocale", type: "string", default: "viewer's zone / \"en-GB\"", description: "How the paid-at time is printed. Without a zone, server HTML shows UTC until the browser reads the viewer's zone; pass your customer's zone to print the right time from the start." },
         { name: "merchant / title", type: "ReactNode", default: "— / \"Payment received\"", description: "Who sold it, and the line above the amount." },
         { name: "email / onEmail", type: "string / (email) => Promise<void>", description: "Where the receipt went, and a resend. Throw an Error to show why it failed." },
         { name: "downloadHref / onDownload", type: "string / () => void", description: "A PDF or hosted receipt link, or a callback when there is no link." },

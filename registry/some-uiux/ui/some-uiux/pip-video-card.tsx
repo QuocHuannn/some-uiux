@@ -44,8 +44,12 @@ export function PipVideoCard({ src, poster, duration = 90, title = "Now playing"
     if (src) {
       const v = videoRef.current;
       if (!v) return;
-      if (v.paused) void v.play();
-      else v.pause();
+      if (v.paused) {
+        void v.play().catch((e: unknown) => {
+          // Refused or broken. One cut off by a pause or by closing the card has nothing left to say.
+          if (!(e instanceof DOMException && e.name === "AbortError")) setPlaying(false);
+        });
+      } else v.pause();
     }
     setPlaying((p) => !p);
   };

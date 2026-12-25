@@ -12,7 +12,7 @@
  */
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { STATE_TEXT } from "@/lib/some-uiux/status";
 import { MotionStyle, RowShell, SwapText, useFlip, useMotionList } from "@/lib/some-uiux/motion";
 import { useInView, useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
@@ -50,11 +50,11 @@ export interface TaskBreakdownProps {
   defaultPlan?: PlanTask[];
   /** Who can own a task: matched by each task's owner id. */
   people?: PlanPerson[];
-  /** Your planner: the goal goes in, a list of tasks comes back and lands row by row. Stop aborts it. Without it the card drafts the sample. */
+  /** Your planner: the goal goes in, a list of tasks comes back and lands row by row. Stop aborts it. Without it only the sample goal is planned, and your own card shows defaultPlan without the goal field. */
   draftPlan?: (goal: string, signal: AbortSignal) => Promise<PlanTask[]>;
-  /** A second opinion on one task. Whatever fields come back replace the task's; its id never changes. The card makes one up when omitted. */
+  /** A second opinion on one task. Whatever fields come back replace the task's; its id never changes. Without it only the sample can be rewritten. */
   rewriteTask?: (request: TaskRewrite, signal: AbortSignal) => Promise<TaskPatch>;
-  /** Files a single task in your tracker; the card walks the list top to bottom. A failure leaves that row with its message and Retry. The card invents EXP-101 and on when omitted. */
+  /** Files a single task in your tracker; the card walks the list top to bottom. A failure leaves that row with its message and Retry. Without it only the sample creates issues, with invented keys. */
   fileIssue?: (task: PlanTask, signal: AbortSignal) => Promise<IssueRef>;
   /** Your tracker's name, used in the button and messages. Default "the tracker". */
   trackerName?: string;
@@ -137,22 +137,37 @@ const REVEAL_MS = 230;
 const SWAP_GUARD_MS = 500;
 const SKELETON_ROWS = 5;
 
-export function TaskBreakdown({
-  defaultGoal = SAMPLE_GOAL,
-  defaultPlan,
-  people = SAMPLE_PEOPLE,
-  draftPlan,
-  rewriteTask,
-  fileIssue,
-  trackerName = "the tracker",
-  startDate = SAMPLE_START,
-  deadline = SAMPLE_DEADLINE,
-  model,
-  autoStart,
-  onPlanChange,
-  onFiled,
-  className,
-}: TaskBreakdownProps) {
+/** Any working day: only the lengths are read when a date is missing. */
+const ANY_DAY = "2026-01-05";
+
+export function TaskBreakdown(props: TaskBreakdownProps) {
+  // The sample goal is planned by a script when no data is given. Your own goal, tasks and issues need your handlers, and
+  // your planner never gets the sample goal.
+  const data = orSample(props, { defaultGoal: SAMPLE_GOAL, defaultPlan: undefined, draftPlan: undefined, people: SAMPLE_PEOPLE, startDate: SAMPLE_START, deadline: SAMPLE_DEADLINE });
+  return <TaskBreakdownView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function TaskBreakdownView({ data, sample }: { data: TaskBreakdownProps; sample: boolean }) {
+  const canPlan = sample || !!data.draftPlan;
+  // A plan of your own is never rewritten or filed by the script.
+  const canRewrite = sample || !!data.rewriteTask;
+  const canFile = sample || !!data.fileIssue;
+  const {
+    defaultGoal = "",
+    defaultPlan,
+    people = NONE,
+    draftPlan,
+    rewriteTask,
+    fileIssue,
+    trackerName = "the tracker",
+    startDate,
+    deadline,
+    model,
+    autoStart,
+    onPlanChange,
+    onFiled,
+    className,
+  } = data;
   const uid = useId();
   const [goal, setGoal] = useState(defaultGoal);
   const [tasks, setTasksState] = useState<PlanTask[]>(defaultPlan ?? []);
@@ -194,13 +209,18 @@ export function TaskBreakdown({
   const inView = useInView(root, "0px");
   const reduced = useReducedMotion();
   const simulated = !draftPlan;
-  const shouldAutoStart = autoStart ?? !defaultPlan?.length;
+  const shouldAutoStart = canPlan && !!defaultGoal.trim() && (autoStart ?? !defaultPlan?.length);
   const busy = phase === "planning" || phase === "revealing";
 
   useFlip(listRef, { selector: ":scope > [data-su-flip]" });
   const rows = useMotionList(tasks, (t) => t.id);
 
-  const schedule = useMemo(() => schedulePlan(tasks, startDate, deadline), [tasks, startDate, deadline]);
+  // Without both dates only the order and the lengths are known: no calendar days, nothing late.
+  const dated = !!startDate && !!deadline;
+  const schedule = useMemo(() => {
+    const s = schedulePlan(tasks, startDate ?? ANY_DAY, deadline ?? ANY_DAY);
+    return startDate && deadline ? s : { ...s, window: Math.ceil(s.length), spare: 0 };
+  }, [tasks, startDate, deadline]);
   const late = useMemo(() => outOfOrder(tasks), [tasks]);
   const ownerOf = (id?: string) => people.find((o) => o.id === id);
   const position = (id: string) => tasks.findIndex((t) => t.id === id) + 1;
@@ -320,8 +340,8 @@ export function TaskBreakdown({
       setPhase("ready");
       onPlanChange?.(tasksRef.current);
       if (!auto) {
-        const s = schedulePlan(draft, startDate, deadline);
-        setSay(`${plural(draft.length, "task", "tasks")} drafted, ${days(s.effort)} of work. Done by ${shortDate(s.shipDate)}, ${s.spare >= 0 ? `${plural(s.spare, "working day", "working days")} spare` : `${plural(-s.spare, "working day", "working days")} late`}.`);
+        const s = schedulePlan(draft, startDate ?? ANY_DAY, deadline ?? ANY_DAY);
+        setSay(`${plural(draft.length, "task", "tasks")} drafted, ${days(s.effort)} of work.${!dated ? "" : ` Done by ${shortDate(s.shipDate)}, ${s.spare >= 0 ? `${plural(s.spare, "working day", "working days")} spare` : `${plural(-s.spare, "working day", "working days")} late`}.`}`);
       }
     };
     if (reduced || draft.length === 0) {
@@ -548,7 +568,7 @@ export function TaskBreakdown({
   };
 
   const sendAll = async () => {
-    if (sending || busy || swapGuard.current || tasksRef.current.length === 0) return;
+    if (!canFile || sending || busy || swapGuard.current || tasksRef.current.length === 0) return;
     setEditing(null);
     setSending(true);
     setSay(`Creating ${plural(tasksRef.current.length, "issue", "issues")} in ${trackerName}.`);
@@ -641,7 +661,8 @@ export function TaskBreakdown({
   return (
     <section
       ref={root}
-      aria-labelledby={`${uid}-label`}
+      aria-label={canPlan ? undefined : goal || "Plan"}
+      aria-labelledby={canPlan ? `${uid}-label` : undefined}
       className={cn(
         "@container/plan w-full max-w-[640px] overflow-hidden rounded-2xl border border-border bg-card text-card-foreground",
         "shadow-[0_1px_2px_rgb(0_0_0/0.04),inset_0_1px_0_color-mix(in_srgb,white_4%,transparent)]",
@@ -649,7 +670,8 @@ export function TaskBreakdown({
       )}
     >
       <MotionStyle />
-      <form
+      {!canPlan && goal && <h3 className="border-b border-border/80 px-4 py-3 text-[14px] font-semibold [overflow-wrap:anywhere] @[480px]/plan:px-5">{goal}</h3>}
+      {canPlan && <form
         className="flex flex-col gap-1.5 border-b border-border/80 p-3"
         onSubmit={(e) => {
           e.preventDefault();
@@ -685,7 +707,7 @@ export function TaskBreakdown({
             {goalError || `Could not plan. ${planError}`}
           </p>
         )}
-      </form>
+      </form>}
 
       <div className="flex flex-col gap-2 px-4 pt-3 pb-2.5 @[480px]/plan:px-5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[13px]">
@@ -705,26 +727,26 @@ export function TaskBreakdown({
               </>
             )}
           </span>
-          {tasks.length > 0 && phase !== "planning" && (
+          {dated && tasks.length > 0 && phase !== "planning" && (
             <span className={cn("inline-flex items-center gap-1 font-medium", schedule.spare >= 0 ? STATE_TEXT.finished : STATE_TEXT.failed)}>
               {schedule.spare >= 0 ? Glyph.ok : Glyph.warn}
               <SwapText value={shipLabel}>{shipLabel}</SwapText>
             </span>
           )}
         </div>
-        <div className="relative flex items-center justify-between text-[11.5px] text-muted-foreground tabular-nums" aria-label={`Timeline from ${shortDate(startDate)} to the ${shortDate(deadline)} deadline${tasks.length ? `; the plan ends ${shortDate(schedule.shipDate)}` : ""}`} role="img">
+        {dated && <div className="relative flex items-center justify-between text-[11.5px] text-muted-foreground tabular-nums" aria-label={`Timeline from ${shortDate(startDate)} to the ${shortDate(deadline)} deadline${tasks.length ? `; the plan ends ${shortDate(schedule.shipDate)}` : ""}`} role="img">
           <span>{shortDate(startDate)}</span>
           <span className="absolute -translate-x-full pr-1 whitespace-nowrap" style={{ left: `${deadlineX}%` }}>
             Due {shortDate(deadline)}
           </span>
-        </div>
-        <div aria-hidden="true" className="relative h-1.5 rounded-full bg-muted">
+        </div>}
+        {dated && <div aria-hidden="true" className="relative h-1.5 rounded-full bg-muted">
           <span
             className={cn("absolute inset-y-0 left-0 w-full origin-left rounded-full transition-transform duration-(--su-dur-slow) ease-(--su-ease-out) motion-reduce:transition-none", schedule.spare >= 0 ? "bg-foreground/80" : "bg-red-500 dark:bg-red-400")}
             style={{ transform: `scaleX(${tasks.length ? Math.min(1, schedule.length / span) : 0})` }}
           />
           <span className="absolute -inset-y-1 w-px bg-foreground/60" style={{ left: `${deadlineX}%` }} />
-        </div>
+        </div>}
       </div>
 
       <div className="relative border-t border-border/80" aria-busy={busy || undefined}>
@@ -737,7 +759,7 @@ export function TaskBreakdown({
                 <span className="ml-auto h-2.5 w-8 rounded bg-muted" />
               </li>
             ))}
-            {phase === "idle" && <li className="absolute inset-0 grid place-items-center px-6 text-center text-[13px] text-muted-foreground">Write a goal and press Plan it. Nothing is filed until you choose to.</li>}
+            {phase === "idle" && <li className="absolute inset-0 grid place-items-center px-6 text-center text-[13px] text-muted-foreground">{canPlan ? "Write a goal and press Plan it. Nothing is filed until you choose to." : "No tasks yet."}</li>}
           </ul>
         ) : (
           <ol ref={listRef} aria-label="Tasks" className={cn("relative flex flex-col py-1.5", dragId && "select-none")} style={{ minHeight: phase === "revealing" ? `${SKELETON_ROWS * 3}rem` : undefined }}>
@@ -826,7 +848,7 @@ export function TaskBreakdown({
                       {/* The row's bar on the shared timeline; the deadline line runs through every row. */}
                       <span aria-hidden="true" className="relative mt-2.5 hidden h-2 @[560px]/plan:block">
                         <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-border/70" />
-                        <span className="absolute -inset-y-1.5 w-px bg-foreground/35" style={{ left: `${deadlineX}%` }} />
+                        {dated && <span className="absolute -inset-y-1.5 w-px bg-foreground/35" style={{ left: `${deadlineX}%` }} />}
                         {s && (
                           <span
                             className={cn("absolute inset-y-0 rounded-full transition-[left,width] duration-(--su-dur-slow) ease-(--su-ease-out) motion-reduce:transition-none", s.critical ? "bg-foreground/80" : "bg-foreground/25", s.end > schedule.window && "bg-red-500 dark:bg-red-400")}
@@ -846,9 +868,9 @@ export function TaskBreakdown({
                         ) : (
                           <>
                             {/* aria-disabled while rewriting: a disabled button would drop the focus it has just been pressed with. */}
-                            <button type="button" className={cn(iconBtn, isRewriting && "cursor-progress opacity-40")} aria-label={`Rewrite task ${n}`} aria-disabled={isRewriting || undefined} disabled={locked || busy} onClick={() => void rewrite(t)}>
+                            {canRewrite && <button type="button" className={cn(iconBtn, isRewriting && "cursor-progress opacity-40")} aria-label={`Rewrite task ${n}`} aria-disabled={isRewriting || undefined} disabled={locked || busy} onClick={() => void rewrite(t)}>
                               {Glyph.rewrite}
-                            </button>
+                            </button>}
                             <button type="button" data-focus-key={`edit-${t.id}`} className={iconBtn} aria-label={`Edit task ${n}`} disabled={locked || busy || isRewriting} onClick={() => startEdit(t)}>
                               {Glyph.edit}
                             </button>
@@ -877,9 +899,9 @@ export function TaskBreakdown({
                 ? `${created} of ${tasks.length} created`
                 : model
                   ? `Drafted with ${model}. Check it before filing.`
-                  : "A draft. Nothing is filed until you create issues."}
+                  : canFile ? "A draft. Nothing is filed until you create issues." : "A draft. Edits stay on this card."}
         </p>
-        <Button
+        {canFile && <Button
           variant={allCreated ? "secondary" : "primary"}
           icon={allCreated ? Glyph.ok : Glyph.ticket}
           loading={sending}
@@ -888,7 +910,7 @@ export function TaskBreakdown({
           className={cn("flex-none", (tasks.length === 0 || busy) && "cursor-not-allowed opacity-55", allCreated && "cursor-default")}
         >
           <SwapText value={`${allCreated}-${sending}-${tasks.length}`}>{allCreated ? "Issues created" : sending ? "Creating" : created > 0 ? `Create ${tasks.length - created} more` : tasks.length ? `Create ${plural(tasks.length, "issue", "issues")}` : "Create issues"}</SwapText>
-        </Button>
+        </Button>}
       </footer>
       <p aria-live="polite" className="sr-only">
         {say}

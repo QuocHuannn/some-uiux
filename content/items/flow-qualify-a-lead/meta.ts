@@ -22,7 +22,7 @@ const meta: ItemMeta = {
         { name: "lead", type: "{ name, company, email, avatar? }", description: "The person and the company being qualified: the score's subject, the record to enrich and who the email goes to." },
         { name: "score", type: "number", description: "0 to 100. 70 and up reads Hot." },
         { name: "signals", type: "LeadSignal[]", description: "The reasons, weight -100 to 100, drawn as signed bars with their source." },
-        { name: "history", type: "ScorePoint[]", description: "Scores over time, oldest first: the sparkline and the trend." },
+        { name: "history", type: "ScorePoint[]", description: "Scores over time, oldest first: the sparkline and the trend. at is a moment, or a day alone, \"2026-11-06\"." },
         { name: "onExplain", type: "(ctx, signal) => Promise<ExplainAnswer>", description: "Draws \"Why did it change?\" on the score. Cancel aborts the signal." },
         { name: "fields", type: "EnrichmentField[]", description: "Proposals the agent already has. Leave it out and the panel opens empty with Find details." },
         { name: "onEnrich", type: "(signal) => Promise<EnrichmentField[]>", description: "Looks the company up. The signal fires on Cancel and when the screen closes." },

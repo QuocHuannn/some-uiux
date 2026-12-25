@@ -1,6 +1,7 @@
 /** @registry part-of="template-conference" */
 /** Clock, clash, calendar file and order maths for the conference page. No React in here. */
 import { parseWall, resolveWall, wallAt } from "@/components/ui/some-uiux/timezone-picker/zoned-time";
+import { dateText } from "@/lib/some-uiux/utils";
 import type { Conference, Session, Ticket } from "./conference-data";
 
 /** "10:30" → 630. */
@@ -38,7 +39,7 @@ export const dayAfter = (day: string, shift: number) => isoDay(dateOf(day) + shi
 
 /** "2027-05-21" → "Friday 21 May". Read as a plain date, so the server and every browser agree. */
 export function dayLabel(day: string, locale: string, options: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }): string {
-  return new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(dateOf(day));
+  return dateText(new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }), dateOf(day));
 }
 
 /** "21 and 22 May 2027", "21 to 24 May 2027", "31 May and 1 June 2027". */

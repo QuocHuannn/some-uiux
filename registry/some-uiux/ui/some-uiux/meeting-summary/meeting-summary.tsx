@@ -53,11 +53,11 @@ export interface MeetingTaskResult {
 
 export interface MeetingSummaryProps {
   notes?: MeetingNotes;
-  /** Drive the state yourself; without it the card plays a demo pass the first time it becomes visible. */
+  /** Drive the state yourself; without it the sample plays a demo pass the first time it becomes visible, and your own notes show as they are. */
   status?: "summarizing" | "ready" | "error";
   /** Shown under the error title. */
   error?: string;
-  /** Without status: play the demo pass. false shows the notes as they are. */
+  /** Without status: play the demo pass. false shows the notes as they are. Default: true for the sample notes. */
   autoPlay?: boolean;
   /** Stream the notes in when summarizing ends. */
   stream?: boolean;
@@ -65,11 +65,11 @@ export interface MeetingSummaryProps {
   model?: { name: string; mark?: ReactNode } | null;
   /** The meeting app's mark in the header. Defaults to a neutral camera glyph. */
   platform?: ReactNode;
-  /** Turns a follow-up into a task. Resolve with a reference (and a url) for the chip; reject to offer Retry. Unmounting or regenerating aborts the signal. Leave it out for a stand-in that waits and invents a reference. */
+  /** Turns a follow-up into a task. Resolve with a reference (and a url) for the chip; reject to offer Retry. Unmounting or regenerating aborts the signal. Without it your own notes have no such button; the sample invents a reference. */
   onCreateTask?: (item: MeetingFollowUp, signal: AbortSignal) => Promise<MeetingTaskResult | void>;
   /** A follow-up was ticked or unticked. The card keeps the state itself. */
   onFollowUpChange?: (item: MeetingFollowUp, done: boolean) => void;
-  /** Called by the footer's rewrite button and by the error's retry; a card without status replays the demo pass as well. */
+  /** Called by the footer's rewrite button and by the error's retry; a card without status replays the demo pass as well. Without it your own notes have no rewrite button. */
   onRegenerate?: () => void;
   className?: string;
 }
@@ -147,19 +147,26 @@ const ICON = {
 
 type TaskState = { state: "working" } | { state: "done"; reference: string; url?: string } | { state: "failed"; message: string };
 
-export function MeetingSummary({
+export function MeetingSummary(props: MeetingSummaryProps) {
+  // Data that comes after the sample starts afresh.
+  return <MeetingSummaryView key={props.notes ? "data" : "sample"} {...props} />;
+}
+
+function MeetingSummaryView({
   notes = MEETING_SAMPLE,
   status: statusProp,
   error,
-  autoPlay = true,
+  autoPlay = notes === MEETING_SAMPLE,
   stream = true,
-  model = { name: "Lumen Swift 2" },
+  model = notes === MEETING_SAMPLE ? { name: "Lumen Swift 2" } : null,
   platform,
   onCreateTask,
   onFollowUpChange,
   onRegenerate,
   className,
 }: MeetingSummaryProps) {
+  // Only the sample notes play a pass by themselves and invent task references.
+  const sample = notes === MEETING_SAMPLE;
   const uid = useId();
   const root = useRef<HTMLElement>(null);
   const controlled = statusProp !== undefined;
@@ -471,7 +478,7 @@ export function MeetingSummary({
               Couldn&apos;t write the notes
             </p>
             {error && <p className="text-[13px] leading-5 text-muted-foreground">{error}</p>}
-            {(onRegenerate || !controlled) && (
+            {(onRegenerate || (sample && !controlled)) && (
               <Button size="sm" variant="secondary" onClick={regenerate}>
                 Try again
               </Button>
@@ -569,7 +576,7 @@ export function MeetingSummary({
                                     {task.reference}
                                     <span className="sr-only">, open task (new tab)</span>
                                   </a>
-                                ) : (
+                                ) : (sample || onCreateTask) && (
                                   <Tooltip content={task?.state === "failed" ? task.message : task?.state === "done" ? "Task created" : "Create a task"}>
                                     <button
                                       type="button"
@@ -631,7 +638,7 @@ export function MeetingSummary({
         <Tooltip content={copied ? "Copied" : "Copy notes"}>
           <Button variant="ghost" size="sm" aria-label={copied ? "Copied" : "Copy notes"} aria-disabled={status !== "ready" || streaming || undefined} onClick={() => status === "ready" && !streaming && void copy()} icon={<Glyph d={copied ? ICON.check : ICON.copy} className={cn(copied && "text-emerald-600 dark:text-emerald-400")} />} className="text-muted-foreground hover:text-foreground" />
         </Tooltip>
-        {(onRegenerate || !controlled) && (
+        {(onRegenerate || (sample && !controlled)) && (
           <Tooltip content="Write the notes again">
             <Button variant="ghost" size="sm" aria-label="Regenerate notes" aria-disabled={busy || undefined} onClick={() => !busy && regenerate()} icon={<Glyph d={ICON.regen} className={cn(busy && "motion-safe:animate-spin")} />} className="text-muted-foreground hover:text-foreground" />
           </Tooltip>

@@ -270,7 +270,7 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
   const gesture = useRef<Gesture | null>(null);
   const clipboard = useRef<BoardObject[]>([]);
   const [initial] = useState(() => new Set(doc.objects.map((o) => o.id)));
-  const fitted = useRef(false);
+  const fitted = useRef<boolean | "empty">(false);
 
   const kindMap = useMemo(() => new Map(kinds.map((k) => [k.type, k])), [kinds]);
   const tools = useMemo(() => kinds.flatMap((k) => k.tools ?? []).sort((a, b) => (a.order ?? 1000) - (b.order ?? 1000)), [kinds]);
@@ -309,6 +309,7 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
       redos.current = [];
       latest.current = res.doc;
       emitted.current = res.doc;
+      fitted.current = true;
       onChange(res.doc, { author, group, ops: res.applied, inverse: res.inverse, touched: res.touched });
       drawSteps();
       return res;
@@ -388,11 +389,15 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  // An empty board fits once a document comes from outside; what is drawn here never moves the view.
+  const filled = doc.objects.length > 0;
   useLayoutEffect(() => {
-    if (fitted.current || size.w === 0) return;
-    fitted.current = true;
-    if (viewportProp === undefined) setView2(fitTo(latest.current.objects, size.w, size.h));
-  }, [size, fitTo, setView2, viewportProp]);
+    if (fitted.current === true || size.w === 0 || (!filled && fitted.current === "empty")) return;
+    fitted.current = filled || "empty";
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the fit needs the measured size
+    if (viewportProp === undefined) setView2(fitTo(doc.objects, size.w, size.h));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once at the start and once when the first objects come; following the setter would loop on an empty board
+  }, [size, filled]);
 
   const toWorld = (e: { clientX: number; clientY: number }) => {
     const r = canvas.current!.getBoundingClientRect();
@@ -744,6 +749,14 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
     e.preventDefault();
   };
 
+  // A file that is still being read when the board closes is not added: the app may show another board by then.
+  const gone = useRef(false);
+  useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+    };
+  }, []);
   const onDrop = async (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     if (readOnly) return;
@@ -752,10 +765,12 @@ export function Whiteboard({ doc, onChange, viewport: viewportProp, onViewportCh
       const custom = kinds.find((k) => k.drop);
       if (file.type.startsWith("image/") && onImageFile) {
         const src = await onImageFile(file);
+        if (gone.current) return;
         const object = kindMap.get("image")!.create({ x: at.x - 100, y: at.y - 75, w: 200, h: 150, src, alt: file.name });
         commit([{ op: "add", object }], { groupId: newId("img") });
       } else if (custom) {
         const object = await custom.drop!(file, at);
+        if (gone.current) return;
         if (object) commit([{ op: "add", object }], { groupId: newId("drop") });
       }
     }

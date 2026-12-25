@@ -14,7 +14,7 @@ import { Popover } from "@/components/ui/some-uiux/popover";
 import { PromptEditor } from "@/components/ui/some-uiux/prompt-editor/prompt-editor";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { MotionStyle, prefersReducedMotion, SwapText } from "@/lib/some-uiux/motion";
-import { cn, focusRing, writeClipboard } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample, writeClipboard } from "@/lib/some-uiux/utils";
 import {
   createSimulatedRunner,
   estimateTokens,
@@ -43,7 +43,7 @@ export interface PromptStudioProps {
   versions?: StudioVersion[];
   /** The version open in the editor. Default: the newest. */
   versionId?: string;
-  /** The version production serves. Default: the open version. */
+  /** The version production serves. Default: none; for the sample, the open version. */
   productionId?: string | null;
   /** The draft to open with. Default: the open version's text. */
   template?: { system: string; user: string };
@@ -55,7 +55,7 @@ export interface PromptStudioProps {
   defaultThinking?: StudioThinking;
   /** Reference time for relative dates. Default: fixed for the sample; plain dates otherwise. */
   now?: string | number | Date;
-  /** Runs the prompt. Return the reply or text deltas; throw to show Run failed with Retry. Default: a simulation. */
+  /** Runs the prompt. Return the reply or text deltas; throw to show Run failed with Retry. Without it only the sample runs, simulated. */
   onRun?: (request: StudioRunRequest, signal: AbortSignal) => Promise<string | AsyncIterable<string>> | AsyncIterable<string>;
   /** Fires on promote; undo fires it again with the two ids reversed. */
   onPromote?: (versionId: string, previousId: string | null) => void;
@@ -76,40 +76,61 @@ function isIterable(x: unknown): x is AsyncIterable<string> {
   return !!x && typeof (x as AsyncIterable<string>)[Symbol.asyncIterator] === "function";
 }
 
-export function PromptStudio({
-  name = "Class change reply",
-  versions = SAMPLE_VERSIONS,
-  versionId: versionIdProp,
-  productionId: productionProp,
-  template,
-  variables: variablesProp,
-  testCases = SAMPLE_CASES,
-  models = SAMPLE_MODELS,
-  defaultModel,
-  defaultThinking,
-  now: nowProp,
-  onRun,
-  onPromote,
-  onTemplateChange,
-  className,
-}: PromptStudioProps) {
+export function PromptStudio(props: PromptStudioProps) {
+  // The sample prompt shows when no data is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { name: "Class change reply", versions: SAMPLE_VERSIONS, testCases: SAMPLE_CASES, models: SAMPLE_MODELS, template: undefined });
+  return <Studio key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function Studio({ data, sample }: { data: PromptStudioProps; sample: boolean }) {
+  const {
+    name = "Prompt",
+    versions = NONE,
+    versionId: versionIdProp,
+    productionId: productionProp,
+    template,
+    variables: variablesProp,
+    testCases = NONE,
+    models = NONE,
+    defaultModel,
+    defaultThinking,
+    now: nowProp,
+    onRun,
+    onPromote,
+    onTemplateChange,
+    className,
+  } = data;
   const id = useId();
-  const sample = versions === SAMPLE_VERSIONS;
+  // Replies come from onRun, or from the script of the sample.
+  const canRun = sample || !!onRun;
   const now = nowProp !== undefined ? new Date(nowProp).getTime() : sample ? SAMPLE_NOW : undefined;
 
-  const [openId, setOpenId] = useState(versionIdProp ?? versions[0]?.id ?? "");
-  const open = versions.find((v) => v.id === openId) ?? versions[0];
-  const [production, setProduction] = useState<string | null>(productionProp === undefined ? (open?.id ?? null) : productionProp);
+  // Versions, cases and models can come after mount.
+  const [openId, setOpenId] = useState<string>();
+  const first = useMemo(() => versions.find((v) => v.id === versionIdProp) ?? versions[0], [versions, versionIdProp]);
+  const open = useMemo(() => versions.find((v) => v.id === openId) ?? first, [versions, openId, first]);
+  const [promoted, setProduction] = useState<string | null>();
+  const production = promoted !== undefined ? promoted : productionProp !== undefined ? productionProp : sample ? (first?.id ?? null) : null;
   const [lastPromotion, setLastPromotion] = useState<{ to: string; from: string | null } | null>(null);
-  const [draft, setDraft] = useState(() => template ?? { system: open?.system ?? "", user: open?.user ?? "" });
+  const [typed, setDraft] = useState<{ system: string; user: string } | null>(null);
+  const system = (typed ?? template ?? open)?.system ?? "";
+  const user = (typed ?? template ?? open)?.user ?? "";
+  const draft = useMemo(() => ({ system, user }), [system, user]);
   const [tab, setTab] = useState<"system" | "user">("system");
   const [compare, setCompare] = useState(false);
-  const [caseId, setCaseId] = useState<string | null>(testCases[0]?.id ?? null);
-  const [values, setValues] = useState<Record<string, Record<string, string>>>(() => Object.fromEntries(testCases.map((c) => [c.id, { ...c.values }])));
+  const [pickedCase, setCaseId] = useState<string | null>(null);
+  const testCase = useMemo(() => testCases.find((c) => c.id === pickedCase) ?? testCases[0], [testCases, pickedCase]);
+  const caseId = testCase?.id ?? null;
+  const [values, setValues] = useState<Record<string, Record<string, string>>>({});
   const [focusVar, setFocusVar] = useState<string | null>(null);
-  const [modelId, setModelId] = useState(defaultModel ?? models[0]?.id ?? "");
+  const [modelId, setModelId] = useState(defaultModel);
   const model = models.find((m) => m.id === modelId) ?? models[0];
-  const [thinking, setThinking] = useState<StudioThinking>(defaultThinking ?? model?.defaultThinking ?? "medium");
+  const [pickedThinking, setThinking] = useState(defaultThinking);
+  const thinking: StudioThinking = pickedThinking ?? model?.defaultThinking ?? "medium";
+  // The first ones there stay open: a version or case somebody else saves meanwhile must not take their place under a draft.
+  if (openId === undefined && first && (versionIdProp === undefined || first.id === versionIdProp)) setOpenId(first.id);
+  if (pickedCase === null && testCase) setCaseId(testCase.id);
+  if (modelId === undefined && model) setModelId(model.id);
   const [run, setRun] = useState<RunState>({ status: "idle" });
   const [versionsOpen, setVersionsOpen] = useState(false);
   const [modelOpen, setModelOpen] = useState(false);
@@ -141,13 +162,14 @@ export function PromptStudio({
     return order;
   }, [draft, variablesProp]);
   const tone = (v: string) => TONES[Math.max(0, vars.indexOf(v)) % TONES.length];
-  const caseValues = useMemo(() => (caseId ? (values[caseId] ?? {}) : (values.__free ?? {})), [caseId, values]);
+  const caseValues = useMemo(() => ({ ...testCase?.values, ...values[testCase?.id ?? "__free"] }), [testCase, values]);
   const missing = vars.filter((v) => !caseValues[v]?.trim());
 
   const setDraftPart = (part: "system" | "user", text: string) => {
     setDraft((d) => {
-      if (d[part] === text) return d;
-      const next = { ...d, [part]: text };
+      const from = d ?? draft;
+      if (from[part] === text) return d;
+      const next = { ...from, [part]: text };
       latest.current.onTemplateChange?.(next);
       return next;
     });
@@ -207,7 +229,7 @@ export function PromptStudio({
     const tokensIn = estimateTokens(rendered.system + rendered.user);
     const began = performance.now();
     setRun(() => ({ status: "thinking", text: "", chunks: [], ms: 0, tokensIn, tokensOut: 0, cost: 0, simulated: isSim }));
-    setStatus(`Running${isSim ? " a simulated reply" : ""} with ${model?.name}.`);
+    setStatus(`Running${isSim ? " a simulated reply" : ""}${model ? ` with ${model.name}` : ""}.`);
     const cost = (out: number) => ((model?.input ?? 0) * tokensIn + (model?.output ?? 0) * out) / 1_000_000;
     try {
       const result = latest.current.onRun ? latest.current.onRun(req, ctrl.signal) : simulated(req, ctrl.signal);
@@ -282,7 +304,7 @@ export function PromptStudio({
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
       e.preventDefault();
       e.stopPropagation();
-      if (!running) void start();
+      if (!running && canRun) void start();
     } else if (e.key === "Escape" && compare && !versionsOpen && !modelOpen) {
       leaveCompare();
     }
@@ -309,7 +331,7 @@ export function PromptStudio({
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pb-3 pt-4 @min-[480px]:px-5">
         <h3 className="min-w-0 flex-1 basis-40 truncate text-[15px] font-semibold leading-6 tracking-[-0.01em]">{name}</h3>
         <div className="flex flex-wrap items-center gap-1.5">
-          <Popover
+          {versions.length > 0 && <Popover
             open={versionsOpen}
             onOpenChange={setVersionsOpen}
             align="end"
@@ -372,18 +394,19 @@ export function PromptStudio({
               )}
               <p className="px-2 pb-1 pt-0.5 text-[11.5px] text-muted-foreground">{productionVersion ? `Production serves ${productionVersion.label}.` : "Nothing is in production."}</p>
             </div>
-          </Popover>
+          </Popover>}
           <Popover
             open={modelOpen}
             onOpenChange={setModelOpen}
             align="end"
-            aria-label="Model"
+            aria-label={models.length ? "Model" : "Thinking"}
             className="w-[min(280px,calc(100vw-16px))] p-1"
             trigger={
               <button type="button" className={cn("inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium shadow-[0_0_0_1px_var(--border)] hover:bg-muted", focusRing)}>
                 <SwapText value={`${model?.id}-${thinking}`}>
                   {model?.name}
-                  <span className="ml-1.5 font-normal text-muted-foreground">{THINK.find((t) => t.value === thinking)?.label}</span>
+                  <span className={cn("font-normal", model && "ml-1.5")}>{!model && "Thinking: "}</span>
+                  <span className="font-normal text-muted-foreground">{THINK.find((t) => t.value === thinking)?.label}</span>
                 </SwapText>
                 <ChevronDown aria-hidden="true" className="size-3.5 text-muted-foreground" />
               </button>
@@ -398,7 +421,7 @@ export function PromptStudio({
                 setStatus(`${m.name}, ${m.defaultThinking ?? "medium"} thinking.`);
               }}
             />
-            <div className="mt-1 border-t border-border px-2 pb-2 pt-2.5">
+            <div className={cn("px-2 pb-2 pt-2.5", models.length > 0 && "mt-1 border-t border-border")}>
               <p className="mb-1.5 text-[11.5px] font-medium text-muted-foreground">Thinking</p>
               <SegmentedControl aria-label="Thinking" size="sm" className="w-full" value={thinking} onValueChange={(v) => setThinking(v as StudioThinking)} options={THINK} />
             </div>
@@ -495,7 +518,7 @@ export function PromptStudio({
               />
             </div>
           )}
-          <div className="ml-auto flex items-center gap-2 @max-[479px]:ml-0 @max-[479px]:w-full">
+          {canRun && <div className="ml-auto flex items-center gap-2 @max-[479px]:ml-0 @max-[479px]:w-full">
             <span aria-hidden="true" className="hidden items-center gap-0.5 text-[11.5px] text-muted-foreground @min-[480px]:inline-flex">
               <Kbd size="sm">⌘</Kbd>
               <Kbd size="sm">Enter</Kbd>
@@ -512,12 +535,14 @@ export function PromptStudio({
             >
               {running ? "Stop" : "Run"}
             </Button>
-          </div>
+          </div>}
         </div>
       </div>
 
-      <RunPanel
+      {!canRun && <div className="pb-4" />}
+      {canRun && <RunPanel
         run={run}
+        priced={!!model}
         model={model?.name ?? ""}
         copied={copied}
         onCopy={async () => {
@@ -533,7 +558,7 @@ export function PromptStudio({
           // Retry goes away with the error: keep focus on the Run / Stop button.
           requestAnimationFrame(() => runButton.current?.focus({ preventScroll: true }));
         }}
-      />
+      />}
       {lastPromotion && !versionsOpen && (
         <div className="flex items-center justify-between gap-2 border-t border-border px-4 py-2 text-[12.5px] @min-[480px]:px-5 animate-[su-prompt-studio-in_160ms_ease-out] motion-reduce:animate-none">
           <span className="flex min-w-0 items-center gap-1.5">
@@ -689,7 +714,7 @@ function CompareView({ before, after, label }: { before: string; after: string; 
   );
 }
 
-function RunPanel({ run, model, copied, onCopy, onRetry }: { run: RunState; model: string; copied: boolean; onCopy: () => void; onRetry: () => void }) {
+function RunPanel({ priced, run, model, copied, onCopy, onRetry }: { priced: boolean; run: RunState; model: string; copied: boolean; onCopy: () => void; onRetry: () => void }) {
   // The panel keeps its height during a rerun until the new reply is longer, so it never collapses and regrows.
   const body = useRef<HTMLDivElement>(null);
   const hold = useRef(0);
@@ -728,7 +753,7 @@ function RunPanel({ run, model, copied, onCopy, onRetry }: { run: RunState; mode
         <SwapText value={label} className={cn(live && "text-muted-foreground")}>
           {label}
         </SwapText>
-        <span className="truncate font-normal text-muted-foreground">{`\u00b7 ${model}`}</span>
+        <span className="truncate font-normal text-muted-foreground">{model && `\u00b7 ${model}`}</span>
       </div>
       <div ref={body} className="mt-2 text-[13.5px] leading-relaxed">
         {run.status === "error" ? (
@@ -753,7 +778,7 @@ function RunPanel({ run, model, copied, onCopy, onRetry }: { run: RunState; mode
       <div className="mt-2 flex h-7 items-center gap-3 text-[11.5px] text-muted-foreground tabular-nums">
         <span>{`${(run.ms / 1000).toFixed(1)}s`}</span>
         <span>{`${run.tokensIn.toLocaleString("en-US")} in \u00b7 ${run.tokensOut.toLocaleString("en-US")} out`}</span>
-        <span>{formatCost(run.cost)}</span>
+        {priced && <span>{formatCost(run.cost)}</span>}
         {(run.status === "done" || run.status === "stopped") && run.text && (
           <Button size="xs" variant="ghost" icon={copied ? <Check /> : <Copy />} onClick={onCopy} className="ml-auto min-w-20 justify-start">
             {copied ? "Copied" : "Copy"}

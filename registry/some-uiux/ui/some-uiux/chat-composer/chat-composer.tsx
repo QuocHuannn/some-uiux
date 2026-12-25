@@ -2,7 +2,7 @@
 /** @registry name="chat-composer" type="ui" title="Chat composer" description="Agent input: autosizing text, attachments, model and permission-mode menus, connected apps, working folder, dictation, send and stop." */
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref } from "react";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, NONE, orSample } from "@/lib/some-uiux/utils";
 import { EASE, MOTION } from "@/lib/some-uiux/motion-utils";
 import { useMotionList } from "@/lib/some-uiux/motion";
 import { modelIcon } from "@/lib/some-uiux/icons/model-icons";
@@ -176,7 +176,7 @@ const DEFAULT_APPS: ComposerApp[] = [
 
 const DEFAULT_FOLDERS = ["some-uiux/ui", "some-uiux/web", "some-uiux/docs"];
 const DEFAULT_CONNECTED = ["chat"];
-const NONE = "\u0000none";
+const NO_FOLDER = "\u0000none";
 
 /* ── Glyphs (16px grid, 1.5 stroke) ── */
 
@@ -396,62 +396,68 @@ export function ComposerSkills({ skills, label = "Run a skill or ask anything", 
  * picker, voice input and send / stop, with a quiet bottom row for the working folder and
  * connected apps. Every value works controlled or uncontrolled.
  */
-export function ChatComposer({
-  value,
-  defaultValue = "",
-  onValueChange,
-  placeholder = "Ask anything…",
-  onSubmit,
-  busy = false,
-  sendPressed = false,
-  onStop,
-  agents,
-  agent: agentProp,
-  defaultAgent,
-  onAgentChange,
-  header = false,
-  effort,
-  skills,
-  skillsLabel,
-  models = DEFAULT_MODELS,
-  model: modelProp,
-  defaultModel,
-  onModelChange,
-  mode: modeProp,
-  defaultMode = "ask",
-  onModeChange,
-  attachments: attachmentsProp,
-  onAttachmentsChange,
-  onAttach,
-  apps = DEFAULT_APPS,
-  connectedApps: connectedProp,
-  defaultConnectedApps = DEFAULT_CONNECTED,
-  onConnectedAppsChange,
-  folders = DEFAULT_FOLDERS,
-  folder: folderProp,
-  defaultFolder = null,
-  onFolderChange,
-  dictation,
-  emoji = false,
-  actions,
-  send = true,
-  fill,
-  edge,
-  footer,
-  attachMenu = true,
-  modeMenu = true,
-  size = "md",
-  maxRows = 8,
-  disabled = false,
-  frame = true,
-  className,
-}: ChatComposerProps) {
+export function ChatComposer(props: ChatComposerProps) {
+  // The sample models, apps and folders show when none of the menus is given. No `key` on what is drawn: a message being
+  // written stays when the menus come later, so their picks are checked against the lists below.
+  const data = orSample(props, { models: DEFAULT_MODELS, apps: DEFAULT_APPS, folders: DEFAULT_FOLDERS, defaultConnectedApps: DEFAULT_CONNECTED, agents: undefined, skills: undefined });
+  const {
+    value,
+    defaultValue = "",
+    onValueChange,
+    placeholder = "Ask anything…",
+    onSubmit,
+    busy = false,
+    sendPressed = false,
+    onStop,
+    agents,
+    agent: agentProp,
+    defaultAgent,
+    onAgentChange,
+    header = false,
+    effort,
+    skills,
+    skillsLabel,
+    models = NONE,
+    model: modelProp,
+    defaultModel,
+    onModelChange,
+    mode: modeProp,
+    defaultMode = "ask",
+    onModeChange,
+    attachments: attachmentsProp,
+    onAttachmentsChange,
+    onAttach,
+    apps = NONE,
+    connectedApps: connectedProp,
+    defaultConnectedApps = NONE,
+    onConnectedAppsChange,
+    folders = NONE,
+    folder: folderProp,
+    defaultFolder = null,
+    onFolderChange,
+    dictation,
+    emoji = false,
+    actions,
+    send = true,
+    fill,
+    edge,
+    footer,
+    attachMenu = true,
+    modeMenu = true,
+    size = "md",
+    maxRows = 8,
+    disabled = false,
+    frame = true,
+    className,
+  } = data;
   const [text, setText] = useControllable(value, defaultValue, onValueChange);
   const [model, setModel] = useControllable(modelProp, defaultModel ?? models[0]?.id ?? "", onModelChange);
   const [mode, setMode] = useControllable(modeProp, defaultMode, onModeChange);
   const [attachments, setAttachments] = useControllable(attachmentsProp, [] as ComposerAttachment[], onAttachmentsChange);
-  const [connected, setConnected] = useControllable(connectedProp, defaultConnectedApps, onConnectedAppsChange);
-  const [folder, setFolder] = useControllable(folderProp, defaultFolder, onFolderChange);
+  const [pickedApps, setConnected] = useControllable<string[] | undefined>(connectedProp, undefined, (v) => v && onConnectedAppsChange?.(v));
+  const connected = pickedApps ?? defaultConnectedApps;
+  const [pickedFolder, setFolder] = useControllable(folderProp, defaultFolder, onFolderChange);
+  const folder = folderProp !== undefined || pickedFolder === defaultFolder || folders.includes(pickedFolder ?? "") ? pickedFolder : null;
   const [agentId, setAgentId] = useControllable(agentProp, defaultAgent ?? agents?.[0]?.id ?? "", onAgentChange);
 
   const area = useRef<HTMLTextAreaElement>(null);
@@ -546,7 +552,7 @@ export function ChatComposer({
 
   const folderItems: MenuItem[] = [
     ...folders.map((f): MenuItem => ({ id: f, label: f, textValue: f, icon: <FolderGlyph />, kind: "radio", checked: f === folder })),
-    ...(folder !== null ? [{ id: NONE, label: "Don't use a folder", kind: "radio" as const, checked: false }] : []),
+    ...(folder !== null ? [{ id: NO_FOLDER, label: "Don't use a folder", kind: "radio" as const, checked: false }] : []),
   ];
 
   const appItems: MenuItem[] = apps.map((a) => ({
@@ -581,7 +587,7 @@ export function ChatComposer({
             aria-label="Working folder"
             items={folderItems}
             onSelect={(item) => {
-              const next = item.id === NONE ? null : item.id;
+              const next = item.id === NO_FOLDER ? null : item.id;
               setFolder(next);
               say(next ? `Working in ${next}` : "No folder");
             }}

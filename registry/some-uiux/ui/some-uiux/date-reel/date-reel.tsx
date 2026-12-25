@@ -759,7 +759,8 @@ export function DateReel({
     setConfirm("pending");
     try {
       await onConfirm(at);
-      setConfirm("done");
+      // The reels can have moved on meanwhile: what they show now is not what was confirmed.
+      setConfirm(lastCommitted.current === at.getTime() ? "done" : "idle");
       setAnnounce(`${labels.done}: ${fullText(at)}`);
     } catch {
       setConfirm("failed");

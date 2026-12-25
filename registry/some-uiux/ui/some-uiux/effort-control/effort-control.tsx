@@ -118,7 +118,7 @@ export function EffortControl({
     const found = levelId === undefined ? -1 : list.findIndex((level) => level.id === levelId);
     return found < 0 ? 0 : found;
   };
-  const [ownId, setOwnId] = useState(() => (list[indexOf(defaultValue)] ?? EFFORT_FALLBACK).id);
+  const [ownId, setOwnId] = useState(defaultValue);
   const current = indexOf(value ?? ownId);
   const level = list[current] ?? EFFORT_FALLBACK;
   const last = list.length - 1;

@@ -1,6 +1,6 @@
 "use client";
 
-import { PromptCache } from "@/components/ui/some-uiux/prompt-cache/prompt-cache";
+import { defaultFirstToken, PromptCache } from "@/components/ui/some-uiux/prompt-cache/prompt-cache";
 
 export const title = "Coding assistant";
 
@@ -10,6 +10,7 @@ export default function PromptCacheCodingAssistant() {
       className="mx-auto"
       title="Repository cache"
       model={{ name: "Kestrel K2", inputPrice: 1.2, cacheWritePrice: 1.2, cacheReadPrice: 0.12 }}
+      firstToken={defaultFirstToken}
       ttl={600}
       changeSegment="rules"
       messageLabel="Your question"

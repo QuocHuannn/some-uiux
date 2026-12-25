@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/some-uiux/button";
 import { WritingAssistant } from "@/components/ui/some-uiux/writing-assistant/writing-assistant";
+import { sampleRespond } from "@/components/ui/some-uiux/writing-assistant/writing-assistant-utils";
 
 export const title = "Writing Assistant";
 export const flush = true;
@@ -62,7 +63,7 @@ export default function Example() {
           <p className="text-[12px] text-muted-foreground">Highlight some text here, then pick an action in the card. Accept replaces it; Undo puts it back.</p>
         </div>
         <aside className="@3xl:border-l @3xl:bg-card/40 @3xl:p-3">
-          <WritingAssistant className="mx-auto" selection={selection} onAccept={(t) => replace(t)} onUndo={(original) => replace(original)} />
+          <WritingAssistant className="mx-auto" selection={selection} respond={sampleRespond} onAccept={(t) => replace(t)} onUndo={(original) => replace(original)} />
         </aside>
       </div>
     </div>

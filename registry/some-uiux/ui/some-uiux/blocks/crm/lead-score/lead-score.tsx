@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { useAbortable } from "@/lib/some-uiux/use-abortable";
 import { AnimatedNumber } from "@/components/ui/some-uiux/animated-number";
@@ -57,6 +57,10 @@ const BAND_INK: Record<Band, { ring: string; line: string; dot: string; area: st
 const POSITIVE = "text-emerald-700 dark:text-emerald-300";
 const NEGATIVE = "text-red-700 dark:text-red-300";
 
+const noSubscribe = () => () => {};
+const readerZone = () => undefined;
+const serverZone = () => "UTC" as const;
+
 const RING = 84;
 const STROKE = 7;
 const RADIUS = 35;
@@ -97,7 +101,9 @@ export function LeadScore({ score: scoreProp, signals: signalsProp, history, pre
   const limit = Math.max(1, Math.floor(Number.isFinite(maxSignals) ? maxSignals : 5));
   const [expanded, setExpanded] = useState(false);
   const shown = expanded ? signals : signals.slice(0, limit);
-  const trend = trendOf(score, history, previousScore);
+  // The reader's zone is unknown to the server: the server and the hydrating render write the day in UTC.
+  const zone = useSyncExternalStore(noSubscribe, readerZone, serverZone);
+  const trend = trendOf(score, history, previousScore, zone);
   const spark = useMemo(() => (history ? sparkPath(history, SPARK_W, SPARK_H) : undefined), [history]);
 
   const [panel, setPanel] = useState<Panel | null>(null);

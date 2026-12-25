@@ -1,4 +1,5 @@
 /** @registry part-of="template-personal-site" */
+import { dateText } from "@/lib/some-uiux/utils";
 import type { Block, Entry, Kind, Site, Telling } from "./personal-site-data";
 
 /* ── Marks in the text ── */
@@ -150,7 +151,7 @@ export function byYear<T extends { entry: Entry }>(hits: readonly T[]): { year: 
 /* ── Dates ── */
 
 /** A plain day, the same whatever clock the reader is on. */
-export const dayText = (day: string, locale: string, options: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }) => new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(new Date(`${day}T12:00:00Z`));
+export const dayText = (day: string, locale: string, options: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }) => dateText(new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }), new Date(`${day}T12:00:00Z`));
 
 /* ── Where the reader is: the part of the address after # ── */
 

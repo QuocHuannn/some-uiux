@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { LeadScoring, type Lead } from "@/components/ui/some-uiux/lead-scoring/lead-scoring";
+import { SAMPLE_DESTINATIONS } from "@/components/ui/some-uiux/lead-scoring/lead-scoring-data";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { ExamplePanel, PanelControls, PanelRow } from "@/components/docs/example-kit";
 
@@ -18,8 +19,8 @@ export default function LeadScoringEdgeCases() {
   const [kind, setKind] = useState("odd");
   return (
     <>
-      {kind === "odd" && <LeadScoring key="odd" className="mx-auto" leads={ODD} autoPlay={false} defaultExpandedId="long" />}
-      {kind === "empty" && <LeadScoring key="empty" className="mx-auto" leads={[]} />}
+      {kind === "odd" && <LeadScoring key="odd" className="mx-auto" leads={ODD} destinations={SAMPLE_DESTINATIONS} model={{ name: "Lumen 4 Pro" }} autoPlay={false} defaultExpandedId="long" />}
+      {kind === "empty" && <LeadScoring key="empty" className="mx-auto" leads={[]} model={{ name: "Lumen 4 Pro" }} />}
       <ExamplePanel>
         <PanelControls>
           <PanelRow label="Case">

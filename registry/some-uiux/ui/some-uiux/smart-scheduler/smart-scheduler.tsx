@@ -13,7 +13,7 @@
  */
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { STATE_TEXT } from "@/lib/some-uiux/status";
 import { MotionStyle } from "@/lib/some-uiux/motion";
 import { useInView, usePageVisible, useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
@@ -62,9 +62,9 @@ export interface SmartSchedulerProps {
   /** Delivers the invite. If it rejects, the draft stays with the message and Try again; without it nothing leaves the page. */
   sendInvite?: (invite: InvitePayload, signal: AbortSignal) => Promise<void>;
   videoLink?: string;
-  /** Names the organizer's clock beside times: "Lisbon time". */
+  /** Names the organizer's clock beside times: "Lisbon time". Left out beside your own data, nothing is named. */
   timeZoneLabel?: string;
-  /** One quiet search and preview when first on screen. Default on without readRequest, rankTimes and sendInvite; never under reduced motion. */
+  /** One quiet search and preview when first on screen. Default on for the sample without readRequest, rankTimes and sendInvite; never under reduced motion. */
   autoPlay?: boolean;
   className?: string;
 }
@@ -139,20 +139,29 @@ function axisTicks(from: number, to: number): number[] {
 /** Wait before the next step of the sample preview, in order. */
 const SCRIPT = [900, 1700, 1400, 1400];
 
-export function SmartScheduler({
-  defaultQuery = SAMPLE_QUERY,
-  placeholder = "Who, how long, and roughly when",
-  organizer = SAMPLE_ORGANIZER,
-  directory = SAMPLE_DIRECTORY,
-  readRequest,
-  rankTimes,
-  onDraft,
-  sendInvite,
-  videoLink = SAMPLE_VIDEO_LINK,
-  timeZoneLabel = "Lisbon time",
-  autoPlay,
-  className,
-}: SmartSchedulerProps) {
+const YOU: SchedulerPerson = { id: "you", name: "You" };
+
+export function SmartScheduler(props: SmartSchedulerProps) {
+  // The sample team meets when no data is given. Your own requests are read and ranked only by your handlers.
+  const data = orSample(props, { defaultQuery: SAMPLE_QUERY, organizer: SAMPLE_ORGANIZER, directory: SAMPLE_DIRECTORY, videoLink: SAMPLE_VIDEO_LINK });
+  return <SmartSchedulerView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function SmartSchedulerView({ data, sample }: { data: SmartSchedulerProps; sample: boolean }) {
+  const {
+    defaultQuery = "",
+    placeholder = "Who, how long, and roughly when",
+    organizer = YOU,
+    directory = NONE,
+    readRequest,
+    rankTimes,
+    onDraft,
+    sendInvite,
+    videoLink = "",
+    timeZoneLabel = sample ? "Lisbon time" : "",
+    autoPlay,
+    className,
+  } = data;
   const uid = useId();
   const [query, setQuery] = useState(defaultQuery);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -184,11 +193,14 @@ export function SmartScheduler({
   const visible = usePageVisible();
   const reduced = useReducedMotion();
   const simulated = !readRequest && !rankTimes && !sendInvite;
-  const live = (autoPlay ?? simulated) && playing && !reduced && inView && visible;
+  const canSearch = sample || (!!readRequest && !!rankTimes);
+  const live = canSearch && (autoPlay ?? (sample && simulated)) && playing && !reduced && inView && visible;
 
   useEffect(() => {
     const ts = timers.current;
     return () => {
+      // A request that is read after the card has gone looks for no times.
+      searchId.current += 1;
       searchCtl.current?.abort();
       sendCtl.current?.abort();
       ts.forEach(clearTimeout);
@@ -223,6 +235,7 @@ export function SmartScheduler({
 
   const search = async (auto = false) => {
     const text = query.trim();
+    if (!canSearch) return;
     if (!text) {
       setError("Describe the meeting first: who, how long and roughly when.");
       return;
@@ -434,7 +447,7 @@ export function SmartScheduler({
         </div>
         <div className="relative">
           <ul className="flex flex-col gap-1.5" aria-label={`Everyone's ${shown.day.label}`}>
-            {[organizer.id, ...request.guests].map((id) => dayRow(id, shown, request))}
+            {[...(organizer === YOU ? [] : [organizer.id]), ...request.guests].map((id) => dayRow(id, shown, request))}
           </ul>
           {/* The chosen time as one band across every row: fixed width, moved with a transform. */}
           <span aria-hidden="true" className="pointer-events-none absolute inset-y-[-3px] right-0 left-[6.25rem] @max-[420px]/sched:left-[2.75rem]">
@@ -498,13 +511,13 @@ export function SmartScheduler({
             {slot.day.label} · {clockRange(slot.start, slot.end)} <span className="text-muted-foreground">{timeZoneLabel}</span>
           </span>
         </li>
-        <li className="flex items-center gap-2.5 [&_svg]:size-4">
+        {videoLink && <li className="flex items-center gap-2.5 [&_svg]:size-4">
           <span className="text-muted-foreground">{Glyph.video}</span>
           <span className="min-w-0 flex-1 truncate font-mono text-[12.5px]" title={videoLink}>
             {videoLink}
           </span>
           <CopyButton value={`https://${videoLink.replace(/^https?:\/\//, "")}`} iconOnly variant="ghost" size="sm" label="Copy call link" />
-        </li>
+        </li>}
         <li className="flex items-start gap-2.5">
           <span className="flex flex-none -space-x-1.5 pt-0.5">
             {guests.slice(0, 4).map((p) => (
@@ -583,9 +596,9 @@ export function SmartScheduler({
             }}
             className="min-w-0 flex-1"
           />
-          <Button type="submit" loading={busyPhase} icon={Glyph.search} aria-label="Find a time" className="flex-none">
+          {canSearch && <Button type="submit" loading={busyPhase} icon={Glyph.search} aria-label="Find a time" className="flex-none">
             <span className="@max-[400px]/sched:sr-only">Find a time</span>
-          </Button>
+          </Button>}
         </form>
         {error && (
           <p id={`${uid}-err`} role="alert" className="px-1 text-[12.5px] font-medium text-destructive [overflow-wrap:anywhere]">

@@ -81,6 +81,13 @@ export function MessageEdit({ value, onSave, editing: editingProp, defaultEditin
     onEditingChange?.(v);
   };
 
+  // Text that comes after mount fills an editor nobody has typed in.
+  const [seen, setSeen] = useState(value);
+  if (value !== seen) {
+    setSeen(value);
+    if (draft === seen) setDraft(value);
+  }
+
   // Opening: start from the sent text. Only when the mode flips: a new `value` while editing must not wipe the draft.
   const [wasEditing, setWasEditing] = useState(editing);
   if (editing !== wasEditing) {

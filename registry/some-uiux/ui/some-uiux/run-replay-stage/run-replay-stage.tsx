@@ -84,6 +84,8 @@ export interface RunReplayStageProps {
   className?: string;
 }
 
+/** The clock at a point of the track, in steps of a quarter second. */
+const clockStep = (run: ReplayRun, p: number) => Math.round(clockAt(run, p) / 250) * 250;
 const fitsStage = (w: number, h: number) => w >= 640 && h >= 600;
 const CARD = "rounded-[20px] border bg-card text-card-foreground";
 
@@ -114,18 +116,23 @@ export function RunReplayStage({ run, title, description, scrollLength = 3, root
   const track = useRef<HTMLDivElement>(null);
   const handle = useRef<HTMLSpanElement>(null);
   const fill = useRef<HTMLSpanElement>(null);
-  const [t, setT] = useState(bounds.first);
+  // The clock and how far down the track it was read: another run, or one that comes after mount, reads its own clock there.
+  const [shown, setShown] = useState({ run, t: bounds.first, p: 0 });
+  const t = shown.run === run ? shown.t : clockStep(run, shown.p);
   const tRef = useRef(t);
+  useLayoutEffect(() => {
+    tRef.current = t;
+  }, [t]);
   useScrollStage(
     track,
     (p) => {
       const pct = `${(p * 100).toFixed(3)}%`;
       if (handle.current) handle.current.style.left = pct;
       if (fill.current) fill.current.style.width = pct;
-      const next = Math.round(clockAt(run, p) / 250) * 250;
+      const next = clockStep(run, p);
       if (next !== tRef.current) {
         tRef.current = next;
-        setT(next);
+        setShown({ run, t: next, p });
       }
     },
     { root, subscribe, disabled: !live },

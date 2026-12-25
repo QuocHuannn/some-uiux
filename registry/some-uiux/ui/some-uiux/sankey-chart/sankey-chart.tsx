@@ -381,7 +381,9 @@ export function SankeyChart({
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
 
-  const hasFlow = linksIn.some((l) => l.value > 0);
+  const layout = useMemo(() => sankeyLayout(nodesIn, linksIn, { height, padding: nodePadding, align }), [nodesIn, linksIn, height, nodePadding, align]);
+  const { nodes, links, cols } = layout;
+  const hasFlow = links.length > 0;
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -409,8 +411,6 @@ export function SankeyChart({
   };
 
   const top = columns?.length ? HEAD : 0;
-  const layout = useMemo(() => sankeyLayout(nodesIn, linksIn, { height, padding: nodePadding, align }), [nodesIn, linksIn, height, nodePadding, align]);
-  const { nodes, links, cols } = layout;
   const lastCol = Math.max(0, cols.length - 1);
   const step = lastCol ? (width - nodeWidth) / lastCol : 0;
   const xOf = (col: number) => (lastCol ? col * step : 0);

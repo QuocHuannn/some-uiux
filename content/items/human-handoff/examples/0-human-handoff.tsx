@@ -73,6 +73,7 @@ export default function HumanHandoffExample() {
         title="Harbour Stays"
         subtitle="Guest help, open all night"
         stage={stage}
+        assistant={{ name: "Lumen Swift 2" }}
         entries={entries}
         typingBy={typingBy}
         brief={BRIEF}

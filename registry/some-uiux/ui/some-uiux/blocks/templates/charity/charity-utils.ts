@@ -1,6 +1,7 @@
 /** @registry part-of="template-charity" */
 /* The sums and dates of the page, without React: what a gift buys after the card fee, when a monthly one is taken, who still fits on a shift. */
 import { wallTime, zonedInstant } from "@/components/ui/some-uiux/calendar/calendar-zone";
+import { dateText } from "@/lib/some-uiux/utils";
 import type { Charity, Gift, Monthly, Shift, Signup, Stop } from "./charity-data";
 
 /* ── Money, in minor units ── */
@@ -40,7 +41,7 @@ const utc = (iso: string) => {
 const isoOf = (t: number) => new Date(t).toISOString().slice(0, 10);
 export const addDays = (iso: string, n: number) => isoOf(utc(iso) + n * 86400000);
 export const weekdayOf = (iso: string) => new Date(utc(iso)).getUTCDay();
-export const dayLabel = (iso: string, locale: string, opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) => new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }).format(new Date(utc(iso)));
+export const dayLabel = (iso: string, locale: string, opts: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }) => dateText(new Intl.DateTimeFormat(locale, { ...opts, timeZone: "UTC" }), new Date(utc(iso)));
 
 export interface Clock {
   day: string;

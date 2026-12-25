@@ -11,7 +11,7 @@ import { createPortal } from "react-dom";
 import { Check, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { FLOAT_FADE, FLOAT_SPRING, FLOAT_SURFACE, openedBy, useFloating } from "@/components/ui/some-uiux/use-floating";
 import { prefersReducedMotion } from "@/lib/some-uiux/motion";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE } from "@/lib/some-uiux/utils";
 import {
   formatPrice,
   formatTokens,
@@ -71,9 +71,14 @@ function Spark() {
 
 const rowText = (r: Row) => (r.kind === "model" ? r.model.name : r.kind === "level" ? THINKING[r.level].label : r.label);
 
-export function ModelSwitcher({
-  models = SAMPLE_MODELS,
-  providers = models === SAMPLE_MODELS ? SAMPLE_PROVIDERS : [],
+export function ModelSwitcher(props: ModelSwitcherProps) {
+  // Data that comes after the sample starts afresh.
+  return <ModelSwitcherView key={props.models || props.providers ? "data" : "sample"} {...props} />;
+}
+
+function ModelSwitcherView({
+  providers: providersProp,
+  models = providersProp ? NONE : SAMPLE_MODELS,
   featured: featuredProp,
   value: valueProp,
   defaultValue,
@@ -89,6 +94,7 @@ export function ModelSwitcher({
   align = "center",
   className,
 }: ModelSwitcherProps) {
+  const providers = providersProp ?? (models === SAMPLE_MODELS ? SAMPLE_PROVIDERS : NONE);
   const featuredIds = useMemo(() => {
     const ids = featuredProp ?? (models === SAMPLE_MODELS ? SAMPLE_FEATURED : models.slice(0, 4).map((m) => m.id));
     return ids.filter((id) => models.some((m) => m.id === id));

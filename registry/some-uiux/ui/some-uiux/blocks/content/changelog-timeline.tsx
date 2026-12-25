@@ -6,14 +6,12 @@ import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Toggle } from "@/components/ui/some-uiux/toggle-group";
 import { CHANGE_TAGS, changeTagClass, changeTagLabel, type ChangeTag, type ChangelogEntry } from "@/components/ui/some-uiux/blocks/content/changelog-feed";
-import { formatDate } from "@/components/ui/some-uiux/blocks/content/content-utils";
+import { formatDate, toDate } from "@/components/ui/some-uiux/blocks/content/content-utils";
 import { Cover, ProseBlocks } from "@/components/ui/some-uiux/blocks/content/prose";
 
 export type { ChangelogEntry, ChangeTag };
 
 /* ── Pure helpers ── */
-
-const toDate = (d: ChangelogEntry["date"]) => (typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T12:00:00Z`) : new Date(d));
 
 /** "2026-11": the month of a date in UTC, so the server and the browser group alike. */
 export function monthKey(date: ChangelogEntry["date"]): string {

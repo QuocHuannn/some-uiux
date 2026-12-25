@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Check, CircleAlert, CircleCheck, CircleDot, Database, Layers, ListChecks, Mail, Pause, Play, RotateCcw, StepForward, Terminal, Wrench, X } from "lucide-react";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, NONE, orSample } from "@/lib/some-uiux/utils";
 import { MotionStyle, Odometer, SwapText } from "@/lib/some-uiux/motion";
 import { Button } from "@/components/ui/some-uiux/button";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
@@ -52,7 +52,7 @@ export interface AgentLoopProps {
   task?: string;
   /** Caption after the last beat. Without it the card counts laps and calls, or says the last check failed. */
   summary?: string;
-  /** The model in the middle of the ring; `null` shows only the loop counter. */
+  /** The model in the middle of the ring; `null`, or left out beside your own run, shows only the loop counter. */
   model?: { name: string; mark?: ReactNode } | null;
   title?: string;
   /** Your names for the three stops; short ones fit beside the circle. */
@@ -342,26 +342,32 @@ function compact(n: number) {
 // Buttons that are only unavailable for a moment use aria-disabled, not disabled, so keyboard focus stays on them.
 const ICON_BTN = "[&_svg]:size-3.5 aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
 
-export function AgentLoop({
-  iterations = SAMPLE,
-  task,
-  summary,
-  model = { name: "Lumen 4 Pro" },
-  title = "Agent run",
-  labels,
-  autoPlay = true,
-  loop = false,
-  speed: speedProp,
-  defaultSpeed = 1,
-  onSpeedChange,
-  controls = true,
-  onStation,
-  onDone,
-  className,
-  style,
-}: AgentLoopProps) {
-  const isSample = iterations === SAMPLE;
-  const caption = task ?? (isSample ? SAMPLE_TASK : "");
+export function AgentLoop(props: AgentLoopProps) {
+  // The sample shows when no data is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { iterations: SAMPLE, task: SAMPLE_TASK, summary: SAMPLE_SUMMARY });
+  return <Loop key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function Loop({ data, sample }: { data: AgentLoopProps; sample: boolean }) {
+  const {
+    iterations = NONE,
+    task,
+    summary,
+    model = !sample ? null : { name: "Lumen 4 Pro" },
+    title = "Agent run",
+    labels,
+    autoPlay = true,
+    loop = false,
+    speed: speedProp,
+    defaultSpeed = 1,
+    onSpeedChange,
+    controls = true,
+    onStation,
+    onDone,
+    className,
+    style,
+  } = data;
+  const caption = task ?? "";
   const names = useMemo(() => ({ ...LABELS, ...labels }), [labels]);
   const beats = useMemo(() => agentLoopBeats(iterations), [iterations]);
   const last = beats.length - 1;
@@ -399,7 +405,7 @@ export function AgentLoop({
   const passed = !empty && Boolean(lastCheck?.passed);
   const status: "ready" | "running" | "paused" | "done" | "stopped" = snap.ended ? (passed ? "done" : "stopped") : playing ? "running" : b === 0 ? "ready" : "paused";
   const totalCalls = iterations.reduce((n, it) => n + it.calls.length, 0);
-  const endCaption = summary ?? (isSample ? SAMPLE_SUMMARY : passed ? `Done in ${iterations.length} ${iterations.length === 1 ? "loop" : "loops"} with ${totalCalls} tool ${totalCalls === 1 ? "call" : "calls"}.` : `Stopped after ${iterations.length} ${iterations.length === 1 ? "loop" : "loops"}: the last check failed.`);
+  const endCaption = summary ?? (passed ? `Done in ${iterations.length} ${iterations.length === 1 ? "loop" : "loops"} with ${totalCalls} tool ${totalCalls === 1 ? "call" : "calls"}.` : `Stopped after ${iterations.length} ${iterations.length === 1 ? "loop" : "loops"}: the last check failed.`);
 
   // The circle, stops and labels are positioned in pixels from this column width.
   useLayoutEffect(() => {
@@ -423,10 +429,11 @@ export function AgentLoop({
     return () => io.disconnect();
   }, [seen]);
   const [autoStarted, setAutoStarted] = useState(false);
-  if (seen && !autoStarted) {
+  // It waits for a run to play: the loops can come after mount.
+  if (seen && !autoStarted && !empty) {
     setAutoStarted(true);
     // Only when the reader has not taken over yet (paused, stepped or restarted).
-    if (autoPlay && !reduced && !empty && !userPaused && b === 0 && !playing) setPlaying(true);
+    if (autoPlay && !reduced && !userPaused && b === 0 && !playing) setPlaying(true);
   }
 
   const describe = (bi: number): string => {

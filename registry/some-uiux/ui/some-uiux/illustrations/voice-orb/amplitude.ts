@@ -75,6 +75,8 @@ export function useMicAmplitude(on: boolean): MicAmplitude {
         }, 33);
       })
       .catch((e: unknown) => {
+        // The level could not be read after all: the microphone must not stay open for nothing.
+        stream?.getTracks().forEach((t) => t.stop());
         if (!cancelled) setState({ amplitude: 0, active: false, error: e instanceof Error ? e.message : "Microphone permission was denied." });
       });
     return () => {

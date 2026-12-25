@@ -10,7 +10,7 @@
  */
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { createSpring, MotionStyle, type SpringHandle } from "@/lib/some-uiux/motion";
 import { useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { MapArt, NoticeArt, RouteArt, SAMPLE_SIZE, SheetArt } from "./exploded-view-art";
@@ -66,6 +66,9 @@ export const SAMPLE_CAPTIONS: ExplodedCaptions = {
   reassembled: { title: "Stacked again", body: "Each layer does one job, which is why the finished screen reads at a glance." },
 };
 
+/** For layers of your own without captions. */
+const PLAIN_CAPTIONS: ExplodedCaptions = { assembled: { title: "The whole screen", body: "" }, reassembled: { title: "Back together", body: "" } };
+
 /** Tilt at full separation, degrees. */
 const TILT_X = 54;
 const TURN_Z = -32;
@@ -96,16 +99,23 @@ function project(x: number, y: number, z: number, e: number, tilt = TILT_X, turn
   return [x1 * k, y2 * k];
 }
 
-export function ExplodedView({
-  title = "How the tracking screen stacks",
-  description = "A delivery screen in four layers. Scroll inside the frame to take it apart and see what each layer is for.",
-  layers = SAMPLE_LAYERS,
-  captions = SAMPLE_CAPTIONS,
-  size = SAMPLE_SIZE,
-  length = 0.8,
-  onStopChange,
-  className,
-}: ExplodedViewProps) {
+export function ExplodedView(props: ExplodedViewProps) {
+  // The sample screen shows when neither layers nor captions are given.
+  const data = orSample(props, { layers: SAMPLE_LAYERS, captions: SAMPLE_CAPTIONS });
+  return <ExplodedViewView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function ExplodedViewView({ data, sample }: { data: ExplodedViewProps; sample: boolean }) {
+  const {
+    title = sample ? "How the tracking screen stacks" : "How the screen stacks",
+    description = sample ? "A delivery screen in four layers. Scroll inside the frame to take it apart and see what each layer is for." : undefined,
+    layers = NONE,
+    captions = PLAIN_CAPTIONS,
+    size = SAMPLE_SIZE,
+    length = 0.8,
+    onStopChange,
+    className,
+  } = data;
   const uid = useId();
   const reduced = useReducedMotion();
   const box = useRef<HTMLDivElement>(null);
@@ -306,7 +316,7 @@ export function ExplodedView({
               <h2 id={`${uid}-title`} className="text-xl font-semibold tracking-tight text-balance @[880px]:text-3xl">
                 {title}
               </h2>
-              <p className="mt-1.5 max-w-[46ch] text-sm text-pretty text-muted-foreground @[880px]:mt-3 @[880px]:text-[15px]">{description}</p>
+              {description && <p className="mt-1.5 max-w-[46ch] text-sm text-pretty text-muted-foreground @[880px]:mt-3 @[880px]:text-[15px]">{description}</p>}
             </div>
 
             <div ref={stage} aria-hidden="true" inert className="relative min-h-0 overflow-hidden @[880px]:col-start-2 @[880px]:row-span-2 @[880px]:row-start-1">

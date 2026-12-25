@@ -51,7 +51,7 @@ const meta: ItemMeta = {
         {
           name: "format / locale",
           type: "(value) => string / string",
-          default: "locale number format",
+          default: "grouped number / \"en-US\"",
           description: "How values are written in the headline, the rows and the table. Percentages use the locale."
         },
         {

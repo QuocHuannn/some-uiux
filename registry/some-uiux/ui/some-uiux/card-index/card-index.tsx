@@ -95,13 +95,15 @@ export function CardIndex({ cards, label, value, defaultValue, onValueChange, cu
     }
     placed.current = true;
   }, [front, places, rise, n]);
+  // The drawer is only there with cards in it, which can come after mount.
+  const drawn = n > 0;
   useEffect(() => {
     const el = root.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(() => setNarrow(el.clientWidth < 520));
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [drawn]);
 
   const go = (to: number, focus = false) => {
     const i = wrap(to, n);

@@ -42,7 +42,14 @@ const SHADE = [
 export function HeatTrail({ steps, streaming = false, decay = 1200, measure = "time", title, onStepSelect, className }: HeatTrailProps) {
   const hid = useId();
   // Words there on first render are cold: remember how many each step had.
-  const [initial] = useState(() => new Map(steps.map((s) => [s.id, words(s.text).length])));
+  const counted = () => new Map(steps.map((s) => [s.id, words(s.text).length]));
+  const [initial, setInitial] = useState(counted);
+  // Finished steps that come after mount are cold too.
+  const [waiting, setWaiting] = useState(!steps.length);
+  if (waiting && steps.length) {
+    setWaiting(false);
+    if (!streaming) setInitial(counted());
+  }
   const total = steps.reduce((n, s) => n + s.ms, 0);
   const values = steps.map((s) => stepValue(s, measure));
   const sum = values.reduce((a, b) => a + b, 0) || 1;

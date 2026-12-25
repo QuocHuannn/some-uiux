@@ -17,12 +17,13 @@ const meta: ItemMeta = {
     {
       rows: [
         { name: "defaultDocument", type: "{ title, paragraphs: string[] }", default: "volunteer day notes", description: "The text to start from. Paragraphs are plain text; Enter splits one and Backspace at the start joins it to the one above." },
-        { name: "onRequestEdit", type: "(request, signal) => AsyncIterable<string> | Promise<string>", default: "rule-based sample rewrites", description: "Returns only the replacement for the selected words, as deltas or one string. The request has { text, instruction, action, before, after, paragraph }. Stop and Escape abort the signal and keep the words already shown for review; throwing shows the message with Try again." },
-        { name: "onSuggest", type: "((request, signal) => Promise<string | null>) | null", default: "a sample that finishes trailing sentences", description: "Asked for an ending once the writer pauses with the caret after a paragraph's last character; return the grey text or null. Typing, moving the caret or leaving the paragraph aborts it. null turns suggestions off." },
+        { name: "onRequestEdit", type: "(request, signal) => AsyncIterable<string> | Promise<string>", default: "rule-based rewrites of the sample; without it your own document has no rewrite prompt", description: "Returns only the replacement for the selected words, as deltas or one string. The request has { text, instruction, action, before, after, paragraph }. Stop and Escape abort the signal and keep the words already shown for review; throwing shows the message with Try again." },
+        { name: "onSuggest", type: "((request, signal) => Promise<string | null>) | null", default: "for the sample, one that finishes trailing sentences", description: "Asked for an ending once the writer pauses with the caret after a paragraph's last character; return the grey text or null. Typing, moving the caret or leaving the paragraph aborts it. null turns suggestions off." },
         { name: "actions", type: "{ id, label, instruction }[]", default: "Make shorter, Make it clearer, Warmer tone, More formal, Fix spelling", description: "Quick actions in the prompt. A typed instruction always appears first as Ask: …" },
         { name: "onChange", type: "(document) => void", description: "Called when typing settles (400ms), and at once after an edit is applied, a suggestion is taken, or undo and redo run." },
         { name: "author", type: "{ name, avatar? }", default: '{ name: "Dario Mendes" }', description: "Shown in the header with initials unless you pass a photo." },
         { name: "className", type: "string", description: "On the root card, up to 720px wide." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of defaultDocument or author is given. Pass one, and what is missing is left out." },
       ],
     },
   ],

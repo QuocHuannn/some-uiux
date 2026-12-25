@@ -258,9 +258,10 @@ export function EnrichColumn({
 
   // Auto run once, the first time the table is in view, when nothing has a value yet.
   const root = useRef<HTMLElement>(null);
+  const filled = rows.length > 0;
   useEffect(() => {
     const el = root.current;
-    if (!autoRun || !el || typeof IntersectionObserver === "undefined") return;
+    if (!autoRun || !filled || !el || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
@@ -268,7 +269,7 @@ export function EnrichColumn({
     }, { threshold: 0.3 });
     io.observe(el);
     return () => io.disconnect();
-  }, [autoRun]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [autoRun, filled]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openEditor = () => {
     setDraft(column);

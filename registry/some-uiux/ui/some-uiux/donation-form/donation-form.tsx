@@ -2,7 +2,7 @@
 /** @registry name="donation-form" type="ui" title="Donation Form" description="Give once or every month: set amounts that each say what they pay for, an amount of your own, and the card fee on top if you like. The sums show what is charged and what arrives, and a payment that fails keeps the choice." */
 
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, NONE, orSample } from "@/lib/some-uiux/utils";
 import { STATE_TEXT } from "@/lib/some-uiux/status";
 import { Fold, MotionStyle, SwapText } from "@/lib/some-uiux/motion";
 import { Button } from "../button";
@@ -72,26 +72,33 @@ const DONKEYS: readonly DonationUnit[] = [
   { cost: 2200, one: "hoof trim", many: "hoof trims" },
 ];
 
-export function DonationForm({
-  title = "Help feed the donkeys",
-  description = "Fourteen old donkeys live here for good. This is what keeps them.",
-  recipient = "the sanctuary",
-  amounts = { once: [1000, 2500, 5000, 10000], monthly: [500, 1000, 2000, 4000] },
-  defaultOften,
-  defaultAmount,
-  units = DONKEYS,
-  fee = { rate: 0.029, fixed: 30 },
-  min = 200,
-  max = 500000,
-  currency = "USD",
-  locale = "en-US",
-  monthlyNote = "Taken on the same day each month. Stop it any time from the email.",
-  onSubmit,
-  thanks = "Thank you. The receipt is in your email.",
-  errorText = "The payment didn’t go through, and nothing was taken. Your choice is still here.",
-  headingLevel = 3,
-  className,
-}: DonationFormProps) {
+export function DonationForm(props: DonationFormProps) {
+  // The sample cause shows when nothing of one is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { title: "Help feed the donkeys", description: "Fourteen old donkeys live here for good. This is what keeps them.", recipient: "the sanctuary", units: DONKEYS, amounts: undefined });
+  return <DonationFormView key={data === props ? "data" : "sample"} data={data} />;
+}
+
+function DonationFormView({ data }: { data: DonationFormProps }) {
+  const {
+    title = "Make a gift",
+    description,
+    recipient = "the cause",
+    amounts = { once: [1000, 2500, 5000, 10000], monthly: [500, 1000, 2000, 4000] },
+    defaultOften,
+    defaultAmount,
+    units = NONE,
+    fee = { rate: 0.029, fixed: 30 },
+    min = 200,
+    max = 500000,
+    currency = "USD",
+    locale = "en-US",
+    monthlyNote = "Taken on the same day each month. Stop it any time from the email.",
+    onSubmit,
+    thanks = "Thank you. The receipt is in your email.",
+    errorText = "The payment didn’t go through, and nothing was taken. Your choice is still here.",
+    headingLevel = 3,
+    className,
+  } = data;
   const id = useId();
   const root = useRef<HTMLFormElement>(null);
   const title2 = useRef<HTMLHeadingElement>(null);
@@ -99,13 +106,15 @@ export function DonationForm({
   const byPointer = useRef(false);
   const Heading = `h${headingLevel}` as "h2" | "h3" | "h4";
   const kinds = (["once", "monthly"] as const).filter((k) => amounts[k]?.length);
-  const [often, setOften] = useState<DonationOften>(defaultOften && kinds.includes(defaultOften) ? defaultOften : (kinds[0] ?? "once"));
+  // The amounts can come after mount, so what nobody picked yet is worked out from them on every render.
+  const [pickedOften, setOften] = useState(defaultOften);
+  const often = pickedOften && kinds.includes(pickedOften) ? pickedOften : (kinds[0] ?? "once");
   const first = (k: DonationOften): Choice => {
     const list = amounts[k] ?? [];
     return { pick: defaultAmount !== undefined && list.includes(defaultAmount) ? defaultAmount : (list[1] ?? list[0] ?? "own"), own: null };
   };
   // Once and monthly each keep their own choice, so looking at the other one loses nothing.
-  const [choices, setChoices] = useState<Record<DonationOften, Choice>>(() => ({ once: first("once"), monthly: first("monthly") }));
+  const [choices, setChoices] = useState<Partial<Record<DonationOften, Choice>>>({});
   const [cover, setCover] = useState(false);
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -113,7 +122,7 @@ export function DonationForm({
   const [given, setGiven] = useState<Donation | null>(null);
   const money = giftText(locale, currency);
 
-  const choice = choices[often];
+  const choice = choices[often] ?? first(often);
   const amount = choice.pick === "own" ? choice.own : choice.pick;
   // Your own list is never too small or too large; only what somebody types is checked.
   const problem = !amount ? "Type an amount" : choice.pick !== "own" ? null : amount < min ? `The smallest gift is ${money(min)}` : amount > max ? `The largest gift here is ${money(max)}` : null;
@@ -131,7 +140,7 @@ export function DonationForm({
 
   const change = (next: Partial<Choice>) => {
     if (busy) return;
-    setChoices((c) => ({ ...c, [often]: { ...c[often], ...next } }));
+    setChoices((c) => ({ ...c, [often]: { ...choice, ...next } }));
     setRefusal(null);
   };
 

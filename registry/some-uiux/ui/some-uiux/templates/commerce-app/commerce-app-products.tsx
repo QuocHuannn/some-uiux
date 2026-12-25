@@ -7,7 +7,7 @@
  * you accept, the agent proposes missing facts with a source and a confidence each, the variants with their stock,
  * and how the page reads in search.
  */
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/some-uiux/badge";
 import { EnrichmentPanel } from "@/components/ui/some-uiux/blocks/crm/enrichment-panel/enrichment-panel";
 import type { EnrichmentField } from "@/components/ui/some-uiux/blocks/crm/enrichment-panel/enrichment-panel-utils";
@@ -60,6 +60,7 @@ export function ProductsScreen({ ctx }: { ctx: Ctx }) {
   const [writing, setWriting] = useState(false);
   const [kept, setKept] = useState(0);
   const ctrl = useRef<AbortController | null>(null);
+  useEffect(() => () => ctrl.current?.abort(), []);
 
   /** Units sold per product: the last 30 days, and per week for 8 weeks. */
   const sales = useMemo(() => {
@@ -90,9 +91,10 @@ export function ProductsScreen({ ctx }: { ctx: Ctx }) {
     setKept(0);
     try {
       const texts = await Promise.all(drafts.map((p) => ctx.draftCopy(p, c.signal)));
+      if (c.signal.aborted) return;
       setDeck(drafts.map((p, i) => ({ id: `deck-${p.id}`, product: p.id, text: texts[i], title: p.name, kind: "Description · Catalogue agent" })));
-    } catch (err) {
-      if ((err as Error)?.name !== "AbortError") ctx.toast({ title: "The descriptions did not come back", description: "Try again.", tone: "danger" });
+    } catch {
+      if (!c.signal.aborted) ctx.toast({ title: "The descriptions did not come back", description: "Try again.", tone: "danger" });
     } finally {
       setWriting(false);
     }

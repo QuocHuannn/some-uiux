@@ -78,7 +78,7 @@ const meta: ItemMeta = {
           name: "timeZone",
           type: "string",
           default: "the viewer's",
-          description: "IANA zone events are placed and shown in."
+          description: "IANA zone events are placed and shown in. Server HTML shows UTC until the browser reads the viewer's zone."
         },
         {
           name: "empty",

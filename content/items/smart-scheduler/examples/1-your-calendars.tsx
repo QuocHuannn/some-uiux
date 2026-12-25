@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { SmartScheduler, rankSampleTimes, readSampleRequest, type InvitePayload } from "@/components/ui/some-uiux/smart-scheduler/smart-scheduler";
+import { SAMPLE_DIRECTORY, SAMPLE_ORGANIZER } from "@/components/ui/some-uiux/smart-scheduler/smart-scheduler-data";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { ExamplePanel, PanelControls, PanelRow } from "@/components/docs/example-kit";
 
@@ -27,6 +28,9 @@ export default function YourCalendarsExample() {
     <>
       <SmartScheduler
         className="mx-auto"
+        organizer={SAMPLE_ORGANIZER}
+        directory={SAMPLE_DIRECTORY}
+        timeZoneLabel="Lisbon time"
         defaultQuery="1 hour with Wen and Tariq midweek mornings"
         readRequest={async (query, signal) => {
           await wait(500, signal);

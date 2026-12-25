@@ -124,6 +124,8 @@ export function ConfusionMatrix({
   const ofRow = (i: number, j: number) => (rowSum[i] ? matrix[i]![j]! / rowSum[i]! : 0);
   const ofCol = (i: number, j: number) => (colSum[j] ? matrix[i]![j]! / colSum[j]! : 0);
 
+  // The matrix is only there with classes to draw, which can come after mount.
+  const drawn = K > 0;
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -132,7 +134,7 @@ export function ConfusionMatrix({
     const ro = new ResizeObserver(read);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [drawn]);
 
   const [tab, setTab] = useState<HeatCell>({ row: 0, col: 0 });
   const [hover, setHover] = useState<HeatCell | null>(null);

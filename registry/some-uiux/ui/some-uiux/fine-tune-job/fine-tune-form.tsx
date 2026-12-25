@@ -39,7 +39,9 @@ const BATCH = [
 
 export function FineTuneForm({ models, datasets, defaultConfig, onStart, maxEpochs = 10, title = "New fine-tune", className }: FineTuneFormProps) {
   const uid = useId();
-  const [config, setConfig] = useState<FineTuneConfig>(() => ({
+  // The first model and dataset are picked once they are there, which can be after mount, and stay when others come before them.
+  const [edits, setConfig] = useState<Partial<FineTuneConfig>>(defaultConfig ?? {});
+  const config: FineTuneConfig = {
     baseModel: models[0]?.id ?? "",
     dataset: datasets[0]?.id ?? "",
     epochs: 3,
@@ -47,8 +49,9 @@ export function FineTuneForm({ models, datasets, defaultConfig, onStart, maxEpoc
     batchSize: "auto",
     validationSplit: 0.1,
     suffix: "",
-    ...defaultConfig,
-  }));
+    ...edits,
+  };
+  if ((!edits.baseModel && models[0]) || (!edits.dataset && datasets[0])) setConfig({ ...edits, baseModel: edits.baseModel || (models[0]?.id ?? ""), dataset: edits.dataset || (datasets[0]?.id ?? "") });
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

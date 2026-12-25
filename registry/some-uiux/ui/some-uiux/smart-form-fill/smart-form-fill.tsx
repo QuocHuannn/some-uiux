@@ -9,7 +9,7 @@
  * aria-invalid, and Save moves focus to the first one still open.
  */
 
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { MotionStyle, SwapText, prefersReducedMotion } from "@/lib/some-uiux/motion";
 import { Button } from "@/components/ui/some-uiux/button";
@@ -79,7 +79,6 @@ type Phase = "idle" | "reading" | "filling" | "filled" | "failed";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-const DEFAULT_MODEL = { name: "Lumen Swift 2" };
 
 /** Splits `text` into plain runs and the first match of each source, without overlaps, in reading order. */
 export function sourceRuns(text: string, sources: { id: string; source?: string }[]): { text: string; id?: string }[] {
@@ -121,7 +120,7 @@ export function SmartFormFill({
   onFill,
   onUndo,
   onSubmit,
-  model = DEFAULT_MODEL,
+  model,
   title = "Fill from text",
   description,
   submitLabel = "Save",
@@ -132,7 +131,9 @@ export function SmartFormFill({
   const [text, setText] = useState("");
   const [editing, setEditing] = useState(true);
   const [phase, setPhase] = useState<Phase>("idle");
-  const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(fields.map((f) => [f.id, defaultValues?.[f.id] ?? ""])));
+  // What was typed or filled, over the default values of the fields, which can come after mount.
+  const [entered, setValues] = useState<Record<string, string>>({});
+  const values = useMemo(() => ({ ...Object.fromEntries(fields.map((f) => [f.id, defaultValues?.[f.id] ?? ""])), ...entered }), [fields, defaultValues, entered]);
   const [info, setInfo] = useState<Record<string, FieldInfo>>({});
   const [pulse, setPulse] = useState<Record<string, number>>({});
   const [undo, setUndo] = useState<Record<string, string> | null>(null);
@@ -175,12 +176,12 @@ export function SmartFormFill({
   });
 
   // Every change of the values, typed or filled, after the first render.
-  const reported = useRef(values);
+  const reported = useRef(entered);
   useEffect(() => {
-    if (reported.current === values) return;
-    reported.current = values;
-    latest.current.onValuesChange?.(values);
-  }, [values]);
+    if (reported.current === entered) return;
+    reported.current = entered;
+    latest.current.onValuesChange?.(valuesRef.current);
+  }, [entered]);
 
   const clearTimers = () => {
     timers.current.forEach(clearTimeout);
@@ -227,7 +228,7 @@ export function SmartFormFill({
     setReadError(null);
     setSaveNote(null);
     setPhase("reading");
-    say(`Reading the text with ${latest.current.model.name}.${latest.current.suffix}`);
+    say(`Reading the text${latest.current.model ? ` with ${latest.current.model.name}` : ""}.${latest.current.suffix}`);
     let result: SmartFormFillResult;
     try {
       result = await latest.current.extract(body, { signal: c.signal, fields: latest.current.fields });
@@ -447,7 +448,7 @@ export function SmartFormFill({
   const status: { tone: "busy" | "done" | "warn" | "error" | "idle"; text: string } = saveNote
     ? { tone: saveNote.tone === "done" ? "done" : "error", text: saveNote.text }
     : phase === "reading"
-      ? { tone: "busy", text: `${model.name} is reading` }
+      ? { tone: "busy", text: model ? `${model.name} is reading` : "Reading" }
       : phase === "filling"
         ? { tone: "busy", text: `Filling ${filledCount} of ${fillTotal}` }
         : phase === "failed"
@@ -656,7 +657,7 @@ export function SmartFormFill({
 
         <footer className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border px-4 py-3 @min-[480px]:px-5">
           <p className="flex min-w-0 flex-1 basis-[220px] items-center gap-1.5 text-[12.5px] text-muted-foreground">
-            <StatusGlyph tone={status.tone} mark={model.mark} />
+            <StatusGlyph tone={status.tone} mark={model?.mark} />
             <SwapText value={status.text} className={cn("min-w-0 truncate", status.tone === "error" && "text-red-600 dark:text-red-400", status.tone === "warn" && "text-amber-700 dark:text-amber-400")}>
               {status.text}
             </SwapText>

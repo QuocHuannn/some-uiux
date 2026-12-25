@@ -3,6 +3,7 @@
    labels, and the agenda's day filter. Intl only, no date library. An instant is a Date; a calendar day is a Date whose
    local year, month and day name the day, as Calendar hands it out. */
 
+import { dateText } from "@/lib/some-uiux/utils";
 import { wallTime } from "../../calendar/calendar-zone";
 
 /* ── Durations and recurrence ── */
@@ -68,7 +69,7 @@ export function timeRangeLabel(start: Date, end: Date, o: LabelOptions = {}): st
 
 /** "Thursday, December 3" (`short`: "Thu, Dec 3"), the day of `t` in the zone. */
 export function dayLabel(t: Date, o: LabelOptions & { short?: boolean } = {}): string {
-  return new Intl.DateTimeFormat(o.locale, { timeZone: o.timeZone, weekday: o.short ? "short" : "long", month: o.short ? "short" : "long", day: "numeric" }).format(t);
+  return dateText(new Intl.DateTimeFormat(o.locale, { timeZone: o.timeZone, weekday: o.short ? "short" : "long", month: o.short ? "short" : "long", day: "numeric" }), t);
 }
 
 /* ── Minutes of a day: the time range card ── */

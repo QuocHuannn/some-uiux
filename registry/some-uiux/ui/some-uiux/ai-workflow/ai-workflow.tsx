@@ -661,9 +661,10 @@ export function AiWorkflow({
   /* Auto run: once, when the card is first in view, unless someone touched it first. */
   const touched = useRef(false);
   const autoDone = useRef(false);
+  const filled = steps.length > 0;
   useEffect(() => {
     const el = rootRef.current;
-    if (!autoRun || runStep || loading || !el || autoDone.current || touched.current) return;
+    if (!autoRun || runStep || loading || !filled || !el || autoDone.current || touched.current) return;
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting || autoDone.current || touched.current || document.hidden) return;
@@ -675,7 +676,7 @@ export function AiWorkflow({
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [autoRun, runStep, loading, run]);
+  }, [autoRun, runStep, loading, filled, run]);
   const touch = () => {
     touched.current = true;
     finishNow();

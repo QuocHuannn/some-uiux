@@ -100,8 +100,10 @@ function Scrubber({ peaks, progress, duration, onSeek, label, tone, className }:
     e.preventDefault();
   };
   return (
+    // Time runs left to right in every writing direction, for the pointer and for the bars.
     <div
       role="slider"
+      dir="ltr"
       tabIndex={0}
       aria-label={label}
       aria-valuemin={0}
@@ -241,7 +243,7 @@ function useNotePlayer(note: { id: string; src: VoiceNote["src"]; duration: numb
       if (err !== STALE) setFailed(true);
     }
   };
-  return { progress, isPlaying, loading, failed, toggle: () => !failed && setPlaying(isPlaying ? null : note.id), seek };
+  return { progress, isPlaying, loading: loading && isPlaying, failed, toggle: () => !failed && setPlaying(isPlaying ? null : note.id), seek };
 }
 
 function Bubble({ note, playing, setPlaying }: { note: VoiceNote; playing: string | null; setPlaying: (id: string | null) => void }) {

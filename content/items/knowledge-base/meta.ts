@@ -16,8 +16,8 @@ const meta: ItemMeta = {
   props: [
     {
       rows: [
-        { name: "title", type: "string", default: '"Library help desk"', description: "Card heading; also names the section." },
-        { name: "sources", type: "KnowledgeSource[]", description: "{ id, name, kind, pages, chunks, tokens, status, progress?, failedStep?, error?, permanent? }. kind is pdf, page, doc, web or file; While a source works, status names its step (queued, then parse, chunk, embed, index) and progress runs 0 to 1 within it; it ends as indexed or failed. permanent turns Retry into Remove. Omit for the self-running demo." },
+        { name: "title", type: "string", default: '"Knowledge base"', description: "Card heading; also names the section." },
+        { name: "sources", type: "KnowledgeSource[]", description: "{ id, name, kind, pages, chunks, tokens, status, progress?, failedStep?, error?, permanent? }. kind is pdf, page, doc, web or file; While a source works, status names its step (queued, then parse, chunk, embed, index) and progress runs 0 to 1 within it; it ends as indexed or failed. permanent turns Retry into Remove. Without any data the demo runs." },
         { name: "chunks", type: "KnowledgeChunk[]", description: "{ id, sourceId, index, location, text } for the built-in retriever when onSearch is not set. index is the chunk's position inside its source, which is how neighbours are found." },
         { name: "settings / defaultSettings / onSettingsChange", type: "SearchSettings", default: "dense-small model, 400-token chunks, 40 overlap, top 5, hybrid on, rerank off", description: "Any change reports back, the Rerank switch over the results included; overlap can never exceed half a chunk." },
         { name: "embeddingModels", type: "{ value, label }[]", default: "three generic sample models", description: "Choices for the model picker; the label up to its first comma is what the summary line shows." },
@@ -28,6 +28,7 @@ const meta: ItemMeta = {
         { name: "onReindex", type: "(settings) => void", description: "From the prompt that appears in settings once chunk size, overlap or the model changed. Questions are answered from the old index until every source has been rebuilt." },
         { name: "defaultView", type: '"sources" | "retrieval"', default: '"sources"', description: "The view shown first." },
         { name: "className", type: "string", description: "On the root section, up to 720px wide." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of sources, chunks, embeddingModels or suggestions is given. Pass one, and what is missing is left out." },
       ],
     },
   ],

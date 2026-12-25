@@ -23,6 +23,7 @@ const meta: ItemMeta = {
         { name: "length", type: "number", default: "3.2", description: "How many stage heights of scrolling the piece takes. Raise it for longer text so each word gets the same scroll." },
         { name: "onLockedChange", type: "(count: number) => void", description: "Gets the count of locked sentences each time it goes up or down." },
         { name: "manifestoSample", type: "readonly string[]", description: "The sample sentences, exported." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of sentences or signatory is given. Pass one, and what is missing is left out." },
       ],
     },
   ],

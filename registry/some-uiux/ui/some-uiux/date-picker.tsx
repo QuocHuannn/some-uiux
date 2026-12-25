@@ -10,7 +10,7 @@
  * - "inline": the panel itself, for a sidebar or a scheduling step.
  * Intl only, no date library. Reuses Calendar from Date Range Picker.
  */
-import { useId, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useMemo, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { SURFACE } from "./field-class";
 import { Popover } from "./popover";
@@ -23,6 +23,8 @@ export { dateOrder, parseTime, parseDateInput, withTime, formatDate, timeValue, 
 export type { DateQuickPick, DateSanity, DateSanityOptions } from "./date-picker-utils";
 
 /* The `sanity` readback and warnings: adapted from Tusharkhadde/Bollard-UI (MIT, © 2026 Tushar Khadde) registry/default/date-sanity-input/date-sanity-input.tsx @51b9077, rebuilt as an opt-in DatePicker prop. */
+
+const noopSubscribe = () => () => {};
 
 /** "tomorrow", "in 3 weeks", "2 years ago": the distance of a day from today in the locale's words. */
 function relativeDays(days: number, locale?: string): string {
@@ -244,7 +246,7 @@ export function DatePicker({
   today: todayProp,
   timeZone,
   weekStartsOn = 1,
-  locale,
+  locale: localeProp,
   placeholder,
   clearable = true,
   size = "md",
@@ -265,6 +267,10 @@ export function DatePicker({
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
   const hintId = useId();
+  // Without a locale the text follows the browser, which the server cannot know: the server and the hydrating render
+  // both use en-US, so the HTML matches, then the browser's locale applies.
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const locale = localeProp ?? (hydrated ? undefined : "en-US");
   // Unless it is given, today follows the clock, which the server cannot know: it is read after mount, and the default
   // quick picks wait for it (shown disabled until then).
   const today = useToday(todayProp, timeZone);

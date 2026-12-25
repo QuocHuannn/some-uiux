@@ -27,7 +27,7 @@ const meta: ItemMeta = {
         { name: "defaultTime", type: "Date", description: "A time picked from the start (a slot's start on `defaultDay`)." },
         { name: "defaultConfirm", type: "boolean", default: "false", description: "With `defaultTime`: open on the confirm summary, for a link that already holds the time." },
         { name: "min / max / isDateDisabled", type: "Date / Date / (d) => boolean", description: "The bookable range and closed days." },
-        { name: "timeZone", type: "string", default: "the viewer's", description: "IANA zone the times are shown in." },
+        { name: "timeZone", type: "string", default: "the viewer's", description: "IANA zone the times are shown in. Server HTML shows UTC until the browser reads the viewer's zone." },
         { name: "host / where", type: "{ name, timeZone? } / { label, detail? }", description: "Who the meeting is with and where it happens, for the summary." },
         { name: "onConfirm", type: "(booking) => void | Promise<void>", description: "Books the slot. The agenda opens once this resolves." },
         { name: "onRequestTime", type: "(day, { start, end }) => void | Promise<void>", description: "Asks the host for a time outside the free slots. Without it there is no Ask for a time." },

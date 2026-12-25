@@ -175,8 +175,14 @@ function Alternatives({ slot, current, x, y, labelledBy, onPick, onClose }: { sl
  * view warms the words it was least sure of.
  */
 export function TokenAlternatives({ slots: startSlots, compose, prompt, defaultHeat = false, onChoiceChange, className }: TokenAlternativesProps) {
-  const [fallback] = useState(startSlots);
+  const [fallback, setFallback] = useState(startSlots);
   const [choice, setChoice] = useState(() => defaultChoice(fallback));
+  // Other slots, or slots that come after mount: compared by content, and a pick that is still on offer stays.
+  if (fallback !== startSlots && JSON.stringify(fallback) !== JSON.stringify(startSlots)) {
+    const before = defaultChoice(fallback);
+    setFallback(startSlots);
+    setChoice({ ...defaultChoice(startSlots), ...Object.fromEntries(startSlots.flatMap((s) => (choice[s.id] !== before[s.id] && s.options.some((o) => o.text === choice[s.id]) ? [[s.id, choice[s.id]!]] : []))) });
+  }
   const answer = useAnswer(compose, choice, fallback);
   const { slots } = answer;
   // Words up to the last pick stay while the rest is written again.

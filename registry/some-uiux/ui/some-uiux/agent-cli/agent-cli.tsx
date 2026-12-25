@@ -221,7 +221,9 @@ export function AgentCli({
   const [picks, setPicks] = useState<Record<string, PermissionChoice>>({});
   const gate = useMemo(() => gateOf(steps, picks), [steps, picks]);
   const end = Math.min(endOf(steps), gate.stop ?? Infinity);
-  const [t, setT] = useControllable(time, () => (defaultTime === "end" ? endOf(steps) : defaultTime), onTimeChange);
+  // Never past the end of the script there is now: it can come after mount, or be a shorter one.
+  const [at, setT] = useControllable(time, () => (defaultTime === "end" ? Infinity : defaultTime), onTimeChange);
+  const t = Math.min(at, endOf(steps));
   const [playing, setPlaying] = useControllable(playingProp, () => false, onPlayingChange);
   const [speed, setSpeed] = useControllable(speedProp, () => defaultSpeed, onSpeedChange);
   const stillSession = useMemo(() => (still ? stillView(entries ?? [], session) : null), [still, entries, session]);
@@ -257,8 +259,9 @@ export function AgentCli({
   // Autoplay: at mount or once in view; reduced motion jumps to the end instead.
   const root = useRef<HTMLElement>(null);
   const started = useRef(false);
+  const playable = steps.length > 0;
   useEffect(() => {
-    if (!autoPlay || started.current || still) return;
+    if (!autoPlay || started.current || still || !playable) return;
     const go = () => {
       if (started.current) return;
       started.current = true;
@@ -269,7 +272,7 @@ export function AgentCli({
     const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && (go(), io.disconnect()), { threshold: 0.5 });
     if (root.current) io.observe(root.current);
     return () => io.disconnect();
-  }, [autoPlay, still]);
+  }, [autoPlay, still, playable]);
 
   // Mirror into a run: emit what is new, or reset and replay after a seek back.
   const sent = useRef<string[]>([]);

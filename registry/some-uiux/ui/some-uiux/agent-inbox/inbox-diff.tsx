@@ -259,7 +259,7 @@ export function InboxDiff({ path, before, after, patch, context = 3, className }
           ]}
         />
       </div>
-      <div className="overflow-x-auto font-mono text-[12.5px] leading-5">
+      <div dir="ltr" className="overflow-x-auto font-mono text-[12.5px] leading-5">
         <div className={view === "unified" ? "min-w-max" : "min-w-[36rem]"}>
           {hunks.map((h, i) => (
             <Fragment key={i}>

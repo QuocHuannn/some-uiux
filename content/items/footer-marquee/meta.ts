@@ -27,6 +27,7 @@ const meta: ItemMeta = {
         { name: "onNavigate", type: "(href, event) => void", description: "Called for every link; call event.preventDefault() to route it yourself." },
         { name: "onBackToTop", type: "() => void", description: "Your own handler for Top of page instead of the built-in glide up." },
         { name: "footerMarqueeColumns", type: "FooterLinkColumn[]", description: "The sample columns, exported to extend." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of wordmark, tagline, columns, socials, legal, copyright or clock is given. Pass one, and what is missing is left out." },
       ],
     },
   ],

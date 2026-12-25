@@ -238,17 +238,18 @@ export function TypewriterTerminal({ script, title = "Terminal", cwd = "~", prom
   useLayoutEffect(() => {
     const prev = compiledRef.current;
     if (prev !== compiled) {
-      timeRef.current = prev.total ? Math.min(compiled.total, (timeRef.current / prev.total) * compiled.total) : 0;
+      timeRef.current = prev.commands.length && prev.total ? Math.min(compiled.total, (timeRef.current / prev.total) * compiled.total) : 0;
       compiledRef.current = compiled;
       glide.current = null;
     }
     sync();
   }, [compiled, sync]);
 
-  // The clock.
+  // The clock. It waits for a script, which can come after mount.
+  const playable = script.length > 0;
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    if (!root || !playable) return;
     let raf = 0;
     let last = 0;
     let visible = false;
@@ -328,7 +329,7 @@ export function TypewriterTerminal({ script, title = "Terminal", cwd = "~", prom
       cancelAnimationFrame(raf);
       kick.current = () => {};
     };
-  }, [setPlay, sync]);
+  }, [setPlay, sync, playable]);
 
   // Keep the newest line in view.
   useLayoutEffect(() => {

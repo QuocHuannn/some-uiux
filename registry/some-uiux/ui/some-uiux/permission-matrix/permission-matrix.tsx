@@ -28,7 +28,7 @@ export interface PermissionMatrixProps {
   catalog: PermissionGroup[];
   value: PermissionId[];
   onValueChange?: (next: PermissionId[], change: PermissionChange) => void;
-  /** The saved set, for the row tints, the diff and dirty. Default: the first value. */
+  /** The saved set, for the row tints, the diff and dirty. Default: the first value that is not empty. Pass [] for a new role that your page can prefill. */
   baseline?: PermissionId[];
   onDirtyChange?: (dirty: boolean) => void;
   readOnly?: boolean;
@@ -118,7 +118,10 @@ export function PermissionMatrix({
   className,
 }: PermissionMatrixProps) {
   const uid = useId();
-  const [firstValue] = useState(value);
+  const [firstValue, setFirstValue] = useState(value);
+  const [touched, setTouched] = useState(false);
+  // A set that comes after mount is the saved one: only what changes after it counts as a change.
+  if (!touched && !firstValue.length && value.length) setFirstValue(value);
   const baseline = baselineProp ?? firstValue;
   const [searchOwn, setSearchOwn] = useState("");
   const search = searchProp ?? searchOwn;
@@ -126,7 +129,9 @@ export function PermissionMatrix({
     if (searchProp === undefined) setSearchOwn(q);
     onSearchChange?.(q);
   };
-  const [open, setOpen] = useState<Set<string>>(() => new Set(defaultOpenGroups ?? catalog.map((g) => g.id)));
+  // Null while every group is open: the catalog can come after mount.
+  const [openOwn, setOpen] = useState<Set<string> | null>(() => (defaultOpenGroups ? new Set(defaultOpenGroups) : null));
+  const open = useMemo(() => openOwn ?? new Set(catalog.map((g) => g.id)), [openOwn, catalog]);
   const [note, setNote] = useState<{ id: string; text: string; open: boolean } | null>(null);
   const [announce, setAnnounce] = useState("");
   const [pos, setPos] = useState({ r: 0, c: 1 });
@@ -184,6 +189,7 @@ export function PermissionMatrix({
       setAnnounce(`Not changed. ${permissionLabel(catalog, blocked)}: ${disabledReason(blocked)}`);
       return;
     }
+    setTouched(true);
     onValueChange?.(next, change);
     const labels = (ids: PermissionId[]) => listNames(ids.map((id) => permissionLabel(catalog, id)));
     const text = change.alsoGranted.length ? `Also granted ${labels(change.alsoGranted)}, which it needs.` : change.alsoRevoked.length ? `Also revoked ${labels(change.alsoRevoked)}, which ${change.alsoRevoked.length > 1 ? "need" : "needs"} it.` : "";

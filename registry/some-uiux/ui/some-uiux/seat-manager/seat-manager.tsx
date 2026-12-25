@@ -6,14 +6,14 @@
  * anything is charged. Pending invites can be sent again or withdrawn with an undo window, and a full workspace says
  * so with a one-press Add a seat.
  *
- * Footer phases: idle → confirm → saving → done | error. Requests take an AbortSignal and are aborted on unmount; the
- * undo timers and the demo script's timers are cleared too. With no handlers the card plays a short loop (add a seat,
+ * Footer phases: idle → confirm → saving → done | error. Requests take an AbortSignal and are aborted on unmount;
+ * the timers are cleared too, and an invite whose undo window is still open is withdrawn at once. With no handlers the card plays a short loop (add a seat,
  * pay, resend the invite, start over) while it is on screen in a visible tab; any press, key or focus inside the card
  * ends the loop for good, and the loop never announces anything.
  */
 
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, mergeRows, NONE, orSample } from "@/lib/some-uiux/utils";
 import { MotionStyle, Odometer, RowShell, SwapText, useMotionList } from "@/lib/some-uiux/motion";
 import { useInView, usePageVisible, useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { Avatar } from "../avatar";
@@ -52,14 +52,14 @@ export interface SeatManagerProps {
   /** Applies a change. Reject with an Error whose message is a full sentence; it is shown with Try again. */
   onUpdateSeats?: (quote: SeatQuote, signal: AbortSignal) => Promise<void>;
   onResendInvite?: (invite: SeatInvite, signal: AbortSignal) => Promise<void>;
-  /** Fires once Undo expires. A rejected promise restores the invite row. */
+  /** Fires once Undo expires, or when the card goes away before that. A rejected promise restores the invite row. */
   onRevokeInvite?: (invite: SeatInvite, signal: AbortSignal) => Promise<void>;
   /** Seconds Undo stays after withdrawing an invite. Default 4. */
   undoSeconds?: number;
   onQuoteChange?: (quote: SeatQuote) => void;
   onSeatsChange?: (seats: number, quote: SeatQuote) => void;
   onPhaseChange?: (phase: SeatPhase) => void;
-  /** The looping demo. Default: on when no handler is passed (never under reduced motion). */
+  /** The looping demo. Default: on for the sample when no handler is passed (never under reduced motion). */
   autoPlay?: boolean;
   className?: string;
 }
@@ -129,31 +129,45 @@ const localIsoDay = () => {
 };
 const noDay = () => null;
 
-export function SeatManager({
-  workspace = "Fernhill Labs",
-  plan = SAMPLE_PLAN,
-  purchased: initialPurchased = 8,
-  members = SAMPLE_MEMBERS,
-  memberCount,
-  invites: initialInvites = SAMPLE_INVITES,
-  period = SAMPLE_PERIOD,
-  today: todayProp,
-  card = { last4: "0019" },
-  receiptEmail = "billing@fernhill.example",
-  onUpdateSeats,
-  onResendInvite,
-  onRevokeInvite,
-  undoSeconds = 4,
-  onQuoteChange,
-  onSeatsChange,
-  onPhaseChange,
-  autoPlay,
-  className,
-}: SeatManagerProps) {
+const NO_PLAN: SeatPlan = { name: "", seatPrice: 0 };
+const NO_PERIOD: BillingPeriod = { start: "2026-01-01", end: "2026-02-01" };
+
+export function SeatManager(props: SeatManagerProps) {
+  // The sample workspace shows when no data is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { workspace: "Fernhill Labs", plan: SAMPLE_PLAN, purchased: 8, members: SAMPLE_MEMBERS, memberCount: undefined, invites: SAMPLE_INVITES, period: SAMPLE_PERIOD, card: { last4: "0019" }, receiptEmail: "billing@fernhill.example" });
+  return <Manager key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function Manager({ data, sample }: { data: SeatManagerProps; sample: boolean }) {
+  const {
+    workspace,
+    plan = NO_PLAN,
+    purchased: initialPurchased = 0,
+    members = NONE,
+    memberCount,
+    invites: initialInvites = NONE,
+    period = NO_PERIOD,
+    today: todayProp,
+    card,
+    receiptEmail,
+    onUpdateSeats,
+    onResendInvite,
+    onRevokeInvite,
+    undoSeconds = 4,
+    onQuoteChange,
+    onSeatsChange,
+    onPhaseChange,
+    autoPlay,
+    className,
+  } = data;
   const uid = useId();
   const currency = plan.currency ?? "USD";
   const limit = plan.seatLimit ?? 50;
   const people = memberCount ?? members.length;
+  // What cannot be known without a prop is not shown: seats without a count, prices without a plan and its dates.
+  const hasSeats = data.purchased !== undefined;
+  const counted = memberCount !== undefined || !!data.members;
+  const priced = !!data.plan && !!data.period;
 
   const [purchased, setPurchased] = useState(initialPurchased);
   const [target, setTarget] = useState(initialPurchased);
@@ -184,12 +198,26 @@ export function SeatManager({
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const repeat = useRef<{ t?: ReturnType<typeof setTimeout>; i?: ReturnType<typeof setInterval> }>({});
   const targetRef = useRef(target);
+  // A subscription or invites that come after mount, or change outside, replace the ones here.
+  const [given, setGiven] = useState({ purchased: initialPurchased, invites: initialInvites });
+  if (given.purchased !== initialPurchased || given.invites !== initialInvites) {
+    setGiven({ purchased: initialPurchased, invites: initialInvites });
+    if (given.purchased !== initialPurchased) {
+      setPurchased(initialPurchased);
+      if (target === purchased) setTarget(initialPurchased);
+    }
+    // An invite that is being sent or withdrawn here stays so, or its Undo would go away under a timer that still runs.
+    if (JSON.stringify(given.invites) !== JSON.stringify(initialInvites)) setInvites(mergeRows<InviteRow>(invites, given.invites, initialInvites, (mine, next) => ({ ...next, status: mine.status })));
+  }
+  useEffect(() => {
+    targetRef.current = target;
+  }, [target]);
 
   const inView = useInView(root, "0px");
   const visible = usePageVisible();
   const reduced = useReducedMotion();
   const simulated = !onUpdateSeats && !onResendInvite && !onRevokeInvite;
-  const loop = (autoPlay ?? simulated) && playing && !reduced;
+  const loop = (autoPlay ?? (sample && simulated)) && playing && !reduced;
 
   const liveInvites = invites.filter((i) => i.status !== "withdrawn");
   const held = people + liveInvites.length;
@@ -197,6 +225,7 @@ export function SeatManager({
   const quote = quoteSeats(purchased, target, plan, period, today);
   const open = Math.max(0, purchased - held);
   const renews = shortDate(quote.renewsOn);
+  const atRenewal = data.period ? `on ${renews}` : "at the next renewal";
   const per = plan.interval === "year" ? "yr" : "mo";
 
   // Callbacks fire from the effects below, so a parent that stores them never updates during this render.
@@ -228,13 +257,30 @@ export function SeatManager({
     el?.focus();
   });
 
+  /** Invites that will be withdrawn when their undo window closes. */
+  const waiting = useRef(new Map<string, InviteRow>());
+  const revoke = useRef(onRevokeInvite);
+  useEffect(() => {
+    revoke.current = onRevokeInvite;
+  });
   useEffect(() => {
     const all = controllers.current;
     const ts = timers.current;
+    const withdrawn = waiting.current;
     const rep = repeat.current;
     return () => {
       all.forEach((c) => c.abort());
       ts.forEach(clearTimeout);
+      // The person was told these are withdrawn; a card that goes away does not give the seats back.
+      withdrawn.forEach(async (invite) => {
+        try {
+          await revoke.current?.(invite, new AbortController().signal);
+          setInvites((now) => now.filter((i) => i.id !== invite.id));
+        } catch {
+          setInvites((now) => now.map((i) => (i.id === invite.id ? { ...i, status: undefined } : i)));
+        }
+      });
+      withdrawn.clear();
       clearTimeout(rep.t);
       clearInterval(rep.i);
     };
@@ -312,7 +358,7 @@ export function SeatManager({
     if (phase === "saving") return;
     const q = quoteSeats(purchased, targetRef.current, plan, period, today);
     setPhase("saving");
-    if (!auto) setSay(q.change > 0 ? `Paying ${money(q.chargeToday, currency)} for ${plural(q.change, "seat", "seats")}.` : `Removing ${plural(-q.change, "seat", "seats")}.`);
+    if (!auto) setSay(q.change > 0 ? `${priced ? `Paying ${money(q.chargeToday, currency)} for` : "Adding"} ${plural(q.change, "seat", "seats")}.` : `Removing ${plural(-q.change, "seat", "seats")}.`);
     const c = controller();
     try {
       if (onUpdateSeats) await onUpdateSeats(q, c.signal);
@@ -365,23 +411,21 @@ export function SeatManager({
     patchInvite(invite.id, { status: "withdrawn" });
     setSay(`Invite to ${invite.email} withdrawn. One seat is free. Undo is available for ${undoSeconds} seconds.`);
     pendingFocus.current = `undo-${invite.id}`;
+    waiting.current.set(invite.id, invite);
     timers.current.set(
       `undo-${invite.id}`,
       setTimeout(async () => {
         timers.current.delete(`undo-${invite.id}`);
+        waiting.current.delete(invite.id);
         const focusWasHere = actionBtns.current.get(`undo-${invite.id}`) === document.activeElement;
-        const c = controller();
         try {
-          if (onRevokeInvite) await onRevokeInvite(invite, c.signal);
-          if (c.signal.aborted) return;
+          // Not among the controllers that leaving aborts: the person was told it is withdrawn.
+          if (onRevokeInvite) await onRevokeInvite(invite, new AbortController().signal);
           patchInvite(invite.id, null);
           if (focusWasHere) pendingFocus.current = "invites";
         } catch (e) {
-          if (c.signal.aborted) return;
           patchInvite(invite.id, { status: undefined });
           setSay(e instanceof Error && e.message ? e.message : `The invite to ${invite.email} could not be withdrawn, so it is back.`);
-        } finally {
-          controllers.current.delete(c);
         }
       }, undoSeconds * 1000),
     );
@@ -390,6 +434,7 @@ export function SeatManager({
   const undo = (invite: InviteRow) => {
     clearTimeout(timers.current.get(`undo-${invite.id}`));
     timers.current.delete(`undo-${invite.id}`);
+    waiting.current.delete(invite.id);
     // The seat it held comes back; if the stepper went below what is now held, it follows.
     const needed = people + liveInvites.length + 1;
     if (targetRef.current < needed) {
@@ -461,13 +506,13 @@ export function SeatManager({
     hint === "min"
       ? { tone: "warn", text: `${plural(people, "person", "people")} and ${plural(liveInvites.length, "invite", "invites")} hold ${held} seats. Withdraw an invite to go lower.` }
       : hint === "max"
-        ? { tone: "warn", text: `The ${plan.name} plan stops at ${limit} seats.` }
+        ? { tone: "warn", text: `${plan.name ? `The ${plan.name} plan` : "This plan"} stops at ${limit} seats.` }
         : hint === "same"
           ? { tone: "warn", text: "Change the seat count first, then review it." }
           : target > purchased
             ? { tone: "ok", text: `${plural(target - purchased, "seat", "seats")} to add, ready as soon as they are paid.` }
             : target < purchased
-              ? { tone: "ok", text: `${plural(purchased - target, "seat", "seats")} come off the invoice on ${renews}.` }
+              ? { tone: "ok", text: `${plural(purchased - target, "seat", "seats")} come off the invoice ${atRenewal}.` }
               : open > 0
                 ? { tone: "ok", text: `${plural(open, "seat is", "seats are")} free for new invites.` }
                 : {
@@ -509,17 +554,17 @@ export function SeatManager({
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h2 id={`${uid}-title`} className="text-[15px] font-semibold">
-                Paid seats
+                {hasSeats ? "Paid seats" : "Seats"}
               </h2>
-              <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11.5px] font-medium text-muted-foreground">{plan.name}</span>
+              {plan.name && <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11.5px] font-medium text-muted-foreground">{plan.name}</span>}
             </div>
-            <p className="mt-0.5 text-[12.5px] text-muted-foreground">
-              {workspace}, billed {plan.interval === "year" ? "yearly" : "monthly"} at {money(plan.seatPrice, currency)} for each seat
-            </p>
+            {(workspace || data.plan) && <p className="mt-0.5 text-[12.5px] text-muted-foreground">
+              {[workspace, data.plan && `billed ${plan.interval === "year" ? "yearly" : "monthly"} at ${money(plan.seatPrice, currency)} for each seat`].filter(Boolean).join(", ").replace(/^billed/, "Billed")}
+            </p>}
           </div>
         </div>
 
-        <div className="mt-4 flex items-center justify-between gap-3">
+        {counted && <div className="mt-4 flex items-center justify-between gap-3">
           <div className="flex items-center">
             <div className="flex -space-x-1">
               {shownAvatars.map((m) => (
@@ -534,20 +579,26 @@ export function SeatManager({
             ) : null}
           </div>
           <p className="text-[13px] text-muted-foreground">
-            <span className="font-semibold text-foreground tabular-nums">{Math.min(held, purchased)}</span>
-            <span className="tabular-nums"> / {purchased}</span> taken
+            {hasSeats ? (
+              <>
+                <span className="font-semibold text-foreground tabular-nums">{Math.min(held, purchased)}</span>
+                <span className="tabular-nums"> / {purchased}</span> taken
+              </>
+            ) : (
+              plural(people, "person", "people")
+            )}
           </p>
-        </div>
+        </div>}
 
-        <div role="img" aria-label={meterLabel} className="mt-2.5 flex h-5 gap-1">
+        {hasSeats && counted && <div role="img" aria-label={meterLabel} className="mt-2.5 flex h-5 gap-1">
           {grouped
             ? (Object.keys(counts) as Kind[])
                 .filter((k) => counts[k] > 0)
                 .map((k) => <span key={k} className={cn("h-full rounded-[4px] transition-[flex-grow] duration-(--su-dur-slow) ease-(--su-ease-out) motion-reduce:transition-none", KIND_CELL[k], "animate-none")} style={{ flexGrow: counts[k] }} />)
             : cells.map((k, i) => <span key={`${i}-${k === "adding" ? "a" : "s"}`} className={cn("h-full min-w-0 flex-1 rounded-[4px] transition-colors duration-(--su-dur) ease-(--su-ease-out)", KIND_CELL[k])} />)}
-        </div>
+        </div>}
 
-        <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-muted-foreground" aria-hidden>
+        {hasSeats && counted && <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-muted-foreground" aria-hidden>
           {(
             [
               ["member", plural(people, "person", "people")],
@@ -562,9 +613,9 @@ export function SeatManager({
               <span className="tabular-nums">{text}</span>
             </li>
           ))}
-        </ul>
+        </ul>}
 
-        <div className="mt-3 flex min-h-7 items-center gap-2 text-[12.5px]">
+        {hasSeats && counted && <div className="mt-3 flex min-h-7 items-center gap-2 text-[12.5px]">
           <span className={cn("flex-none", notice.tone === "ok" ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400")}>
             {notice.tone === "ok" ? <CheckCircle /> : <Alert />}
           </span>
@@ -572,10 +623,10 @@ export function SeatManager({
             <SwapText value={notice.text}>{notice.text}</SwapText>
           </p>
           {notice.action}
-        </div>
+        </div>}
       </div>
 
-      <div className="border-t border-border px-4 py-4 @[460px]:px-5">
+      {hasSeats && <div className="border-t border-border px-4 py-4 @[460px]:px-5">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p id={`${uid}-seats-label`} className="text-[13.5px] font-medium">
@@ -635,7 +686,7 @@ export function SeatManager({
           </div>
         </div>
 
-        <dl className="mt-4 grid gap-2 text-[13px]">
+        {priced && <dl className="mt-4 grid gap-2 text-[13px]">
           <div className="flex items-baseline justify-between gap-3">
             <dt className="flex min-w-0 items-baseline gap-2">
               <span>Charged today</span>
@@ -657,10 +708,10 @@ export function SeatManager({
               <span className="text-muted-foreground">/{per}</span>
             </dd>
           </div>
-        </dl>
-      </div>
+        </dl>}
+      </div>}
 
-      <div className="border-t border-border px-2 pb-2 pt-4 @[460px]:px-3">
+      {data.invites && <div className="border-t border-border px-2 pb-2 pt-4 @[460px]:px-3">
         <h3 ref={invitesHeading} tabIndex={-1} className="flex items-baseline gap-2 px-2 text-[13.5px] font-medium outline-none @[460px]:px-2">
           Waiting to join
           <span className="text-[12px] font-normal text-muted-foreground tabular-nums">{liveInvites.length}</span>
@@ -738,15 +789,17 @@ export function SeatManager({
             );
           })}
         </ul>
-      </div>
+      </div>}
 
-      <footer className="flex min-h-[60px] items-center gap-3 border-t border-border px-4 py-3 @[460px]:px-5">
+      {(hasSeats || card) && <footer className="flex min-h-[60px] items-center gap-3 border-t border-border px-4 py-3 @[460px]:px-5">
         <div className="min-w-0 flex-1 text-[12.5px]">
           {phase === "saving" ? (
             <ShimmerText text="Updating seats" className="text-[12.5px]" />
           ) : phase === "confirm" ? (
             <p className="text-foreground">
-              {quote.change > 0 ? (
+              {!priced ? (
+                quote.change > 0 ? `Pay for ${plural(quote.to, "seat", "seats")} from today.` : `Go down to ${plural(quote.to, "seat", "seats")} ${atRenewal}.`
+              ) : quote.change > 0 ? (
                 <>
                   Pay <span className="font-semibold tabular-nums">{money(quote.chargeToday, currency)}</span> today, then <span className="tabular-nums">{money(quote.nextInvoice, currency)}</span>/{per} from {renews}.
                 </>
@@ -760,7 +813,7 @@ export function SeatManager({
             <p className="flex items-center gap-1.5 text-muted-foreground">
               <CheckCircle className="size-4 flex-none text-emerald-700 dark:text-emerald-400" />
               <span className="min-w-0 truncate">
-                {plural(purchased, "seat", "seats")} from now on. Receipt to {receiptEmail}.
+                {plural(purchased, "seat", "seats")} from now on.{receiptEmail && ` Receipt to ${receiptEmail}.`}
               </span>
             </p>
           ) : phase === "error" ? (
@@ -791,9 +844,9 @@ export function SeatManager({
               if (phase === "error" || e.timeStamp - confirmAt.current >= SWAP_GUARD_MS) void pay();
             }}
           >
-            {phase === "error" ? "Try again" : quote.change > 0 ? `Pay ${money(quote.chargeToday, currency)}` : "Confirm"}
+            {phase === "error" ? "Try again" : quote.change > 0 && priced ? `Pay ${money(quote.chargeToday, currency)}` : "Confirm"}
           </Button>
-        ) : (
+        ) : hasSeats && (
           <Button
             ref={updateBtn}
             type="button"
@@ -808,7 +861,7 @@ export function SeatManager({
             Review change
           </Button>
         )}
-      </footer>
+      </footer>}
 
       <p className="sr-only" aria-live="polite">
         {say}

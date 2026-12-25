@@ -66,7 +66,8 @@ function summary<T>(col: FilterColumn<T>, f: FilterState[string], options: Filte
     case "range":
       return f.min !== undefined && f.max !== undefined ? `${fmt(f.min)} to ${fmt(f.max)}` : f.min !== undefined ? `from ${fmt(f.min)}` : `up to ${fmt(f.max!)}`;
     case "date":
-      return f.from ? formatRange({ from: f.from, to: f.to }) : f.to ? `until ${formatRange({ from: f.to })}` : "";
+      // "en-US" like the words around it, so the server and the browser write the same chip.
+      return f.from ? formatRange({ from: f.from, to: f.to }, "en-US") : f.to ? `until ${formatRange({ from: f.to }, "en-US")}` : "";
   }
 }
 

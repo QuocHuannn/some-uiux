@@ -29,9 +29,9 @@ export default function AgentLoopEdgeCases() {
     <>
       {kind === "stopped" && <AgentLoop key="stopped" className="mx-auto" iterations={STOPPED} task="The checkout spec fails about one run in three. Make it reliable." model={null} />}
       {kind === "long" && (
-        <AgentLoop key="long" className="mx-auto" iterations={LONG} task="A long task caption that wraps onto a second line on narrow cards, to check the spacing holds." labels={{ gather: "Gather all of the context", act: "Take every action" }} />
+        <AgentLoop key="long" className="mx-auto" iterations={LONG} task="A long task caption that wraps onto a second line on narrow cards, to check the spacing holds." labels={{ gather: "Gather all of the context", act: "Take every action" }} model={{ name: "Lumen 4 Pro" }} />
       )}
-      {kind === "empty" && <AgentLoop key="empty" className="mx-auto" iterations={[]} task="Nothing has run yet." />}
+      {kind === "empty" && <AgentLoop key="empty" className="mx-auto" iterations={[]} task="Nothing has run yet." model={{ name: "Lumen 4 Pro" }} />}
       {kind === "bare" && <AgentLoop key="bare" className="mx-auto" controls={false} loop />}
       <ExamplePanel>
         <PanelControls>

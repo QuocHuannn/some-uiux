@@ -197,7 +197,9 @@ export function WebPreview({
   if (seenUrl !== url) {
     setSeenUrl(url);
     if (!editing) setDraft(url);
-    if (history.stack[history.at] !== url) setHistory({ stack: [...history.stack.slice(0, history.at + 1), url], at: history.at + 1 });
+    // An empty first entry was no page: the first real one takes its place, so Back does not lead to a blank.
+    const kept = history.stack.slice(0, history.at + 1).filter(Boolean);
+    if (history.stack[history.at] !== url) setHistory({ stack: [...kept, url], at: kept.length });
   }
   // Every new page starts loading until the frame says it is done.
   const frameKey = `${src ?? url}|${srcDoc ?? ""}|${reloads}`;

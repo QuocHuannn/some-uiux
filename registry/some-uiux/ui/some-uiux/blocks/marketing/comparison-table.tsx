@@ -196,8 +196,10 @@ export function ComparisonTable({
   const own = columns.find((c) => c.highlight) ?? columns[0]!;
   const others = columns.filter((c) => c !== own);
   const [onlyDiff, setOnlyDiff] = useControllable(differencesProp, defaultDifferencesOnly, onDifferencesOnlyChange);
-  const [compareWith, setCompareWith] = useControllable(compareProp, others[0]?.id ?? own.id, onCompareWithChange);
-  const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set(sections.filter((s) => s.defaultOpen === false).map((s) => s.id)));
+  const [pickedWith, setCompareWith] = useControllable<string | undefined>(compareProp, undefined, (id) => id !== undefined && onCompareWithChange?.(id));
+  const compareWith = pickedWith ?? others[0]?.id ?? own.id;
+  // Sections whose fold was turned here; the others follow `defaultOpen`, also when they come after mount.
+  const [turned, setTurned] = useState<ReadonlySet<string>>(() => new Set());
   const [ctaDone, setCtaDone] = useState(false);
   const [status, setStatus] = useState("");
 
@@ -254,7 +256,7 @@ export function ComparisonTable({
     setStatus(on ? `Showing ${n} of ${total} rows that differ` : `Showing all ${total} rows`);
   };
   const toggleSection = (id: string) =>
-    setFolded((prev) => {
+    setTurned((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
@@ -342,7 +344,7 @@ export function ComparisonTable({
           </thead>
           {sections.map((s) => {
             const rows = onlyDiff ? s.rows.filter(differs) : s.rows;
-            const isFolded = collapsible && folded.has(s.id);
+            const isFolded = collapsible && (s.defaultOpen === false) !== turned.has(s.id);
             return (
               <tbody key={s.id} role="rowgroup" className="contents">
                 <SectionRow section={s} count={rows.length} visible={visible} own={own} narrow={narrow && visible.length === 2} open={rows.length > 0} folded={isFolded} collapsible={collapsible} onToggle={() => toggleSection(s.id)} />

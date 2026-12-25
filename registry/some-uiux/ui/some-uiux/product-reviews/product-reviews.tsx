@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, dateText, focusRing } from "@/lib/some-uiux/utils";
 import { Alert } from "../alert";
 import { Avatar } from "../avatar";
 import { Badge } from "../badge";
@@ -126,7 +126,7 @@ interface Shot extends LightboxImage {
 }
 const shotsOf = (r: Review): Shot[] => (r.photos ?? []).map((p, i) => ({ id: `${r.id}-${i}`, review: r.id, src: p.src, alt: p.alt, width: p.width, height: p.height, description: r.author }));
 
-const dateText = (date: string, locale: string) => new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(date));
+const dayText = (date: string, locale: string) => dateText(new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }), new Date(date));
 
 /** What the button of one review shows, once it has been pressed. */
 interface Vote {
@@ -181,7 +181,7 @@ function ReviewCard({ review, pending, t, locale, onPhoto, vote, onVote }: { rev
             )}
           </div>
           <p className="mt-0.5 text-[12.5px] text-muted-foreground">
-            <time dateTime={review.date}>{dateText(review.date, locale)}</time>
+            <time dateTime={review.date}>{dayText(review.date, locale)}</time>
             {review.variant && ` · ${review.variant}`}
           </p>
         </div>
@@ -211,7 +211,7 @@ function ReviewCard({ review, pending, t, locale, onPhoto, vote, onVote }: { rev
           <div className="mt-4 border-s-2 border-border ps-4">
             <p className="text-[13px] font-medium">
               {review.reply.from}
-              {review.reply.date && <span className="font-normal text-muted-foreground"> · {dateText(review.reply.date, locale)}</span>}
+              {review.reply.date && <span className="font-normal text-muted-foreground"> · {dayText(review.reply.date, locale)}</span>}
             </p>
             <p className="mt-1 max-w-[64ch] text-[13.5px] leading-relaxed text-muted-foreground">{review.reply.body}</p>
           </div>

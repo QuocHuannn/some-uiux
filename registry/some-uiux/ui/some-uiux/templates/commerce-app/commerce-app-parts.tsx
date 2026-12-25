@@ -6,7 +6,7 @@
  */
 import type { ReactNode } from "react";
 import { Badge, type BadgeTone } from "@/components/ui/some-uiux/badge";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, dateText, focusRing } from "@/lib/some-uiux/utils";
 import type { Order, Payment, Product, ProductStatus, Segment, Stage } from "./commerce-app-data";
 
 export const glyph = (d: string, className?: string) => (
@@ -53,7 +53,7 @@ export const money = (cents: number) => USD.format(cents / 100);
 /** Cents as whole dollars: $3,434. */
 export const money0 = (cents: number) => USD0.format(cents / 100);
 export const shortDate = (t: number | string) => SHORT.format(typeof t === "string" ? Date.parse(t) : t);
-export const stamp = (t: number | string) => STAMP.format(typeof t === "string" ? Date.parse(t) : t);
+export const stamp = (t: number | string) => dateText(STAMP, typeof t === "string" ? Date.parse(t) : t);
 export const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
 export const reducedMotion = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

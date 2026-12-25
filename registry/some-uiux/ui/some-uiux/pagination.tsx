@@ -142,7 +142,7 @@ export function Pagination({
   const summary =
     showSummary && total !== undefined ? (
       <p className="text-[13px] tabular-nums text-muted-foreground" aria-live="polite">
-        {total === 0 ? `No ${noun}` : `${from === to ? to : `${from}–${to}`} of ${total.toLocaleString()} ${noun}`}
+        {total === 0 ? `No ${noun}` : `${from === to ? to : `${from}–${to}`} of ${total.toLocaleString("en-US")} ${noun}`}
       </p>
     ) : null;
 

@@ -19,7 +19,7 @@ import { Spinner } from "@/components/ui/some-uiux/spinner";
 import { Switch } from "@/components/ui/some-uiux/switch";
 import { useInView, usePageVisible, useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { Fold, MotionStyle, SwapText, TickNumber, prefersReducedMotion, useFlip } from "@/lib/some-uiux/motion";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import {
   ADDABLE,
   DEFAULT_SETTINGS,
@@ -47,7 +47,7 @@ export type { IngestStep, KnowledgeChunk, KnowledgeSource, SearchSettings, Retri
 
 export interface KnowledgeBaseProps {
   title?: string;
-  /** Sources from your ingestion job; without them the card runs its demo. */
+  /** Sources from your ingestion job; without any data the card runs its demo. */
   sources?: KnowledgeSource[];
   /** The corpus for the local word-matching retriever, used only without onSearch. */
   chunks?: KnowledgeChunk[];
@@ -92,23 +92,31 @@ function highlight(text: string, q: string[]): ReactNode[] {
   });
 }
 
-export function KnowledgeBase({
-  title = "Library help desk",
-  sources: sourcesProp,
-  chunks: chunksProp,
-  settings: settingsProp,
-  defaultSettings,
-  onSettingsChange,
-  embeddingModels = sampleEmbeddingModels,
-  suggestions: suggestionsProp,
-  onSearch,
-  onAddSource,
-  onRetrySource,
-  onRemoveSource,
-  onReindex,
-  defaultView = "sources",
-  className,
-}: KnowledgeBaseProps) {
+export function KnowledgeBase(props: KnowledgeBaseProps) {
+  // The demo library runs when no data is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { sources: undefined, chunks: undefined, embeddingModels: sampleEmbeddingModels, suggestions: undefined });
+  return <KnowledgeBaseView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function KnowledgeBaseView({ data, sample }: { data: KnowledgeBaseProps; sample: boolean }) {
+  const demo = sample;
+  const {
+    title = demo ? "Library help desk" : "Knowledge base",
+    sources: sourcesProp,
+    chunks: chunksProp,
+    settings: settingsProp,
+    defaultSettings,
+    onSettingsChange,
+    embeddingModels = NONE,
+    suggestions: suggestionsProp,
+    onSearch,
+    onAddSource,
+    onRetrySource,
+    onRemoveSource,
+    onReindex,
+    defaultView = "sources",
+    className,
+  } = data;
   const id = useId();
   const root = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -118,16 +126,18 @@ export function KnowledgeBase({
   const reduced = useReducedMotion();
   const inView = useInView(root, "0px");
   const visible = usePageVisible();
-  const demo = sourcesProp === undefined;
 
   const [own, setOwn] = useState<KnowledgeSource[]>(sampleSources);
-  const sources = sourcesProp ?? own;
+  const sources = demo ? own : sourcesProp ?? NONE;
   const [corpus, setCorpus] = useState<KnowledgeChunk[]>(sampleChunks);
-  const chunks = chunksProp ?? corpus;
+  const chunks = demo ? corpus : chunksProp ?? NONE;
   const [ownSettings, setOwnSettings] = useState<SearchSettings>({ ...DEFAULT_SETTINGS, ...defaultSettings });
   const settings = settingsProp ?? ownSettings;
   const [indexedWith, setIndexedWith] = useState({ chunkSize: settings.chunkSize, overlap: settings.overlap, embeddingModel: settings.embeddingModel });
-  const [view, setView] = useState(defaultView);
+  const [tab, setView] = useState(defaultView);
+  const view = demo || chunksProp || onSearch ? tab : "sources";
+  // Search reads your chunks, or asks onSearch.
+  const canSearch = demo || !!chunksProp || !!onSearch;
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [asked, setAsked] = useState("");
@@ -270,8 +280,8 @@ export function KnowledgeBase({
   };
 
   /* ── Retrieval ── */
-  const indexedIds = useMemo(() => new Set(sources.filter((s) => s.status === "indexed").map((s) => s.id)), [sources]);
-  const suggestions = suggestionsProp ?? sampleSuggestions.filter((sg) => indexedIds.has(sg.sourceId)).map((sg) => sg.question);
+  const indexedIds = useMemo(() => new Set(sourcesProp || demo ? sources.filter((s) => s.status === "indexed").map((s) => s.id) : chunks.map((c) => c.sourceId)), [sources, sourcesProp, demo, chunks]);
+  const suggestions = suggestionsProp ?? (demo ? sampleSuggestions : NONE as typeof sampleSuggestions).filter((sg) => indexedIds.has(sg.sourceId)).map((sg) => sg.question);
   const runId = useRef(0);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(searchTimer.current), []);
@@ -354,7 +364,9 @@ export function KnowledgeBase({
   const sourceOf = (sid: string) => sources.find((s) => s.id === sid);
   const indexing = sources.filter((s) => s.status !== "indexed" && s.status !== "failed").length;
   const failed = sources.filter((s) => s.status === "failed").length;
-  const totalChunks = sources.reduce((n, s) => n + s.chunks, 0);
+  const totalChunks = demo || sourcesProp ? sources.reduce((n, s) => n + s.chunks, 0) : chunks.length;
+  // The default setting names a sample model: beside your own data only a model you chose is named.
+  const knownModel = embeddingModels.length > 0 || !!settingsProp || !!defaultSettings?.embeddingModel;
   const modelLabel = (embeddingModels.find((m) => m.value === settings.embeddingModel)?.label ?? settings.embeddingModel).split(",")[0];
 
   const onDrop = (e: DragEvent) => {
@@ -374,7 +386,7 @@ export function KnowledgeBase({
             {title}
           </h3>
           <p className="text-[12.5px] leading-5 text-muted-foreground tabular-nums">
-            {modelLabel}, {plural(totalChunks, "chunk")} across {plural(sources.length, "source")}
+            {knownModel && `${modelLabel}, `}{plural(totalChunks, "chunk")}{(demo || sourcesProp) && ` across ${plural(sources.length, "source")}`}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -398,10 +410,10 @@ export function KnowledgeBase({
                 <Switch label="Hybrid search (keywords and vectors)" checked={settings.hybrid} onCheckedChange={(v) => updateSettings({ hybrid: v })} />
                 <Switch label="Rerank results" checked={settings.rerank} onCheckedChange={toggleRerank} />
               </div>
-              <label className="flex flex-col gap-1.5 text-[12.5px] font-medium">
+              {embeddingModels.length > 0 && <label className="flex flex-col gap-1.5 text-[12.5px] font-medium">
                 Embedding model
                 <Select size="sm" options={embeddingModels} value={settings.embeddingModel} onChange={(e) => updateSettings({ embeddingModel: e.target.value })} />
-              </label>
+              </label>}
               {dirty && (
                 <div className="flex items-center justify-between gap-3 rounded-[10px] bg-muted/60 px-3 py-2">
                   <p className="text-[12px] leading-4 text-muted-foreground">Chunking or the model changed. Search keeps the old index until you re-index.</p>
@@ -436,7 +448,7 @@ export function KnowledgeBase({
           options={[
             { value: "sources", id: `${id}-tab-sources`, controls: `${id}-panel-sources`, label: <span className="whitespace-nowrap">Sources <span className="tabular-nums text-muted-foreground">{sources.length}</span></span> },
             { value: "retrieval", id: `${id}-tab-retrieval`, controls: `${id}-panel-retrieval`, label: <span className="whitespace-nowrap">Try a question</span> },
-          ]}
+          ].slice(0, canSearch ? 2 : 1)}
         />
         <span className="flex shrink-0 items-center gap-3 text-[12.5px] leading-5 @max-[439px]:hidden">
           {indexing > 0 && (
@@ -451,7 +463,7 @@ export function KnowledgeBase({
               {failed} failed
             </span>
           )}
-          {!indexing && !failed && (
+          {!indexing && !failed && sources.length > 0 && (
             <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
               <Check aria-hidden="true" className="size-3.5" />
               All indexed

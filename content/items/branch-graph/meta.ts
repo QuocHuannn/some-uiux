@@ -73,7 +73,7 @@ const meta: ItemMeta = {
           name: "now",
           type: "() => number",
           default: "Date.now",
-          description: "Clock for relative times."
+          description: "Clock for relative times. The default is read after mount; server HTML shows the day until then."
         }
       ]
     }

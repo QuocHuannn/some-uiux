@@ -78,7 +78,12 @@ const LEAN = 4;
 const shapesOf = (s: OnboardingIllustrationStep) => sceneSlots(typeof s.scene === "string" ? ONBOARDING_SCENES[s.scene].shapes : s.scene);
 const markOf = (s: OnboardingIllustrationStep) => s.mark ?? (typeof s.scene === "string" ? ONBOARDING_SCENES[s.scene].mark : undefined);
 
-export function OnboardingIllustration({
+export function OnboardingIllustration(props: OnboardingIllustrationProps) {
+  // Data that comes after the sample starts afresh.
+  return <OnboardingIllustrationView key={props.steps ? "data" : "sample"} {...props} />;
+}
+
+function OnboardingIllustrationView({
   steps = ONBOARDING_SAMPLE_STEPS,
   step: stepProp,
   defaultStep = 0,

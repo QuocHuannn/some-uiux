@@ -52,7 +52,7 @@ const meta: ItemMeta = {
         {
           name: "history",
           type: "{ at, score }[]",
-          description: "Scores over time, oldest first. Two or more points draw the sparkline and set the trend."
+          description: "Scores over time, oldest first. Two or more points draw the sparkline and set the trend. at is a moment, written as the reader's day (in UTC in server HTML); a day alone, \"2026-11-06\", is that day for everyone."
         },
         {
           name: "previousScore",

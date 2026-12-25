@@ -1,3 +1,5 @@
+import { dateText } from "@/lib/some-uiux/utils";
+
 export type LedgerKind = "topup" | "auto" | "usage" | "grant" | "expiry" | "refund";
 
 export interface LedgerEntry {
@@ -82,6 +84,6 @@ export function creditsFor(cents: number, packs: CreditPack[]) {
 /** Grants still holding credits, soonest expiry first: the order they are spent in. */
 export const liveGrants = (grants: CreditGrant[], today: string) => grants.filter((g) => g.remaining > 0 && daysUntil(g.expiresAt, today) > 0).sort((a, b) => Date.parse(a.expiresAt) - Date.parse(b.expiresAt));
 
-export const shortDay = (iso: string, locale = "en-US") => new Date(iso).toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+export const shortDay = (iso: string, locale = "en-US") => dateText(new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }), new Date(iso));
 
-export const stamp = (iso: string, locale = "en-US") => new Date(iso).toLocaleString(locale, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" });
+export const stamp = (iso: string, locale = "en-US") => dateText(new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" }), new Date(iso));

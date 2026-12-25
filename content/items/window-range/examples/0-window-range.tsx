@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Odometer } from "@/lib/some-uiux/motion";
+import { dateText } from "@/lib/some-uiux/utils";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { WindowRange, type WindowRangeValue } from "@/components/ui/some-uiux/window-range/window-range";
 import { ExamplePanel, PanelControls, PanelRow } from "@/components/docs/example-kit";
@@ -18,7 +19,7 @@ const weeks = (span: number) => {
   const d = n % 7;
   return [w && `${w} wk`, d && `${d} d`].filter(Boolean).join(" ");
 };
-const day = (i: number) => dayFormat.format(FIRST_DAY + i * DAY);
+const day = (i: number) => dateText(dayFormat, FIRST_DAY + i * DAY);
 const SPANS = { week: 7, month: 28, quarter: 91 } as const;
 
 export default function WindowRangeExample() {

@@ -1,5 +1,6 @@
 /** @registry part-of="gantt-timeline" */
 import type { ReactNode } from "react";
+import { dateText } from "@/lib/some-uiux/utils";
 
 /** Who owns an item: a person (photo or initials) or an agent (its model icon). */
 export interface GanttOwner {
@@ -219,7 +220,7 @@ export function lateDays(item: GanttItem, today: string): number {
 
 /** "Jan 4" */
 export function formatDay(iso: string, locale = "en-US"): string {
-  return new Date(toDay(iso) * DAY).toLocaleDateString(locale, { month: "short", day: "numeric", timeZone: "UTC" });
+  return dateText(new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" }), new Date(toDay(iso) * DAY));
 }
 
 /** "Jan 12 to Jan 19" (one day: "Jan 12"). */

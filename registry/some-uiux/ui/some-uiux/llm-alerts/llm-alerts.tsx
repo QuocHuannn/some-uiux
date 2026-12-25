@@ -16,7 +16,7 @@ import { Dialog } from "@/components/ui/some-uiux/dialog";
 import { Empty } from "@/components/ui/some-uiux/empty";
 import { Menu } from "@/components/ui/some-uiux/menu";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, dateText, focusRing } from "@/lib/some-uiux/utils";
 import { AlertDialog, EMPTY_ALERT } from "./llm-alerts-dialog";
 import { METRICS, breaches, conditionText, duration, valueText, type AlertChannel, type AlertDraft, type AlertRule, type AlertState } from "./llm-alerts-utils";
 
@@ -180,7 +180,7 @@ export function LlmAlerts({
             {rule.minRequests ? `, at least ${rule.minRequests} requests` : ""}
             {rule.filter ? ` · ${rule.filter}` : ""}
           </p>
-          {rule.state === "muted" && <p className="mt-0.5 text-[12.5px] text-muted-foreground">{rule.mutedUntil ? `Muted until ${clock.format(Date.parse(rule.mutedUntil))}` : "Muted until it resolves"}</p>}
+          {rule.state === "muted" && <p className="mt-0.5 text-[12.5px] text-muted-foreground">{rule.mutedUntil ? `Muted until ${dateText(clock, Date.parse(rule.mutedUntil))}` : "Muted until it resolves"}</p>}
         </div>
         <div className="flex items-center gap-1.5">
           {rule.state === "firing" && (
@@ -276,7 +276,7 @@ export function LlmAlerts({
                   <li key={h.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-x-2.5 border-b py-1.5 text-[12.5px] last:border-b-0">
                     <span aria-hidden="true" className={cn("size-1.5 translate-y-[-1px] rounded-full", h.resolvedAt ? "bg-muted-foreground/50" : "bg-red-500")} />
                     <span className="min-w-0 truncate tabular-nums">
-                      {clock.format(Date.parse(h.firedAt))}
+                      {dateText(clock, Date.parse(h.firedAt))}
                       <span className="text-muted-foreground"> · {h.resolvedAt ? `cleared after ${duration(Date.parse(h.resolvedAt) - Date.parse(h.firedAt))}` : `firing for ${duration(now - Date.parse(h.firedAt))}`}</span>
                     </span>
                     <span className="text-muted-foreground tabular-nums">peak {valueText(rule.metric, h.peak)}</span>

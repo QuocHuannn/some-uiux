@@ -88,11 +88,14 @@ export function RevisionHistory({
   const sorted = useMemo(() => byNewest(revisions), [revisions]);
   const newest = sorted[0]?.id;
   const live = currentId ?? newest;
-  const [selectedId, setSelected] = useControlled<string | undefined>(selectedProp, defaultSelectedId ?? newest, onSelectedChange as ((v: string | undefined) => void) | undefined);
+  const [selectedId, setSelected] = useControlled<string | undefined>(selectedProp, defaultSelectedId, onSelectedChange as ((v: string | undefined) => void) | undefined);
+  // The newest version there was at first stays open: an autosave must not change the text under the reader.
+  const [firstId, setFirstId] = useState(newest);
+  if (!firstId && newest) setFirstId(newest);
   const [base, setBase] = useControlled<RevisionBase>(baseProp, defaultBase, onBaseChange);
   const [showAutosaves, setShow] = useControlled<boolean>(showProp, defaultShowAutosaves, onShowAutosavesChange);
 
-  const selected = sorted.find((r) => r.id === selectedId) ?? sorted[0];
+  const selected = sorted.find((r) => r.id === (selectedId ?? firstId)) ?? sorted[0];
   const current = sorted.find((r) => r.id === live);
   const visible = visibleRevisions(sorted, showAutosaves, [selected?.id, live]);
   const hiddenAutosaves = sorted.filter((r) => r.kind === "autosave" && r.id !== selected?.id && r.id !== live).length;

@@ -1,5 +1,7 @@
 import { addDays, dateKey, daysInMonth, isLeapYear, isRealDate, resolveWall, wallAt, wallMs, weekdayOf, zonedFormat, type Wall } from "../timezone-picker/zoned-time";
 
+import { dateText } from "@/lib/some-uiux/utils";
+
 /**
  * An RFC 5545 RRULE subset for repeating events: FREQ (DAILY, WEEKLY, MONTHLY, YEARLY), INTERVAL, BYDAY (with ordinals
  * in monthly and yearly rules), BYMONTHDAY (negative counts from the month's end), BYMONTH, BYSETPOS, WKST, COUNT and
@@ -535,7 +537,7 @@ export function describeRRule(input: RRule, { start, timeZone, hourCycle = 24, l
   text += ` at ${clock(start, hourCycle)}`;
   if (pickAfter) text += `, only the ${joinWords(input.bySetPos.map(positionWord))} of those dates each ${UNIT[rule.freq]}`;
   if (rule.count) text += rule.count === 1 ? ", once" : `, ${rule.count} times`;
-  else if (rule.until) text += `, until ${zonedFormat(timeZone, { weekday: "short", day: "numeric", month: "short", year: "numeric" }, locale).format(untilInstant(rule.until, timeZone))}`;
+  else if (rule.until) text += `, until ${dateText(zonedFormat(timeZone, { weekday: "short", day: "numeric", month: "short", year: "numeric" }, locale), untilInstant(rule.until, timeZone))}`;
   return text;
 }
 

@@ -113,14 +113,22 @@ function Delta({ m, from, to }: { m: ExperimentMetric; from?: number; to?: numbe
 export function ExperimentCompare({ runs, cases, metrics = [], baseline: baselineProp, defaultBaseline, onBaselineChange, compared: comparedProp, defaultCompared, onComparedChange, caseMetric, tolerance = 0.05, title = "Experiment", className }: ExperimentCompareProps) {
   const uid = useId();
   const byTime = useMemo(() => [...runs].sort((a, b) => a.createdAt.localeCompare(b.createdAt)), [runs]);
-  const [ownBase, setOwnBase] = useState(defaultBaseline ?? byTime[0]?.id ?? "");
-  const baseId = baselineProp ?? ownBase;
-  const [ownCmp, setOwnCmp] = useState<string[]>(defaultCompared ?? (byTime.length > 1 ? [byTime[byTime.length - 1]!.id] : []));
-  const comparedRaw = comparedProp ?? ownCmp;
+  // The oldest run is the baseline and the newest is compared once they are there, which can be after mount. A run that
+  // comes later does not take their place.
+  const [ownBase, setOwnBase] = useState(defaultBaseline);
+  const baseId = baselineProp ?? ownBase ?? byTime[0]?.id ?? "";
+  const [ownCmp, setOwnCmp] = useState(defaultCompared);
+  const comparedRaw = useMemo(() => comparedProp ?? ownCmp ?? byTime.slice(1).slice(-1).map((r) => r.id), [comparedProp, ownCmp, byTime]);
+  if (byTime.length > 1 && (!ownBase || !ownCmp)) {
+    setOwnBase(ownBase || byTime[0]!.id);
+    setOwnCmp(ownCmp ?? [byTime[byTime.length - 1]!.id]);
+  }
   const comparedIds = useMemo(() => comparedRaw.filter((id) => id !== baseId && runs.some((r) => r.id === id)).slice(0, MAX), [comparedRaw, baseId, runs]);
   const allMetrics = useMemo(() => [PASS, ...metrics.filter((m) => m.key !== PASS.key)], [metrics]);
   const judge = allMetrics.find((m) => m.key === caseMetric) ?? metrics[0] ?? PASS;
-  const [chartMetric, setChartMetric] = useState(judge.key);
+  const [pickedMetric, setChartMetric] = useState("");
+  if (!pickedMetric && metrics.length) setChartMetric(judge.key);
+  const chartMetric = allMetrics.some((m) => m.key === pickedMetric) ? pickedMetric : judge.key;
   const keys = useMemo(() => tagKeys(runs), [runs]);
   const [groupBy, setGroupBy] = useState<string>("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -130,15 +138,16 @@ export function ExperimentCompare({ runs, cases, metrics = [], baseline: baselin
   const rootRef = useRef<HTMLDivElement>(null);
   // Run names do not fit under the chart on a phone; there the axis shows each run's date.
   const [narrow, setNarrow] = useState(false);
+  const base = runs.find((r) => r.id === baseId);
+  const drawn = !!base; // without runs there is nothing to measure: measure once they come
   useEffect(() => {
     const el = rootRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(([e]) => setNarrow((e?.contentRect.width ?? 0) < 640));
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [drawn]);
 
-  const base = runs.find((r) => r.id === baseId);
   const others = comparedIds.map((id) => runs.find((r) => r.id === id)!).filter(Boolean);
 
   const setBase = (id: string) => {

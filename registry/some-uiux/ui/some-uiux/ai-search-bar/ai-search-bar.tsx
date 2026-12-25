@@ -14,7 +14,7 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { CircleAlert, CircleCheck, CircleDashed, CircleDot, Clock3, CornerDownLeft, FileText, History, LoaderCircle, Package, RotateCcw, Search, Sparkles, Ticket, X } from "lucide-react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { MotionStyle, SwapText, createSpring } from "@/lib/some-uiux/motion";
 import { Button } from "@/components/ui/some-uiux/button";
 import { CopyButton } from "@/components/ui/some-uiux/copy-button/copy-button";
@@ -53,7 +53,7 @@ export interface AiSearchGroup {
 export interface AiSearchBarProps {
   /** Results for a query, best first. While a returned promise is pending the old rows stay; stop when `signal` aborts. */
   search?: (query: string, signal: AbortSignal) => AiSearchResult[] | Promise<AiSearchResult[]>;
-  /** The answer: an async iterable of { sources } then { text } pieces, or a promise of { sources, text }. Throw to show the error. */
+  /** The answer: an async iterable of { sources } then { text } pieces, or a promise of { sources, text }. Throw to show the error. Without it only the sample answers; your own search has no answer row. */
   answer?: (request: AiSearchAnswerRequest) => AsyncIterable<AiSearchAnswerChunk> | Promise<{ sources: string[]; text: string }>;
   groups?: AiSearchGroup[];
   /** History listed while nothing is typed; choosing an entry searches for it. Questions and opened results are added this session, up to three. */
@@ -62,7 +62,7 @@ export interface AiSearchBarProps {
   suggestions?: string[];
   model?: { name: string; mark?: ReactNode };
   placeholder?: string;
-  /** Plays a scripted search while on screen until the reader touches the card. Default true when neither search nor answer is passed. */
+  /** Plays a scripted search while on screen until the reader touches the card. Default true for the sample. */
   autoPlay?: boolean;
   /** Opens a result (Enter or click). Without it the open is announced as simulated. */
   onSelect?: (result: AiSearchResult) => void;
@@ -84,7 +84,7 @@ const STATUS: Record<AiSearchStatus, { label: string; icon: ReactNode; className
   resolved: { label: "Resolved", icon: <CircleCheck />, className: "text-emerald-700 dark:text-emerald-400" },
 };
 
-const DEFAULT_MODEL = { name: "Lumen 4 Pro" };
+const DEFAULT_MODEL: NonNullable<AiSearchBarProps["model"]> = { name: "Lumen 4 Pro" };
 
 type Phase = "reading" | "writing" | "done" | "error";
 interface Ask {
@@ -115,19 +115,26 @@ const SCRIPT: ScriptStep[] = [
 ];
 const TYPE_STEP = 75;
 
-export function AiSearchBar({
-  search,
-  answer,
-  groups = DEFAULT_GROUPS,
-  recent = SAMPLE_RECENT,
-  suggestions = search || answer ? [] : SAMPLE_SUGGESTIONS,
-  model = DEFAULT_MODEL,
-  placeholder = "Search help, shipments and tickets",
-  autoPlay = !search && !answer,
-  onSelect,
-  onAsk,
-  className,
-}: AiSearchBarProps) {
+export function AiSearchBar(props: AiSearchBarProps) {
+  // The sample search shows when no data is given: only it searches the sample rows and has a scripted answer.
+  const data = orSample(props, { search: undefined, answer: undefined, recent: SAMPLE_RECENT, suggestions: SAMPLE_SUGGESTIONS });
+  return <SearchBar key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function SearchBar({ data, sample }: { data: AiSearchBarProps; sample: boolean }) {
+  const {
+    search,
+    answer,
+    groups = DEFAULT_GROUPS,
+    recent = NONE,
+    suggestions = NONE,
+    model = sample ? DEFAULT_MODEL : undefined,
+    placeholder = sample ? "Search help, shipments and tickets" : "Search",
+    autoPlay = sample,
+    onSelect,
+    onAsk,
+    className,
+  } = data;
   const uid = useId();
   const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -135,6 +142,7 @@ export function AiSearchBar({
   const visible = usePageVisible();
   const reduced = useReducedMotion();
   const simulated = !answer;
+  const canAsk = sample || !!answer;
 
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<AiSearchResult[]>([]);
@@ -143,7 +151,9 @@ export function AiSearchBar({
   const [active, setActive] = useState(0);
   const [lit, setLit] = useState<string | null>(null);
   const [live, setLive] = useState("");
-  const [history, setHistory] = useState(recent);
+  // Asked here, on top of the recent ones, which can come after mount.
+  const [asked, setAsked] = useState<string[]>([]);
+  const history = useMemo(() => (asked.length ? [...asked, ...recent.filter((x) => !asked.some((a) => a.toLowerCase() === x.toLowerCase()))].slice(0, 3) : recent), [asked, recent]);
   const [touched, setTouched] = useState(false);
   const searchCtl = useRef<AbortController | null>(null);
   // The newest search while its promise is pending, so an answer asked meanwhile waits for those rows.
@@ -160,7 +170,7 @@ export function AiSearchBar({
       setLoading(false);
       return;
     }
-    const out = search ? search(q, ctl.signal) : searchSamples(q);
+    const out = search ? search(q, ctl.signal) : sample ? searchSamples(q) : [];
     if (Array.isArray(out)) {
       pendingSearch.current = null;
       setResults(out);
@@ -183,7 +193,7 @@ export function AiSearchBar({
     );
   };
 
-  const remember = (text: string) => setHistory((h) => [text, ...h.filter((x) => x.toLowerCase() !== text.toLowerCase())].slice(0, 3));
+  const remember = (text: string) => setAsked((h) => [text, ...h.filter((x) => x.toLowerCase() !== text.toLowerCase())].slice(0, 3));
 
   const changeQuery = (q: string) => {
     setQuery(q);
@@ -195,7 +205,7 @@ export function AiSearchBar({
 
   const startAsk = (q: string, quiet = false) => {
     const text = q.trim();
-    if (!text) return;
+    if (!text || !canAsk) return;
     onAsk?.(text);
     remember(text);
     setAsk({ id: nextAsk.current++, query: text, phase: "reading", sources: [], chunks: [], quiet });
@@ -303,7 +313,7 @@ export function AiSearchBar({
   /* ── Reduced motion opens on the finished sample instead of playing it ── */
 
   const [primed, setPrimed] = useState(false);
-  if (reduced && autoPlay && !touched && !primed && !search && !answer) {
+  if (reduced && autoPlay && !touched && !primed && sample) {
     setPrimed(true);
     const list = searchSamples(DEMO_QUERY);
     const done = demoAnswer(DEMO_QUERY, list);
@@ -379,7 +389,7 @@ export function AiSearchBar({
 
   const hasQuery = query.trim().length > 0;
   const options: Option[] = hasQuery
-    ? [...(ask ? [] : [{ kind: "ask" as const, key: "ask", query: query.trim() }]), ...grouped.flatMap((g) => g.items.map((r) => ({ kind: "result" as const, key: `r-${r.id}`, result: r })))]
+    ? [...(ask || !canAsk ? [] : [{ kind: "ask" as const, key: "ask", query: query.trim() }]), ...grouped.flatMap((g) => g.items.map((r) => ({ kind: "result" as const, key: `r-${r.id}`, result: r })))]
     : [...history.map((text, i) => ({ kind: "recent" as const, key: `h-${i}`, text })), ...suggestions.slice(0, 3).map((text, i) => ({ kind: "suggestion" as const, key: `s-${i}`, text }))];
   const activeIndex = options.length ? Math.min(active, options.length - 1) : -1;
   const activeKey = activeIndex >= 0 ? options[activeIndex]!.key : null;
@@ -436,7 +446,7 @@ export function AiSearchBar({
       if (activeIndex < 0) return;
       e.preventDefault();
       choose(options[activeIndex]!);
-    } else if (e.key === "Tab" && !e.shiftKey && hasQuery && !ask) {
+    } else if (e.key === "Tab" && !e.shiftKey && hasQuery && !ask && canAsk) {
       e.preventDefault();
       startAsk(query);
     } else if (e.key === "Escape") {
@@ -641,7 +651,7 @@ export function AiSearchBar({
                   <section aria-label={`Answer to ${ask.query}`} aria-busy={ask.phase === "reading" || ask.phase === "writing"} className="rounded-[10px] bg-muted/60 p-3 shadow-[inset_0_0_0_1px_var(--border)] animate-[su-ai-search-bar-fade_160ms_ease-out_both] motion-reduce:animate-none">
                     <div className="flex h-6 items-center gap-2">
                       <span aria-hidden="true" className="flex size-4 items-center justify-center text-primary [&_svg]:size-4">
-                        {model.mark ?? <Sparkles />}
+                        {model?.mark ?? <Sparkles />}
                       </span>
                       <span className="text-[13px] font-medium">Answer</span>
                       <SwapText value={statusLabel} className="min-w-0 truncate text-[12.5px] text-muted-foreground">
@@ -688,7 +698,7 @@ export function AiSearchBar({
                       </p>
                     )}
                   </section>
-                ) : (
+                ) : canAsk && (
                   <div role="listbox" id={askListId} aria-label="Answer">
                     <div
                       id={optionId("ask")}
@@ -703,7 +713,7 @@ export function AiSearchBar({
                       className={cn("flex h-10 cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 text-[13.5px] transition-colors duration-[80ms]", askActive && "bg-muted")}
                     >
                       <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center text-primary [&_svg]:size-4">
-                        {model.mark ?? <Sparkles />}
+                        {model?.mark ?? <Sparkles />}
                       </span>
                       <span aria-hidden="true" className="min-w-0 flex-1 truncate">
                         Get an answer for <span className="font-medium">“{query.trim()}”</span>
@@ -727,7 +737,7 @@ export function AiSearchBar({
                 </div>
               ))}
             </div>
-            {!loading && grouped.length === 0 && <p className="px-2.5 pt-4 text-[13px] text-muted-foreground">No matches for “{query.trim()}”. An answer can still look further.</p>}
+            {!loading && grouped.length === 0 && <p className="px-2.5 pt-4 text-[13px] text-muted-foreground">No matches for “{query.trim()}”.{canAsk && " An answer can still look further."}</p>}
           </div>
         ) : (
           <div key="empty" role="listbox" id={emptyListId} aria-label="Recent searches and suggestions" className={cn(ask === null && "animate-[su-ai-search-bar-fade_160ms_ease-out_both] motion-reduce:animate-none")}>
@@ -747,7 +757,7 @@ export function AiSearchBar({
                 {suggestOpts.map(plainOption)}
               </div>
             )}
-            {options.length === 0 && <p className="px-2.5 pt-4 text-[13px] text-muted-foreground">Type to search, or ask a question.</p>}
+            {options.length === 0 && <p className="px-2.5 pt-4 text-[13px] text-muted-foreground">{canAsk ? "Type to search, or ask a question." : "Type to search."}</p>}
           </div>
         )}
       </div>
@@ -762,16 +772,16 @@ export function AiSearchBar({
           <Kbd size="sm">↵</Kbd>
           to open
         </span>
-        <span className="flex items-center gap-1.5">
+        {canAsk && <span className="flex items-center gap-1.5">
           <Kbd size="sm">Tab</Kbd>
           for an answer
-        </span>
-        <span className="ml-auto flex min-w-0 items-center gap-1.5">
+        </span>}
+        {model && <span className="ml-auto flex min-w-0 items-center gap-1.5">
           <span aria-hidden="true" className="flex size-3.5 shrink-0 items-center justify-center text-primary [&_svg]:size-3.5">
             {model.mark ?? <Sparkles />}
           </span>
           <span className="truncate">{model.name}</span>
-        </span>
+        </span>}
       </div>
       <p className="sr-only" role="status" aria-live="polite">
         {live}

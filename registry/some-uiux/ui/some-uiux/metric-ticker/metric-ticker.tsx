@@ -295,6 +295,8 @@ export function MetricTicker({ metrics, overflow = "marquee", speed = 32, flashD
   const openMetric = open ? metrics.find((m) => m.id === open.id) : undefined;
 
   // Fit or overflow, from a hidden copy at natural width (with 8px of hysteresis so it never flaps).
+  // Both are only there with metrics to show, which can come after mount.
+  const drawn = metrics.length > 0;
   useLayoutEffect(() => {
     const view = viewRef.current;
     const meas = measureRef.current;
@@ -310,7 +312,7 @@ export function MetricTicker({ metrics, overflow = "marquee", speed = 32, flashD
     ro.observe(view);
     ro.observe(meas);
     return () => ro.disconnect();
-  }, []);
+  }, [drawn]);
 
   // Loop configuration follows the mode and the copy's width.
   useLayoutEffect(() => {

@@ -11,7 +11,7 @@
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Fold, MotionStyle, RowShell, useMotionList } from "@/lib/some-uiux/motion";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, dateText, focusRing } from "@/lib/some-uiux/utils";
 import { Badge } from "../badge";
 import { Button } from "../button";
 import { Dialog } from "../dialog";
@@ -149,7 +149,7 @@ export function orderSessions(list: DeviceSession[]): DeviceSession[] {
   return [...list].sort((a, b) => Number(Boolean(b.current)) - Number(Boolean(a.current)) || Date.parse(b.lastActive) - Date.parse(a.lastActive));
 }
 
-const fullDate = (iso: string, locale: string) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(new Date(iso)) + " UTC";
+const fullDate = (iso: string, locale: string) => dateText(new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }), new Date(iso)) + " UTC";
 
 export function SessionsDevices({
   sessions,

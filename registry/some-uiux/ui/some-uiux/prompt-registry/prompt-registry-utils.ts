@@ -1,4 +1,5 @@
 import { diffLines } from "@/components/ui/some-uiux/diff/diff-core";
+import { dateText } from "@/lib/some-uiux/utils";
 
 export type PromptRole = "system" | "user" | "assistant";
 
@@ -147,7 +148,7 @@ export function compactNumber(n: number): string {
 
 const DATE = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" });
 /** "Dec 9, 14:05 UTC", the same on the server and in every browser. */
-export const formatWhen = (iso: string) => `${DATE.format(new Date(iso))} UTC`;
+export const formatWhen = (iso: string) => `${dateText(DATE, new Date(iso))} UTC`;
 
 const DAY = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 /** "Dec 9" in UTC. */

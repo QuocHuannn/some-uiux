@@ -69,7 +69,7 @@ const meta: ItemMeta = {
           name: "now",
           type: "Date | number | string",
           default: "now",
-          description: "Fix the clock so 'synced 2 h ago' is stable in tests and docs."
+          description: "Fix the clock so 'synced 2 h ago' is stable in tests and docs. The default is read after mount; server HTML shows the day until then."
         }
       ]
     }

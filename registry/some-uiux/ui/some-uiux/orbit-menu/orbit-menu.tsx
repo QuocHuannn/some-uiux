@@ -221,7 +221,7 @@ export function OrbitMenu({ actions, onAction, label = "Actions", radius = 96, s
   };
 
   const face = done ? "done" : open ? "open" : "rest";
-  const pillText = done ? done.text : outside ? "Release to cancel" : target !== null ? actions[target]!.label : label;
+  const pillText = done ? done.text : outside ? "Release to cancel" : target !== null ? (actions[target]?.label ?? label) : label;
   // Where the pill sits. Open on a vertical arc: inside the arc, halfway out. Open on a sideways arc: past the far side
   // of the arc, so a long name never covers an action. With a result: just past the button. Off the centre it is
   // anchored by its near edge, so it grows away from the button.

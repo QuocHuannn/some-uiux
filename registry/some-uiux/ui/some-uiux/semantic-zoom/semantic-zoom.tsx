@@ -116,13 +116,20 @@ const say = (n: ZNode) =>
 const int = new Intl.NumberFormat("en-US");
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-export function SemanticZoom({ site = SAMPLE_SITE, title = "Inside the warehouse", description, onLocationChange, className }: SemanticZoomProps) {
+export function SemanticZoom(props: SemanticZoomProps) {
+  // Data that comes after the sample starts afresh.
+  return <SemanticZoomView key={props.site ? "data" : "sample"} {...props} />;
+}
+
+function SemanticZoomView({ site = SAMPLE_SITE, title = "Inside the warehouse", description, onLocationChange, className }: SemanticZoomProps) {
   const uid = useId();
   const reduced = useReducedMotion();
   const nodes = useMemo(() => buildNodes(site), [site]);
   const root = nodes.get("site")!;
   const [at, setAt] = useState("site");
-  const [cursor, setCursor] = useState<string | null>(root.children[0] ?? null);
+  const [pointed, setCursor] = useState<string | null>();
+  // Nothing pointed at yet, or a place that is gone, means the first one here: the site can come after mount.
+  const cursor = pointed === null || (pointed && nodes.has(pointed)) ? pointed : ((nodes.get(at) ?? root).children[0] ?? null);
   const [lod, setLod] = useState(0);
   const [zoomed, setZoomed] = useState(false);
   const [touring, setTouring] = useState(false);

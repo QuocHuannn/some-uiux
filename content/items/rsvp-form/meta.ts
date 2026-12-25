@@ -28,6 +28,7 @@ const meta: ItemMeta = {
         { name: "after / errorText", type: "ReactNode / string", default: "Until when it can change / what went wrong", description: "Said under a sent answer, and when sending failed without a message." },
         { name: "locale", type: "string", default: "\"en-US\"", description: "For lists of names." },
         { name: "headingLevel / className", type: "2 | 3 | 4 / string", default: "3 / -", description: "The level of the title, and classes for the card." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of guests or events is given. Pass one, and what is missing is left out." },
       ],
     },
   ],

@@ -20,6 +20,7 @@ const meta: ItemMeta = {
         { name: "formatTime", type: "(date: Date) => string", default: "short local time", description: "Formats the end of a hold and the booking time." },
         { name: "onStateChange", type: "(state: ControlCenterState) => void", description: "The whole state after every change: { heldUntil, holdMinutes, lights, scene, zones, micMuted, speaker, blinds }, including each step of a meter drag and a hold running out." },
         { name: "label", type: "string", default: "\"Room controls\"", description: "The panel's accessible name." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of zones or nextBooking is given. Pass one, and what is missing is left out. Without zones the Lights sheet has scenes only." },
       ],
     },
   ],

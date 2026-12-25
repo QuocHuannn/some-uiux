@@ -86,7 +86,12 @@ type Beat = { k: "draft"; r: number; ms: number } | { k: "sweep"; r: number; ms:
 const shown = (t: string) => (t.trim() === "" ? "␣" : t.trim());
 const words = (toks: string[]) => toks.join("").trim();
 
-export function SpeculativeDecoding({
+export function SpeculativeDecoding(props: SpeculativeDecodingProps) {
+  // Data that comes after the sample starts afresh.
+  return <SpeculativeDecodingView key={props.tokens ? "data" : "sample"} {...props} />;
+}
+
+function SpeculativeDecodingView({
   tokens = SAMPLE_TOKENS,
   rounds: recorded,
   draftLength: lengthProp,
@@ -197,10 +202,11 @@ export function SpeculativeDecoding({
     io.observe(el);
     return () => io.disconnect();
   }, [seen]);
-  if (seen && !autoStarted) {
+  // It waits for something to decode: the tokens can come after mount.
+  if (seen && !autoStarted && !disabled && n > 0) {
     setAutoStarted(true);
     // Only when the reader has not started or moved the run yet.
-    if (autoplay && !reduced && !disabled && n > 0 && !playing && b === 0 && pos.chips === 0) setPlaying(true);
+    if (autoplay && !reduced && !playing && b === 0 && pos.chips === 0) setPlaying(true);
   }
 
   const statusLine = (() => {

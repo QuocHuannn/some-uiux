@@ -219,6 +219,7 @@ export function CodeRunner({ code, language, filename, state, output, startedAt,
           <div
             ref={outRef}
             role="region"
+            dir="ltr"
             aria-labelledby={outId}
             tabIndex={0}
             onScroll={(e) => (stuck.current = e.currentTarget.scrollHeight - e.currentTarget.scrollTop - e.currentTarget.clientHeight < 24)}

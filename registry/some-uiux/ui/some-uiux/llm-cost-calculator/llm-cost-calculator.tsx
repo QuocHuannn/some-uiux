@@ -132,7 +132,12 @@ function Monogram({ name }: { name: string }) {
   );
 }
 
-export function LlmCostCalculator({
+export function LlmCostCalculator(props: LlmCostCalculatorProps) {
+  // Data that comes after the sample starts afresh.
+  return <LlmCostCalculatorView key={props.models ? "data" : "sample"} {...props} />;
+}
+
+function LlmCostCalculatorView({
   models = COST_SAMPLE_MODELS,
   workload: workloadProp,
   defaultWorkload,
@@ -146,7 +151,7 @@ export function LlmCostCalculator({
   error,
   onRetry,
   title = "Cost by model",
-  description = "Made-up rates in USD for every million tokens.",
+  description = models === COST_SAMPLE_MODELS ? "Made-up rates in USD for every million tokens." : "Rates in USD for every million tokens.",
   footnote = "Planning figures only. The maths runs on this page and no data leaves it.",
   className,
 }: LlmCostCalculatorProps) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { HeroAurora } from "@/components/ui/some-uiux/hero-aurora/hero-aurora";
+import { HeroAurora, SAMPLE_BUDGETS, SAMPLE_INCOMING, SAMPLE_INVOICES } from "@/components/ui/some-uiux/hero-aurora/hero-aurora";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { ExamplePanel, PanelControls, PanelRow } from "@/components/docs/example-kit";
 
@@ -22,6 +22,13 @@ export default function HeroAuroraWiredExample() {
         startDoneLabel="Account open"
         sampleLabel="Drop in a bill"
         shortcut="b"
+        footnote="Free for 30 days on your own invoices. Cancel any time."
+        product="Ferrule"
+        workspace="Harbor & Co"
+        menu={[{ label: "Inbox" }, { label: "Approvals", count: 4 }, { label: "Vendors" }, { label: "Budgets", count: SAMPLE_BUDGETS.length }]}
+        budgets={SAMPLE_BUDGETS}
+        invoices={SAMPLE_INVOICES}
+        incoming={SAMPLE_INCOMING}
         bookedToday={140}
         readDelay={1}
         onStart={async () => {

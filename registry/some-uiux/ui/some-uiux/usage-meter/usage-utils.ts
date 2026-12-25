@@ -1,5 +1,6 @@
 /** @registry part-of="usage-meter" */
 import type { ReactNode } from "react";
+import { dateText } from "@/lib/some-uiux/utils";
 import { modelIcon } from "@/lib/some-uiux/icons/model-icons";
 import { formatUsd } from "@/lib/some-uiux/status";
 import type { AgentSnapshot } from "@/lib/some-uiux/types";
@@ -18,6 +19,7 @@ export interface UsageSegment {
 }
 
 export interface UsageDay {
+  /** A day alone, "2026-12-08", is that day for everyone. A moment counts on the reader's calendar. */
   date: Date | string | number;
   value: number;
   /** A day after today: drawn as a flat stub. Derived from the date when left out. */
@@ -94,25 +96,29 @@ export function resetsText(resetsAt: Date | string | number, now: number): strin
 }
 
 const EXACT = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-export const exactDate = (d: Date | string | number) => `Resets ${EXACT.format(new Date(d))}`;
+export const exactDate = (d: Date | string | number) => `Resets ${dateText(EXACT, new Date(d))}`;
 
 const DAY_LABEL = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" });
-export const dayLabel = (d: Date | string | number) => DAY_LABEL.format(new Date(d));
+const DAY_UTC = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+/** "Tue 8 Dec" on the reader's calendar, or in `timeZone`: "UTC" until the reader's zone is known. */
+export const dayLabel = (d: Date | string | number, timeZone?: "UTC") => dateText(timeZone ? DAY_UTC : DAY_LABEL, new Date(d));
 
-const startOfDay = (t: number) => {
-  const d = new Date(t);
-  d.setHours(0, 0, 0, 0);
+const startOfDay = (t: Date | string | number, timeZone?: "UTC") => {
+  // Without a time the text would be read as midnight UTC, the evening before in America.
+  const d = new Date(typeof t === "string" && /^\d{4}-\d{2}-\d{2}$/.test(t) ? `${t}T12:00:00${timeZone ? "Z" : ""}` : t);
+  if (timeZone) d.setUTCHours(0, 0, 0, 0);
+  else d.setHours(0, 0, 0, 0);
   return d.getTime();
 };
 
 /**
  * The days a period shows: 7d and 30d are the last days up to today (days after today are kept as stubs only
- * for the cycle), cycle is every day given.
+ * for the cycle), cycle is every day given. Days are cut on the reader's calendar, or in UTC with `timeZone`.
  */
-export function periodDays(daily: UsageDay[], period: UsagePeriod, now: number): { date: number; value: number | null }[] {
-  const today = startOfDay(now);
+export function periodDays(daily: UsageDay[], period: UsagePeriod, now: number, timeZone?: "UTC"): { date: number; value: number | null }[] {
+  const today = startOfDay(now, timeZone);
   const all = daily.map((d) => {
-    const date = startOfDay(new Date(d.date).getTime());
+    const date = startOfDay(d.date, timeZone);
     const future = d.future ?? date > today;
     return { date, value: future ? null : d.value };
   });
@@ -122,12 +128,12 @@ export function periodDays(daily: UsageDay[], period: UsagePeriod, now: number):
 }
 
 /** The caption a screen reader gets: "Daily usage, 22 days: 6,985 credits in total, peak 501 credits on Sun 22 Nov." */
-export function dailyCaption(days: { date: number; value: number | null }[], fmt: (n: number) => string, word: string) {
+export function dailyCaption(days: { date: number; value: number | null }[], fmt: (n: number) => string, word: string, timeZone?: "UTC") {
   const real = days.filter((d): d is { date: number; value: number } => d.value !== null);
   if (!real.length) return "Daily usage: no data yet.";
   const total = real.reduce((n, d) => n + d.value, 0);
   const peak = real.reduce((a, b) => (b.value > a.value ? b : a));
-  return `Daily usage, ${real.length} days: ${fmt(total)}${word} in total, peak ${fmt(peak.value)}${word} on ${dayLabel(peak.date)}.`;
+  return `Daily usage, ${real.length} days: ${fmt(total)}${word} in total, peak ${fmt(peak.value)}${word} on ${dayLabel(peak.date, timeZone)}.`;
 }
 
 /** The provider a model name belongs to, for "per model" grouping. */

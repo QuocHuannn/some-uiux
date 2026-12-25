@@ -81,7 +81,8 @@ const ROUND = cn(
 
 /** Roving focus for a row of options: arrows move (and pick), Home and End jump, skipping disabled ones. */
 function roveKey(e: KeyboardEvent, count: number, at: number, ok: (i: number) => boolean): number | null {
-  const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+  const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+  const step = e.key === (rtl ? "ArrowLeft" : "ArrowRight") || e.key === "ArrowDown" ? 1 : e.key === (rtl ? "ArrowRight" : "ArrowLeft") || e.key === "ArrowUp" ? -1 : 0;
   if (step) {
     for (let k = 1; k <= count; k++) {
       const i = at + step * k;
@@ -177,14 +178,19 @@ export function ProductGallery({
   /* ── Track: tracks a swipe exactly, glides to the current photo otherwise ── */
 
   const drag = useRef<{ id: number; x0: number; y0: number; moved: boolean; axis: "x" | "y" | null; samples: { x: number; t: number }[] } | null>(null);
+  /** 1 when the next photo lies to the right, -1 when it lies to the left (right-to-left). */
+  const side = () => (stageRef.current && getComputedStyle(stageRef.current).direction === "rtl" ? -1 : 1);
   const placeTrack = (offsetPx: number, animate: boolean) => {
     const el = trackRef.current;
     if (!el) return;
     el.style.transition = animate && !prefersReducedMotion() ? `transform var(--su-dur-glide, ${MOTION.glide}ms) var(--su-ease-glide, ${EASE.out})` : "none";
-    el.style.transform = `translateX(calc(${-index * 100}% + ${offsetPx}px))`;
+    el.style.transform = `translateX(calc(${-index * 100 * side()}% + ${offsetPx}px))`;
   };
+  // A track that has just been drawn starts at its photo; only one that was there glides.
+  const placed = useRef<number | null>(null);
   useLayoutEffect(() => {
-    if (!drag.current?.moved) placeTrack(0, true);
+    if (!drag.current?.moved) placeTrack(0, placed.current === fadeKey);
+    placed.current = fadeKey;
     // placeTrack reads index from this render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, fadeKey]);
@@ -253,7 +259,8 @@ export function ProductGallery({
     d.samples.push({ x: e.clientX, t: e.timeStamp });
     if (d.samples.length > 10) d.samples.shift();
     if (prefersReducedMotion()) return;
-    const atEdge = (dx > 0 && index === 0) || (dx < 0 && index === n - 1);
+    const back = dx * side();
+    const atEdge = (back > 0 && index === 0) || (back < 0 && index === n - 1);
     placeTrack(atEdge ? Math.sign(dx) * rubberBand(Math.abs(dx), 56) : dx, false);
   };
   const onStageUp = (e: ReactPointerEvent<HTMLButtonElement>, cancelled = false) => {
@@ -264,7 +271,7 @@ export function ProductGallery({
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
     const w = stageRef.current?.offsetWidth ?? 300;
     const dir = cancelled ? 0 : decideRelease({ offset: e.clientX - d.x0, velocity: releaseVelocity(d.samples, e.timeStamp), size: w, threshold: 0.25 });
-    const to = clamp(index - dir, 0, n - 1);
+    const to = clamp(index - dir * side(), 0, n - 1);
     if (to !== index) setIndex(to, true);
     else placeTrack(0, true);
     // The click that follows a swipe must not open the viewer.
@@ -345,7 +352,7 @@ export function ProductGallery({
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
       e.preventDefault();
       setZoomed(false);
-      setIndex(index + (e.key === "ArrowRight" ? 1 : -1), true);
+      setIndex(index + (e.key === "ArrowRight" ? 1 : -1) * side(), true);
     } else if (e.key === "z" || e.key === "+" || e.key === "=") {
       e.preventDefault();
       setZoomed((z) => !z);
@@ -371,7 +378,7 @@ export function ProductGallery({
             onKeyDown={(e) => {
               if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
                 e.preventDefault();
-                setIndex(index + (e.key === "ArrowRight" ? 1 : -1), true);
+                setIndex(index + (e.key === "ArrowRight" ? 1 : -1) * side(), true);
               }
             }}
             onPointerEnter={(e) => e.pointerType === "mouse" && magnifier && showLens(true)}

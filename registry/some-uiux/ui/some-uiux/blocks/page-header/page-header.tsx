@@ -88,6 +88,10 @@ export interface PageHeaderProps {
   members?: PageHeaderPerson[];
   /** Members shown before "+N". Default 4. */
   membersMax?: number;
+  /**
+   * The target day. A day alone, "2026-09-30", reads "Sep 30" for everyone; other text is shown as it is. A Date or a number
+   * is read on the calendar of whoever runs it, as the date picker gives it, so a day from your server should be the text.
+   */
   due?: Date | string | number;
   meta?: PageHeaderMeta[];
   progress?: PageHeaderProgress;
@@ -177,8 +181,9 @@ export function runStatus(snap: AgentSnapshot | undefined, paused?: boolean): Pa
 }
 
 export function formatDue(due: Date | string | number): string {
-  if (typeof due === "string") return due;
-  return new Date(due).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const day = typeof due === "string";
+  if (day && !/^\d{4}-\d{2}-\d{2}$/.test(due)) return due;
+  return new Date(day ? `${due}T12:00:00` : due).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 const GAP = 8;
@@ -244,6 +249,9 @@ export function PageHeader({
   const [avail, setAvail] = useState(0);
   const [fit, setFit] = useState<Fit>({ shown: Infinity, iconOnly: false, primaryIcon: false });
   const [condensed, setCondensed] = useState(false);
+  const [openTab, setOpenTab] = useState(defaultTab);
+  // The first tab is open once it is there, which can be after mount, and stays open when others come before it.
+  if (openTab === undefined && tabs?.[0]) setOpenTab(tabs[0].value);
   const [announce, setAnnounce] = useState("");
 
   /* Run variant: explicit props win. */
@@ -600,9 +608,10 @@ export function PageHeader({
     </div>
   );
 
-  if (!tabs?.length) return body;
+  // Kept with an empty list too: the tabs can come after mount, and the panels in `children` need them around.
+  if (!tabs) return body;
   return (
-    <Tabs value={tab} defaultValue={defaultTab ?? tabs[0]?.value} onValueChange={onTabChange} links={routeTabs}>
+    <Tabs value={tab ?? openTab ?? ""} onValueChange={(v) => { setOpenTab(v); onTabChange?.(v); }} links={routeTabs}>
       {body}
     </Tabs>
   );

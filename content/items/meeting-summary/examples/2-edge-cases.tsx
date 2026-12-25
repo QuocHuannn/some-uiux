@@ -24,7 +24,7 @@ export default function EdgeCasesExample() {
   const [kind, setKind] = useState("crowded");
   return (
     <>
-      <MeetingSummary key={kind} className="mx-auto" notes={kind === "empty" ? EMPTY : CROWDED} autoPlay={false} model={kind === "empty" ? null : undefined} />
+      <MeetingSummary key={kind} className="mx-auto" notes={kind === "empty" ? EMPTY : CROWDED} autoPlay={false} model={kind === "empty" ? null : { name: "Lumen Swift 2" }} onCreateTask={async () => ({ reference: "OPS-412" })} onRegenerate={() => {}} />
       <ExamplePanel>
         <PanelControls>
           <PanelRow label="Case">

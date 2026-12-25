@@ -66,12 +66,15 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 export function OrgChart({ root, label, defaultDepth = 2, teamColors, selected: selectedProp, defaultSelected = null, onSelect, view = "auto", height = 560, locale = "en-US", renderExtra, className }: OrgChartProps) {
   const index = useMemo(() => indexOrg(root), [root]);
-  const [open, setOpen] = useState<ReadonlySet<string>>(() => {
+  // Null until somebody folds or opens: the people can come after mount, and start as deep as the ones there at first.
+  const [ownOpen, setOpen] = useState<ReadonlySet<string> | null>(null);
+  const [firstPicked] = useState(selectedProp ?? defaultSelected);
+  const startOpen = useMemo<ReadonlySet<string>>(() => {
     const ids = [...index.values()].filter((e) => e.depth < defaultDepth && e.person.reports?.length).map((e) => e.person.id);
     // A profile that is open from the start has to be in sight.
-    const picked = selectedProp ?? defaultSelected;
-    return new Set(picked ? [...ids, ...managersOf(index, picked)] : ids);
-  });
+    return new Set(firstPicked ? [...ids, ...managersOf(index, firstPicked)] : ids);
+  }, [index, defaultDepth, firstPicked]);
+  const open = ownOpen ?? startOpen;
   const [ownSelected, setOwnSelected] = useState<string | null>(defaultSelected);
   const selected = selectedProp !== undefined ? selectedProp : ownSelected;
   const picked = selected ? index.get(selected) : undefined;
@@ -117,16 +120,19 @@ export function OrgChart({ root, label, defaultDepth = 2, teamColors, selected: 
   const pad = { t: 28, b: 60, l: 28, r: picked && size.w > 860 ? PROFILE_W + 40 : 28 };
   const fit = (from = spots) => fitView(rects(from), size, pad);
   const centre = (s: Spot, k: number, hasProfile: boolean): View => ({ k, x: (size.w - (hasProfile ? PROFILE_W + 12 : 0)) / 2 - (s.x + NODE_W / 2) * k, y: size.h / 2 - (s.y + NODE_H / 2) * k });
-  const placed = useRef(false);
-  // Once, as soon as the size is known: `placed` stops it from running again.
+  const placed = useRef<{ root: OrgPerson; cam: View; selected: string | null } | null>(null);
+  // As soon as the size is known, and again for another tree (it can come or fill in after mount) while nobody moved the
+  // view, folded a branch or picked somebody.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
-    if (list || !size.w || placed.current) return;
-    placed.current = true;
+    const was = placed.current;
+    if (list || !size.w || (was && (was.root === root || (was.root.id === root.id && (was.cam !== cam || was.selected !== selected || ownOpen))))) return;
     const v = fit();
     const start = spots.get(selected ?? root.id)!;
     // Too small to read when it all fits: start at the top person, or at the one who is picked.
-    setCam(v.k >= 0.6 ? v : selected ? centre(start, 0.85, true) : { k: 0.85, x: size.w / 2 - (start.x + NODE_W / 2) * 0.85, y: 28 });
+    const next = v.k >= 0.6 ? v : selected ? centre(start, 0.85, true) : { k: 0.85, x: size.w / 2 - (start.x + NODE_W / 2) * 0.85, y: 28 };
+    placed.current = { root, cam: next, selected };
+    setCam(next);
   });
   const reveal = (id: string) => {
     const s = spots.get(id);
@@ -154,6 +160,7 @@ export function OrgChart({ root, label, defaultDepth = 2, teamColors, selected: 
     setStop(id);
     wake((n) => n + 1);
   };
+  const known = !!picked; // the person can come after mount
   // In the list the profile lies over the lower part: bring the person it is about above it, without moving the page.
   useLayoutEffect(() => {
     const el = list && selected ? box.current?.querySelector<HTMLElement>(`[data-org-node="${CSS.escape(selected)}"]`) : null;
@@ -162,7 +169,7 @@ export function OrgChart({ root, label, defaultDepth = 2, teamColors, selected: 
     const room = box.current.clientHeight - LIST_PROFILE_H - 16;
     if (top < box.current.scrollTop) box.current.scrollTop = top - 8;
     else if (top + el.offsetHeight > box.current.scrollTop + room) box.current.scrollTop = top + el.offsetHeight - room;
-  }, [list, selected]);
+  }, [list, selected, known]);
   /** The person this component picked itself. Any other change of `selected` comes from the page. */
   const ours = useRef(selected);
   const seen = useRef(selected);
@@ -249,12 +256,14 @@ export function OrgChart({ root, label, defaultDepth = 2, teamColors, selected: 
 
   // A drag that starts on a card moves the chart too; a press that did not move is a click.
   const dragged = useRef(false);
+  const untrack = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => () => untrack.current?.(), []);
   const onNodeDown = (e: PointerEvent) => {
     if (e.button !== 0) return;
     dragged.current = false;
     const start = { x: e.clientX, y: e.clientY };
     let last = start;
-    trackPointer(
+    untrack.current = trackPointer(
       e,
       (x, y) => {
         if (!dragged.current && Math.hypot(x - start.x, y - start.y) < 5) return;
@@ -365,7 +374,7 @@ export function OrgChart({ root, label, defaultDepth = 2, teamColors, selected: 
                 style={{ transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})`, transition: gliding ? `transform ${glideCss}` : undefined }}
               >
                 <Edges edges={edges} spots={spots} />
-                {folding.map((f) => (
+                {folding.filter((f) => index.has(f.id)).map((f) => (
                   <Folding key={f.id} {...f} person={index.get(f.id)!.person} onDone={() => setFolding((all) => all.filter((x) => x.id !== f.id))} />
                 ))}
                 {items}

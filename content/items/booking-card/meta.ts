@@ -80,7 +80,7 @@ const meta: ItemMeta = {
         {
           name: "defaultDay",
           type: "Date",
-          default: "the day of defaultTime, else today",
+          default: "the day of defaultTime in timeZone, else today",
           description: "The day open first."
         },
         {
@@ -97,7 +97,7 @@ const meta: ItemMeta = {
           name: "timeZone",
           type: "string",
           default: "the viewer's",
-          description: "IANA zone the times are shown in."
+          description: "IANA zone the times are shown in. Server HTML shows UTC until the browser reads the viewer's zone."
         },
         {
           name: "onChangeTimeZone",

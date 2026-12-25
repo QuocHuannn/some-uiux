@@ -4,6 +4,8 @@
  * address and figure is invented. Replace it with your own records; dates are ISO days ("2026-12-17").
  */
 
+import { dateText } from "@/lib/some-uiux/utils";
+
 export type InvoiceStatus = "draft" | "sent" | "paid";
 export type PaymentMethod = "card" | "bank" | "debit";
 
@@ -226,7 +228,7 @@ export const addDays = (iso: string, n: number) => new Date(at(iso) + n * DAY).t
 export const daysBetween = (a: string, b: string) => Math.round((at(b) - at(a)) / DAY);
 const dayFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const shortFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-export const formatDay = (iso: string, short = false) => (short ? shortFmt : dayFmt).format(new Date(at(iso)));
+export const formatDay = (iso: string, short = false) => dateText(short ? shortFmt : dayFmt, new Date(at(iso)));
 const gbp = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
 export const formatMoney = (n: number) => gbp.format(n);
 

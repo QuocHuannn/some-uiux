@@ -67,7 +67,7 @@ export function MediaDock({
   };
 
   const onDown = (e: PointerEvent<HTMLButtonElement>) => {
-    if (!draggable) return;
+    if (!draggable || e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     setDrag({ x: e.clientX, y: e.clientY });
   };
@@ -86,6 +86,12 @@ export function MediaDock({
     if (el) el.style.transform = "";
     setDrag(null);
     if (next !== activeCorner) move(next);
+  };
+
+  // The browser took the touch over: the dock goes back to the corner it was in.
+  const onCancel = () => {
+    if (ref.current) ref.current.style.transform = "";
+    setDrag(null);
   };
 
   const onGripKey = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -115,6 +121,7 @@ export function MediaDock({
             onPointerDown={onDown}
             onPointerMove={onMove}
             onPointerUp={onUp}
+            onPointerCancel={onCancel}
             onKeyDown={onGripKey}
             className={cn("flex h-6 w-4 shrink-0 cursor-grab touch-none flex-col items-center justify-center gap-[3px] rounded-sm active:cursor-grabbing", focusRing)}
           >

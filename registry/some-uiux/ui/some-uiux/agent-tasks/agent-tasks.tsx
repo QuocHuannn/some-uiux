@@ -19,7 +19,7 @@ import { ShimmerText } from "@/components/ui/some-uiux/text-animation/shimmer-te
 import { Fold, MotionStyle, Odometer, RowShell, SwapText, prefersReducedMotion, useMotionList } from "@/lib/some-uiux/motion";
 import { safeHref } from "@/lib/some-uiux/safe-href";
 import { STATE_TEXT } from "@/lib/some-uiux/status";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import {
   FILTER_OF,
   SAMPLE_EPOCH,
@@ -43,14 +43,14 @@ export { sampleModels, sampleRepositories, sampleTasks } from "./agent-tasks-dat
 export type { AgentModel, AgentRepository, AgentTask, AgentTaskCheck, AgentTaskFile, AgentTaskFilter, AgentTaskStatus, AgentTaskStep, PullRequestRef, StartRequest } from "./agent-tasks-data";
 
 export interface AgentTasksProps {
-  /** Ordered newest first. Once you pass it the card stops simulating: buttons only call back and your store changes the list. */
+  /** Ordered newest first. Once you pass any data the card stops simulating: buttons only call back and your store changes the list. */
   tasks?: AgentTask[];
   repositories?: AgentRepository[];
   /** The first model is the default. */
   models?: AgentModel[];
   /** Start or ⌘/Ctrl+Enter. If it rejects, the prompt stays and the message appears below the composer. */
   onStart?: (request: StartRequest) => void | Promise<void>;
-  /** Creates the pull request for a task in review; throwing offers Try again. The fallback is a labelled demo. */
+  /** Creates the pull request for a task in review; throwing offers Try again. Without it only the demo tasks have the button. */
   onCreatePullRequest?: (task: AgentTask) => PullRequestRef | Promise<PullRequestRef>;
   onCancel?: (task: AgentTask) => void;
   onRetry?: (task: AgentTask) => void;
@@ -93,15 +93,22 @@ function elapsed(ms: number): { short: string; long: string } {
 
 type PrState = { phase: "opening" | "open" | "failed"; pr?: PullRequestRef; error?: string };
 
-export function AgentTasks({ tasks: tasksProp, repositories = sampleRepositories, models = sampleModels, onStart, onCreatePullRequest, onCancel, onRetry, onArchive, defaultFilter = "all", className }: AgentTasksProps) {
+export function AgentTasks(props: AgentTasksProps) {
+  // The demo tasks run when no data is given.
+  const data = orSample(props, { tasks: undefined, repositories: sampleRepositories, models: sampleModels });
+  return <AgentTasksView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function AgentTasksView({ data, sample }: { data: AgentTasksProps; sample: boolean }) {
+  const { tasks: tasksProp, repositories = NONE, models = NONE, onStart, onCreatePullRequest, onCancel, onRetry, onArchive, defaultFilter = "all", className } = data;
   const id = useId();
   const root = useRef<HTMLElement>(null);
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const reduced = useReducedMotion();
-  const demo = tasksProp === undefined;
+  const demo = sample;
 
   const [own, setOwn] = useState<AgentTask[]>(() => sampleTasks(SAMPLE_EPOCH));
-  const tasks = tasksProp ?? own;
+  const tasks = demo ? own : tasksProp ?? NONE;
   const [now, setNow] = useState<number | null>(null);
   const [hidden, setHidden] = useState<Set<string>>(() => new Set());
   // The archived task stays in state while the Undo strip folds away, so its title never goes blank.
@@ -114,10 +121,17 @@ export function AgentTasks({ tasks: tasksProp, repositories = sampleRepositories
   const [say, setSay] = useState("");
 
   const [prompt, setPrompt] = useState("");
-  const [repo, setRepo] = useState(repositories[0]?.name ?? "");
-  const repoInfo = repositories.find((r) => r.name === repo) ?? repositories[0];
-  const [branch, setBranch] = useState(repoInfo?.defaultBranch ?? "main");
-  const [model, setModel] = useState(models[0]?.id ?? "");
+  // The first ones are picked as soon as the lists are there, which can be after mount, and stay when the order changes.
+  // A pick that is gone gives way to the first.
+  const [pickedRepo, setRepo] = useState("");
+  if (!pickedRepo && repositories[0]) setRepo(repositories[0].name);
+  const repoInfo = repositories.find((r) => r.name === pickedRepo) ?? repositories[0];
+  const repo = repoInfo?.name ?? "";
+  const [pickedBranch, setBranch] = useState("");
+  const branch = pickedBranch && (repoInfo?.branches ?? [pickedBranch]).includes(pickedBranch) ? pickedBranch : (repoInfo?.defaultBranch ?? "main");
+  const [pickedModel, setModel] = useState("");
+  if (!pickedModel && models[0]) setModel(models[0].id);
+  const model = (models.find((m) => m.id === pickedModel) ?? models[0])?.id ?? "";
   const [startError, setStartError] = useState("");
   const [starting, setStarting] = useState(false);
 
@@ -250,7 +264,7 @@ export function AgentTasks({ tasks: tasksProp, repositories = sampleRepositories
       plans.current.set(tid, { phases: demoPhases(text), index: 0 });
       schedule(tid);
       setSay(`Started “${text}” on ${repo}. This run is simulated.`);
-    } else setSay(`Started “${text}” on ${repo}.`);
+    } else setSay(`Started “${text}”${repo && ` on ${repo}`}.`);
     promptRef.current?.focus({ preventScroll: true });
   };
 
@@ -391,7 +405,7 @@ export function AgentTasks({ tasks: tasksProp, repositories = sampleRepositories
             className="block w-full resize-none bg-transparent px-3.5 pt-3 text-[14px] leading-[22px] outline-none placeholder:text-muted-foreground"
           />
           <div className="flex flex-wrap items-center gap-x-1 gap-y-1.5 px-2 pb-2 pt-1">
-            <Menu
+            {repositories.length > 0 && <Menu
               aria-label="Repository"
               items={repositories.map((r) => ({ id: r.name, label: r.name, kind: "radio" as const, checked: r.name === repo }))}
               onSelect={(item) => {
@@ -407,8 +421,8 @@ export function AgentTasks({ tasks: tasksProp, repositories = sampleRepositories
                   <ChevronDown aria-hidden="true" className="opacity-60" />
                 </button>
               }
-            />
-            <Menu
+            />}
+            {repositories.length > 0 && <Menu
               aria-label="Branch"
               items={(repoInfo?.branches ?? [branch]).map((b) => ({ id: b, label: b, kind: "radio" as const, checked: b === branch }))}
               onSelect={(item) => setBranch(item.id)}
@@ -419,8 +433,8 @@ export function AgentTasks({ tasks: tasksProp, repositories = sampleRepositories
                   <ChevronDown aria-hidden="true" className="opacity-60" />
                 </button>
               }
-            />
-            <Menu
+            />}
+            {models.length > 0 && <Menu
               aria-label="Model"
               items={models.map((m) => ({ id: m.id, label: m.name, kind: "radio" as const, checked: m.id === model }))}
               onSelect={(item) => setModel(item.id)}
@@ -433,7 +447,7 @@ export function AgentTasks({ tasks: tasksProp, repositories = sampleRepositories
                   <ChevronDown aria-hidden="true" className="opacity-60" />
                 </button>
               }
-            />
+            />}
             <span className="ml-auto flex items-center gap-2">
               <span aria-hidden="true" className="flex gap-0.5 @max-[519px]:hidden">
                 <Kbd size="sm">⌘</Kbd>
@@ -506,7 +520,7 @@ export function AgentTasks({ tasks: tasksProp, repositories = sampleRepositories
                   onCancel={() => cancel(row.item)}
                   onRetry={() => retry(row.item)}
                   onArchive={() => archive(row.item)}
-                  onCreatePr={() => void createPr(row.item)}
+                  onCreatePr={demo || onCreatePullRequest ? () => void createPr(row.item) : undefined}
                 />
               </RowShell>
             ))}
@@ -576,7 +590,7 @@ function TaskCard({
   onCancel: () => void;
   onRetry: () => void;
   onArchive: () => void;
-  onCreatePr: () => void;
+  onCreatePr?: () => void;
 }) {
   const detailsId = useId();
   const card = useRef<HTMLDivElement>(null);
@@ -689,7 +703,7 @@ function TaskCard({
               </Button>
             )}
             {pr?.phase === "open" && pr.pr && (task.status === "ready" || task.status === "merged") && <PrLink pr={pr.pr} />}
-            {task.status === "ready" && pr?.phase !== "open" && (
+            {onCreatePr && task.status === "ready" && pr?.phase !== "open" && (
               <Button
                 size="sm"
                 icon={pr?.phase === "opening" ? <Spinner label="" className="size-[1.1em]" /> : <GitPullRequest />}

@@ -6,7 +6,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { BellRing, Check, CircleAlert, CircleCheck, Download, Mail, MessagesSquare, OctagonAlert, Plus, TriangleAlert, X } from "lucide-react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { MotionStyle, SwapText } from "@/lib/some-uiux/motion";
 import { EASE } from "@/lib/some-uiux/motion-utils";
 import { Button } from "@/components/ui/some-uiux/button";
@@ -51,7 +51,7 @@ export interface UsageBillingProps {
   budget?: number;
   meters?: UsageMeter[];
   plan?: BillingPlan;
-  /** The plan offered on the plan card, or null for no offer. */
+  /** The plan offered on the plan card, or null when the plan is the largest. Left out, nothing is said about it. */
   nextPlan?: BillingPlan | null;
   /** Spend alerts to start from. */
   rules?: BudgetRule[];
@@ -90,24 +90,33 @@ const INVOICE: Record<InvoiceStatus, { label: string; dot: string; text: string 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const panel = "rounded-xl border border-border bg-card";
 
-export function UsageBilling({
-  cycle = SAMPLE_CYCLE,
-  dailySpend = SAMPLE_DAILY,
-  budget = 4500,
-  meters = SAMPLE_METERS,
-  plan: planProp = SAMPLE_PLAN,
-  nextPlan: nextProp = SAMPLE_NEXT_PLAN,
-  rules: rulesProp = SAMPLE_RULES,
-  onRulesChange,
-  invoices = SAMPLE_INVOICES,
-  card = SAMPLE_CARD,
-  onUpgrade,
-  onDownload,
-  currency = "USD",
-  locale = "en-US",
-  title = "Billing",
-  className,
-}: UsageBillingProps) {
+export function UsageBilling(props: UsageBillingProps) {
+  // The sample account shows when no data is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { cycle: SAMPLE_CYCLE, dailySpend: SAMPLE_DAILY, budget: 4500, meters: SAMPLE_METERS, plan: SAMPLE_PLAN, nextPlan: SAMPLE_NEXT_PLAN, rules: SAMPLE_RULES, invoices: SAMPLE_INVOICES, card: SAMPLE_CARD });
+  return <UsageBillingView key={data === props ? "data" : "sample"} data={data} />;
+}
+
+function UsageBillingView({ data }: { data: UsageBillingProps }) {
+  const {
+    cycle,
+    dailySpend = NONE,
+    budget,
+    meters = NONE,
+    plan: planProp,
+    nextPlan: nextProp,
+    rules: rulesProp = NONE,
+    onRulesChange,
+    invoices = NONE,
+    card,
+    onUpgrade,
+    onDownload,
+    currency = "USD",
+    locale = "en-US",
+    title = "Billing",
+    className,
+  } = data;
+  // Somebody without an alert yet can add the first one when there is a way to keep it.
+  const canAlert = !!data.rules || !!onRulesChange;
   const root = useRef<HTMLElement>(null);
   const planCard = useRef<HTMLDivElement>(null);
   const [plan, setPlan] = useState(planProp);
@@ -117,29 +126,41 @@ export function UsageBilling({
   const [deal, setDeal] = useState<{ current: BillingPlan; next: BillingPlan } | null>(null);
   const [announce, setAnnounce] = useState("");
   const [rules, setRules] = useState(() => sortRules(rulesProp));
+  // A plan or rules that come after mount, or change outside, replace the ones here.
+  const [given, setGiven] = useState({ plan: planProp, next: nextProp, rules: rulesProp });
+  if (given.plan !== planProp || given.next !== nextProp || given.rules !== rulesProp) {
+    setGiven({ plan: planProp, next: nextProp, rules: rulesProp });
+    if (JSON.stringify([given.plan, given.next]) !== JSON.stringify([planProp, nextProp])) {
+      setPlan(planProp);
+      setOffer(nextProp);
+    }
+    if (JSON.stringify(given.rules) !== JSON.stringify(rulesProp)) setRules(sortRules(rulesProp));
+  }
   const fmt = (n: number) => money(n, currency, locale);
   const fmtWhole = (n: number) => money(n, currency, locale, false);
 
   const totals = runningTotals(dailySpend);
   const spent = totals[totals.length - 1] ?? 0;
-  const proj = projectTotals(dailySpend, cycle.days);
-  const mon = cycle.month.slice(0, 3);
+  const proj = cycle && projectTotals(dailySpend, cycle.days);
+  const mon = cycle?.month.slice(0, 3);
   const nextRule = rules.find((r) => r.amount > spent);
-  const nextRuleDay = nextRule ? dayReaching(nextRule.amount, dailySpend, cycle.days) : null;
-  const status: { icon: ReactNode; tone: string; text: string } =
-    spent >= budget
+  const nextRuleDay = nextRule && cycle ? dayReaching(nextRule.amount, dailySpend, cycle.days) : null;
+  const status: { icon: ReactNode; tone: string; text: string } | null =
+    budget !== undefined && spent >= budget
       ? { icon: <OctagonAlert className="size-4" />, tone: "text-red-600 dark:text-red-400", text: `Past the ${fmtWhole(budget)} budget` }
-      : proj.total >= budget
+      : budget !== undefined && proj && proj.total >= budget
         ? { icon: <TriangleAlert className="size-4" />, tone: "text-amber-700 dark:text-amber-400", text: `At this pace the month ends ${fmtWhole(proj.total - budget)} over budget` }
         : nextRule && nextRuleDay
           ? { icon: <BellRing className="size-4" />, tone: "text-amber-700 dark:text-amber-400", text: `Next alert: ${fmtWhole(nextRule.amount)}, around ${mon} ${nextRuleDay}` }
-          : { icon: <CircleCheck className="size-4" />, tone: "text-emerald-700 dark:text-emerald-400", text: "Every alert stays quiet this month" };
-  const summary = `Spend so far ${fmt(spent)} on day ${cycle.today} of ${cycle.days}. Projected ${fmt(proj.total)} by ${mon} ${cycle.days} against a budget of ${fmt(budget)}. ${rules.length} alert ${rules.length === 1 ? "rule" : "rules"}. Use the arrow keys to read each day.`;
+          : data.rules && cycle
+            ? { icon: <CircleCheck className="size-4" />, tone: "text-emerald-700 dark:text-emerald-400", text: "Every alert stays quiet this month" }
+            : null;
+  const summary = cycle && proj ? `Spend so far ${fmt(spent)} on day ${cycle.today} of ${cycle.days}. Projected ${fmt(proj.total)} by ${mon} ${cycle.days}${budget === undefined ? "" : ` against a budget of ${fmt(budget)}`}.${data.rules ? ` ${rules.length} alert ${rules.length === 1 ? "rule" : "rules"}.` : ""} Use the arrow keys to read each day.` : "";
 
   /* ── Upgrade ── */
 
   const openSheet = () => {
-    if (!offer) return;
+    if (!offer || !plan) return;
     setDeal({ current: plan, next: offer });
     setSheet("open");
   };
@@ -184,38 +205,40 @@ export function UsageBilling({
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 px-1">
           <div>
             <h2 className="text-[16px] font-semibold">{title}</h2>
-            <p className="text-[12.5px] text-muted-foreground">
+            {cycle && <p className="text-[12.5px] text-muted-foreground">
               {cycle.month} · {cycle.days - cycle.today} {cycle.days - cycle.today === 1 ? "day" : "days"} to go
-            </p>
+            </p>}
           </div>
-          <p className="text-[12.5px] text-muted-foreground">
-            On <span className="font-medium text-foreground">{plan.name}</span> · {card.label} ending {card.last4}
-          </p>
+          {(plan || card) && <p className="text-[12.5px] text-muted-foreground">
+            {plan && <>On <span className="font-medium text-foreground">{plan.name}</span></>}
+            {plan && card && " · "}
+            {card && `${card.label} ending ${card.last4}`}
+          </p>}
         </div>
 
         {/* Figures and chart */}
-        <div className={cn(panel, "p-3 @[520px]:p-4")}>
+        {data.dailySpend && <div className={cn(panel, "p-3 @[520px]:p-4")}>
           <dl className="grid grid-cols-2 gap-3">
-            <Figure label="Month to date" value={fmt(spent)} note={`${budget > 0 ? Math.round((spent / budget) * 100) : 0}% of a ${fmtWhole(budget)} budget`} strong />
-            <Figure label="Heading for" value={fmt(proj.total)} note={`by ${mon} ${cycle.days} at the last week's pace`} strong />
+            <Figure label="Month to date" value={fmt(spent)} note={budget === undefined ? undefined : `${budget > 0 ? Math.round((spent / budget) * 100) : 0}% of a ${fmtWhole(budget)} budget`} strong />
+            {cycle && proj && <Figure label="Heading for" value={fmt(proj.total)} note={`by ${mon} ${cycle.days} at the last week's pace`} strong />}
           </dl>
-          <div className="mt-3">
+          {cycle && <div className="mt-3">
             <SpendChart daily={dailySpend} cycle={cycle} budget={budget} rules={rules} format={fmtWhole} summary={summary} />
-          </div>
-          <p className={cn("mt-2 grid text-[12.5px]", status.tone)}>
+          </div>}
+          {status && <p className={cn("mt-2 grid text-[12.5px]", status.tone)}>
             <SwapText value={status.text} className="col-start-1 row-start-1">
               <span className="inline-flex items-center gap-1.5">
                 {status.icon}
                 {status.text}
               </span>
             </SwapText>
-          </p>
-        </div>
+          </p>}
+        </div>}
 
-        <div className="grid gap-3 @[700px]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-          <Meters meters={meters} plan={plan} cycle={cycle} locale={locale} />
-          <div className="grid content-start gap-3">
-            <div ref={planCard} tabIndex={-1} className={cn(panel, "p-3 @[520px]:p-4", focusRing)} aria-label={`Plan: ${plan.name}`} role="group">
+        {(data.meters || plan || canAlert) && <div className={cn("grid gap-3", data.meters && (plan || canAlert) && "@[700px]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]")}>
+          {data.meters && <Meters meters={meters} plan={plan} cycle={cycle} locale={locale} />}
+          {(plan || canAlert) && <div className="grid content-start gap-3">
+            {plan && <div ref={planCard} tabIndex={-1} className={cn(panel, "p-3 @[520px]:p-4", focusRing)} aria-label={`Plan: ${plan.name}`} role="group">
               <div className="flex items-baseline justify-between gap-3">
                 <p className="text-[13px] font-semibold">
                   <SwapText value={plan.id}>{plan.name}</SwapText>
@@ -231,25 +254,26 @@ export function UsageBilling({
                   <p className="min-w-0 text-[12.5px] text-muted-foreground">
                     {offer.name} raises every limit, from {fmtWhole(offer.price)} a month.
                   </p>
-                  <Button size="sm" onClick={openSheet} aria-haspopup="dialog">
+                  {/* The first bill is worked out from the days left, so there is no sheet without the cycle. */}
+                  {cycle && <Button size="sm" onClick={openSheet} aria-haspopup="dialog">
                     See {offer.name}
-                  </Button>
+                  </Button>}
                 </div>
-              ) : (
+              ) : nextProp !== undefined && (
                 <p className="mt-3 flex items-center gap-1.5 border-t border-border pt-3 text-[12.5px] text-muted-foreground">
                   <Check aria-hidden="true" className="size-3.5" />
                   You are on the largest self-serve plan.
                 </p>
               )}
-            </div>
-            <Rules rules={rules} setRules={setRules} commit={commitRules} format={fmtWhole} currency={currency} locale={locale} />
-          </div>
-        </div>
+            </div>}
+            {canAlert && <Rules rules={rules} setRules={setRules} commit={commitRules} format={fmtWhole} currency={currency} locale={locale} />}
+          </div>}
+        </div>}
 
-        <Invoices invoices={invoices} format={fmt} onDownload={onDownload} announce={setAnnounce} />
+        {data.invoices && <Invoices invoices={invoices} format={fmt} onDownload={onDownload} announce={setAnnounce} />}
       </div>
 
-      {sheet !== "closed" && deal && (
+      {sheet !== "closed" && deal && cycle && (
         <UpgradeSheet
           closing={sheet === "closing"}
           root={root}
@@ -286,7 +310,7 @@ function Figure({ label, value, note, strong }: { label: ReactNode; value: strin
 
 /* ── Meters ── */
 
-function Meters({ meters, plan, cycle, locale }: { meters: UsageMeter[]; plan: BillingPlan; cycle: BillingCycle; locale: string }) {
+function Meters({ meters, plan, cycle, locale }: { meters: UsageMeter[]; plan?: BillingPlan; cycle?: BillingCycle; locale: string }) {
   const list = useRef<HTMLUListElement>(null);
   const inView = useInView(list, "0px");
   const reduced = useReducedMotion();
@@ -306,12 +330,20 @@ function Meters({ meters, plan, cycle, locale }: { meters: UsageMeter[]; plan: B
     <div className={cn(panel, "p-3 @[520px]:p-4")}>
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="text-[13px] font-semibold">Usage this month</h3>
-        <p className="text-[12px] text-muted-foreground">Limits on {plan.name}</p>
+        {plan && <p className="text-[12px] text-muted-foreground">Limits on {plan.name}</p>}
       </div>
       <ul ref={list} className="mt-3 grid gap-3.5">
         {meters.map((m) => {
-          const limit = plan.limits[m.id] ?? 0;
-          const projected = projectMeter(m, cycle);
+          const limit = plan?.limits[m.id];
+          // Without a limit there is nothing to measure against: the amount stands alone.
+          if (limit === undefined)
+            return (
+              <li key={m.id} className="flex items-baseline justify-between gap-3 text-[13px]">
+                <span className="min-w-0 truncate">{m.name}</span>
+                <span className="flex-none font-medium tabular-nums">{amountOf(m.used, m, locale)}</span>
+              </li>
+            );
+          const projected = cycle ? projectMeter(m, cycle) : m.used;
           const state = meterState(m.used, limit, projected);
           const share = limit > 0 ? Math.min(1, m.used / limit) : 0;
           const ahead = limit > 0 ? Math.min(1, projected / limit) : 0;
@@ -320,7 +352,7 @@ function Meters({ meters, plan, cycle, locale }: { meters: UsageMeter[]; plan: B
             state === "over"
               ? `Over by ${amountOf(m.used - limit, m, locale)}`
               : state === "projected-over"
-                ? `${Math.round((projected / limit) * 100)}% of the limit by ${cycle.month.slice(0, 3)} ${cycle.days}`
+                ? `${Math.round((projected / limit) * 100)}% of the limit by ${cycle?.month.slice(0, 3)} ${cycle?.days}`
                 : state === "near"
                   ? `${pct}% used${m.peak ? " at the peak" : ""}`
                   : null;

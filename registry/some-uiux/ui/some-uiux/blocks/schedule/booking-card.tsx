@@ -5,8 +5,8 @@ import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { MotionStyle } from "@/lib/some-uiux/motion";
 import { Button } from "../../button";
-import { Calendar } from "../../calendar/calendar";
-import { localZone, todayIn, wallTime, zoneLabel } from "../../calendar/calendar-zone";
+import { Calendar, useZone } from "../../calendar/calendar";
+import { todayIn, wallTime, zoneLabel } from "../../calendar/calendar-zone";
 import { SegmentedControl } from "../../segmented-control";
 import { Select } from "../../select";
 import { Textarea } from "../../textarea";
@@ -39,7 +39,7 @@ export interface BookingCardProps {
   /** Repeat choices. Default Never, Weekly, Every 2 weeks, Monthly. Pass [] to hide the row. */
   recurrences?: Recurrence[];
   defaultRecurrence?: Recurrence;
-  /** The day open first. Default the day of `defaultTime`, else today. */
+  /** The day open first. Default the day of `defaultTime` in `timeZone`, else today. */
   defaultDay?: Date;
   /** A time picked from the start (a slot's start on `defaultDay`), e.g. when the person comes back to change a booking. */
   defaultTime?: Date;
@@ -47,7 +47,7 @@ export interface BookingCardProps {
   max?: Date;
   /** Days that can't be booked (weekends, holidays). */
   isDateDisabled?: (d: Date) => boolean;
-  /** The zone times are shown in, IANA. Default the viewer's. */
+  /** The zone times are shown in, IANA. Default the viewer's, read after mount: server HTML shows UTC until then. */
   timeZone?: string;
   /** Shows "Change" after the time zone line. */
   onChangeTimeZone?: () => void;
@@ -132,18 +132,19 @@ export function BookingCard({
   onStepChange,
   className,
 }: BookingCardProps) {
-  const tz = timeZone ?? localZone();
-  const [day, setDay] = useState<Date | null>(() => {
-    const d = defaultDay ?? defaultTime;
-    return d ? new Date(d.getFullYear(), d.getMonth(), d.getDate()) : null;
-  });
+  const tz = useZone(timeZone);
+  const [ownDay, setDay] = useState<Date | null>(() => (defaultDay ? new Date(defaultDay.getFullYear(), defaultDay.getMonth(), defaultDay.getDate()) : null));
+  // `defaultTime` opens the day it falls on in the card's zone, until a day is picked.
+  const [openAt] = useState(() => defaultTime?.getTime());
+  const openDay = useMemo(() => (openAt === undefined ? null : todayIn(tz, openAt)), [openAt, tz]);
+  const day = ownDay ?? openDay;
   // Without a default the card opens on today in `timeZone`, which follows the clock: it is read after mount so the server
   // render matches, and until then the day's times stay blank.
   useEffect(() => {
     if (day) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock is read after mount so the server render matches
-    setDay(todayIn(tz));
-  }, [day, tz]);
+    setDay(todayIn(timeZone));
+  }, [day, timeZone]);
   const dayText = (short = false) => (day ? dayLabel(day, { locale, short }) : "");
   const [duration, setDuration] = useState(defaultDuration ?? durations[Math.min(1, durations.length - 1)] ?? 30);
   const [recurrence, setRecurrence] = useState<Recurrence>(defaultRecurrence);

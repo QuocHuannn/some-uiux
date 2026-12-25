@@ -522,7 +522,7 @@ function Placeholder({ label = "Diagram", source, mode = "inline", maxHeight = 4
         <div role="alert" className="flex min-h-40 flex-col gap-2 rounded-2xl border border-red-500/40 bg-card p-4 text-[13px]" style={{ maxHeight: fill ? undefined : maxHeight }}>
           <p className="font-medium text-red-700 dark:text-red-400">{`${label} could not be drawn`}</p>
           <p className="text-muted-foreground">{status.message}</p>
-          {source !== undefined && <pre className="min-h-0 flex-1 overflow-auto rounded-lg bg-muted p-2.5 font-mono text-[12px] whitespace-pre-wrap">{source}</pre>}
+          {source !== undefined && <pre dir="ltr" className="min-h-0 flex-1 overflow-auto rounded-lg bg-muted p-2.5 font-mono text-[12px] whitespace-pre-wrap">{source}</pre>}
           <Button size="sm" variant="secondary" onClick={onRetry} className="self-start">
             Try again
           </Button>

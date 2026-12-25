@@ -96,6 +96,9 @@ export function MorningBriefFlow({
     if (focusStack) requestAnimationFrame(() => root.current?.querySelector<HTMLElement>('[aria-roledescription="decision stack"]')?.focus());
   };
 
+  // The first gap is open once it is there, which can be after mount.
+  const [openGaps, setOpenGaps] = useState(defaultOpenGaps);
+  if (!openGaps && gaps[0]) setOpenGaps([gaps[0].id]);
   const [ownAutonomy, setOwnAutonomy] = useState(defaultAutonomy);
   const on = autonomy ?? ownAutonomy;
   const setAutonomy = (v: boolean) => {
@@ -103,8 +106,10 @@ export function MorningBriefFlow({
     onAutonomyChange?.(v);
   };
 
-  const [firstCount] = useState(decisions.length);
-  const total = Math.max(totalProp ?? firstCount, decisions.length);
+  // The most there were: decisions can come after mount, and leave as they are made.
+  const [most, setMost] = useState(decisions.length);
+  if (decisions.length > most) setMost(decisions.length);
+  const total = Math.max(totalProp ?? most, decisions.length);
   const left = decisions.length;
   const decided = total - left;
   const closed = gaps.filter((g) => gapStatus(g).state === "closed").length;
@@ -189,7 +194,7 @@ export function MorningBriefFlow({
 
       {stage === "gaps" && (
         <>
-          <CapabilityLadder gaps={gaps} defaultOpen={defaultOpenGaps ?? (gaps[0] ? [gaps[0].id] : [])} note={gapNote} />
+          <CapabilityLadder gaps={gaps} open={openGaps ?? []} onOpenChange={setOpenGaps} note={gapNote} />
           <div className={FOOT}>
             {left > 0 && (
               <Button variant="secondary" size="sm" className={ACTION_MOTION} onClick={() => go("decide", true)}>

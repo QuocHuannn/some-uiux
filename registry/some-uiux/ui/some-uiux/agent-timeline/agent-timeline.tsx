@@ -1,7 +1,7 @@
 "use client";
 /** @registry name="agent-timeline" type="ui" title="Agent Timeline" description="A lead agent and its helpers on one clock: a row each, bars for reasoning, tool use and waiting, and connectors where work changes hands. Play walks a playhead through the run as seconds, tokens and dollars climb; the ruler scrubs; pressing a bar pins it and fades agents it never traded work with. Also trails a run that is still going." */
 
-import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { Fragment, memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { Check, Pause, Play, RotateCcw, RotateCw, XCircle } from "lucide-react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
@@ -115,7 +115,12 @@ const StepBar = memo(function StepBar({
  * React updates the counters and step states about ten times a second. The loop runs only while playing, on screen and
  * in a visible tab. Reduced motion starts finished and drops the sheen and the connector draw; Play still works.
  */
-export function AgentTimeline({ run = SAMPLE_RUN, title, autoPlay, speed = 1, speeds = [1, 2, 4], live = false, onStepSelect, onComplete, className, style }: AgentTimelineProps) {
+export function AgentTimeline(props: AgentTimelineProps) {
+  // Data that comes after the sample starts afresh.
+  return <AgentTimelineView key={props.run ? "data" : "sample"} {...props} />;
+}
+
+function AgentTimelineView({ run = SAMPLE_RUN, title, autoPlay, speed = 1, speeds = [1, 2, 4], live = false, onStepSelect, onComplete, className, style }: AgentTimelineProps) {
   const uid = useId();
   const root = useRef<HTMLElement>(null);
   const plot = useRef<HTMLDivElement>(null);
@@ -151,9 +156,19 @@ export function AgentTimeline({ run = SAMPLE_RUN, title, autoPlay, speed = 1, sp
     clock.current = v;
     root.current?.style.setProperty("--su-t", v.toFixed(3));
   }, []);
+  // The first steps can come after mount: the clock starts where it would have with them there.
+  const [wasEmpty, setWasEmpty] = useState(empty);
+  if (wasEmpty !== empty) {
+    setWasEmpty(empty);
+    if (!empty) setT(startAt);
+  }
+  const filled = useRef(!empty);
   useLayoutEffect(() => {
+    if (!empty && !filled.current) clock.current = startAt;
+    filled.current = !empty;
     writeT(clock.current);
-  }, [writeT]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- startAt matters only when the first steps come
+  }, [writeT, empty]);
 
   // Data shrank or a new run: keep the clock inside it and drop pins that no longer exist.
   const pinnedStep = norm.steps.find((s) => s.id === pinned) ?? null;
@@ -241,7 +256,7 @@ export function AgentTimeline({ run = SAMPLE_RUN, title, autoPlay, speed = 1, sp
   /* ── Autoplay: once, the first time it is on screen; any input on the card stops it ── */
   useEffect(() => {
     const el = root.current;
-    if (autoState.current !== "idle" || !el || typeof IntersectionObserver === "undefined") return;
+    if (autoState.current !== "idle" || empty || !el || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver(
       (entries) => {
         if (!entries.some((e) => e.isIntersecting) || autoState.current !== "idle") return;
@@ -261,7 +276,7 @@ export function AgentTimeline({ run = SAMPLE_RUN, title, autoPlay, speed = 1, sp
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [reduced, norm.duration, writeT]);
+  }, [reduced, empty, norm.duration, writeT]);
   /**
    * Any input hands the replay to the person: autoplay never starts after it. Input on the chart (steps, ruler) also
    * pauses a running autoplay so nothing moves under the pointer; the playback controls just take over.
@@ -464,15 +479,17 @@ export function AgentTimeline({ run = SAMPLE_RUN, title, autoPlay, speed = 1, sp
             {title ?? run.title ?? "Agent run"}
           </h3>
           <p className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-muted-foreground">
-            {state === "done" ? <Check aria-hidden="true" className="size-3.5 text-emerald-600 dark:text-emerald-400" /> : <span aria-hidden="true" className={cn("size-1.5 rounded-full", state === "live" || state === "playing" ? "bg-indigo-500" : "bg-muted-foreground/50")} />}
+            {state === "done" ? <Check aria-hidden="true" className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" /> : <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", state === "live" || state === "playing" ? "bg-indigo-500" : "bg-muted-foreground/50")} />}
             <span className="min-w-0">
               {state === "done"
-                ? // Each part keeps its separator, so a line only ever breaks after one.
+                ? // Each part keeps its separator, so a line only ever breaks after one: at the space outside the part.
                   summaryParts.map((p, i) => (
-                    <span key={i} className="whitespace-nowrap">
-                      {p}
-                      {i < summaryParts.length - 1 ? " · " : ""}
-                    </span>
+                    <Fragment key={i}>
+                      <span className="whitespace-nowrap">
+                        {p}
+                        {i < summaryParts.length - 1 ? " ·" : ""}
+                      </span>{" "}
+                    </Fragment>
                   ))
                 : state === "live"
                   ? "Live"

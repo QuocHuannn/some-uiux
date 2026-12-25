@@ -49,7 +49,7 @@ const meta: ItemMeta = {
         {
           name: "identity",
           type: "{ name, role?, avatar? }",
-          default: "Assistant, On-call agent",
+          default: "Assistant; for the sample, an on-call agent",
           description: "Who the card speaks as: the avatar (or your own `avatarNode`) and \"Name: role\" on top, and the name in the placeholder."
         },
         {
@@ -61,7 +61,7 @@ const meta: ItemMeta = {
         {
           name: "models / defaultModel / effort",
           type: "ComposerModel[] / string / string",
-          default: "Deep, Balanced, Quick / - / \"High\"",
+          default: "for the sample, Deep, Balanced, Quick / - / \"High\"",
           description: "The model menu. The effort shows in brackets after the name."
         },
         {
@@ -84,7 +84,8 @@ const meta: ItemMeta = {
           name: "value / onValueChange",
           type: "string / (value) => void",
           description: "The text in the box, controlled, e.g. to put a sent ask back after its answer closes. Left out, the launcher keeps it and clears it on send."
-        }
+        },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of identity, agents, models or skills is given. Pass one, and what is missing is left out." },
       ]
     }
   ],

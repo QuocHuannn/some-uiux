@@ -20,9 +20,9 @@ const meta: ItemMeta = {
         {
           name: "renderProduct",
           type: "(step) => ReactNode",
-          default: "the sample interview editor",
+          default: "the interview editor, for the sample",
           description:
-            "Your card. It gets the current step index, and its styles can read --su-s0, --su-s1, … (one per step, 0 to 1 as that step plays) in calc(), so it animates without re-rendering. The sample editor expects three steps.",
+            "Your card. It gets the current step index, and its styles can read --su-s0, --su-s1, … (one per step, 0 to 1 as that step plays) in calc(), so it animates without re-rendering. Your own steps without a card read as text alone.",
         },
         {
           name: "frameText",
@@ -32,6 +32,7 @@ const meta: ItemMeta = {
         { name: "label", type: "string", default: '"Interview editor walkthrough"', description: 'Name of the section for screen readers; the scroll box adds ", scroll to read".' },
         { name: "onStepChange", type: "(index) => void", description: "Fires when the step being read changes." },
         { name: "SAMPLE_STEPS", type: "ScrollStoryStep[]", description: "Upload, transcript and trim for the sample editor." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of steps or renderProduct is given. Pass one, and what is missing is left out." },
       ],
     },
   ],

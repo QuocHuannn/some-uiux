@@ -148,6 +148,17 @@ export function ButtonGroup({ items, menu, label, variant = "outline", size = "m
 
   // Labels fold into icons when the row overflows, and come back once the container has room for the full row again.
   const [compact, setCompact] = useState(false);
+  // Fewer actions need less room: unfold, and the check below folds again if they still do not fit. More of them never do.
+  const [fittedKeys, setFittedKeys] = useState(keyList);
+  if (fittedKeys !== keyList) {
+    setFittedKeys(keyList);
+    if (keys.length < fittedKeys.split("|").length) setCompact(false);
+  }
+  // Folding builds the segments again: the one with keyboard focus gets it back.
+  useLayoutEffect(() => {
+    if (focused && document.activeElement === document.body) segmentsIn(root.current).find((n) => n.dataset.key === focused)?.focus({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the segments fold or unfold
+  }, [compact]);
   const fullWidth = useRef(0);
   const collapsible = collapseLabels && !vertical && items.some((i) => i.icon && !i.iconOnly && i.content === undefined);
   useEffect(() => {

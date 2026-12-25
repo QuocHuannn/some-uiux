@@ -217,11 +217,11 @@ const DOT_HOVER = {
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), Math.max(lo, hi));
 
-function useControllable<T>(value: T | undefined, fallback: T, onChange?: (v: T) => void): [T, (v: T) => void] {
+function useControllable<T>(value: T | undefined, fallback: T, onChange?: (v: NonNullable<T>) => void): [T, (v: NonNullable<T>) => void] {
   const [inner, setInner] = useState(fallback);
   const current = value ?? inner;
   const set = useCallback(
-    (v: T) => {
+    (v: NonNullable<T>) => {
       if (value === undefined) setInner(v);
       onChange?.(v);
     },
@@ -280,7 +280,11 @@ export function WindowChrome({
 
   const [collapsed, setCollapsed] = useControllable(collapsedProp, defaultCollapsed, onCollapsedChange);
   const [expanded, setExpanded] = useControllable(expandedProp, defaultExpanded, onExpandedChange);
-  const [tab, setTab] = useControllable(tabProp, defaultTab ?? tabs?.[0]?.value ?? "", onTabChange);
+  const [openTab, setTab] = useControllable(tabProp, defaultTab, onTabChange);
+  // Nothing open yet means the first tab, also when the tabs come after mount. It stays open when another is put before it.
+  const [firstTab, setFirstTab] = useState(tabs?.[0]?.value);
+  if (tabs?.[0] && !tabs.some((t) => t.value === firstTab)) setFirstTab(tabs[0].value);
+  const tab = openTab ?? (tabs?.length ? firstTab : undefined) ?? "";
 
   // Desk placement: kept in state, clamped to the desk on every render so a smaller desk never hides a window.
   // null until the window is moved: it sits at defaultPosition, or on the cascade when the desk is too narrow for the layout.

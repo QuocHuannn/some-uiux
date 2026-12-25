@@ -16,7 +16,7 @@ const meta: ItemMeta = {
   props: [
     {
       rows: [
-        { name: "generate", type: "(range, signal) => Promise<CatchUpItem[]>", default: "the sample", description: "Returns the lines for one range. The signal aborts on Stop, on a range change and on unmount. Throwing shows the message in an alert and turns the footer button into Try again. Without it the card plays a built-in museum-team digest and says that nothing was read." },
+        { name: "generate", type: "(range, signal) => Promise<CatchUpItem[]>", default: "the sample", description: "Returns the lines for one range. The signal aborts on Stop, on a range change and on unmount. Throwing shows the message in an alert and turns the footer button into Try again. Without it only the sample plays, a museum team's digest that says nothing was read; your own ranges and counts show without a button." },
         { name: "CatchUpItem", type: "{ id, section, source, text, context?, when?, people?, href? }", description: "section is \"action\", \"decided\", \"released\" or \"noted\" and fixes the group; groups always appear in that order and hide when empty. text is one sentence. people shows up to three faces and the first name with a count." },
         { name: "ranges", type: "{ value, label, since, action? }[]", default: "Day, 3 days, Week", description: "The segments. since ends the summary line before a run (\"151 updates since Sat 12 Dec\"); action is the button text, by default \"Summarize the last\" plus the label." },
         { name: "range / defaultRange / onRangeChange", type: "string", default: "the second range", description: "Changing the range while a digest is showing builds it again for the new range." },
@@ -24,10 +24,11 @@ const meta: ItemMeta = {
         { name: "sources", type: "Record<string, { label, unit, icon? }>", default: "chat, tracker, code, mail", description: "Names, count nouns and glyphs per source id, merged over the four built-in kinds. Use it to rename them or add your own." },
         { name: "onOpen", type: "(item) => void", description: "The jump link. Without it a line with a safe href opens in a new tab, and a line without one announces that opening is simulated." },
         { name: "onMarkRead", type: "(ids: string[]) => void", description: "Called with one id from a line's check button, or with every open id from Clear all." },
-        { name: "model", type: "{ name; mark? } | null", default: '{ name: "Lumen 4 Mini" }', description: "Named in the footer with a neutral spark unless you pass a mark; null leaves the footer to the button." },
+        { name: "model", type: "{ name; mark? } | null", default: 'for the sample, { name: "Lumen 4 Mini" }', description: "Named in the footer with a neutral spark unless you pass a mark; null leaves the footer to the button." },
         { name: "title", type: "string", default: '"Since you left"', description: "Card heading; also names the region." },
         { name: "autoStart", type: "boolean", default: "true for the sample, false with generate", description: "Runs once when a third of the card first scrolls into view." },
         { name: "className", type: "string", description: "On the root section, which is at most 600px wide and otherwise as wide as its parent." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of generate, ranges, counts or sources is given. Pass one, and what is missing is left out." },
       ],
     },
   ],

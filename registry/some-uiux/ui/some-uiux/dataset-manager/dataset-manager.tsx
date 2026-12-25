@@ -183,7 +183,7 @@ export function DatasetManager({ datasets: controlled, defaultDatasets, onDatase
   }, []);
 
   // The open dataset went away (deleted, or new data): back to the list.
-  if (openId && !dataset) setOpenId(null);
+  if (openId && !dataset && datasets.length) setOpenId(null);
 
   const commit = (next: Dataset[]) => {
     if (controlled === undefined) setOwn(next);

@@ -24,6 +24,7 @@ export default function InAChatColumnExample() {
         variant="plain"
         text={REPLY}
         voices={VOICES}
+        simulated
         speed={speed}
         onSpeedChange={setSpeed}
         author={null}

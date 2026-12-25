@@ -16,7 +16,7 @@ const meta: ItemMeta = {
   props: [
     {
       rows: [
-        { name: "cycles", type: "GoalCycle[]", default: "an audiobook app's team", description: "Oldest first. A GoalCycle is { id, label, status: \"done\" | \"current\" | \"next\", detail?, objectives }. Only the current cycle takes check-ins; a done cycle shows final scores and a next cycle shows drafts. The card reads the array on mount and keeps its own copy afterwards, so saves change that copy." },
+        { name: "cycles", type: "GoalCycle[]", default: "an audiobook app's team", description: "Oldest first. A GoalCycle is { id, label, status: \"done\" | \"current\" | \"next\", detail?, objectives }. Only the current cycle takes check-ins; a done cycle shows final scores and a next cycle shows drafts. The card keeps its own copy, so saves change that copy; passing other cycles replaces it." },
         { name: "GoalObjective", type: "{ id, title, owner: { name, avatar? }, keyResults }", description: "Averages its key results for progress, and their confidence levels for its own, rounded to the nearest level. Up to five per objective stays readable." },
         { name: "GoalKeyResult", type: "{ id, title, start, target, current, confidence, prefix?, unit?, decimals?, updated?, due? }", description: "start, target and current use whatever unit the number has; when the target is lower than where it started, the bar counts down. confidence is \"on-track\", \"at-risk\" or \"off-track\". updated is display text (\"2 days ago\"); due marks a result with no check-in this week, which the footer button opens in turn." },
         { name: "title", type: "string", default: '"Team goals"', description: "The card heading." },

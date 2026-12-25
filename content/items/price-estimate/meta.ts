@@ -26,6 +26,7 @@ const meta: ItemMeta = {
         { name: "footer", type: "ReactNode | (result) => ReactNode", description: "Under the sums, such as a button that books." },
         { name: "currency / locale", type: "string / string", default: "\"USD\" / \"en-US\"", description: "ISO 4217 code and the locale for every amount. Fixed by default, so server and client print the same text." },
         { name: "headingLevel / className", type: "2 | 3 | 4 / string", default: "3 / -", description: "The level of the title, and classes for the card." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of base or questions is given. Pass one, and what is missing is left out." },
       ],
     },
   ],

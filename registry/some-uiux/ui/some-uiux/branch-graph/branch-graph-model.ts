@@ -1,5 +1,7 @@
 /** Pure model of Branch Graph: lanes, rows per strategy, edges, text. No React. */
 
+import { dateText } from "@/lib/some-uiux/utils";
+
 export type CommitCi = "passed" | "failed" | "running";
 export type Strategy = "open" | "merge" | "rebase" | "squash";
 
@@ -69,7 +71,9 @@ export function hash7(seed: string): string {
 
 export const shaOf = (c: Commit) => c.sha ?? hash7(c.id);
 
+/** "3 h ago". Without a clock yet (`now` is Infinity) the day in UTC, "Dec 8". */
 export function timeAgo(at: number, now: number): string {
+  if (now === Infinity) return dateText(new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }), at);
   const s = Math.max(0, (now - at) / 1000);
   if (s < 60) return "just now";
   const m = Math.floor(s / 60);

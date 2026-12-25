@@ -17,12 +17,13 @@ const meta: ItemMeta = {
     {
       rows: [
         { name: "page", type: "{ title, meta?, blocks }", default: "a product brief", description: "Blocks are { id, type: \"heading\", text }, { id, type: \"paragraph\", label?, text } or { id, type: \"table\", label?, columns, rows }. Edits go to a local copy and come back to you in onApply and onUndo; a different object replaces that copy." },
-        { name: "respond", type: "(request) => PanelReply | Promise<PanelReply>", default: "a scripted assistant", description: "Gets { prompt, page, selection?, signal } and returns { text, change? }. text is a string or an AsyncIterable of deltas; change is { blockId, after } with the whole new block. Stop aborts the signal; throwing shows the message with Retry. The scripted assistant fails once on a free-form question it has no answer for." },
+        { name: "respond", type: "(request) => PanelReply | Promise<PanelReply>", default: "a scripted assistant for the sample; your own page shows without the panel", description: "Gets { prompt, page, selection?, signal } and returns { text, change? }. text is a string or an AsyncIterable of deltas; change is { blockId, after } with the whole new block. Stop aborts the signal; throwing shows the message with Retry. The scripted assistant fails once on a free-form question it has no answer for." },
         { name: "onApply / onUndo", type: "(change: AppliedChange, page) => void", description: "Called after Apply and after Undo with { blockId, before, after } and the page as it now is. Save the page here." },
         { name: "defaultOpen", type: "boolean", default: "true", description: "Whether the panel starts open." },
         { name: "suggestions", type: "string[]", default: "three for the sample brief", description: "Chips in the empty thread. Those not asked yet come back after each answer." },
-        { name: "assistant", type: "{ name?, model?, mark? }", default: '{ name: "Assistant", model: "Lumen 4" }', description: "Used in the header, on the button that brings the panel back, on the selection button and in announcements." },
+        { name: "assistant", type: "{ name?, model?, mark? }", default: '{ name: "Assistant" }; for the sample, also model "Lumen 4"', description: "Used in the header, on the button that brings the panel back, on the selection button and in announcements." },
         { name: "className / style", type: "string / CSSProperties", description: "On the root. --su-side-panel-height sets the height (default 640px) and --su-side-panel-page the page measure (default 600px)." },
+        { name: "Sample data", type: "-", description: "The sample shows only while none of page, suggestions or assistant is given. Pass one, and what is missing is left out." },
       ],
     },
   ],

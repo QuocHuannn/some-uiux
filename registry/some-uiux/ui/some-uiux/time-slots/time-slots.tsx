@@ -3,7 +3,8 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
-import { localZone, zoneLabel } from "../calendar/calendar-zone";
+import { useZone } from "../calendar/calendar";
+import { zoneLabel } from "../calendar/calendar-zone";
 import type { TimeSlot } from "./slots";
 
 export { buildSlots, freeSlots, type BuildSlotsOptions, type Interval, type TimeSlot } from "./slots";
@@ -18,8 +19,9 @@ export interface TimeSlotsProps {
   /** Shows a Confirm button right under the list once a slot is selected, naming that slot; fires when it is pressed. */
   onConfirm?: (slot: TimeSlot) => void;
   confirmLabel?: string;
-  /** The zone the times are shown in, IANA. Default the viewer's. */
+  /** The zone the times are shown in, IANA. Default the viewer's, read after mount: server HTML shows UTC until then. */
   timeZone?: string;
+  /** Default "en-US", so the server and the browser write the same times. */
   locale?: string;
   /** "12" or "24" hour clock. Default the locale's. */
   hourCycle?: "12" | "24";
@@ -42,8 +44,8 @@ const CSS = `
 `;
 
 /** A day's times to book from: a list of slots in a time zone, with a Confirm for the selected one. */
-export function TimeSlots({ slots, value, defaultValue = null, onValueChange, onConfirm, confirmLabel = "Confirm", timeZone, locale, hourCycle, showZone = true, label = "Available times", empty = "No times left on this day", className, listClassName }: TimeSlotsProps) {
-  const tz = timeZone ?? localZone();
+export function TimeSlots({ slots, value, defaultValue = null, onValueChange, onConfirm, confirmLabel = "Confirm", timeZone, locale = "en-US", hourCycle, showZone = true, label = "Available times", empty = "No times left on this day", className, listClassName }: TimeSlotsProps) {
+  const tz = useZone(timeZone);
   const [kept, setKept] = useState<Date | null>(defaultValue);
   const chosen = value !== undefined ? value : kept;
   const [ready, setReady] = useState(false);

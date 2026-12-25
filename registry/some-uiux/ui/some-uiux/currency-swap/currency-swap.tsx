@@ -245,11 +245,13 @@ function Row({
 export function CurrencySwap({ currencies, defaultFrom, defaultTo, onPairChange, defaultAmount, getQuote, onSwap, title = "Swap currency", locale = "en-US", labels, className }: CurrencySwapProps) {
   const words = { ...LABELS, ...labels };
   const uid = useId();
-  const [pair, setPair] = useState({ from: defaultFrom ?? currencies[0]?.code ?? "USD", to: defaultTo ?? currencies.find((c) => c.code !== (defaultFrom ?? currencies[0]?.code))?.code ?? "EUR" });
-  // A currency that leaves the list gives way to one that is still on it.
-  const held = (code: string) => currencies.some((c) => c.code === code);
-  const from = held(pair.from) ? pair.from : (currencies.find((c) => c.code !== pair.to)?.code ?? pair.from);
-  const to = held(pair.to) ? pair.to : (currencies.find((c) => c.code !== from)?.code ?? pair.to);
+  const [pair, setPair] = useState<{ from?: string; to?: string }>({ from: defaultFrom, to: defaultTo });
+  // No pick yet, or a currency that leaves the list, gives way to one that is on it. The list can come after mount.
+  const held = (code: string | undefined) => (currencies.some((c) => c.code === code) ? code : undefined);
+  const from = held(pair.from) ?? currencies.find((c) => c.code !== pair.to)?.code ?? pair.from ?? "USD";
+  const to = held(pair.to) ?? currencies.find((c) => c.code !== from)?.code ?? pair.to ?? "EUR";
+  // The first pair stays when the list comes in another order.
+  if (currencies.length > 1 && (pair.from === undefined || pair.to === undefined)) setPair({ from: pair.from ?? from, to: pair.to ?? to });
   const symbols = localeSymbols(locale);
   const infos = currencies.map((c) => currencyInfo(c.code, locale));
   const info: Record<Side, CurrencyInfo> = { pay: currencyInfo(from, locale), get: currencyInfo(to, locale) };

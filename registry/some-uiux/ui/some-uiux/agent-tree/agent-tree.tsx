@@ -863,6 +863,8 @@ export function AgentTree({
   const areaRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const [narrow, setNarrow] = useState(false);
+  // The box is only there with a tree to draw, which can come after mount.
+  const drawn = !!root;
   useLayoutEffect(() => {
     const el = boxRef.current;
     if (!el) return;
@@ -871,7 +873,7 @@ export function AgentTree({
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [drawn]);
   const mode = layout === "list" || narrow ? "list" : "org";
 
   const visible = useMemo(() => {

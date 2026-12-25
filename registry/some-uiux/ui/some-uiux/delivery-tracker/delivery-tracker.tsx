@@ -6,12 +6,12 @@
  *
  * Each time the shipping provider reports in, pass a new `status` snapshot: the marker glides along the route to the new spot
  * on a spring, the minutes roll, new updates fold in and the change is announced once. Messages go through
- * `onMessage` (its resolved string is shown as the courier's reply) and calls through `onCall`; without them both are
- * simulated so the preview works. Replies that settle after unmount are dropped; the call timer only runs during a call.
+ * `onMessage` (its resolved string is shown as the courier's reply) and calls through `onCall`; without them only the
+ * sample order has the buttons, simulated. Replies that settle after unmount are dropped; the call timer only runs during a call.
  */
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { STATE_TEXT } from "@/lib/some-uiux/status";
 import { createSpring, Fold, MotionStyle, Odometer, RowShell, SwapText, useMotionList, type SpringHandle } from "@/lib/some-uiux/motion";
 import { useInView, usePageVisible, useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
@@ -36,9 +36,9 @@ export interface DeliveryTrackerProps {
   startGlyph?: ReactNode;
   /** One-press replies in the message panel. */
   quickReplies?: string[];
-  /** Sends a message. Resolve with the courier's reply to show it, or with nothing. Reject to mark it unsent. */
+  /** Sends a message. Resolve with the courier's reply to show it, or with nothing. Reject to mark it unsent. Without it your own order has no Message button. */
   onMessage?: (text: string, signal: AbortSignal) => Promise<string | void>;
-  /** Starts a masked call and resolves once connected. Rejecting shows that the courier did not answer. */
+  /** Starts a masked call and resolves once connected. Rejecting shows that the courier did not answer. Without it your own order has no Call button. */
   onCall?: (signal: AbortSignal) => Promise<void>;
   /** Called when a call ends, with its length in seconds. */
   onHangUp?: (seconds: number) => void;
@@ -110,19 +110,28 @@ function wait(ms: number, signal: AbortSignal) {
   return promise;
 }
 
-export function DeliveryTracker({
-  status = SAMPLE_TIMELINE[3]!,
-  stages = SAMPLE_STAGES,
-  order = SAMPLE_ORDER,
-  courier = SAMPLE_COURIER,
-  route = SAMPLE_ROUTE,
-  startGlyph,
-  quickReplies = SAMPLE_QUICK_REPLIES,
-  onMessage,
-  onCall,
-  onHangUp,
-  className,
-}: DeliveryTrackerProps) {
+const NO_STATUS: DeliveryStatus = { stage: 0, headline: "Waiting for the first update", route: 0, updates: [] };
+
+export function DeliveryTracker(props: DeliveryTrackerProps) {
+  // The sample order shows when no data is given. With some of it given, the missing rest is left out.
+  const data = orSample(props, { status: SAMPLE_TIMELINE[3]!, stages: SAMPLE_STAGES, order: SAMPLE_ORDER, courier: SAMPLE_COURIER, route: SAMPLE_ROUTE, quickReplies: SAMPLE_QUICK_REPLIES });
+  return <DeliveryTrackerView key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function DeliveryTrackerView({ data, sample }: { data: DeliveryTrackerProps; sample: boolean }) {
+  const {
+    status = NO_STATUS,
+    stages = NONE,
+    order,
+    courier,
+    route = NONE,
+    startGlyph,
+    quickReplies = NONE,
+    onMessage,
+    onCall,
+    onHangUp,
+    className,
+  } = data;
   const uid = useId();
   const root = useRef<HTMLElement>(null);
   const inView = useInView(root, "0px");
@@ -131,7 +140,10 @@ export function DeliveryTracker({
 
   const last = Math.max(0, stages.length - 1);
   const stage = Math.min(Math.max(0, status.stage), last);
-  const delivered = stage === last;
+  const delivered = stages.length > 0 && !!data.status && stage === last;
+  // Without a way to reach the courier there is nothing to press; only the sample pretends.
+  const canMessage = sample || !!onMessage;
+  const canCall = sample || !!onCall;
   const live = !delivered && inView && visible && !reduced;
   const courierFirst = courier ? firstName(courier.name) : "";
 
@@ -310,7 +322,7 @@ export function DeliveryTracker({
     call === "connecting" ? `Calling ${courierFirst}…` : call === "live" ? `On a call · ${clock(secs)}` : call === "ended" ? `Call ended · ${clock(secs)}` : call === "failed" ? `${courierFirst} didn't answer` : "Your number stays hidden";
 
   const updates = useMotionList(status.updates, (u) => u.id);
-  const itemCount = order.items.reduce((n, i) => n + i.qty, 0);
+  const itemCount = order?.items.reduce((n, i) => n + i.qty, 0) ?? 0;
   const pct = Math.round(Math.min(1, Math.max(0, status.route)) * 100);
 
   return (
@@ -322,11 +334,9 @@ export function DeliveryTracker({
     >
       <MotionStyle />
       <div className="flex flex-col gap-4 p-4 @md:p-5">
-        <div className="flex items-center justify-between gap-3 text-[12.5px] text-muted-foreground">
-          <span className="min-w-0 truncate">
-            Order #{order.id} · {order.merchant}
-          </span>
-          {delivered ? (
+        {(order || data.status) && <div className="flex items-center justify-between gap-3 text-[12.5px] text-muted-foreground">
+          <span className="min-w-0 truncate">{order && `Order #${order.id} · ${order.merchant}`}</span>
+          {!data.status ? null : delivered ? (
             <span className={cn("inline-flex shrink-0 items-center gap-1 font-medium", STATE_TEXT.finished)}>
               <Check /> Delivered
             </span>
@@ -339,7 +349,7 @@ export function DeliveryTracker({
               Live
             </span>
           )}
-        </div>
+        </div>}
 
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
           <div className="min-w-0 flex-1 basis-56">
@@ -365,11 +375,11 @@ export function DeliveryTracker({
         </div>
 
         {/* Map: decoration with one sentence for screen readers. */}
-        <div className="overflow-hidden rounded-[10px] bg-muted/60 shadow-[inset_0_0_0_1px_var(--border)]">
+        {route.length > 0 && <div className="overflow-hidden rounded-[10px] bg-muted/60 shadow-[inset_0_0_0_1px_var(--border)]">
           <svg
             viewBox="0 0 320 128"
             role="img"
-            aria-label={delivered ? `Route from ${order.merchant} to ${order.address}: delivered.` : `Route from ${order.merchant} to ${order.address}: ${courierFirst || "the courier"} is about ${pct}% of the way.`}
+            aria-label={`Route${order ? ` from ${order.merchant} to ${order.address}` : ""}${delivered ? ": delivered." : data.status ? `: ${courierFirst || "the courier"} is about ${pct}% of the way.` : ""}`}
             className="block h-auto w-full"
           >
             {/* River and streets */}
@@ -394,9 +404,9 @@ export function DeliveryTracker({
               <circle r="6.5" className="fill-primary stroke-card" strokeWidth="2.5" />
             </g>
           </svg>
-        </div>
+        </div>}
 
-        <ol className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${stages.length}, minmax(0, 1fr))` }}>
+        {stages.length > 0 && <ol className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${stages.length}, minmax(0, 1fr))` }}>
           {stages.map((s, i) => {
             const done = i <= stage;
             return (
@@ -414,7 +424,7 @@ export function DeliveryTracker({
               </li>
             );
           })}
-        </ol>
+        </ol>}
       </div>
 
       {courier && (
@@ -425,12 +435,12 @@ export function DeliveryTracker({
               <p className="truncate text-sm font-medium">{courier.name}</p>
               <p className="truncate text-[12.5px] text-muted-foreground">
                 {courier.vehicle}
-                {" · "}
-                <span aria-hidden="true">{callLine}</span>
+                {canCall && " · "}
+                {canCall && <span aria-hidden="true">{callLine}</span>}
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <span className="relative inline-flex">
+              {canMessage && <span className="relative inline-flex">
                 <Button
                   ref={chatBtn}
                   size="sm"
@@ -448,8 +458,8 @@ export function DeliveryTracker({
                     {unread}
                   </span>
                 )}
-              </span>
-              <Button
+              </span>}
+              {canCall && <Button
                 size="sm"
                 variant={call === "live" || call === "connecting" ? "destructive" : "secondary"}
                 icon={call === "live" || call === "connecting" ? <HangUpGlyph /> : <PhoneGlyph />}
@@ -458,7 +468,7 @@ export function DeliveryTracker({
                 className="min-w-[6.5rem]"
               >
                 {callLabel}
-              </Button>
+              </Button>}
             </div>
           </div>
           <p className="sr-only" aria-live="polite">
@@ -496,7 +506,7 @@ export function DeliveryTracker({
                   )}
                 </ol>
               </div>
-              <div role="group" aria-label="Quick replies" className="mt-2 flex flex-wrap gap-1.5">
+              {quickReplies.length > 0 && <div role="group" aria-label="Quick replies" className="mt-2 flex flex-wrap gap-1.5">
                 {quickReplies.map((q) => (
                   <button
                     key={q}
@@ -507,7 +517,7 @@ export function DeliveryTracker({
                     {q}
                   </button>
                 ))}
-              </div>
+              </div>}
               <form onSubmit={submit} className="mt-2 flex items-center gap-2">
                 <Input ref={field} size="md" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={`Message ${courierFirst}`} aria-label={`Message to ${courierFirst}`} maxLength={240} className="min-w-0 flex-1" />
                 <Button type="submit" size="md" icon={<SendGlyph />} aria-label="Send message" aria-disabled={!draft.trim() || undefined} />
@@ -517,7 +527,7 @@ export function DeliveryTracker({
         </div>
       )}
 
-      <div className="border-t border-border px-4 py-4 @md:px-5">
+      {updates.length > 0 && <div className="border-t border-border px-4 py-4 @md:px-5">
         <h3 className="text-[13px] font-medium">History</h3>
         <ol className="mt-2.5">
           {updates.map((row, i) => {
@@ -538,9 +548,9 @@ export function DeliveryTracker({
             );
           })}
         </ol>
-      </div>
+      </div>}
 
-      <div className="border-t border-border">
+      {order && <div className="border-t border-border">
         <button
           type="button"
           aria-expanded={orderOpen}
@@ -578,7 +588,7 @@ export function DeliveryTracker({
             </p>
           </div>
         </Fold>
-      </div>
+      </div>}
 
       <p className="sr-only" aria-live="polite">
         {say}

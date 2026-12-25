@@ -11,8 +11,8 @@
  * outcome in one polite region.
  */
 
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject, useSyncExternalStore } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject, useSyncExternalStore } from "react";
+import { cn, focusRing, NONE, orSample } from "@/lib/some-uiux/utils";
 import { STATE_TEXT } from "@/lib/some-uiux/status";
 import { JSON_TOKEN_CLASS, jsonTokens } from "@/lib/some-uiux/json";
 import { MotionStyle, RowShell, SwapText, useMotionList } from "@/lib/some-uiux/motion";
@@ -51,7 +51,7 @@ export { endpointProblem, jsonProblem, signPayload, simulateEndpoint } from "./w
 
 export interface WebhookTesterProps {
   title?: string;
-  /** Who signs the events: shown in the header with its mark. Default Tallyroute, a parcel glyph. */
+  /** Who signs the events: shown in the header with its mark. */
   sender?: { name: string; mark?: ReactNode };
   defaultEndpoint?: string;
   onEndpointChange?: (url: string) => void;
@@ -66,12 +66,12 @@ export interface WebhookTesterProps {
   defaultLog?: TestDelivery[];
   /**
    * Delivers the signed event, normally through your server. Resolve with what the endpoint answered; a rejection is
-   * logged as no response with its message. Without it the card answers from a simulated handler.
+   * logged as no response with its message. Without it only the sample endpoint answers, simulated, and your own card has no Deliver button.
    */
   onSend?: (event: SignedTestEvent, signal: AbortSignal) => Promise<EndpointReply>;
   /** Sends a failed attempt again, freshly signed. Default `onSend`. */
   onRetry?: (event: SignedTestEvent, previous: TestDelivery, signal: AbortSignal) => Promise<EndpointReply>;
-  /** One sample send after the card is half in view, unless someone has used it. Default: on without `onSend`. */
+  /** One sample send after the card is half in view, unless someone has used it. Default: on for the sample without `onSend`. */
   autoPlay?: boolean;
   className?: string;
 }
@@ -241,7 +241,7 @@ function PayloadEditor({
     el.setSelectionRange(caret, caret);
   };
   return (
-    <div className={cn("overflow-auto rounded-[10px] border border-border bg-muted/40 font-mono text-[12.5px] leading-5 dark:bg-muted/30", className)}>
+    <div dir="ltr" className={cn("overflow-auto rounded-[10px] border border-border bg-muted/40 font-mono text-[12.5px] leading-5 dark:bg-muted/30", className)}>
       <div className="relative flex min-h-full w-max min-w-full">
         <div aria-hidden className="sticky left-0 z-10 flex-none select-none border-r border-border/70 bg-muted py-2.5 pl-3 pr-2 text-right text-muted-foreground tabular-nums dark:bg-[color-mix(in_oklab,var(--muted)_70%,var(--card))]">
           {lines.map((_, i) => (
@@ -276,28 +276,48 @@ function PayloadEditor({
   );
 }
 
-export function WebhookTester({
-  title = "Test your endpoint",
-  sender = { name: "Tallyroute", mark: <ParcelMark /> },
-  defaultEndpoint = SAMPLE_ENDPOINT,
-  onEndpointChange,
-  events = SAMPLE_EVENTS,
-  defaultEventType,
-  secret = SAMPLE_SECRET,
-  headerPrefix = "webhook",
-  defaultLog = SAMPLE_LOG,
-  onSend,
-  onRetry,
-  autoPlay,
-  className,
-}: WebhookTesterProps) {
+export function WebhookTester(props: WebhookTesterProps) {
+  // The sample endpoint answers when no data is given. Your own events go out only through onSend, signed with your secret.
+  const data = orSample(props, { sender: { name: "Tallyroute", mark: <ParcelMark /> }, defaultEndpoint: SAMPLE_ENDPOINT, events: SAMPLE_EVENTS, secret: SAMPLE_SECRET, defaultLog: SAMPLE_LOG });
+  return <Tester key={data === props ? "data" : "sample"} data={data} sample={data !== props} />;
+}
+
+function Tester({ data, sample }: { data: WebhookTesterProps; sample: boolean }) {
+  const canSend = (sample || !!data.onSend) && !!data.secret && !!data.events?.length;
+  const {
+    title = "Test your endpoint",
+    sender,
+    defaultEndpoint = "",
+    onEndpointChange,
+    events = NONE,
+    defaultEventType,
+    secret = "",
+    headerPrefix = "webhook",
+    defaultLog = NONE,
+    onSend,
+    onRetry,
+    autoPlay,
+    className,
+  } = data;
   const uid = useId();
   const [endpoint, setEndpoint] = useState(defaultEndpoint);
-  const [eventType, setEventType] = useState(() => defaultEventType ?? events[0]?.type ?? "");
-  const [payload, setPayload] = useState(() => payloadText(events.find((e) => e.type === (defaultEventType ?? events[0]?.type))?.payload ?? {}));
+  // The first event is open at the start, also when the events come after mount. It stays when another is put before it.
+  const [pickedType, setEventType] = useState(defaultEventType ?? events[0]?.type);
+  if (pickedType === undefined && events[0]) setEventType(events[0].type);
+  const eventType = pickedType ?? "";
+  const [typed, setPayload] = useState<string>();
+  const picked = useMemo(() => payloadText(events.find((e) => e.type === eventType)?.payload ?? {}), [events, eventType]);
+  const payload = typed ?? picked;
   const [revealed, setRevealed] = useState(false);
   const [rows, setRows] = useState<Row[]>(defaultLog);
   const [selected, setSelected] = useState<string | null>(defaultLog[0]?.id ?? null);
+  // Earlier attempts can come after mount too: they go under what was sent here.
+  const [logged, setLogged] = useState(defaultLog.length > 0);
+  if (!logged && defaultLog.length) {
+    setLogged(true);
+    setRows([...rows, ...defaultLog].slice(0, LOG_LIMIT));
+    setSelected(selected ?? defaultLog[0]!.id);
+  }
   const [tab, setTab] = useState<Tab>("body");
   const [busy, setBusy] = useState(false);
   // Set by a send attempt, not on blur: a problem line appearing on blur would push Deliver out from under the pointer.
@@ -316,7 +336,8 @@ export function WebhookTester({
   const interacted = useRef(false);
   const busyRef = useRef(false);
   const simulated = !onSend;
-  const play = autoPlay ?? simulated;
+  const senderName = sender?.name ?? "";
+  const play = canSend && (autoPlay ?? (sample && simulated));
 
   const urlProblem = endpointProblem(endpoint);
   const json = jsonProblem(payload);
@@ -352,7 +373,7 @@ export function WebhookTester({
       if (!auto) setSay(previous ? `Sending ${type} again.` : `Sending ${type}.`);
       const started = performance.now();
       try {
-        const [request] = await Promise.all([buildRequest({ endpoint: url, eventType: type, body, secret, prefix: headerPrefix, sender: sender.name, seq: n }), pause(240, signal)]);
+        const [request] = await Promise.all([buildRequest({ endpoint: url, eventType: type, body, secret, prefix: headerPrefix, sender: senderName, seq: n }), pause(240, signal)]);
         patch(id, { request, stage: "sending" });
         await pause(260, signal);
         patch(id, { stage: "waiting" });
@@ -386,11 +407,11 @@ export function WebhookTester({
     },
     // known is rebuilt from events each render; events is the real input.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [endpoint, events, headerPrefix, onRetry, onSend, secret, sender.name, simulated, uid],
+    [endpoint, events, headerPrefix, onRetry, onSend, secret, senderName, simulated, uid],
   );
 
   const sendNow = () => {
-    if (busyRef.current) return;
+    if (busyRef.current || !canSend) return;
     if (urlProblem) {
       setTouchedUrl(true);
       urlInput.current?.focus();
@@ -438,7 +459,7 @@ export function WebhookTester({
 
   const pickEvent = (type: string) => {
     setEventType(type);
-    setPayload(payloadText(events.find((e) => e.type === type)?.payload ?? {}));
+    setPayload(undefined);
   };
 
   const prettify = () => {
@@ -496,13 +517,13 @@ export function WebhookTester({
       <MotionStyle />
       <header className="flex items-center gap-3 border-b border-border px-4 py-3 @[560px]:px-5">
         <span className="grid size-8 flex-none place-items-center rounded-[9px] border border-border bg-muted text-foreground [&_svg]:size-4" aria-hidden>
-          {sender.mark ?? <ParcelMark />}
+          {sender?.mark ?? <ParcelMark />}
         </span>
         <div className="min-w-0 flex-1">
           <h2 id={`${uid}-title`} className="truncate text-[14px] font-semibold">
             {title}
           </h2>
-          <p className="text-[12.5px] text-muted-foreground">{sender.name} signs every test with this endpoint&apos;s secret</p>
+          {secret && <p className="text-[12.5px] text-muted-foreground">{sender ? `${sender.name} signs every test with this endpoint's secret` : "Every test is signed with this endpoint's secret"}</p>}
         </div>
         <span className="flex-none rounded-full border border-border px-2 py-0.5 text-[11.5px] font-medium text-muted-foreground">Signs in browser</span>
       </header>
@@ -548,14 +569,14 @@ export function WebhookTester({
                 {urlProblem}
               </p>
             ) : null}
-            <label htmlFor={`${uid}-event`} className="text-[12.5px] font-medium text-muted-foreground">
+            {events.length > 0 && <label htmlFor={`${uid}-event`} className="text-[12.5px] font-medium text-muted-foreground">
               Event type
-            </label>
-            <Select id={`${uid}-event`} size="sm" value={eventType} options={events.map((e) => e.type)} onChange={(e) => pickEvent(e.target.value)} className="font-mono [&_select]:text-[12px]!" />
-            <span id={`${uid}-secret-label`} className="text-[12.5px] font-medium text-muted-foreground">
+            </label>}
+            {events.length > 0 && <Select id={`${uid}-event`} size="sm" value={eventType} options={events.map((e) => e.type)} onChange={(e) => pickEvent(e.target.value)} className="font-mono [&_select]:text-[12px]!" />}
+            {secret && <span id={`${uid}-secret-label`} className="text-[12.5px] font-medium text-muted-foreground">
               Signing secret
-            </span>
-            <div className="flex h-7 min-w-0 items-center gap-1 rounded-[8px] border border-border bg-muted/40 pl-2.5 pr-1 pointer-coarse:h-9" role="group" aria-labelledby={`${uid}-secret-label`}>
+            </span>}
+            {secret && <div className="flex h-7 min-w-0 items-center gap-1 rounded-[8px] border border-border bg-muted/40 pl-2.5 pr-1 pointer-coarse:h-9" role="group" aria-labelledby={`${uid}-secret-label`}>
               <span className="min-w-0 flex-1 truncate font-mono text-[12px]">
                 {revealed ? (
                   secret
@@ -576,7 +597,7 @@ export function WebhookTester({
                 <Eye off={revealed} />
               </button>
               <CopyButton value={secret} label="Copy signing secret" iconOnly variant="ghost" size="xs" />
-            </div>
+            </div>}
           </div>
 
           <div className="flex min-h-0 flex-1 flex-col rounded-[10px] has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2 has-[textarea:focus-visible]:outline-ring has-[textarea:focus-visible]:outline-solid">
@@ -584,7 +605,7 @@ export function WebhookTester({
               value={payload}
               onChange={setPayload}
               onSubmit={sendNow}
-              label={`${eventType} payload, JSON`}
+              label={eventType ? `${eventType} payload, JSON` : "Payload, JSON"}
               problemLine={json?.line ?? null}
               describedBy={editorStatusId}
               editorRef={editor}
@@ -603,7 +624,7 @@ export function WebhookTester({
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-3">
+          {canSend && <div className="flex items-center justify-between gap-3">
             <p className="hidden items-center gap-1 text-[12px] text-muted-foreground @[360px]:flex" aria-hidden>
               <Kbd size="sm">{mac ? "⌘" : "Ctrl"}</Kbd>
               <Kbd size="sm">Enter</Kbd>
@@ -612,7 +633,7 @@ export function WebhookTester({
             <Button type="submit" size="sm" loading={busy} aria-disabled={!!urlProblem || !!json || undefined} className="ml-auto">
               Deliver test event
             </Button>
-          </div>
+          </div>}
         </form>
 
         <div className="flex min-w-0 flex-col gap-3 border-t border-border p-4 @[560px]:px-5 @[680px]:border-l @[680px]:border-t-0">
@@ -663,7 +684,7 @@ export function WebhookTester({
               tabIndex={0}
               className={cn("relative min-h-0 flex-1 basis-0 overflow-auto bg-muted/25 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid")}
             >
-              <pre key={`${row?.id}-${tab}`} className="m-0 animate-[su-webhook-tester-in_160ms_ease-out_both] whitespace-pre px-3 py-2.5 font-mono text-[12px] leading-5 motion-reduce:animate-none">
+              <pre key={`${row?.id}-${tab}`} dir="ltr" className="m-0 animate-[su-webhook-tester-in_160ms_ease-out_both] whitespace-pre px-3 py-2.5 font-mono text-[12px] leading-5 motion-reduce:animate-none">
                 {!row ? (
                   <span className="text-muted-foreground">Nothing sent yet.</span>
                 ) : tab === "body" && row.reply?.body && !jsonProblem(row.reply.body) ? (
@@ -711,7 +732,7 @@ export function WebhookTester({
                   <span className="hidden flex-none text-[12px] tabular-nums text-muted-foreground @[420px]:inline">{clock}</span>
                   <span className={cn("w-[60px] flex-none text-right text-[12px] tabular-nums text-muted-foreground", failed && !r.retried && "w-[76px]")}>{r.reply && !failed ? `${r.reply.ms} ms` : r.retried ? "Retried" : ""}</span>
                 </button>
-                {failed && !r.retried ? (
+                {failed && !r.retried && canSend ? (
                   <Button
                     type="button"
                     size="xs"
