@@ -93,12 +93,14 @@ export function clientOf(userAgent: string): "agent" | "crawler" | "browser" | "
 /**
  * Whether this request may be counted: not one of the site's own release checks (User-Agent "some-uiux-check"), not a
  * browser that asks not to be tracked (Global Privacy Control), and within the limit of its address. The address only
- * goes to the limiter, as a salted hash, and is not stored.
+ * goes to the limiter, as a salted hash, and is not stored. With `file`, one address counts once a minute for it: the
+ * shadcn CLI fetches the same file three times for one install.
  */
-export async function countable(env: Env, request: Request): Promise<boolean> {
+export async function countable(env: Env, request: Request, file?: string): Promise<boolean> {
   if (request.headers.get("sec-gpc") === "1" || request.headers.get("user-agent")?.includes("some-uiux-check")) return false;
-  const key = await hashKey(env.BETTER_AUTH_SECRET, `hit:${request.headers.get("cf-connecting-ip") ?? ""}`);
-  return (await env.EVENTS_LIMITER.limit({ key })).success;
+  const address = request.headers.get("cf-connecting-ip") ?? "";
+  const key = await hashKey(env.BETTER_AUTH_SECRET, file ? `file:${address}:${file}` : `hit:${address}`);
+  return (await (file ? env.FILE_LIMITER : env.EVENTS_LIMITER).limit({ key })).success;
 }
 
 /** The kit and the kind of file behind an address: `install` and `items` (the two commands), `prompt`, `page`, `list`. */
@@ -116,10 +118,11 @@ export function kitFile(pathname: string): { key: string; what: string } | null 
  */
 export async function serveKitFile(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const res = await fetch(request);
-  const file = kitFile(new URL(request.url).pathname);
+  const { pathname } = new URL(request.url);
+  const file = kitFile(pathname);
   if (file && request.method === "GET" && (res.ok || res.status === 304)) {
     const count = async () => {
-      if (await countable(env, request)) await countHit(env.DB, { type: "kit_fetch", key: file.key, detail: `${file.what}:${clientOf(request.headers.get("user-agent") ?? "")}` });
+      if (await countable(env, request, pathname)) await countHit(env.DB, { type: "kit_fetch", key: file.key, detail: `${file.what}:${clientOf(request.headers.get("user-agent") ?? "")}` });
     };
     ctx.waitUntil(count().catch((e) => console.error(e)));
   }

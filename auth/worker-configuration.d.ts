@@ -5,6 +5,7 @@ interface __BaseEnv_Env {
 	DB: D1Database;
 	EMAIL: SendEmail;
 	EVENTS_LIMITER: RateLimit;
+	FILE_LIMITER: RateLimit;
 	AUTH_LIMITER: RateLimit;
 	EMAIL_LIMITER: RateLimit;
 	EMAIL_FROM: string;

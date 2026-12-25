@@ -114,6 +114,15 @@ describe("kit files", () => {
     expect(await total("kit_fetch", "kit-passed-on", "install:tool")).toBe(1);
   });
 
+  it("counts one install once, though the CLI fetches its file three times", async () => {
+    for (let i = 0; i < 3; i++) await get("/r/kit-one-install.json", new Response("file"));
+    await get("/r/kit-one-install-items.json", new Response("file"));
+    expect(await total("kit_fetch", "kit-one-install", "install:tool")).toBe(1);
+    expect(await total("kit_fetch", "kit-one-install", "items:tool")).toBe(1);
+    await get("/r/kit-one-install.json", new Response("file"), { headers: { "cf-connecting-ip": "198.51.100.78" } });
+    expect(await total("kit_fetch", "kit-one-install", "install:tool")).toBe(2);
+  });
+
   it("does not count a file that is not there, or a HEAD", async () => {
     expect((await get("/r/kit-absent.json", new Response("no", { status: 404 }))).status).toBe(404);
     await get("/r/kit-absent.json", new Response(null), { method: "HEAD" });
