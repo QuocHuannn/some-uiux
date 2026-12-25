@@ -1,6 +1,6 @@
 {
   "name": "some-uiux",
-  "version": "1.10.1",
+  "version": "1.10.2",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -9,7 +9,7 @@
     "prebuild": "pnpm gen && pnpm registry:build",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint --max-warnings 0",
     "typecheck": "pnpm gen && next typegen && tsc --noEmit",
     "registry:build": "shadcn build registry.json -o public/r",
     "registry:check": "node scripts/check-registry.mjs",

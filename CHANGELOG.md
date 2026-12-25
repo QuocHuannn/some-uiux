@@ -2,6 +2,28 @@
 
 Every release of some-uiux, newest first.
 
+## 1.10.2 (2026-12-25) - Everything you install passes lint, and a set of bugs found on the way
+
+1.10.1 made the style kits clean under ESLint in a new Next.js app. This release does it for the whole registry: every component, block and template installs without a lint error or warning. Going through 185 files one by one also turned up faults a visitor could run into, fixed here.
+
+### Fixed
+
+- **Lint**: 490 errors and 75 warnings are gone, most of them React's newer rules on refs and effects. Props and looks stay the same.
+- **Rich Editor** `rich-editor`: the page no longer freezes when the caret enters a code block that has a view, such as a chart. The block's tabs work, stay where you left them, and get the right language and read-only state.
+- **Media Library** `media-library`: Undo after accepting an AI description no longer shows up on the next file, where it would have written the first file's text; "Write with AI" stops loading when you type over it and save; a file opens with its own text at once.
+- **Revision History** `revision-history`: the arrow keys, Home and End move through the list again.
+- **Diagram Viewer** `diagram-viewer`: a renderer that answers with something other than an SVG ends in the error message with Try again, not in an endless "Drawing the diagram".
+- **Particle Hero** `particle-hero`: a click could stop the animation for good.
+- **AI Collaborator** `ai-collaborator`: the bar with colours, duplicate and delete comes back as soon as you let go of an object.
+- **Request Logs** `request-logs`: a quick drag across the bars zooms to where you let go.
+- **Writing Assistant** `writing-assistant`: the last words of a dictation reach the message box when the browser ends it by itself.
+- **Live Waveform** `live-waveform`: choosing another microphone while the first is still opening records from the one chosen last.
+- **PiP Video Card** `pip-video-card`: the clip's real length shows before the first play.
+- **Transcript Viewer** `transcript-viewer`: a new `duration` shows at once, not only when the audio has loaded.
+- **Analyst archive landing page** `template-casebook-landing`: after signing, the slider's knob stays at the end of its track when you leave the step and come back.
+- **Prompt Editor** `prompt-editor`: a screen reader is told which variable is highlighted in the list.
+- **Smaller ones**: Confidence Marker keeps its label while the card fades; Flame Graph zooms in without shrinking first; Feedback Morph with `defaultOpen` starts at full size; Todo List and Decision Stack finish the animation of a card that is leaving or new; Model Router shows a finished test at once with reduced motion; Branch Graph no longer replays the merge dot on hover.
+
 ## 1.10.1 (2026-12-25) - Night Glow takes any words, and the kits pass lint in a new app
 
 A release of fixes for the style kits. Two agents built sites from the kits' prompts, and this is what got in their way: the app window in Night Glow's hero spoke of invoices whatever the product was, an install could end with nothing written, and a new Next.js app reported lint errors in the kits' files.
