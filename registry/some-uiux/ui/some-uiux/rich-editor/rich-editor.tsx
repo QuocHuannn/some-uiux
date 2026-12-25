@@ -297,6 +297,8 @@ interface Popup {
   index: number;
   rect: DOMRect | null;
   loading?: boolean;
+  /** A key moved the highlight, so it can be out of sight. */
+  byKey?: boolean;
   pick: (row: PopupRow) => void;
 }
 
@@ -383,7 +385,9 @@ const CSS = `
 [data-slot=rich-editor] .su-code-view-tabs button[aria-selected=true]{background:var(--background);color:var(--foreground);box-shadow:0 0 0 1px color-mix(in srgb,var(--foreground) 10%,transparent),0 1px 2px rgb(0 0 0/.06)}
 [data-slot=rich-editor] .su-code-view-tabs button:focus-visible{outline:2px solid var(--ring);outline-offset:1px}
 [data-slot=rich-editor] .su-code-view-lang{font-family:var(--font-mono,ui-monospace,monospace);font-size:11.5px;color:var(--muted-foreground)}
-[data-slot=rich-editor] .su-code-view[data-tab=view] pre{display:none}
+[data-slot=rich-editor] .su-code-view[data-tab=view]:not([data-caret]) pre{display:none}
+[data-slot=rich-editor] .su-code-view[data-tab=view][data-caret]{position:relative}
+[data-slot=rich-editor] .su-code-view[data-tab=view][data-caret] pre{position:absolute;inset:0;margin:0;overflow:hidden;opacity:0;pointer-events:none}
 [data-slot=rich-editor] .su-code-view[data-tab=source] .su-code-view-body{display:none}
 [data-slot=rich-editor] .su-code-view-body{border-radius:10px;border:1px solid var(--border);padding:12px 16px;user-select:none}
 [data-slot=rich-editor] .su-code-view-error{color:rgb(220 38 38);font-size:13px}
@@ -459,6 +463,19 @@ class CodeView implements NodeView {
     const p = this.getPos();
     return p === undefined ? null : { from: p, to: p + this.node.nodeSize };
   }
+  get hasCaret() {
+    const r = this.range();
+    const { from } = this.view.state.selection;
+    return !!r && from > r.from && from < r.to;
+  }
+  /**
+   * Draws it again where that can cover the source with the caret still in it. The source then stays laid out, with a
+   * height, out of sight: in one that is not, the browser would type into the next text it can see.
+   */
+  redraw() {
+    this.render();
+    this.dom.toggleAttribute("data-caret", this.reg.editable() && this.hasCaret);
+  }
   render() {
     const spec = this.spec();
     const lang = this.node.attrs.language ?? "";
@@ -494,7 +511,7 @@ class CodeView implements NodeView {
         b.addEventListener("mousedown", (e) => e.preventDefault());
         b.addEventListener("click", () => {
           this.tab = i;
-          this.render();
+          this.redraw();
           if (i === names.length - 1) {
             const r = this.range();
             if (r) this.view.dispatch(this.view.state.tr.setSelection(TextSelection.create(this.view.state.doc, r.to - 1)));
@@ -505,7 +522,7 @@ class CodeView implements NodeView {
           if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
           e.preventDefault();
           this.tab = (this.tab + (e.key === "ArrowRight" ? 1 : names.length - 1)) % names.length;
-          this.render();
+          this.redraw();
           (this.tabs.children[this.tab] as HTMLElement | undefined)?.focus();
         });
         return b;
@@ -582,7 +599,7 @@ const AskTint = Extension.create({
 
 /** The newest props, for code that Tiptap keeps from the first render on. */
 type LiveProps = Pick<RichEditorProps, "onChange" | "onOpenLink" | "mentions" | "refs" | "renderTaskTrailing" | "onTaskModEnter" | "codeBlockViews" | "suggestion" | "onAccept" | "onDismiss" | "onMarkHover" | "onSelectionChange" | "onUploadImage"> &
-  Required<Pick<RichEditorProps, "slashItems" | "marks" | "slash" | "readOnly" | "format">> & { ex: Set<RichCommand> };
+  Required<Pick<RichEditorProps, "slashItems" | "marks" | "slash" | "readOnly" | "format" | "placeholder">> & { ex: Set<RichCommand> };
 
 /** What the extensions call back into. Tiptap makes them once, so they ask for the newest props each time they run. */
 interface ExtensionHost {
@@ -594,7 +611,7 @@ interface ExtensionHost {
   codeViews: () => ViewRegistry;
 }
 
-function createExtensions(host: ExtensionHost, { userExtensions, removeExtensions, placeholder, refTrigger }: { userExtensions: AnyExtension[]; removeExtensions: string[]; placeholder: string; refTrigger: string }): AnyExtension[] {
+function createExtensions(host: ExtensionHost, { userExtensions, removeExtensions, refTrigger }: { userExtensions: AnyExtension[]; removeExtensions: string[]; refTrigger: string }): AnyExtension[] {
   /* Suggestion popups, one factory for /, @, [[ and : */
   const suggest = (kind: PopupKind, char: string, items: (q: string) => PopupRow[] | Promise<PopupRow[]>, run: (editor: Editor, range: { from: number; to: number }, row: PopupRow) => void, extra: { allowSpaces?: boolean; startOfLine?: boolean; allowedPrefixes?: string[] | null } = {}) =>
     Extension.create({
@@ -636,9 +653,11 @@ function createExtensions(host: ExtensionHost, { userExtensions, removeExtension
                     return true;
                   }
                   if (!cur.rows.length) return false;
+                  // The pointer may have moved it since the last key.
+                  index = cur.index;
                   if (event.key === "ArrowDown" || event.key === "ArrowUp") {
                     index = (index + (event.key === "ArrowDown" ? 1 : cur.rows.length - 1)) % cur.rows.length;
-                    host.setPopup({ ...cur, index });
+                    host.setPopup({ ...cur, index, byKey: true });
                     return true;
                   }
                   if (event.key === "Enter" || event.key === "Tab") {
@@ -715,7 +734,7 @@ function createExtensions(host: ExtensionHost, { userExtensions, removeExtension
   const builtIn: AnyExtension[] = [
     StarterKit.configure({ link: { openOnClick: false, autolink: true, linkOnPaste: true, protocols: ["http", "https", "mailto", "tel"], isAllowedUri: (url) => !!safeUrl(url) }, ...kitOff }),
     Markdown,
-    Placeholder.configure({ placeholder: () => placeholder }),
+    Placeholder.configure({ placeholder: () => host.props().placeholder }),
     TaskList,
     TaskItem,
     Callout,
@@ -739,13 +758,14 @@ function createExtensions(host: ExtensionHost, { userExtensions, removeExtension
         new Plugin({
           props: { nodeViews: { codeBlock: (node, view, getPos) => new CodeView(node, view, getPos as () => number | undefined, host.codeViews()) } },
           view: () => ({
-            // Only a caret that moved in opens the source: gaining or losing focus also updates the view.
+            // Only a caret that moved in, or an edit around it, opens the source: gaining or losing focus also updates
+            // the view.
             update: (view, prev) => {
-              if (prev.selection.eq(view.state.selection)) return;
-              const { from } = view.state.selection;
+              const { selection } = view.state;
+              if (prev.selection.eq(selection) && prev.selection.$from.parent === selection.$from.parent) return;
               for (const v of host.codeViews().instances) {
-                const r = v.range();
-                if (r && from > r.from && from < r.to && v.isSourceHidden) v.showSource();
+                if (v.hasCaret) v.showSource();
+                else v.dom.removeAttribute("data-caret");
               }
             },
           }),
@@ -892,10 +912,10 @@ export function RichEditor({
   // Tiptap keeps the extensions of the first render, so what they use is read from these refs. Written in the commit,
   // above the effects that redraw the ghost text, the marks and the code views from them.
   const popupRef = useRef<Popup | null>(null);
-  const live = useRef<LiveProps>({ onChange, onOpenLink, mentions, refs, slashItems, renderTaskTrailing, onTaskModEnter, codeBlockViews, suggestion, onAccept, onDismiss, marks, onMarkHover, onSelectionChange, onUploadImage, ex, slash, readOnly, format });
+  const live = useRef<LiveProps>({ onChange, onOpenLink, mentions, refs, slashItems, renderTaskTrailing, onTaskModEnter, codeBlockViews, suggestion, onAccept, onDismiss, marks, onMarkHover, onSelectionChange, onUploadImage, ex, slash, readOnly, format, placeholder });
   useLayoutEffect(() => {
     popupRef.current = popup;
-    live.current = { onChange, onOpenLink, mentions, refs, slashItems, renderTaskTrailing, onTaskModEnter, codeBlockViews, suggestion, onAccept, onDismiss, marks, onMarkHover, onSelectionChange, onUploadImage, ex, slash, readOnly, format };
+    live.current = { onChange, onOpenLink, mentions, refs, slashItems, renderTaskTrailing, onTaskModEnter, codeBlockViews, suggestion, onAccept, onDismiss, marks, onMarkHover, onSelectionChange, onUploadImage, ex, slash, readOnly, format, placeholder };
   });
   const editorRef = useRef<Editor | null>(null);
   const actions = useRef<{ openLinkPanel: (mode: "link" | "image") => void; pickImage: () => void }>({ openLinkPanel: () => {}, pickImage: () => {} });
@@ -932,7 +952,7 @@ export function RichEditor({
   const [extensions] = useState(() =>
     createExtensions(
       { props: () => live.current, popup: () => popupRef.current, setPopup, announce: setAnnounce, pickImage: () => actions.current.pickImage(), codeViews: () => viewReg.current },
-      { userExtensions, removeExtensions, placeholder, refTrigger: refs?.trigger ?? "[[" },
+      { userExtensions, removeExtensions, refTrigger: refs?.trigger ?? "[[" },
     ),
   );
 
@@ -1063,7 +1083,7 @@ export function RichEditor({
   useEffect(() => {
     if (!editor) return;
     editor.setEditable(!readOnly);
-    viewReg.current.instances.forEach((v) => v.render());
+    viewReg.current.instances.forEach((v) => v.redraw());
   }, [editor, readOnly]);
   useEffect(() => {
     editor?.view.dispatch(editor.state.tr.setMeta(ghostKey, true));
@@ -1074,12 +1094,15 @@ export function RichEditor({
     setGhostSaid(ghostNews);
     if (ghostNews) setAnnounce(ghostNews);
   }
+  useEffect(() => {
+    editor?.view.dispatch(editor.state.tr);
+  }, [editor, placeholder]);
   const marksKeyed = JSON.stringify(marks);
   useEffect(() => {
     editor?.view.dispatch(editor.state.tr.setMeta(marksKey, true));
   }, [editor, marksKeyed]);
   useEffect(() => {
-    viewReg.current.instances.forEach((v) => v.render());
+    viewReg.current.instances.forEach((v) => v.redraw());
   }, [codeBlockViews]);
 
   /* Selection: bubble, onSelectionChange */
@@ -1792,7 +1815,9 @@ export function RichEditor({
                   e.preventDefault();
                   popup.pick(r);
                 }}
-                onMouseMove={() => i !== popup.index && setPopup({ ...popup, index: i })}
+                ref={i === popup.index && popup.byKey ? (el) => el?.scrollIntoView({ block: "nearest" }) : undefined}
+                // Only a pointer that moved: a list that scrolls under a resting one also sends this.
+                onMouseMove={(e) => (e.movementX || e.movementY) && i !== popup.index && setPopup({ ...popup, index: i, byKey: false })}
                 className={cn("flex h-9 cursor-pointer items-center gap-2.5 rounded-[8px] px-2", i === popup.index && "bg-foreground/[0.07]")}
               >
                 {(r.icon || popup.kind === "slash") && <span className="grid size-6 flex-none place-items-center rounded-md text-muted-foreground [&_svg]:size-4">{r.icon}</span>}

@@ -141,6 +141,25 @@ const Ghost = Extension.create({
   },
 });
 
+/* ── The placeholder ── */
+
+/** The placeholder, kept in the editor's state: Tiptap keeps the extensions of the first render. */
+const placeholderKey = new PluginKey<string>("promptPlaceholder");
+const PromptPlaceholder = Placeholder.extend({
+  addProseMirrorPlugins() {
+    return [
+      ...(this.parent?.() ?? []),
+      new Plugin<string>({
+        key: placeholderKey,
+        state: {
+          init: () => "",
+          apply: (tr, prev) => tr.getMeta(placeholderKey) ?? prev,
+        },
+      }),
+    ];
+  },
+}).configure({ placeholder: ({ editor }) => placeholderKey.getState(editor.state) ?? "" });
+
 /* ── The {{variable}} chip ── */
 
 const NAME = "[A-Za-z_][\\w-]*";
@@ -242,7 +261,7 @@ export function PromptEditor({
     () => [
       StarterKit.configure({ underline: false, link: { openOnClick: false, autolink: false, protocols: ["http", "https", "mailto"] } }),
       Markdown,
-      Placeholder.configure({ placeholder }),
+      PromptPlaceholder,
       PromptVariable,
       Ghost,
       Extension.create({
@@ -304,7 +323,7 @@ export function PromptEditor({
         },
       }),
     ],
-    [placeholder],
+    [],
   );
 
   const editor = useClientEditor({
@@ -347,6 +366,9 @@ export function PromptEditor({
   useLayoutEffect(() => {
     editor?.view.dispatch(editor.state.tr.setMeta(varsKey, variables));
   }, [editor, variables]);
+  useLayoutEffect(() => {
+    editor?.view.dispatch(editor.state.tr.setMeta(placeholderKey, placeholder));
+  }, [editor, placeholder]);
   // A new suggestion anchors at the text it continues; the ghost shrinks as the text follows it.
   useEffect(() => {
     if (editor) setGhost(editor, { suggestion, anchor: textOf(editor) });
