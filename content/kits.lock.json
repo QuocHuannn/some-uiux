@@ -1,1 +1,295 @@
-{}
+{
+  "clear-launch": {
+    "rubric": "v1",
+    "signedBy": "huan",
+    "signedAt": "2026-12-25",
+    "shots": {
+      "home/1280-light": "f261ee2829b75300c460b7b73e403c9dd2853e751815ca8badeecc948f1511ba",
+      "home/1280-dark": "8741786135f62862ca821695177226e7509c01897258eaca322c475fce9cbf9e",
+      "home/390-light": "102a9b13ecae074c1a3e837557dd0a968e4eb43ff7a33ca1ff686b9ee093f712",
+      "home/390-dark": "a9770caa0a538dcf6b80c2f8af71d277ac369430a2995f6ea1201e5e1f85bbc2",
+      "specimen/1280-light": "c917d5452ef4283609647b5b73a4f1d81d571de372f6f2823c6ec665ac46d4ff",
+      "specimen/1280-dark": "f1d5cfe572748fb8078c70ad56805946f417f054a5834565e4e7c6e08d89bdd2"
+    },
+    "items": {
+      "bento-section": "e1200b07d2a56b5136172c4f099c7b2a0fb9d8533a8ed0472d60e1abd7204232",
+      "cta-section": "a69d27edf10cdf2304ff260d96238fe1dd03e81fb32d4efba5e90571e19799c8",
+      "dot-spotlight": "e98932bd6be66b984f0833d420a56ed1b94910f2650b7ed1bb46006336f2b2dc",
+      "faq-section": "3445adbea45e0075bc168c9dd914967f7df6482ccc2c36b48d7dd90d54e8e757",
+      "feature-grid": "f2892185e1c107359c2a097c6b22c6b43e674f2f7dc91f0b6bf0caa4707a308f",
+      "footer-columns": "f98d0577b956688a94cb415064d79f7e11f1c5dcc3a51e8373b6227669548668",
+      "hero": "186a0bc88e5f3af927ae4b15f8266358a68dacb9d8a5bcdd51d00e984ea8887c",
+      "hero-globe": "4f1251d8af9f42934f05ad175d5e5bbaa763f6ab06e908a7ef56a0407bc8636c",
+      "logo-cloud": "3976f7ded41c3d9d76e8a289fdadd944359819dbad045cb808c95a618d6075a3",
+      "pricing-plans": "22a8c5c329b3df9b88b08305314a1ed47a99b9abfaccfeacaa0af6374618c9b8",
+      "site-header": "45f7ccb8f9dd5565fbebd3db4dd7c68013bd7e0768e95a2a23631df38cd6b27b",
+      "stats-band": "2757b695b9e076ff2ff9593481aa079601c3f5f7e88ac953a49c2f1959f343df",
+      "testimonials": "6120e9d86425217683224eeda5d403ce07e70fa256c3aa25fd1560448d576a36"
+    },
+    "theme": "180e5caa4b458ee2864adc9b3e3bf20f9d8ec6b065bf88eebf49e9c04b80ec6c",
+    "page": "696301971d494efdee9bd43ba8615272ec8e131d3eec46d3776f809d428a861b",
+    "browser": {
+      "playwright": "1.66.0",
+      "chromium": "160.0.8195.19"
+    },
+    "fontBytes": 48260
+  },
+  "back-office": {
+    "rubric": "v1",
+    "signedBy": "huan",
+    "signedAt": "2026-12-25",
+    "shots": {
+      "overview/1280-light": "d11e8a00e16e472c65a953f7f6df40b1fa7ac2bd4ebe8d2893fa95edc525bc0e",
+      "overview/1280-dark": "1f2104b98b290c046922bfa17b3402741c93d4fcb2b88ff5727b23185819bcd1",
+      "overview/390-light": "933e12bcf36e8310ee632e1f2aaf76c24ed8523f0d40c981fde9d19d4b01620c",
+      "overview/390-dark": "617b2e10be89d0e640277bd35c0198eff4a68c5335a5cb753af5d2af09aae9eb",
+      "records/1280-light": "34caebca388a92dc5a34d0b2c985e8fade454885dff25d1775e6cb8249cf052b",
+      "records/1280-dark": "aec08ddd7926b50637b547e61d4bd3f3e8a74cf5aad86ddeefd784788b6ba2c5",
+      "records/390-light": "f83f170bb198da777030593d826543a9c1307ccaa4cdbd84953da84483124b20",
+      "records/390-dark": "8d87378a47bfae8c0a7309192cab1b6f4c92de737861e55ede89f402d1ead493",
+      "settings/1280-light": "1f149a143f413ef89ebff50226b906774d81492515524393f793f9706a261649",
+      "settings/1280-dark": "d5d8f33236e73632dd17ac78e8fb353cb1934bc74f56f16c0e0e768fcee9f145",
+      "settings/390-light": "ae5dd0efbd1d86a91ccb7f6fb6abb692de02510c2dd065065aadb592cdd2c566",
+      "settings/390-dark": "def00134db7fdb9e00e2d1408662805981630ec886f3b9e3ce73d59a2238a521",
+      "specimen/1280-light": "8c286a9fa549aefeb10e86bc4fd94cf91f7245fa5ff77b9466a031319fc72fe4",
+      "specimen/1280-dark": "f0f566cb5653ee202d87ad737f8fce1ae84fd68d9a7d8804f01d33ddc6f48df4"
+    },
+    "items": {
+      "annunciator": "ba9ef0fc862cc870f17fc72075d0166f467b146356e0c324ec83bd5b90b9e0e7",
+      "app-shell": "de1814450d697c89ae1d5710f9438bfea6e0692a04b496920948c42a05c9e087",
+      "badge": "ae0fcc2788b3420bd3e3c10b0fc70a2cc7997136bf01185bd7866ab817949105",
+      "chart": "656ce7b1fff3d74529cf9b9dd339bbb8105082ae4b87400f3725c6e03c128c6a",
+      "command-menu": "4c967af8d4985c5d01a6aeaf1933a00ee51c7ce27c7bf185d75d7f6aa9eb6e14",
+      "data-table": "fe90bb84a5db3f00bcaf6570f98f266647ec6aa43c5681a6a698c9a7f27c1f73",
+      "settings-layout": "a4c0fd2f88b1b1b7a79f87a20712f02a1f61e375b22011bfb585cff8d2d84f5a",
+      "toggle-lever": "6a8aaf90a09da4f0a57a960544d080c2289b760cc17afdc331aa735666e2f05f",
+      "user-menu": "b74ec2b2db232a4c77e672e88612b93799f307c0024dbd788977333fd0ca7aaf"
+    },
+    "theme": "6b324c66660e37ce01404ac83b7149c4fa3d38905be5b535e38d302c1fa4eec1",
+    "page": "e7759e4168ac9503728bbd790ad56953b5447df7c33500f54d15dc44a5ebd14a",
+    "browser": {
+      "playwright": "1.66.0",
+      "chromium": "160.0.8195.19"
+    },
+    "fontBytes": 88740
+  },
+  "dot-matrix": {
+    "rubric": "v1",
+    "signedBy": "huan",
+    "signedAt": "2026-12-25",
+    "shots": {
+      "home/1280-light": "ea6c044085cfeec676dec82907eda4aab7ae0403cd56b3304ea80e198388d7bf",
+      "home/1280-dark": "55a21bb16de7d2dd8aec22960880a44b732b77c3d6de02ce376e22918d516b10",
+      "home/390-light": "319b950ee99bb7961eb45986cfb6a3af95ff2b82d09bc624ec61231bd961fc3c",
+      "home/390-dark": "c31b889223ed8d8fd6118dae3977b6aca52e81ad72b1b73404071a3ee3d45c2b",
+      "home/1280-light-terminal-green": "f2d13a00e7c618bb5f6445590e81d9faaf4f62d2d2e65454b7482e5f3cfd1bb9",
+      "home/1280-dark-terminal-green": "2ee728dfe83e1a8e707659ff4ef50c7b28f426f2ce34fbbb7a9ee89eddb1d1b9",
+      "home/390-light-terminal-green": "6cb5c9a68d7d5dd9575484048d01424266ab03380b5317214178e5470cb87129",
+      "home/390-dark-terminal-green": "052b316fe93d143e54a7668dac812b4053a5f1cbc6fc9febf330aebc45b974f9",
+      "specimen/1280-light": "7fac81fdb1e158b39d92cd8907d6959fa72ceb49410ad937ccee4e56c1b0f6b0",
+      "specimen/1280-dark": "92705bce15cb66c5e57ae1a78f17bc27d4ec47d7b1fe7298782da2d42c3106e3"
+    },
+    "items": {
+      "code-block": "80972f602b448f4aebb0ff0c90c8429589eb804526d3dd64f852f97cbbb4f398",
+      "cta-section": "a69d27edf10cdf2304ff260d96238fe1dd03e81fb32d4efba5e90571e19799c8",
+      "dither-heatmap": "20fb87ad6d7471350250eaa31fba8819bf5c6c4aeb8b1a90e8e196ca4060f914",
+      "dither-wave": "4bdfc329d73956bb3af433b53e47c697bfb2a23d281e5eb2dcc44b41f354c071",
+      "faq-section": "3445adbea45e0075bc168c9dd914967f7df6482ccc2c36b48d7dd90d54e8e757",
+      "feature-grid": "f2892185e1c107359c2a097c6b22c6b43e674f2f7dc91f0b6bf0caa4707a308f",
+      "footer-status": "be67262e3c9d3645c5ee5ba72a3233f84e926a78a5b57f0fd1dc938755ca3276",
+      "hero": "186a0bc88e5f3af927ae4b15f8266358a68dacb9d8a5bcdd51d00e984ea8887c",
+      "pricing-plans": "22a8c5c329b3df9b88b08305314a1ed47a99b9abfaccfeacaa0af6374618c9b8",
+      "sdk-quickstart": "53ffeeef69f6ea349e8ed3cf89ae2fa648708243b8a495c04fe3df2dc8957111",
+      "site-header": "45f7ccb8f9dd5565fbebd3db4dd7c68013bd7e0768e95a2a23631df38cd6b27b",
+      "split-flap-text": "3223ed983ac518b2ac6dbaa08d7c22a3aab0d566cd3fd3f696b7fc873bdfce53",
+      "typewriter-terminal": "eba6be5d93d373dbb5bbe81b76fa3a5e83945a2cfdc88507c5ff9a62c8918508"
+    },
+    "theme": "bf2e053cc362409b89a826442c4acf16f3f43357bd353274dc825ddf6801f3c1",
+    "page": "116f51ac68b82fe3059f6c67115e6701d58c5c7ad7cc5a70992eba9a784eb871",
+    "browser": {
+      "playwright": "1.66.0",
+      "chromium": "160.0.8195.19"
+    },
+    "fontBytes": 88740
+  },
+  "night-glow": {
+    "rubric": "v1",
+    "signedBy": "huan",
+    "signedAt": "2026-12-25",
+    "shots": {
+      "home/1280-light": "a9b6399622a0ffd973947d48f02bceb3cd18eab9701788bda948dd84e712da3b",
+      "home/1280-dark": "72f1b6e66be3fdaae4d6450efe9fc56f159f1f17ce9a9aebbf331c4c79e27c53",
+      "home/390-light": "f80adf04fc9525fbd5d4adbdc424c0baf66b70db96068cf2f946549cde1803c8",
+      "home/390-dark": "7e4d2108ba97e3ed298cbd079a3c7aaba3ea39ad385979b5885e32ead17f8978",
+      "specimen/1280-light": "fd1df6f073fc2af97f4239cb730afad575b80f2b168e124fca338da9cd75f911",
+      "specimen/1280-dark": "34ac42be75117ef503bab828e0ec2b91d23b39724db66c5b756492bd1c375daf"
+    },
+    "items": {
+      "aura-orb": "94ec34a754f60477d2f67a3d70727aee3dc522c280e031e43757406e7c142b01",
+      "aurora-text": "911397229dd07b4c43dda641ed36197d05051696f7d1703ff983e726c68cba58",
+      "chat-composer": "54e4ae5ad3d900d956d4e008be50ad82fa498bfe3e39f225230fad3a23d522ba",
+      "cta-section": "a69d27edf10cdf2304ff260d96238fe1dd03e81fb32d4efba5e90571e19799c8",
+      "feature-split": "c88d060fcca0d1ee073ecc38c042dc5277acd9cf7b114019ace1092aa7a2eea2",
+      "footer-minimal": "de9b9b7a646df3eec915dcb7f0b6a443ed3ed765119d6d808dff2ebcc0b6e751",
+      "gradient-floor": "c6a5c191ab8a7a9e51bda61b80f85ca8be9579ed04b7c0c450e1a2a188a33678",
+      "hero-aurora": "0b037c869606ea1a9188fbd5fcd5375e0a0f90645285008e5814a4015a6ef2a6",
+      "pricing-card": "4a1ef57059ee8ac115b90a6072e6d84d0fcdfb6b3c7e3e236d85f72fb1beff35",
+      "site-header": "45f7ccb8f9dd5565fbebd3db4dd7c68013bd7e0768e95a2a23631df38cd6b27b",
+      "testimonials": "6120e9d86425217683224eeda5d403ce07e70fa256c3aa25fd1560448d576a36"
+    },
+    "theme": "fe48282ede1b7a3f077dc394a665634ecfd9c3a8880f99b1aa1222ff83e628cf",
+    "page": "1cd125b56ff31fe7037efeee4e61485d9c302ef2dc5eef3261b9a85427dd4b7e",
+    "browser": {
+      "playwright": "1.66.0",
+      "chromium": "160.0.8195.19"
+    },
+    "fontBytes": 70580
+  },
+  "plain-docs": {
+    "rubric": "v1",
+    "signedBy": "huan",
+    "signedAt": "2026-12-25",
+    "shots": {
+      "docs/1280-light": "33842499eb054df1e6e66ecc6e730fa5ab4c0e2aceed2a35b596fb46b48e3ac3",
+      "docs/1280-dark": "b0c7f2e3d4a8845937779108311bb6ff641d9d85c869e5b36b8c79e9a683436e",
+      "docs/390-light": "e377e8c08cf6f991f28631535f5bbcafff2bed105d4553e43f913ce96e619fc9",
+      "docs/390-dark": "72d6d81b401ebd0261835c8b8b4e454e0b2d884f5b0ee29fce1a1676cfd5e5f1",
+      "help/1280-light": "8437c8b579b52780cab1b25f61c662dd106a9079f94ade029801d61d0e3e99dc",
+      "help/1280-dark": "88e102b0785e9d0324f2035a74f9cd25b5d86df9e686a71dd35aba32e999d2de",
+      "help/390-light": "104cd347553731441a160519e0d9593c7261281dea97aa8611f2fa2640b79ba3",
+      "help/390-dark": "1c9c7362b460c9cb12d12b16b1fbcbe74f8c35b40b7aa17bc6bc2997ca4b4520",
+      "specimen/1280-light": "2f92fee492ac59b66dd542fac8c3653b32c22e037edb34b53b1537c01c201ca3",
+      "specimen/1280-dark": "a164e2124a0aaae9398401839366c8881bb5206398cacf00d655ff4c16f832a3"
+    },
+    "items": {
+      "changelog-feed": "89d91dea5d4d1b442242e4bd3c0650ebcec4867d3400b9775d8dd94b80c7569f",
+      "code-block": "80972f602b448f4aebb0ff0c90c8429589eb804526d3dd64f852f97cbbb4f398",
+      "error-pages": "5cd15b343fb903f079e64a3307a84f9e22efb482bc0350bce7203f1a67f63623",
+      "footer-minimal": "de9b9b7a646df3eec915dcb7f0b6a443ed3ed765119d6d808dff2ebcc0b6e751",
+      "help-center": "ab18fa2fae780db04f66ffc721115deb6b404ed6b40d0f3f7493fd04f49ab5e6",
+      "legal-page": "b9bcc23c31b7043b6d5e66646783f01b1005f4458a5db749d06b380d2ada5b99",
+      "search-results": "73683cea42923960672a1656d9bf5e1f06e22974da3e09419af9bb0d58a32760",
+      "site-header": "45f7ccb8f9dd5565fbebd3db4dd7c68013bd7e0768e95a2a23631df38cd6b27b",
+      "template-docs-site": "71a9f37082a5008a74079bd77a0a9bae7fb546a0c76f44698f89767ae717e196",
+      "toc-progress": "a7506e984d0bc42ce81ae34029b95b6acb3b81e66f4db970898a7258f788a59e"
+    },
+    "theme": "50de6f20a8cf0ae728be2c56b5df8ec2925cee3b7d128117cf239104bd391783",
+    "page": "2025a5d7950cb66c235dc93143f8a2e510ddd5908164b0d8dcedfb1e9cebb34c",
+    "browser": {
+      "playwright": "1.66.0",
+      "chromium": "160.0.8195.19"
+    },
+    "fontBytes": 88740
+  },
+  "corner-shop": {
+    "rubric": "v1",
+    "signedBy": "huan",
+    "signedAt": "2026-12-25",
+    "shots": {
+      "store/1280-light": "31d98d642725065f0b5d218a7e829e17f86973974a7b974ea893d2cb273e9969",
+      "store/1280-dark": "8f8ab176aa6d8f0a39606dbbb0ef891416dfc412fc61bd0e94ccb2ede36945fd",
+      "store/390-light": "570ecc45e812551aa088f800999546bf6e6f41f4383d82f537903261d1e8788a",
+      "store/390-dark": "f9b5fab41b1fe06be6dfa10edb4d74b1380cda3895aca73374fdf43360e07a16",
+      "checkout/1280-light": "03018d89a777acc48e29cf99187ec785542e3b3aa4a4e74c5e7d429e44a8009c",
+      "checkout/1280-dark": "d0bc39e814e62bc28a63c8a5c672356ff9825b922ae8340066d8d7eca4507bb7",
+      "checkout/390-light": "91520232ec991cbe275e86e2de485449871440dd14814d036fa25be7a505aa7b",
+      "checkout/390-dark": "5b03aa51645943026c23070e1ac0af44794a2d2ffb27840de0a66b73a2c079b8",
+      "order/1280-light": "77241d9f4ae5ccccbd36cf5fdaf56df1f7eacb538d3364955f6598d0374b966c",
+      "order/1280-dark": "a9af5e1b9afe42d5fe608c30c0ce9a23ea9490ccc1e9150b221389c17be56e12",
+      "order/390-light": "c3b1fcb6fc9c4daab7ef4246fb7be971819a7d26bcf2961f18ee1b9c5d0cdcca",
+      "order/390-dark": "9c7de3c65790969e8a3214f3ba6acaa8dcb55f7f73949a78215e1fb54f39d221",
+      "specimen/1280-light": "a068020434a6278bd856985c803470fc0e35ebe87e7aa4482b2a868c03723e76",
+      "specimen/1280-dark": "29d66c4ede12f4305eb7f9bf7379a76810c4a1de66e4c089f76ff1daa5526578"
+    },
+    "items": {
+      "cart-fly": "87d5cc8d0d8eb03e19b7feed34b4f1f0bb502e4e1c0d4f62dc8151d425c06f04",
+      "delivery-tracker": "6225177ee8d5a58c028432c656586bad71ceb3d3117246f8474a7cfbb71627af",
+      "footer-columns": "f98d0577b956688a94cb415064d79f7e11f1c5dcc3a51e8373b6227669548668",
+      "newsletter": "1b340632eb44c834b81cce6b5831d2f2c75ea8b2d61677b3a8d9b399a44ffc51",
+      "order-summary": "7b208996d0bc9f38b433461ed8dc44bac152f77ae52afc5a056cfcdea579cb0a",
+      "payment-form": "91dfdaca1583c0e9087a09c028090f76ff07a48aefa535d72acc054c21b838f6",
+      "product-gallery": "835205bcca6e5780298d1c6b3bff2fc495003a3b9a8bd6e2a19923e0dbee037d",
+      "quantity-morph": "74a3dcbbd0c84f28aaad27976319ddb230969a987607b1f88e047404abc8ae12",
+      "rating": "d491bad654049f2924059382e3aa7bca3c29b4783af9800c061537792603ebf3",
+      "receipt-card": "bcd13e7d3a6e7098b30244415a9c0b597847c055475b99c47dd4fb8ed1e7e38b",
+      "site-header": "45f7ccb8f9dd5565fbebd3db4dd7c68013bd7e0768e95a2a23631df38cd6b27b"
+    },
+    "theme": "b76d4a4111928574db534b93887ab55c5c7465cc9c7720c22ff6170144eda4fc",
+    "page": "9cb1b3b7f0a3f2f92a1b742441b1b014b36d12291e3ff5d2d194b8c4ce7e198e",
+    "browser": {
+      "playwright": "1.66.0",
+      "chromium": "160.0.8195.19"
+    },
+    "fontBytes": 84732
+  },
+  "studio-wall": {
+    "rubric": "v1",
+    "signedBy": "huan",
+    "signedAt": "2026-12-25",
+    "shots": {
+      "home/1280-light": "f990c168295b1c6df1cc7b105fd785aed48c41e6960fc08308c62f36106b12f5",
+      "home/1280-dark": "aab1f71ce55210b632c8513d68b0e9569f2ee8f530e2e4c0a48ab3f734938543",
+      "home/390-light": "77d84d0b3c7bd3de628c472833681420550279281900d0152935c1176387363e",
+      "home/390-dark": "3cb590a22d4384bd5f15d9fe7017f9377315bc8d7513658c8ddb5c2a9c5944b6",
+      "specimen/1280-light": "2e70cf217cf8ac915ea628468616452aa03faf12fb5c92bb097e8209ddb09fb6",
+      "specimen/1280-dark": "58e2b12d383cb77809512398dcaa490f734700ac3393a5cd51738af8e8b60cde"
+    },
+    "items": {
+      "case-studies": "3a480440a4478c1f5ca4d9f05c809c6545a660cfc9dd45413e5936385c03f600",
+      "contact-section": "3866b6b459e9861b7eaf882aee49158ec5f33565e9927e8b579acccdd5b3eb29",
+      "display-heading": "f74dc949c2891ce64f823c11c56b35941c9c86ce917acaa71e64ae399da4c86e",
+      "footer-wordmark": "7a813117624498467b48e0244fcdfcf0ef20a340a004de343182f356c8323599",
+      "image-trail": "b373f16fe38cc9223a92ab63d491dafb5254e033bb7ccc2976733920dfd01907",
+      "infinite-moodboard": "593df6f66ce7115fa5abe69ca5b1639b437a3bcbe582ea19341fc3ad4547374c",
+      "lightbox": "6d132f3a8a5468ad2bdd6f2b3f5db6433bc4dbd8eaa6fd0169fede4f9cd53e11",
+      "manifesto-scroll": "38e67b3d2c3f3bd0c0aa33b9823f7b62778c315f31c346fc57845820aaeeb941",
+      "media-between-text": "eedec8253488bdd85ba8acc1e170d101c0143b36c251a9c2f2c9ebece8749a71",
+      "photo-grid": "210bcb13671d0210bb487f9cfbe265f6360d4e7fb5a446f5388b3d386a8da92c",
+      "site-header": "45f7ccb8f9dd5565fbebd3db4dd7c68013bd7e0768e95a2a23631df38cd6b27b",
+      "team-grid": "a8072e9a83a961f079a593c0aacea1e5e47e6ab8b317ac08ddf0285613c64db1"
+    },
+    "theme": "93af15319b8e4d9a11cee21eac08a06b83b40a0dea32f76715f0372d1ddd8f1d",
+    "page": "16bdaa406f222537f9e44be3a476243725ec5f0aacff5abcc3220810ef3bc139",
+    "browser": {
+      "playwright": "1.66.0",
+      "chromium": "160.0.8195.19"
+    },
+    "fontBytes": 83200
+  },
+  "streak-club": {
+    "rubric": "v1",
+    "signedBy": "huan",
+    "signedAt": "2026-12-25",
+    "shots": {
+      "home/1280-light": "392ebe6de66edde91811ef6249f92a0a84251d535b3a6699dcc92a23d1f34e04",
+      "home/1280-dark": "05d571e8326dddab1f7ee36ab9133c45eadf871d5341809b495be2ceea5bc578",
+      "home/390-light": "47f1df118b5ad6ed47a27980c78bfc177d73aef152a263d3a198a0a6c5b86aca",
+      "home/390-dark": "37ddfc76220e6c5cbc9c11322d32c8fb411fe005457f075a50ba8b0e22e352c8",
+      "specimen/1280-light": "3263807f2d0917d5d5f8b97cf0ab1769065ac7338027df62003143483c7d2045",
+      "specimen/1280-dark": "b2c06719dcdb63ccc26ffcdedb0e56b8c1e13d589f416b79eeff253b456e421e"
+    },
+    "items": {
+      "ai-mascot": "3e9df8901665a5b2cb298e33ffe8e04e953914080ad5d15fd8ff37d4e90d7ab5",
+      "comment": "8d4d880fe4e12849287f8bdcb1177e9e1648bead998b2ec281c1dadce34b81fa",
+      "cta-section": "a69d27edf10cdf2304ff260d96238fe1dd03e81fb32d4efba5e90571e19799c8",
+      "footer-minimal": "de9b9b7a646df3eec915dcb7f0b6a443ed3ed765119d6d808dff2ebcc0b6e751",
+      "hero": "186a0bc88e5f3af927ae4b15f8266358a68dacb9d8a5bcdd51d00e984ea8887c",
+      "leaderboard-rankings": "c4d45c27c30647a5063d009c903fabad070228748304161b4985dc9964445ed4",
+      "milestone-grid": "28740cabdbeb6767bd5d1746ca03708a64b9ca33e274d734b11abe170adf73b7",
+      "points-levels-timeline": "7b3e7164d5f0ca138f64f6d0dbc71eef5321c0d4f24aac53e7c587febad326df",
+      "poll-results": "784d92508e6933ee7a7a8e5f95cc22078e165f2eb7031e09ee71fe75fbdccc33",
+      "quiz-player": "2293524cd40914370e92df0ae6ca8e73b70aa8aa3a1001bb92a8c97082fc18e1",
+      "site-header": "45f7ccb8f9dd5565fbebd3db4dd7c68013bd7e0768e95a2a23631df38cd6b27b",
+      "streak-card": "51d101cf045bb25930e03471079f9cc4a6fe4d2254c627731f65fc78a6491d54",
+      "student-progress": "6f614e40b57470198cd34b46bc6e5e3de5098a4fe880abcfeebed7169cb2c683",
+      "tap-coin": "87d68b5a0a9f22c5499848ad716c952c1e6080740c9fbb38fc85918fcf327019"
+    },
+    "theme": "213ab5789be0d02c6e3729ec57e8b5d56b624ce6c029abb5c6cfe8bf8019e8cd",
+    "page": "de8902b386dcccaaa460c56924b0e6f79ef47c585106c3df24043e6ab910be6c",
+    "browser": {
+      "playwright": "1.66.0",
+      "chromium": "160.0.8195.19"
+    },
+    "fontBytes": 39152
+  }
+}
