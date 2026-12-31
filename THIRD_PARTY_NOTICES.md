@@ -1,6 +1,6 @@
 # Third-party notices
 
-Items added in December 2026 are rewrites of components from the open-source projects below, adapted to
+Many items added since December 2026 are rewrites of components from the open-source projects below, adapted to
 some-uiux (tokens, `su-` names, accessibility, no motion library). Each adapted file names its upstream path and
 commit in a header comment. Files from Apache-2.0 projects also say "Modified by some-uiux".
 
@@ -63,13 +63,13 @@ follows the list.
 | [promptfoo/promptfoo](https://github.com/promptfoo/promptfoo) | Copyright (c) Promptfoo 2025 | experiment-compare |
 | [sadmann7/tablecn](https://github.com/sadmann7/tablecn) | Copyright (c) 2024 Sadman Sakib | data-grid |
 | [kuratlielia/uiarc](https://github.com/kuratlielia/uiarc) (free items only) | Copyright (c) 2026 Elia Kuratli | streamgraph, brush-chart, waffle-chart, slope-chart, ridgeline, treemap, scrub-input, money-input, shortcut-recorder, inline-edit, form-field, expanding-search, morph-select, chip-group, billing-toggle, multi-select, choice-cards (gliding ring), elastic-slider, ruler-slider, range-histogram-slider, wave-text, slot-text, in-view-title, confirm-morph, icon-morph, action-swap, copy-button, button-group, floating-button-group, expanding-button-group, swipe-actions, tree-table, expandable-card, toast (stack, update by id), scroller (overlay scrollbars), text-clamp (glide), plan-comparison, comparison-table, status-dot (shapes, morphing label) |
-| [kyh/uicapsule](https://github.com/kyh/uicapsule) | Copyright (c) 2023 Kaiyu Hsu | pattern-unlock, widget-stack, nearby-radar, capture-flash, swipe-back, jiggle-grid, terminal-disintegrate, lasso-search, context-menu (peek), avatar-upload (dither progress) |
+| [kyh/uicapsule](https://github.com/kyh/uicapsule) | Copyright (c) 2023 Kaiyu Hsu | pattern-unlock, widget-stack, nearby-radar, capture-flash, swipe-back, jiggle-grid, terminal-disintegrate, lasso-search, context-menu (peek), avatar-upload (dither progress), signed-footer, ring-planner, drafting-ruler |
 | [Tusharkhadde/Bollard-UI](https://github.com/Tusharkhadde/Bollard-UI) | Copyright (c) 2026 Tushar Khadde | email-input, grace-send, two-step-button, bulk-scope-confirm, ai-paste-guard, git-readback (force push and reset --hard readbacks), infra-plan-readback, char-budget, clean-paste-input (with homoglyph-guard), cooldown-button, trash-countdown, feature-flag-rollout, date-picker (sanity checks, from date-sanity-input), approval-prompt (shell readback) |
 | [aidankmcalister/sureui](https://github.com/aidankmcalister/sureui) | Copyright (c) 2026 Aidan McAlister | unsaved-changes, consequences |
 | [hiteshbandhu/bevel](https://github.com/hiteshbandhu/bevel) | Copyright (c) 2026 the Bevel authors | dip-switch, engine-telegraph, patch-bay, take-a-number, stamp, annunciator, toggle-lever, latch-checkbox, keycard, fader (motor) |
 | [Malay146/uibrik](https://github.com/Malay146/uibrik) | Copyright (c) 2026 uibrik | episode-player, org-chart, email-composer, energy-flow, interest-picker, blocked-button, score-survey, outcome-button, progress-submit |
 | [RinNguyens/senui](https://github.com/RinNguyens/senui) | Copyright (c) 2026 Nguyễn Văn Rin | menu-board, tear-off-calendar |
-| [knowns-dev/knowns-ui](https://github.com/knowns-dev/knowns-ui) | Copyright (c) 2026 Knowns Lab | reading-comfort, blocked-button |
+| [knowns-dev/knowns-ui](https://github.com/knowns-dev/knowns-ui) | Copyright (c) 2026 Knowns Lab | reading-comfort, blocked-button, uploader, token-stream, booking-card, setup-wizard, secret-field |
 | [clankclankclankclank/react-juice](https://github.com/clankclankclankclank/react-juice) | Copyright (c) 2026 React Juice | daylight-range, scratch-reveal, clothesline, record-player, card-index |
 | [cipriantitire/tactile-ui-free](https://github.com/cipriantitire/tactile-ui-free) (the free MIT pieces only) | Copyright (c) 2026 Ciprian Titire | compass, pull-cord |
 | [drift-ui/ui](https://github.com/drift-ui/ui) | Copyright (c) 2026 Gautam Anand | cron-input, recurrence-editor, timezone-picker, duration-input, saved-views, transfer-list, icon-picker, regex-input, weekly-hours, snooze-picker, locale-picker, address-input |
@@ -81,6 +81,17 @@ follows the list.
 | [goosen-x/gooseui](https://github.com/goosen-x/gooseui) | Copyright (c) 2024 GooseUI | glitch-text, digital-clock, corner-badge, rating (RatingBreakdown), tap-coin, scroll-screenshot, notification-prompt, baseline-status, rotary-dial, video-steps, quantity-slider |
 | [chartory/charts](https://github.com/chartory/charts) (the free MIT charts in the repository only) | Copyright (c) 2026 BEY AGENCY LTD | box-plot-chart, candlestick-chart, bump-chart, likert-chart, quadrant-chart, marimekko-chart, parallel-chart, venn-chart (layout math adapted, `d164438`) |
 | [meta/astryx](https://github.com/meta/astryx) (page templates only) | Copyright (c) 2026 Meta Platforms, Inc. | template-incident-console, template-course-detail, decision-matrix, auth-card (single sign-on step), setup-wizard (inline layout), template-canvas-editor (rewritten from the page templates, `a934e92`) |
+| [aashutoshgupta15/odd.pixels](https://github.com/aashutoshgupta15/odd.pixels) | Copyright (c) 2026 Aashutosh Gupta | marble-tabs, stretch-number, sentence-confirm, threaded-sentence, sundial-number, water-search, glass-ball-gallery, day-loop, error-pages (`NotFoundTunnel`) |
+| [olioDuan/delulu-ui](https://github.com/olioDuan/delulu-ui) | Copyright (c) 2026 delulu-ui | type-to-delete, shared-line-stats, align-search, mood-slider, tool-leash, step-back, ribbon-button |
+| [sumithprabhu/antics](https://github.com/sumithprabhu/antics) | Copyright (c) 2026 antics contributors | lanyard-badge, receipt-printer, fogged-pane |
+| [inkspireadi/fabric-kit](https://github.com/inkspireadi/fabric-kit) | Copyright (c) 2026 Aditya Sur | zipper-reveal, veil-reveal (and their shared `cloth.ts`) |
+| [made-in-common/img-auto-parallax](https://github.com/made-in-common/img-auto-parallax) | Copyright (c) 2025-PRESENT Anthony Fu | depth-photo |
+| [spimi1/spimi-ui](https://github.com/spimi1/spimi-ui) | Copyright (c) 2026 Spimi | waterline-headline, signal-headline, growth-field |
+| [alixsep/hyperselect](https://github.com/alixsep/hyperselect) | Copyright (c) 2026 HyperSelect contributors | selection-glow |
+| [002love/dentry-lab](https://github.com/002love/dentry-lab) | Copyright (c) 2026 dotwave contributors | surface-transition |
+| [koettehq/portico](https://github.com/koettehq/portico) | Copyright (c) 2026 Koette | page-portal |
+| [Passopla/notches-ui](https://github.com/Passopla/notches-ui) | Copyright (c) 2026 Amanzi Connexions (Pty) Ltd | notch-frame |
+| [jesperlandberg/alpacka](https://github.com/jesperlandberg/alpacka) | Copyright (c) 2026 Jesper Landberg | sticky-ease |
 
 ```
 Permission is hereby granted, free of charge, to any person obtaining a copy

@@ -38,7 +38,7 @@ export const TEMPLATE_KINDS: TemplateKind[] = [
     blurb: "A place people visit or book: what it offers, when it is open and how to reserve.",
     side: "site",
     words: ["small business", "booking", "reservation"],
-    slugs: t("restaurant", "clinic-booking", "fitness-studio", "home-repairs", "walking-tours", "guesthouse", "tool-library", "notary-office", "parcel-tracking", "floorplan-landing"),
+    slugs: t("restaurant", "clinic-booking", "fitness-studio", "home-repairs", "walking-tours", "guesthouse", "sea-bath", "tool-library", "notary-office", "parcel-tracking", "floorplan-landing"),
   },
   {
     id: "online-stores",
