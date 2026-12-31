@@ -32,8 +32,8 @@ export interface SwitchProps {
 export const switchVariants = cva("relative inline-flex h-5 w-8.5 flex-none cursor-pointer items-center rounded-full p-0.5 transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) disabled:cursor-not-allowed disabled:opacity-50", {
   variants: {
     on: {
-      true: "bg-[color:var(--su-accent,var(--primary))]",
-      false: "bg-[color-mix(in_srgb,var(--foreground)_16%,transparent)]",
+      true: "bg-[color:var(--su-accent,var(--primary))] forced-colors:bg-[Highlight]",
+      false: "bg-[color-mix(in_srgb,var(--foreground)_16%,transparent)] forced-colors:bg-[ButtonText]",
     },
     tone: {
       primary: "",
@@ -41,7 +41,7 @@ export const switchVariants = cva("relative inline-flex h-5 w-8.5 flex-none curs
     },
   },
   compoundVariants: [
-    { on: true, tone: "emerald", className: "bg-emerald-500 dark:bg-emerald-500" },
+    { on: true, tone: "emerald", className: "bg-emerald-500 dark:bg-emerald-500 forced-colors:bg-[Highlight]" },
   ],
   defaultVariants: { on: false, tone: "primary" },
 });

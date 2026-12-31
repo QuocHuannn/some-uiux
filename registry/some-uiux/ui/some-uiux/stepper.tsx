@@ -98,7 +98,7 @@ export function Stepper({ steps, current, onStepClick, orientation = "horizontal
               <span className="sr-only">, {STATUS_LABEL[status]}</span>
             </>
           );
-          const inner = cn("flex rounded-[10px]", vertical ? "items-start gap-3 py-1 pr-2" : "flex-col items-center gap-2 px-1");
+          const inner = cn("flex rounded-[10px]", vertical ? "items-start gap-3 py-1 pe-2" : "flex-col items-center gap-2 px-1");
           return (
             <li
               key={step.id}
@@ -112,21 +112,21 @@ export function Stepper({ steps, current, onStepClick, orientation = "horizontal
                   className={cn(
                     "absolute bg-[color-mix(in_srgb,var(--foreground)_14%,transparent)]",
                     vertical
-                      ? cn("w-px", size === "sm" ? "left-3 top-8 bottom-1" : "left-3.5 top-9 bottom-1")
-                      : cn("h-px", size === "sm" ? "left-[calc(50%+18px)] right-[calc(-50%+18px)] top-3" : "left-[calc(50%+20px)] right-[calc(-50%+20px)] top-3.5"),
+                      ? cn("w-px", size === "sm" ? "start-3 top-8 bottom-1" : "start-3.5 top-9 bottom-1")
+                      : cn("h-px", size === "sm" ? "start-[calc(50%+18px)] end-[calc(-50%+18px)] top-3" : "start-[calc(50%+20px)] end-[calc(-50%+20px)] top-3.5"),
                   )}
                 >
                   <span
                     className={cn(
-                      "absolute inset-0 origin-left bg-foreground transition-transform duration-(--su-dur-slow) ease-(--su-ease-inout) motion-reduce:transition-none",
-                      vertical && "origin-top",
+                      "absolute inset-0 origin-left rtl:origin-right bg-foreground transition-transform duration-(--su-dur-slow) ease-(--su-ease-inout) motion-reduce:transition-none",
+                      vertical && "origin-top rtl:origin-top",
                       lineDone ? "scale-100" : vertical ? "scale-y-0" : "scale-x-0",
                     )}
                   />
                 </span>
               )}
               {clickable ? (
-                <button type="button" onClick={() => onStepClick?.(i)} className={cn(inner, "cursor-pointer text-left hover:[&>span:first-child]:opacity-85", focusRing)}>
+                <button type="button" onClick={() => onStepClick?.(i)} className={cn(inner, "cursor-pointer text-start hover:[&>span:first-child]:opacity-85", focusRing)}>
                   {body}
                 </button>
               ) : (

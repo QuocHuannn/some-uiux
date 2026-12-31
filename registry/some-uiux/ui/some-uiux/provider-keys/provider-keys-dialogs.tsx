@@ -242,7 +242,9 @@ export function ProxyKeyDialog({
           </Button>
         }
       >
-        <SecretField value={secret} label={`${name.trim()} proxy key`} revealMode="toggle" revealTimeout={30_000} prefix="auto" visibleEnd={4} className="pb-2" />
+        <div className="pb-2">
+          <SecretField value={secret} label={`${name.trim()} proxy key`} revealMode="toggle" revealTimeout={30_000} prefix="auto" visibleEnd={4} />
+        </div>
       </Dialog>
     );
 
