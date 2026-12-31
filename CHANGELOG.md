@@ -2,6 +2,117 @@
 
 Every release of some-uiux, newest first.
 
+## 1.12.0 (2027-01-01) - Things that move like things: cloth, water, light and paper
+
+Thirty-five new items and a template, nearly all about motion that means something: a zip that opens your launch, a rubber band that holds a day, a number whose shadow is its forecast. All of them work by keyboard, keep still when motion is unwanted, and need no new package. Six items you may already use move better too.
+
+### Added
+
+Cloth, paper and glass
+
+- **Zipper Reveal** `zipper-reveal`
+  Two halves of cloth zipped over your content. Pull the slider and the teeth part while the cloth folds back.
+- **Veil Reveal** `veil-reveal`
+  A satin cloth draped over a card. Pull it off, throw it, or lay it back with a button.
+- **Lanyard Badge** `lanyard-badge`
+  An event or visitor badge on a woven strap. Drag it, flick it into a spin, or tap it to see the back.
+- **Ring Planner** `ring-planner`
+  A day planner in a ring binder. The leaf bends over the rings as you turn the day, and you write, tick and move entries on the paper.
+- **Receipt Printer** `receipt-printer`
+  A pay button that prints the receipt line by line. Pull it to tear it off, then copy, print or download it.
+- **Ribbon Button** `ribbon-button`
+  A last step tied up with a bow. Pull an end, or press, to finish; it ties itself again if the work fails.
+- **Drafting Ruler** `drafting-ruler`
+  A frosted ruler over any plan or photo. Slide it, turn it, and draw measured lines along its edge.
+- **Fogged Pane** `fogged-pane`
+  A misted window over a picture that you wipe with a fingertip. Drops run down and it mists over again.
+- **Glass Ball Gallery** `glass-ball-gallery`
+  A wall of pictures behind a glass ball that you roll, with a plain grid one button away.
+
+Headlines, photos and light
+
+- **Sundial Number** `sundial-number`
+  A number standing in the light whose shadow is its forecast. Turn the shadow to look ahead.
+- **Depth Photo** `depth-photo`
+  An ordinary photo whose near parts slide past the far ones as you move, with room for a headline behind the subject.
+- **Waterline Headline** `waterline-headline`
+  A headline standing in water that bends the letters, ripples under the pointer and can rise as the page scrolls.
+- **Signal Headline** `signal-headline`
+  A headline that sharpens out of coarse blocks, and breaks up again where the pointer passes or when its words change.
+- **Fit Headline** `fit-headline`
+  A headline that fills its box from edge to edge at any width, on one line or several, and springs to its new height as you type.
+- **Selection Glow** `selection-glow`
+  Selected text catches fire, freezes over or catches the light, and stays readable.
+- **Threaded Sentence** `threaded-sentence`
+  A headline whose underlines run on as cords and draw the picture below. Point at a word and its part moves. Bring your own drawing.
+- **Signed Footer** `signed-footer`
+  The name of your site written by hand, in Latin letters with their accents, and the same ink runs to underline the link you point at.
+- **Growth Field** `growth-field`
+  A coral pattern that grows in from the corners, keeps clear of your words and then rests.
+
+From one screen to the next
+
+- **Page Portal** `page-portal`
+  A card you fly through to the next page, with a sky, clouds, deep water or an endless hall in between. Works with the Next.js router; the code is in its third example.
+- **Step Back** `step-back`
+  Step away from the screen you are in until you see them all, then walk up to another. The screens stay live.
+- **Surface Transition** `surface-transition`
+  A card swaps its content through electronic paper, fire or an old picture tube, and can change its mind halfway.
+- **Marble Tabs** `marble-tabs`
+  Large tabs where a glass marble fills the letter o. Choose another word and it bounces across the letters into the new o, while the page takes on its colour strip by strip.
+- **Notch Frame** `notch-frame`
+  A card or hero whose outline flows around the logo, menu, button or status on its edge. Notches slide with their item, merge when they meet, and close when it leaves.
+- **Scoop Card** `scoop-card`
+  A round object rests in a scoop of the card's edge. Lift it or take it away and the edge springs closed.
+- **Sticky Ease** `sticky-ease`
+  Sticky elements that slow into their stop and leave it gently, with the browser's own scrolling untouched.
+
+Small moments in real products
+
+- **UI Sounds** `ui-sounds`
+  Nine short interface sounds made in code, off until someone turns them on. An attribute gives buttons, switches, checkboxes and menus their sound, by mouse and by keyboard, and a small control sets them on, off or lower.
+- **Type to Delete** `type-to-delete`
+  Type a name to delete the thing; every right letter drops out of the name, and the card closes up to one line with an undo. Works with paste, accents and emoji.
+- **Sentence Confirm** `sentence-confirm`
+  A confirmation that erases its own question while you hold Delete, and writes it back when you let go. One short press works too, and a second one stops it.
+- **Align Search** `align-search`
+  Search results slide sideways until the letters you typed stand in one column.
+- **Water Search** `water-search`
+  A search field on a pool of words. Matches come up in clear drops.
+- **Shared Line Stats** `shared-line-stats`
+  A few figures that share one line. Point at a figure and the line bends into its chart; read along the line and every figure follows.
+- **Stretch Number** `stretch-number`
+  A number you pull to change. The digits widen, bend into the next value and strain past the limit. Any currency or unit, arrow keys, or type it.
+- **Mood Slider** `mood-slider`
+  Ask how it was with one face. Pull its smile until it fits.
+- **Tool Leash** `tool-leash`
+  An agent's tools on cords. Press one to cut it off, press again or undo to give it back; a list on a phone.
+- **Day Loop** `day-loop`
+  A day of stops held by one rubber band. Pull it over a stop to add it; the fuller the day the thinner the band, and one stop too many makes it snap.
+
+A whole site
+
+- **Sea Bath** `template-sea-bath`
+  A template for a sauna on a harbour wall. The sea is the timetable: every session is a column as high as the tide will be then, and the headline and the stair beside it flood or drain to the one you choose. Then a pay button that prints the receipt, and a booking that can move with the tide or be given up. First-timers are kept out of deep water, and the water can be held still.
+
+### Changed
+
+- **Uploader** `uploader`: the whole card takes a drop. Each file held over it opens a seat, up to four, and flies into it. The upload starts on the drop. A drop with accepted and refused files calls `onChange` once instead of twice, and no longer reaches a drop zone around the card.
+- **Token Stream** `token-stream`: new words rise on a soft wash that fades over four words, and the caret glides without moving the text. `trail={false}` turns the wash off, and `--su-tok-tint` sets its colour. Text that is there on the first render stands still, unless `streaming` is set. Long replies cost about half as much to draw.
+- **Booking Card** `booking-card`: the chosen time travels from its slot to the footer, the summary and the booked screen. New `layout="guided"` asks for one choice at a time.
+- **Setup Wizard** `setup-wizard`: steps slide in, and inline steps fold and open in one movement. A folded step leaves the page after about 0.4 seconds. New `keepMounted` keeps inline steps in the page, so fields keep their text.
+- **Secret Field** `secret-field`: the key opens between its prefix and its last characters. "Copied" and load errors now show in the field. The mask is a few pixels narrower.
+- **Error Pages** `error-pages`: a new `scene` prop, and `NotFoundTunnel`, a 404 whose zero you pull open to walk home.
+
+### Fixed
+
+- **Uploader** `uploader`: focus is no longer lost after Remove, Retry or Clear. A disabled uploader refuses dropped files.
+- **Booking Card** `booking-card`: focus moves with each step. The booked screen keeps its details when the slot is no longer listed.
+- **Secret Field** `secret-field`: in Safari, Hide no longer shows the key again after you click the key, and Copy works with a key that is fetched on request. Keys read in order on right-to-left pages.
+- **Switch** `switch`: the track and its state show in forced-colours (high contrast) mode.
+- **Stepper** `stepper`: the connecting lines are on the right side on right-to-left pages.
+- **Provider Keys** `provider-keys`: a new key stands in the middle of its field.
+
 ## 1.11.0 (2026-12-26) - Items that hold up with real data, fifteen new ones, and style kits on the homepage
 
 Most of this release went into the items you already have. They now behave with data that comes late, comes in part or changes under them, they show nothing you did not give them, and the server and the browser agree on every date. Fifteen new items cover everyday jobs: a log you can read while it runs, a tournament, a bill to split, a trip, a floor plan, a form of your own.

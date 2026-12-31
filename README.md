@@ -29,7 +29,7 @@
 **some-uiux is a free UI kit for any site you build with a coding agent, and it goes deepest on the screens AI products need.** Pick a component on the website, or let your agent pick one, run one command, and its source lands in your project, ready to restyle. No package to upgrade, no paywall, no lock-in.
 
 - **Made for coding agents.** Agent skills for Claude Code, Codex and others, every docs page as Markdown listed in `/llms.txt`, and plain shadcn CLI commands an agent can run.
-- **Whole sites.** [88 templates sorted by kind of site](https://someuiux.ventrarocket.vn/templates): restaurants, clinics, guesthouses, weddings, charities, museums, podcasts, portfolios, magazines, conferences, stores, courses, landing pages, dashboards, admin panels, docs sites and AI apps, built from the same components and blocks.
+- **Whole sites.** [89 templates sorted by kind of site](https://someuiux.ventrarocket.vn/templates): restaurants, clinics, guesthouses, weddings, charities, museums, podcasts, portfolios, magazines, conferences, stores, courses, landing pages, dashboards, admin panels, docs sites and AI apps, built from the same components and blocks.
 - **Style kits.** [Eight finished looks](https://someuiux.ventrarocket.vn/start), each a page or a small set of pages for one kind of site, with items, colours and fonts chosen together and checked by eye in light and dark, on a desktop and a phone. One command installs a kit.
 - **Deepest on AI.** Chat composers, streaming answers, agent plans, run graphs and traces, tool calls, approval queues, coding-agent terminals, voice, evals and model gateways.
 - **Everything in between.** Components, landing and pricing sections, forms, dashboards, charts and maps, WebGL backgrounds and text effects.
@@ -56,7 +56,7 @@ Some of the templates, each a working site with its own idea:
 </p>
 
 <p align="center">
-  <a href="https://someuiux.ventrarocket.vn/templates"><b>See all 88 templates</b></a>
+  <a href="https://someuiux.ventrarocket.vn/templates"><b>See all 89 templates</b></a>
 </p>
 
 And the AI side, live on every page:
@@ -76,15 +76,15 @@ And the AI side, live on every page:
 
 | Section | Items | What you get |
 | --- | ---: | --- |
-| [Components](https://someuiux.ventrarocket.vn/docs/group/components) | 403 | Buttons, forms, overlays, navigation, data display, media, feedback, effects and text animation. |
-| [Blocks](https://someuiux.ventrarocket.vn/docs/group/blocks) | 575 | Composed sections for real screens, including the groups below. |
-| ↳ AI and agent UI | 240 | Chat, agent runs and traces, tool calls, approvals and review, coding agents, voice, evals, model gateways, trust and safety, answer cards, usage and billing. |
-| ↳ Charts, analytics and maps | 62 | Chart cards, pivots, funnels, maps and dashboards. |
-| ↳ Backgrounds and shaders | 35 | WebGL shaders, dither fields, gradients and patterns that respect reduced motion. |
-| [Templates](https://someuiux.ventrarocket.vn/templates) | 88 | Everyday websites, landing pages, dashboards and whole apps: admin, AI, mail, commerce, CRM, CMS, docs, learning, projects, agent ops. |
+| [Components](https://someuiux.ventrarocket.vn/docs/group/components) | 430 | Buttons, forms, overlays, navigation, data display, media, feedback, effects and text animation. |
+| [Blocks](https://someuiux.ventrarocket.vn/docs/group/blocks) | 583 | Composed sections for real screens, including the groups below. |
+| ↳ AI and agent UI | 246 | Chat, agent runs and traces, tool calls, approvals and review, coding agents, voice, evals, model gateways, trust and safety, answer cards, usage and billing. |
+| ↳ Charts, analytics and maps | 63 | Chart cards, pivots, funnels, maps and dashboards. |
+| ↳ Backgrounds and shaders | 36 | WebGL shaders, dither fields, gradients and patterns that respect reduced motion. |
+| [Templates](https://someuiux.ventrarocket.vn/templates) | 89 | Everyday websites, landing pages, dashboards and whole apps: admin, AI, mail, commerce, CRM, CMS, docs, learning, projects, agent ops. |
 | [Flows](https://someuiux.ventrarocket.vn/flows) | 15 | Whole user journeys with every state and a phone layout. |
 
-That is 1,059 components, blocks and templates (seven, such as Billing Toggle and a few charts, are listed under both Components and Blocks) plus the 15 flows and eight style kits, served as 1,169 registry entries (shared libraries, styles, fonts and agent skills included). Counts as of v1.11.0; the [gallery](https://someuiux.ventrarocket.vn/docs/gallery) always has the current ones.
+That is 1,095 components, blocks and templates (seven, such as Billing Toggle and a few charts, are listed under both Components and Blocks) plus the 15 flows and eight style kits, served as 1,206 registry entries (shared libraries, styles, fonts and agent skills included). Counts as of v1.12.0; the [gallery](https://someuiux.ventrarocket.vn/docs/gallery) always has the current ones.
 
 <details>
 <summary><b>Features in detail</b></summary>
