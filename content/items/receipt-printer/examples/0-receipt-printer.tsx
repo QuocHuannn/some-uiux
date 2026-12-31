@@ -12,7 +12,6 @@ export const flush = true;
 const LINES: (ReceiptLine & { photo: string })[] = [
   { id: "notebook", name: "Field notebook", detail: "Moss, dotted", amount: 1850, photo: "/demo/stationery/notebook.webp" },
   { id: "pencils", name: "Cedar pencils", detail: "Tied, six", quantity: 2, amount: 640, photo: "/demo/stationery/cedar-pencils.webp" },
-  { id: "ink", name: "Ink, midnight", detail: "50 ml", amount: 1200, photo: "/demo/stationery/ink-bottle.webp" },
 ];
 const DETAILS = [
   { label: "Order", value: "PL-2071" },
@@ -25,7 +24,7 @@ export default function ReceiptPrinterExample() {
   const [answer, setAnswer] = useState<"paid" | "refused">("paid");
   return (
     <>
-      <div className="mx-auto w-full max-w-[400px] px-5 py-8 sm:py-10">
+      <div className="mx-auto w-full max-w-[400px] px-5 py-6">
         <div className="rounded-[22px] border border-border bg-card p-4 shadow-[0_1px_2px_rgb(0_0_0/.04),0_18px_40px_-24px_rgb(0_0_0/.22)] sm:p-5">
           <ReceiptPrinter
             key={order}
@@ -44,11 +43,11 @@ export default function ReceiptPrinterExample() {
           >
             <div className="px-1 pt-1">
               <h3 className="text-[17px] font-semibold tracking-[-0.015em]">Your order</h3>
-              <ul className="mt-4 grid gap-3.5">
+              <ul className="mt-3 grid gap-2.5">
                 {LINES.map((l) => (
                   <li key={l.id} className="flex items-center gap-3.5">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={l.photo} alt="" className="size-14 rounded-xl bg-muted object-cover" />
+                    <img src={l.photo} alt="" className="size-11 rounded-xl bg-muted object-cover" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] font-medium">{l.name}</span>
                       <span className="block truncate text-[12.5px] text-muted-foreground">{l.detail}</span>
@@ -60,14 +59,14 @@ export default function ReceiptPrinterExample() {
                   </li>
                 ))}
               </ul>
-              <dl className="mt-4 grid gap-1.5 border-t border-border pt-4 text-[13.5px]">
+              <dl className="mt-3 grid gap-1.5 border-t border-border pt-3 text-[13.5px]">
                 <div className="flex justify-between text-muted-foreground">
                   <dt>Letterbox post</dt>
                   <dd className="tabular-nums">$3.90</dd>
                 </div>
                 <div className="flex justify-between font-medium">
                   <dt>Total</dt>
-                  <dd className="tabular-nums">$47.20</dd>
+                  <dd className="tabular-nums">$35.20</dd>
                 </div>
               </dl>
             </div>

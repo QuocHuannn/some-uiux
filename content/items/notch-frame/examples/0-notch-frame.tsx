@@ -18,7 +18,7 @@ export default function NotchFrameExample() {
         fillet={18}
         border={false}
         shadow="lg"
-        className="flex h-[540px] flex-col justify-end sm:h-[600px]"
+        className="flex h-[540px] flex-col justify-end sm:h-[420px] lg:h-[600px]"
         backdrop={
           <>
             {/* eslint-disable-next-line @next/next/no-img-element -- must work outside Next.js */}

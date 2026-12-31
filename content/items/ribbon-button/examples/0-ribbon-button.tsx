@@ -14,13 +14,13 @@ export default function RibbonButtonExample() {
   const [answer, setAnswer] = useState<"sent" | "lost">("sent");
   return (
     <>
-      <div className="mx-auto w-full max-w-[400px] px-5 py-8 sm:py-10">
+      <div className="mx-auto w-full max-w-[400px] px-5 py-6">
         <section className="rounded-[26px] border border-border bg-card shadow-[0_1px_2px_rgb(0_0_0/.04),0_24px_48px_-28px_rgb(0_0_0/.28)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/demo/stationery/notebook.webp" alt="A moss green notebook" className="aspect-[16/10] w-full rounded-t-[25px] object-cover" />
+          <img src="/demo/stationery/notebook.webp" alt="A moss green notebook" className="aspect-[3/1] w-full rounded-t-[25px] object-cover" />
           <div className="px-5 pt-5 pb-3">
             <h3 className="text-[19px] font-semibold tracking-[-0.018em]">A gift for Ines</h3>
-            <dl className="mt-3 mb-6 grid gap-1.5 text-[13.5px]">
+            <dl className="mt-3 mb-5 grid gap-1.5 text-[13.5px]">
               {[
                 ["Inside", "Field notebook, moss"],
                 ["Card", "“For your next map.”"],

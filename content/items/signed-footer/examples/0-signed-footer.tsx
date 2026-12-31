@@ -12,7 +12,6 @@ export default function Example() {
       <SignedFooter
         name="Halden & Rye"
         href="#top"
-        tagline="Chairs and tables made to be repaired, in a workshop you can visit."
         columns={[
           {
             title: "Furniture",
@@ -20,7 +19,6 @@ export default function Example() {
               { label: "Chairs", href: "#chairs" },
               { label: "Tables", href: "#tables" },
               { label: "Made to measure", href: "#measure" },
-              { label: "Second life", href: "#second" },
             ],
           },
           {
@@ -36,7 +34,7 @@ export default function Example() {
             links: [
               { label: "Visit us", href: "#visit" },
               { label: "Who makes what", href: "#people" },
-              { label: "Where the wood grows", href: "#wood" },
+              { label: "Our wood", href: "#wood" },
             ],
           },
         ]}
@@ -48,13 +46,7 @@ export default function Example() {
         ]}
         onNavigate={noNav}
         className="border-t-0 [--su-ink:var(--chart-1)]"
-      >
-        <p className="text-[13.5px] leading-relaxed text-muted-foreground">
-          Mill Yard 4, first gate
-          <br />
-          Tuesday to Saturday, 10 to 17
-        </p>
-      </SignedFooter>
+      />
     </div>
   );
 }
