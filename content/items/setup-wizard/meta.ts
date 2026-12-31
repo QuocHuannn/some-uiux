@@ -3,7 +3,7 @@ import type { ItemMeta } from "@/content/types";
 const meta: ItemMeta = {
   slug: "setup-wizard",
   title: "Setup Wizard",
-  description: "A multi-step setup on the Stepper: validation before Next, Back, Skip for optional steps, a review step, a final success state and focus on the step heading. Each step is a form, so Enter in a field moves on. Works in a page or in a dialog.",
+  description: "A multi-step setup on the Stepper: validation before Next, Back, Skip for optional steps, a review step, a final success state and focus on the step heading. Each step is a form, so Enter in a field moves on. Inline, a finished step folds into one line that keeps its answer. Works in a page or in a dialog.",
   section: "Blocks",
   category: "Account & Settings",
   usedFor: [
@@ -29,6 +29,11 @@ const meta: ItemMeta = {
       title: "Inline",
       controls: ["Restart"],
       registry: ["setup-wizard"],
+    },
+    {
+      title: "Fields that keep their own value",
+      controls: [],
+      registry: ["setup-wizard"],
     }
   ],
   registry: [
@@ -47,6 +52,12 @@ const meta: ItemMeta = {
           type: "\"stepper\" | \"inline\"",
           default: "\"stepper\"",
           description: "inline: no stepper; every step sits in one column, the open one expanded under its title, finished ones folded to one line with their summary and Edit, later ones greyed out until reached. Best for a few short steps that depend on each other; keep each step shorter than a screen."
+        },
+        {
+          name: "keepMounted",
+          type: "boolean",
+          default: "false",
+          description: "Inline: a step that was opened stays in the page after it folds, hidden and out of reach, so uncontrolled fields still hold what was typed. Ids must then be unique across steps, and effects in a step keep running. By default a folded step is gone."
         },
         {
           name: "review",
@@ -106,18 +117,18 @@ const meta: ItemMeta = {
     },
     {
       state: "Next or Back",
-      moves: "The step panel swaps and focus moves to its heading",
-      timing: "none"
+      moves: "The new step comes in 16px from the side it lies on, the panel settles to its height, and focus moves to the heading. The step takes input from the first frame",
+      timing: "280ms ease-out, height 410ms glide"
     },
     {
       state: "Validation fails",
-      moves: "An alert with the message appears and the step stays",
-      timing: "none"
+      moves: "An alert with the message drops in and the step stays",
+      timing: "180ms ease-out"
     },
     {
       state: "Finish",
-      moves: "The button spins while onFinish runs, then the success text replaces the form",
-      timing: "none"
+      moves: "The button spins while onFinish runs, then the success text comes in like the next step",
+      timing: "280ms ease-out"
     },
     {
       state: "Stepper marks",
@@ -126,8 +137,13 @@ const meta: ItemMeta = {
     },
     {
       state: "Inline step opens",
-      moves: "The opened step fades in and settles 4px down; the one before folds to its summary row",
-      timing: "280ms ease-out; 120ms fade with reduced motion"
+      moves: "It unfolds while the one before folds, in one movement; the answer travels from its field to the line and the number becomes a check. It can turn round halfway",
+      timing: "410ms glide"
+    },
+    {
+      state: "Reduced motion",
+      moves: "Every step is there at once",
+      timing: "0ms"
     }
   ],
   worksWith: [

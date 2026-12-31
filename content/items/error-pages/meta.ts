@@ -3,7 +3,7 @@ import type { ItemMeta } from "@/content/types";
 const meta: ItemMeta = {
   slug: "error-pages",
   title: "Error Pages",
-  description: "404 with search and popular links, 500 with retry, a status link and a copyable error ID, and Maintenance with a live ETA and a notify-me form. Each takes an illustration; the Empty States drawings fit.",
+  description: "404 with search and popular links, 500 with retry, a status link and a copyable error ID, and Maintenance with a live ETA and a notify-me form. Each takes an illustration; the Empty States drawings fit. The 404 also takes a wide scene: a tunnel in the zero, which you pull open to walk home.",
   section: "Blocks",
   category: "Layout",
   usedFor: [
@@ -30,6 +30,13 @@ const meta: ItemMeta = {
     },
     {
       "title": "Maintenance",
+      "controls": [],
+      "registry": [
+        "error-pages"
+      ],
+    },
+    {
+      "title": "A tunnel home",
       "controls": [],
       "registry": [
         "error-pages"
@@ -70,6 +77,11 @@ const meta: ItemMeta = {
     {
       rows: [
         {
+          name: "scene",
+          type: "ReactNode",
+          description: "404: a wide illustration that shows the code itself, up to 672px wide, in place of art and the small 404. The code is then only read out."
+        },
+        {
           name: "search",
           type: "{ action?, onSearch?, placeholder?, label? }",
           description: "404: a labelled search form. action submits to ?q=; onSearch hands you the query."
@@ -101,6 +113,40 @@ const meta: ItemMeta = {
           description: "Maintenance: an email field; a thrown message shows under it."
         }
       ]
+    },
+    {
+      title: "NotFoundTunnel",
+      rows: [
+        {
+          name: "href",
+          type: "string",
+          default: "\"/\"",
+          description: "Where home is. The zero is a link to it, so a press, Enter and opening in a new tab all work."
+        },
+        {
+          name: "onHome",
+          type: "() => void",
+          description: "Called on arrival instead of following href, for a client-side router."
+        },
+        {
+          name: "duration",
+          type: "number (ms)",
+          default: "2200",
+          description: "How long the walk takes. A second press skips it."
+        },
+        {
+          name: "colors",
+          type: "string[]",
+          default: "night to morning",
+          description: "Six hex colours: five hours from night to sunrise, then the morning at home. The number itself takes the text colour."
+        },
+        {
+          name: "label / hint",
+          type: "string / string | null",
+          default: "\"Go back home\" / set",
+          description: "The link's name for screen readers, and the line under the picture. null hides the line."
+        }
+      ]
     }
   ],
   handles: [
@@ -109,12 +155,33 @@ const meta: ItemMeta = {
     "Retries the 500 page with `onRetry` and shows a spinner on the button while the returned promise settles.",
     "Copies an error report on the 500 page with the error ID, the page path and an ISO time, and the Copy link reads Copied for about a second and a half.",
     "Turns the maintenance `eta` into a clock time and \"in about 40 minutes\" through etaText, rounds it, and refreshes it every 30 seconds after mount.",
+    "Turns the zero of a 404 into a tunnel with `NotFoundTunnel`: pull either side open, or press it, and you walk through five paper landscapes to a house in the morning. The page's own link home is always there.",
     "Validates the notify-me email with isEmail, shows the thrown message under the field when `onSubscribe` fails, and swaps the form for a thanks line once it succeeds."
   ],
   states: [
     {
       state: "First render",
       moves: "Nothing. The page paints as it is; the ETA reads Checking the time until mount",
+      timing: "none"
+    },
+    {
+      state: "Tunnel: pointer over it",
+      moves: "The zero opens a little, the 4s make room, and the far end follows the pointer",
+      timing: "spring, still again at rest"
+    },
+    {
+      state: "Tunnel: pulled",
+      moves: "The zero follows the hand and each zero behind it follows the one in front. Let go under half way, press Escape or lose the pointer, and it closes",
+      timing: "spring"
+    },
+    {
+      state: "Tunnel: the walk home",
+      moves: "Through night, mountains, dusk, a town and sunrise to the house, then your home page. Escape turns round, a second press goes at once",
+      timing: "2.2s (duration)"
+    },
+    {
+      state: "Tunnel: reduced motion",
+      moves: "A press goes home at once; pulling still opens the zero under the hand",
       timing: "none"
     },
     {

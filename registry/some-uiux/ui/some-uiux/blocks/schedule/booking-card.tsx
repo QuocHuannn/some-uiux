@@ -1,9 +1,9 @@
 "use client";
-/** @registry name="booking-card" type="block" title="Booking card" description="Book a meeting in one card: a month calendar, the day's free times, a duration, a repeat rule and the time zone, then a confirm step with a summary and a note, and a booked state. Built on calendar and time-slots." */
+/** @registry name="booking-card" type="block" title="Booking card" description="Book a meeting in one card: a month calendar, the day's free times, a duration, a repeat rule and the time zone, then a confirm step with a summary and a note, and a booked state. Or guided: one choice at a time, the month folding to its week and the time moving up to become the booking. Built on calendar and time-slots." */
 
-import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
-import { MotionStyle } from "@/lib/some-uiux/motion";
+import { EASE, MOTION, MotionStyle, prefersReducedMotion } from "@/lib/some-uiux/motion";
 import { Button } from "../../button";
 import { Calendar, useZone } from "../../calendar/calendar";
 import { todayIn, wallTime, zoneLabel } from "../../calendar/calendar-zone";
@@ -11,6 +11,8 @@ import { SegmentedControl } from "../../segmented-control";
 import { Select } from "../../select";
 import { Textarea } from "../../textarea";
 import { TimeSlots, type TimeSlot } from "../../time-slots/time-slots";
+import { GuidedBooking } from "./booking-card-guided";
+import { Glyph, slotBox, startAt } from "./booking-card-parts";
 import { dayLabel, formatDuration, RECURRENCES, recurrenceLabel, timeRangeLabel, type Recurrence } from "./schedule-utils";
 
 export type { Recurrence } from "./schedule-utils";
@@ -28,6 +30,12 @@ export interface Booking {
 }
 
 export interface BookingCardProps {
+  /**
+   * "split" (default): the month beside the day's times, then a summary. "guided": one choice at a time in one column at
+   * most 440px wide; without `defaultDay` or `defaultTime` it asks for the day first, and a picked time goes straight to
+   * the confirm step.
+   */
+  layout?: "split" | "guided";
   title?: ReactNode;
   /** Under the title: what is being booked and with whom. */
   description?: ReactNode;
@@ -39,7 +47,7 @@ export interface BookingCardProps {
   /** Repeat choices. Default Never, Weekly, Every 2 weeks, Monthly. Pass [] to hide the row. */
   recurrences?: Recurrence[];
   defaultRecurrence?: Recurrence;
-  /** The day open first. Default the day of `defaultTime` in `timeZone`, else today. */
+  /** The day open first. Default the day of `defaultTime` in `timeZone`, else today (guided: none, it asks). */
   defaultDay?: Date;
   /** A time picked from the start (a slot's start on `defaultDay`), e.g. when the person comes back to change a booking. */
   defaultTime?: Date;
@@ -76,16 +84,6 @@ export interface BookingCardProps {
 export type BookingStep = "pick" | "confirm" | "done";
 type Step = BookingStep;
 
-const S = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
-const Glyph = {
-  globe: <svg {...S}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" /></svg>,
-  repeat: <svg {...S}><path d="M17 2l3 3-3 3M4 11V9a4 4 0 014-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 01-4 4H4" /></svg>,
-  cal: <svg {...S}><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M8 3v4M16 3v4" /></svg>,
-  where: <svg {...S}><path d="M4 7h11v10H4zM15 10l5-3v10l-5-3" /></svg>,
-  back: <svg {...S}><path d="M15 6l-6 6 6 6" /></svg>,
-  check: <svg {...S} strokeWidth={2}><path d="M5 12.5l4.5 4.5L19 7.5" pathLength={1} className="su-m-stroke" /></svg>,
-};
-
 /** One row of the confirm step's summary. */
 function Row({ icon, label, value, detail }: { icon: ReactNode; label: string; value: ReactNode; detail?: ReactNode }) {
   return (
@@ -102,9 +100,11 @@ function Row({ icon, label, value, detail }: { icon: ReactNode; label: string; v
 
 /**
  * A booking card: pick a day, a free time, how long and how often, then confirm with a summary. Slots come from
- * `getSlots`, so the card never fetches; it is narrow-first and lays the calendar beside the times from 560px.
+ * `getSlots`, so the card never fetches; it is narrow-first and lays the calendar beside the times from 560px. The
+ * chosen time travels: from its slot to the footer, from there into the summary, and on into the booked state.
  */
 export function BookingCard({
+  layout = "split",
   title = "Schedule a call",
   description,
   getSlots,
@@ -141,26 +141,36 @@ export function BookingCard({
   // Without a default the card opens on today in `timeZone`, which follows the clock: it is read after mount so the server
   // render matches, and until then the day's times stay blank.
   useEffect(() => {
-    if (day) return;
+    if (day || layout === "guided") return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock is read after mount so the server render matches
     setDay(todayIn(timeZone));
-  }, [day, timeZone]);
+  }, [day, timeZone, layout]);
   const dayText = (short = false) => (day ? dayLabel(day, { locale, short }) : "");
   const [duration, setDuration] = useState(defaultDuration ?? durations[Math.min(1, durations.length - 1)] ?? 30);
   const [recurrence, setRecurrence] = useState<Recurrence>(defaultRecurrence);
   const [start, setStart] = useState<Date | null>(defaultTime ?? null);
   const [ownStep, setOwnStep] = useState<Step>(defaultStep);
   const step = stepProp ?? ownStep;
+  const root = useRef<HTMLElement>(null);
+  /** Where the chosen time and the card stood before a change, so the next frame can start from there. */
+  const before = useRef<{ time?: DOMRect; height?: number; focus?: boolean } | null>(null);
   const setStep = (s: Step) => {
+    const el = root.current;
+    if (el && layout === "split") before.current = { time: el.querySelector("[data-booking-time]")?.getBoundingClientRect(), height: el.offsetHeight, focus: document.activeElement === document.body || el.contains(document.activeElement) };
     if (stepProp === undefined) setOwnStep(s);
     onStepChange?.(s);
   };
   const [note, setNote] = useState("");
+  // Guided: no day is chosen yet, so the card asks for one.
+  const [asking, setAsking] = useState(!defaultDay && !defaultTime);
   const [busy, setBusy] = useState(false);
   const noteId = useId();
 
   const slots = useMemo(() => (day ? getSlots(day, duration) : []), [getSlots, day, duration]);
-  const slot = start ? slots.find((s) => s.start.getTime() === start.getTime() && !s.disabled) ?? null : null;
+  /** What was booked: kept, since the slot may be gone from `getSlots` once it is taken. */
+  const [booked, setBooked] = useState<TimeSlot | null>(null);
+  const free = start ? slots.find((s) => s.start.getTime() === start.getTime() && !s.disabled) ?? null : null;
+  const slot = step === "done" && booked && booked.start.getTime() === start?.getTime() ? booked : free;
   const open = slots.filter((s) => !s.disabled).length;
   const opts = { timeZone: tz, locale, hourCycle };
   const range = slot ? timeRangeLabel(slot.start, slot.end, opts) : "";
@@ -179,11 +189,69 @@ export function BookingCard({
     setBusy(true);
     try {
       await onConfirm?.({ start: slot.start, end: slot.end, duration, recurrence, timeZone: tz, note: note.trim() });
+      setBooked(slot);
       setStep("done");
     } finally {
       setBusy(false);
     }
   };
+  const again = () => {
+    setStep("pick");
+    setStart(null);
+    setBooked(null);
+    setNote("");
+  };
+
+  /* The chosen time starts from where it was: the pressed slot, or its place on the screen before. */
+  const flight = useRef<Animation | null>(null);
+  const shownStep = useRef(step);
+  useLayoutEffect(() => {
+    const was = before.current;
+    before.current = null;
+    const el = root.current;
+    const moved = shownStep.current !== step;
+    shownStep.current = step;
+    if (!was || !el) return;
+    // What had focus is gone with its screen: focus goes to the summary, or back to the chosen time.
+    if (moved && was.focus && !el.contains(document.activeElement))
+      (step === "pick" ? (el.querySelector<HTMLElement>('[role="option"][tabindex="0"]') ?? el.querySelector<HTMLElement>('[data-day][tabindex="0"]')) : el.querySelector<HTMLElement>("[data-booking-summary]"))?.focus({ preventScroll: true });
+    if (prefersReducedMotion() || typeof el.animate !== "function") return;
+    const time = el.querySelector("[data-booking-time]");
+    // Back only gives the times back; the time is not going anywhere.
+    if (was.time && time && !(moved && step === "pick")) {
+      flight.current?.cancel();
+      flight.current = startAt(time, was.time);
+    }
+    if (!moved) return;
+    if (was.height && Math.abs(was.height - el.offsetHeight) > 1) el.animate([{ height: `${was.height}px` }, { height: `${el.offsetHeight}px` }], { duration: MOTION.glide, easing: EASE.glide }).finished?.catch(() => {});
+    for (const n of el.querySelectorAll("[data-booking-rise]")) n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: MOTION.base, easing: EASE.out, delay: 60, fill: "backwards" }).finished?.catch(() => {});
+  }, [step, start]);
+  useEffect(() => () => flight.current?.cancel(), []);
+  const pickTime = (s: TimeSlot) => {
+    before.current = { time: slotBox(root.current, slots.indexOf(s)) };
+    setStart(s.start);
+  };
+
+  if (layout === "guided")
+    return (
+      <GuidedBooking
+        {...{ title, description, day, duration, durations, setDuration, slots, slot, range, repeatText, hostLine, where, host, recurrence, recurrences, setRecurrence, note, setNote, notePlaceholder, busy, confirm, confirmLabel, onCancel, onChangeTimeZone, min, max, isDateDisabled, tz, locale, hourCycle, step, setStep, className }}
+        onPickDay={(d) => {
+          if (!day || d.getTime() !== day.getTime()) setStart(null);
+          setDay(d);
+        }}
+        onPickTime={(s) => {
+          setStart(s.start);
+          setStep("confirm");
+        }}
+        onAgain={() => {
+          again();
+          setAsking(true);
+        }}
+        asked={!asking}
+        onAsked={() => setAsking(false)}
+      />
+    );
 
   const header = (heading: ReactNode, sub?: ReactNode) => (
     <div className="flex flex-col gap-0.5 border-b border-border/80 px-4 pt-4 pb-3 @[560px]/booking:px-5 @[560px]/booking:pt-[18px] @[560px]/booking:pb-3.5">
@@ -194,6 +262,7 @@ export function BookingCard({
 
   return (
     <section
+      ref={root}
       aria-label={typeof title === "string" ? title : "Booking"}
       className={cn(
         "@container/booking w-full overflow-hidden rounded-2xl border border-border bg-card text-card-foreground",
@@ -228,7 +297,7 @@ export function BookingCard({
               <TimeSlots
                 slots={slots}
                 value={slot?.start ?? null}
-                onValueChange={(s) => setStart(s.start)}
+                onValueChange={pickTime}
                 timeZone={tz}
                 locale={locale}
                 hourCycle={hourCycle}
@@ -282,7 +351,13 @@ export function BookingCard({
               {slot ? (
                 <>
                   <span className="text-[13px] font-medium tabular-nums">
-                    {dayText(true)}, {range}
+                    {/* Kept together, so an English line reads in order on a right-to-left page. */}
+                    <bdi>
+                      {dayText(true)},{" "}
+                      <span data-booking-time="" dir="auto" className="relative z-10 inline-block">
+                        {range}
+                      </span>
+                    </bdi>
                   </span>
                   <span className="text-[12.5px] text-muted-foreground tabular-nums">
                     {formatDuration(duration)}
@@ -310,14 +385,26 @@ export function BookingCard({
       {step === "confirm" && slot && (
         <>
           {header(`Confirm your ${typeof title === "string" && /call/i.test(title) ? "call" : "booking"}`, host ? `Check the details, then book. ${host.name} gets the invite.` : "Check the details, then book.")}
-          <div className="px-4 py-1 @[560px]/booking:px-5">
-            <Row icon={Glyph.cal} label="When" value={dayText()} detail={`${range} (${formatDuration(duration)})`} />
+          <div data-booking-summary="" role="group" aria-label="Your booking" tabIndex={-1} className="px-4 py-1 outline-none @[560px]/booking:px-5">
+            <Row
+              icon={Glyph.cal}
+              label="When"
+              value={dayText()}
+              detail={
+                <bdi>
+                  <span data-booking-time="" dir="auto" className="relative z-10 inline-block">
+                    {range}
+                  </span>{" "}
+                  ({formatDuration(duration)})
+                </bdi>
+              }
+            />
             {recurrences.length > 0 && <Row icon={Glyph.repeat} label="Repeats" value={recurrenceLabel(recurrence)} detail={recurrence === "none" ? "Just this once" : "Until you cancel"} />}
             <Row icon={Glyph.globe} label="Time zone" value={zoneLabel(tz, slot.start, locale)} detail={hostLine} />
             {where && <Row icon={Glyph.where} label="Where" value={where.label} detail={where.detail} />}
           </div>
           {notePlaceholder !== null && (
-            <div className="flex flex-col gap-1.5 px-4 pt-1 pb-4 @[560px]/booking:px-5 @[560px]/booking:pb-[18px]">
+            <div data-booking-rise="" className="flex flex-col gap-1.5 px-4 pt-1 pb-4 @[560px]/booking:px-5 @[560px]/booking:pb-[18px]">
               <label htmlFor={noteId} className="text-[12.5px] font-medium text-muted-foreground">
                 Note{host ? ` for ${host.name.split(" ")[0]}` : ""}
               </label>
@@ -336,22 +423,23 @@ export function BookingCard({
       )}
 
       {step === "done" && slot && (
-        <div role="status" className="flex flex-col items-center gap-1.5 px-6 py-10 text-center">
+        <div data-booking-summary="" role="status" tabIndex={-1} className="flex flex-col items-center gap-1.5 px-6 py-10 text-center outline-none">
           <span data-su-m="draw" className="mb-1 grid size-9 place-items-center rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 [&_svg]:size-[18px]">{Glyph.check}</span>
           <h3 className="text-[15px] font-semibold">You&apos;re booked</h3>
           <p className="text-[13px] text-muted-foreground tabular-nums">
-            {dayText()}, {range}
-            {repeatText}
+            <bdi>
+              {dayText()},{" "}
+              <span data-booking-time="" dir="auto" className="relative z-10 inline-block">
+                {range}
+              </span>
+              {repeatText}
+            </bdi>
           </p>
           <Button
             variant="secondary"
             size="sm"
             className="mt-3 transition-transform duration-(--su-dur-fast) ease-(--su-ease-out) active:scale-[.97]"
-            onClick={() => {
-              setStep("pick");
-              setStart(null);
-              setNote("");
-            }}
+            onClick={again}
           >
             Book another
           </Button>

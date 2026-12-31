@@ -31,6 +31,13 @@ const meta: ItemMeta = {
       registry: [
         "secret-field"
       ],
+    },
+    {
+      title: "Fetched on request",
+      controls: [],
+      registry: [
+        "secret-field"
+      ],
     }
   ],
   registry: [
@@ -47,7 +54,7 @@ const meta: ItemMeta = {
         {
           name: "parts / load",
           type: "{ head, tail } / (signal) => Promise<string | null>",
-          description: "What the mask shows (your stored prefix and last 4), and a fetch that runs on reveal or copy. The loaded key is dropped again when the mask comes back; resolve null when it cannot be shown again (unavailableLabel is announced)."
+          description: "What the mask shows (your stored prefix and last 4), and a fetch that runs on reveal or copy. The loaded key is dropped again when the mask comes back; resolve null when it cannot be shown again: the field says so for a moment in unavailableLabel, and it is announced. Pass \"\" to say it yourself."
         },
         {
           name: "label / aria-labelledby",
@@ -97,7 +104,7 @@ const meta: ItemMeta = {
           name: "copyable / copiedLabel",
           type: "boolean / string",
           default: "true / \"Copied\"",
-          description: "Show the copy button, and what is announced after a copy."
+          description: "Show the copy button, and what is announced after a copy and shown beside the key where there is room."
         },
         {
           name: "actions",
@@ -127,7 +134,8 @@ const meta: ItemMeta = {
   handles: [
     "Masks the key to its type prefix and last 4 characters with a fixed run of dots, so the mask never tells how long the key is, and keeps the secret out of the DOM until it is revealed.",
     "Reveals by press and hold (hidden again on release) or by a toggle that hides again after 10 seconds, with a hairline that drains on the same clock.",
-    "Copies the whole key without showing it, announces Copied, and puts the mask back if it was showing.",
+    "Copies the whole key without showing it, says Copied beside the key, and puts the mask back if it was showing.",
+    "Says in the field when a key cannot be loaded, shown again or copied, and breathes while it loads.",
     "Puts the mask back when focus leaves the field, when the tab is hidden and when the window loses focus.",
     "Calls onReveal each time the key is shown, with hold or toggle, so your server can write an audit entry.",
     "Takes a Rotate button or a menu at the end, and lines up with Input at 28, 32 and 36px."
@@ -139,9 +147,14 @@ const meta: ItemMeta = {
       timing: "none"
     },
     {
-      state: "Reveal or hide",
-      moves: "The text turns: it fades up from 35% with a 2px blur that is gone as it lands; the eye turns into eye-off (the action is now hide) and back",
-      timing: "180ms ease out"
+      state: "Reveal",
+      moves: "The key opens between its two ends: the last characters slide out to their place and the hidden middle is uncovered in the gap; the eye turns into eye-off (the action is now hide). A field that starts out revealed is simply open",
+      timing: "410ms, glide"
+    },
+    {
+      state: "Hide",
+      moves: "Every letter is a dot at once, then the last characters slide back over the dots. A quick second press turns it round from where it is",
+      timing: "The secret is gone at once; 410ms, glide"
     },
     {
       state: "Toggled reveal",
@@ -150,8 +163,8 @@ const meta: ItemMeta = {
     },
     {
       state: "Copy",
-      moves: "The copy icon becomes a check that pops in, for 1.6s; the mask comes back",
-      timing: "180ms spring"
+      moves: "The copy icon becomes a check that draws in, and Copied stands beside the key where there is room; the mask comes back",
+      timing: "180ms, back after 1.6s"
     },
     {
       state: "Focus leaves, tab hidden, window blur",

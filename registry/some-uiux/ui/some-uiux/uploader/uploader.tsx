@@ -1,16 +1,20 @@
 "use client";
-/** @registry name="uploader" type="ui" title="Uploader" description="A managed multi-file drop: a drop area that counts the files held over it, then a row per file with a type badge, progress and time left, done, failed with Retry, or rejected with the reason, and a footer with the count and Clear." */
+/** @registry name="uploader" type="ui" title="Uploader" description="A managed multi-file drop: files held over the card open a seat each, fly into it when let go and become rows with a type badge, progress and time left, done, failed with Retry, or rejected with the reason, and a footer with the count and Clear." */
 /**
  * One card: the drop area (FileDrop: a button, so click, Enter or Space opens the picker), the list of files under
- * it (FileItem rows), and a footer. Uploads run through `onUpload` (simulated when it is left out), at most
+ * it (FileItem rows), and a footer. The whole card takes a drop. Files held over it open one empty seat each, as high as
+ * a row; let go and each badge flies from the pointer into its seat, and the seat is its row, so nothing jumps. The
+ * upload does not wait for the flight. Uploads run through `onUpload` (simulated when it is left out), at most
  * `concurrency` at once; a rejected promise fails the row and Retry calls it again; Remove aborts it. The list can be
  * controlled (`items` and `onChange`). One polite live region says when a file is done, failed or not added.
  */
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+// The seats and the flight are adapted from knowns-dev/knowns-ui (MIT, Copyright (c) 2026 Knowns Lab)
+// registry/knowns/ui/knowns/uploader/uploader.tsx at d30e80d.
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { cn } from "@/lib/some-uiux/utils";
-import { MotionStyle, prefersReducedMotion, RowShell, useMotionList } from "@/lib/some-uiux/motion";
+import { EASE, Fold, MOTION, MotionStyle, prefersReducedMotion, RowShell, useMotionList } from "@/lib/some-uiux/motion";
 import { Button } from "../button";
-import { FileDrop, FileItem, acceptHint, type FileDropDrag } from "../file-drop";
+import { FileDrop, FileItem, acceptHint, validateFiles, type FileDropDrag } from "../file-drop";
 import {
   announceFor,
   dropTitle,
@@ -130,6 +134,47 @@ const DOT: Record<string, string> = {
   error: "bg-red-500",
 };
 
+/* ── The seats ── */
+
+/** Seats opened for held files, at most: past this the card would run away from the pointer. */
+const SEATS = 4;
+/** Seats for `held` files: one when the browser does not say how many. */
+const seatsFor = (held: number) => Math.min(SEATS, Math.max(1, held));
+/** The padding around a row, the same around a seat. */
+const ROW_PAD = "px-px pt-px pb-2";
+
+/** An empty place in the list. A hidden row inside gives it the height of the row that will take it. */
+function Seat() {
+  return (
+    <li className={ROW_PAD}>
+      <div className="relative rounded-xl border border-dashed border-[color-mix(in_srgb,var(--ring)_70%,transparent)] bg-[color-mix(in_srgb,var(--ring)_4%,transparent)]">
+        <span className="absolute top-[11px] left-[11px] size-9 rounded-[10px] border border-dashed border-[color-mix(in_srgb,var(--ring)_70%,transparent)]" />
+        <span className="absolute top-[17px] left-[59px] h-2 w-2/5 rounded-full bg-[color-mix(in_srgb,var(--ring)_14%,transparent)]" />
+        <span className="absolute top-[37px] left-[59px] h-1.5 w-1/4 rounded-full bg-[color-mix(in_srgb,var(--ring)_9%,transparent)]" />
+        <span className="absolute top-[69px] right-12 left-[59px] h-1 rounded-full bg-[color-mix(in_srgb,var(--ring)_9%,transparent)]" />
+        <div className="invisible -m-px">
+          <FileItem name="-" size={0} progress={0} status="uploading" timeLeft="-" announce={false} />
+        </div>
+      </div>
+    </li>
+  );
+}
+
+/** Files let go over the card, waiting for their rows: where from (screen px), or null for the drop area's icon. */
+interface Landing {
+  ids: string[];
+  from: { x: number; y: number } | null;
+  /** How high a seat was, so a row of another height settles instead of jumping. */
+  seat: number;
+  /** How far the seats still had to open, so a quick drop goes on opening from there. */
+  short: number;
+}
+
+const play = (el: Element, frames: Keyframe[], opts: KeyframeAnimationOptions) => {
+  if (typeof el.animate !== "function") return;
+  el.animate(frames, opts).finished?.catch(() => {});
+};
+
 /* ── Uploader ── */
 
 export function Uploader({
@@ -182,12 +227,20 @@ export function Uploader({
 
   // Rows of one drop rise one after another: the delay of each new row, by id.
   const [delays, setDelays] = useState<ReadonlyMap<string, number>>(() => new Map());
+  // Rows that took a seat already opened for them: they stand at full height at once.
+  const [seated, setSeated] = useState<ReadonlySet<string>>(() => new Set());
+  const landing = useRef<Landing | null>(null);
   const add = useCallback(
-    (files: File[]) => {
+    (files: File[], drop?: { seats: number } & Omit<Landing, "ids">) => {
       if (!files.length) return;
       const ids = files.map(() => `${prefix}${++seq.current}`);
       const step = files.length > 1 ? Math.min(45, 240 / (files.length - 1)) : 0;
       if (step) setDelays((m) => new Map([...m, ...ids.map((id, i) => [id, Math.round(i * step)] as const)]));
+      if (drop?.seats) {
+        const took = ids.slice(0, drop.seats);
+        setSeated((s) => new Set([...s, ...took]));
+        landing.current = { ids: took, from: drop.from, seat: drop.seat, short: drop.short };
+      }
       dispatch({ type: "add", files, ids, rules: rulesRef.current });
     },
     [dispatch, prefix],
@@ -249,7 +302,17 @@ export function Uploader({
 
   /* Autoplay: once in view, hold four files over the area, drop them, let them run. */
   const root = useRef<HTMLDivElement>(null);
-  const [held, setHeld] = useState<number | undefined>(undefined);
+  // Files held over the card (0: some, the browser does not say how many), by a person or by the sample.
+  const [holding, setHeld] = useState<number | undefined>(undefined);
+  const [dragging, setDragging] = useState(false);
+  const held = disabled && dragging ? undefined : holding;
+  // Grows on every drop: the seats are gone on the frame the rows take their place.
+  const [drops, setDrops] = useState(0);
+  const seatSize = () => {
+    const list = root.current?.querySelector<HTMLElement>("[data-upload-seats]");
+    const shown = list?.parentElement;
+    return { seat: list?.firstElementChild?.getBoundingClientRect().height ?? 0, short: shown ? Math.max(0, shown.scrollHeight - shown.parentElement!.getBoundingClientRect().height) : 0 };
+  };
   const [playing, setPlaying] = useState(false);
   useEffect(() => {
     if (!autoplay || !root.current) return;
@@ -260,10 +323,11 @@ export function Uploader({
       setPlaying(true);
       const drop = () => {
         setHeld(undefined);
+        setDrops((n) => n + 1);
         const files = SAMPLE.map(sampleFile);
         const first = seq.current + 1;
         SAMPLE.forEach((s, i) => samples.current.set(`${prefix}${first + i}`, s));
-        add(files);
+        add(files, prefersReducedMotion() ? undefined : { seats: seatsFor(files.length), ...seatSize(), from: null });
       };
       if (prefersReducedMotion()) return drop();
       timers.push(setTimeout(() => setHeld(SAMPLE.length), 500));
@@ -292,15 +356,115 @@ export function Uploader({
   }, [items, playing]);
   const person = () => playing && setPlaying(false);
 
+  /* The landing: each badge flies from the pointer to its seat, and the words come in as it arrives. */
+  useLayoutEffect(() => {
+    const land = landing.current;
+    const el = root.current;
+    landing.current = null;
+    if (!land || !el || prefersReducedMotion()) return;
+    const icon = el.querySelector("[data-upload-fan]")?.getBoundingClientRect();
+    const from = land.from ?? (icon ? { x: icon.left + icon.width / 2, y: icon.top + icon.height / 2 } : null);
+    if (!from) return;
+    const mid = (land.ids.length - 1) / 2;
+    const step = Math.min(45, 240 / land.ids.length);
+    const list = el.querySelector("ul[aria-label]");
+    const clip = (px: number) => ({ marginBottom: `${-px}px`, clipPath: `inset(-999px -99px ${px}px)` });
+    if (list && land.short > 1) play(list, [clip(land.short), clip(0)], { duration: MOTION.glide, easing: EASE.glide });
+    const found = [...el.querySelectorAll<HTMLElement>("[data-upload-paper]")];
+    land.ids.forEach((id, i) => {
+      const paper = found.find((n) => n.dataset.uploadPaper === id);
+      const shell = paper?.closest("li");
+      if (!paper || !shell) return;
+      const b = paper.getBoundingClientRect();
+      const x = from.x - b.left - b.width / 2 + (i - mid) * 9;
+      const y = from.y - b.top - b.height / 2;
+      const delay = Math.round(i * step);
+      play(paper, [{ transform: `translate(${x}px, ${y}px) rotate(${(i - mid) * 7}deg)` }, { transform: "none" }], { duration: MOTION.glide, easing: EASE.glide, delay, fill: "backwards" });
+      // The words wait until the badge is past them.
+      for (const n of paper.parentElement?.children ?? []) if (n !== paper) play(n, [{ opacity: 0 }, { opacity: 1 }], { duration: MOTION.base, easing: EASE.out, delay: delay + MOTION.fast, fill: "backwards" });
+      // A rejected file has no progress line, so its row is lower than the seat it took.
+      const h = shell.getBoundingClientRect().height;
+      if (land.seat && Math.abs(h - land.seat) > 1) play(shell, [{ height: `${land.seat}px` }, { height: `${h}px` }], { duration: MOTION.glide, easing: EASE.glide });
+    });
+  }, [items]);
+
+  /* The whole card takes a drop, so these run before the drop area's own. A counter, not a flag: dragenter and dragleave
+     fire for every child. What changes under the pointer while files are held takes no pointer events, or a node removed
+     in the middle of a drag would never fire its leave. */
+  const depth = useRef(0);
+  const holdsFiles = (e: DragEvent) => [...e.dataTransfer.types].includes("Files");
+  const letGo = () => {
+    depth.current = 0;
+    setDragging(false);
+    setHeld(undefined);
+  };
+  const onDrop = (files: File[], from: Landing["from"]) => {
+    person();
+    const size = seatSize();
+    const seats = dragging && held !== undefined ? seatsFor(held) : 0;
+    letGo();
+    setDrops((n) => n + 1);
+    // The files that pass come first, then the ones turned away, as from the picker.
+    const { accepted } = validateFiles(files, { accept });
+    add([...accepted, ...files.filter((f) => !accepted.includes(f))], { seats, ...size, from });
+  };
+  const seats = held === undefined ? 0 : seatsFor(held);
+  const [lastSeats, setLastSeats] = useState(0);
+  if (seats && seats !== lastSeats) setLastSeats(seats);
+
+  /** Before a control goes away: focus moves to the next row's Remove, else the one before, else the drop area. */
+  const dropArea = () => root.current?.querySelector<HTMLElement>("[data-upload-area] button")?.focus({ preventScroll: true });
+  const removers = () => [...(root.current?.querySelectorAll<HTMLElement>("li[data-upload-row]:not([data-exiting])") ?? [])].map((li) => ({ li, btn: [...li.querySelectorAll<HTMLElement>("button")].at(-1) }));
+
   const rows = useMotionList(items, (it) => it.id);
-  const sum = uploadSummary(items);
+  const now = uploadSummary(items);
+  // The footer keeps its last words while it folds away with the list.
+  const [sum, setSum] = useState(now);
+  if (items.length && (now.label !== sum.label || now.tone !== sum.tone)) setSum(now);
   const clearable = items.some((it) => it.status === "done" || it.status === "failed" || it.status === "rejected");
   const shownHint = hint ?? acceptHint(accept, maxSize, maxFiles);
 
   return (
-    <div ref={root} className={cn("flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-card shadow-xs", className)}>
+    <div
+      ref={root}
+      data-over={held !== undefined || undefined}
+      // Turned off, it still counts, since it may be turned on or off while files are held over it.
+      onDragEnterCapture={(e) => {
+        if (!holdsFiles(e)) return;
+        if (!disabled) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        depth.current++;
+        // The number of files is readable on enter in most browsers; the names are not until the drop.
+        if (depth.current > 1) return;
+        setDragging(true);
+        setHeld([...e.dataTransfer.items].filter((i) => i.kind === "file").length);
+      }}
+      onDragOverCapture={(e) => {
+        if (!holdsFiles(e)) return;
+        // Turned off, it refuses the drop: without this the browser would leave the page to open the file.
+        e.preventDefault();
+        if (!disabled) e.stopPropagation();
+        e.dataTransfer.dropEffect = disabled ? "none" : "copy";
+      }}
+      onDragLeaveCapture={(e) => {
+        if (!holdsFiles(e)) return;
+        if (!disabled) e.stopPropagation();
+        depth.current = Math.max(0, depth.current - 1);
+        if (depth.current === 0) letGo();
+      }}
+      onDropCapture={(e) => {
+        if (!holdsFiles(e)) return;
+        if (disabled) return letGo();
+        e.preventDefault();
+        e.stopPropagation();
+        onDrop([...e.dataTransfer.files], { x: e.clientX, y: e.clientY });
+      }}
+      className={cn("isolate flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-card shadow-xs", className)}
+    >
       <MotionStyle />
-      <div className="p-3">
+      <div data-upload-area="" className="p-3 [&_button>*]:pointer-events-none">
         <FileDrop
           accept={accept}
           disabled={disabled}
@@ -315,7 +479,11 @@ export function Uploader({
             person();
             add(rs.map((r) => r.file));
           }}
-          icon={(d: FileDropDrag) => <FanGlyph open={d.over} className="mb-0.5" />}
+          icon={(d: FileDropDrag) => (
+            <span data-upload-fan="" className="mb-0.5">
+              <FanGlyph open={d.over} />
+            </span>
+          )}
           label={(d: FileDropDrag) =>
             d.over ? (
               <span className="font-medium">{dropTitle(d.count)}</span>
@@ -331,12 +499,13 @@ export function Uploader({
       </div>
 
       {rows.length > 0 && (
-        <ul aria-label="Files" className="flex flex-col px-3 pb-1">
+        <ul aria-label="Files" className={cn("flex flex-col px-3 pb-1", held !== undefined && "pointer-events-none")}>
           {rows.map((row) => {
             const it = row.item;
-            const delay = row.entering ? (delays.get(it.id) ?? 0) : 0;
+            const sat = seated.has(it.id);
+            const delay = row.entering && !sat ? (delays.get(it.id) ?? 0) : 0;
             return (
-              <RowShell key={row.key} row={row} delay={delay} innerClassName="px-px pt-px pb-2">
+              <RowShell key={row.key} data-upload-row="" row={sat ? { entering: false, exiting: row.exiting } : row} delay={delay} className={cn(sat && !row.exiting && "grid-cols-[minmax(0,1fr)] [&>*]:overflow-visible!")} innerClassName={ROW_PAD}>
                 <FileItem
                   name={it.name}
                   size={it.size}
@@ -344,12 +513,18 @@ export function Uploader({
                   progress={it.status === "queued" ? 0 : it.progress}
                   timeLeft={it.status === "queued" ? "Waiting" : formatTimeLeft(secondsLeft(it)) || "Starting"}
                   error={it.error}
-                  leading={<UploadBadge name={it.name} />}
+                  leading={
+                    <span data-upload-paper={it.id} className="relative z-10 flex-none rounded-[10px] bg-card dark:bg-[color-mix(in_srgb,var(--muted)_35%,var(--card))]">
+                      <UploadBadge name={it.name} />
+                    </span>
+                  }
                   announce={false}
                   onRetry={
                     it.status === "failed"
                       ? () => {
                           person();
+                          // Retry leaves the row, so focus stays in it.
+                          removers().find((r) => r.li.contains(document.activeElement))?.btn?.focus({ preventScroll: true });
                           dispatch({ type: "retry", id: it.id });
                         }
                       : undefined
@@ -358,6 +533,13 @@ export function Uploader({
                     person();
                     running.current.get(it.id)?.abort();
                     running.current.delete(it.id);
+                    const all = removers();
+                    const at = all.findIndex((r) => r.li.contains(document.activeElement));
+                    if (at >= 0) {
+                      const next = all[at + 1] ?? all[at - 1];
+                      if (next?.btn) next.btn.focus({ preventScroll: true });
+                      else dropArea();
+                    }
                     dispatch({ type: "remove", id: it.id });
                   }}
                 />
@@ -367,7 +549,16 @@ export function Uploader({
         </ul>
       )}
 
-      {items.length > 0 && (
+      <Fold key={drops} open={seats > 0} className="pointer-events-none">
+        {/* The list above ends with 4px, which the first seat takes back: a seat stands exactly where its row will. */}
+        <ul aria-hidden inert data-upload-seats="" className={cn("flex flex-col px-3 pb-1", rows.length > 0 && "-mt-1")}>
+          {Array.from({ length: seats || lastSeats }, (_, i) => (
+            <Seat key={i} />
+          ))}
+        </ul>
+      </Fold>
+
+      <Fold open={items.length > 0}>
         <div className="flex min-h-11 items-center gap-2 border-t px-4 py-1.5">
           <span aria-hidden className={cn("size-1.5 flex-none rounded-full", DOT[sum.tone])} />
           <span className="min-w-0 text-[12.5px] leading-4 text-muted-foreground tabular-nums">{sum.label}</span>
@@ -376,15 +567,17 @@ export function Uploader({
             size="xs"
             className="ml-auto flex-none"
             disabled={!clearable}
-            onClick={() => {
+            onClick={(e) => {
               person();
+              // Clear turns itself off, or goes with the list.
+              if (e.currentTarget === document.activeElement) dropArea();
               dispatch({ type: "clear" });
             }}
           >
             Clear
           </Button>
         </div>
-      )}
+      </Fold>
 
       <span aria-live="polite" className="sr-only">
         {message}

@@ -1,7 +1,9 @@
 "use client";
-/** @registry name="setup-wizard" type="block" title="Setup wizard" description="A multi-step setup on the Stepper, or inline as an accordion where finished steps fold to their summary: per-step validation, Back, Next and Skip, a review step, a final success state, focus to the step heading and optional URL sync. Works in a page or a dialog." */
+/** @registry name="setup-wizard" type="block" title="Setup wizard" description="A multi-step setup on the Stepper, or inline, where a finished step folds into one line that keeps its answer: per-step validation, Back, Next and Skip, a review step, a final success state, focus to the step heading and optional URL sync. Works in a page or a dialog." */
 // The inline layout (every step stacked, the open one expanded, finished ones folded to a summary with Edit) is
 // adapted from meta/astryx (MIT, © 2026 Meta Platforms, Inc.) packages/cli/assets/templates/pages/form-wizard-inline/page.tsx @ a934e92.
+// The fold of its steps and the answer that travels to its line are adapted from knowns-dev/knowns-ui (MIT, Copyright (c)
+// 2026 Knowns Lab) registry/knowns/ui/knowns/blocks/setup/setup-wizard.tsx at d30e80d.
 /**
  * Setup wizard: a stepper over one step at a time. Next runs the step's `validate` (sync or async) and stays put
  * with an alert when it returns a message; Back and finished steps in the stepper go back; optional steps can be
@@ -10,9 +12,11 @@
  * `current` / `onCurrentChange`, or uncontrolled; `syncUrl="step"` keeps `?step=<id>` in the address bar.
  *
  * `layout="inline"` drops the stepper for one column of steps: the open step expands in place, finished steps fold
- * to one line with their `summary` and an Edit way back in, later steps wait greyed out.
+ * to one line with their `summary` and an Edit way back in, later steps wait greyed out. The step closes and the next
+ * one opens in one movement, while the answer moves from its field to the line.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { EASE, MOTION, MotionStyle, prefersReducedMotion } from "@/lib/some-uiux/motion";
 import { cn, focusRing } from "@/lib/some-uiux/utils";
 import { Button } from "../../button";
 import { Stepper, type Step } from "../../stepper";
@@ -68,6 +72,12 @@ export interface SetupWizardProps {
    * finished ones folded to their `summary`. Best when later steps depend on earlier answers. Default "stepper".
    */
   layout?: "stepper" | "inline";
+  /**
+   * layout "inline": a step that was opened stays in the page after it folds, hidden and out of reach, so fields that
+   * keep their own value still have it. Ids must then be unique across steps, and effects in a step keep running.
+   * Default false: a folded step is gone.
+   */
+  keepMounted?: boolean;
   className?: string;
   "aria-label"?: string;
 }
@@ -76,7 +86,7 @@ type RowStatus = "done" | "current" | "upcoming" | "error";
 
 const Check = () => (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-3.5">
-    <path d="M3.5 8.5l3 3 6-7" />
+    <path className="su-m-stroke" pathLength={1} d="M3.5 8.5l3 3 6-7" />
   </svg>
 );
 
@@ -96,10 +106,66 @@ const DOT: Record<RowStatus, string> = {
 
 const ROW_STATUS: Record<RowStatus, string> = { done: "completed", current: "current step", upcoming: "not started", error: "has an error" };
 
-/** The kit's slow duration and ease-out curve (MOTION.slow, MOTION.fast, EASE.out), kept here so the wizard installs without the motion item. */
-const OPEN_MOTION = { ms: 280, fadeMs: 120, ease: "cubic-bezier(0.22, 1, 0.36, 1)" } as const;
+/** The field an answer was typed in: where its text sets off when the step folds. */
+const FIELD = 'input:not([type="hidden"], [type="radio"], [type="checkbox"]), textarea, select';
 
-const reduceMotion = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const play = (el: Element | null | undefined, frames: Keyframe[], opts: KeyframeAnimationOptions) => {
+  if (!el || typeof el.animate !== "function") return;
+  el.animate(frames, opts).finished?.catch(() => {});
+};
+
+/**
+ * The body of an inline step. It folds on grid rows, and a step that closes shares its clock with the one that opens, so
+ * the page under them glides once. It can turn round halfway. At rest nothing is clipped, so a menu in a step can hang out.
+ */
+function StepRegion({ open, keep, live, children }: { open: boolean; keep: boolean; live: boolean; children: ReactNode }) {
+  const [mounted, setMounted] = useState(open);
+  const [shown, setShown] = useState(open);
+  const [still, setStill] = useState(true);
+  const el = useRef<HTMLDivElement>(null);
+  if (open && !mounted) setMounted(true);
+  if (!open && shown) {
+    setShown(false);
+    setStill(false);
+  }
+  useLayoutEffect(() => {
+    if (!open || !mounted || shown) return;
+    // The closed style is flushed once, so the step opens on the frame the one before it closes.
+    if (live) el.current?.getBoundingClientRect();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- must follow the layout read above
+    setStill(false);
+    setShown(true);
+  }, [open, mounted, shown, live]);
+  useEffect(() => {
+    if (still) return;
+    const t = setTimeout(
+      () => {
+        setStill(true);
+        if (!shown && !keep) setMounted(false);
+      },
+      live && !prefersReducedMotion() ? MOTION.travel : 0,
+    );
+    return () => clearTimeout(t);
+  }, [still, shown, keep, live]);
+  if (!mounted) return null;
+  return (
+    <div
+      ref={el}
+      inert={!open}
+      className={cn(
+        "grid grid-cols-[minmax(0,1fr)]",
+        shown ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+        // Never hidden once open, or a heading in here could not take focus on its first frame.
+        !open && "invisible",
+        live && "duration-(--su-dur-glide) ease-(--su-ease-glide) motion-reduce:transition-none",
+        live && (shown ? "transition-[grid-template-rows]" : "transition-[grid-template-rows,visibility]"),
+        !(shown && still) && "overflow-clip [clip-path:inset(0_-8px)] [overflow-clip-margin:8px]",
+      )}
+    >
+      <div className={cn("min-h-0 min-w-0", shown ? "opacity-100" : "opacity-0", live && "transition-opacity ease-(--su-ease-out) motion-reduce:transition-none", live && (shown ? "duration-(--su-dur-slow)" : "duration-(--su-dur-fast)"))}>{children}</div>
+    </div>
+  );
+}
 
 /** A stepper-led setup flow with validation, review and success. */
 export function SetupWizard({
@@ -114,6 +180,7 @@ export function SetupWizard({
   syncUrl,
   variant = "card",
   layout = "stepper",
+  keepMounted = false,
   className,
   "aria-label": ariaLabel = "Setup",
 }: SetupWizardProps) {
@@ -127,13 +194,23 @@ export function SetupWizard({
   const [busy, setBusy] = useState(false);
   const [finished, setFinished] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const openBody = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
+  // Off until the person moves, so a step read from the URL is simply there.
+  const [live, setLive] = useState(false);
+  /** What the next frame starts from: the step that was open, how high the panel was, and whether its answer travels. */
+  const from = useRef<{ index: number; height: number; lift: boolean } | null>(null);
+  const leave = (lift: boolean) => {
+    moved.current = true;
+    setLive(true);
+    from.current = { index, height: panel.current?.offsetHeight ?? 0, lift };
+  };
 
-  const go = (to: number) => {
+  const go = (to: number, lift = false) => {
     const next = clampStep(to, last + 1);
     setError(null);
-    moved.current = true;
+    leave(lift);
     if (current === undefined) setOwn(next);
     onCurrentChange?.(next);
     if (syncUrl && typeof window !== "undefined") {
@@ -158,19 +235,60 @@ export function SetupWizard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Focus the heading when the screen changes (not on first render).
+  // Focus the heading when the screen changes (not on first render). An inline step is still on its way up then, so it is
+  // brought into view once the fold has settled, not where it was.
   useEffect(() => {
-    if (moved.current) headingRef.current?.focus();
-  }, [index, finished]);
+    if (!moved.current) return;
+    const heading = headingRef.current;
+    heading?.focus({ preventScroll: layout === "inline" });
+    if (layout !== "inline") return;
+    const reduced = prefersReducedMotion();
+    const t = setTimeout(
+      () => {
+        const row = heading?.closest<HTMLElement>("[data-wizard-row]");
+        (row && row.offsetHeight < window.innerHeight ? row : heading)?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+      },
+      reduced ? 0 : MOTION.travel,
+    );
+    return () => clearTimeout(t);
+  }, [index, finished, layout]);
 
-  // Inline: the step that opens fades in and settles from just above (a fade alone with reduced motion).
+  // The motion of a change. It runs on what is already there: the new step takes focus and input from the first frame.
   useLayoutEffect(() => {
-    const el = openBody.current;
-    if (layout !== "inline" || !moved.current || !el || typeof el.animate !== "function") return;
-    const frames = reduceMotion() ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "translateY(-4px)" }, { opacity: 1, transform: "none" }];
-    const a = el.animate(frames, { duration: reduceMotion() ? OPEN_MOTION.fadeMs : OPEN_MOTION.ms, easing: OPEN_MOTION.ease });
-    return () => a.cancel();
-  }, [index, layout]);
+    const was = from.current;
+    from.current = null;
+    const el = root.current;
+    if (!was || !el || prefersReducedMotion()) return;
+    const glide = { duration: MOTION.glide, easing: EASE.glide };
+    if (layout === "stepper") {
+      const box = panel.current;
+      if (!box) return;
+      // The new screen comes in from the side it lies on, and the panel settles to its height.
+      const way = (finished || index > was.index ? 1 : -1) * (getComputedStyle(box).direction === "rtl" ? -1 : 1);
+      play(box.firstElementChild, [{ opacity: 0, transform: `translateX(${way * 16}px)` }, { opacity: 1, transform: "none" }], { duration: MOTION.slow, easing: EASE.out });
+      const height = box.offsetHeight;
+      const clipPath = "inset(-8px -8px 0)";
+      if (was.height && Math.abs(was.height - height) > 1) play(box, [{ height: `${was.height}px`, clipPath }, { height: `${height}px`, clipPath }], glide);
+      return;
+    }
+    const rows = [...el.querySelectorAll<HTMLElement>("[data-wizard-row]")];
+    // Titles grow and shrink with their step (15px open, 14px folded).
+    play(rows[was.index]?.querySelector("[data-wizard-title]"), [{ transform: `scale(${15 / 14})` }, { transform: "none" }], glide);
+    if (!finished) play(rows[index]?.querySelector("[data-wizard-title]"), [{ transform: `scale(${14 / 15})` }, { transform: "none" }], glide);
+    const row = rows[was.index];
+    const answer = row?.querySelector<HTMLElement>("[data-wizard-answer]");
+    const words = answer?.textContent?.trim();
+    const form = row?.querySelector("form");
+    if (!was.lift || !answer || !words || !form) return;
+    // The answer sets off from the words it was picked by, or the field it was typed in.
+    const source = [...form.querySelectorAll<HTMLElement>("*")].find((n) => !n.children.length && n.textContent?.trim() === words) ?? form.querySelector<HTMLElement>(FIELD);
+    if (!source) return;
+    const a = source.getBoundingClientRect();
+    const b = answer.getBoundingClientRect();
+    const pad = parseFloat(getComputedStyle(source).paddingInlineStart) || 0;
+    const x = getComputedStyle(answer).direction === "rtl" ? a.right - pad - b.right : a.left + pad - b.left;
+    play(answer, [{ transform: `translate(${x}px, ${a.top + a.height / 2 - b.top - b.height / 2}px)`, color: "var(--foreground)" }, { transform: "none" }], glide);
+  }, [index, finished, layout]);
 
   const phase = wizardPhase(index, count, hasReview, finished);
   const step = steps[index];
@@ -191,11 +309,11 @@ export function SetupWizard({
         return;
       }
     }
-    if (!isLast) return go(index + 1);
+    if (!isLast) return go(index + 1, true);
     setBusy(true);
     try {
       await onFinish?.();
-      moved.current = true;
+      leave(true);
       setFinished(true);
     } finally {
       setBusy(false);
@@ -209,23 +327,23 @@ export function SetupWizard({
   ];
   const stepperCurrent = finished ? stepperSteps.length : index;
 
-  const actions = (
+  const actionsAt = (at: number) => (
     <div className="mt-6 flex flex-wrap items-center gap-2">
-      <Button type="button" variant="secondary" disabled={index === 0 || busy} onClick={() => go(index - 1)}>
+      <Button type="button" variant="secondary" disabled={at === 0 || busy} onClick={() => go(index - 1)}>
         Back
       </Button>
-      <Button type="submit" loading={busy}>
-        {isLast ? finishLabel : "Next"}
+      <Button type="submit" loading={busy && at === index}>
+        {at === last ? finishLabel : "Next"}
       </Button>
-      {phase === "step" && step?.optional && !isLast && (
+      {steps[at]?.optional && at !== last && (
         <Button type="button" variant="quiet" disabled={busy} onClick={() => go(index + 1)}>
           Skip
         </Button>
       )}
     </div>
   );
-  const errorLine = error && error.id === step?.id && (
-    <p role="alert" className="mt-3 text-[13.5px] leading-5 text-red-600 dark:text-red-400">
+  const errorAt = (at: number) => error && error.id === steps[at]?.id && (
+    <p role="alert" data-su-m="arrive" className="mt-3 text-[13.5px] leading-5 text-red-600 dark:text-red-400">
       {error.message}
     </p>
   );
@@ -241,23 +359,26 @@ export function SetupWizard({
 
   if (layout === "inline") {
     const rows = [
-      ...steps.map((s) => ({ id: s.id, title: s.title, description: s.description, summary: s.summary, optional: s.optional })),
-      ...(review ? [{ id: "review", title: review.title ?? "Review", description: review.description, summary: undefined, optional: false }] : []),
+      ...steps.map((s) => ({ id: s.id, title: s.title, description: s.description, summary: s.summary, optional: s.optional, children: s.children })),
+      ...(review ? [{ id: "review", title: review.title ?? "Review", description: review.description, summary: undefined, optional: false, children: review.children }] : []),
     ];
     return (
-      <section aria-label={ariaLabel} className={cn("w-full", variant === "card" && "rounded-xl border bg-card p-4 text-card-foreground sm:p-6", className)}>
+      <section ref={root} aria-label={ariaLabel} className={cn("w-full", variant === "card" && "rounded-xl border bg-card p-4 text-card-foreground sm:p-6", className)}>
+        <MotionStyle />
         <ol className="grid">
           {rows.map((row, i) => {
             const status: RowStatus = finished || i < index ? "done" : i > index ? "upcoming" : error?.id === row.id ? "error" : "current";
             const open = !finished && i === index;
             const canEdit = status === "done" && !finished;
+            // The step just finished: its number becomes a check.
+            const fresh = live && status === "done" && (i === index - 1 || (finished && i === last));
             const dot = (
-              <span className={cn("relative z-[1] grid size-7 flex-none place-items-center rounded-full text-[12.5px] font-semibold tabular-nums transition-[background-color,box-shadow] duration-(--su-dur-slow) ease-(--su-ease-out)", DOT[status])} aria-hidden="true">
+              <span data-su-m={fresh ? "draw" : undefined} className={cn("relative z-[1] grid size-7 flex-none place-items-center rounded-full text-[12.5px] font-semibold tabular-nums transition-[background-color,box-shadow] duration-(--su-dur-slow) ease-(--su-ease-out)", DOT[status])} aria-hidden="true">
                 {status === "done" ? <Check /> : status === "error" ? <Bang /> : i + 1}
               </span>
             );
             return (
-              <li key={row.id} className="relative">
+              <li key={row.id} data-wizard-row="" className="relative scroll-my-4">
                 {/* The rail between dots, so the column reads as one flow. */}
                 {i < rows.length - 1 && <span aria-hidden="true" className={cn("absolute start-[13.5px] top-10 -bottom-1 w-px", status === "done" ? "bg-primary/60" : "bg-border")} />}
                 {canEdit ? (
@@ -268,10 +389,14 @@ export function SetupWizard({
                     className={cn("group flex w-full items-center gap-3 rounded-lg py-2 text-start transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) enabled:hover:bg-muted/60 disabled:opacity-60 sm:-mx-2 sm:w-[calc(100%+1rem)] sm:px-2", focusRing)}
                   >
                     {dot}
-                    <span className="min-w-0 flex-none text-[14px] font-medium text-foreground">{row.title}</span>
+                    <span data-wizard-title="" className="min-w-0 flex-none origin-left text-[14px] font-medium text-foreground rtl:origin-right">
+                      {row.title}
+                    </span>
                     <span className="sr-only">, {ROW_STATUS.done}, </span>
-                    <span className="min-w-0 flex-1 truncate text-end text-[13px] text-muted-foreground">
-                      {row.summary ?? (row.optional ? "Skipped or left as is" : null)}
+                    <span className="flex min-w-0 flex-1 justify-end text-[13px] text-muted-foreground">
+                      <span data-wizard-answer="" className="relative z-10 truncate">
+                        {row.summary ?? (row.optional ? "Skipped or left as is" : null)}
+                      </span>
                     </span>
                     <span className="sr-only">, </span>
                     <span className="flex-none text-[13px] font-medium text-foreground underline-offset-[3px] group-enabled:group-hover:underline">Edit</span>
@@ -280,7 +405,7 @@ export function SetupWizard({
                   <div className="flex items-center gap-3 py-2">
                     {dot}
                     {open ? (
-                      <h3 ref={headingRef} tabIndex={-1} className={cn("min-w-0 rounded-sm text-[15px] leading-6 font-semibold text-foreground outline-none", focusRing)}>
+                      <h3 ref={headingRef} tabIndex={-1} data-wizard-title="" className={cn("min-w-0 origin-left rounded-sm rtl:origin-right text-[15px] leading-6 font-semibold text-foreground outline-none", focusRing)}>
                         {row.title}
                         <span className="sr-only">, {ROW_STATUS[status]}</span>
                       </h3>
@@ -290,12 +415,18 @@ export function SetupWizard({
                         <span className="sr-only">, {ROW_STATUS[status]}</span>
                       </span>
                     )}
-                    {status === "done" && row.summary && <span className="min-w-0 flex-1 truncate text-end text-[13px] text-muted-foreground">{row.summary}</span>}
+                    {status === "done" && row.summary && (
+                      <span className="flex min-w-0 flex-1 justify-end text-[13px] text-muted-foreground">
+                        <span data-wizard-answer="" className="relative z-10 truncate">
+                          {row.summary}
+                        </span>
+                      </span>
+                    )}
                     {status === "upcoming" && row.optional && <span className="ms-auto flex-none text-[12px] text-muted-foreground">Optional</span>}
                   </div>
                 )}
-                {open && (
-                  <div ref={openBody} className="ps-10 pb-4">
+                <StepRegion open={open} keep={keepMounted} live={live}>
+                  <div className="ps-10 pb-4">
                     <form
                       noValidate
                       onSubmit={(e) => {
@@ -304,23 +435,26 @@ export function SetupWizard({
                       }}
                     >
                       {row.description && <p className="text-[14px] leading-5 text-muted-foreground">{row.description}</p>}
-                      <div className={cn(row.description && "mt-4")}>{phase === "review" ? review?.children : step?.children}</div>
-                      {errorLine}
-                      {actions}
+                      <div className={cn(row.description && "mt-4")}>{row.children}</div>
+                      {errorAt(i)}
+                      {actionsAt(i)}
                     </form>
                   </div>
-                )}
+                </StepRegion>
               </li>
             );
           })}
         </ol>
-        {phase === "success" && <div className="mt-4 border-t pt-6">{successBody}</div>}
+        <StepRegion open={phase === "success"} keep={false} live={live}>
+          <div className="mt-4 border-t pt-6">{successBody}</div>
+        </StepRegion>
       </section>
     );
   }
 
   return (
-    <section aria-label={ariaLabel} className={cn("@container w-full", variant === "card" && "rounded-xl border bg-card p-4 text-card-foreground sm:p-6", className)}>
+    <section ref={root} aria-label={ariaLabel} className={cn("@container w-full", variant === "card" && "rounded-xl border bg-card p-4 text-card-foreground sm:p-6", className)}>
+      <MotionStyle />
       <div className="hidden @[34rem]:block">
         <Stepper steps={stepperSteps} current={stepperCurrent} onStepClick={finished ? undefined : go} aria-label={`${ariaLabel} progress`} />
       </div>
@@ -329,28 +463,30 @@ export function SetupWizard({
       </div>
 
       <div className="mt-6 border-t pt-6">
-        {phase === "success" ? (
-          successBody
-        ) : (
-          <form
-            noValidate
-            onSubmit={(e) => {
-              e.preventDefault();
-              void next();
-            }}
-          >
-            <p className="text-[12.5px] text-muted-foreground">{stepCaption(index, count, hasReview)}</p>
-            <h3 ref={headingRef} tabIndex={-1} className={cn("mt-0.5 rounded-sm text-[16px] leading-7 font-semibold text-foreground outline-none", focusRing)}>
-              {phase === "review" ? (review?.title ?? "Review") : step?.title}
-            </h3>
-            {(phase === "review" ? review?.description : step?.description) && (
-              <p className="mt-1 text-[14px] leading-5 text-muted-foreground">{phase === "review" ? review?.description : step?.description}</p>
-            )}
-            <div className="mt-4">{phase === "review" ? review?.children : step?.children}</div>
-            {errorLine}
-            {actions}
-          </form>
-        )}
+        <div ref={panel}>
+          {phase === "success" ? (
+            successBody
+          ) : (
+            <form
+              noValidate
+              onSubmit={(e) => {
+                e.preventDefault();
+                void next();
+              }}
+            >
+              <p className="text-[12.5px] text-muted-foreground">{stepCaption(index, count, hasReview)}</p>
+              <h3 ref={headingRef} tabIndex={-1} className={cn("mt-0.5 rounded-sm text-[16px] leading-7 font-semibold text-foreground outline-none", focusRing)}>
+                {phase === "review" ? (review?.title ?? "Review") : step?.title}
+              </h3>
+              {(phase === "review" ? review?.description : step?.description) && (
+                <p className="mt-1 text-[14px] leading-5 text-muted-foreground">{phase === "review" ? review?.description : step?.description}</p>
+              )}
+              <div className="mt-4">{phase === "review" ? review?.children : step?.children}</div>
+              {errorAt(index)}
+              {actionsAt(index)}
+            </form>
+          )}
+        </div>
       </div>
     </section>
   );

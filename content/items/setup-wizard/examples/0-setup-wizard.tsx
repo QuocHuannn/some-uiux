@@ -71,12 +71,12 @@ export function useSteps(): { steps: WizardStep[]; data: WizardData } {
 export default function SetupWizardExample() {
   const { steps, data } = useSteps();
   const [current, setCurrent] = useState(0);
-  const [done, setDone] = useState(false);
+  const [round, setRound] = useState(0);
   const [withReview, setWithReview] = useState(true);
   return (
     <>
       <SetupWizard
-        key={String(done)}
+        key={round}
         steps={steps}
         current={current}
         onCurrentChange={setCurrent}
@@ -95,7 +95,7 @@ export default function SetupWizardExample() {
           ),
         } : undefined}
         success={{ title: "You're set up", description: "Your first agent can run now." }}
-        onFinish={() => setDone(true)}
+        onFinish={() => {}}
       />
       <ExamplePanel>
         <div className="flex items-center justify-between">
@@ -107,7 +107,7 @@ export default function SetupWizardExample() {
             variant="secondary"
             onClick={() => {
               setCurrent(0);
-              setDone(false);
+              setRound((n) => n + 1);
             }}
           >
             Restart

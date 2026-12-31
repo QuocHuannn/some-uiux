@@ -3,7 +3,7 @@ import type { ItemMeta } from "@/content/types";
 const meta: ItemMeta = {
   slug: "token-stream",
   title: "Token Stream",
-  description: "Text arriving token by token with a caret, like a model's reply. Plays itself, or follows your real stream.",
+  description: "Text arriving token by token, like a model's reply. Plays itself, or follows your real stream. The newest words sit on a soft wash that cools as the next ones land, and the caret glides along the line.",
   section: "Components",
   category: "Text Animation",
   usedFor: [],
@@ -14,6 +14,16 @@ const meta: ItemMeta = {
         "Model",
         "Standard Fast",
         "Replay"
+      ],
+      registry: [
+        "token-stream"
+      ],
+    },
+    {
+      title: "A stream that stalls",
+      controls: [
+        "Stream again",
+        "Let it go on"
       ],
       registry: [
         "token-stream"
@@ -35,12 +45,12 @@ const meta: ItemMeta = {
           name: "simulate",
           type: "boolean",
           default: "true",
-          description: "Play the text out by itself. false: you grow text as chunks arrive; new tokens fade in."
+          description: "Play the text out by itself. false: you grow text as chunks arrive; new words rise into place."
         },
         {
           name: "streaming",
           type: "boolean",
-          description: "With simulate={false}: show the caret while the reply is still arriving."
+          description: "With simulate={false}: the reply is still arriving. Shows the caret and the wash; when the stream waits, both stay where it stopped."
         },
         {
           name: "speed",
@@ -58,7 +68,13 @@ const meta: ItemMeta = {
           name: "caret",
           type: "boolean",
           default: "true",
-          description: "A thin caret while tokens arrive."
+          description: "A thin caret while tokens arrive. It takes no room in the line, so it never moves the text."
+        },
+        {
+          name: "trail",
+          type: "boolean",
+          default: "true",
+          description: "The wash behind the newest four words, mixed from the text's own colour. Set --su-tok-tint for another colour. Turn it off where the text already sits on a highlight."
         },
         {
           name: "startComplete",
@@ -79,8 +95,20 @@ const meta: ItemMeta = {
       ]
     }
   ],
-  handles: [],
-  states: [],
+  handles: [
+    "Raises each new word into place on a wash that fades over the last four words, and moves it on as the next ones land.",
+    "Keeps the wash and the caret where they are when the stream waits, so a stall reads as a pause and not as the end.",
+    "Glides the caret along the line and starts it fresh on the next one, without ever moving the text.",
+    "Draws only the last words as elements and the rest as plain text, so a long reply costs no more per token than a short one.",
+    "Leaves a selection alone: what the reader selected stays selected while the reply grows and when it ends."
+  ],
+  states: [
+    { state: "First render", moves: "With simulate, nothing until the delay is over; with startComplete or a text that is already there, the words stand still", timing: "none" },
+    { state: "A word lands", moves: "It rises 0.3em and fades in on the wash; the three words before it cool a step", timing: "280ms, ease out" },
+    { state: "The caret", moves: "Glides to the end of the new word; on a new line it is simply there", timing: "180ms, ease out" },
+    { state: "The stream ends", moves: "The wash fades out, the caret goes, and the text becomes plain text", timing: "280ms, ease out" },
+    { state: "Reduced motion", moves: "The whole text at once, no caret and no wash", timing: "0ms" }
+  ],
   worksWith: [],
   notes: [],
   whenToUse: [

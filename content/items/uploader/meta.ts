@@ -3,7 +3,7 @@ import type { ItemMeta } from "@/content/types";
 const meta: ItemMeta = {
   slug: "uploader",
   title: "Uploader",
-  description: "A drop area with a managed file list under it, in one card. Every file gets a coloured type badge and a row that tracks its progress and the time left, then settles as uploaded, failed with a Retry, or turned away with the reason. Files go through your own upload function, a few at a time, and the footer keeps the tally.",
+  description: "A drop area with a managed file list under it, in one card. Files held over the card open a seat each, and fly into it when you let go. Every file gets a coloured type badge and a row that tracks its progress and the time left, then settles as uploaded, failed with a Retry, or turned away with the reason. Files go through your own upload function, a few at a time, and the footer keeps the tally.",
   section: "Components",
   category: "Forms",
   usedFor: ["Attaching files to a brief or a support ticket", "Sending a batch of receipts", "Adding documents to a knowledge base", "Handing over assets for review"],
@@ -27,13 +27,15 @@ const meta: ItemMeta = {
         { name: "hint", type: "ReactNode", default: "built from the rules", description: "The drop area's second line, e.g. PDF, Images up to 10 MB, 8 files max." },
         { name: "label", type: "ReactNode", default: "\"Drop files here or browse\"", description: "The drop area's main line at rest. While files hover over it, it counts them: Drop 3 files." },
         { name: "autoplay", type: "boolean", default: "false", description: "Plays a sample drop of four files once the card scrolls into view, for docs and landing pages. onUpload is not called for them, and the live region stays silent." },
-        { name: "disabled", type: "boolean", default: "false", description: "Turns off the drop area and the picker." },
+        { name: "disabled", type: "boolean", default: "false", description: "Turns off the drop and the picker. A file let go over it is refused, so the browser does not leave the page to open it." },
         { name: "className", type: "string", description: "Goes on the card." },
       ],
     },
   ],
   handles: [
-    "Counts the files dragged over the area and says so (Drop 3 files), tinting the outline and fanning out the icon's sheets.",
+    "Takes a drop anywhere on the card, counts the files held over it (Drop 3 files) and opens a seat for each, up to four.",
+    "Starts the uploads on the drop itself; the flight into the seats never holds them back.",
+    "Keeps focus in the list: Retry stays on its row, Remove goes to the next row, and Clear goes back to the drop area.",
     "Checks every file against accept, maxSize and the room left under maxFiles, and lists the misfits as rejected rows with the reason instead of dropping them silently.",
     "Runs uploads through your onUpload a few at a time and queues the rest; a rejected promise fails the row, and Retry calls onUpload again.",
     "Estimates the time left from a smoothed rate, so the number does not jump with every progress event.",
@@ -42,11 +44,12 @@ const meta: ItemMeta = {
   ],
   states: [
     { state: "First render", moves: "Nothing; rows passed in items or defaultItems appear as they are", timing: "none" },
-    { state: "Files held over the area", moves: "The outline and a faint wash take the ring colour; the back sheets fan out and the front one lifts", timing: "280ms, ease in out" },
-    { state: "Files dropped", moves: "Rows rise in one after another", timing: "180ms each, 45ms apart, 240ms at most per batch" },
+    { state: "Files held over the card", moves: "The outline and a faint wash take the ring colour, the icon's sheets fan out, and one empty seat opens per file, as high as the row it will be", timing: "280ms, ease in out; seats 410ms, glide" },
+    { state: "Files dropped", moves: "Each badge flies from the pointer into its seat, which is its row; the words come in as it lands", timing: "410ms, glide, 45ms apart" },
+    { state: "Files picked, or more than four dropped", moves: "Rows rise in one after another", timing: "180ms each, 45ms apart, 240ms at most per batch" },
     { state: "Progress", moves: "The bar eases to each new value", timing: "280ms, ease in out" },
     { state: "Row removed or cleared", moves: "It folds away", timing: "120ms, ease out" },
-    { state: "Reduced motion", moves: "No fan and no rise; rows and bars change at once", timing: "0ms" },
+    { state: "Reduced motion", moves: "No fan, no flight and no rise; seats, rows and bars change at once", timing: "0ms" },
   ],
   notes: [
     {

@@ -1,5 +1,5 @@
 "use client";
-/** @registry name="error-pages" type="block" title="Error Pages" description="404 with search and popular links, 500 with retry, a status link and a copyable error ID, and Maintenance with a live ETA and a notify-me form. Each takes an illustration." */
+/** @registry name="error-pages" type="block" title="Error Pages" description="404 with search and popular links, 500 with retry, a status link and a copyable error ID, and Maintenance with a live ETA and a notify-me form. Each takes an illustration; the 404 also takes a wide scene, such as the tunnel whose zero you pull open to walk home." */
 
 /**
  * Error pages: 404 (a search box and popular links), 500 (retry, a status link, a copyable error id)
@@ -25,6 +25,8 @@ export interface ErrorLayoutProps {
   code?: ReactNode;
   /** An illustration, about 160px tall. */
   art?: ReactNode;
+  /** A wide illustration that shows the code itself, e.g. <NotFoundTunnel>. It takes the place of `art`, and `code` is then only read out. */
+  scene?: ReactNode;
   title: ReactNode;
   description?: ReactNode;
   /** The main actions, under the description. */
@@ -39,12 +41,13 @@ export interface ErrorLayoutProps {
 }
 
 /** The shared frame: art, code, title, description, actions and a footer line, centred. */
-export function ErrorLayout({ code, art, title, description, children, footer, fullHeight = true, as: H = "h1", className }: ErrorLayoutProps) {
+export function ErrorLayout({ code, art, scene, title, description, children, footer, fullHeight = true, as: H = "h1", className }: ErrorLayoutProps) {
   return (
-    <section className={cn("grid place-items-center px-4 py-16 sm:px-6", fullHeight && "min-h-[calc(100dvh-4rem)]", className)}>
+    <section className={cn("grid place-items-center px-4 py-16 sm:px-6", fullHeight && "min-h-[calc(100dvh-4rem)]", scene && "content-center", className)}>
+      {scene && <div className="@container mb-8 w-full max-w-2xl">{scene}</div>}
       <div className="flex w-full max-w-md flex-col items-center text-center">
-        {art && <div className="mb-6 flex h-40 w-full items-center justify-center [&>*]:max-h-full">{art}</div>}
-        {code && <p className="mb-2 font-mono text-[12.5px] font-medium tracking-wide text-muted-foreground">{code}</p>}
+        {art && !scene && <div className="mb-6 flex h-40 w-full items-center justify-center [&>*]:max-h-full">{art}</div>}
+        {code && <p className={scene ? "sr-only" : "mb-2 font-mono text-[12.5px] font-medium tracking-wide text-muted-foreground"}>{code}</p>}
         <H className="font-heading text-balance text-[26px] font-semibold tracking-[-0.02em] sm:text-[30px]">{title}</H>
         {description && <p className="mt-2.5 max-w-sm text-pretty text-[14px] leading-relaxed text-muted-foreground">{description}</p>}
         {children && <div className="mt-6 flex w-full flex-col items-center gap-4">{children}</div>}
@@ -65,7 +68,7 @@ const linkClass = "rounded-sm underline decoration-border underline-offset-4 out
 
 /* ── 404 ── */
 
-export interface NotFoundPageProps extends Partial<Pick<ErrorLayoutProps, "art" | "fullHeight" | "as" | "className">> {
+export interface NotFoundPageProps extends Partial<Pick<ErrorLayoutProps, "art" | "scene" | "fullHeight" | "as" | "className">> {
   title?: ReactNode;
   description?: ReactNode;
   /** A search box. With `action` it submits to `${action}?q=…`; with onSearch you handle it. */
@@ -82,6 +85,7 @@ export function NotFoundPage({
   links = [],
   home = { href: "/" },
   art,
+  scene,
   fullHeight,
   as,
   className,
@@ -99,7 +103,7 @@ export function NotFoundPage({
     if (url) window.location.assign(url);
   };
   return (
-    <ErrorLayout code="404" art={art} title={title} description={description} fullHeight={fullHeight} as={as} className={className}>
+    <ErrorLayout code="404" art={art} scene={scene} title={title} description={description} fullHeight={fullHeight} as={as} className={className}>
       {search && (
         <form role="search" onSubmit={submit} className="flex w-full max-w-sm gap-2">
           <label htmlFor={`${id}-q`} className="sr-only">
