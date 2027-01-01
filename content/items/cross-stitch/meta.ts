@@ -6,7 +6,7 @@ const meta: ItemMeta = {
   description:
     "A cross-stitch picture on woven cloth. It sews itself in once when it comes into view, one half stitch at a time, and then rests. The pointer is the needle, with its thread behind it: hold it down to unpick, pass over a gap to sew it again. The picture is data, so you can sew your own: rows of letters with a palette, or the colours that come out of Pixel Editor.",
   section: "Components",
-  category: "Effects",
+  category: "Media",
   usedFor: ["A craft shop, a museum or a maker's page", "A goal that fills in as people reach it: pages read, money raised, days kept", "A picture or a name that visitors draw and then see sewn"],
   examples: [
     { title: "Cross Stitch", controls: [], registry: ["cross-stitch"] },

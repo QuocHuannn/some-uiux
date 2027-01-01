@@ -6,7 +6,7 @@ const meta: ItemMeta = {
   description:
     "Books standing spine out on a shelf. Press one and it turns on a spring to face you, the cover swinging round from behind the spine while its neighbours slide over to make room; press it again, pick another or hit Escape and it turns back. The book under the pointer or keyboard lifts off the shelf, spines darken as they turn away and covers brighten as they come round. Drawn spines and covers in nine cloth colours, or your own artwork.",
   section: "Components",
-  category: "Data display",
+  category: "Media",
   usedFor: [
     "A reading list, a library or a book club's picks on a personal site",
     "A shelf of guides, reports or course modules where each one has a cover worth showing",

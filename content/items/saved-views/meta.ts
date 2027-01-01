@@ -6,7 +6,7 @@ const meta: ItemMeta = {
   description:
     "Named views over a table, list or board. Switch between them as tabs or from a menu; when the filters on screen drift from the saved ones the view says so and offers Save, Discard and Save as new. Views are created, renamed in place, duplicated, made the default and deleted with Undo. Every change shows at once, and a server that refuses one rolls it back with a sentence saying what failed; shared views can be locked.",
   section: "Components",
-  category: "Forms",
+  category: "Data display",
   usedFor: ["Filter and column presets over orders, tickets, runs or logs", "Personal and shared views of a board or an inbox", "Admin consoles where people return to the same slices of data"],
   examples: [
     { title: "Saved Views", controls: [], registry: ["saved-views"] },

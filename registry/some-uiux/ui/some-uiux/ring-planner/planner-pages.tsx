@@ -359,8 +359,8 @@ export function DayHead({ desk, date, live }: { desk: PlannerDesk; date: string;
         {Number(date.slice(8))}
       </span>
       <span className="min-w-0">
-        <Name className="truncate text-[15px] leading-5 font-semibold first-letter:uppercase">{desk.weekday(date)}</Name>
-        <span className="block truncate text-[13px] leading-[18px] text-muted-foreground first-letter:uppercase">{desk.month(date)}</span>
+        <Name suppressHydrationWarning className="truncate text-[15px] leading-5 font-semibold first-letter:uppercase">{desk.weekday(date)}</Name>
+        <span suppressHydrationWarning className="block truncate text-[13px] leading-[18px] text-muted-foreground first-letter:uppercase">{desk.month(date)}</span>
       </span>
       {desk.today === date && <span className="ms-auto rounded-full bg-[color-mix(in_oklab,var(--su-planner-ink,var(--chart-1))_12%,var(--card))] px-2 py-0.5 text-[12px] font-medium text-foreground">{desk.t.today}</span>}
     </div>

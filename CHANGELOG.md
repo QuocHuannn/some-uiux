@@ -15,6 +15,7 @@ No new items. Small faults that were left in items you may already use, and a pr
 - **Ring Planner**: the binder grows smoothly when you turn to a longer day, and no page is cut on the way. On right-to-left pages it is bound on the right and turns the other way.
 - **Fogged Pane**: stays sharp when the window moves to a screen of another density.
 - **Email Input**: the hint, the error and the confirmation stand in line with those of Form Field.
+- **Firefox**: the pages of `ring-planner`, `energy-flow` and `event-schedule` no longer draw themselves twice on load, because times and zones are written the same way by every browser.
 
 ## 1.13.0 (2027-01-01) - A heron behind the headline, and six more things to touch
 

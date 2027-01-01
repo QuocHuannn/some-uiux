@@ -6,7 +6,7 @@ const meta: ItemMeta = {
   description:
     "A text-to-image card: write a prompt, pick a model and a shape, and four variations form at once. Each picture grows out of a field of dots: a soft light wanders over grey dots, they slowly tint toward the forming picture and swell where it is dark, then melt into the sharp image. Pick a variation to see it large, upscale it under a sweeping band of dots, remix it into four new ones or save it. Works without a backend: the built-in generator paints small seeded scenes in your theme's chart colours.",
   section: "Blocks",
-  category: "AI apps",
+  category: "Answer cards",
   usedFor: ["Turn a prompt into pictures inside your product", "Pick the best of four and keep working on it", "Prototype an image model before the backend exists"],
   examples: [{ title: "Image Studio", controls: ["Next batch", "The third image fails"], registry: ["image-studio", "switch"] }],
   registry: ["image-studio"],

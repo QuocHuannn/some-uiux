@@ -86,7 +86,8 @@ export function todayIn(timeZone?: string, now: Date | number = Date.now()): Dat
 export function zoneLabel(timeZone: string, at: Date = new Date(), locale?: string): string {
   const off = new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: "shortOffset" }).formatToParts(at).find((p) => p.type === "timeZoneName")?.value;
   const city = timeZone.split("/").pop()?.replace(/_/g, " ") ?? timeZone;
-  return off ? `${city} (${off})` : city;
+  // At zero some browsers write "GMT", others "GMT+0".
+  return off ? `${city} (${off.replace(/^(GMT|UTC)[+-]0$/, "$1")})` : city;
 }
 
 /** The viewer's zone. */

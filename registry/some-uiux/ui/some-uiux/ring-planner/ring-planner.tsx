@@ -139,7 +139,9 @@ export function RingPlanner({ value, defaultValue, onChange, date: dateProp, def
   /* ── Words ── */
   const f = useMemo(() => {
     const make = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...o, timeZone: "UTC" });
-    return { weekday: make({ weekday: "long" }), short: make({ weekday: "short" }), month: make({ month: "long", year: "numeric" }), full: make({ weekday: "long", month: "long", day: "numeric" }), clock: make({ hour: "numeric", minute: "2-digit" }) };
+    // "8:00" or "08:00" for a 24-hour clock depends on the browser's own data, and the server's may differ: always two figures.
+    const hour = make({ hour: "numeric" }).resolvedOptions().hour12 ? "numeric" : "2-digit";
+    return { weekday: make({ weekday: "long" }), short: make({ weekday: "short" }), month: make({ month: "long", year: "numeric" }), full: make({ weekday: "long", month: "long", day: "numeric" }), clock: make({ hour, minute: "2-digit" }) };
   }, [locale]);
   const full = (d: string) => dateText(f.full, noon(d));
   const clock = (time: string) => dateText(f.clock, minutesOf(time) * 60_000);
@@ -571,7 +573,7 @@ export function RingPlanner({ value, defaultValue, onChange, date: dateProp, def
                   over === `tab ${d}` && "bg-[color-mix(in_oklab,var(--su-planner-ink,var(--chart-1))_26%,var(--card))]! text-foreground",
                 )}
               >
-                <bdi className="max-w-full truncate">{d ? dateText(f.short, noon(d)) : ""}</bdi>
+                <bdi suppressHydrationWarning className="max-w-full truncate">{d ? dateText(f.short, noon(d)) : ""}</bdi>
                 <span className="text-[14px] leading-4 font-semibold tabular-nums">{d ? Number(d.slice(8)) : ""}</span>
                 {d && d === today && <span aria-hidden="true" className="absolute end-1.5 top-1 size-1.5 rounded-full bg-[var(--su-planner-ink,var(--chart-1))]" />}
               </button>
