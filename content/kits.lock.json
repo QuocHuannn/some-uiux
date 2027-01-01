@@ -60,7 +60,7 @@
       "badge": "d02c97363e79d642e0118167943c34b25b9bc0f86e74d78434ce367f9ad22833",
       "chart": "81817e22dae27bdc2998aa928cd31c870345fefd6ddac5222403fb1c716af12c",
       "command-menu": "71461f4589b7c8022be6ce8d657df8dcd40f57d83a675d1eeb4f4d2bbed51443",
-      "data-table": "05d96dba94e5a8648685313debbe68071e9d9d9ba9fc9e7eb376af7ca1607b72",
+      "data-table": "ab79fafbb4ad270679f0fd2880bb880a374e51b2126889ccb5224a83ed33946d",
       "settings-layout": "f7ff65a2058374bc5e5e15ef7bb99499e68a28a60521227647faa063f77b8bb5",
       "toggle-lever": "47c5fbc9c32b7b45af11c257dcd63277f3cde7fff8c99686b95727bbed72d94e",
       "user-menu": "3fe182f0643387955c7b97e027c6c27a8d6eda916b7379f0714bcfd96699f5c2"
@@ -71,7 +71,7 @@
       "playwright": "1.66.0",
       "chromium": "160.0.8195.19"
     },
-    "fontBytes": 88740
+    "fontBytes": 130140
   },
   "dot-matrix": {
     "rubric": "v1",
