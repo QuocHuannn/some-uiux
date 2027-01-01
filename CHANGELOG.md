@@ -4,7 +4,7 @@ Every release of some-uiux, newest first.
 
 ## 1.14.0 (2027-01-01) - The stage: a new site for the kit
 
-Every thing in the kit now stands on a ground of its own colour, and the site around it has none. Nothing changes in what you have installed.
+Every thing in the kit now stands on a ground of its own colour, and the site around it has none. No new items; one small fix to `combobox`, at the end of this list.
 
 ### The site
 
@@ -24,7 +24,12 @@ Every thing in the kit now stands on a ground of its own colour, and the site ar
 - **Saved is now Your picks**: the list you had is still there.
 - **Speed**: pages load a fifth of the styles and up to a third less script than before.
 - **Paper**: documentation pages print whole.
+- **Signing in** with GitHub or Google brings you back to the place you left.
 - **Old addresses** all still work.
+
+### Fixed
+
+- **Combobox** with tags: the arrow stays on the row of the input instead of dropping to a line of its own, and the initials in a small `tag` are no longer cut.
 
 ## 1.13.1 (2027-01-01) - Headlines, planners and paper, put right
 
