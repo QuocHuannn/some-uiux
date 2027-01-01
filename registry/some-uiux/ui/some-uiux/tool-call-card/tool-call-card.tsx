@@ -506,7 +506,7 @@ export function ToolCallCard({
             grouped ? "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70" : focusRing,
           )}
         >
-          <span aria-hidden="true" className="grid size-4 flex-none place-items-center text-muted-foreground [&>*]:size-full [&_svg]:size-full">
+          <span aria-hidden="true" className="grid size-4 flex-none place-items-center text-[11px] font-semibold text-muted-foreground [&>*]:size-full [&_svg]:size-full">
             {mark}
           </span>
           <span className="hidden w-[var(--tc-name)] flex-none truncate font-mono sm:block text-[12.5px] text-muted-foreground" title={toolName}>

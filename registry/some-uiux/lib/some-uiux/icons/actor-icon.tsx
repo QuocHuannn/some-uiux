@@ -40,7 +40,7 @@ export function actorIcon(actor: Actor, isRoot = false): ReactNode {
     const icon = toolIcon(actor.label);
     if (icon) return icon;
     // The initial is drawn by CSS, not page text, so it is not read into (or counted in) the label beside it.
-    return <span aria-hidden="true" data-initial={actor.label.trim().charAt(0).toUpperCase()} className="grid place-items-center before:content-[attr(data-initial)]" />;
+    return <span aria-hidden="true" data-initial={actor.label.trim().charAt(0).toUpperCase()} className="grid size-full place-items-center leading-none before:content-[attr(data-initial)]" />;
   }
   return <PersonGlyph />;
 }
