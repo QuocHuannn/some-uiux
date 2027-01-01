@@ -52,6 +52,11 @@ function useKept(field: RefObject<HTMLInputElement | null>, keep: (value: string
   }, [field]);
 }
 
+/** Words whose first letter is written from right to left: that is where the line through them begins. */
+const FROM_RIGHT = /^\P{L}*[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/u;
+/** What is typed runs its own way and stands where the words will stand. */
+const typed = "[text-align:-webkit-match-parent] supports-[text-align:match-parent]:[text-align:match-parent] placeholder:[unicode-bidi:plaintext]";
+
 /** A field on the paper. Enter and leaving it write, Escape does not. */
 function Pen({ text, label, placeholder, onDone, className }: { text: string; label: string; placeholder?: string; onDone: (text: string | null, byKey: boolean) => void; className?: string }) {
   const field = useRef<HTMLInputElement>(null);
@@ -70,6 +75,7 @@ function Pen({ text, label, placeholder, onDone, className }: { text: string; la
   return (
     <input
       ref={field}
+      dir="auto"
       defaultValue={text}
       aria-label={label}
       placeholder={placeholder}
@@ -88,7 +94,7 @@ function Pen({ text, label, placeholder, onDone, className }: { text: string; la
           done(null, true);
         } else if (e.key === "PageUp" || e.key === "PageDown") done(e.currentTarget.value, true);
       }}
-      className={cn("min-w-0 flex-1 rounded-[3px] bg-[color-mix(in_oklab,var(--ring)_14%,transparent)] py-[3px] text-[13.5px] leading-5 outline-none placeholder:text-muted-foreground pointer-coarse:text-[16px]", className)}
+      className={cn("min-w-0 flex-1 rounded-[3px] bg-[color-mix(in_oklab,var(--ring)_14%,transparent)] py-[3px] text-[13.5px] leading-5 outline-none placeholder:text-muted-foreground pointer-coarse:text-[16px]", typed, className)}
     />
   );
 }
@@ -105,12 +111,12 @@ function Written({ desk, date, entry, line, live }: { desk: PlannerDesk; date: s
       </svg>
     </span>
   );
-  const time = entry.time && entry.time !== line ? <span className="me-1.5 text-[12px] text-muted-foreground tabular-nums">{desk.clock(entry.time)}</span> : null;
-  // The line through it is drawn over the words, also when they wrap.
+  const time = entry.time && entry.time !== line ? <span className="me-1.5 text-[12px] text-muted-foreground tabular-nums"><bdi>{desk.clock(entry.time)}</bdi></span> : null;
+  // The words run their own way, whatever the page around them does. The line through them is drawn over them, also when they wrap.
   const text = (
     <>
       {time}
-      <span className={cn("box-decoration-clone bg-linear-to-r from-current to-current bg-[position:0_54%] bg-no-repeat break-words transition-[background-size,color] duration-300 ease-out motion-reduce:transition-none", entry.done ? "bg-size-[100%_1px] text-muted-foreground" : "bg-size-[0%_1px]")}>{entry.text}</span>
+      <span dir="auto" className={cn("box-decoration-clone bg-linear-to-r from-current to-current bg-no-repeat break-words transition-[background-size,color] duration-300 ease-out motion-reduce:transition-none", FROM_RIGHT.test(entry.text) ? "bg-[position:100%_54%]" : "bg-[position:0_54%]", entry.done ? "bg-size-[100%_1px] text-muted-foreground" : "bg-size-[0%_1px]")}>{entry.text}</span>
     </>
   );
   if (!live || desk.readOnly)
@@ -295,6 +301,7 @@ function NewLine({ label, onAdd }: { label: string; onAdd: (text: string) => voi
       <PlusMark />
       <input
         ref={field}
+        dir="auto"
         data-su-new=""
         aria-label={label}
         placeholder={label}
@@ -311,29 +318,32 @@ function NewLine({ label, onAdd }: { label: string; onAdd: (text: string) => voi
             e.currentTarget.value = "";
           }
         }}
-        className="min-w-0 flex-1 rounded-[3px] bg-transparent py-[3px] text-[13.5px] leading-5 text-foreground outline-none placeholder:text-muted-foreground focus-visible:bg-[color-mix(in_oklab,var(--ring)_14%,transparent)] pointer-coarse:text-[16px]"
+        className={cn("min-w-0 flex-1 rounded-[3px] bg-transparent py-[3px] text-[13.5px] leading-5 text-foreground outline-none placeholder:text-muted-foreground focus-visible:bg-[color-mix(in_oklab,var(--ring)_14%,transparent)] pointer-coarse:text-[16px]", typed)}
       />
     </span>
   );
 }
 
-/** The sheet itself: paper, the holes, and what is printed at its head. */
+/** The sheet itself: paper, the holes, and what is printed at its head. The paper lies as the binder does, so in one that opens to the right
+    the `left` sheet is on the right; what is written on it runs its own way. */
 export function Sheet({ side, className, children }: { side: "left" | "right"; className?: string; children?: ReactNode }) {
   return (
     <div
-      dir="auto"
+      data-su-sheet=""
       className={cn(
         "relative flex h-full flex-col bg-card pt-5 pb-6 text-card-foreground",
-        side === "left" ? "rounded-l-[8px] pr-11 pl-5 @3xl:pl-7" : "rounded-r-[8px] pr-5 pl-11 @3xl:pr-7",
+        side === "left" ? "rounded-s-[8px] ps-5 pe-11 @3xl:ps-7" : "rounded-e-[8px] ps-11 pe-5 @3xl:pe-7",
         // Paper bends down towards the rings.
-        side === "left" ? "bg-linear-to-l" : "bg-linear-to-r",
+        side === "left" ? "bg-linear-[calc(var(--su-side)*-90deg)_in_oklab]" : "bg-linear-[calc(var(--su-side)*90deg)_in_oklab]",
         "from-[color-mix(in_oklab,var(--foreground)_7%,var(--card))] to-card to-12%",
         className,
       )}
     >
-      {children}
+      <div dir="auto" className="contents">
+        {children}
+      </div>
       {HOLES.map(({ edge, px }) => (
-        <span key={edge + px} aria-hidden="true" className={cn("absolute size-3 rounded-full bg-[color-mix(in_oklab,var(--foreground)_38%,var(--card))] shadow-[inset_0_1px_2px_rgb(0_0_0/0.4)]", side === "left" ? "right-[14px]" : "left-[14px]")} style={{ [edge]: px - 6 }} />
+        <span key={edge + px} aria-hidden="true" className={cn("absolute size-3 rounded-full bg-[color-mix(in_oklab,var(--foreground)_38%,var(--card))] shadow-[inset_0_1px_2px_rgb(0_0_0/0.4)]", side === "left" ? "end-[14px]" : "start-[14px]")} style={{ [edge]: px - 6 }} />
       ))}
     </div>
   );

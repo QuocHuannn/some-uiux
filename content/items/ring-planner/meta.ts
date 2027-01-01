@@ -35,7 +35,7 @@ const meta: ItemMeta = {
     "The date changes at once and the leaf follows, so quick turns never lose a day.",
     "A leaf in the air can be caught, dragged back or overtaken by the next one.",
     "A jump to a far day turns three leaves, not one for every day.",
-    "Days of different lengths: the binder grows with a longer day, and closes up once the leaf lies.",
+    "Days of different lengths: the binder grows while the leaf of a longer day lifts, and closes up once the leaf lies. Nothing on a page is cut on the way.",
     "An entry can be dragged to another line, to the list, within the list, or onto a tab for another day.",
     "Writing on a line that is left is kept, also when the page is turned from outside; Escape gives it back as it was. An entry left empty is deleted.",
     "Two entries at the same time stand below each other, and one at 9:10 stands on the 9:00 line with its time.",
@@ -55,7 +55,7 @@ const meta: ItemMeta = {
   notes: [
     { title: "Keyboard", paragraphs: ["Page Up and Page Down turn the day from anywhere in the planner. The empty lines of the plan are one tab stop: arrow keys go from line to line and Enter writes. On an entry Enter changes it, Alt with an arrow key moves it, Delete removes it, and its menu has all of these too."] },
     { title: "Touch", paragraphs: ["A finger that goes sideways turns the page, one that goes up or down scrolls. Entries are carried by the dots at their end."] },
-    { title: "Languages from right to left", paragraphs: ["The words on the page run their own way. The binder itself always turns to the left."] },
+    { title: "Languages from right to left", paragraphs: ["On a right-to-left page the binder is bound on the other side: the first page is on the right, the next day comes from the left by hand and by button, and the tabs stand at the left edge. It follows the nearest `dir`, also when that changes. Every entry, date and time runs its own way, so an English name on an Arabic page reads as it should."] },
   ],
   whenToUse: ["One person's day, with a handful of entries.", "The feeling of a page matters more than a dense week."],
   whenNotToUse: ["Meetings with a length, rooms or guests: use [Day Agenda](/docs/day-agenda) or [Event Calendar](/docs/event-calendar).", "Turning the pages of a document: use [Page Curl](/docs/page-curl)."],

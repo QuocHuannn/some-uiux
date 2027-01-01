@@ -107,6 +107,17 @@ function useToday(given?: string, timeZone?: string): string | null {
   return given ?? found;
 }
 
+/** Its height in its own px, also when the page is zoomed. 0 when it is not shown. */
+const tall = (el: Element) => parseFloat(getComputedStyle(el).height) || 0;
+/** How tall the longest page is that can be seen: those below, and both sides of every leaf in the air. */
+function tallest(book: HTMLElement): number {
+  const sheets = [...book.querySelectorAll<HTMLElement>(":scope > div > [data-su-sheet], [data-su-strip='0'] [data-su-sheet]")];
+  for (const s of sheets) s.style.height = "auto";
+  const most = Math.max(0, ...sheets.map(tall));
+  for (const s of sheets) s.style.height = "";
+  return most;
+}
+
 /** What the hand is doing: turning a leaf, or carrying an entry. */
 type Hand =
   | { kind: "leaf"; id: number; x: number; y: number; gain: number; far: number; speed: number; time: number; locked: boolean }
@@ -156,19 +167,32 @@ export function RingPlanner({ value, defaultValue, onChange, date: dateProp, def
   const rightEl = useRef<HTMLDivElement>(null);
   const shadows = useRef<{ left: HTMLElement | null; right: HTMLElement | null }>({ left: null, right: null });
   const leaves = useRef<Leaves | null>(null);
-  const [size, setSize] = useState({ width: 0, height: 0, single: false });
+  const [size, setSize] = useState({ width: 0, single: false });
+  /** As it was last drawn: how tall the binder is, and 1, or -1 where it opens to the right. */
+  const drawn = useRef<{ height: number; side: 1 | -1 }>({ height: 0, side: 1 });
   useLayoutEffect(() => {
     const el = bookEl.current;
     if (!el) return;
     const read = () => {
       const single = !leftEl.current?.offsetWidth;
-      const next = { width: single ? el.clientWidth : el.clientWidth / 2, height: el.clientHeight, single };
-      setSize((was) => (was.width === next.width && was.height === next.height && was.single === single ? was : next));
+      const width = single ? el.clientWidth : el.clientWidth / 2;
+      const side = getComputedStyle(el).direction === "rtl" ? -1 : 1;
+      drawn.current = { height: tall(el), side };
+      root.current?.style.setProperty("--su-side", `${side}`);
+      root.current?.style.setProperty("--su-flip", side < 0 ? "-1 1" : "none");
+      leaves.current?.resize(drawn.current);
+      setSize((was) => (was.width === width && was.single === single ? was : { width, single }));
     };
     read();
     const ro = new ResizeObserver(read);
     ro.observe(el);
-    return () => ro.disconnect();
+    // Turned to the other direction nothing changes its size.
+    const turned = new MutationObserver(read);
+    turned.observe(document.documentElement, { subtree: true, attributeFilter: ["dir"] });
+    return () => {
+      ro.disconnect();
+      turned.disconnect();
+    };
   }, []);
   const engine = () =>
     (leaves.current ??= createLeaves(
@@ -180,7 +204,7 @@ export function RingPlanner({ value, defaultValue, onChange, date: dateProp, def
         }),
     ));
   useLayoutEffect(() => {
-    engine().resize(size);
+    engine().resize({ ...size, ...drawn.current });
   }, [size]);
   useLayoutEffect(() => {
     if (!date || !chain.length) return;
@@ -189,23 +213,34 @@ export function RingPlanner({ value, defaultValue, onChange, date: dateProp, def
     if (chain.length > 1 && (leftEl.current?.contains(at) || rightEl.current?.contains(at))) root.current?.focus({ preventScroll: true });
     engine().sync(chain, date);
   }, [chain, date]);
-  // Days are of different lengths. While leaves are in the air the binder never gets shorter, so the buttons below stay
-  // under the pointer, and once they lie it closes up in one go.
-  const closing = useRef<Animation | null>(null);
+  // Days are of different lengths. While leaves are in the air the binder is as tall as the longest page that can be seen,
+  // and never gets shorter, so the buttons below stay under the pointer. Once they lie it closes up in one go.
+  const laid = useRef(chain);
+  const sizing = useRef<{ to: number; run: Animation | null }>({ to: 0, run: null });
   useLayoutEffect(() => {
     const el = bookEl.current;
     if (!el) return;
-    if (turning) {
-      closing.current?.cancel();
-      el.style.minHeight = `${size.height}px`;
-      return;
-    }
-    const was = el.offsetHeight;
-    el.style.minHeight = "";
-    const now = el.offsetHeight;
-    if (was - now > 1 && !reduced) closing.current = el.animate([{ minHeight: `${was}px` }, { minHeight: `${now}px` }], { duration: 280, easing: EASE.out });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the height at the moment the first leaf is lifted
-  }, [turning]);
+    const [before, from, s] = [laid.current, drawn.current.height, sizing.current];
+    laid.current = chain;
+    const aim = turning ? Math.max(from, tallest(el)) : 0;
+    // On its way there or there already; or at rest, and no page was turned.
+    if (turning ? aim === s.to : before === chain) return;
+    s.run?.cancel();
+    s.run = null;
+    s.to = aim;
+    engine().resize({ full: aim });
+    el.style.height = turning ? `${aim}px` : "";
+    el.toggleAttribute("data-su-sized", turning);
+    const to = turning ? aim : tall(el);
+    // It grows only under a leaf: where a longer page is simply there, half of its words would be cut.
+    if (reduced || before === chain || !before.length || !from || (turning ? to - from : from - to) <= 1) return;
+    const key = turning ? "height" : "minHeight";
+    const run = (s.run = el.animate([{ [key]: `${from}px` }, { [key]: `${to}px` }], { duration: 280, easing: EASE.out }));
+    if (!turning) return;
+    // Lifting a leaf makes one long frame. It grows from the next one on, or most of the way would be one jump.
+    run.pause();
+    requestAnimationFrame(() => requestAnimationFrame(() => s.run === run && run.play()));
+  }, [chain, turning, book, size, reduced]);
   useEffect(() => {
     leaves.current?.wake();
     return () => leaves.current?.stop();
@@ -320,7 +355,9 @@ export function RingPlanner({ value, defaultValue, onChange, date: dateProp, def
   const locate = (e: { clientX: number; clientY: number }) => {
     const r = bookEl.current!.getBoundingClientRect();
     const scale = r.width / bookEl.current!.offsetWidth || 1;
-    return { x: (e.clientX - r.left) / scale - (size.single ? 0 : size.width), tilt: Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2)) * 0.05 };
+    // From the rings towards the page on the right, or on the left where the book opens that way.
+    const along = drawn.current.side < 0 ? r.right - e.clientX : e.clientX - r.left;
+    return { x: along / scale - (size.single ? 0 : size.width), tilt: Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2)) * 0.05 };
   };
   const hold = (e: PointerEvent<HTMLElement>, day: string, entry: PlannerEntry) => {
     // Keys and presses in the menu of an entry come through here too: it is drawn elsewhere on the page.
@@ -378,7 +415,8 @@ export function RingPlanner({ value, defaultValue, onChange, date: dateProp, def
     if (!el || !cover) return;
     const r = cover.getBoundingClientRect();
     const scale = layoutScale(cover);
-    el.style.transform = `translate(${(x - r.left) / scale.x + 10}px, ${(y - r.top) / scale.y - 14}px) rotate(-1.5deg)`;
+    const { side } = drawn.current;
+    el.style.transform = `translate(${(x - (side < 0 ? r.right : r.left)) / scale.x + 10 * side}px, ${(y - r.top) / scale.y - 14}px) rotate(${-1.5 * side}deg)`;
   };
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const h = hand.current;
@@ -504,11 +542,12 @@ export function RingPlanner({ value, defaultValue, onChange, date: dateProp, def
   });
 
   return (
-    <section ref={root} data-slot="ring-planner" aria-label={t.label} tabIndex={-1} onKeyDown={onKeyDown} onFocus={(e) => void (inUse.current = e.currentTarget.contains(e.target) ? e.target : null)} onBlur={() => void (inUse.current = null)} aria-busy={!date || undefined} className={cn("@container w-full min-w-0 overflow-x-clip outline-none", className)}>
-      {/* A binder opens to the left here in every language, and its tabs and buttons with it; the writing goes its own way. */}
-      <div dir="ltr" className="relative mx-auto max-w-5xl @3xl:pr-12">
+    <section ref={root} data-slot="ring-planner" aria-label={t.label} tabIndex={-1} onKeyDown={onKeyDown} onFocus={(e) => void (inUse.current = e.currentTarget.contains(e.target) ? e.target : null)} onBlur={() => void (inUse.current = null)} aria-busy={!date || undefined} className={cn("@container w-full min-w-0 overflow-x-clip outline-none [--su-side:1] in-[[dir=rtl]]:[--su-flip:-1_1] in-[[dir=rtl]]:[--su-side:-1]", className)}>
+      {/* The binder is bound on the right where the page runs from right to left. `--su-side` turns round what CSS has
+          no word for: from a class until the planner has looked for itself. */}
+      <div className="relative mx-auto max-w-5xl @3xl:pe-12">
         {/* The tabs of the week stand out over the paper: on top of one page, beside two. */}
-        <nav aria-label={t.week} className="flex gap-1 px-4 @3xl:absolute @3xl:top-12 @3xl:right-0 @3xl:w-[3.35rem] @3xl:flex-col @3xl:px-0">
+        <nav aria-label={t.week} className="flex gap-1 px-4 @3xl:absolute @3xl:top-12 @3xl:end-0 @3xl:w-[3.35rem] @3xl:flex-col @3xl:px-0">
           {(week.length ? week : Array.from({ length: 7 }, () => null)).map((d, i) => {
             const here = d === date && !!d;
             const off = !d || clampDay(d) !== d;
@@ -522,11 +561,11 @@ export function RingPlanner({ value, defaultValue, onChange, date: dateProp, def
                 aria-current={here ? "page" : undefined}
                 onClick={() => d && go(d)}
                 className={cn(
-                  "relative flex h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-t-[9px] pb-1 text-[11.5px] leading-[14px] transition-[background-color,color,translate] duration-200 ease-out motion-reduce:transition-none @3xl:h-13 @3xl:flex-none @3xl:rounded-t-none @3xl:rounded-r-[9px] @3xl:pb-0 @3xl:pl-1",
+                  "relative flex h-11 min-w-0 flex-1 flex-col items-center justify-center pb-1 text-[11.5px] leading-[14px] transition-[background-color,color,translate] duration-200 ease-out motion-reduce:transition-none @max-3xl:rounded-t-[9px] @3xl:h-13 @3xl:flex-none @3xl:rounded-e-[9px] @3xl:ps-[calc(0.4375rem-var(--su-side)*0.1875rem)] @3xl:pb-0",
                   focusRing,
                   here
-                    ? "z-10 translate-y-0.5 bg-card font-semibold text-foreground shadow-[0_-1px_0_var(--border),1px_0_0_var(--border),-1px_0_0_var(--border)] @3xl:translate-x-0 @3xl:translate-y-0 @3xl:shadow-[0_-1px_0_var(--border),1px_0_0_var(--border),0_1px_0_var(--border)]"
-                    : "translate-y-1 bg-[color-mix(in_oklab,var(--foreground)_8%,var(--card))] text-[color:color-mix(in_oklab,var(--foreground)_72%,var(--card))] @3xl:-translate-x-1.5 @3xl:translate-y-0",
+                    ? "z-10 translate-y-0.5 bg-card font-semibold text-foreground shadow-[0_-1px_0_var(--border),1px_0_0_var(--border),-1px_0_0_var(--border)] @3xl:translate-x-0 @3xl:translate-y-0 @3xl:shadow-[0_-1px_0_var(--border),calc(var(--su-side)*1px)_0_0_var(--border),0_1px_0_var(--border)]"
+                    : "translate-y-1 bg-[color-mix(in_oklab,var(--foreground)_8%,var(--card))] text-[color:color-mix(in_oklab,var(--foreground)_72%,var(--card))] @3xl:translate-x-[calc(var(--su-side)*-0.375rem)] @3xl:translate-y-0",
                   !here && !off && "cursor-pointer hover:text-foreground",
                   off && "opacity-50",
                   over === `tab ${d}` && "bg-[color-mix(in_oklab,var(--su-planner-ink,var(--chart-1))_26%,var(--card))]! text-foreground",
@@ -534,14 +573,14 @@ export function RingPlanner({ value, defaultValue, onChange, date: dateProp, def
               >
                 <bdi className="max-w-full truncate">{d ? dateText(f.short, noon(d)) : ""}</bdi>
                 <span className="text-[14px] leading-4 font-semibold tabular-nums">{d ? Number(d.slice(8)) : ""}</span>
-                {d && d === today && <span aria-hidden="true" className="absolute top-1 right-1.5 size-1.5 rounded-full bg-[var(--su-planner-ink,var(--chart-1))]" />}
+                {d && d === today && <span aria-hidden="true" className="absolute end-1.5 top-1 size-1.5 rounded-full bg-[var(--su-planner-ink,var(--chart-1))]" />}
               </button>
             );
           })}
         </nav>
 
         {/* The cover. */}
-        <div data-su-cover="" className="relative rounded-[16px] bg-[var(--su-planner-cover,color-mix(in_oklab,var(--chart-1)_56%,black))] py-2.5 pr-2.5 pl-6 shadow-[inset_0_1px_0_rgb(255_255_255/0.22),inset_0_-2px_3px_rgb(0_0_0/0.35),0_1px_2px_rgb(0_0_0/0.12),0_18px_32px_-16px_rgb(0_0_0/0.4)] @3xl:p-3.5">
+        <div data-su-cover="" className="relative rounded-[16px] bg-[var(--su-planner-cover,color-mix(in_oklab,var(--chart-1)_56%,black))] py-2.5 ps-6 pe-2.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.22),inset_0_-2px_3px_rgb(0_0_0/0.35),0_1px_2px_rgb(0_0_0/0.12),0_18px_32px_-16px_rgb(0_0_0/0.4)] @3xl:p-3.5">
           <span aria-hidden="true" className="absolute inset-[5px] rounded-[12px] border border-dashed border-white/25" />
           <div
             ref={bookEl}
@@ -557,36 +596,36 @@ export function RingPlanner({ value, defaultValue, onChange, date: dateProp, def
               e.stopPropagation();
               e.preventDefault();
             }}
-            className="relative grid touch-pan-y grid-cols-1 select-none @3xl:grid-cols-2 [&_input]:select-text"
+            className="relative grid touch-pan-y grid-cols-1 select-none data-su-sized:grid-rows-[minmax(0,1fr)] @3xl:grid-cols-2 [&_input]:select-text"
           >
             {/* The pages underneath, seen at their edges. */}
-            <span aria-hidden="true" className="absolute inset-y-[3px] -right-[5px] w-3 rounded-r-[7px] bg-[repeating-linear-gradient(to_right,var(--card)_0_1px,color-mix(in_oklab,var(--foreground)_18%,var(--card))_1px_2px)]" />
-            <span aria-hidden="true" className="absolute inset-y-[3px] -left-[5px] hidden w-3 rounded-l-[7px] bg-[repeating-linear-gradient(to_left,var(--card)_0_1px,color-mix(in_oklab,var(--foreground)_18%,var(--card))_1px_2px)] @3xl:block" />
-            <div ref={leftEl} inert={turning} className={cn("hidden min-w-0 @3xl:block", turning ? "absolute inset-y-0 left-0 w-1/2 overflow-hidden" : "relative")}>
+            <span aria-hidden="true" className="absolute inset-y-[3px] -end-[5px] w-3 rounded-e-[7px] bg-[repeating-linear-gradient(calc(var(--su-side)*90deg),var(--card)_0_1px,color-mix(in_oklab,var(--foreground)_18%,var(--card))_1px_2px)]" />
+            <span aria-hidden="true" className="absolute inset-y-[3px] -start-[5px] hidden w-3 rounded-s-[7px] bg-[repeating-linear-gradient(calc(var(--su-side)*-90deg),var(--card)_0_1px,color-mix(in_oklab,var(--foreground)_18%,var(--card))_1px_2px)] @3xl:block" />
+            <div ref={leftEl} inert={turning} className={cn("hidden min-w-0 in-data-su-sized:overflow-clip @3xl:block", turning ? "absolute inset-y-0 start-0 w-1/2" : "relative")}>
               {first ? left(first, !turning) : <Blank side="left" />}
             </div>
-            <div ref={rightEl} inert={turning} className={cn("relative min-w-0", turning && "@3xl:col-start-2")}>
+            <div ref={rightEl} inert={turning} className={cn("relative min-w-0 in-data-su-sized:overflow-clip", turning && "@3xl:col-start-2")}>
               {lastDay ? right(lastDay, !turning) : <Blank side="right">{t.waiting}</Blank>}
             </div>
-            <span ref={(el) => void (shadows.current.left = el)} aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 hidden w-1/2 origin-right bg-linear-to-l from-black/5 via-black/20 via-60% to-transparent opacity-0 @3xl:block" />
-            <span ref={(el) => void (shadows.current.right = el)} aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-full origin-left bg-linear-to-r from-black/5 via-black/20 via-60% to-transparent opacity-0 @3xl:left-1/2 @3xl:w-1/2" />
+            <span ref={(el) => void (shadows.current.left = el)} aria-hidden="true" className="pointer-events-none absolute inset-y-0 start-0 hidden w-1/2 origin-[calc(50%+var(--su-side)*50%)_50%] bg-linear-[calc(var(--su-side)*-90deg)_in_oklab] from-black/5 via-black/20 via-60% to-transparent opacity-0 @3xl:block" />
+            <span ref={(el) => void (shadows.current.right = el)} aria-hidden="true" className="pointer-events-none absolute inset-y-0 start-0 w-full origin-[calc(50%-var(--su-side)*50%)_50%] bg-linear-[calc(var(--su-side)*90deg)_in_oklab] from-black/5 via-black/20 via-60% to-transparent opacity-0 @3xl:start-1/2 @3xl:w-1/2" />
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20" style={{ perspective: DEPTH }}>
-              <div className="absolute inset-y-0 left-0 [transform-style:preserve-3d] @3xl:left-1/2">
+              <div className="absolute inset-y-0 start-0 [transform-style:preserve-3d] @3xl:start-1/2">
                 {size.width > 0 &&
                   chain.slice(1).map((b, i) => {
                     const a = chain[i]!;
                     const key = leafKey(a, b);
-                    return <PlannerLeaf key={key} front={right(a, false)} back={size.single ? <Ruled /> : left(b, false)} width={size.width} height={size.height} edges={edges} register={(parts) => engine().register(key, parts)} />;
+                    return <PlannerLeaf key={key} front={right(a, false)} back={size.single ? <Ruled /> : left(b, false)} width={size.width} edges={edges} register={(parts) => engine().register(key, parts)} />;
                   })}
                 {HOLES.map(({ edge, px }) => (
-                  <span key={edge + px} className="absolute left-0 h-[9px] w-12 -translate-x-1/2 rounded-full bg-[linear-gradient(to_bottom,rgb(255_255_255/0.85),rgb(255_255_255/0.1)_38%,rgb(0_0_0/0.35)),linear-gradient(to_right,#8d8f94,#eceef0_28%,#a4a7ab_70%,#76787c)] shadow-[0_3px_4px_rgb(0_0_0/0.28)] [transform:translateZ(24px)]" style={{ [edge]: px - 4.5 }} />
+                  <span key={edge + px} className="absolute start-0 h-[9px] w-12 translate-x-[calc(var(--su-side)*-50%)] rounded-full bg-[linear-gradient(to_bottom,rgb(255_255_255/0.85),rgb(255_255_255/0.1)_38%,rgb(0_0_0/0.35)),linear-gradient(calc(var(--su-side)*90deg),#8d8f94,#eceef0_28%,#a4a7ab_70%,#76787c)] shadow-[0_3px_4px_rgb(0_0_0/0.28)] [transform:translateZ(24px)]" style={{ [edge]: px - 4.5 }} />
                 ))}
               </div>
             </div>
           </div>
           {carried && (
-            <div ref={ghost} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 z-30 max-w-64 rounded-md border bg-card px-3 py-1.5 text-[13.5px] leading-5 text-card-foreground shadow-lg">
-              <span className="line-clamp-2 break-words">{carried.text}</span>
+            <div ref={ghost} aria-hidden="true" className="pointer-events-none absolute start-0 top-0 z-30 max-w-64 rounded-md border bg-card px-3 py-1.5 text-[13.5px] leading-5 text-card-foreground shadow-lg">
+              <span dir="auto" className="line-clamp-2 break-words">{carried.text}</span>
             </div>
           )}
         </div>
@@ -625,7 +664,7 @@ const Ruled = () => (
 );
 
 const Chevron = ({ back = false }: { back?: boolean }) => (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="[scale:var(--su-flip,none)]">
     <path d={back ? "M9.75 3.75 5.5 8l4.25 4.25" : "M6.25 3.75 10.5 8l-4.25 4.25"} />
   </svg>
 );
