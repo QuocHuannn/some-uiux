@@ -178,7 +178,8 @@ function outlineOf(run: HeadlineRun, text: string, width: number): Loop[] | null
   pen(bench, run, TRACE);
   bench.fillText(text, pad, base);
   const loops = follow(bench.getImageData(0, 0, w, h).data, w, h);
-  return loops.length ? loops.map((loop) => snip(loop, TRACE * 0.0095).map(([x, y]) => [(x - pad) / TRACE, (y - base) / TRACE])) : null;
+  // A px is read at its middle.
+  return loops.length ? loops.map((loop) => snip(loop, TRACE * 0.0095).map(([x, y]) => [(x + 0.5 - pad) / TRACE, (y + 0.5 - base) / TRACE])) : null;
 }
 
 const tones = new Map<string, { light: boolean; thin: boolean }>();

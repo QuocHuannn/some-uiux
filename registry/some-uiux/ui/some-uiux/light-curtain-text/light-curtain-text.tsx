@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent, type ReactNode, type Ref } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { usePageVisible, useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
-import { HEADLINE, HEADLINE_DRAWN, headlineScale, measureHeadline, paintHeadline, watchHeadline, type HeadlineRun } from "@/components/ui/some-uiux/headline-core/headline-canvas";
+import { HEADLINE, HEADLINE_DRAWN, headlineFrame, headlineInk, headlineScale, measureHeadline, paintHeadline, watchHeadline, type HeadlineFrame, type HeadlineRun } from "@/components/ui/some-uiux/headline-core/headline-canvas";
 import { ShaderCanvas, type ShaderCanvasHandle, type ShaderFrame, type ShaderStatus } from "@/components/ui/some-uiux/shader-canvas/shader-canvas";
 import { CURTAIN_FRAGMENT } from "./curtain-shader";
 
@@ -47,8 +47,8 @@ const REACH = 1.2;
 /** Half the width of the light, in text sizes. */
 const BAND = 1.5;
 const HEAL_MS = 650;
-/** How long what stands below takes to close up when the new words need fewer lines. */
-const CLOSE_MS = 320;
+/** How long what stands below takes to make room for more lines, or to close up after fewer. */
+const ROOM_MS = 320;
 const MIPMAPS = ["u_text", "u_before"];
 /** A blurred headline is worse than a slower one: more pixels than a background gets, up to three per CSS px. */
 const MAX_DPR = 3;
@@ -73,7 +73,7 @@ export function LightCurtainText({ children, as: Tag = "h2", start = "view", hol
   const [status, setStatus] = useState<ShaderStatus>("idle");
   const [forced, setForced] = useState(false);
   const [lit, setLit] = useState(false);
-  const [box, setBox] = useState({ side: 0, top: 0 });
+  const [frame, setFrame] = useState<HeadlineFrame | null>(null);
   const held = given(hold) ? clamp(hold, 0, 1) : null;
   const length = given(rays) ? clamp(rays, 0, 2) : 1;
   const pitch = given(slat) && slat > 0 ? clamp(slat, 2, 24) : null;
@@ -102,10 +102,14 @@ export function LightCurtainText({ children, as: Tag = "h2", start = "view", hol
     words: "",
     runs: [] as HeadlineRun[],
     old: [] as HeadlineRun[],
+    /** How tall the words of now are on their own. */
     height: 0,
-    /** Keeps the headline as tall as the words that are still on the slats, or lets it close up. */
+    /** Holds the height of the headline, or moves it, while it is not the one of the words in the page. */
     room: null as Animation | null,
-    closing: false,
+    /** Where that height goes, and whether it is still growing. */
+    tall: 0,
+    opening: false,
+    own: 0,
     width: 0,
     ink: "",
     size: 80,
@@ -125,31 +129,49 @@ export function LightCurtainText({ children, as: Tag = "h2", start = "view", hol
 
   /** Called when the heading may have other words than the picture. */
   const change = useRef(() => {});
+  /** Called when there is room for the new words. */
+  const settle = useRef(() => {});
 
-  /**
-   * The new words can need fewer lines. What stands below waits until the light has passed (`wait`), or the last old
-   * line would lie across it; then it closes up. An animation of `min-height` leaves the one a parent has set alone.
-   */
-  const fit = useCallback((wait: boolean) => {
-    const el = root.current;
+  const free = useCallback(() => {
     const s = sim.current;
-    if (!el) return;
-    const tall = wait && !s.closing ? Math.max(s.height, s.room ? el.offsetHeight : 0) : el.offsetHeight;
     s.room?.cancel();
     s.room = null;
-    s.closing = false;
-    const own = el.offsetHeight;
-    if (tall - own <= 1) return;
-    s.closing = !wait;
-    const room = el.animate({ minHeight: [`${tall}px`, `${wait ? tall : own}px`] }, { duration: wait ? 0 : CLOSE_MS, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
-    s.room = room;
-    if (wait) return;
-    room.onfinish = () => {
-      room.cancel();
-      s.room = null;
-      s.closing = false;
-    };
+    s.opening = false;
+    s.tall = 0;
   }, []);
+
+  /**
+   * The new words can need more lines or fewer. What stands below makes room before the light gets there, and closes up
+   * once it has passed: no line, old or new, ever lies across it. `pass`: the light takes new words now; `hold`: it is
+   * still busy with others; `done`: it has passed. An animation leaves the heights alone that a parent has set.
+   */
+  const fit = useCallback(
+    (step: "pass" | "hold" | "done") => {
+      const el = root.current;
+      const s = sim.current;
+      if (!el) return;
+      const high = () => el.getBoundingClientRect().height / headlineScale(el);
+      const now = s.room ? high() : s.height;
+      const before = s.tall;
+      free();
+      const own = (s.own = high());
+      const tall = step === "done" ? own : step === "hold" ? Math.max(before, now) : Math.max(s.height, own, now);
+      // Words that are there already cannot wait for their room.
+      if ((Math.abs(tall - now) <= 1 && Math.abs(tall - own) <= 1) || (step === "done" && own > now)) return;
+      const range = [`${now}px`, `${tall}px`];
+      const room = el.animate({ minHeight: range, maxHeight: range }, { duration: Math.abs(tall - now) > 1 ? ROOM_MS : 0, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+      s.room = room;
+      s.tall = tall;
+      s.opening = tall > now + 1;
+      room.onfinish = () => {
+        if (s.room !== room) return;
+        s.opening = false;
+        if (Math.abs(tall - own) <= 1) free();
+        if (step !== "done") settle.current();
+      };
+    },
+    [free],
+  );
 
   /** Reads the headline and paints it, and the words before it while they are still on the slats. */
   const paint = useCallback((read: boolean) => {
@@ -160,7 +182,8 @@ export function LightCurtainText({ children, as: Tag = "h2", start = "view", hol
     const zoom = headlineScale(el);
     const r = el.getBoundingClientRect();
     const w = r.width / zoom;
-    const height = r.height / zoom;
+    // While there is still room to be made, the picture is already as tall as it will be.
+    const height = Math.max(r.height / zoom, s.opening ? s.tall : 0);
     if (!w || !height) return false;
     if (s.turn && s.width && Math.abs(w - s.width) > 1) {
       // Another width sets the text anew, and the old words cannot be set again: the light is done.
@@ -176,7 +199,7 @@ export function LightCurtainText({ children, as: Tag = "h2", start = "view", hol
     if (read) {
       s.runs = runs;
       s.words = h.textContent ?? "";
-      s.height = height;
+      s.height = s.room ? s.own : height;
     }
     s.size = Math.max(12, ...runs.map((q) => q.style.size));
     // The light has to pass the old words too, which can stand on the other side.
@@ -185,11 +208,15 @@ export function LightCurtainText({ children, as: Tag = "h2", start = "view", hol
     s.middle = height / 2;
     s.rtl = getComputedStyle(h).direction === "rtl";
     // Never past the edge of the page, where it would make a phone scroll sideways.
-    s.side = Math.floor(Math.max(0, Math.min(BLEED, r.left / zoom, (document.documentElement.clientWidth - r.right) / zoom)));
-    s.top = Math.ceil(s.size * REACH * Math.max(0.2, props.current.rays));
-    setBox((b) => (b.side === s.side && b.top === s.top ? b : { side: s.side, top: s.top }));
-    const wide = w + s.side * 2;
-    const high = height + s.top + BLEED;
+    const side = Math.floor(Math.max(0, Math.min(BLEED, r.left / zoom, (document.documentElement.clientWidth - r.right) / zoom)));
+    const reach = headlineInk(all);
+    // The light lifts the letters a little.
+    const top = Math.ceil(Math.max(s.size * REACH * Math.max(0.2, props.current.rays), s.size * 0.08 + 2 - reach.top));
+    const f = headlineFrame(el, { left: side, top, right: side, bottom: Math.max(BLEED, Math.ceil(reach.bottom - height + 2)) + height - r.height / zoom });
+    s.side = f.dx;
+    s.top = f.dy;
+    setFrame((b) => (b && b.inset === f.inset && b.width === f.width && b.height === f.height ? b : f));
+    const { width: wide, height: high } = f;
     // No finer than it is drawn: a long text on a dense screen would be a picture too large for some phones.
     const scale = Math.min(MAX_DPR, (devicePixelRatio || 1) * zoom, Math.sqrt(MAX_PIXELS / (wide * high)));
     paintHeadline(s.text, s.runs, wide, high, scale, s.side, s.top);
@@ -211,7 +238,9 @@ export function LightCurtainText({ children, as: Tag = "h2", start = "view", hol
         const reach = s.size * BAND;
         const full = s.span[1] - s.span[0] + 2 * reach;
         const most = Math.max(s.from - s.span[0], s.span[1] - s.from) + reach;
-        s.way = Math.min(1, s.way + ((dt * s.hurry) / o.duration) * clamp(full / most, 1, 1.7));
+        const way = Math.min(1, s.way + ((dt * s.hurry) / o.duration) * clamp(full / most, 1, 1.7));
+        // It waits at the first letter until there is room for the new words.
+        if (!s.opening || !reached(s, way)) s.way = way;
         s.turned = s.turn ? Math.min(1, s.turned + dt / 140) : 0;
         if (s.way === 1) {
           s.playing = s.turn = false;
@@ -222,7 +251,7 @@ export function LightCurtainText({ children, as: Tag = "h2", start = "view", hol
             s.queued = false;
             change.current();
           } else {
-            fit(false);
+            fit("done");
             paint(true);
             o.onSettled?.();
           }
@@ -293,7 +322,7 @@ export function LightCurtainText({ children, as: Tag = "h2", start = "view", hol
         // The light is on its way with other words: it hurries up, and comes back for these.
         s.queued = true;
         s.hurry = 2.6;
-        fit(true);
+        fit("hold");
         paint(false);
         return;
       }
@@ -301,10 +330,13 @@ export function LightCurtainText({ children, as: Tag = "h2", start = "view", hol
       s.turn = true;
       s.turned = 0;
       s.width = 0;
-      fit(true);
+      fit("pass");
       if (!paint(true)) return;
       send();
       shader.current?.render();
+    };
+    settle.current = () => {
+      if (paint(!sim.current.queued)) shader.current?.render();
     };
   }, [paint, send, fit]);
   // After every render and before it is painted, so that the new words never show in full first.
@@ -339,6 +371,8 @@ export function LightCurtainText({ children, as: Tag = "h2", start = "view", hol
         change.current();
         if (s.queued || s.turn) return;
       }
+      // Every frame of the room that opens would paint the same letters again.
+      if (s.opening && Math.abs(el.getBoundingClientRect().width / headlineScale(el) - s.width) <= 1) return;
       if (!paint(!s.queued)) return;
       if (first) setMask(s.text);
       first = false;
@@ -350,9 +384,7 @@ export function LightCurtainText({ children, as: Tag = "h2", start = "view", hol
       s.raf = 0;
       // Leaving half way counts as passed: coming back shows solid type.
       if (s.playing) props.current.onSettled?.();
-      s.room?.cancel();
-      s.room = null;
-      s.closing = false;
+      free();
       s.playing = s.turn = s.queued = false;
       s.way = s.turned = s.power = 0;
       s.hurry = 1;
@@ -363,7 +395,7 @@ export function LightCurtainText({ children, as: Tag = "h2", start = "view", hol
       setStatus("idle");
       setLit(false);
     };
-  }, [near, works, paint]);
+  }, [near, works, paint, free]);
 
   // Light that is held, moved or let go.
   useEffect(() => {
@@ -371,6 +403,7 @@ export function LightCurtainText({ children, as: Tag = "h2", start = "view", hol
     if (!ready) return;
     let frame = 0;
     if (reduced) {
+      free();
       s.playing = s.turn = s.queued = false;
       s.power = held === null ? 0 : 1;
       frame = requestAnimationFrame(() => {
@@ -383,7 +416,7 @@ export function LightCurtainText({ children, as: Tag = "h2", start = "view", hol
       frame = requestAnimationFrame(wake);
     } else if (s.power > 0 && !s.playing) frame = requestAnimationFrame(send);
     return () => cancelAnimationFrame(frame);
-  }, [held, ready, reduced, wake, send]);
+  }, [held, ready, reduced, wake, send, free]);
 
   // The first pass, once.
   useEffect(() => {
@@ -417,8 +450,9 @@ export function LightCurtainText({ children, as: Tag = "h2", start = "view", hol
 
   useEffect(() => {
     if (ready) paint(!sim.current.queued);
+    else free();
     shader.current?.render();
-  }, [ready, length, pitch, className, paint]);
+  }, [ready, length, pitch, className, paint, free]);
 
   // A headline inside a link or a button lights up when that gets the keyboard's focus.
   useEffect(() => {
@@ -434,16 +468,16 @@ export function LightCurtainText({ children, as: Tag = "h2", start = "view", hol
   const onFrame = (f: ShaderFrame) => {
     const s = sim.current;
     const edge = s.size * BAND;
-    const e = 0.45 * s.way + 0.55 * s.way * s.way * (3 - 2 * s.way);
     const held = Number.isNaN(s.at) ? 0 : s.at;
-    const fronts = s.playing ? [s.from + (Math.min(s.from, s.span[0] - edge) - s.from) * e, s.from + (Math.max(s.from, s.span[1] + edge) - s.from) * e] : [held, held];
+    const fronts = s.playing ? frontsOf(s, s.way) : [held, held];
     // Whole canvas px, so that every slat is equally wide.
     const px = Math.max(2, Math.round((pitch ?? clamp(s.size * 0.046, 2.5, 7)) * f.pixelRatio)) / f.pixelRatio;
     f.setUniforms({
       u_front: fronts.map((x) => x + s.side),
       u_band: edge,
       u_power: s.playing ? 1 : s.power,
-      u_turn: s.turn ? s.turned : 0,
+      // Never 0 on the way, or the first frame would show the new words in full.
+      u_turn: s.turn ? Math.max(0.001, s.turned) : 0,
       u_pointer: [s.pointer.x + s.side, s.pointer.y + s.top, s.pointer.k, clamp(s.size * 1.05, 40, 130)],
       u_size: s.size,
       u_middle: s.middle + s.top,
@@ -491,7 +525,7 @@ export function LightCurtainText({ children, as: Tag = "h2", start = "view", hol
   return (
     <div ref={root} data-su-curtain="" data-state={drawing ? "light" : "solid"} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave} onPointerCancel={close} onPointerDown={onPointerDown} onFocus={onFocus} className={cn("relative isolate", className)} style={style}>
       {uniforms ? (
-        <div aria-hidden="true" className={cn("pointer-events-none absolute -z-10 print:hidden", !drawing && "invisible")} style={{ top: -box.top, bottom: -BLEED, insetInline: -box.side }}>
+        <div aria-hidden="true" className={cn("pointer-events-none absolute -z-10 print:hidden", !drawing && "invisible")} style={frame ? { left: -frame.dx, top: -frame.dy, width: frame.width, height: frame.height } : undefined}>
           <ShaderCanvas ref={shader} fragment={CURTAIN_FRAGMENT} uniforms={uniforms} mipmaps={MIPMAPS} maxDpr={MAX_DPR} maxPixelCount={MAX_PIXELS} speed={0} onFrame={onFrame} onStatus={setStatus} className="size-full [&>div]:!transition-none" />
         </div>
       ) : null}
@@ -500,6 +534,20 @@ export function LightCurtainText({ children, as: Tag = "h2", start = "view", hol
       </Tag>
     </div>
   );
+}
+
+/** Where the two fronts of the light are after this much of their way. */
+function frontsOf(s: { from: number; span: [number, number]; size: number }, way: number): [number, number] {
+  const edge = s.size * BAND;
+  const e = 0.45 * way + 0.55 * way * way * (3 - 2 * way);
+  return [s.from + (Math.min(s.from, s.span[0] - edge) - s.from) * e, s.from + (Math.max(s.from, s.span[1] + edge) - s.from) * e];
+}
+
+/** Would the first new letter show by then? No two slats turn at quite the same moment. */
+function reached(s: { from: number; span: [number, number]; size: number }, way: number): boolean {
+  const [a, b] = frontsOf(s, way);
+  const early = s.size * BAND * 0.2;
+  return b > s.span[0] - early && a < s.span[1] + early;
 }
 
 /** Where a share of the way across the headline is, in the host's CSS px, from the side reading starts on. */
