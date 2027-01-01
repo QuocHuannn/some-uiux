@@ -1,0 +1,40 @@
+.site-full {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.site-full > li {
+  display: grid;
+  min-width: 0;
+  grid-area: var(--at2);
+}
+.site-full > li > .site-tile {
+  grid-area: auto;
+}
+@media (min-width: 720px) {
+  .site-full {
+    gap: 8px;
+  }
+}
+@media (min-width: 1020px) {
+  .site-full {
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  }
+  .site-full > li {
+    grid-area: var(--at4);
+  }
+  /* The large one is as tall as what stands beside it. */
+  .site-full > li[data-big] .site-pic {
+    flex: 1 0 auto;
+  }
+  .site-full > li[data-big] :is(.site-cap, .kit-piece) {
+    --cap: 1.625rem;
+    --sub: block;
+    flex: none;
+  }
+}
+@media (max-width: 1019.98px) {
+  .site-full > li:only-child {
+    grid-column: 1 / -1;
+  }
+}

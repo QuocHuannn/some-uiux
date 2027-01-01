@@ -43,6 +43,7 @@ next-env.d.ts
 
 # generated
 /public/r
+/public/thumbs
 /content/index.generated.ts
 /content/loaders.generated.ts
 /content/examples.generated.tsx

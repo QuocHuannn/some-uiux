@@ -1,6 +1,8 @@
 import { EXAMPLES, PAGES } from "@/content/index.generated";
 import { loadMeta } from "@/content/loaders.generated";
+import type { Ground } from "@/components/site/thing";
 import { visiblePages } from "@/lib/docs";
+import { groundOf } from "@/lib/grounds";
 import { installCommand } from "@/lib/handoff";
 import type { FlowDomain, FlowSpec, FlowState, FlowStep } from "./spec";
 
@@ -29,8 +31,8 @@ export interface FlowEntry {
   /** Callbacks across every step, deduplicated. */
   callbacks: number;
   install: string;
-  /** 1-based place among the flows, in sheet order. */
-  index: number;
+  /** The colour it stands on, measured from its first screen. */
+  ground: Ground;
 }
 
 const blockOf = (name: string): FlowBlock => {
@@ -43,7 +45,7 @@ const blockOf = (name: string): FlowBlock => {
 let cache: Promise<FlowEntry[]> | undefined;
 
 /**
- * The flows in sheet order: every page in the Flows section whose meta exports a `flow` spec and has one example per
+ * The flows in the order of their specs: every page in the Flows section whose meta exports a `flow` spec and has one example per
  * step.
  */
 export function listFlows(): Promise<FlowEntry[]> {
@@ -60,7 +62,7 @@ export function listFlows(): Promise<FlowEntry[]> {
     return found
       .filter((f): f is NonNullable<typeof f> => f !== null)
       .sort((a, b) => a.spec.order - b.spec.order)
-      .map(({ page, spec }, i) => ({
+      .map(({ page, spec }) => ({
         slug: page.slug.replace(/^flow-/, ""),
         item: page.slug,
         title: page.title.replace(/ flow$/, ""),
@@ -72,10 +74,8 @@ export function listFlows(): Promise<FlowEntry[]> {
         steps: spec.steps,
         callbacks: new Set(spec.steps.flatMap((s) => s.callbacks.map((c) => c.replace(/\(.*$/, "")))).size,
         install: installCommand(page.slug),
-        index: i + 1,
+        ground: groundOf(page.slug),
       }));
   })();
   return cache;
 }
-
-export const pad2 = (n: number) => String(n).padStart(2, "0");

@@ -1,4 +1,4 @@
-import { ProseTable, Swatch } from "@/components/docs/prose-blocks";
+import { ProseTable, Swatch, Things } from "@/components/docs/prose-blocks";
 
 ## How the tokens are layered
 
@@ -85,8 +85,8 @@ The one highlight colour. Components read `--su-accent` and fall back to `--prim
 <tbody>
 <tr><td><Swatch light="oklch(0.205 0 0)" dark="oklch(0.922 0 0)" /></td><td>`--primary`</td><td>`bg-primary`</td><td>oklch(0.205 0 0)</td><td>oklch(0.922 0 0)</td></tr>
 <tr><td><Swatch light="oklch(0.985 0 0)" dark="oklch(0.205 0 0)" /></td><td>`--primary-foreground`</td><td>`text-primary-foreground`</td><td>oklch(0.985 0 0)</td><td>oklch(0.205 0 0)</td></tr>
-<tr><td><Swatch light="var(--primary)" dark="var(--primary)" /></td><td>`--su-accent`</td><td>`bg-[color:var(--su-accent,var(--primary))]`</td><td>var(--primary)</td><td>var(--primary)</td></tr>
-<tr><td><Swatch light="var(--primary-foreground)" dark="var(--primary-foreground)" /></td><td>`--su-accent-foreground`</td><td>`text-[color:var(--su-accent-foreground,var(--primary-foreground))]`</td><td>var(--primary-foreground)</td><td>var(--primary-foreground)</td></tr>
+<tr><td><Swatch light="oklch(0.205 0 0)" dark="oklch(0.922 0 0)" /></td><td>`--su-accent`</td><td>`bg-[color:var(--su-accent,var(--primary))]`</td><td>var(--primary)</td><td>var(--primary)</td></tr>
+<tr><td><Swatch light="oklch(0.985 0 0)" dark="oklch(0.205 0 0)" /></td><td>`--su-accent-foreground`</td><td>`text-[color:var(--su-accent-foreground,var(--primary-foreground))]`</td><td>var(--primary-foreground)</td><td>var(--primary-foreground)</td></tr>
 </tbody>
 </ProseTable>
 
@@ -124,6 +124,8 @@ Series colours in order. Unset, the chart uses the defaults shown; set `--chart-
 <tr><td><Swatch light="oklch(0.62 0.19 20)" dark="oklch(0.62 0.19 20)" /></td><td>`--chart-5`</td><td>`bg-chart-5`</td><td>oklch(0.62 0.19 20)</td><td>oklch(0.62 0.19 20)</td></tr>
 </tbody>
 </ProseTable>
+
+<Things slugs={["chart", "heatmap-card", "goal-rings"]} />
 
 ## Related
 

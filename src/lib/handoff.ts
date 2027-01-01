@@ -61,3 +61,37 @@ export async function copyPending(text: Promise<string>, write: (text: string) =
   }
   await write(await text);
 }
+
+/** What several picked items need to be handed over together. */
+export interface PickedItem {
+  slug: string;
+  title: string;
+  /** The registry item its page installs. */
+  install: string;
+  /** "component", "block", "template" or "flow". */
+  kind: string;
+}
+
+/** One shadcn command for several items. */
+export const installAllCommand = (names: string[]) => `npx shadcn@latest add ${names.map((n) => `${SITE_URL}/r/${n}.json`).join(" ")}`;
+
+/** One prompt for several items: install them together, then read how each is used. */
+export function picksPrompt(items: PickedItem[]): string {
+  const names = items.map((i) => i.title);
+  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+  return `Add ${list} from some-uiux (a React, Tailwind and shadcn/ui kit) to this project.
+
+1. Install ${items.length > 1 ? "them" : "it"} with the shadcn CLI from the project root. It needs shadcn/ui set up (a components.json); set that up first if it is missing:
+
+\`\`\`bash
+${installAllCommand(items.map((i) => i.install))}
+\`\`\`
+
+2. Read how each one is used, with an example, its props and its accessibility notes:
+
+${items.map((i) => `- ${i.title} (${i.kind}): ${SITE_URL}${markdownPath(i.slug)}`).join("\n")}
+
+3. Use ${items.length > 1 ? "them" : "it"} in my pages and replace the demo data with mine. Ask me when it is not clear where something goes.
+
+Keep the installed source as it is unless I ask; style it through my shadcn/ui theme tokens.`;
+}

@@ -1,5 +1,5 @@
 import { AdapterFlow } from "@/components/docs/adapter-flow";
-import { Step, Steps } from "@/components/docs/prose-blocks";
+import { Step, Steps, Things } from "@/components/docs/prose-blocks";
 
 <AdapterFlow />
 
@@ -114,5 +114,11 @@ export async function POST(req: Request) {
 
 </Step>
 </Steps>
+
+## What draws it
+
+These read the same run, live:
+
+<Things slugs={["agent-graph", "agent-monitor", "approval-prompt"]} />
 
 Each guide uses `eventStream` and `waitForDecision` from here.

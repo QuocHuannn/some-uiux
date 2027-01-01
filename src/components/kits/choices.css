@@ -1,0 +1,35 @@
+.site-choices {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+.site-choices button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--site-r);
+  font-weight: 540;
+  color: var(--site-soft);
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.site-choices button:hover {
+  background: var(--site-wash);
+  color: var(--site-ink);
+}
+.site-choices button[aria-pressed="true"] {
+  background: var(--site-ink);
+  color: var(--site-ground);
+}
+.site-choices button:disabled {
+  opacity: 0.45;
+}
+.site-choices button > span {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}

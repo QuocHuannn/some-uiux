@@ -1,0 +1,365 @@
+/* /templates and /templates/<kind>: whole sites in full rows beside the kinds of site. Tokens and tiles: site/site.css. */
+.tpl-page {
+  padding: 20px var(--site-gutter) 0;
+}
+.tpl-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding-bottom: 20px;
+}
+.tpl-top h1 {
+  /* Room for the letters that hang below the line. */
+  padding-bottom: 0.06em;
+}
+.tpl-find {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 4px 0 16px;
+  border-radius: var(--site-r);
+  background: var(--site-wash);
+  transition: background-color 0.15s;
+}
+.tpl-find:focus-within {
+  outline: 2.5px solid var(--site-ink);
+  outline-offset: 2px;
+}
+.tpl-find input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: none;
+  outline: none !important;
+  font-size: 1.1875rem;
+  font-weight: 560;
+}
+.tpl-find input::placeholder {
+  color: var(--site-soft);
+  opacity: 1;
+}
+.tpl-find input::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* The kinds of site: a row that scrolls sideways under the header, a list beside the sites from 1020px. */
+.tpl-kinds {
+  position: sticky;
+  top: var(--site-head);
+  z-index: 20;
+  margin: 0 calc(-1 * var(--site-gutter));
+  background: var(--site-paper);
+}
+.tpl-kinds > div {
+  display: contents;
+}
+.tpl-row {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  padding: 6px calc(var(--site-gutter) - 2px);
+  scrollbar-width: none;
+}
+.tpl-row ul {
+  display: contents;
+}
+.tpl-row h2 {
+  display: none;
+}
+.tpl-kind {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--site-r);
+  font-weight: 540;
+  color: var(--site-soft);
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.tpl-kind:hover {
+  background: var(--site-wash);
+  color: var(--site-ink);
+}
+.tpl-kind > span {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.tpl-kind[aria-current] {
+  background: var(--site-ink);
+  color: var(--site-paper);
+}
+.tpl-body {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(48px, 6vw, 96px);
+  min-width: 0;
+  padding-top: 12px;
+}
+.tpl-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 2px 24px;
+  padding-bottom: 14px;
+}
+.tpl-head > :is(h2, p) {
+  grid-column: 1;
+}
+.tpl-head > p {
+  max-width: 88ch;
+  color: var(--site-soft);
+  text-wrap: pretty;
+}
+.tpl-head > a {
+  grid-area: 1 / 2 / 3 / 3;
+}
+.tpl-rest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  padding-top: 8px;
+}
+.tpl-rest a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border-radius: 4px;
+  font-weight: 540;
+  color: var(--site-soft);
+}
+.tpl-rest a:hover {
+  color: var(--site-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 719.98px) {
+  .tpl-rest {
+    display: none;
+  }
+}
+
+/* The rows. */
+.tpl-wall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.tpl-tile.site-tile {
+  grid-area: auto;
+}
+.tpl-tile[data-full] {
+  grid-column: 1 / -1;
+}
+/* A site stands on its ground with an edge of it all around, or a white one would run into the page. */
+.tpl-tile .site-pic {
+  margin: 6px 6px 0;
+  border-radius: 6px;
+  background: var(--site-wash);
+}
+.tpl-tile .site-pic img {
+  object-position: top;
+}
+.tpl-tile .site-cap :is(h2, h3) {
+  overflow: hidden;
+  font-size: var(--cap, 0.90625rem);
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.site-tile > a.tpl-live {
+  position: absolute;
+  right: 44px;
+  bottom: 0;
+  display: var(--live, none);
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: var(--site-r);
+  font-weight: 580;
+}
+.tpl-live:hover {
+  background: var(--site-wash);
+}
+.tpl-live .site-ic {
+  width: 16px;
+  height: 16px;
+}
+.tpl-tile .site-cap [data-more] {
+  display: none;
+}
+@media (max-width: 719.98px) {
+  .tpl-wall[data-single] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tpl-wall[data-single] > .tpl-tile,
+  .tpl-tile[data-full] {
+    grid-column: auto / -1;
+    --cap: 1.375rem;
+    --sub: block;
+    --live: inline-flex;
+  }
+  .tpl-wall[data-single] > .tpl-tile .site-cap,
+  .tpl-tile[data-full] .site-cap {
+    padding: 6px 118px 12px 14px;
+  }
+  .tpl-wall:not([data-single]) > .tpl-tile[data-full] {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 720px) {
+  .tpl-page {
+    padding-top: 24px;
+  }
+  .tpl-tile .site-pic {
+    margin: 8px 8px 0;
+  }
+  .tpl-wall {
+    gap: 8px;
+  }
+  .tpl-tile {
+    --cap: 1.0625rem;
+    --sub: block;
+    --live: inline-flex;
+  }
+  .tpl-tile .site-cap {
+    padding: 8px 122px 12px 16px;
+  }
+}
+@media (min-width: 720px) and (max-width: 1019.98px) {
+  .tpl-tile[data-full] {
+    --cap: 1.625rem;
+  }
+}
+@media (min-width: 1020px) {
+  .tpl-top {
+    grid-template-columns: minmax(0, 1fr) 372px;
+    align-items: end;
+    column-gap: 40px;
+    padding-bottom: 28px;
+  }
+  .tpl-top .tpl-find {
+    margin-top: 12px;
+  }
+  .tpl-grid {
+    display: grid;
+    grid-template-columns: 216px minmax(0, 1fr);
+    column-gap: 20px;
+  }
+  .tpl-kinds {
+    top: calc(var(--site-head) + 8px);
+    background: none;
+    align-self: start;
+    max-height: calc(100dvh - var(--site-head) - 16px);
+    margin: 0 0 0 -12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .tpl-row {
+    display: block;
+    overflow: visible;
+    /* Room for a focus ring, which the scrolling list would cut. */
+    padding: 4px;
+  }
+  .tpl-row ul {
+    display: block;
+  }
+  .tpl-row h2 {
+    display: block;
+    padding: 18px 10px 4px;
+    font-weight: 640;
+  }
+  .tpl-kind {
+    justify-content: space-between;
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 7px;
+  }
+  .tpl-body {
+    padding-top: 0;
+  }
+  .tpl-wall {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .tpl-tile.site-tile {
+    grid-area: var(--tpl-at);
+  }
+  .tpl-tile[data-size="f"] {
+    --cap: 1.875rem;
+  }
+  .tpl-tile[data-size="h"] {
+    --cap: 1.375rem;
+  }
+  .tpl-tile[data-size="f"] .site-cap {
+    padding: 12px 130px 18px 22px;
+  }
+  /* The two beside a large one are as tall as it: their pictures take what the words leave. */
+  .tpl-tile[data-beside] .site-pic {
+    flex: 1 1 0;
+    aspect-ratio: auto;
+    min-height: 0;
+  }
+  .tpl-tile[data-beside] .site-cap {
+    flex: none;
+  }
+  /* A kind with one template: its picture, and more words beside it. */
+  .tpl-tile[data-size="w"] {
+    --cap: 2.5rem;
+  }
+  .tpl-tile[data-size="w"] > a {
+    flex-direction: row;
+  }
+  .tpl-tile[data-size="w"] .site-pic {
+    flex: none;
+    width: 66.6%;
+    margin-bottom: 8px;
+  }
+  .tpl-tile[data-size="w"] .site-cap {
+    gap: 8px;
+    justify-content: flex-start;
+    min-width: 0;
+    padding: 24px 24px 60px;
+  }
+  .tpl-tile[data-size="w"] .site-cap > span {
+    white-space: normal;
+  }
+  .tpl-tile[data-size="w"] .site-cap [data-more] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 7;
+  }
+}
+@media (min-width: 1020px) and (pointer: coarse) {
+  .tpl-kind {
+    min-height: 44px;
+  }
+}
+@media (min-width: 1700px) {
+  .tpl-top {
+    grid-template-columns: minmax(0, 1fr) 420px;
+  }
+  .tpl-grid {
+    grid-template-columns: 228px minmax(0, 1fr);
+    column-gap: 40px;
+  }
+}
+/* No room in a tile for a pick that only shows itself to a pointer: here it is always there, quietly. */
+@media (hover: hover) {
+  .tpl-tile.site-tile > .site-pick[aria-pressed="false"] {
+    opacity: 0.55;
+  }
+  .tpl-tile.site-tile:is(:hover, :focus-within) > .site-pick {
+    opacity: 1;
+  }
+}

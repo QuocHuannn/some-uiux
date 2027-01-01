@@ -1,20 +1,30 @@
 "use client";
 
-import Link from "next/link";
+import { NextLink } from "@/components/docs/next-link";
 import { usePathname } from "next/navigation";
-import { useContext, useEffect, useId, useMemo, useState } from "react";
-import { PicFallback, Thumb } from "@/components/landing/wall/thumb";
-import { REPO_URL, SITE_NAME } from "@/lib/site";
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
+import type { ProwlingLettersHandle } from "@/components/ui/some-uiux/prowling-letters/prowling-letters";
+import { SITE_NAME } from "@/lib/site";
 import { useHydrated } from "./client-hooks";
+import { HeadGround } from "./head-ground";
+import { Icon } from "./icons";
+import { retryable, useLazyPart } from "./lazy-part";
 import { closeMatches, type SearchEntry, type SearchIndex } from "./search-index";
-import { SiteFooterView } from "./site-footer-client";
-import type { NavCount, SiteCounts } from "./site-data";
-import { siteFooterColumns } from "./site-links";
-import { SiteSearch, SiteTopBar } from "./site-top-bar";
-import { SearchOpener, useSearchIndex } from "./search-state";
+import { SiteFooter } from "./site-footer";
+import { ALL_TEMPLATES_HREF } from "./site-links";
+import type { SiteNav } from "./site-nav";
+import { SiteShell, useSite } from "./site-shell";
+import { useSearchIndex } from "./search-state";
+import { groundVars, type Ground } from "./thing";
+import { ThingPic } from "./thing-pic";
+import "@/components/docs/docs.css";
 
-/** Shown when nothing is a close match: the first page to read, and two of the kit's centrepieces. */
-const START_HERE = ["introduction", "chat-composer", "agent-plan"];
+/** Shown when nothing is a close match: the first page to read, and two things to play with. */
+const START_HERE = ["installation", "gift-unwrap", "chat-composer"];
+
+/** Prowling Letters' own ground (content/grounds.json), written here: this page carries no server data. */
+const GROUND: Ground = { l: [82, 0.35, "c"], d: [79, 0.36, "c"] };
+const loadHeron = retryable(() => import("@/components/ui/some-uiux/prowling-letters/prowling-letters").then((m) => m.ProwlingLetters));
 
 /** The words of a missing path's last part, for the search box: "/docs/chat-composr" → "chat composr". */
 function pathWords(path: string): string {
@@ -27,50 +37,63 @@ function pathWords(path: string): string {
   return (text.split("/").filter(Boolean).pop() ?? "").replace(/[-_.+]+/g, " ").trim();
 }
 
-const button =
-  "inline-flex h-10 items-center gap-2 rounded-[10px] px-3.5 text-[13.5px] font-medium whitespace-nowrap transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:h-11";
-
-const cardLink =
-  "group flex h-full flex-row items-center overflow-hidden rounded-xl border bg-card sm:flex-col sm:items-stretch shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[box-shadow,translate] duration-(--su-dur) ease-(--su-ease-out) hover:-translate-y-0.5 hover:shadow-[0_10px_30px_-14px_rgb(0_0_0/0.3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0";
-
-/** A page as a picture card; with no entry, an empty card of the same size (while the index loads). */
-function PageCard({ entry }: { entry?: SearchEntry }) {
-  const picture = (
-    <div className="aspect-[16/10] w-28 shrink-0 border-r sm:w-auto sm:border-r-0 sm:border-b">
-      {entry?.picture ? (
-        <Thumb slug={entry.picture} n={0} small fallback={<PicFallback category={entry.category || entry.title} />} className="size-full" />
-      ) : (
-        <div aria-hidden="true" className="size-full bg-muted/40">
-          {entry && <PicFallback category={entry.category || entry.title} shape="page" />}
-        </div>
-      )}
+/** "404" with the kit's heron behind it, looking for the page. The letters stand there from the HTML on, in place and size. */
+function Heron() {
+  const { View } = useLazyPart(loadHeron, useHydrated());
+  const bird = useRef<ProwlingLettersHandle>(null);
+  const [tries, setTries] = useState(0);
+  return (
+    <div className="site-lost-heron">
+      <div className="site-demo">
+        {View ? (
+          <View ref={bird} as="p" side="center" callLabel={null} onStrike={() => setTries((n) => n + 1)} className="site-lost-404">
+            404
+          </View>
+        ) : (
+          // The room the item keeps for its bird, so that its coming moves nothing.
+          <div className="site-lost-404 pt-[1.1em] pb-[0.17em]">
+            <p>404</p>
+          </div>
+        )}
+      </div>
+      <button type="button" className="site-btn" onClick={() => bird.current?.call()} disabled={!View}>
+        Look again
+      </button>
+      {/* Its line is kept from the first paint on. */}
+      <p role="status" className="min-h-6 text-(--site-soft)">
+        {tries ? `Looked ${tries === 1 ? "once" : `${tries} times`}. It isn’t behind the letters.` : null}
+      </p>
     </div>
   );
+}
+
+/** A page as a tile; with no entry, an empty one of the same size (while the index loads). */
+function PageTile({ entry }: { entry?: SearchEntry }) {
   if (!entry)
     return (
-      <div aria-hidden="true" className="flex h-full flex-row items-center overflow-hidden rounded-xl border bg-card sm:flex-col sm:items-stretch">
-        {picture}
-        <span className="flex flex-col gap-1.5 p-3">
-          <span className="h-[18px] w-24 rounded bg-muted" />
-          <span className="h-4 w-32 rounded bg-muted/60" />
-        </span>
+      <div aria-hidden="true" className="site-tile site-g" data-big="2 4 w">
+        <span className="site-pic" />
+        <span className="site-cap" />
       </div>
     );
+  const where = entry.group ? `${entry.section} category` : [entry.section, entry.category].filter(Boolean).join(" / ") || "Docs";
   return (
-    <Link href={entry.href ?? `/docs/${entry.slug}`} className={cardLink}>
-      {picture}
-      <span className="flex flex-col gap-0.5 p-3">
-        <span className="text-[13.5px] font-medium text-foreground">{entry.title}</span>
-        <span className="text-[12px] text-muted-foreground">{entry.group ? `${entry.section} category` : [entry.section, entry.category].filter(Boolean).join(" / ") || "Docs"}</span>
+    <NextLink href={entry.href ?? `/docs/${entry.slug}`} className="site-tile site-g" data-big="2 4 w" style={groundVars(entry.ground)}>
+      <span className="site-pic">
+        {entry.picture && entry.ground ? <ThingPic thing={{ slug: entry.picture, n: 0, ground: entry.ground }} sizes="(min-width: 720px) 32vw, 96vw" /> : <span className="site-lost-text">{entry.description}</span>}
       </span>
-    </Link>
+      <span className="site-cap">
+        <b>{entry.title}</b>
+        <span>{where}</span>
+      </span>
+    </NextLink>
   );
 }
 
 /**
- * The body of a 404: what was asked for, the pages it most likely meant ("Did you mean", only for a name or use that
- * matches, or a name with a typo) or else good places to start, a search box holding the words of the address, and the
- * main ways in. It works inside the docs shell and on its own (the root 404).
+ * The body of a 404: our heron looking for the page, what was asked for, the pages it most likely meant ("Did you mean", only
+ * for a name or use that matches, or a name with a typo) or else good places to start, a search box holding the words of
+ * the address, and the main ways in. It works in the docs and on its own (the root 404).
  *
  * The address is read only once hydrated: a static host serves the same 404 file for every missing path, and its HTML
  * was rendered for none of them.
@@ -79,8 +102,8 @@ export function NotFoundBody() {
   const pathname = usePathname();
   const hydrated = useHydrated();
   const path = hydrated ? pathname : "";
-  const openSearch = useContext(SearchOpener);
-  const { index } = useSearchIndex(true);
+  const { openSearch } = useSite();
+  const { index, failed } = useSearchIndex(true);
   const matches = useMemo(() => (index && path ? closeMatches(index.entries, path) : []), [index, path]);
   const start = useMemo(() => (index ? START_HERE.map((slug) => index.entries.find((e) => e.slug === slug)).filter((e): e is SearchEntry => Boolean(e)) : []), [index]);
   const ready = Boolean(index && path);
@@ -94,164 +117,107 @@ export function NotFoundBody() {
   }, []);
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-10 px-5 py-16 sm:px-8 sm:py-24">
-      <div className="flex flex-col gap-4">
-        <p className="text-[13px] font-medium text-muted-foreground tabular-nums">404</p>
-        <h1 className="text-[clamp(1.75rem,4vw,2.5rem)] leading-tight font-semibold tracking-[-0.02em] text-balance">This page isn’t here</h1>
-        <p className="max-w-xl text-[15px] leading-relaxed text-pretty text-muted-foreground">Nothing lives at this address. It may have moved, or the link has a typo.</p>
-        {/* One line, its height kept from the first paint, so the address arriving after hydration moves nothing. */}
-        <p className="flex h-8 max-w-full items-center">
-          <code title={path || undefined} className="max-w-full truncate rounded-md bg-muted px-2 py-1 font-mono text-[13px] text-foreground">
-            {path || "\u00a0"}
-          </code>
-        </p>
-        <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
-          {openSearch && (
-            <form
-              role="search"
-              aria-label="Search the docs"
-              onSubmit={(e) => {
-                e.preventDefault();
-                openSearch(String(new FormData(e.currentTarget).get("q") ?? "").trim());
-              }}
-              className="flex min-w-0 flex-1 items-center gap-2 sm:max-w-md"
-            >
-              <label htmlFor={fieldId} className="sr-only">
-                Search the docs
-              </label>
-              <span className="relative min-w-0 flex-1">
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground">
-                  <circle cx="7" cy="7" r="4.5" />
-                  <path d="M10.5 10.5 13.5 13.5" />
-                </svg>
-                <input
-                  // Remounted once hydrated, to hold the address's words (the server HTML knows no address).
-                  key={hydrated ? "path" : "server"}
-                  id={fieldId}
-                  name="q"
-                  type="search"
-                  defaultValue={words}
-                  placeholder="Search the docs"
-                  autoComplete="off"
-                  className="h-10 w-full min-w-0 rounded-[10px] bg-card pr-3 pl-9 text-[14px] text-foreground shadow-[0_0_0_1px_var(--border)] outline-none placeholder:text-muted-foreground focus-visible:shadow-[0_0_0_2px_var(--ring)] pointer-coarse:h-11"
-                />
-              </span>
-              <button type="submit" className={`${button} bg-primary text-primary-foreground hover:bg-primary/90`}>
-                Search
-              </button>
-            </form>
-          )}
-          <Link href="/docs/gallery" className={`${button} bg-card text-foreground shadow-[0_0_0_1px_var(--border)] hover:bg-muted`}>
-            Browse the Gallery
-          </Link>
+    <>
+      <section aria-labelledby="nf-title" className="site-lost site-g site-live" style={groundVars(GROUND)}>
+        <HeadGround ground={GROUND} live />
+        <Heron />
+        <div>
+          <h1 id="nf-title" className="site-h2">
+            This page isn’t here
+          </h1>
+          <p className="site-page-lead mt-3 text-(--site-soft)">Nothing lives at this address. It may have moved, or the link has a typo.</p>
+          {/* One line, its height kept from the first paint, so the address arriving after hydration moves nothing. */}
+          <p className="mt-4 flex h-8 max-w-full items-center">
+            <code title={path || undefined} className="site-code-word max-w-full truncate">
+              {path || "\u00a0"}
+            </code>
+          </p>
+          <form
+            role="search"
+            aria-label="Search the site"
+            onSubmit={(e) => {
+              e.preventDefault();
+              openSearch(String(new FormData(e.currentTarget).get("q") ?? "").trim());
+            }}
+            className="site-lost-find"
+          >
+            <label htmlFor={fieldId} className="sr-only">
+              Search the site
+            </label>
+            <Icon name="search" />
+            {/* Remounted once hydrated, to hold the address's words (the server HTML knows no address). */}
+            <input key={hydrated ? "path" : "server"} id={fieldId} name="q" type="search" defaultValue={words} placeholder="Search the site" autoComplete="off" />
+            <button type="submit" className="site-btn" data-fill="">
+              Search
+            </button>
+          </form>
         </div>
-      </div>
-
-      {/* Three cards of the same size from the first paint (empty while the index loads), so nothing below jumps. */}
-      <section aria-labelledby="nf-guess" aria-live="polite" aria-busy={!ready}>
-        <h2 id="nf-guess" className="mb-3 text-[13px] font-medium text-muted-foreground">
-          {!ready ? "Looking for close matches…" : matches.length ? "Did you mean" : "No close match. Good places to start"}
-        </h2>
-        <ul className="grid gap-3 sm:grid-cols-3">
-          {(ready ? shown : [undefined, undefined, undefined]).map((m, i) => (
-            <li key={m?.slug ?? i}>
-              <PageCard entry={m} />
-            </li>
-          ))}
-        </ul>
       </section>
 
-      <nav aria-label="Ways in" className="flex flex-col gap-3 border-t pt-6">
-        <p className="text-[13px] font-medium text-muted-foreground">Or start from</p>
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {/* Three tiles of the same size from the first paint (empty while the index loads), so nothing below jumps. */}
+      <section aria-labelledby="nf-guess" aria-live="polite" aria-busy={!ready && !failed} className="px-(--site-gutter) pt-10">
+        <h2 id="nf-guess" className="site-h3 mb-4">
+          {failed ? "Good places to start" : !ready ? "Looking for close matches" : matches.length ? "Did you mean" : "Good places to start"}
+        </h2>
+        {!failed && (
+          <ul className="site-lost-near" data-n={ready ? shown.length : 3} style={{ "--n": ready ? shown.length : 3 } as CSSProperties}>
+            {(ready ? shown : [undefined, undefined, undefined]).map((m, i) => (
+              <li key={m?.slug ?? i}>
+                <PageTile entry={m} />
+              </li>
+            ))}
+          </ul>
+        )}
+        <nav aria-label="Ways in" className="flex flex-wrap gap-2 pt-4">
           {[
+            { label: "The library", href: "/docs/gallery" },
             { label: "Components", href: "/docs/group/components" },
             { label: "Blocks", href: "/docs/group/blocks" },
+            { label: "Templates", href: ALL_TEMPLATES_HREF },
             { label: "What’s new", href: "/docs/whats-new" },
             { label: "Home", href: "/" },
           ].map((l) => (
-            <li key={l.href}>
-              <Link
-                href={l.href}
-                className="flex h-10 items-center justify-between rounded-[10px] border bg-card px-3 text-[13.5px] text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:h-11"
-              >
-                {l.label}
-                <span aria-hidden="true" className="text-muted-foreground">
-                  →
-                </span>
-              </Link>
-            </li>
+            <NextLink key={l.href} href={l.href} className="site-btn">
+              {l.label}
+            </NextLink>
           ))}
-        </ul>
-      </nav>
-    </div>
+        </nav>
+      </section>
+    </>
   );
 }
 
-/** The kinds of template, the groups' counts and the newest release's from the search index (the root 404 has no server data of its own). */
-function navOf(index: SearchIndex): { templates: NavCount[]; counts: SiteCounts } {
-  const pages = new Map(index.entries.filter((e) => !e.group).map((e) => [e.slug, e]));
-  const sum = (section: string) => index.entries.filter((e) => e.group && e.section === section).reduce((n, e) => n + (e.count ?? 0), 0);
+/** The library's parts and categories from the search index: the root 404 has no server data of its own. */
+function navOf(index: SearchIndex): SiteNav {
+  const pages = index.entries.filter((e) => !e.group);
+  const href: Record<string, string> = { Components: "/docs/group/components", Blocks: "/docs/group/blocks", Templates: ALL_TEMPLATES_HREF, Flows: "/flows" };
   return {
-    templates: index.entries
-      .filter((e) => e.group && e.section === "Templates")
-      .map((e) => ({
-        label: e.title,
-        href: e.href ?? `/docs/${e.slug}`,
-        count: e.count ?? 0,
-        side: e.side,
-        pages: (e.pictures ?? (e.picture ? [e.picture] : [])).map((slug) => ({ slug, title: pages.get(slug)?.title ?? slug, picture: true })),
-      })),
-    counts: { components: sum("Components"), blocks: sum("Blocks"), templates: sum("Templates"), new: [...pages.values()].filter((p) => p.isNew).length },
+    parts: Object.keys(href).map((label) => ({
+      label,
+      href: href[label],
+      count: pages.filter((e) => e.section === label).length,
+      categories: index.entries.filter((e) => e.group && e.section === label).map((e) => ({ label: e.title, href: e.href ?? `/docs/${e.slug}`, count: e.count ?? 0 })),
+    })),
+    docs: pages.filter((e) => e.section === "Docs").map((e) => ({ label: e.title, href: `/docs/${e.slug}` })),
+    total: pages.filter((e) => e.section !== "Docs").length,
+    templates: [],
   };
 }
 
 /**
- * The root 404 (also what a static host serves for any missing path, docs included): the site header, the 404 body and
- * the footer. It renders no data on the server, since Next sends the root not-found with every page: the header's
- * Templates menu and the footer's counts fill in from the search index once it loads.
+ * The root 404 (also what a static host serves for any missing path, docs included): the site's frame around the 404 body.
+ * It renders no data on the server, since Next sends the root not-found with every page: the menus fill in from the search
+ * index once it loads.
  */
 export function NotFoundPage() {
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
   const { index } = useSearchIndex(true);
-  const nav = useMemo(() => (index ? navOf(index) : null), [index]);
-  const columns = useMemo(() => siteFooterColumns(nav?.counts), [nav]);
+  const nav = useMemo(() => (index ? navOf(index) : undefined), [index]);
   return (
-    <SearchOpener.Provider
-      value={(q) => {
-        setQuery(q ?? "");
-        setOpen(true);
-      }}
-    >
-      <a
-        href="#main"
-        className="sr-only rounded-lg bg-background px-3 py-2 text-[14px] font-medium shadow-[0_0_0_2px_var(--ring)] focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
-      >
-        Skip to content
-      </a>
-      <SiteTopBar
-        currentHref=""
-        templates={nav?.templates ?? null}
-        counts={nav?.counts}
-        onSearch={() => setOpen(true)}
-        repoUrl={REPO_URL}
-        cta={{ label: "Get started", href: "/docs/installation" }}
-        solid
-      />
-      <main id="main" tabIndex={-1} className="outline-none">
+    <SiteShell nav={nav}>
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <NotFoundBody />
       </main>
-      <SiteFooterView columns={columns} copyright={`© 2026 ${SITE_NAME}`} />
-      <SiteSearch
-        open={open}
-        onOpenChange={(o) => {
-          setOpen(o);
-          // The next ⌘K opens empty.
-          if (!o) setQuery("");
-        }}
-        initialQuery={query}
-      />
-    </SearchOpener.Provider>
+      <SiteFooter />
+    </SiteShell>
   );
 }

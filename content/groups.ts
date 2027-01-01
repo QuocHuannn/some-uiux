@@ -2,6 +2,7 @@
 export interface GroupMeta {
   slug: string;
   title: string;
+  /** One plain sentence on what is in it: under its name in the library, and for search engines. */
   description: string;
   /** Page slugs in display order. */
   items: string[];
@@ -10,8 +11,8 @@ export interface GroupMeta {
 export const GROUPS: GroupMeta[] = [
   {
     slug: "account-settings",
-    title: "Account & Settings",
-    description: "Signing in and everything about the account: auth, settings pages (profile, billing, API keys, team, notifications, security, license), notifications and first-run setup.",
+    title: "Account & settings",
+    description: "From the first sign-in to the settings: login, passkeys, teams, roles, API keys and notifications.",
     items: [
       "auth-card",
       "settings-layout",
@@ -53,7 +54,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "actions",
     title: "Actions",
-    description: "Components for actions.",
+    description: "Buttons, toggles and menus, from a plain button to ones you have to hold, arm or swipe.",
     items: [
       "button",
       "social-button",
@@ -98,7 +99,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "admin-apps",
     title: "Admin apps",
-    description: "The back office of a SaaS app: members and roles, billing and invoices, files and an online store's orders and products.",
+    description: "The back office: members and roles, billing, files, orders and incidents.",
     items: [
       "template-billing",
       "template-ecommerce-admin",
@@ -111,7 +112,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "agent-ops",
     title: "Agent ops",
-    description: "Operating a fleet of agents: runs, review, budgets and traces on one page.",
+    description: "One page for a whole fleet of agents: runs, reviews, budgets and traces.",
     items: [
       "dashboard-agent-ops",
       "template-agent-ops",
@@ -121,7 +122,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "agents",
     title: "Agents",
-    description: "The agent itself: launching it, its memory and what fills its context, its policy, and working beside it on a board or a call.",
+    description: "Launch an agent, see what fills its memory, and work beside it on a board or in comments.",
     items: [
       "context-window",
       "context-compactor",
@@ -157,7 +158,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "ai-apps",
     title: "AI apps",
-    description: "Whole AI screens to start from: a model playground with presets and parameters, and a support desk where agents and people share the queue.",
+    description: "Whole AI screens: a model playground, a support desk, an agent’s home and a workspace.",
     items: [
       "template-llm-playground",
       "template-support-ops",
@@ -168,8 +169,8 @@ export const GROUPS: GroupMeta[] = [
   },
   {
     slug: "analytics-maps",
-    title: "Analytics & Maps",
-    description: "How agents are doing and where: health scores with signals and a next step, views for slicing runs, charts, and maps from a live globe to a full map view.",
+    title: "Analytics & maps",
+    description: "Charts, funnels, live numbers and maps, from a single sparkline to a globe.",
     items: [
       "agent-health",
       "kpi-drilldown",
@@ -239,7 +240,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "answer-cards",
     title: "Answer cards",
-    description: "Interactive cards an agent puts in its reply: options to pick, questions to answer, parameters to tune, things to compare and orders to confirm.",
+    description: "Cards an agent puts in its reply, so people can choose, compare, tune or confirm without typing.",
     items: [
       "comparison-card",
       "image-generation",
@@ -259,7 +260,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "backgrounds",
     title: "Backgrounds",
-    description: "Quiet animated backgrounds for hero and feature sections: dot spotlights, signal lines, aurora, node fields and perspective grids.",
+    description: "Something quiet to put behind your text: grids, gradients, light, rain, water and grain.",
     items: [
       "dot-spotlight",
       "pixel-trail",
@@ -302,7 +303,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "billing",
     title: "Billing",
-    description: "Paying for the product: checkout, the upgrade moment, prepaid credits, per-model prices and the cancel flow that tries to keep the customer.",
+    description: "Checkout, plans, credits and receipts, and the moments when someone upgrades or wants to leave.",
     items: [
       "cancel-flow",
       "checkout",
@@ -331,7 +332,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "blocks",
     title: "Blocks",
-    description: "Larger pieces built from the components: live agent views, chat, maps, marketing and content sections, illustrations and backgrounds.",
+    description: "Bigger pieces, ready to place: chat, agent views, charts, billing, marketing sections and backgrounds.",
     items: [
       "context-window",
       "context-compactor",
@@ -802,7 +803,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "chat",
     title: "Chat",
-    description: "The conversation surface: answers with sources, a composer, and what the model is thinking before it replies.",
+    description: "All of a conversation: the composer, messages, sources, the model picker and waiting states.",
     items: [
       "ai-answer",
       "grounded-answer",
@@ -866,7 +867,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "chat-apps",
     title: "Chat apps",
-    description: "A chat app to start from: threads, a composer and answers with sources.",
+    description: "A whole chat app: threads, a composer and answers with sources.",
     items: [
       "screen-chat"
     ]
@@ -874,7 +875,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "cms-apps",
     title: "CMS apps",
-    description: "The back office of a content site that uses AI: posts, an editor and a media library.",
+    description: "The back office of a content site: posts, an editor and a media library.",
     items: [
       "template-ai-cms",
       "template-canvas-editor"
@@ -883,7 +884,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "coding-agents",
     title: "Coding agents",
-    description: "What a coding agent shows while it works: stack traces, test results, commits, environment variables, a live web preview and code it can run.",
+    description: "What a coding agent shows while it works: tasks, commands, diffs, test results and commits.",
     items: [
       "agent-card",
       "agent-event-log",
@@ -910,7 +911,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "commerce-apps",
     title: "Commerce apps",
-    description: "A storefront with an agent that shops beside the customer: product grid, product page, cart and orders.",
+    description: "Shops and courses as whole apps: a storefront, a product catalog, a course page and a point of sale.",
     items: [
       "template-storefront",
       "template-commerce-app",
@@ -923,7 +924,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "project-apps",
     title: "Project apps",
-    description: "A project tracker as a whole app: projects, a board, issues, milestones, a timeline and the team.",
+    description: "A project tracker and a calendar, each as a whole app.",
     items: [
       "template-projects-app",
       "template-calendar-app"
@@ -932,7 +933,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "components",
     title: "Components",
-    description: "Base components for actions, forms, overlays, navigation, data display and feedback, plus effects and text animation.",
+    description: "Buttons, fields, menus, tables and the small moving parts that every page needs.",
     items: [
       "button",
       "social-button",
@@ -1364,7 +1365,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "content",
     title: "Content",
-    description: "Pages for reading and playing: blog, changelog, help center, search results, a catalog grid and a now playing card.",
+    description: "Pages for reading and finding: a blog, a changelog, a help center, search results and legal text.",
     items: [
       "open-in-ai",
       "now-playing",
@@ -1387,7 +1388,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "crm",
     title: "CRM",
-    description: "A customer record and the work around it: the record header, deal pipeline, timeline, lead score, enrichment and an AI email draft.",
+    description: "Customer records and the work around them: deals, lead scores, call notes, email drafts and imports.",
     items: [
       "record-header",
       "enrichment-panel",
@@ -1408,7 +1409,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "crm-apps",
     title: "CRM apps",
-    description: "A small CRM: contacts, a deal pipeline and a record with an agent next to it.",
+    description: "Contacts, a deal pipeline and a customer record, with an agent beside it.",
     items: [
       "template-crm",
       "template-import-wizard",
@@ -1418,7 +1419,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "dashboards",
     title: "Dashboards",
-    description: "Signed-in dashboards on the App Shell: a fleet of agents, and where the spend goes.",
+    description: "Signed-in screens with numbers, charts and lists: finance, analytics, invoices and a trading desk.",
     items: [
       "template-app-dashboard",
       "template-spend-overview",
@@ -1439,7 +1440,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "data-display",
     title: "Data display",
-    description: "Components for data display.",
+    description: "Tables, charts, timelines, cards, badges and clocks: everything people read, compare and sort.",
     items: [
       "avatar",
       "presence-stack",
@@ -1565,7 +1566,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "docs-sites",
     title: "Docs sites",
-    description: "A docs site like this one, built from the layout and content blocks.",
+    description: "Documentation and help sites, built from the layout and content blocks.",
     items: [
       "template-docs-site",
       "template-help-articles"
@@ -1574,7 +1575,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "evals-data",
     title: "Evals & data",
-    description: "Making the model better on purpose: eval datasets, human labelling, versioned prompts, experiments side by side and fine-tune jobs.",
+    description: "Make a model better on purpose: datasets, labelling, prompt versions and experiments.",
     items: [
       "annotation-queue",
       "dataset-manager",
@@ -1588,7 +1589,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "education",
     title: "Education",
-    description: "Blocks for education.",
+    description: "For courses: quizzes, flashcards, a gradebook, class lists, progress and a certificate.",
     items: [
       "quiz-player",
       "flashcards",
@@ -1605,7 +1606,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "effects",
     title: "Effects",
-    description: "Components for effects.",
+    description: "Things to touch: a ticket to tear, a zipper to pull, a present to unwrap.",
     items: [
       "shine-border",
       "custom-cursor",
@@ -1674,7 +1675,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "feedback",
     title: "Feedback",
-    description: "Components for feedback.",
+    description: "Say what is going on: progress, skeletons, spinners, alerts, save states and undo.",
     items: [
       "alert",
       "progress",
@@ -1696,7 +1697,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "forms",
     title: "Forms",
-    description: "Components for forms.",
+    description: "Every kind of field: text, dates, times, numbers, files, colours, codes, ratings and a signature.",
     items: [
       "input",
       "form-field",
@@ -1837,7 +1838,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "gateway-models",
     title: "Gateway & models",
-    description: "The layer between your app and the model providers: routing and fallbacks, provider keys, rate limits, spend caps, alerts and queues.",
+    description: "Between your app and the models: routing, provider keys, rate limits, spend limits and alerts.",
     items: [
       "llm-alerts",
       "model-router",
@@ -1852,7 +1853,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "illustrations",
     title: "Illustrations",
-    description: "Animated, code-drawn scenes for landing pages, feature sections and empty states.",
+    description: "Moving scenes drawn in code, for a hero, a feature section or an empty state.",
     items: [
       "particle-hero",
       "run-pulse",
@@ -1902,7 +1903,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "landing-pages",
     title: "Landing pages",
-    description: "Full landing pages built from the marketing blocks.",
+    description: "Whole sites for shops, studios, products, events and people, each with a look of its own.",
     items: [
       "template-notch-app-landing",
       "template-analytics-landing",
@@ -1953,7 +1954,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "layout",
     title: "Layout",
-    description: "The frame of a site or app: header, footer, announcement bar, sidebar, app shell, page header and error pages.",
+    description: "The frame around your pages: header, sidebar, footer, app shell, announcement bar and error pages.",
     items: [
       "page-header",
       "site-header",
@@ -1970,7 +1971,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "media",
     title: "Media",
-    description: "Pictures, video and uploads: a player, a lightbox, an image cropper and an upload queue.",
+    description: "Players, galleries, lightboxes and an image cropper, for pictures, video and sound.",
     items: [
       "image-cropper",
       "lightbox",
@@ -2010,7 +2011,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "mail-apps",
     title: "Mail apps",
-    description: "An inbox to start from: mailboxes, a thread list, the open thread, compose and an AI draft beside it.",
+    description: "A whole inbox: mailboxes, threads, a composer and an AI draft beside it.",
     items: [
       "template-mail"
     ]
@@ -2018,7 +2019,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "marketing",
     title: "Marketing",
-    description: "Sections for your product's site, built from the same components.",
+    description: "Sections for a product’s own site: heroes, pricing, features, testimonials, questions and footers.",
     items: [
       "pricing-plans",
       "pricing-card",
@@ -2086,7 +2087,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "navigation",
     title: "Navigation",
-    description: "Components for navigation.",
+    description: "Ways to move around: tabs, breadcrumbs, steppers, pagination, tab bars and a table of contents.",
     items: [
       "tabs",
       "marble-tabs",
@@ -2113,7 +2114,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "operations",
     title: "Operations",
-    description: "Many agents over time: fleets, monitors, boards, evals, spend and the MCP servers they use.",
+    description: "Run many agents at once: fleets, monitors, workflows, webhooks, budgets and MCP servers.",
     items: [
       "workflow-builder",
       "ai-workflow",
@@ -2148,7 +2149,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "overlays",
     title: "Overlays",
-    description: "Components for overlays.",
+    description: "What opens over the page: dialogs, sheets, menus, tooltips, toasts and guided tours.",
     items: [
       "dropdown",
       "menu",
@@ -2178,7 +2179,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "review",
     title: "Review",
-    description: "Where a person stays in the loop: approvals, an inbox of what waits on you, grading runs, autonomy levels, tool calls, diffs and branches to accept or reject.",
+    description: "Where a person decides: approvals, diffs, tool calls and runs that wait for a yes or a no.",
     items: [
       "autonomy",
       "diff",
@@ -2199,7 +2200,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "runs-traces",
     title: "Runs & traces",
-    description: "Watching one run as it happens: graphs, lanes, trace waterfalls, plans, checkpoints, handoffs and the run overview.",
+    description: "Follow an agent’s run as it happens: its plan, steps, traces, logs and handoffs.",
     items: [
       "agent-graph",
       "agent-lanes",
@@ -2230,7 +2231,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "safeguards",
     title: "Safeguards",
-    description: "Catch a mistake before it lands: a misspelt email address, a message sent too soon, a bulk change wider than meant, hidden text in a paste, unsaved work, a git command that throws away commits.",
+    description: "Catch a mistake before it lands: a typo in an address, a hasty send, a delete nobody meant.",
     items: [
       "email-input",
       "email-composer",
@@ -2254,7 +2255,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "engagement",
     title: "Engagement",
-    description: "Gentle ways to show progress and celebrate it: a streak that forgives rest days, a milestone moment you can close in one press, and a podium that announces changes once.",
+    description: "Streaks, milestones, points and leaderboards that show people how far they have come.",
     items: [
       "streak-calendar",
       "streak-card",
@@ -2272,8 +2273,8 @@ export const GROUPS: GroupMeta[] = [
   },
   {
     slug: "text-animation",
-    title: "Text Animation",
-    description: "Text effects for AI products: streaming replies, thinking labels, decoding values, rotating headlines, live numbers and typing.",
+    title: "Text animation",
+    description: "Words that move: typing, decoding, morphing, rolling numbers and replies as they stream in.",
     items: [
       "token-stream",
       "shimmer-text",
@@ -2313,7 +2314,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "trust-safety",
     title: "Trust & safety",
-    description: "What an assistant owes the reader: how sure it is, what policy blocked, what it asks permission for, where its facts came from and what it remembered.",
+    description: "Show how sure an answer is, what was blocked or blacked out, and where the facts came from.",
     items: [
       "confidence-marker",
       "guardrail-notice",
@@ -2329,7 +2330,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "voice",
     title: "Voice",
-    description: "Talking to an agent: waveforms, a push-to-talk button, a microphone picker, an agent state visualizer and a transcript that follows the audio.",
+    description: "Talk to an agent: microphones, waveforms, push to talk and a transcript that keeps up.",
     items: [
       "bar-visualizer",
       "live-waveform",
@@ -2351,7 +2352,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "workspace",
     title: "Workspace",
-    description: "The screens where the work gets done: boards, task detail, query builder, request logs, activity, and the content desk with its editor and media library.",
+    description: "Where the daily work gets done: boards, tasks, calendars, expenses, posts and a media library.",
     items: [
       "request-logs",
       "kanban-board",
@@ -2391,7 +2392,7 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "flows",
     title: "Flows",
-    description: "Whole user journeys built from the blocks: every screen from the first one to done, every state and a phone layout, installed as their blocks plus one file that wires the screens to your callbacks.",
+    description: "Whole journeys, such as signing up or buying a plan, with every screen and every state.",
     items: [
       "flow-act-on-a-budget-alert",
       "flow-approve-a-tool-call",
@@ -2413,31 +2414,31 @@ export const GROUPS: GroupMeta[] = [
   {
     slug: "agent-flows",
     title: "Agent flows",
-    description: "Journeys around an agent's work: approving what it plans and calls, the morning brief after a night of runs, and reviewing a finished run.",
+    description: "Around an agent’s work: its morning brief, a tool call to approve and a finished run to review.",
     items: ["flow-morning-brief", "flow-approve-a-tool-call", "flow-review-a-finished-run"]
   },
   {
     slug: "money-flows",
     title: "Money flows",
-    description: "Journeys around spending: scanning a receipt, an expense report from draft to paid, acting on a budget alert and cancelling a plan nobody uses.",
+    description: "Around spending: scan a receipt, get an expense paid, answer a budget alert, cancel an idle plan.",
     items: ["flow-scan-a-receipt", "flow-approve-an-expense-report", "flow-act-on-a-budget-alert", "flow-cancel-an-idle-subscription"]
   },
   {
     slug: "scheduling-flows",
     title: "Scheduling flows",
-    description: "Journeys around time: booking a meeting with a host, and finding a time for people in other zones.",
+    description: "Around time: book a meeting with a host, or find an hour that suits people in other zones.",
     items: ["flow-book-a-meeting", "flow-find-a-time-across-zones"]
   },
   {
     slug: "account-flows",
     title: "Account flows",
-    description: "Journeys around the account: signing up and setting up, connecting an agent, and buying or upgrading a plan.",
+    description: "Around the account: sign up, connect an agent, buy a plan and upgrade it.",
     items: ["flow-sign-up-and-set-up", "flow-connect-your-agent", "flow-upgrade-a-plan", "flow-buy-a-plan"]
   },
   {
     slug: "growth-flows",
     title: "Growth flows",
-    description: "Journeys around customers: qualifying a lead and importing contacts.",
+    description: "Around customers: qualify a lead, and import a list of contacts.",
     items: ["flow-qualify-a-lead", "flow-import-contacts"]
   }
 ];

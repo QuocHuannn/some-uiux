@@ -1,0 +1,1508 @@
+/*
+ * The site's frame: the stage (design contract: plans/…-site-redesign/design.md).
+ *
+ * One idea: a thing brings its own colour, the frame has none. `.site-g` is anything with a ground: it reads a hue and a
+ * vividness per theme (--site-lh, --site-lv, --site-dh, --site-dv; groundVars() in thing.ts writes them) and gives
+ *   --site-ground  the colour it stands on      --site-ink   text, filled buttons
+ *   --site-soft    quiet text                   --site-line  hairlines        --site-wash  hover, chips, fields
+ * Lightness is fixed here per theme, so contrast is right whatever the thing. scripts/ground-lib.mjs has the same formula
+ * (tileGround) for the clips. The items' own tokens (:root and .dark in globals.css) are never read or set here.
+ */
+:root {
+  --site-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --site-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --site-r: 10px;
+  --site-gutter: 16px;
+  --site-head: 56px;
+  --site-section: clamp(72px, 8vw, 128px);
+  --site-paper: oklch(0.995 0 0);
+  --site-tile-gl: 0.955;
+  --site-tile-gd: -0.07;
+  --site-tile-gc: 0.068;
+  /* How much yellow gains and green loses, so that every hue is as strong to the eye as the next. */
+  --site-warm: 0.4;
+  --site-tile-cool: 0.28;
+  --site-il: 0.2;
+  --site-ic: 0.05;
+  /* The same three under a live demo in light: its own muted grey (--muted-foreground) keeps 4.5:1 on every ground. */
+  --site-live-gl: 0.965;
+  --site-live-gd: -0.005;
+  --site-live-gc: 0.06;
+  --site-live-cool: 0.5;
+  --site-sl: 0.415;
+  --site-sc: 0.05;
+}
+@media (min-width: 720px) {
+  :root {
+    --site-gutter: 24px;
+    --site-head: 64px;
+  }
+}
+@media (min-width: 1700px) {
+  :root {
+    --site-gutter: 32px;
+  }
+}
+.dark {
+  --site-paper: oklch(0.16 0 0);
+  --site-tile-gl: 0.215;
+  --site-tile-gd: 0.07;
+  --site-tile-gc: 0.036;
+  --site-live-gl: 0.215;
+  --site-live-gd: 0.07;
+  --site-live-gc: 0.036;
+  --site-warm: -0.2;
+  --site-tile-cool: 0.35;
+  --site-live-cool: 0.35;
+  --site-il: 0.965;
+  --site-ic: 0.018;
+  --site-sl: 0.78;
+  --site-sc: 0.03;
+}
+
+.site-g {
+  --site-gl: var(--site-tile-gl);
+  --site-gd: var(--site-tile-gd);
+  --site-gc: var(--site-tile-gc);
+  --site-cool: var(--site-tile-cool);
+  --site-h: var(--site-lh, 0);
+  --site-v: var(--site-lv, 0);
+  /* Yellow, in light, needs more light and colour than the rest, or it turns to khaki: 1 at hue 95, 0 from hue 40 and 150 on. */
+  --site-y: max(0, (cos((var(--site-h) - 95) * 1deg) - 0.57) / 0.43);
+  /* Green and cyan look far stronger than their chroma says, and turn to highlighter: 1 at hue 165, 0 from 105 and 225 on. */
+  --site-z: max(0, (cos((var(--site-h) - 165) * 1deg) - 0.5) / 0.5);
+  --site-own: oklch(calc(var(--site-gl) + var(--site-gd) * var(--site-v) * (1 - 0.5 * var(--site-y))) calc(var(--site-gc) * var(--site-v) * (1 + var(--site-warm) * var(--site-y)) * (1 - var(--site-cool) * var(--site-z))) var(--site-h));
+  --site-ground: var(--site-own);
+  --site-ink: oklch(var(--site-il) calc(var(--site-ic) * var(--site-v)) var(--site-h));
+  --site-soft: oklch(var(--site-sl) calc(var(--site-sc) * var(--site-v)) var(--site-h));
+  --site-line: color-mix(in oklab, var(--site-ink) 16%, transparent);
+  --site-wash: color-mix(in oklab, var(--site-ink) 8%, transparent);
+  color: var(--site-ink);
+}
+.dark .site-g {
+  --site-h: var(--site-dh, 0);
+  --site-v: var(--site-dv, 0);
+}
+.site-g.site-live {
+  --site-gl: var(--site-live-gl);
+  --site-gd: var(--site-live-gd);
+  --site-gc: var(--site-live-gc);
+  --site-cool: var(--site-live-cool);
+}
+/* Paper: the frame where no thing is on stage. */
+.site-g.site-plain {
+  --site-lv: 0;
+  --site-dv: 0;
+  --site-ground: var(--site-paper);
+}
+
+.site {
+  background: var(--site-paper);
+  font-family: var(--site-font-vietnamese), var(--site-font-latin), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.90625rem;
+  line-height: 1.5;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+/* A demo drawn in the page (not in a frame) gets the items' world back: font, colours, size. */
+.site-demo {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 1rem;
+  font-stretch: normal;
+  letter-spacing: normal;
+  line-height: 1.5;
+  color: var(--foreground);
+  font-synthesis: weight style;
+}
+.site :is(a, button, input, summary, [tabindex]):focus-visible {
+  outline: 2.5px solid var(--site-ink);
+  outline-offset: 2px;
+}
+.site-demo :is(a, button, input, summary, [tabindex]):focus-visible {
+  outline-color: var(--ring);
+}
+.site-ic {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ── Names, headings, buttons ── */
+
+/* A thing's name: always one line. --site-name-s and --site-name-w come from nameFit(); the parent is the container. */
+.site-fit {
+  container-type: inline-size;
+  min-width: 0;
+}
+.site-name {
+  font-size: min(var(--site-name-max, clamp(4rem, 9.2vw, 10rem)), calc(100cqi / var(--site-name-w, 7)));
+  font-stretch: var(--site-name-s, 84%);
+  font-weight: 640;
+  letter-spacing: -0.032em;
+  line-height: 0.95;
+  white-space: nowrap;
+}
+.site-h2 {
+  font-size: clamp(2.5rem, 1.6rem + 2.6vw, 4rem);
+  font-weight: 620;
+  font-stretch: 86%;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.site-h3 {
+  font-size: 2rem;
+  font-weight: 620;
+  font-stretch: 86%;
+  letter-spacing: -0.022em;
+  line-height: 1.15;
+}
+.site-lead {
+  font-size: 1.0625rem;
+  color: var(--site-soft);
+  text-wrap: pretty;
+}
+.site-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 560;
+  border-radius: 4px;
+  text-decoration: underline 1.5px var(--site-line);
+  text-underline-offset: 5px;
+}
+.site-link:hover {
+  text-decoration-color: currentColor;
+}
+.site-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--site-r);
+  font-weight: 580;
+  white-space: nowrap;
+  background: var(--site-wash);
+  transition:
+    background-color 0.15s,
+    transform 0.1s;
+}
+.site-btn:hover {
+  background: var(--site-line);
+}
+.site-btn:active {
+  transform: scale(0.98);
+}
+.site-btn[data-fill] {
+  background: var(--site-ink);
+  color: var(--site-ground);
+}
+.site-btn[data-fill]:hover {
+  background: color-mix(in oklab, var(--site-ink) 86%, var(--site-ground));
+}
+.site-btn[data-fill] .site-kbd {
+  background: none;
+  color: inherit;
+}
+.site-btn:disabled {
+  opacity: 0.55;
+}
+.site-ib {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--site-r);
+  transition:
+    background-color 0.15s,
+    transform 0.1s;
+}
+.site-ib:hover {
+  background: var(--site-wash);
+}
+.site-ib:active {
+  transform: scale(0.94);
+}
+.site-ib:is([aria-pressed="true"], [aria-expanded="true"]) {
+  background: var(--site-ink);
+  color: var(--site-ground);
+}
+.site-skip {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 60;
+  padding: 10px 16px;
+  border-radius: var(--site-r);
+  background: var(--site-ink);
+  color: var(--site-ground);
+  transform: translateY(-80px);
+}
+.site-skip:focus {
+  transform: none;
+}
+
+/* ── Header: the same places on every page. A stage gives it its colour (HeadGround). ── */
+.site-head {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--site-ground);
+  transition: background-color 0.4s var(--site-out);
+  view-transition-name: site-head;
+}
+.site-head > div {
+  display: flex;
+  align-items: center;
+  height: var(--site-head);
+  padding: 0 4px 0 16px;
+}
+.site-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-radius: 6px;
+  font-size: 1.0625rem;
+  font-weight: 640;
+  font-stretch: 88%;
+  letter-spacing: -0.015em;
+}
+.site-logo > svg {
+  width: 28px;
+  height: 28px;
+}
+.site-nav {
+  display: none;
+  margin-left: 14px;
+}
+.site-nav > span {
+  position: relative;
+  display: flex;
+}
+.site-nav a,
+.site-caret {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 11px;
+  border-radius: var(--site-r);
+  font-weight: 530;
+  color: var(--site-soft);
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+.site-nav a:hover,
+.site-caret:hover {
+  color: var(--site-ink);
+  background: var(--site-wash);
+}
+.site-nav a[aria-current] {
+  color: var(--site-ink);
+  font-weight: 640;
+}
+.site-nav a:has(+ .site-caret) {
+  padding-right: 4px;
+}
+.site-caret {
+  padding: 0 7px 0 3px;
+}
+.site-caret .site-ic {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.2s var(--site-out);
+}
+.site-caret[aria-expanded="true"] .site-ic {
+  transform: rotate(180deg);
+}
+.site-find {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border-radius: var(--site-r);
+}
+.site-find :is(span, kbd) {
+  display: none;
+}
+.site-tools {
+  display: flex;
+  align-items: center;
+}
+.site-find .site-kbd {
+  /* "Ctrl K" in the server's HTML, "⌘ K" on a Mac: the same room for both. */
+  min-width: 52px;
+  text-align: center;
+  /* Its wash lies on the field's: the soft ink is under 4.5:1 there on a strong red. */
+  color: var(--site-ink);
+}
+.site-kbd {
+  padding: 5px 7px;
+  border-radius: 6px;
+  background: var(--site-wash);
+  font: 500 0.8125rem/1 var(--site-font-latin), system-ui, sans-serif;
+  color: var(--site-soft);
+  white-space: nowrap;
+}
+.site-count {
+  position: absolute;
+  top: 3px;
+  right: 1px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--site-ink);
+  color: var(--site-ground);
+  font-size: 0.6875rem;
+  font-weight: 640;
+  line-height: 18px;
+  text-align: center;
+}
+[data-wide] {
+  display: none !important;
+}
+@media (min-width: 720px) {
+  .site-head > div {
+    gap: 8px;
+    padding: 0 var(--site-gutter);
+  }
+  .site-find {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 0 8px 0 14px;
+    background: var(--site-wash);
+    color: var(--site-soft);
+    transition: background-color 0.15s;
+  }
+  .site-find:hover {
+    background: var(--site-line);
+  }
+  .site-find span {
+    display: block;
+    flex: 1;
+    overflow: hidden;
+    text-align: left;
+    white-space: nowrap;
+  }
+}
+@media (min-width: 1080px) {
+  .site-nav {
+    display: flex;
+  }
+  .site-find kbd {
+    display: block;
+  }
+  [data-wide] {
+    display: inline-grid !important;
+  }
+  a[data-wide].site-btn {
+    display: inline-flex !important;
+    margin-left: 8px;
+  }
+  [data-narrow] {
+    display: none !important;
+  }
+}
+
+/* ── Overlays: the Library menu, the phone's sheet, the search, Your picks ── */
+dialog.site-sheet {
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: var(--site-ground);
+  color: var(--site-ink);
+  overscroll-behavior: contain;
+}
+dialog.site-sheet[open] {
+  animation: site-in 0.18s var(--site-out);
+}
+dialog.site-sheet::backdrop {
+  background: rgb(0 0 0 / 0.38);
+}
+@keyframes site-in {
+  from {
+    opacity: 0;
+  }
+}
+.site-library {
+  position: absolute;
+  inset: 100% 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  gap: 40px;
+  max-height: calc(100dvh - var(--site-head));
+  overflow-y: auto;
+  padding: 12px var(--site-gutter) 28px;
+  background: var(--site-paper);
+  box-shadow: 0 30px 40px -30px rgb(0 0 0 / 0.35);
+  animation: site-in 0.15s var(--site-out);
+}
+.site-library ul {
+  columns: 4;
+  column-gap: 24px;
+}
+:is(.site-library, .site-tree) h2 .site-row {
+  font-size: 1.0625rem;
+  font-weight: 680;
+}
+.site-library section + section {
+  margin-top: 18px;
+}
+.site-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 10px;
+  margin: 0 -10px;
+  border-radius: 7px;
+  font-weight: 520;
+  break-inside: avoid;
+}
+.site-row > span:last-child:not(:first-child) {
+  color: var(--site-soft);
+  font-weight: 400;
+}
+.site-row:hover {
+  background: var(--site-wash);
+}
+.site-row[aria-current] {
+  background: var(--site-ink);
+  color: var(--site-ground);
+}
+.site-row[aria-current] > span:last-child {
+  color: inherit;
+}
+.site-menu {
+  width: 100vw;
+  height: 100dvh;
+  overflow-y: auto;
+}
+.site-menu > header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--site-head);
+  padding: 0 4px 0 16px;
+  background: var(--site-ground);
+}
+.site-menu nav a[data-big] {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 16px;
+  font-size: 2.375rem;
+  font-weight: 640;
+  font-stretch: 84%;
+  letter-spacing: -0.032em;
+  line-height: 52px;
+}
+.site-menu nav a[data-big] span {
+  font-size: 0.90625rem;
+  font-weight: 400;
+  font-stretch: 100%;
+  letter-spacing: 0;
+  line-height: 1;
+  color: var(--site-soft);
+}
+.site-tree {
+  padding: 4px 16px 48px;
+}
+.site-tree h2 {
+  padding-top: 20px;
+}
+.site-tree .site-row {
+  min-height: 46px;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--site-line);
+  border-radius: 0;
+  font-size: 1rem;
+}
+.site-tree .site-row[aria-current] {
+  background: none;
+  color: inherit;
+  font-weight: 680;
+}
+@media (min-width: 720px) {
+  .site-tree ul {
+    columns: 2;
+    column-gap: 32px;
+  }
+}
+
+/* Search: names on the left, the thing itself on its ground on the right. */
+.site-seek {
+  width: 100vw;
+  height: 100dvh;
+}
+.site-seek[open] {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+}
+.site-ask {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 4px 2px 16px;
+}
+.site-ask > .site-ib,
+.site-hit > .site-pic:empty {
+  display: none;
+}
+@media (max-width: 1019.98px) {
+  .site-ask > .site-ib {
+    display: inline-grid;
+  }
+}
+.site-ask > .site-ic {
+  width: 24px;
+  height: 24px;
+}
+.site-ask input {
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  background: none;
+  outline: none !important;
+  font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.5rem);
+  font-weight: 600;
+  font-stretch: 86%;
+  letter-spacing: -0.022em;
+}
+.site-ask input::placeholder {
+  color: color-mix(in oklab, var(--site-soft) 78%, var(--site-ground));
+  opacity: 1;
+}
+.site-ask input::-webkit-search-cancel-button {
+  display: none;
+}
+.site-hits {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.site-hits > [role="listbox"] {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 6px 24px;
+}
+.site-hits h3 {
+  padding: 12px 10px 4px;
+  font-size: 0.8125rem;
+  color: var(--site-soft);
+}
+.site-hit {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 6px 10px;
+  border-radius: var(--site-r);
+  cursor: pointer;
+}
+.site-hit[aria-selected="true"] {
+  background: var(--site-wash);
+}
+.site-hit > .site-pic {
+  width: 76px;
+  flex: none;
+  border-radius: 6px;
+  background: var(--site-ground);
+}
+.site-hit > div {
+  min-width: 0;
+  flex: 1;
+}
+.site-hit b {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 580;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+.site-hit p {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  color: var(--site-soft);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.site-hit mark {
+  background: none;
+  color: var(--site-ink);
+  font-weight: 560;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.site-peek {
+  display: none;
+}
+@media (min-width: 1020px) {
+  .site-seek[open] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .site-ask {
+    padding: 14px var(--site-gutter) 6px;
+  }
+  .site-hits > [role="listbox"] {
+    padding: 2px 14px 24px;
+  }
+  .site-peek {
+    grid-area: 1 / 2 / 3 / 3;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    padding: 14px var(--site-gutter) var(--site-gutter);
+    background: var(--site-ground);
+    transition: background-color 0.25s var(--site-out);
+  }
+  .site-peek > .site-pic {
+    margin: auto 0;
+  }
+}
+
+/* Your picks */
+.site-picks {
+  width: min(440px, 100vw);
+  height: 100dvh;
+  margin-left: auto !important;
+}
+.site-picks[open] {
+  display: flex;
+  flex-direction: column;
+}
+.site-picks > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 8px 4px 20px;
+}
+.site-picks > ul {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  gap: 8px;
+  padding: 6px 12px 12px;
+}
+
+/* ── Pictures: cut out of their page, or whole. Both themes are in the HTML; the one not shown is never fetched. ── */
+.site-pic {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+.site-pic :is(img, video) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.site-pic > video {
+  position: absolute;
+  inset: 0;
+  /* A codec rounds the ground's colour a little. The clip's one edge inside a tile, above the caption, fades into the picture. */
+  mask-image: linear-gradient(#000 82%, transparent);
+}
+.dark .site-pic > [data-t="l"],
+html:not(.dark) .site-pic > [data-t="d"] {
+  display: none;
+}
+
+/* ── The wall ── */
+.site-wall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.site-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--site-r);
+  background: var(--site-ground);
+  overflow: hidden;
+  isolation: isolate;
+  grid-area: var(--site-at2, auto);
+}
+.site-tile .site-under {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--site-ground);
+}
+.site-tile > a {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  border-radius: inherit;
+}
+.site-tile > a:focus-visible {
+  outline-offset: -4px !important;
+}
+.site-tile .site-pic :is(img, video) {
+  transition: transform 0.5s var(--site-out);
+}
+.site-tile > a:hover .site-pic :is(img, video) {
+  transform: scale(1.035);
+}
+/* A whole picture can be as white as the page: a hairline gives the tile its edge. */
+.site-tile[data-whole]::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--site-line);
+  content: "";
+  pointer-events: none;
+}
+.site-cap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 44px;
+  padding: 4px 46px 10px 12px;
+}
+.site-cap b {
+  overflow: hidden;
+  font-size: var(--cap, 0.90625rem);
+  font-stretch: var(--cap-w, 100%);
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.site-cap span {
+  display: var(--sub, none);
+  overflow: hidden;
+  color: var(--site-soft);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.site-new::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 0 2px 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.site-tile > .site-pick {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+@media (max-width: 719.98px) {
+  .site-tile[data-big~="2"] {
+    --cap: 1.375rem;
+    --cap-w: 86%;
+    --sub: block;
+  }
+  .site-tile[data-big~="2"] .site-cap {
+    padding: 4px 48px 14px 14px;
+  }
+}
+@media (min-width: 720px) {
+  .site-wall {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .site-tile {
+    grid-area: var(--site-at4, auto);
+  }
+}
+@media (min-width: 720px) and (max-width: 1699.98px) {
+  .site-tile[data-big~="4"] {
+    --cap: 1.625rem;
+    --cap-w: 86%;
+    --sub: block;
+  }
+  .site-tile[data-big~="4"] .site-cap {
+    padding: 6px 56px 18px 20px;
+  }
+}
+@media (min-width: 1700px) {
+  .site-wall {
+    grid-template-columns: repeat(var(--site-cols, 6), minmax(0, 1fr));
+  }
+  .site-tile {
+    grid-area: var(--site-atw, auto);
+  }
+  .site-tile[data-big~="w"] {
+    --cap: 1.625rem;
+    --cap-w: 86%;
+    --sub: block;
+  }
+  .site-tile[data-big~="w"] .site-cap {
+    padding: 6px 56px 18px 20px;
+  }
+}
+/* The plus that becomes a tick. Quiet until the tile is pointed at or focused; always there on a touch screen. */
+.site-pick .site-ic {
+  width: 20px;
+  height: 20px;
+}
+.site-pick path:last-child,
+.site-pick[aria-pressed="true"] path:first-child {
+  display: none;
+}
+.site-pick[aria-pressed="true"] path:last-child {
+  display: inline;
+}
+.site-pick.site-ib[aria-pressed="true"] {
+  background: none;
+  color: inherit;
+}
+.site-pick.site-ib[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  z-index: -1;
+  border-radius: 7px;
+  background: var(--site-ink);
+}
+.site-pick.site-ib[aria-pressed="true"] .site-ic {
+  color: var(--site-ground);
+}
+.site-pick.site-ib {
+  isolation: isolate;
+}
+@media (hover: hover) {
+  .site-tile > .site-pick[aria-pressed="false"] {
+    opacity: 0;
+  }
+  .site-tile:is(:hover, :focus-within) > .site-pick {
+    opacity: 1;
+  }
+}
+
+/* ── The stage ── */
+.site-stage {
+  background: var(--site-ground);
+  transition: background-color 0.4s var(--site-out);
+}
+/* The stage's ground as a sheet of its own, which the tile's ground grows into. */
+.site-stage {
+  position: relative;
+  isolation: isolate;
+  /* A picture keeps its size on a phone and may be wider than it; "clip" leaves the side column sticky. */
+  overflow-x: clip;
+}
+.site-stage > .site-under {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--site-ground);
+}
+.site-show {
+  --site-side: 372px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 var(--site-gutter) var(--site-gutter);
+}
+.site-crumb {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--site-soft);
+}
+.site-crumb a:not(.site-ib) {
+  overflow: hidden;
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 4px 2px;
+  border-radius: 4px;
+  font-weight: 540;
+}
+.site-crumb a:not(.site-ib):hover {
+  color: var(--site-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.site-crumb .site-ib {
+  color: var(--site-ink);
+}
+.site-crumb [data-gap] {
+  flex: 1;
+}
+/* The demo, laid out at --w and scaled to the room there is. Sizes come from CSS alone, so nothing moves when it runs. */
+.site-scene {
+  /* The tallest a demo stands with its controls before it is cut, and the least that is left of it beside large ones.
+     On a phone the bar with "Copy prompt" stands below them. */
+  --cap: max(440px, calc(100svh - 222px));
+  --least: 320px;
+  container-type: inline-size;
+  padding: 12px 0;
+}
+.site-box {
+  --w: var(--site-sw, 358);
+  --h0: max(var(--site-sh-phone, 450), 200);
+  --oy: var(--site-oy-phone, 0);
+  --st: var(--site-st-phone, 0);
+  --h: max(var(--h0), var(--site-grown, 0));
+  /* Always laid out at a phone's width, whatever the phone's: its height is the stored one. */
+  --k: min(1.25, tan(atan2(100cqi, calc(var(--w) * 1px))));
+  --top: max(var(--cap), calc(var(--st) * var(--k) * 1px + var(--least)));
+  position: relative;
+  width: calc(var(--w) * var(--k) * 1px);
+  /* What the demo grows to by itself (an answer that streams in) moves nothing; what the visitor opens does. */
+  height: min(calc(var(--h0) * var(--k) * 1px), var(--top));
+  margin: 0 auto;
+  clip-path: inset(-100vh -100vw 0);
+}
+.site-box[data-used] {
+  height: min(calc(var(--h) * var(--k) * 1px), var(--top));
+}
+.site-box[data-all] {
+  height: calc(var(--h) * var(--k) * 1px);
+}
+.site-box[data-cut]::after {
+  position: absolute;
+  /* Over the demo's last rows, above its controls. */
+  inset: auto 0 calc(var(--st) * var(--k) * 1px);
+  height: 110px;
+  background: linear-gradient(transparent, var(--site-ground) 78%);
+  content: "";
+  pointer-events: none;
+}
+.site-all {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(var(--st) * var(--k) * 1px + 8px);
+  left: 50%;
+  translate: -50% 0;
+}
+.site-box > iframe {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: calc(var(--w) * 1px);
+  height: calc(var(--h) * 1px);
+  border: 0;
+  background: transparent;
+  transform: scale(var(--k));
+  transform-origin: 0 0;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.site-box > .site-poster {
+  position: absolute;
+  /* On a phone the demo is laid out anew: a narrow drawing keeps its size there, a wide one is shown whole. */
+  --p: min(1, var(--w) / var(--site-pd, 720));
+  left: calc(50% + (var(--site-px) - 360) * var(--p) * var(--k) * 1px);
+  top: calc((var(--site-py) * var(--p) + var(--oy)) * var(--k) * 1px);
+  width: calc(var(--site-pw) * var(--p) * var(--k) * 1px);
+  max-width: none;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+/* The frame is as tall as the box, so the controls at its foot are in view (&fit=1 in frame.tsx cuts the demo above them). */
+.site-box[data-fit]:not([data-all]) > iframe {
+  height: min(calc(var(--h0) * 1px), calc(var(--top) / var(--k)));
+}
+.site-box[data-fit][data-used]:not([data-all]) > iframe {
+  height: min(calc(var(--h) * 1px), calc(var(--top) / var(--k)));
+}
+:is(.site-box, .site-window)[data-live] > iframe {
+  opacity: 1;
+}
+:is(.site-box, .site-window)[data-live] > .site-poster {
+  opacity: 0;
+}
+.site-wing {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding-top: 16px;
+}
+.site-what {
+  max-width: 60ch;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+.site-scenes {
+  display: flex;
+  gap: 2px;
+  margin: 0 calc(-1 * var(--site-gutter));
+  padding: 0 calc(var(--site-gutter) - 2px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.site-scenes button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--site-r);
+  font-weight: 540;
+  text-align: left;
+  color: var(--site-soft);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.site-scenes button:hover {
+  background: var(--site-wash);
+  color: var(--site-ink);
+}
+.site-scenes button[aria-pressed="true"] {
+  background: var(--site-ink);
+  color: var(--site-ground);
+}
+@media (min-width: 720px) {
+  .site-box {
+    --w: var(--site-sw, 720);
+    --k: min(1, tan(atan2(100cqi, calc(var(--w) * 1px))));
+    --h0: max(var(--site-sh, 450), 200);
+    --oy: var(--site-oy, 0);
+    --st: var(--site-st, 0);
+  }
+  .site-box > .site-poster {
+    --p: 1;
+  }
+}
+@media (min-width: 1020px) {
+  .site-show {
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) var(--site-side);
+    column-gap: 40px;
+    min-height: calc(100svh - var(--site-head));
+  }
+  .site-scene {
+    display: grid;
+    place-items: center;
+    /* What the header, the crumbs and the name leave of the window. */
+    --room: calc(100svh - var(--site-head) - 92px - clamp(4rem, 9.2vw, 10rem));
+    --cap: max(420px, var(--room));
+  }
+  .site-box {
+    /* As large as the window allows, up to 1.7; a little smaller when that shows all of it, down to 0.85. */
+    --k: min(tan(atan2(100cqi, calc(var(--w) * 1px))), 1.7, max(0.85, tan(atan2(var(--room), calc(var(--h0) * 1px)))));
+  }
+  .site-wing {
+    grid-area: 1 / 2 / 4 / 3;
+    padding-top: 10px;
+  }
+  .site-show > .site-wing {
+    position: sticky;
+    top: var(--site-head);
+    align-self: start;
+    /* One window high: a long list of examples scrolls, so the name and the way to take it stay on the first screen. */
+    height: max(560px, calc(100svh - var(--site-head) - var(--site-gutter)));
+  }
+  .site-show > .site-wing > :not(.site-scenes) {
+    flex: none;
+  }
+  .site-show > .site-wing > .site-scenes {
+    flex: 0 1 auto;
+    min-height: 96px;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+  }
+  .site-what {
+    margin-bottom: auto;
+    font-size: 1.1875rem;
+    line-height: 1.42;
+  }
+  .site-show .site-scenes {
+    flex-direction: column;
+    margin: 0 -10px;
+    padding: 0;
+  }
+  .site-show .site-scenes button {
+    padding: 8px 12px;
+  }
+  .site-show .site-scenes button[aria-pressed="true"] {
+    background: var(--site-wash);
+    color: var(--site-ink);
+  }
+}
+@media (min-width: 1700px) {
+  .site-show {
+    --site-side: 420px;
+  }
+}
+/* A whole site on stage: its window is as wide as the page. */
+.site-whole {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 var(--site-gutter) var(--site-gutter);
+}
+.site-whole .site-wing {
+  order: 3;
+}
+.site-whole .site-tools {
+  order: 1;
+  gap: 8px;
+  padding: 8px 0;
+  min-width: 0;
+}
+.site-whole .site-scenes {
+  flex: 1;
+  min-width: 0;
+}
+.site-window {
+  order: 2;
+  position: relative;
+  height: 58svh;
+  border-radius: var(--site-r);
+  overflow: hidden;
+  background: var(--site-wash);
+  container-type: inline-size;
+  --w: 390;
+  --k: tan(atan2(100cqi, 390px));
+}
+.site-window > .site-poster {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.site-window > .site-poster img {
+  object-position: top;
+}
+.site-window > iframe {
+  position: absolute;
+  top: 0;
+  left: calc((100cqi - var(--w) * var(--k) * 1px) / 2);
+  width: calc(var(--w) * 1px);
+  height: calc(100% / var(--k));
+  border: 0;
+  transform: scale(var(--k));
+  transform-origin: 0 0;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.site-wake {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: end;
+  padding: 14px;
+  cursor: pointer;
+}
+.site-wake span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--site-r);
+  background: var(--site-ink);
+  color: var(--site-ground);
+  font-weight: 580;
+}
+@media (min-width: 720px) {
+  .site-window {
+    --w: 1152;
+    --k: tan(atan2(100cqi, 1152px));
+  }
+  .site-window[data-phone] {
+    --w: 390;
+    --k: 1;
+  }
+}
+@media (min-width: 1020px) {
+  .site-whole {
+    grid-template-columns: minmax(0, 1fr) 400px;
+    column-gap: 40px;
+  }
+  .site-whole .site-wing {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: end;
+    order: 0;
+  }
+  .site-whole :is(.site-tools, .site-window) {
+    grid-column: 1 / 3;
+  }
+  .site-window {
+    height: min(calc(100svh - var(--site-head) - 48px), 980px);
+  }
+}
+
+/* Take it: the one card on a stage. */
+.site-take {
+  padding: 6px;
+  border-radius: var(--site-r);
+  background: var(--site-paper);
+}
+.site-tabs {
+  display: flex;
+}
+.site-tabs button {
+  flex: 1;
+  min-height: 40px;
+  border-radius: 7px;
+  font-weight: 560;
+  text-align: center;
+  color: var(--site-soft);
+}
+.site-tabs button:hover {
+  color: var(--site-ink);
+}
+.site-tabs button[aria-selected="true"] {
+  background: var(--site-wash);
+  color: var(--site-ink);
+}
+.site-says {
+  position: relative;
+  height: 112px;
+  margin: 10px 12px;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--site-soft);
+  overflow-wrap: anywhere;
+}
+.site-says[data-long]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 40px;
+  background: linear-gradient(transparent, var(--site-paper));
+}
+.site-says code {
+  font: 400 0.8125rem/1.55 var(--site-mono);
+}
+.site-says li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.site-says li b {
+  overflow: hidden;
+  color: var(--site-ink);
+  font-weight: 560;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.site-take > .site-btn {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 7px;
+  font-size: 1rem;
+  color: var(--site-paper);
+}
+.site-code {
+  width: min(960px, 100vw);
+  height: 100dvh;
+  margin-left: auto !important;
+}
+.site-code[open] {
+  display: flex;
+  flex-direction: column;
+}
+.site-code > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 8px 8px 20px;
+}
+.site-code pre {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 20px 24px;
+  font: 400 0.8125rem/1.6 var(--site-mono);
+  tab-size: 2;
+}
+.site-dock {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 25;
+  display: flex;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: var(--site-ground);
+}
+.site-dock .site-btn {
+  flex: 1;
+  min-height: 48px;
+}
+.site-dock[data-off] {
+  display: none;
+}
+@media (min-width: 720px) {
+  .site-dock {
+    display: none;
+  }
+}
+@media (max-width: 719.98px) {
+  /* The docs' "On this page" pill stands above the bar. */
+  .site:has(.site-dock) [data-toc-pill] {
+    bottom: 84px;
+  }
+  .site:has(.site-dock) .site-foot {
+    padding-bottom: 110px;
+  }
+}
+.site-toast {
+  position: fixed;
+  inset: auto auto 84px 50%;
+  margin: 0;
+  border: 0;
+  z-index: 70;
+  max-width: calc(100vw - 32px);
+  padding: 12px 18px;
+  border-radius: var(--site-r);
+  background: var(--site-ink);
+  color: var(--site-ground);
+  font-weight: 560;
+  transform: translate(-50%, 12px);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.25s var(--site-out),
+    opacity 0.15s;
+}
+.site-toast[data-on] {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+/* ── Footer ── */
+.site-foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px 24px;
+  margin-top: var(--site-section);
+  padding: 64px var(--site-gutter) 40px;
+  border-top: 1px solid var(--site-line);
+  background: var(--site-paper);
+}
+.site-foot > div:first-child {
+  grid-column: 1 / -1;
+  color: var(--site-soft);
+}
+.site-foot h2 {
+  margin-bottom: 4px;
+  font-weight: 620;
+}
+.site-foot li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border-radius: 4px;
+  color: var(--site-soft);
+}
+.site-foot li a:hover {
+  color: var(--site-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (min-width: 720px) {
+  .site-foot {
+    grid-template-columns: minmax(0, 5fr) repeat(3, minmax(0, 2fr));
+  }
+  .site-foot > div:first-child {
+    grid-column: auto;
+  }
+  .site-foot li a {
+    min-height: 34px;
+  }
+}
+
+/* ── The picture that grows from a tile into a page (ThingLink, Stage); it never holds up a click ── */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.site-thing),
+::view-transition-group(.site-ground),
+::view-transition-group(site-head) {
+  animation-duration: 0.42s;
+  animation-timing-function: var(--site-out);
+}
+/* The tile's colour dissolves into the stage's lighter one while it grows: old and new fade over the whole way. */
+::view-transition-old(.site-ground),
+::view-transition-new(.site-ground),
+::view-transition-old(.site-thing),
+::view-transition-new(.site-thing) {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  animation-duration: 0.42s;
+}
+::view-transition-old(.site-thing),
+::view-transition-new(.site-thing) {
+  object-fit: contain;
+}
+/* The picture stays until the stage is in, or it would dip half way. */
+::view-transition-old(.site-thing) {
+  animation-duration: 0.24s;
+  animation-delay: 0.18s;
+  animation-fill-mode: both;
+}
+/* What stands on the stage besides the picture comes in over the ground, in place. */
+.site-stage > :is(.site-show, .site-whole) {
+  view-transition-name: site-front;
+}
+/* Ground, then what stands on it, then the picture, then the header: a stage that was there before would else paint below the new ground. */
+::view-transition-group(site-front) {
+  z-index: 1;
+  animation: none;
+}
+::view-transition-group(.site-thing) {
+  z-index: 2;
+}
+::view-transition-old(site-front) {
+  animation: site-in 0.12s reverse both;
+}
+::view-transition-new(site-front) {
+  animation: site-in 0.24s 0.16s both;
+}
+::view-transition-group(site-head) {
+  z-index: 3;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  .site-head,
+  .site-stage,
+  .site-peek,
+  .site-toast,
+  .site-tile .site-pic :is(img, video),
+  .site-box > *,
+  .site-window > *,
+  dialog.site-sheet[open] {
+    transition: none !important;
+    animation: none !important;
+  }
+}

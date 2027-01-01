@@ -2,6 +2,21 @@
 
 Every release of some-uiux, newest first.
 
+## 1.14.0 (2027-01-02) - The stage: a new site for the kit
+
+Every thing in the kit now stands on a ground of its own colour, and the site around it has none. Nothing changes in what you have installed.
+
+### The site
+
+- **One library** `zipper-reveal` `goo-share` `cross-stitch` `weather-card` `bookshelf` `sunburst`
+  Components, blocks and flows are [in one place](/docs/gallery), on a wall you can narrow down or read as a list of names.
+- **The thing comes first** `gift-unwrap`
+  An item's page opens [with the thing itself, running](/docs/gift-unwrap), and the prompt, the command and the code beside it.
+- **Your picks** `strike-checkbox` `ribbon-button` `light-dimmer` `mail-pocket`
+  Press the plus on [anything you like](/docs/gallery), then copy one prompt or one command for all of it.
+- **Whole sites, running** `template-sea-bath`
+  A template opens [as the whole site](/docs/template-sea-bath), in a window you can use and switch to a phone's width.
+
 ## 1.13.0 (2027-01-01) - A heron behind the headline, and six more things to touch
 
 Seven new items. Each one has a cause for its motion, works by keyboard, keeps still when motion is unwanted, and needs no new package.

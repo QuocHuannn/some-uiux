@@ -1,4 +1,4 @@
-import { ProseTable } from "@/components/docs/prose-blocks";
+import { ProseTable, Things } from "@/components/docs/prose-blocks";
 
 ## Create a run
 
@@ -9,7 +9,11 @@ const run = useAgentRun({ maxSpans: 500 }); // or createAgentRun() outside React
 const snapshot = useAgentSnapshot(run);     // { actors, spans, links, tasks, approvals }
 ```
 
-Pass the same `run` to as many components as you like: they read one snapshot, so they stay in step. `maxSpans` (default 500) drops the oldest spans and tasks past that many; `initial` seeds a snapshot and `now` replaces the clock used for events without `at`.
+Pass the same `run` to as many components as you like: they read one snapshot, so they stay in step.
+
+<Things slugs={["agent-graph", "agent-lanes", "agent-monitor"]} />
+
+`maxSpans` (default 500) drops the oldest spans and tasks past that many; `initial` seeds a snapshot and `now` replaces the clock used for events without `at`.
 
 ## Events
 

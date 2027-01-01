@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Button } from "@/components/ui/some-uiux/button";
 import { ColorPicker } from "@/components/ui/some-uiux/color-picker/color-picker";
 import { Input } from "@/components/ui/some-uiux/input";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
-import { Select } from "@/components/ui/some-uiux/select";
 import { Slider } from "@/components/ui/some-uiux/slider";
 import { cn, writeClipboard } from "@/lib/some-uiux/utils";
 import { drawWallpaper, MAX_AREA, renderPng, saveBlob } from "./render";
@@ -38,8 +36,7 @@ import {
 } from "./wallpaper-data";
 
 const COLOR_NAMES = ["Background", "Low light", "Mid light", "High light"] as const;
-const LABEL = "text-[12.5px] font-medium text-foreground";
-const GROUP = "flex flex-col gap-2.5";
+const LABEL = "text-[0.875rem] font-[560] text-foreground";
 
 /** Which size preset a width and height are, or "custom". */
 function sizeId(w: number, h: number): string {
@@ -149,35 +146,51 @@ export function WallpaperMaker() {
   };
 
   return (
-    <div ref={section} className="grid scroll-mt-20 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_352px] lg:gap-5">
-      <div className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-20 lg:self-start">
-        <Preview state={state} cell={cell} />
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <p className="font-mono text-[12px] text-muted-foreground tabular-nums">
-            {state.w} × {state.h} px · {cell} px dots · PNG
-          </p>
-          <div className="ml-auto flex flex-wrap gap-2">
-            <Button variant="secondary" size="sm" onClick={copyLink}>
-              Copy link
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => update({ seed: 1 + Math.floor(Math.random() * RANGES.seed.max) })}>
-              Shuffle seed
-            </Button>
-            <Button size="sm" onClick={download} disabled={busy} aria-describedby={`${ids}-status`}>
-              {busy ? "Drawing…" : "Download PNG"}
-            </Button>
-          </div>
+    <div ref={section} className="site-maker site-kit">
+      <Preview state={state} cell={cell} />
+
+      <div className="site-maker-do">
+        <p>
+          {state.w} × {state.h} px · {cell} px dots · PNG
+        </p>
+        <div>
+          <button type="button" className="site-btn" onClick={copyLink}>
+            Copy link
+          </button>
+          <button type="button" className="site-btn" onClick={() => update({ seed: 1 + Math.floor(Math.random() * RANGES.seed.max) })}>
+            Shuffle seed
+          </button>
+          <button type="button" className="site-btn" data-fill="" onClick={download} disabled={busy} aria-describedby={`${ids}-status`}>
+            {busy ? "Drawing…" : "Download PNG"}
+          </button>
         </div>
-        <p id={`${ids}-status`} role="status" aria-live="polite" className="min-h-5 text-[12.5px] text-muted-foreground">
+        <p id={`${ids}-status`} role="status" aria-live="polite">
           {status}
         </p>
       </div>
 
-      <div className="flex flex-col divide-y rounded-[18px] border bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04)]" aria-label="Wallpaper settings" role="group">
-        <Panel title="Size">
+      <div className="site-maker-side" aria-label="Pattern, colour, size and dots" role="group">
+        <Panel title="Pattern" note={PATTERN_LABELS[state.pattern]}>
+          <PatternRadios name={`${ids}-pattern`} state={state} onChange={(pattern) => update({ pattern })} />
+        </Panel>
+
+        <Panel title="Colour" note={state.palette === CUSTOM ? "Custom" : PALETTES.find((p) => p.id === state.palette)?.label}>
+          <PaletteRadios name={`${ids}-palette`} value={state.palette} mode={state.mode} onChange={(palette) => update({ palette })} />
+          <div className="flex items-center justify-between gap-4">
+            <SegmentedControl aria-label="Mode" value={state.mode} onValueChange={(v) => setMode(v as Mode)} options={[{ value: "dark", label: "Dark" }, { value: "light", label: "Light" }]} />
+            <div className="flex gap-2">
+              {COLOR_NAMES.map((name, i) => (
+                <span key={name} title={name}>
+                  <ColorPicker aria-label={name} swatchOnly size="md" value={colors[i]} onValueChange={(hex) => setColor(i, hex)} />
+                </span>
+              ))}
+            </div>
+          </div>
+        </Panel>
+
+        <Panel title="Size" note={`${state.w} × ${state.h}`}>
           <SegmentedControl
             aria-label="Size"
-            size="sm"
             value={current}
             onValueChange={(v) => {
               const s = SIZES.find((x) => x.id === v);
@@ -185,68 +198,80 @@ export function WallpaperMaker() {
               if (s) update({ w: s.w, h: s.h });
             }}
             options={[...SIZES.map((s) => ({ value: s.id, label: s.label })), { value: CUSTOM, label: "Custom" }]}
-            className="w-full [&>*]:flex-1"
+            className="w-full"
           />
-          {current === CUSTOM ? (
-            <div className="grid grid-cols-2 gap-2">
-              <NumberBox key={`w${state.w}`} id={`${ids}-w`} label="Width" value={state.w} onCommit={(w) => update(fitSize(w, state.h, "w"))} />
-              <NumberBox key={`h${state.h}`} id={`${ids}-h`} label="Height" value={state.h} onCommit={(h) => update(fitSize(state.w, h, "h"))} />
-            </div>
-          ) : null}
-          <p className="text-[12px] text-muted-foreground">
-            {current === CUSTOM ? `${MIN_SIDE} to ${MAX_SIDE} px a side, up to 16.7 megapixels.` : `${state.w} × ${state.h} px.`} Drawn here; nothing is uploaded.
-          </p>
-        </Panel>
-
-        <Panel title="Light">
-          <div className={GROUP}>
-            <label htmlFor={`${ids}-pattern`} className={LABEL}>
-              Pattern
-            </label>
-            <Select id={`${ids}-pattern`} size="sm" value={state.pattern} onChange={(e) => update({ pattern: e.target.value as Pattern })} options={PATTERNS.map((p) => ({ value: p, label: PATTERN_LABELS[p] }))} />
-          </div>
-          <Slider size="sm" label="Feature size" value={state.scale} onValueChange={(scale) => update({ scale })} {...RANGES.scale} formatValue={(v) => `${v.toFixed(2)}×`} />
-          <Slider size="sm" label="Angle" value={state.angle} onValueChange={(angle) => update({ angle })} {...RANGES.angle} largeStep={15} formatValue={(v) => `${v}°`} />
-          <Slider size="sm" label="Flow" value={state.flow} onValueChange={(flow) => update({ flow })} {...RANGES.flow} />
-          <Slider size="sm" label="Brightness" value={state.light} onValueChange={(light) => update({ light })} {...RANGES.light} formatValue={(v) => `${Math.round(v * 100)}%`} />
-          <Slider size="sm" label="Seed" value={state.seed} onValueChange={(seed) => update({ seed })} {...RANGES.seed} largeStep={100} />
-        </Panel>
-
-        <Panel title="Colour">
-          <PaletteRadios name={`${ids}-palette`} value={state.palette} mode={state.mode} onChange={(palette) => update({ palette })} />
-          <SegmentedControl aria-label="Mode" size="sm" value={state.mode} onValueChange={(v) => setMode(v as Mode)} options={[{ value: "dark", label: "Dark" }, { value: "light", label: "Light" }]} className="w-full [&>*]:flex-1" />
-          <div className="grid grid-cols-4 gap-2">
-            {COLOR_NAMES.map((name, i) => (
-              <div key={name} className="flex flex-col items-center gap-1.5">
-                <ColorPicker aria-label={name} swatchOnly size="md" value={colors[i]} onValueChange={(hex) => setColor(i, hex)} />
-                <span aria-hidden="true" className="text-center text-[11px] leading-tight text-muted-foreground">
-                  {name.replace(" light", "")}
-                </span>
+          {current === CUSTOM && (
+            <>
+              <div className="grid grid-cols-2 gap-2">
+                <NumberBox key={`w${state.w}`} id={`${ids}-w`} label="Width" value={state.w} onCommit={(w) => update(fitSize(w, state.h, "w"))} />
+                <NumberBox key={`h${state.h}`} id={`${ids}-h`} label="Height" value={state.h} onCommit={(h) => update(fitSize(state.w, h, "h"))} />
               </div>
-            ))}
-          </div>
+              <p className="text-[0.875rem] text-muted-foreground">
+                {MIN_SIDE} to {MAX_SIDE} px a side, up to 16.7 megapixels.
+              </p>
+            </>
+          )}
         </Panel>
 
         <Panel title="Dots">
-          <SegmentedControl aria-label="Dither" size="sm" value={state.dither} onValueChange={(v) => update({ dither: v as Dither })} options={DITHERS.map((d) => ({ value: d, label: DITHER_LABELS[d] }))} className="w-full [&>*]:flex-1" />
-          <Slider size="sm" label="Colour levels" value={state.levels} onValueChange={(levels) => update({ levels })} {...RANGES.levels} hint="2 is two-tone; more blend the ramp smoothly." />
-          <SegmentedControl aria-label="Dot shape" size="sm" value={state.dot} onValueChange={(v) => update({ dot: v as DotShape })} options={DOTS.map((d) => ({ value: d, label: DOT_LABELS[d] }))} className="w-full [&>*]:flex-1" />
-          <Slider size="sm" label="Dot size" value={state.size} onValueChange={(size) => update({ size })} {...RANGES.size} hint={`${cell} px at ${state.w} × ${state.h}.`} />
+          <SegmentedControl aria-label="Dither" value={state.dither} onValueChange={(v) => update({ dither: v as Dither })} options={DITHERS.map((d) => ({ value: d, label: DITHER_LABELS[d] }))} className="w-full" />
+          <SegmentedControl aria-label="Dot shape" value={state.dot} onValueChange={(v) => update({ dot: v as DotShape })} options={DOTS.map((d) => ({ value: d, label: DOT_LABELS[d] }))} className="w-full" />
+          <Slider label="Dot size" value={state.size} onValueChange={(size) => update({ size })} {...RANGES.size} formatValue={(v) => `${v}, so ${cellSize(v, state.w, state.h)} px here`} />
+          <Slider label="Colour levels" value={state.levels} onValueChange={(levels) => update({ levels })} {...RANGES.levels} formatValue={(v) => (v === 2 ? "2, two-tone" : String(v))} />
+        </Panel>
+      </div>
+
+      <div className="site-maker-tune">
+        <Panel title="Light">
+          <Slider label="Feature size" value={state.scale} onValueChange={(scale) => update({ scale })} {...RANGES.scale} formatValue={(v) => `${v.toFixed(2)}×`} />
+          <Slider label="Angle" value={state.angle} onValueChange={(angle) => update({ angle })} {...RANGES.angle} largeStep={15} formatValue={(v) => `${v}°`} />
+          <Slider label="Flow" value={state.flow} onValueChange={(flow) => update({ flow })} {...RANGES.flow} />
+          <Slider label="Brightness" value={state.light} onValueChange={(light) => update({ light })} {...RANGES.light} formatValue={(v) => `${Math.round(v * 100)}%`} />
+          <Slider label="Seed" value={state.seed} onValueChange={(seed) => update({ seed })} {...RANGES.seed} largeStep={100} />
         </Panel>
       </div>
     </div>
   );
 }
 
-function Panel({ title, children }: { title: string; children: ReactNode }) {
+function Panel({ title, note, children }: { title: string; /** What is chosen, beside the title. */ note?: string; children: ReactNode }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-4 p-4 sm:p-5">
-      <h3 id={id} className="font-mono text-[11px] tracking-[0.1em] text-muted-foreground uppercase">
-        {title}
-      </h3>
+    <section aria-labelledby={id}>
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 id={id}>{title}</h3>
+        {note && <span>{note}</span>}
+      </div>
       {children}
     </section>
+  );
+}
+
+/** The patterns as native radios, each drawn small in the colours and dots of the moment: what you see is what you pick. */
+function PatternRadios({ name, state, onChange }: { name: string; state: WallpaperState; onChange: (pattern: Pattern) => void }) {
+  const list = useRef<HTMLDivElement>(null);
+  const [bg] = colorsOf(state);
+  // Size, seed and light leave these pictures as they are: only what tells the patterns apart redraws them.
+  const { palette, mode, colors, dot, dither, levels } = state;
+  useEffect(() => {
+    const draw = requestAnimationFrame(() => {
+      for (const cv of list.current?.querySelectorAll("canvas") ?? []) {
+        const ctx = cv.getContext("2d", { alpha: false });
+        if (ctx) drawWallpaper(ctx, cv.width, cv.height, 2, { ...DEFAULT_STATE, palette, mode, colors, dot, dither, levels, pattern: cv.dataset.pattern as Pattern });
+      }
+    });
+    return () => cancelAnimationFrame(draw);
+  }, [palette, mode, colors, dot, dither, levels]);
+  return (
+    <div ref={list} role="radiogroup" aria-label="Pattern" className="grid grid-cols-4 gap-1.5">
+      {PATTERNS.map((p) => (
+        <label key={p} title={PATTERN_LABELS[p]} className="site-maker-pick">
+          <input type="radio" name={name} value={p} checked={state.pattern === p} onChange={() => onChange(p)} className="sr-only" />
+          <span className="sr-only">{PATTERN_LABELS[p]}</span>
+          <canvas aria-hidden="true" data-pattern={p} width={176} height={120} style={{ background: bg }} className="aspect-[22/15] w-full" />
+        </label>
+      ))}
+    </div>
   );
 }
 
@@ -288,34 +313,19 @@ function NumberBox({ id, label, value, onCommit }: { id: string; label: string; 
 /** The palettes as native radios (arrow keys move between them), each drawn as its four colours. */
 function PaletteRadios({ name, value, mode, onChange }: { name: string; value: string; mode: Mode; onChange: (id: string) => void }) {
   return (
-    <fieldset className="flex flex-col gap-2.5">
-      <legend className={cn(LABEL, "mb-2.5")}>
-        Palette <span className="font-normal text-muted-foreground">· {value === CUSTOM ? "Custom" : (PALETTES.find((p) => p.id === value)?.label ?? "")}</span>
-      </legend>
-      <div className="grid grid-cols-5 gap-1.5">
-        {PALETTES.map((p) => {
-          const [bg, low, mid, high] = p[mode];
-          return (
-            <label key={p.id} className="group relative cursor-pointer">
-              <input type="radio" name={name} value={p.id} checked={value === p.id} onChange={() => onChange(p.id)} className="peer sr-only" />
-              <span className="sr-only">{p.label}</span>
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "flex h-9 items-center justify-center gap-[3px] rounded-[9px] ring-1 ring-foreground/10 transition-shadow duration-(--su-dur-fast) ease-(--su-ease-out) ring-inset",
-                  "peer-checked:shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--foreground)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ring peer-focus-visible:outline-solid",
-                )}
-                style={{ background: bg }}
-              >
-                {[low, mid, high].map((c) => (
-                  <span key={c} className="size-[7px] rounded-[2px]" style={{ background: c }} />
-                ))}
-              </span>
-            </label>
-          );
-        })}
-      </div>
-    </fieldset>
+    <div role="radiogroup" aria-label="Palette" className="grid grid-cols-5 gap-1.5">
+      {PALETTES.map((p) => (
+        <label key={p.id} title={p.label} className="site-maker-pick">
+          <input type="radio" name={name} value={p.id} checked={value === p.id} onChange={() => onChange(p.id)} className="sr-only" />
+          <span className="sr-only">{p.label}</span>
+          <span aria-hidden="true" className="flex h-11">
+            {p[mode].map((c) => (
+              <span key={c} className="flex-1" style={{ background: c }} />
+            ))}
+          </span>
+        </label>
+      ))}
+    </div>
   );
 }
 
@@ -334,7 +344,8 @@ function Preview({ state, cell }: { state: WallpaperState; cell: number }) {
     const el = stage.current;
     if (!el) return;
     const measure = () => {
-      const pad = 24;
+      // A slim edge on a phone, where the picture stays in view above the controls.
+      const pad = el.clientWidth < 640 ? 12 : 24;
       const sw = el.clientWidth - pad * 2;
       const sh = el.clientHeight - pad * 2;
       const w = Math.max(40, Math.min(sw, sh * ar));
@@ -366,10 +377,8 @@ function Preview({ state, cell }: { state: WallpaperState; cell: number }) {
   return (
     <div
       ref={stage}
-      className={cn(
-        "relative grid place-items-center overflow-hidden rounded-[22px] border bg-[radial-gradient(circle,color-mix(in_srgb,var(--foreground)_9%,transparent)_1px,transparent_1.5px)] bg-muted/40 [background-size:14px_14px] sm:h-[480px] lg:h-[500px]",
-        portrait ? "h-[440px]" : "h-[260px]",
-      )}
+      className="site-maker-view"
+      data-portrait={portrait || undefined}
     >
       <div
         className={cn("relative overflow-hidden bg-muted shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_12%,transparent),0_24px_48px_-24px_rgb(0_0_0/0.45)]", portrait ? "rounded-[clamp(16px,9%,34px)]" : "rounded-[10px]")}

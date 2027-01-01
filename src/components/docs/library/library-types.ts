@@ -1,0 +1,87 @@
+import type { NameFit, Thing } from "@/components/site/thing";
+
+/* The library's data, as plain types: made on the server (library-data.ts), read in the browser. */
+
+/** A thing with what the library filters by. */
+export interface LibraryThing extends Thing {
+  /** How it moves, a letter each: the `tag`s of MOVES. */
+  moves?: string;
+  /** What its picture shows of its 720px preview: x, y, width, height. A theme's live preview takes the same place. */
+  box?: [number, number, number, number];
+}
+
+/** A place in the library: everything, a part of it or a category. */
+export interface Place {
+  /** "" for everything, else the group's slug. */
+  id: string;
+  label: string;
+  href: string;
+  /** One plain sentence on what is in it (content/groups.ts). */
+  line: string;
+  count: number;
+  /** Its name with the count, on one line. */
+  fit: NameFit;
+  /** How many are new, then how many move in each of the MOVES. */
+  has: number[];
+}
+export interface Part extends Place {
+  categories: Place[];
+}
+export interface LibraryNav {
+  all: Place;
+  parts: Part[];
+  /** The heading over what a search or filter found in everything. */
+  found: NameFit;
+  release?: string;
+}
+
+/** /library.json: every thing once, in sidebar order, and which of them each category lists. */
+export interface LibraryData {
+  things: LibraryThing[];
+  items: Record<string, number[]>;
+}
+
+/** A stretch of the wall under its own heading. */
+export interface Section {
+  id: string;
+  label: string;
+  /** Its own page, when it shows only some of its things here. */
+  href?: string;
+  line?: string;
+  count: number;
+  things: LibraryThing[];
+}
+
+/** The ways to move the library can be filtered by. `id` is its value in the address (?motion=). */
+export const MOVES = [
+  { id: "animated", tag: "a", label: "Moves" },
+  { id: "pointer", tag: "p", label: "Follows the pointer" },
+  { id: "scroll", tag: "s", label: "Scrolls" },
+  { id: "3d", tag: "3", label: "3D" },
+  { id: "canvas", tag: "c", label: "Drawn on canvas" },
+] as const;
+export type Move = (typeof MOVES)[number]["id"];
+
+/** The colours a ground can be asked for, by name in the address (?hue=). Grey is "without a colour of its own". */
+export const HUES = [
+  { id: "red", hue: 15 },
+  { id: "orange", hue: 50 },
+  { id: "yellow", hue: 85 },
+  { id: "lime", hue: 125 },
+  { id: "green", hue: 160 },
+  { id: "teal", hue: 200 },
+  { id: "blue", hue: 240 },
+  { id: "violet", hue: 280 },
+  { id: "pink", hue: 330 },
+  { id: "grey", hue: -1 },
+] as const;
+
+/** Things a category shows on its part's page. */
+const FEW = 5;
+/** A part's page: each category with its first things. `opened`: the categories shown whole (?open=). */
+export const sectionsOf = (part: Part, thingsOf: (id: string) => LibraryThing[], opened: readonly string[] = []): Section[] =>
+  part.categories.map((c) => {
+    const all = thingsOf(c.id);
+    const whole = opened.includes(c.id) || all.length <= FEW + 1;
+    return { id: c.id, label: c.label, href: c.href, line: c.line, count: all.length, things: whole ? all : all.slice(0, FEW) };
+  });

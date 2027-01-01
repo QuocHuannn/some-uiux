@@ -1,8 +1,11 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, type CSSProperties, type ReactNode } from "react";
-import { HeroStage, isHeroStage } from "@/components/docs/hero-stage";
+import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { PanelSlotContext } from "@/components/docs/example-kit";
+import { HeroStage } from "@/components/docs/hero-stage";
+import { isHeroStage } from "@/components/docs/hero-stage-kinds";
+import "./frame.css";
 
 function Frame({ flush, children }: { flush?: boolean; children: ReactNode }) {
   // ?theme= when given (the docs card always passes it). Without it the layout's theme script already chose before
@@ -11,12 +14,17 @@ function Frame({ flush, children }: { flush?: boolean; children: ReactNode }) {
   const asked = params.get("theme");
   // ?stage= (behind / beside / page): the docs card's in-context view, shown full-bleed. Without it the page is unchanged.
   const stage = params.get("stage");
+  // ?controls=1: the item pages' frames. The demo stands in the middle of the frame and the controls an example brings
+  // (<ExamplePanel>) are a strip at its foot; without it an example shows no controls in a frame.
+  const controls = params.get("controls") === "1";
+  // &fit=1: the stage's frame, which may be shorter than the demo. See WithControls.
+  const fit = controls && params.get("fit") === "1";
   useEffect(() => {
     if (asked === "dark" || asked === "light") document.documentElement.classList.toggle("dark", asked === "dark");
   }, [asked]);
   useEffect(() => {
     const framed = window.parent !== window;
-    const post = () => framed && parent.postMessage({ type: "su-frame-height", height: document.documentElement.scrollHeight }, location.origin);
+    const post = () => framed && !fit && parent.postMessage({ type: "su-frame-height", height: document.documentElement.scrollHeight }, location.origin);
     const ro = new ResizeObserver(post);
     ro.observe(document.body);
     post();
@@ -30,26 +38,58 @@ function Frame({ flush, children }: { flush?: boolean; children: ReactNode }) {
       ro.disconnect();
       window.removeEventListener("keydown", onKey);
     };
-  }, []);
-  if (isHeroStage(stage))
-    return (
-      <HeroStage kind={stage} framed>
-        {children}
-      </HeroStage>
-    );
-  // A whole-page example (a template) sizes to --su-showcase-h: here that is this window, so it fills the frame it is
-  // shown in, or the browser tab when the page is opened on its own.
-  return (
+  }, [fit]);
+  if (isHeroStage(stage)) return <HeroStage kind={stage}>{children}</HeroStage>;
+  const demo = (
+    // A whole-page example (a template) sizes to --su-showcase-h: here that is this window, so it fills the frame it is
+    // shown in, or the browser tab when the page is opened on its own.
     <div className={flush ? undefined : "p-3 sm:p-4"} style={flush ? ({ "--su-showcase-h": "100dvh" } as CSSProperties) : undefined}>
       {children}
     </div>
+  );
+  return controls ? <WithControls fit={fit}>{demo}</WithControls> : demo;
+}
+
+/**
+ * The demo in the middle of its frame, over the strip its own controls stand in. `fit`: in a frame that is too short for both
+ * the strip stays whole at the foot and the demo is cut above it; the height told to the parent is that of both, uncut.
+ */
+function WithControls({ fit, children }: { fit: boolean; children: ReactNode }) {
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const [asked, setAsked] = useState(false);
+  const [cut, setCut] = useState(false);
+  const room = useRef<HTMLDivElement>(null);
+  const demo = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const [outer, inner] = [room.current, demo.current];
+    if (!fit || !outer || !inner) return;
+    const read = () => {
+      const height = inner.offsetHeight + (slot?.offsetHeight ?? 0);
+      setCut(height > outer.offsetHeight + 1);
+      if (window.parent !== window) parent.postMessage({ type: "su-frame-height", height }, location.origin);
+    };
+    const ro = new ResizeObserver(read);
+    for (const el of [outer, inner, slot]) if (el) ro.observe(el);
+    return () => ro.disconnect();
+  }, [fit, slot]);
+  const panel = useMemo(() => ({ slot, request: () => setAsked(true) }), [slot]);
+  return (
+    <PanelSlotContext.Provider value={panel}>
+      <div ref={room} className={fit ? "flex h-dvh flex-col" : "flex min-h-dvh flex-col"}>
+        {/* Hidden, not clipped: what the keyboard reaches below the cut comes into view. */}
+        <div className={cut ? "min-h-0 min-w-0 overflow-hidden" : "my-auto min-w-0"}>
+          <div ref={demo}>{children}</div>
+        </div>
+        {asked && <div ref={setSlot} data-controls="" className="mx-4 flex-none border-t border-foreground/12 py-3" />}
+      </div>
+    </PanelSlotContext.Provider>
   );
 }
 
 /**
  * Body of the /preview page, the iframe behind the docs card's Tablet / Phone / other-theme views: applies ?theme=
  * (the visitor's theme without it), pads like the inline card, reports its height to the parent (the card sizes the
- * iframe to it) and forwards Escape to it.
+ * iframe to it) and forwards Escape to it. `?controls=1` also shows the example's own controls.
  */
 export function PreviewFrame(props: { flush?: boolean; children: ReactNode }) {
   return (

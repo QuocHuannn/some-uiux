@@ -6,10 +6,12 @@ import { Alert } from "@/components/ui/some-uiux/alert";
 import { Button } from "@/components/ui/some-uiux/button";
 import { Dialog } from "@/components/ui/some-uiux/dialog";
 import { Field, Input } from "@/components/ui/some-uiux/input";
+import { SITE_FONT } from "@/components/site/font";
 import { SocialButton } from "@/components/ui/some-uiux/social-button/social-button";
 import { Spinner } from "@/components/ui/some-uiux/spinner";
 import { AuthRequestError, sendMagicLink, signInSocial } from "@/lib/auth/client";
 import { loadProviders, useAuth } from "@/lib/auth/store";
+import "@/components/docs/kit.css";
 
 /** copy: seeing or copying code needs an account. admin: the email form for the admins' own addresses, even before email sign-in is public. */
 export type SignInReason = "default" | "copy" | "admin";
@@ -115,6 +117,7 @@ export function SignInDialog({ open, onOpenChange, reason = "default" }: { open:
               ? `Sign in with ${how}.`
               : "Sign-in isn't open yet."
       }
+      className={`site site-g site-plain site-kit site-ask-in ${SITE_FONT}`}
       bodyClassName="px-5 pt-2 pb-5"
     >
       {sentTo ? (
@@ -122,7 +125,7 @@ export function SignInDialog({ open, onOpenChange, reason = "default" }: { open:
           <span aria-hidden="true" className="grid size-10 place-items-center rounded-xl bg-muted text-foreground">
             <Mail className="size-5" />
           </span>
-          <h3 ref={sentRef} tabIndex={-1} className="text-[15px] font-semibold tracking-tight outline-none">
+          <h3 ref={sentRef} tabIndex={-1} className="text-[1.25rem] font-[620] tracking-tight outline-none!">
             Check your inbox
           </h3>
           <p className="leading-relaxed text-muted-foreground">
@@ -161,7 +164,7 @@ export function SignInDialog({ open, onOpenChange, reason = "default" }: { open:
             )
           )}
           {social.length > 0 && emailOn && (
-            <div className="flex items-center gap-3 text-[12px] text-muted-foreground" aria-hidden="true">
+            <div className="flex items-center gap-3 text-[0.84375rem] text-muted-foreground" aria-hidden="true">
               <span className="h-px flex-1 bg-border" />
               or
               <span className="h-px flex-1 bg-border" />
@@ -191,7 +194,7 @@ export function SignInDialog({ open, onOpenChange, reason = "default" }: { open:
           </form>
           )}
           {error && <Alert tone="danger">{error}</Alert>}
-          <p className="text-[12px] leading-relaxed text-muted-foreground">
+          <p className="text-[0.84375rem] leading-relaxed text-muted-foreground">
             We keep your email, name and what you copy, nothing more.{" "}
             <a href="/privacy" className="font-medium text-foreground underline decoration-foreground/25 underline-offset-[3px] hover:decoration-foreground">
               Privacy

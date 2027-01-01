@@ -1,11 +1,13 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { SITE_FONT } from "@/components/site/font";
 import { retryable, useLazyPart } from "@/components/site/lazy-part";
 import { Button } from "@/components/ui/some-uiux/button";
 import { starPromptDue } from "@/lib/auth/star";
 import { useAuth } from "@/lib/auth/store";
 import type { SignInReason } from "./sign-in-dialog";
+import "@/components/docs/kit.css";
 
 // Chunks of their own: every page mounts this provider, and few visits ever open either.
 const loadSignIn = retryable(() => import("./sign-in-dialog").then((m) => m.SignInDialog));
@@ -127,10 +129,10 @@ function SignInWaiting({ failed, onRetry, onClose }: { failed: boolean; onRetry:
         onClose();
       }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
-      className="m-auto w-[calc(100%-2rem)] max-w-[380px] rounded-2xl border bg-popover p-0 text-popover-foreground shadow-[0_24px_64px_-16px_rgb(0_0_0/0.35)] backdrop:bg-black/40"
+      className={`site site-g site-plain site-kit ${SITE_FONT} m-auto w-[calc(100%-2rem)] max-w-[380px] rounded-2xl border bg-popover p-0 text-popover-foreground shadow-[0_24px_64px_-16px_rgb(0_0_0/0.35)] backdrop:bg-black/40`}
     >
       <div className="flex flex-col gap-4 p-5">
-        <p role="status" className="text-[14px] leading-relaxed">
+        <p role="status" className="text-[1rem] leading-relaxed">
           {failed ? "The sign-in form could not load. Check your connection, then try again." : "Loading the sign-in form…"}
         </p>
         <div className="flex justify-end gap-2">

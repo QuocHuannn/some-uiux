@@ -1,0 +1,139 @@
+"use client";
+
+import { useState } from "react";
+import { useCodeGate } from "@/components/auth/code-gate";
+import { NextLink } from "@/components/docs/next-link";
+import { track } from "@/lib/auth/client";
+import { installAllCommand, picksPrompt, type PickedItem } from "@/lib/handoff";
+import { hit } from "@/lib/hits";
+import { writeClipboard } from "@/lib/some-uiux/utils";
+import { Icon } from "./icons";
+import { clearPicks, togglePick, usePicks } from "./picks";
+import type { SearchEntry } from "./search-index";
+import { useSearchIndex } from "./search-state";
+import { Sheet } from "./sheet";
+import { groundVars } from "./thing";
+import { ThingPic } from "./thing-pic";
+import { toast } from "./toast";
+
+const KIND: Record<string, string> = { Components: "component", Blocks: "block", Templates: "template", Flows: "flow" };
+
+/**
+ * Everything picked, and one prompt or one command that brings all of it. The command is free; the prompt asks for the
+ * sign-in on the same terms as any prompt. Names and pictures come from the search index, fetched when this opens.
+ */
+export function PicksSheet({ onClose }: { onClose: () => void }) {
+  const picks = usePicks();
+  const { index, failed } = useSearchIndex(true);
+  const [tab, setTab] = useState<"prompt" | "command">("prompt");
+  const { allow, status } = useCodeGate();
+  const by = new Map(index?.entries.map((e) => [e.slug, e]));
+  // A slug whose page is gone is left out of the hand-over; it can still be taken off the list.
+  const entries = picks.flatMap((slug) => by.get(slug) ?? []);
+  const items = entries.flatMap((e): PickedItem[] => (e.install ? [{ slug: e.slug, title: e.title, install: e.install, kind: KIND[e.section] ?? "component" }] : []));
+  const text = tab === "prompt" ? picksPrompt(items) : installAllCommand(items.map((i) => i.install));
+  const things = `${items.length} ${items.length === 1 ? "thing" : "things"}`;
+
+  const copy = async () => {
+    if (tab === "prompt") {
+      if (!allow({ item: items[0].slug, kind: "prompt" })) return;
+      if (status === "signed-in") for (const i of items.slice(1)) track({ type: "copy_code", item: i.slug, kind: "prompt" });
+    } else for (const i of items) hit({ type: "item_command", key: i.install });
+    try {
+      await writeClipboard(text);
+      toast(tab === "prompt" ? `One prompt for ${things} copied. Paste it to your agent.` : `One command for ${things} copied. Run it in your project.`);
+    } catch {
+      toast("Could not copy: the browser blocked the clipboard");
+    }
+  };
+  const remove = (e: SearchEntry | undefined, slug: string) => {
+    togglePick(slug);
+    toast(`${e?.title ?? slug} is no longer in your picks`);
+  };
+
+  return (
+    <Sheet label="Your picks" className="site-picks" onClose={onClose}>
+      <header>
+        <h2 className="text-[22px] font-[640] [font-stretch:88%]">Your picks</h2>
+        <span className="flex items-center">
+          {picks.length > 1 && (
+            <button type="button" className="site-btn bg-transparent! px-3!" onClick={clearPicks}>
+              Clear
+            </button>
+          )}
+          <button type="button" className="site-ib" aria-label="Close your picks" data-first="" onClick={onClose}>
+            <Icon name="close" />
+          </button>
+        </span>
+      </header>
+      {picks.length === 0 ? (
+        <div className="flex flex-col items-start gap-4 px-5 py-3">
+          <p className="site-lead">Nothing here yet. The plus on a thing adds it, and your agent gets one prompt for all of them. The list stays in this browser.</p>
+          <NextLink href="/docs/gallery" className="site-btn">
+            Look through the library
+          </NextLink>
+        </div>
+      ) : (
+        <>
+          <ul aria-label="Picked things" aria-busy={!index && !failed}>
+            {picks.map((slug) => {
+              const e = by.get(slug);
+              return (
+                <li key={slug} className="site-tile site-g" style={{ ...groundVars(e?.ground), gridArea: "auto" }}>
+                  <NextLink href={e?.href ?? `/docs/${slug}`}>
+                    <span className="site-pic">{e?.picture && e.ground && <ThingPic thing={{ slug: e.picture, n: 0, ground: e.ground }} sizes="210px" />}</span>
+                    <span className="site-cap">
+                      <b>{e?.title ?? slug.replace(/^template-/, "").replace(/-/g, " ")}</b>
+                    </span>
+                  </NextLink>
+                  <button type="button" className="site-ib absolute! right-0 bottom-0" aria-label={`Take ${e?.title ?? slug} off your picks`} onClick={() => remove(e, slug)}>
+                    <Icon name="close" />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="site-take">
+            {failed ? (
+              <p role="status" className="p-3">
+                The names of these things could not load. Check your connection, then open your picks again.
+              </p>
+            ) : (
+              <>
+                <div className="site-tabs" role="tablist" aria-label="How to take them">
+                  {(["prompt", "command"] as const).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      role="tab"
+                      id={`picks-${t}`}
+                      aria-selected={tab === t}
+                      aria-controls="picks-text"
+                      tabIndex={tab === t ? 0 : -1}
+                      onClick={() => setTab(t)}
+                      onKeyDown={(e) => {
+                        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+                        const other = t === "prompt" ? "command" : "prompt";
+                        setTab(other);
+                        document.getElementById(`picks-${other}`)?.focus();
+                      }}
+                    >
+                      {t === "prompt" ? "Prompt" : "Command"}
+                    </button>
+                  ))}
+                </div>
+                <div id="picks-text" role="tabpanel" aria-labelledby={`picks-${tab}`} className="site-says" data-long="">
+                  {items.length > 0 && (tab === "prompt" ? text.replace(/```\w*\n?/g, "").replace(/\n+/g, " ") : <code>{text}</code>)}
+                </div>
+                <button type="button" className="site-btn" data-fill="" disabled={!items.length} onClick={() => void copy()}>
+                  <Icon name="copy" />
+                  {items.length ? `Copy one ${tab} for ${things}` : index ? "Nothing here can be installed" : "Loading…"}
+                </button>
+              </>
+            )}
+          </div>
+        </>
+      )}
+    </Sheet>
+  );
+}

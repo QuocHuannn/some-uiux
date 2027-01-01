@@ -7,6 +7,13 @@ const staticExport = process.env.STATIC_EXPORT === "1";
 
 const nextConfig: NextConfig = {
   ...(staticExport ? { output: "export" as const, distDir: ".next-export" } : {}),
+  // Pictures come from scripts/gen-thumbs.mjs after a build, so a checkout has none: `next dev` shows the ones in
+  // public/thumbs (scripts/gen-grounds.mjs puts them there) and asks the live site for the rest.
+  ...(staticExport ? {} : { rewrites: async () => ({ beforeFiles: [], afterFiles: [], fallback: [
+          { source: "/thumbs/:path*", destination: "https://someuiux.ventrarocket.vn/thumbs/:path*" },
+          // The code sheet reads these; only a release builds them.
+          { source: "/r/:path*", destination: "https://someuiux.ventrarocket.vn/r/:path*" },
+        ] }) }),
   pageExtensions: ["ts", "tsx", "md", "mdx"],
   turbopack: {
     rules: {

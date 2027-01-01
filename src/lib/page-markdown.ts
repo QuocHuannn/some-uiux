@@ -353,20 +353,20 @@ function catalogMarkdown(): string {
     .filter((s) => s.id !== "docs")
     .map(
       (s) =>
-        `- **${s.label}** (${s.categories.reduce((n, c) => n + c.pages.length, 0)} pages): ${s.categories.map((c) => c.label).join(", ")}`,
+        `- **${s.label}** (${new Set(s.categories.flatMap((c) => c.pages)).size} pages): ${s.categories.map((c) => c.label).join(", ")}`,
     )
     .join("\n");
 }
 
 const START_HERE = () =>
   [
-    "1. **Install an item.** The shadcn CLI copies it into your project as source you own:",
+    "1. **Take one thing.** This puts a wrapped present into your project, as source you own. Every other item installs the same way:",
     "",
-    fence("bash", installCommand("agent-graph")),
+    fence("bash", installCommand("gift-unwrap")),
     "",
-    `   More: ${pageUrl("installation")}`,
-    `2. **Match your theme.** Components read your shadcn/ui tokens, in light and dark. Set \`--su-accent\` to give them a highlight of their own. More: ${pageUrl("theming")}`,
-    `3. **Feed a run.** Agent views draw a run: emit events into it, by hand or from your agent SDK's stream. More: ${pageUrl("run")}, ${pageUrl("adapters")}`,
+    `   No project yet, or no shadcn/ui in it? Start here: ${pageUrl("installation")}`,
+    `2. **Match your theme.** Everything reads your shadcn/ui tokens, in light and dark. Set \`--su-accent\` to give it a highlight of its own. More: ${pageUrl("theming")}`,
+    `3. **Showing an agent at work? Feed it a run.** The agent views draw a run: emit events into it, by hand or from your agent SDK's stream. More: ${pageUrl("run")}, ${pageUrl("adapters")}`,
   ].join("\n");
 
 /**
@@ -408,6 +408,15 @@ function mdxToMarkdown(src: string, slug: string): string {
             "bash",
             `npx shadcn@latest add ${[...arrayAttr(t, "items").map((n) => `${SITE_URL}/r/${n}.json`), ...arrayAttr(t, "targets").map(site)].join(" ")}`,
           ),
+        )
+        .replace(tag("Run"), (t) => fence("bash", `npx ${attr(t, "command")}`))
+        // Things shown beside the text: their pages.
+        .replace(tag("Things"), (t) =>
+          arrayAttr(t, "slugs")
+            .map((s) => getPage(s))
+            .filter((p) => p !== undefined)
+            .map((p) => `- [${p.title}](${mdUrl(p.slug)})`)
+            .join("\n"),
         )
         .replace(tag("SiteFile"), (t) => {
           const ref = t.match(/\bcode=\{(\w+)\}/)?.[1];

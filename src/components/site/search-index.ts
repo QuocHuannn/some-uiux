@@ -4,6 +4,8 @@
  * it in its HTML. Nothing here imports the content index, so it stays out of the client bundle.
  */
 
+import type { Ground } from "./thing";
+
 /** One result: a docs page, or a category ("group/<name>"). */
 export interface SearchEntry {
   /** The path under /docs/: a page slug, or "group/<name>" for a category. Also the result's id. */
@@ -23,6 +25,8 @@ export interface SearchEntry {
   picture?: string;
   /** A category's first pages that have a picture (up to four), for the preview's mosaic. */
   pictures?: string[];
+  /** Its own ground, where it has a picture: what a picture of it is laid on. */
+  ground?: Ground;
   /** The registry item the page installs (⌘C copies its install command; it also has an agent prompt for ⌘⇧C). */
   install?: string;
   /** A category page; `description` then says how many pages it holds. */

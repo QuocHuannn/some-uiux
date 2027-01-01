@@ -4,31 +4,13 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/some-uiux/button";
 import { DisplayHeading } from "@/components/ui/some-uiux/blocks/marketing/display-heading";
 import { cn } from "@/lib/some-uiux/utils";
-
-/**
- * How an item's preview is shown in context (the docs card's stage toggle, and the /preview frame's `?stage=`):
- *   behind: a background drawn behind a sample hero (its own demo copy hidden, the drawing stretched to the hero);
- *   beside: an illustration next to a sample hero's copy;
- *   page:   a hero section at the top of a sample page, under a site header and above the next section.
- */
-export type HeroStageKind = "behind" | "beside" | "page";
-
-export const HERO_STAGE_LABEL: Record<HeroStageKind, string> = { behind: "Behind a hero", beside: "Beside a hero", page: "In a page" };
-
-export const isHeroStage = (v: unknown): v is HeroStageKind => v === "behind" || v === "beside" || v === "page";
+import type { HeroStageKind } from "./hero-stage-kinds";
 
 /** Neutral sample copy: it says what it is, so nobody mistakes it for a product claim. */
 const COPY = {
   behind: { title: "Your headline, over this background", lead: "Sample copy in the current theme, to check contrast and motion behind real text." },
   beside: { title: "Your headline, beside this illustration", lead: "Sample copy in the current theme, to judge scale and balance next to real text." },
 };
-
-/**
- * The sample hero's height: most of the window, inside a hero's usual range. In full screen the card sets --su-demo-h
- * (the room left for the demo), so the stage fills it; inside the /preview frame, whose height follows its content, a
- * fixed height keeps the frame from sizing itself in a loop.
- */
-const HEIGHT = { inline: "min-h-[var(--su-demo-h,clamp(440px,64vh,620px))]", framed: "min-h-[max(560px,100dvh)]" };
 
 /** A sample site header: a mark, three nav words and a button. Decorative, never focusable (its parent is inert). */
 function SampleNav({ className }: { className?: string }) {
@@ -68,11 +50,15 @@ function SampleCopy({ kind, align }: { kind: "behind" | "beside"; align: "center
 }
 
 /**
- * The demo, staged in context in the current theme. The sample parts are inert (no focus, no clicks, out of the
+ * The demo in a place of its own, in the current theme (the /preview frame's `?stage=`):
+ *   behind: a background drawn behind a sample hero (its own demo copy hidden, the drawing stretched to the hero);
+ *   beside: an illustration next to a sample hero's copy;
+ *   page:   a hero section at the top of a sample page, under a site header and above the next section.
+ * The sample parts are inert (no focus, no clicks, out of the
  * accessibility tree) and let the pointer through, so a background that follows the pointer still does; the demo
  * itself stays live.
  */
-export function HeroStage({ kind, framed = false, children }: { kind: HeroStageKind; framed?: boolean; children: ReactNode }) {
+export function HeroStage({ kind, children }: { kind: HeroStageKind; children: ReactNode }) {
   const layer = useRef<HTMLDivElement>(null);
   // "behind" needs a background shell (data-su-bg, the kit's BackgroundFrame) to stretch and to hide the demo's copy
   // in. A demo without one shows in a page instead, so its own content never collides with the sample copy. Checked
@@ -82,7 +68,8 @@ export function HeroStage({ kind, framed = false, children }: { kind: HeroStageK
     if (kind === "behind" && layer.current && !layer.current.querySelector("[data-su-bg]")) setFits(false);
   }, [kind]);
   const shown: HeroStageKind = kind === "behind" && !fits ? "page" : kind;
-  const shell = cn("@container relative isolate flex w-full flex-col overflow-hidden bg-background text-foreground", HEIGHT[framed ? "framed" : "inline"]);
+  // At least a hero's usual height; a fixed one keeps the frame from sizing itself in a loop.
+  const shell = "@container relative isolate flex min-h-[max(560px,100dvh)] w-full flex-col overflow-hidden bg-background text-foreground";
 
   if (shown === "behind")
     return (

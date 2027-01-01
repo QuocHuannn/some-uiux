@@ -1,0 +1,788 @@
+/* The homepage (src/app/page.tsx), on the site's frame: its tokens and parts are in src/components/site/site.css. */
+
+/* ── The first screen: headline, kind of site, live site and prompt are one machine ── */
+.home-hero {
+  display: flex;
+  flex-direction: column;
+  padding: 2px var(--site-gutter) 12px;
+  background: var(--site-ground);
+  /* The headline in the fallback font is wider than a small phone, which would widen the page until the font is there. */
+  overflow-x: clip;
+  transition: background-color 0.4s var(--site-out);
+}
+.home-title {
+  font-size: min(3.75rem, 14.3vw);
+  font-weight: 640;
+  font-stretch: 84%;
+  letter-spacing: -0.032em;
+  line-height: 0.96;
+  white-space: nowrap;
+}
+.home-title > span {
+  display: block;
+  margin-left: -0.03em;
+}
+.home-word {
+  display: inline-block;
+}
+.home-word[data-new] {
+  animation: home-word 0.42s var(--site-out);
+}
+@keyframes home-word {
+  from {
+    opacity: 0;
+    transform: translateY(0.28em);
+  }
+}
+.home-kinds {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  margin: 8px calc(-1 * var(--site-gutter)) 6px;
+  padding: 0 calc(var(--site-gutter) - 2px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.home-kinds button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 11px;
+  border-radius: var(--site-r);
+  font-weight: 540;
+  color: var(--site-soft);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.home-kinds button:hover {
+  background: var(--site-wash);
+  color: var(--site-ink);
+}
+.home-kinds button[aria-checked="true"] {
+  background: var(--site-ink);
+  color: var(--site-ground);
+}
+.home-kinds button:focus-visible {
+  outline-offset: -4px;
+}
+.home-kinds button[aria-checked="true"]:focus-visible {
+  outline-color: var(--site-ground);
+}
+.home-screen {
+  order: 1;
+}
+/* On a phone: what the headline, the kinds and the prompt leave of the first screen, so the copy button is on it. */
+.home-window {
+  height: clamp(200px, calc(100svh - 422px), 560px);
+}
+/* A cut-out picture lies on its own page's colour here, not on the site that was in the window before. */
+.home-window > .site-poster {
+  background: var(--background);
+  transition: none;
+}
+.home-window[data-live] > .site-poster {
+  transition: opacity 0.25s;
+}
+.home-window[data-live] > .site-poster[data-out] {
+  visibility: hidden;
+}
+.home-window > .site-poster img {
+  object-position: left top;
+}
+.home-window > .site-poster[data-in] {
+  animation: home-in 0.4s var(--site-out);
+}
+@keyframes home-in {
+  from {
+    opacity: 0;
+  }
+}
+.home-hand {
+  order: 2;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 18px;
+  padding-top: 10px;
+}
+.home-take .site-says {
+  height: 42px;
+  margin: 8px 12px;
+}
+.home-take .site-says[data-long]::after {
+  height: 26px;
+}
+@media (scripting: none) {
+  .home-take .site-says {
+    overflow-y: auto;
+  }
+  .home-take .site-says::after {
+    display: none;
+  }
+}
+.home-under {
+  order: 3;
+  display: flex;
+  align-items: center;
+  gap: 0 16px;
+  min-height: 44px;
+  padding-top: 4px;
+}
+.home-under .site-link {
+  white-space: nowrap;
+}
+.home-under p {
+  color: var(--site-soft);
+}
+@media (max-width: 719.98px) {
+  /* The site's name and links come after the prompt: the window and the prompt belong on one screen. */
+  .home-screen {
+    display: contents;
+  }
+  .home-window {
+    order: 1;
+    flex: none;
+  }
+  .home-under {
+    flex-wrap: wrap;
+  }
+  .home-under > [data-all] {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+@media (min-width: 720px) {
+  .home-title {
+    font-size: clamp(4rem, 9vw, 10rem);
+  }
+  .home-kinds {
+    flex-wrap: wrap;
+    margin: 14px -11px 10px;
+    padding: 0;
+  }
+  .home-window {
+    height: clamp(340px, calc(100svh - 560px), 860px);
+  }
+  .home-take .site-says {
+    height: 64px;
+    margin: 10px 12px;
+  }
+  .home-hero {
+    padding-bottom: 16px;
+  }
+}
+@media (min-width: 1080px) {
+  .home-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    column-gap: 40px;
+    padding-top: 10px;
+  }
+  .home-title {
+    font-size: min(calc((100vw - 400px - 3 * 40px) / 6.9), 11.5rem);
+    align-self: end;
+  }
+  .home-hand {
+    grid-area: 1 / 2;
+    align-self: end;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 0;
+  }
+  .home-kinds,
+  .home-screen {
+    grid-column: 1 / 3;
+  }
+  .home-window {
+    height: min(calc(100svh - var(--site-head) - 56px), 860px);
+  }
+}
+
+/* All fourteen kinds on one row from a small laptop on. */
+@media (min-width: 1260px) and (max-width: 1429.98px) {
+  .home-kinds {
+    margin-inline: -7px;
+  }
+  .home-kinds button {
+    padding: 0 7px;
+    font-size: 0.84375rem;
+  }
+}
+
+/* ── Sections on paper ── */
+/* Its padding keeps a linked section's heading clear of the header. */
+.home-sec {
+  position: relative;
+  padding: clamp(72px, 6.6vw, 112px) var(--site-gutter) 0;
+}
+.home-sec > header {
+  display: grid;
+  gap: 14px 40px;
+  align-items: end;
+  margin-bottom: clamp(24px, 3vw, 40px);
+}
+@media (min-width: 1020px) {
+  .home-sec > header {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+.home-old {
+  position: absolute;
+  top: 0;
+}
+
+@media (max-width: 719.98px) {
+  .site-wall > .home-more {
+    display: none;
+  }
+}
+
+/* ── Every category by name ── */
+.home-index > section {
+  display: grid;
+  gap: 2px 40px;
+  padding: 14px 0 22px;
+  border-top: 1.5px solid var(--site-ink);
+  scroll-margin-top: calc(var(--site-head) + 16px);
+}
+.home-index i {
+  font-style: normal;
+  font-weight: 400;
+  color: color-mix(in oklab, currentColor 72%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.home-index h3 a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 4px;
+  font-size: 2rem;
+  font-weight: 640;
+  font-stretch: 84%;
+  letter-spacing: -0.028em;
+  line-height: 44px;
+}
+.home-index h3 a:hover {
+  text-decoration: underline 2px;
+  text-underline-offset: 6px;
+}
+.home-index h3 i {
+  font-size: 1.0625rem;
+  letter-spacing: 0;
+  font-stretch: 100%;
+}
+/* Read from top to bottom, column by column. Not CSS columns: a picture that rises out of one would land in the one before. */
+.home-index ul {
+  --rows: var(--home-r2);
+  display: grid;
+  grid-template-rows: repeat(var(--rows), auto);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: column;
+  column-gap: 20px;
+}
+.home-index li a:not(:hover, :focus-visible) {
+  color: inherit;
+}
+.home-index li a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  margin: 0 -10px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 1.125rem;
+  font-weight: 560;
+  font-stretch: 86%;
+  letter-spacing: -0.012em;
+  line-height: 1.2;
+}
+.home-index li i {
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+}
+@media (min-width: 720px) {
+  .home-index ul {
+    --rows: var(--home-r3);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .home-index li a {
+    min-height: 40px;
+    font-size: 1.3125rem;
+    letter-spacing: -0.02em;
+  }
+}
+@media (min-width: 1020px) {
+  .home-index > section {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  }
+  .home-index li a {
+    font-size: 1.4375rem;
+  }
+  .home-index h3 a {
+    font-size: clamp(2.5rem, 3.3vw, 3.5rem);
+    line-height: 1.1;
+  }
+}
+@media (min-width: 1280px) {
+  .home-index > section {
+    grid-template-columns: minmax(0, 2.4fr) minmax(0, 9fr);
+  }
+  .home-index ul {
+    --rows: var(--home-r4);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (hover: hover) {
+  .home-index li a:is(:hover, :focus-visible) {
+    --site-ground: var(--site-own);
+    z-index: 2;
+    background: var(--site-ground);
+  }
+  /* The ground is the thing's again, not paper's (.site-plain has none). */
+  .home-index li a::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: calc(100% - 7px);
+    width: 232px;
+    aspect-ratio: 16 / 10;
+    border-radius: 7px 7px 7px 0;
+    background: var(--site-ground) center / cover no-repeat;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .home-index li a:is(:hover, :focus-visible)::before {
+    background-image: var(--home-pl);
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.16s 0.12s;
+  }
+  .dark .home-index li a:is(:hover, :focus-visible)::before {
+    background-image: var(--home-pd);
+  }
+}
+
+/* ── The kits: finished pages standing on their own colour ── */
+.home-kits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.home-kits li {
+  position: relative;
+  border-radius: var(--site-r);
+  background: var(--site-ground);
+  overflow: hidden;
+}
+.home-kits a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 12px 12px 0;
+  border-radius: inherit;
+}
+.home-kits a:focus-visible {
+  outline-offset: -4px;
+}
+.home-kits b {
+  padding-right: 32px;
+  font-size: 1.1875rem;
+  font-weight: 630;
+  font-stretch: 86%;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.home-kits a > span:not(.home-page) {
+  color: var(--site-soft);
+}
+.home-kits .site-ib {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+}
+.home-page {
+  display: block;
+  margin-top: 12px;
+  aspect-ratio: 390 / 470;
+  border-radius: 8px 8px 0 0;
+  overflow: hidden;
+  background: var(--site-wash);
+}
+.home-page img {
+  transition: transform 1.4s var(--site-out);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .home-kits a:hover .home-page img {
+    transform: translateY(-9%);
+  }
+}
+@media (min-width: 720px) {
+  .home-kits {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .home-kits a {
+    padding: 18px 20px 0;
+  }
+  .home-kits .site-ib {
+    top: 10px;
+    right: 8px;
+  }
+  .home-page {
+    margin-top: 16px;
+    aspect-ratio: 390 / 400;
+  }
+}
+
+@media (min-width: 1020px) {
+  .home-kits b {
+    font-size: 1.625rem;
+  }
+}
+
+/* ── One page, every look ── */
+.home-looks {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.home-look-panel {
+  position: relative;
+  height: 560px;
+  border: 1px solid var(--site-line);
+  border-radius: var(--site-r);
+  overflow: hidden;
+  background: var(--site-wash);
+}
+.home-look-name {
+  position: absolute;
+  bottom: 14px;
+  display: none;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-weight: 580;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: opacity 0.2s;
+}
+.home-look-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.home-look-row {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  margin: 0 calc(-1 * var(--site-gutter));
+  padding: 0 calc(var(--site-gutter) - 2px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.home-look-row > * {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px 0 9px;
+  border-radius: var(--site-r);
+  font-weight: 540;
+  white-space: nowrap;
+  color: var(--site-soft);
+}
+.home-look-row > :first-child {
+  padding-left: 12px;
+}
+.home-look-row > button:hover {
+  background: var(--site-wash);
+  color: var(--site-ink);
+}
+.home-look-row > button[aria-checked="true"] {
+  background: var(--site-ink);
+  color: var(--site-ground);
+}
+.home-look-row > button:focus-visible {
+  outline-offset: -4px;
+}
+.home-look-row > button[aria-checked="true"]:focus-visible {
+  outline-color: var(--site-ground);
+}
+.home-look-do {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  min-height: 44px;
+}
+.home-look-do [hidden] {
+  display: none;
+}
+.home-look-do > p {
+  align-self: center;
+  color: var(--site-soft);
+  text-wrap: balance;
+}
+.home-look-do > div {
+  display: flex;
+  border-radius: var(--site-r);
+  background: var(--site-wash);
+}
+.home-look-do > div button {
+  min-width: 60px;
+  border-radius: var(--site-r);
+  font-weight: 540;
+  color: var(--site-soft);
+}
+.home-look-do > div button[aria-pressed="true"] {
+  background: var(--site-line);
+  color: var(--site-ink);
+}
+.home-looks > pre {
+  max-height: 180px;
+  overflow: auto;
+  padding: 12px 14px;
+  border-radius: var(--site-r);
+  background: var(--site-wash);
+  font: 400 0.8125rem/1.5 var(--site-mono);
+}
+@media (min-width: 640px) {
+  .home-look-panel {
+    height: 620px;
+  }
+}
+@media (min-width: 1020px) {
+  .home-look-name {
+    display: block;
+  }
+  .home-look-controls {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 32px;
+  }
+  .home-look-row {
+    flex-wrap: wrap;
+    margin: 0 -9px;
+    padding: 0;
+  }
+  .home-look-row > * {
+    min-height: 36px;
+  }
+  .home-look-do {
+    justify-content: flex-end;
+    width: 278px;
+  }
+}
+
+/* ── What lands in your repo ── */
+.home-landed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: var(--site-r);
+  background: var(--site-ground);
+  overflow: hidden;
+}
+.home-files {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px 18px 20px;
+}
+.home-files .site-lead {
+  margin: 14px 0 24px;
+}
+.home-path {
+  font: 400 0.8125rem/1.5 var(--site-mono);
+  color: var(--site-soft);
+  overflow-wrap: anywhere;
+}
+.home-files ul {
+  margin-top: 8px;
+  border-top: 1.5px solid var(--site-ink);
+}
+.home-files li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--site-line);
+  font-size: 1.0625rem;
+  font-weight: 560;
+}
+.home-files li > span:last-child {
+  font-weight: 400;
+  color: var(--site-soft);
+  font-variant-numeric: tabular-nums;
+}
+.home-files figure {
+  margin-top: 20px;
+}
+.home-files pre {
+  overflow-x: auto;
+  padding: 12px 14px;
+  border-radius: 7px;
+  background: var(--site-paper);
+  font: 400 0.8125rem/1.7 var(--site-mono);
+}
+.home-files pre code::before {
+  content: attr(data-n);
+  display: inline-block;
+  width: 3ch;
+  margin-right: 1ch;
+  color: var(--site-soft);
+}
+.home-files figcaption {
+  margin-top: 8px;
+  color: var(--site-soft);
+}
+.home-brings a {
+  border-radius: 3px;
+  color: var(--site-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.home-brings {
+  margin: 16px 0 6px;
+  color: var(--site-soft);
+}
+@media (min-width: 1020px) {
+  .home-landed {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+    align-items: center;
+  }
+  /* The demo's frame is wide and empty at its sides: it may run under the edge, so the thing in it stands large. */
+  .home-landed > .site-scene {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    overflow: hidden;
+  }
+  .home-landed .site-box {
+    --k: 1.3;
+  }
+  .home-files {
+    padding: clamp(28px, 4vw, 64px) clamp(24px, 3.4vw, 56px) clamp(24px, 3vw, 48px) 0;
+  }
+}
+
+/* ── Questions ── */
+@media (min-width: 1020px) {
+  .home-ask-first {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 40px;
+  }
+}
+.home-ask-first > .site-h2 {
+  margin-bottom: 20px;
+}
+.home-faq details {
+  border-top: 1px solid var(--site-line);
+  scroll-margin-top: calc(var(--site-head) + 8px);
+}
+.home-faq details:last-child {
+  border-bottom: 1px solid var(--site-line);
+}
+.home-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 60px;
+  padding: 8px 0;
+  border-radius: 4px;
+  font-size: 1.1875rem;
+  font-weight: 580;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  cursor: pointer;
+  list-style: none;
+}
+.home-faq summary::-webkit-details-marker {
+  display: none;
+}
+.home-faq summary .site-ic {
+  transition: transform 0.25s var(--site-out);
+}
+.home-faq details[open] summary .site-ic {
+  transform: rotate(45deg);
+}
+.home-faq p {
+  max-width: 66ch;
+  padding: 0 32px 24px 0;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--site-soft);
+  text-wrap: pretty;
+}
+.home-faq p a {
+  border-radius: 3px;
+  color: var(--site-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.home-faq p code {
+  font: 400 0.875em var(--site-mono);
+  color: var(--site-ink);
+}
+
+/* ── The end ── */
+.home-end {
+  scroll-margin-top: var(--site-head);
+  margin-top: clamp(72px, 6.6vw, 112px);
+  margin-bottom: calc(-1 * var(--site-section));
+  padding: clamp(56px, 7vw, 112px) var(--site-gutter);
+  background: var(--site-ground);
+  overflow-x: clip;
+}
+.home-end h2 {
+  font-size: clamp(3.25rem, 12.2vw, 15rem);
+  font-weight: 640;
+  font-stretch: 84%;
+  letter-spacing: -0.032em;
+  line-height: 0.96;
+}
+.home-end > div {
+  display: grid;
+  gap: 20px 40px;
+  align-items: center;
+  margin-top: clamp(28px, 4vw, 56px);
+}
+.home-ask {
+  display: grid;
+  gap: 6px;
+}
+.home-ask p {
+  padding: 10px 12px 6px;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 720px) {
+  .home-ask {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .home-ask p {
+    padding: 10px 16px;
+  }
+}
+@media (min-width: 1020px) {
+  .home-end > div {
+    grid-template-columns: minmax(0, 8fr) auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero,
+  .home-word[data-new],
+  .home-window > .site-poster,
+  .home-page img,
+  .home-index li a::before,
+  .home-faq summary .site-ic {
+    animation: none !important;
+    transition: none !important;
+  }
+}

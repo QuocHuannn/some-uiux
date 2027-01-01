@@ -1,0 +1,825 @@
+/*
+ * The reading pages of the site: prose docs, What's new, privacy, sponsor, account, 404. Tokens come from
+ * src/components/site/site.css. On paper there is type, ink, and the things themselves on their own grounds.
+ */
+@import "./kit.css";
+
+/* ── The frame of a docs page: the docs' own tree, the page, what is on it ── */
+.site-docs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 var(--site-gutter);
+}
+.site-docs-tree {
+  display: none;
+}
+.site-docs-tree h2 {
+  margin: 20px 0 2px;
+  font-size: 1.0625rem;
+  font-weight: 680;
+}
+.site-docs-tree section:first-child h2 {
+  margin-top: 0;
+}
+/* On a phone and a tablet the same tree folds into one line above the page. */
+.site-docs-fold {
+  margin: 4px 0 0;
+  border-bottom: 1px solid var(--site-line);
+}
+.site-docs-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  font-weight: 580;
+  cursor: pointer;
+  list-style: none;
+}
+.site-docs-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.site-docs-fold > summary > span {
+  color: var(--site-soft);
+  font-weight: 400;
+}
+.site-docs-fold > summary > .site-ic {
+  margin-left: auto;
+  transition: transform 0.2s var(--site-out);
+}
+.site-docs-fold[open] > summary > .site-ic {
+  transform: rotate(180deg);
+}
+.site-docs-fold > nav > div {
+  padding: 4px 0 20px;
+}
+.site-docs-fold .site-row {
+  min-height: 44px;
+}
+.site-docs-fold h2 {
+  padding-top: 14px;
+  font-weight: 680;
+}
+@media (min-width: 720px) {
+  .site-docs-fold > nav > div {
+    columns: 3;
+    column-gap: 32px;
+  }
+  .site-docs-fold section {
+    break-inside: avoid;
+  }
+}
+@media (min-width: 1020px) {
+  .site-docs {
+    grid-template-columns: 200px minmax(0, 1fr);
+    column-gap: 24px;
+  }
+  .site-docs-fold {
+    display: none;
+  }
+  .site-docs-tree {
+    display: block;
+    position: sticky;
+    top: var(--site-head);
+    align-self: start;
+    max-height: calc(100dvh - var(--site-head));
+    overflow-y: auto;
+    padding: 18px 10px 32px;
+    margin: 0 -10px;
+  }
+}
+@media (min-width: 1700px) {
+  .site-docs {
+    grid-template-columns: 220px minmax(0, 1fr);
+    column-gap: 56px;
+  }
+}
+
+/* ── A prose page ── */
+.site-doc {
+  /* A measure of about 68 characters for text, and one right edge for all that is not text: code, tables, things. */
+  --measure: 40.5rem;
+  --wide: 52rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 48px;
+  --site-name-max: clamp(3.5rem, 7.4vw, 7.5rem);
+}
+.site-doc > header {
+  position: relative;
+  max-width: var(--wide);
+  padding: 8px 0 40px;
+}
+.site-doc-copy {
+  padding-top: 20px;
+}
+@media (min-width: 720px) {
+  .site-doc-copy {
+    position: absolute;
+    top: 14px;
+    right: 0;
+    padding: 0;
+  }
+}
+.site-doc > header .site-lead,
+.site-page-lead {
+  max-width: 36em;
+  font-size: clamp(1.1875rem, 1.08rem + 0.5vw, 1.4375rem);
+  line-height: 1.45;
+  letter-spacing: -0.008em;
+}
+@media (min-width: 1700px) {
+  .site-doc {
+    --measure: 42rem;
+    --wide: 68rem;
+  }
+}
+@media (min-width: 1280px) {
+  .site-doc {
+    grid-template-columns: minmax(0, 1fr) 200px;
+  }
+  .site-doc > header,
+  .site-doc > article {
+    grid-column: 1;
+  }
+  .site-doc-toc {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+}
+.site-doc-toc nav > p {
+  font-size: 0.90625rem;
+  font-weight: 680;
+}
+.site-doc-toc aside nav ul {
+  border: 0;
+}
+.site-doc-toc aside nav a {
+  padding: 5px 0;
+  border: 0;
+  font-size: 0.875rem;
+  color: var(--site-soft);
+}
+.site-doc-toc aside nav a:hover,
+.site-doc-toc aside nav a[aria-current] {
+  color: var(--site-ink);
+  font-weight: 580;
+}
+.site-doc-toc aside nav li li a {
+  padding-left: 14px;
+}
+.site-doc-toc [data-toc-pill] > button {
+  min-height: 44px;
+  border: 0;
+  background: var(--site-ink);
+  color: var(--site-ground);
+  font-weight: 560;
+  box-shadow: none;
+}
+@media (max-width: 719.98px) {
+  /* Only its icon: a name would lie over the text. */
+  .site-doc-toc [data-toc-pill] > button {
+    min-width: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+  .site-doc-toc [data-toc-pill] > button > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+.site-doc-toc [data-toc-pill] > nav a {
+  padding-block: 9px;
+  border: 0;
+  font-size: 0.9375rem;
+}
+.site-doc-toc [data-toc-pill] > nav ul {
+  border: 0;
+}
+
+.site-prose {
+  font-size: 1.0625rem;
+  line-height: 1.62;
+  letter-spacing: -0.003em;
+}
+.site-prose > * {
+  max-width: var(--wide);
+}
+.site-prose :is(p, ul, ol, dl) {
+  max-width: var(--measure);
+  text-wrap: pretty;
+}
+.site-prose > p,
+.site-prose > ul,
+.site-prose > ol {
+  margin: 1.1em 0;
+}
+.site-prose > :first-child {
+  margin-top: 0;
+}
+.site-prose :is(h2, h3) {
+  scroll-margin-top: calc(var(--site-head) + 20px);
+  font-stretch: 86%;
+  text-wrap: balance;
+}
+.site-prose > h2 {
+  margin: 2.1em 0 0.5em;
+  font-size: clamp(1.75rem, 1.55rem + 0.8vw, 2.25rem);
+  font-weight: 620;
+  letter-spacing: -0.024em;
+  line-height: 1.12;
+}
+.site-prose > h3 {
+  margin: 1.8em 0 0.4em;
+  font-size: 1.375rem;
+  font-weight: 620;
+  letter-spacing: -0.016em;
+  line-height: 1.2;
+}
+.site-prose ul:not([class]) {
+  padding-left: 1.15em;
+  list-style: disc;
+}
+.site-prose ul:not([class]) > li {
+  margin: 0.45em 0;
+}
+.site-prose ul:not([class]) > li::marker {
+  color: color-mix(in oklab, var(--site-soft) 60%, transparent);
+}
+.site-prose a:not([class], .site-tile > *),
+.site-text-link {
+  font-weight: 560;
+  border-radius: 3px;
+  text-decoration: underline 1.5px color-mix(in oklab, var(--site-ink) 30%, transparent);
+  text-underline-offset: 0.22em;
+}
+.site-prose a:not([class], .site-tile > *):hover,
+.site-text-link:hover {
+  text-decoration-color: currentColor;
+}
+.site-prose strong {
+  font-weight: 660;
+}
+.site-prose :is(p, li, td, dd, dt, div) > code:not([class]),
+.site-code-word {
+  padding: 0.1em 0.32em;
+  border-radius: 5px;
+  background: var(--site-wash);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  font-family: var(--site-mono);
+  font-size: 0.86em;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.site-prose code[data-whole] {
+  white-space: nowrap;
+}
+
+/* Code: a sheet of wash, no frame. */
+.site-prose-code {
+  margin: 1.5em 0;
+}
+.site-prose [data-slot="code-block"] {
+  border: 0;
+  border-radius: var(--site-r);
+  background: var(--card);
+  box-shadow: none;
+}
+.site-prose [data-slot="code-block"] > figcaption {
+  border: 0;
+  padding: 8px 8px 0 18px;
+}
+.site-prose [data-slot="code-block"] > figcaption button {
+  min-height: 36px;
+  font-size: 0.8125rem;
+}
+.site-prose [data-slot="code-block"] pre {
+  padding: 8px 4px 18px;
+  font-size: 0.84375rem;
+}
+@media (pointer: coarse) {
+  .site-prose [data-slot="code-block"] > figcaption button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* A command to run: the package managers, the line itself, one button. */
+.site-cmd {
+  margin: 1.4em 0;
+  border-radius: var(--site-r);
+  background: color-mix(in oklab, var(--site-ink) 5%, var(--site-ground));
+}
+.site-cmd > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 6px 0 8px;
+}
+.site-cmd [role="radiogroup"] {
+  display: flex;
+}
+.site-cmd [role="radio"] {
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 0.875rem;
+  font-weight: 540;
+  color: var(--site-soft);
+}
+.site-cmd [role="radio"]:hover {
+  color: var(--site-ink);
+}
+.site-cmd [role="radio"][aria-checked="true"] {
+  background: var(--site-wash);
+  color: var(--site-ink);
+}
+.site-cmd .site-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 7px;
+  font-size: 0.875rem;
+}
+.site-cmd pre {
+  padding: 12px 18px 18px;
+  font: 400 0.90625rem/1.6 var(--site-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  .site-cmd :is([role="radio"], .site-btn) {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 399.98px) {
+  .site-cmd [role="radio"] {
+    padding: 0 7px;
+  }
+  .site-cmd .site-btn {
+    min-width: 44px;
+    padding: 0 10px;
+  }
+}
+
+/* Steps: the number is as big as the work is long. */
+.site-prose > .site-steps {
+  max-width: var(--wide);
+  margin: 2.2em 0;
+  counter-reset: step;
+}
+.site-steps > li {
+  position: relative;
+  padding: 22px 0 30px;
+  border-top: 1px solid var(--site-line);
+  counter-increment: step;
+}
+.site-steps > li > :is(h2, h3) {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 0.45em;
+  font-size: clamp(1.5rem, 1.4rem + 0.4vw, 1.75rem);
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.site-steps > li > :is(h2, h3)::before {
+  content: counter(step);
+  color: var(--site-soft);
+  font-variant-numeric: tabular-nums;
+}
+.site-steps > li > div > * {
+  margin: 0.9em 0 0;
+}
+.site-steps > li > div > :first-child {
+  margin-top: 0;
+}
+@media (min-width: 720px) {
+  .site-steps > li {
+    padding-left: 72px;
+  }
+  .site-steps > li > :is(h2, h3)::before {
+    position: absolute;
+    left: 0;
+    top: 15px;
+    font-size: 2.75rem;
+    font-weight: 620;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--site-ink);
+  }
+}
+
+/* A note: set on wash, its title first. */
+.site-note {
+  margin: 1.8em 0;
+  padding: 18px 20px;
+  border-radius: var(--site-r);
+  background: color-mix(in oklab, var(--site-ink) 5%, var(--site-ground));
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.site-note > b {
+  display: block;
+  font-weight: 660;
+}
+.site-note p {
+  margin: 0.3em 0 0;
+}
+
+/* Tables: hairlines only. */
+.site-table {
+  margin: 1.6em 0;
+  overflow-x: auto;
+  border-radius: 4px;
+}
+.site-table table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.site-table :is(th, td) {
+  padding: 11px 20px 11px 0;
+  border-bottom: 1px solid var(--site-line);
+  vertical-align: top;
+}
+.site-table :is(th, td):last-child {
+  padding-right: 0;
+}
+.site-table th {
+  padding-top: 4px;
+  font-weight: 580;
+  color: var(--site-soft);
+  white-space: nowrap;
+}
+.site-table[data-keep] td code {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.site-table[data-keep] td:last-child {
+  min-width: 15rem;
+}
+
+/* Things of the kit in running text, each on its own ground. */
+.site-things {
+  margin: 2em 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.site-things > :first-child:nth-last-child(odd) {
+  grid-column: 1 / -1;
+}
+@media (min-width: 720px) {
+  .site-things {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 8px;
+  }
+  .site-things > :first-child:nth-last-child(odd) {
+    grid-column: auto;
+  }
+  .site-things[data-few] .site-tile {
+    --cap: 1.25rem;
+  }
+}
+
+/* A demo running in the text, on its own ground. */
+.site-live-demo {
+  display: flex;
+  margin: 1.4em 0 !important;
+  padding: clamp(20px, 4vw, 44px) clamp(16px, 4vw, 44px);
+  border-radius: var(--site-r);
+  background: var(--site-ground);
+  overflow: hidden;
+}
+.site-live-demo > .site-demo {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The Adapters page's drawing. */
+.site-flow {
+  margin: 0 0 2em;
+  padding: clamp(16px, 3vw, 28px);
+  border-radius: var(--site-r);
+  background: var(--muted);
+}
+.site-flow figcaption {
+  padding-top: 14px;
+  font-size: 0.9375rem;
+  color: var(--site-soft);
+}
+
+/* Where to read on: the next page by name, as large as a title. */
+.site-onward {
+  display: grid;
+  gap: 8px;
+  margin-top: var(--site-section);
+}
+.site-onward > a:last-child {
+  display: block;
+  padding: clamp(20px, 3vw, 40px);
+  border-radius: var(--site-r);
+  background: color-mix(in oklab, var(--site-ink) 5%, var(--site-ground));
+  transition: background-color 0.15s;
+}
+.site-onward > a:last-child:hover {
+  background: var(--site-wash);
+}
+.site-onward > a:last-child > span:first-child {
+  color: var(--site-soft);
+}
+.site-onward .site-name {
+  --site-name-max: clamp(2.75rem, 6vw, 6rem);
+  display: block;
+  padding-bottom: 0.12em;
+}
+
+/* ── A missing page: the kit's heron looks for it ── */
+.site-lost {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: 16px var(--site-gutter) 40px;
+  background: var(--site-ground);
+}
+.site-lost-heron {
+  --f: clamp(8rem, 30vw, 14rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+.site-lost-heron > .site-demo {
+  width: 100%;
+  /* The heron stands above the letters' tops. */
+  padding-top: calc(var(--f) * 0.25);
+}
+.site-lost-404 {
+  width: 100%;
+  font-size: var(--f);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  text-align: center;
+}
+.site-lost-find {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 34rem;
+  margin-top: 14px;
+  padding: 6px 6px 6px 16px;
+  border-radius: var(--site-r);
+  background: var(--site-paper);
+}
+.site-lost-find:focus-within {
+  outline: 2.5px solid var(--site-ink);
+  outline-offset: 2px;
+}
+.site-lost-find input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  background: none;
+  outline: none !important;
+  font-size: 1.0625rem;
+}
+.site-lost-find input::placeholder {
+  color: var(--site-soft);
+  opacity: 1;
+}
+.site-lost-find input::-webkit-search-cancel-button {
+  display: none;
+}
+.site-lost-near {
+  display: grid;
+  gap: 6px;
+}
+.site-lost-near > li {
+  min-width: 0;
+}
+.site-lost-near > li > .site-tile {
+  height: 100%;
+  border-radius: var(--site-r);
+}
+.site-lost-near .site-tile {
+  --cap: 1.375rem;
+  --sub: block;
+}
+.site-lost-near .site-cap {
+  min-height: 74px;
+  padding: 4px 18px 16px;
+}
+/* A page of words shows its words. */
+.site-lost-text {
+  display: block;
+  padding: 18px;
+  font-size: 1.1875rem;
+  line-height: 1.4;
+  color: var(--site-soft);
+}
+@media (min-width: 720px) {
+  /* As tall with one match as with three, so the answer moves nothing. */
+  .site-lost-near {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    grid-template-rows: calc((100vw - 2 * var(--site-gutter) - 16px) / 3 * 0.625 + 74px);
+    gap: 8px;
+  }
+  .site-lost-near .site-pic {
+    flex: 1;
+    aspect-ratio: auto;
+    min-height: 0;
+  }
+  .site-lost-near .site-pic img {
+    object-fit: contain;
+  }
+  .site-lost-near .site-cap {
+    flex: none;
+  }
+  .site-lost-near[data-n="1"] .site-tile {
+    flex-direction: row;
+    align-items: center;
+    --cap: clamp(2rem, 4.4vw, 4.5rem);
+  }
+  .site-lost-near[data-n="1"] .site-pic {
+    flex: 0 0 52%;
+    height: 100%;
+  }
+  .site-lost-near[data-n="1"] .site-cap b {
+    font-stretch: 84%;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+}
+@media (max-width: 719.98px) {
+  .site-lost-near .site-pic {
+    aspect-ratio: 16 / 8;
+  }
+}
+@media (min-width: 1020px) {
+  .site-lost {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 48px;
+    align-items: center;
+    min-height: calc(78svh - var(--site-head));
+  }
+  .site-lost-heron {
+    --f: clamp(10rem, min(24vw, 26svh), 24rem);
+  }
+}
+
+/* ── A page that opens on a ground: words on the left, its picture on the right ── */
+.site-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  padding: 16px var(--site-gutter) 32px;
+  background: var(--site-ground);
+  --site-name-max: clamp(3.25rem, 8.4vw, 9rem);
+}
+@media (min-width: 1020px) {
+  .site-band {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 56px;
+    padding-bottom: 40px;
+  }
+}
+
+/* Two columns of one thought: a heading on the left, its rows on the right. */
+.site-pairs > section {
+  display: grid;
+  gap: 28px;
+  padding: var(--site-section) var(--site-gutter) 0;
+}
+.site-pairs li {
+  display: grid;
+  gap: 6px 24px;
+  padding: 20px 0;
+  border-top: 1px solid var(--site-line);
+}
+.site-pairs li:last-child {
+  border-bottom: 1px solid var(--site-line);
+}
+.site-pairs li > h3 {
+  font-size: 1.25rem;
+  font-weight: 620;
+  letter-spacing: -0.014em;
+  line-height: 1.3;
+}
+.site-pairs li > p {
+  max-width: 52ch;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--site-soft);
+  text-wrap: pretty;
+}
+.site-pairs li > .site-btn {
+  justify-self: start;
+  margin-top: 6px;
+}
+@media (min-width: 720px) {
+  .site-pairs li {
+    grid-template-columns: 200px minmax(0, 1fr) auto;
+  }
+  .site-pairs li > .site-btn {
+    margin: 0;
+    align-self: center;
+  }
+}
+@media (min-width: 1020px) {
+  .site-pairs > section {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: 56px;
+  }
+}
+
+/* ── Privacy and account: what it is about on the left, the text on the right ── */
+.site-policy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 14px;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.site-policy > :is(p, ul) {
+  max-width: 40.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--site-ink);
+  text-wrap: pretty;
+}
+.site-policy > ul {
+  gap: 10px;
+}
+.site-policy > h3 {
+  text-wrap: balance;
+  padding-top: 24px;
+  font-size: 1.5rem;
+  font-weight: 620;
+  font-stretch: 86%;
+  letter-spacing: -0.018em;
+  line-height: 1.2;
+}
+@media (min-width: 1020px) {
+  .site-policy {
+    grid-template-columns: 280px minmax(0, 1fr);
+    column-gap: 40px;
+    row-gap: 44px;
+  }
+  .site-policy > :is(p, ul) {
+    grid-column: 2;
+  }
+  .site-policy > h3 {
+  text-wrap: balance;
+    grid-column: 1;
+    padding: 0;
+  }
+}
+@media (min-width: 1700px) {
+  .site-policy {
+    grid-template-columns: 420px minmax(0, 1fr);
+  }
+}
+.site-account {
+  display: grid;
+  gap: 8px;
+}
+.site-account > section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: clamp(20px, 2.4vw, 32px);
+  border-radius: var(--site-r);
+  background: color-mix(in oklab, var(--site-ink) 5%, var(--site-ground));
+}
+/* Room for every state of the account, so that learning which one it is moves nothing. */
+.site-account > section:first-child {
+  min-height: 15rem;
+}
+.site-account > section > p {
+  max-width: 44ch;
+  min-height: 3em;
+  font-size: 1.0625rem;
+  color: var(--site-soft);
+}
+.site-account > section > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+@media (min-width: 1020px) {
+  .site-account {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}

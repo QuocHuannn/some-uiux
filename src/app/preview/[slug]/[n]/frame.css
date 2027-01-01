@@ -1,0 +1,5 @@
+/* A preview frame on a ground (?ground=clear, set before paint by the layout's script): the page has no colour of its own. */
+html[data-ground="clear"],
+html[data-ground="clear"] body {
+  background: transparent;
+}

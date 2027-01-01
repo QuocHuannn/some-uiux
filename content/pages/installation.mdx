@@ -1,4 +1,4 @@
-import { Note, ShadcnAdd, SiteFile, SiteUrl, Step, Steps } from "@/components/docs/prose-blocks";
+import { FirstItem, Note, Run, ShadcnAdd, SiteFile, SiteUrl, Step, Steps } from "@/components/docs/prose-blocks";
 
 export const registryConfig = `{
   "registries": {
@@ -6,27 +6,68 @@ export const registryConfig = `{
   }
 }`;
 
-some-uiux items are shadcn registry items. You add them with the shadcn CLI, which copies the source into your project.
+Two commands and one file take you from an empty folder to a wrapped present on your own page. After that, every item goes the same way.
 
 <Steps>
-<Step title="Requirements">
+<Step title="Set up shadcn/ui" id="requirements">
 
-- A React project with shadcn/ui set up (`components.json` in the project root). Run `npx shadcn@latest init` first if you have none.
-- Tailwind CSS, as shadcn/ui uses it.
+Items go into a React project with Tailwind CSS and shadcn/ui, which has a `components.json` in its root. This makes a new Next.js project with all of that:
 
-</Step>
-<Step title="Add components">
+<Run command="shadcn@latest init --defaults --name my-app" />
 
-Add one or more items by their registry URL:
-
-<ShadcnAdd items={["agent-graph", "button", "card"]} />
-
-Every item is served at <SiteUrl path="/r/<name>.json" />. Each item lands under `components/ui/some-uiux/` (most in their own folder, such as `components/ui/some-uiux/agent-plan/`) and its shared code under `lib/some-uiux`. Dependencies that are other some-uiux items are installed with it.
+In a project you already have, run `npx shadcn@latest init` in its root. Is there a `components.json`? Then you are set up.
 
 </Step>
-<Step title="Add by name" id="add-by-name">
+<Step title="Add an item" id="add-components">
 
-Optional. To write `@some-uiux/button` instead of the full URL, add the registry to `components.json` under `registries`:
+Run this in the project’s root, so after `cd my-app`:
+
+<ShadcnAdd items={["gift-unwrap"]} />
+
+Every item’s page has its command. To add several at once, put their addresses one after the other. Items that one is built from come with it.
+
+</Step>
+<Step title="Put it on a page">
+
+```tsx
+// app/page.tsx
+import { GiftUnwrap } from "@/components/ui/some-uiux/gift-unwrap/gift-unwrap";
+
+export default function Page() {
+  return (
+    <main className="grid min-h-dvh place-items-center p-6">
+      <GiftUnwrap label="A present for you" tag="For you" paper="#3b3a94" ribbon="#dbcbb0">
+        <p className="rounded-xl border bg-card p-8 text-lg">Your first item. The code is yours.</p>
+      </GiftUnwrap>
+    </main>
+  );
+}
+```
+
+Start it with `npm run dev` and open `http://localhost:3000`. This is what you get. Pull an end of the ribbon:
+
+<FirstItem />
+
+Without `paper` and `ribbon` it takes the chart colours of your theme, which are grey in a new shadcn/ui project.
+
+</Step>
+</Steps>
+
+## Where the files go
+
+- An item lands under `components/ui/some-uiux/`, most in a folder of their own, such as `components/ui/some-uiux/gift-unwrap/`.
+- Code that items share is in `lib/some-uiux/`.
+- Your own shadcn components stay as they are: `components/ui/button.tsx` is yours, `components/ui/some-uiux/button.tsx` is the kit’s.
+
+## Let your agent do it
+
+Every item’s page also has a prompt for your coding agent: the command, an example, the props and what to keep for accessibility. [Using with AI](/docs/ai-and-mcp) shows how an agent finds items by itself.
+
+Commands are free to copy, without an account. Copying a prompt or reading an item’s code on this site asks you to sign in, which is free too.
+
+## Add by name
+
+To write `@some-uiux/button` instead of an address, add the registry to your `components.json`:
 
 <SiteFile target="components.json" lang="json" code={registryConfig} />
 
@@ -34,21 +75,18 @@ Then add items by name:
 
 <ShadcnAdd targets={["@some-uiux/agent-graph", "@some-uiux/button", "@some-uiux/card"]} />
 
-</Step>
-<Step title="Add from GitHub" id="add-from-github">
+## Add from GitHub
 
-The repository is a registry too, so its name and an item's name are enough, with nothing to set up in `components.json`:
+The repository is a registry too. Its name and an item’s name are enough, with nothing to set up in `components.json`:
 
 <ShadcnAdd targets={["QuocHuannn/some-uiux/agent-plan"]} />
 
-</Step>
-</Steps>
+## Update an item
 
-<Note title="Already using shadcn?">
-Run the same command from your project root. Existing shadcn components are not overwritten unless you pass `--overwrite`.
-</Note>
+Run its command again. Files you already have are skipped, so your changes are safe. Add `--diff` to see what a newer version would change, and `--overwrite` to take it.
 
 ## Next steps
 
-- [Theming](/docs/theming) to match your colours and dark mode.
-- [Run](/docs/run) to feed components a run.
+- [Theming](/docs/theming): your colours, fonts and dark mode.
+- [The library](/docs/gallery): everything there is to add.
+- [Run store](/docs/run): show an agent at work.

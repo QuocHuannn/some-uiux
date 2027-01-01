@@ -1,104 +1,130 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { CodeGate, useCodeGate } from "@/components/auth/code-gate";
-import { DocsInstall } from "@/components/ui/some-uiux/blocks/docs/docs-install";
-import { manualPlan, runWith, type PackageManager } from "@/components/ui/some-uiux/blocks/docs/docs-utils";
-import { Tooltip } from "@/components/ui/some-uiux/tooltip";
+import { useState } from "react";
+import { useCodeGate } from "@/components/auth/code-gate";
+import { Icon } from "@/components/site/icons";
+import { retryable, useLazyPart } from "@/components/site/lazy-part";
+import { toast } from "@/components/site/toast";
+import type { Brings } from "@/lib/brings";
+import { installCommand } from "@/lib/handoff";
 import { hit } from "@/lib/hits";
-import { cn, writeClipboard } from "@/lib/some-uiux/utils";
+import { writeClipboard } from "@/lib/some-uiux/utils";
+import { NextLink } from "./next-link";
 
-const PMS: PackageManager[] = ["npm", "pnpm", "yarn", "bun"];
+const RUN = { npm: "npx", pnpm: "pnpm dlx", yarn: "yarn dlx", bun: "bunx --bun" };
+const ADD = { npm: "npm install", pnpm: "pnpm add", yarn: "yarn add", bun: "bun add" };
+type Pm = keyof typeof RUN;
+const PMS = Object.keys(RUN) as Pm[];
+/** How many files the list shows before "All 33 files". */
+const SHOWN = 8;
+const loadCode = retryable(() => import("@/components/site/code-sheet").then((m) => m.CodeSheet));
 
-/** CLI tabs (npm / pnpm / yarn / bun / shadcn) and a Manual tab that reads the built /r/<name>.json. */
-export function InstallBlock({ name, siteUrl }: { name: string; siteUrl: string }) {
-  const url = `${siteUrl}/r/${name}.json`;
-  const manual = useCallback(async () => {
-    const res = await fetch(`/r/${name}.json`);
-    if (!res.ok) throw new Error(String(res.status));
-    return manualPlan(await res.json());
-  }, [name]);
-  // The Manual tab (the item's files) and the agent prompt need an account once the gate is on; the CLI commands stay
-  // free. Opening Manual signed out brings up the sign-in dialog, and a reader who signs out there is back on CLI.
-  const [tab, setTab] = useState("cli");
+/** The command for each package manager, and what it puts into the project: files (each opens), kit items, packages. */
+export function InstallBlock({ title, brings: { name, files, items, packages } }: { title: string; brings: Brings }) {
+  const [pm, setPm] = useState<Pm>("npm");
+  const [named, setNamed] = useState(false);
+  const [all, setAll] = useState(files.length <= SHOWN + 1);
+  const [file, setFile] = useState<string | null>(null);
   const { view, locked } = useCodeGate();
+  const Code = useLazyPart(loadCode, file !== null);
+  const command = installCommand(name).replace(/^npx/, RUN[pm]).replace(/\S+$/, (url) => (named ? `@some-uiux/${name}` : url));
+  const copy = (text: string, done: string, count = false) =>
+    writeClipboard(text).then(
+      () => {
+        if (count) hit({ type: "item_command", key: name });
+        toast(done);
+      },
+      () => toast("Could not copy: the browser blocked the clipboard"),
+    );
   return (
-    <CodeGate item={name} kind="file" match='[data-copy="file"]'>
-      <CodeGate item={name} kind="prompt" match='[data-copy="prompt"]'>
-        <span className="contents" onClickCapture={(e) => e.target instanceof Element && e.target.closest('[data-copy="command"]') && hit({ type: "item_command", key: name })}>
-          <DocsInstall
-            targets={[url]}
-            commands={Object.fromEntries(PMS.map((pm) => [pm, runWith(pm, `shadcn@latest add ${url}`)]))}
-            alt={{ label: "shadcn", command: `npx shadcn@latest add @some-uiux/${name}` }}
-            manual={manual}
-            tab={locked ? "cli" : tab}
-            onTabChange={(t) => (t === "manual" ? void view(() => setTab(t)) : setTab(t))}
-            // A phone column is narrower than the command: wrap it at its spaces rather than hide its end.
-            wrapCommand
-          />
-        </span>
-        {locked && (
-          <p className="mt-2 text-[13px] text-muted-foreground">
-            The install command is free to copy and run, no account needed. Reading or copying the source on this page takes a free one.
+    <div className="ip-install">
+      <div className="ip-command">
+        <div className="ip-choice" role="group" aria-label="Package manager">
+          {PMS.map((p) => (
+            <button key={p} type="button" aria-pressed={p === pm} onClick={() => setPm(p)}>
+              {p}
+            </button>
+          ))}
+          <button type="button" aria-pressed={named} onClick={() => setNamed((v) => !v)}>
+            Short name
+          </button>
+        </div>
+        <code>{command}</code>
+        <button type="button" className="site-btn" onClick={() => void copy(command, "Command copied. Run it in your project.", true)}>
+          <Icon name="copy" />
+          Copy
+        </button>
+        {named && (
+          <p>
+            Works once the registry is in your <code>components.json</code>: <NextLink href="/docs/ai-and-mcp">how to add it</NextLink>.
           </p>
         )}
-      </CodeGate>
-    </CodeGate>
-  );
-}
-
-/**
- * The npm install command as one chip under a page's title: the whole chip copies it. The URL may be cut short on a
- * narrow screen; the copied text is always whole. The Installation section keeps the other package managers.
- */
-export function InstallChip({ name, siteUrl, className }: { name: string; siteUrl: string; className?: string }) {
-  const command = `npx shadcn@latest add ${siteUrl}/r/${name}.json`;
-  const [done, setDone] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  return (
-    <Tooltip content={done ? "Copied" : "Copy install command"} className={cn("min-w-0 max-w-full", className)}>
-      <button
-        type="button"
-        onClick={async () => {
-          try {
-            await writeClipboard(command);
-          } catch {
-            return;
-          }
-          hit({ type: "item_command", key: name });
-          setDone(true);
-          clearTimeout(timer.current);
-          timer.current = setTimeout(() => setDone(false), 1600);
-        }}
-        className="group inline-flex h-8 max-w-full min-w-0 items-center gap-2 rounded-lg border bg-card pr-1.5 pl-3 font-mono text-[12.5px] transition-colors duration-(--su-dur-fast) ease-(--su-ease-out) hover:bg-muted/60 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring pointer-coarse:h-10"
-      >
-        <span aria-hidden="true" className="text-muted-foreground select-none">
-          $
-        </span>
-        {/* The copied command is whole; under sm the chip elides the host so the item's name stays readable. */}
-        <span className="min-w-0 truncate">
-          npx shadcn@latest add <span className="text-muted-foreground max-sm:hidden">{`${siteUrl}/r/`}</span>
-          <span className="text-muted-foreground sm:hidden">…/r/</span>
-          {name}
-          <span className="text-muted-foreground">.json</span>
-        </span>
-        <span className="grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground group-hover:text-foreground">
-          {done ? (
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-3.5">
-              <path d="m3.5 8.5 3 3 6-7" />
-            </svg>
-          ) : (
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" className="size-3.5">
-              <rect x="5.25" y="5.25" width="8" height="8" rx="1.75" />
-              <path d="M10.75 5.25v-1.5a1.5 1.5 0 0 0-1.5-1.5h-5a1.5 1.5 0 0 0-1.5 1.5v5a1.5 1.5 0 0 0 1.5 1.5h1.5" />
-            </svg>
+      </div>
+      <div className="ip-brings">
+        <div>
+          <h3>
+            {files.length} {files.length === 1 ? "file" : "files"}, {files.reduce((n, f) => n + f.lines, 0).toLocaleString("en")} lines
+          </h3>
+          <ul className="ip-files">
+            {(all ? files : files.slice(0, SHOWN)).map((f) => (
+              <li key={`${f.dir}/${f.base}`}>
+                <button type="button" aria-haspopup="dialog" aria-label={`Read ${f.base}, ${f.lines} lines`} onClick={() => void view(() => setFile(f.base))}>
+                  <span>
+                    <b>{f.base}</b>
+                    <span>{f.dir}</span>
+                  </span>
+                  <span>{f.lines}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {!all && (
+            <button type="button" className="site-link" onClick={() => setAll(true)}>
+              All {files.length} files
+            </button>
           )}
-        </span>
-        <span aria-live="polite" className="sr-only">
-          {done ? "Install command copied" : ""}
-        </span>
-      </button>
-    </Tooltip>
+        </div>
+        {items.length > 0 && (
+          <div>
+            <h3>Builds on</h3>
+            <ul className="ip-chips">
+              {items.map((i) => (
+                <li key={i.title}>{i.slug ? <NextLink href={`/docs/${i.slug}`}>{i.title}</NextLink> : <span>{i.title}</span>}</li>
+              ))}
+            </ul>
+            <p>The command brings {items.length === 1 ? "it" : "them"} along.</p>
+          </div>
+        )}
+        <div>
+          <h3>Packages</h3>
+          {packages.length > 0 ? (
+            <>
+              <ul className="ip-chips">
+                {packages.map((p) => (
+                  <li key={p}>
+                    <code>{p}</code>
+                  </li>
+                ))}
+              </ul>
+              <button type="button" className="site-link" onClick={() => void copy(`${ADD[pm]} ${packages.join(" ")}`, "Install line for the packages copied")}>
+                Copy {ADD[pm]}
+              </button>
+            </>
+          ) : (
+            <p>None of its own.</p>
+          )}
+        </div>
+      </div>
+      {locked && <p className="ip-note">The command is free to copy and run, without an account. Reading or copying the code on this page asks for a free one.</p>}
+      {file !== null && Code.View && <Code.View name={name} title={title} start={file} onClose={() => setFile(null)} />}
+      {file !== null && Code.failed && (
+        <p role="alert">
+          The code could not load.{" "}
+          <button type="button" className="site-link" onClick={Code.retry}>
+            Try again
+          </button>
+        </p>
+      )}
+    </div>
   );
 }

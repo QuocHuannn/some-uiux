@@ -1,4 +1,4 @@
-import { Note } from "@/components/docs/prose-blocks";
+import { Note, Things } from "@/components/docs/prose-blocks";
 
 ## How the stream maps
 
@@ -68,6 +68,8 @@ export async function POST(req: Request) {
 ```
 
 In the browser, render `<LiveRun url="/api/agent" prompt="…" />` from [Adapters](/docs/adapters#stream-to-the-browser), with `forwardDecisions(run, "/api/decisions")` so Allow and Deny reach the paused run.
+
+<Things slugs={["agent-graph", "approval-prompt"]} />
 
 <Note tone="warning" title="Check your SDK version">
 The event and item fields above follow the SDK’s TypeScript types; check them against the version you install.

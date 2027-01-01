@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { useCodeGate, type CopyKind } from "@/components/auth/code-gate";
 import { CopyPageButton } from "@/components/ui/some-uiux/blocks/docs/docs-page-header";
 import type { MenuItem, MenuSection } from "@/components/ui/some-uiux/menu";
-import { cn, writeClipboard } from "@/lib/some-uiux/utils";
+import { toast } from "@/components/site/toast";
+import { writeClipboard } from "@/lib/some-uiux/utils";
 import { chatLinks, chatMessage, markdownPath, MCP_SETUP } from "@/lib/handoff";
 
 /** Menu links that hand the page's text to someone: gated like the copies, with what they count as. */
@@ -40,25 +40,17 @@ const CodeGlyph = () => (
 
 /**
  * The Copy page split button and its menu: the page as Markdown, the agent prompt (item pages), the MCP setup, the
- * Markdown file, the page handed to a chat app, and the source. Copies from the menu say so in a small status bubble
- * under the button, which screen readers hear too.
+ * Markdown file, the page handed to a chat app, and the source. Copies from the menu say so at the
+ * foot of the screen, which screen readers hear too.
  */
 export function CopyPageMenu({ slug, title, markdown, prompt, sourceUrl }: { slug: string; title: string; markdown: string; prompt?: string; sourceUrl?: string }) {
   const { allow } = useCodeGate();
-  const [status, setStatus] = useState("");
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const announce = (text: string) => {
-    setStatus(text);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setStatus(""), 2200);
-  };
   const copy = async (text: string, done: string) => {
     try {
       await writeClipboard(text);
-      announce(done);
+      toast(done);
     } catch {
-      announce("Could not copy: your browser blocked the clipboard");
+      toast("Could not copy: your browser blocked the clipboard");
     }
   };
 
@@ -85,33 +77,24 @@ export function CopyPageMenu({ slug, title, markdown, prompt, sourceUrl }: { slu
   ];
 
   return (
-    <div className="relative inline-flex shrink-0">
-      <CopyPageButton
-        getText={() => {
-          // Throwing aborts the copy (CopyPageButton catches it): the sign-in dialog is open instead.
-          if (!allow({ item: slug, kind: "markdown" })) throw new Error("Sign in to copy");
-          return markdown;
-        }}
-        items={items}
-        onSelect={(item, event) => {
-          if (item.id === "markdown") {
-            if (allow({ item: slug, kind: "markdown" })) void copy(markdown, "Page copied as Markdown");
-          } else if (item.id === "prompt" && prompt) {
-            if (allow({ item: slug, kind: "prompt" })) void copy(prompt, "Prompt copied");
-          } else if (item.id === "mcp") void copy(MCP_SETUP, "MCP setup copied");
-          // Link rows: Markdown and the AI hand-offs are gated; a stopped click does not open the link.
-          else if (item.id in GATED_LINKS && !allow({ item: slug, kind: GATED_LINKS[item.id] })) event.preventDefault();
-        }}
-      />
-      <span
-        role="status"
-        className={cn(
-          "pointer-events-none absolute top-full right-0 z-20 mt-1.5 rounded-md bg-foreground px-2 py-1 text-[12px] font-medium whitespace-nowrap text-background shadow-[0_6px_16px_-8px_rgb(0_0_0/0.4)] transition-opacity duration-(--su-dur-fast) ease-(--su-ease-out) motion-reduce:transition-none",
-          status ? "opacity-100" : "opacity-0",
-        )}
-      >
-        {status}
-      </span>
-    </div>
+    // The frame's button look (.site-btn) on the kit's split button.
+    <CopyPageButton
+      className="rounded-[10px] border-0 bg-(--site-wash) [&_button]:h-11 [&_button]:w-auto [&_button]:min-w-11 [&_button]:border-(--site-line) [&_button]:px-4 [&_button]:text-[14.5px] [&_button]:font-[580] [&_button]:text-(--site-ink) [&_button:last-child:not(:first-child)]:px-2 [&_button:hover]:bg-(--site-wash)"
+      getText={() => {
+        // Throwing aborts the copy (CopyPageButton catches it): the sign-in dialog is open instead.
+        if (!allow({ item: slug, kind: "markdown" })) throw new Error("Sign in to copy");
+        return markdown;
+      }}
+      items={items}
+      onSelect={(item, event) => {
+        if (item.id === "markdown") {
+          if (allow({ item: slug, kind: "markdown" })) void copy(markdown, "Page copied as Markdown");
+        } else if (item.id === "prompt" && prompt) {
+          if (allow({ item: slug, kind: "prompt" })) void copy(prompt, "Prompt copied");
+        } else if (item.id === "mcp") void copy(MCP_SETUP, "MCP setup copied");
+        // Link rows: Markdown and the AI hand-offs are gated; a stopped click does not open the link.
+        else if (item.id in GATED_LINKS && !allow({ item: slug, kind: GATED_LINKS[item.id] })) event.preventDefault();
+      }}
+    />
   );
 }

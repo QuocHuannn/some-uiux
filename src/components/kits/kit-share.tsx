@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FOCUS } from "@/components/docs/gallery-controls";
 import { hit } from "@/lib/hits";
 import { kitItem } from "@/lib/kit-paths";
 import { writeClipboard } from "@/lib/some-uiux/utils";
-import { cn } from "@/lib/utils";
 
 /** Shares the page as it is now, choices included: the phone's own sheet on a touch screen, else a copied link. */
 export function KitShare({ id, name }: { id: string; name: string }) {
@@ -34,10 +32,10 @@ export function KitShare({ id, name }: { id: string; name: string }) {
     timer.current = setTimeout(() => setSaid(""), 2000);
   };
   return (
-    <button type="button" onClick={() => void share()} className={cn("inline-flex h-8 min-w-24 flex-none cursor-pointer items-center justify-center rounded-lg border bg-background px-3 text-[13px] font-medium hover:bg-muted pointer-coarse:h-11", FOCUS)}>
-      {/* The name stays "Share" while the answer shows. */}
-      <span aria-hidden={said ? true : undefined}>{said || "Share"}</span>
-      {said && <span className="sr-only">Share</span>}
+    <button type="button" onClick={() => void share()}>
+      {/* The name stays while the answer shows. */}
+      <span aria-hidden={said ? true : undefined}>{said || "Share this view"}</span>
+      {said && <span className="sr-only">Share this view</span>}
       <span role="status" className="sr-only">
         {said}
       </span>

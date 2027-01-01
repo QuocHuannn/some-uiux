@@ -1,20 +1,28 @@
 import type { ReactNode } from "react";
-import { FOCUS } from "@/components/landing/section";
+import { KIT_FONT_FAMILIES } from "@/app/kits/fonts";
 import { NextLink } from "@/components/docs/next-link";
+import { HeadGround } from "@/components/site/head-ground";
+import { Icon } from "@/components/site/icons";
+import { groundVars, nameVars } from "@/components/site/thing";
+import { ThingLink } from "@/components/site/thing-link";
+import { ThingPic } from "@/components/site/thing-pic";
 import { CountVisit } from "@/components/site/visits";
 import { slugify } from "@/components/ui/some-uiux/blocks/docs/docs-utils";
 import { PAGES } from "@/content/index.generated";
-import type { Kit } from "@/content/kits";
+import { KIT_FONTS, type Kit } from "@/content/kits";
+import { groundOf, nameFit, thing } from "@/lib/grounds";
 import { kitInstall, kitPrompt, labelText } from "@/lib/kit-markdown";
-import { kitItem, kitPicturePath, kitPromptPath, kitTypePath, START_HREF } from "@/lib/kit-paths";
-import { cardOf, FAMILY_NAMES, fontsOf, hasDemoPictures, labelOf, shotsOf, signatureOf, signedKits, signedOn, SITE_TYPES, slotName, themeOf } from "@/lib/kits";
+import { kitItem, kitPath, kitPicturePath, kitPromptPath, kitTypePath, START_HREF } from "@/lib/kit-paths";
+import { FAMILY_NAMES, hasDemoPictures, labelOf, shotsOf, signatureOf, signedKits, signedOn, SITE_TYPES, slotName, themeOf } from "@/lib/kits";
 import { REPO_URL, SITE_URL } from "@/lib/site";
-import { cn } from "@/lib/utils";
+import { fullRows } from "./full-rows";
 import { KitBench } from "./kit-bench";
-import { KitCard } from "./kit-card";
+import { coloursOf, kitView } from "./kit-data";
 import { KitLabel } from "./kit-label";
-import { KitShare } from "./kit-share";
+import { KitPicture } from "./kit-picture";
+import type { KitType } from "./kit-specimen";
 import { NeedThis } from "./need-this";
+import "./kits.css";
 
 /** Who signs, by the name in the lock (SIGNERS in scripts/kits-sign.mjs). */
 const SIGNERS: Record<string, string> = { huan: "Huân, the maintainer," };
@@ -22,156 +30,200 @@ const SIGNERS: Record<string, string> = { huan: "Huân, the maintainer," };
 /** The ten points of the check (RUBRIC in scripts/kits-lib.mjs), in a visitor's words. */
 const POINTS = ["One set of colours", "One voice in the type", "One main button", "One set of shapes", "Dark is as good as light", "Clean on a phone", "Accents kept in check", "Even spacing", "Content that fits the site", "Reads as one site at a glance"];
 
-const LINK = cn("rounded-sm font-medium text-foreground underline decoration-foreground/25 underline-offset-4 hover:decoration-foreground", FOCUS);
 const title = (slug: string) => PAGES[slug]?.title ?? slug;
 
+/** The kit's fonts by what they are for; a font in two roles is named once. */
+function typeOf(kit: Kit): KitType {
+  const { heading, body = heading, mono } = kit.fonts;
+  const roles = new Map<typeof heading, string[]>();
+  for (const [font, role] of [[heading, "headings"], [body, "text"], [mono, "code"]] as const) if (font) roles.set(font, [...(roles.get(font) ?? []), role]);
+  const bytes = signatureOf(kit)?.fontBytes;
+  return {
+    heading: KIT_FONT_FAMILIES[heading],
+    body: KIT_FONT_FAMILIES[body],
+    mono: mono && KIT_FONT_FAMILIES[mono],
+    fonts: [...roles].map(([id, r]) => ({ name: KIT_FONTS[id].import.replaceAll("_", " "), role: r.join(" and "), license: KIT_FONTS[id].license })),
+    kb: bytes && Math.round(bytes / 1024),
+  };
+}
+
 const Part = ({ id, heading, children }: { id: string; heading: string; children: ReactNode }) => (
-  <section aria-labelledby={id} className="flex min-w-0 flex-col gap-4">
-    <h2 id={id} className="scroll-mt-24 text-[20px] font-semibold tracking-tight">
+  <section aria-labelledby={id} className="kit-part">
+    <h2 id={id} className="site-h2 scroll-mt-24">
       {heading}
     </h2>
     {children}
   </section>
 );
 
-/** /kits/<id>: the checked pictures, what to copy, and what the kit is made of. */
+/** /kits/<id>: the kit running, what to copy, and what the kit is made of. */
 export function KitPage({ kit }: { kit: Kit }) {
   const signature = signatureOf(kit);
   const type = SITE_TYPES[kit.siteType];
-  const shots = shotsOf(kit);
-  const more = signedKits().filter((k) => k.siteType === kit.siteType && k.id !== kit.id);
+  const all = signedKits();
+  const at = all.indexOf(kit);
+  const others = all.filter((k) => k !== kit);
   const extras = kit.screens.flatMap((s) => s.sections.filter((x) => x.optional).map((x) => ({ slug: x.pick, title: title(x.pick), why: x.why })));
+  const ground = groundOf(kitItem(kit.id));
+  const step = (to: Kit, name: "left" | "right", word: string) => (
+    <NextLink href={kitPath(to.id)} className="site-ib" aria-label={`${word}: ${to.name}`} title={to.name}>
+      <Icon name={name} />
+    </NextLink>
+  );
   return (
-    <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-5 pt-8 pb-24 sm:pt-10 lg:px-10">
+    <>
       <CountVisit type="kit_view" id={kitItem(kit.id)} />
-      <header className="flex flex-col gap-3">
-        <nav aria-label="Breadcrumb">
-          <ol className="flex flex-wrap items-center gap-x-2 text-[13.5px] text-muted-foreground">
-            <li>
-              <NextLink href={START_HREF} className={cn("inline-flex items-center rounded-sm hover:text-foreground pointer-coarse:min-h-11", FOCUS)}>
-                Style kits
-              </NextLink>
-            </li>
-            <li aria-hidden="true">/</li>
-            <li>
-              <NextLink href={kitTypePath(kit.siteType)} className={cn("inline-flex items-center rounded-sm hover:text-foreground pointer-coarse:min-h-11", FOCUS)}>
-                {type.label}
-              </NextLink>
-            </li>
-          </ol>
-        </nav>
-        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-          <div className="flex min-w-0 flex-col gap-2">
-            <h1 className="text-[34px] leading-[1.1] font-semibold tracking-[-0.035em] text-balance sm:text-[42px]">{kit.name}</h1>
-            <p className="max-w-[62ch] text-[15.5px] leading-relaxed text-pretty text-muted-foreground">{kit.tagline}</p>
-          </div>
-          <KitShare id={kit.id} name={kit.name} />
-        </div>
-        <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13.5px] text-muted-foreground">
-          <KitLabel label={labelOf(kit)} />
-          {labelText(kit)}
-        </p>
-      </header>
-
+      <HeadGround ground={ground} />
       <KitBench
         id={kit.id}
         name={kit.name}
+        tagline={kit.tagline}
+        ground={ground}
         screens={kit.screens.map((s) => ({ id: s.id, title: s.title }))}
         modes={kit.modes}
-        themes={[kit.preset, ...(kit.altPresets ?? [])].map((p) => themeOf(kit, p))}
+        themes={[kit.preset, ...(kit.altPresets ?? [])].map((p) => ({ ...themeOf(kit, p), colours: coloursOf(kit, p), radius: kitView(kit).radius }))}
         extras={extras}
-        use={signature && { prompt: kitPrompt(kit), promptUrl: `${SITE_URL}${kitPromptPath(kit.id)}`, install: kitInstall(kit), fonts: fontsOf(kit), fontKb: Math.round(signature.fontBytes / 1024), demoPictures: hasDemoPictures(kit) }}
+        use={signature && { prompt: kitPrompt(kit), promptUrl: `${SITE_URL}${kitPromptPath(kit.id)}`, install: kitInstall(kit), demoPictures: hasDemoPictures(kit) }}
+        type={typeOf(kit)}
+        head={
+          <>
+            <nav aria-label="Where this is" className="site-crumb">
+              <NextLink href={START_HREF}>Kits</NextLink>
+              <span aria-hidden="true">/</span>
+              <NextLink href={kitTypePath(kit.siteType)}>{type.label}</NextLink>
+              {at >= 0 && (
+                <span className="ml-1 flex items-center max-[719px]:ml-auto">
+                  {step(all[(at - 1 + all.length) % all.length], "left", "Previous")}
+                  <span className="whitespace-nowrap">
+                    {at + 1} of {all.length}
+                  </span>
+                  {step(all[(at + 1) % all.length], "right", "Next")}
+                </span>
+              )}
+            </nav>
+            <div className="site-fit">
+              <h1 className="site-name" style={nameVars(nameFit(kit.name))}>
+                {kit.name}
+              </h1>
+            </div>
+            <p className="site-what mt-4">{kit.tagline}</p>
+            <p className="kit-state">
+              <KitLabel label={labelOf(kit)} />
+              <span>{labelText(kit)}</span>
+            </p>
+          </>
+        }
+        pieces={
+          <Part id="in-the-kit" heading="What is in it">
+            <p className="site-lead">
+              Each item is here for a reason. {kit.accents.length ? "An accent has a look of its own; a kit has two at most." : "This kit has no accent, on purpose."}
+              {hasDemoPictures(kit) && " The photos are samples and are not installed: those places stay empty until you put your own in."}
+            </p>
+            {kit.screens.map((s) => {
+              // The accents, and what is on the page, come before the rest when a large place is given out.
+              const merits = s.sections.map((x) => (kit.accents.includes(x.pick) ? 20 : x.optional ? -20 : 0) + thing(x.pick).merit);
+              const rows = fullRows(merits);
+              return (
+                <div key={s.id}>
+                  {kit.screens.length > 1 && <h3 className="site-h3 pt-3 pb-3">{s.title}</h3>}
+                  <ul aria-label={`Items on ${s.title}`} className="site-full kit-pieces" style={rows.style}>
+                    {s.sections.map((x, i) => (
+                      <li key={x.pick} data-big={rows.cells[i].big ? "" : undefined} style={rows.cells[i].style}>
+                        <div className="site-tile site-g" style={groundVars(groundOf(x.pick))}>
+                          <ThingLink
+                            slug={x.pick}
+                            picture={
+                              <span className="site-pic">
+                                <ThingPic thing={thing(x.pick)} sizes="(min-width: 1020px) 24vw, (min-width: 720px) 48vw, 34vw" />
+                              </span>
+                            }
+                          >
+                            <span className="kit-piece">
+                              <b>{title(x.pick)}</b>
+                              <span>
+                                {slotName(x.slot)}
+                                {kit.accents.includes(x.pick) && ", accent"}
+                                {x.optional && ", not on the page"}
+                              </span>
+                              <span>{x.why}</span>
+                            </span>
+                          </ThingLink>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </Part>
+        }
       >
-        <Part id="in-the-kit" heading="What is in the kit">
-          {kit.screens.map((s) => (
-            <div key={s.id} className="flex flex-col gap-2">
-              {kit.screens.length > 1 && <h3 className="text-[15px] font-medium">{s.title}</h3>}
-              <ul aria-label={`Items on ${s.title}`} className="divide-y rounded-xl border bg-card">
-                {s.sections.map((x) => (
-                  <li key={x.pick} className="grid gap-x-6 gap-y-0.5 px-4 py-3 text-[14px] leading-relaxed sm:grid-cols-[7rem_11rem_minmax(0,1fr)]">
-                    <span className="text-[13px] text-muted-foreground sm:leading-[23px]">{slotName(x.slot)}</span>
-                    <span>
-                      <NextLink href={`/docs/${x.pick}`} className={LINK}>
-                        {title(x.pick)}
-                      </NextLink>
-                      {kit.accents.includes(x.pick) && <span className="ml-2 rounded-full bg-muted px-1.5 text-[11px] leading-[18px] font-medium whitespace-nowrap text-muted-foreground">Accent</span>}
-                    </span>
-                    <span className="text-muted-foreground">
-                      {x.why}
-                      {x.optional && " Not on the page."}
-                    </span>
+        <div className="kit-two">
+          <Part id="do-not-mix" heading="Keep these out">
+            <p className="site-lead">{kit.doNotMix.note}</p>
+            <ul className="flex flex-wrap gap-1.5">
+              {kit.doNotMix.slugs.map((s) => (
+                <li key={s}>
+                  <NextLink href={`/docs/${s}`} className="site-btn">
+                    {title(s)}
+                  </NextLink>
+                </li>
+              ))}
+              {kit.doNotMix.families.map((f) => (
+                <li key={f} className="kit-family">
+                  {FAMILY_NAMES[f]}
+                </li>
+              ))}
+            </ul>
+          </Part>
+
+          {kit.gaps && kit.gaps.length > 0 && (
+            <Part id="not-yet" heading="Not in it yet">
+              <ul className="kit-lines">
+                {kit.gaps.map((g) => (
+                  <li key={g}>
+                    <span>{g}</span>
+                    <NeedThis id={kitItem(kit.id)} what={slugify(g).slice(0, 80)} label={g} />
+                  </li>
+                ))}
+              </ul>
+              <p className="site-lead">
+                Want to tell us more?{" "}
+                <a href={`${REPO_URL}/issues/new?template=feature_request.yml&title=${encodeURIComponent(`${kit.name} kit: `)}&area=${encodeURIComponent(`${kit.name} style kit`)}`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                  Say so on GitHub
+                  <span className="sr-only"> (opens a new tab)</span>
+                </a>
+              </p>
+            </Part>
+          )}
+        </div>
+
+        {signature && (
+          <Part id="how-checked" heading="How it was checked">
+            <div className="kit-check">
+              <p className="site-lead">
+                Every picture below was reviewed twice on ten points, the second time without the first marks. Then {SIGNERS[signature.signedBy] ?? signature.signedBy} looked at them and signed on {signedOn(kit)}. All ten points have to pass on every picture. If an item changes and the page no longer looks the same, the label says so until it is checked again.
+              </p>
+              <ul aria-label="The ten points">
+                {POINTS.map((p) => (
+                  <li key={p}>
+                    <Icon name="check" />
+                    {p}
                   </li>
                 ))}
               </ul>
             </div>
-          ))}
-          <p className="text-[13.5px] text-muted-foreground">{kit.accents.length ? "An accent has a look of its own. A kit has two at most." : "This kit has no accent, on purpose."}</p>
-        </Part>
-
-        <Part id="do-not-mix" heading="Do not mix with">
-          <p className="max-w-[68ch] text-[14.5px] leading-relaxed text-muted-foreground">{kit.doNotMix.note}</p>
-          <ul className="flex flex-wrap gap-2 text-[13.5px]">
-            {kit.doNotMix.slugs.map((s) => (
-              <li key={s}>
-                <NextLink href={`/docs/${s}`} className={cn("inline-flex h-8 items-center rounded-full border bg-card px-3 hover:bg-muted pointer-coarse:h-11", FOCUS)}>
-                  {title(s)}
-                </NextLink>
-              </li>
-            ))}
-            {kit.doNotMix.families.map((f) => (
-              <li key={f} className="inline-flex h-8 items-center rounded-full border border-dashed px-3 text-muted-foreground pointer-coarse:h-11">
-                {FAMILY_NAMES[f]}
-              </li>
-            ))}
-          </ul>
-        </Part>
-
-        {kit.gaps && kit.gaps.length > 0 && (
-          <Part id="not-yet" heading="Not in this kit yet">
-            <ul className="divide-y rounded-xl border bg-card text-[14.5px] leading-relaxed text-muted-foreground">
-              {kit.gaps.map((g) => (
-                <li key={g} className="flex min-h-11 items-center justify-between gap-4 px-4 py-2">
-                  {g}
-                  <NeedThis id={kitItem(kit.id)} what={slugify(g).slice(0, 80)} label={g} />
-                </li>
-              ))}
-            </ul>
-            <p className="text-[14px] text-muted-foreground">
-              Want to tell us more?{" "}
-              <a href={`${REPO_URL}/issues/new?template=feature_request.yml&title=${encodeURIComponent(`${kit.name} kit: `)}&area=${encodeURIComponent(`${kit.name} style kit`)}`} target="_blank" rel="noopener noreferrer" className={LINK}>
-                Say so on GitHub
-                <span className="sr-only"> (opens a new tab)</span>
-              </a>
-            </p>
-          </Part>
-        )}
-
-        {signature && (
-          <Part id="how-checked" heading="How we checked it">
-            <p className="max-w-[68ch] text-[14.5px] leading-relaxed text-muted-foreground">
-              Every picture below was reviewed twice on ten points, the second time without the first marks. Then {SIGNERS[signature.signedBy] ?? signature.signedBy} looked at them and signed on {signedOn(kit)}. All ten points have to pass on every picture. If an item changes and the page no longer looks the same, the label says so until it is checked again.
-            </p>
-            <ul aria-label="The ten points" className="grid gap-x-6 gap-y-1.5 text-[14px] sm:grid-cols-2">
-              {POINTS.map((p) => (
-                <li key={p} className="flex items-baseline gap-2">
-                  <span aria-hidden="true" className="text-emerald-700 dark:text-emerald-300">
-                    ✓
-                  </span>
-                  {p}
-                </li>
-              ))}
-            </ul>
-            <ul aria-label="Checked pictures" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {shots.map((s) => {
+            <ul aria-label="Checked pictures" className="kit-shots site-g" style={groundVars(ground)}>
+              {shotsOf(kit).map((s) => {
                 const src = kitPicturePath(kit.id, s);
                 const screen = kit.screens.length > 1 ? `${kit.screens.find((x) => x.id === s.screen)?.title}, ` : "";
                 const preset = s.preset ? `, ${themeOf(kit, s.preset).name}` : "";
                 return (
-                  <li key={src}>
-                    <a href={src} target="_blank" rel="noopener" className={cn("group block rounded-lg text-[12.5px] text-muted-foreground hover:text-foreground", FOCUS)}>
-                      <span className="mb-1.5 block aspect-[4/3] overflow-hidden rounded-lg border bg-muted/50">
+                  <li key={src} data-w={s.width}>
+                    <a href={src} target="_blank" rel="noopener">
+                      <span className="kit-shot" data-w={s.width}>
                         {/* eslint-disable-next-line @next/next/no-img-element -- a static export has no image optimiser */}
-                        <img src={src} alt="" loading="lazy" decoding="async" className={cn("mx-auto h-full object-cover object-top", s.width === 390 ? "w-1/2" : "w-full")} />
+                        <img src={src} alt="" loading="lazy" decoding="async" />
                       </span>
                       {screen}
                       {s.width} px, {s.mode}
@@ -184,17 +236,35 @@ export function KitPage({ kit }: { kit: Kit }) {
             </ul>
           </Part>
         )}
-      </KitBench>
 
-      {more.length > 0 && (
-        <Part id="more-kits" heading={`More ${type.title.toLowerCase().replace(/^ai /, "AI ")}`}>
-          <ul className="grid gap-x-6 gap-y-9 sm:grid-cols-2">
-            {more.map((k) => (
-              <KitCard key={k.id} kit={cardOf(k)} heading="h3" />
-            ))}
-          </ul>
-        </Part>
-      )}
-    </div>
+        {others.length > 0 && (
+          <Part id="more-kits" heading="Other looks">
+            <ul className="kit-others">
+              {others.map((k) => (
+                <li key={k.id} className="site-tile site-g" style={groundVars(groundOf(kitItem(k.id)))}>
+                  <NextLink href={kitPath(k.id)}>
+                    <span className="kit-shot" data-w="1280">
+                      <KitPicture id={k.id} screen={k.screens[0].id} width={1280} alt="" />
+                    </span>
+                    <span className="site-cap">
+                      <b>{k.name}</b>
+                      <span>{SITE_TYPES[k.siteType].label}</span>
+                    </span>
+                  </NextLink>
+                </li>
+              ))}
+              {at >= 0 && (
+                <li className="site-tile site-g kit-versus">
+                  <NextLink href={`${START_HREF}?a=${kit.id}&b=${all[(at + 1) % all.length].id}#compare`}>
+                    Compare {kit.name} with another
+                    <Icon name="right" />
+                  </NextLink>
+                </li>
+              )}
+            </ul>
+          </Part>
+        )}
+      </KitBench>
+    </>
   );
 }

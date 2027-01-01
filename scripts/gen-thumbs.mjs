@@ -3,11 +3,16 @@
  * Pictures for the gallery tiles: the first example of every page in each theme, `<out>/<slug>/<n>-<light|dark>.jpg`,
  * every one 1080×675 (16:10, the shape of every box that shows them).
  * The gallery shows the picture at once and loads the live preview only while a mouse rests on the tile.
- * Every picture also gets a 720px WebP, `<n>-<light|dark>-sm.webp`, scaled from the JPEG in the browser, for the cards
- * about 340px wide (homepage wall, group pages, What's new, Works with, search): a third of the bytes.
+ * Every picture also gets a 720px WebP, `<n>-<light|dark>-sm.webp`, for the cards about 340px wide: a third of the bytes.
+ * An item that stands on a clear page (most do; not a template, or a demo that fills its page) gets the same picture
+ * without the page, `<n>-<theme>-cut.webp` (1080px) and `-cut-sm.webp` (720px), which the site lays on the item's ground.
+ * All of them come from one capture of `/preview/<slug>/<n>?ground=clear`.
  *
  *   node scripts/gen-thumbs.mjs [exportDir=.next-export] [--out <exportDir>/thumbs] [--only slug,slug] [--jobs 4]
- *                               [--clips | --clips-only] [--detect]
+ *                               [--clips | --clips-only] [--detect] [--from <origin>] [--grounds]
+ *
+ * `--from http://localhost:3200` takes them from a running site instead of an export. `--grounds` also writes what the
+ * pictures say into content/grounds.json (ground per theme, stage height); scripts/gen-grounds.mjs is the short way to it.
  *
  * Serves the static export on a local port and opens /preview/<slug>/<n>?theme=… at the docs card's frame width
  * (720px) with reduced motion (every demo then shows its still, complete state). Each picture is framed on the demo
@@ -30,7 +35,8 @@
  * Clips (`--clips` after the pictures, `--clips-only` from the pictures and frames.json already there): items that
  * move on their own (tagged `animated` in content/motion.generated.ts, written by scripts/gen-motion-tags.mjs; --only
  * names any items instead) are recorded at the same box, without reduced motion, in each theme: the page's screencast
- * cropped to the box at 720×450, LOOP seconds plus a FADE-second crossfade from the recording's end into its start so
+ * cropped to the box at 720×450 (a cut-out item's page in its ground colour from content/grounds.json, so the clip has no
+ * edge on its tile), LOOP seconds plus a FADE-second crossfade from the recording's end into its start so
  * it loops without a jump, then encoded by ffmpeg as `<n>-<theme>.webm` (VP9) and `<n>-<theme>.mp4` (H.264, for
  * browsers without VP9). An item whose recording barely changes (under MOVING of its pixels) gets no clip: a still in
  * motion is just bytes. Each clip-carrying entry of frames.json gets a fifth value, 1. `--detect` records and measures
@@ -42,7 +48,16 @@ import { spawn, spawnSync } from "node:child_process";
 import os from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright";
+import { CUT_SHARE, groundOf, groundsText, listItems, measureHues, tileGround } from "./ground-lib.mjs";
 import { serveDir } from "./shots-lib.mjs";
+
+/** In the page: the button `pnpm dev` puts in the corner must not be in a picture (--from a dev server). */
+const hideDevBadge = () =>
+  document.addEventListener("DOMContentLoaded", () => {
+    const style = document.createElement("style");
+    style.textContent = "nextjs-portal { display: none !important }";
+    document.head.append(style);
+  });
 
 const args = process.argv.slice(2);
 const flag = (name) => {
@@ -52,6 +67,7 @@ const flag = (name) => {
 const only = flag("--only")?.split(",");
 const jobs = Number(flag("--jobs") ?? 4);
 const outFlag = flag("--out");
+const from = flag("--from");
 const switches = (name) => {
   const i = args.indexOf(name);
   if (i >= 0) args.splice(i, 1);
@@ -60,6 +76,7 @@ const switches = (name) => {
 const clipsOnly = switches("--clips-only");
 const clips = clipsOnly || switches("--clips");
 const detect = switches("--detect");
+const writeGrounds = switches("--grounds");
 const ROOT = path.resolve(args[0] ?? ".next-export");
 const OUT = path.resolve(outFlag ?? path.join(ROOT, "thumbs"));
 /** The docs card's frame width: demos are laid out as the docs show them. */
@@ -85,15 +102,25 @@ const sectionOf = (slug) => {
 const frameW = (slug) => (sectionOf(slug) === "Templates" ? TEMPLATE_W : W);
 const minW = (slug) => (sectionOf(slug) === "Components" ? MIN_W_COMPONENTS : MIN_W_DEFAULT);
 
-const { origin, close: closeServer } = await serveDir(ROOT);
+const groundsFile = path.join(REPO, "content/grounds.json");
+/** `{ "<slug>": { l: [hue, vividness, "c" | "o"], d: the same in dark, h?: [stage height, on a phone],
+ * b: the picture's box and how wide the drawing in it is, m?: 1 (a clip) } }`; "c" cut out, "o" whole. */
+const grounds = fs.existsSync(groundsFile) ? JSON.parse(fs.readFileSync(groundsFile, "utf8")) : {};
+/** The width of a phone's stage: 390px less its margins. */
+const PHONE_W = 358;
+
+const { origin, close: closeServer } = from ? { origin: from.replace(/\/$/, ""), close: () => {} } : await serveDir(ROOT);
 
 // The example a gallery tile shows: the first one the export has, preview/<slug>/<lowest n>.html. A flow (`flow-*`)
 // shows every step as a picture, so all its examples are taken; only the first one's box goes to frames.json.
 const previewDir = path.join(ROOT, "preview");
+const listed = from
+  ? [...listItems(REPO)]
+  : fs.readdirSync(previewDir).map((slug) => [slug, fs.readdirSync(path.join(previewDir, slug)).flatMap((f) => (/^\d+\.html$/.test(f) ? [Number(f.slice(0, -5))] : []))]);
 const items = [];
-for (const slug of fs.readdirSync(previewDir).sort()) {
+for (const [slug, all] of listed.sort(([a], [b]) => (a < b ? -1 : 1))) {
   if (only && !only.includes(slug)) continue;
-  const ns = fs.readdirSync(path.join(previewDir, slug)).flatMap((f) => (/^\d+\.html$/.test(f) ? [Number(f.slice(0, -5))] : [])).sort((a, b) => a - b);
+  const ns = all.sort((a, b) => a - b);
   if (!ns.length) continue;
   items.push({ slug, n: String(ns[0]) });
   if (slug.startsWith("flow-")) for (const n of ns.slice(1)) items.push({ slug, n: String(n), extra: true });
@@ -189,9 +216,11 @@ const browser = await chromium.launch();
 const failed = [];
 let done = 0;
 let shot = 0;
+const bytes = {};
 const started = Date.now();
 async function worker() {
   const ctx = await browser.newContext({ viewport: { width: W, height: 120 }, reducedMotion: "reduce" });
+  await ctx.addInitScript(hideDevBadge);
   let page = await ctx.newPage();
   let cdp = await ctx.newCDPSession(page);
   // Composes the pictures whose box reaches past the page (a blank page of its own; data URLs never taint a canvas).
@@ -200,16 +229,20 @@ async function worker() {
   let dsf = 1;
   let width = W;
   const metrics = (height) => cdp.send("Emulation.setDeviceMetricsOverride", { width, height: Math.max(1, Math.ceil(height)), deviceScaleFactor: dsf, mobile: false });
+  // A page without a colour of its own (?ground=clear) is captured as clear pixels.
+  const clearPage = () => cdp.send("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } });
+  await clearPage();
+  await canvasPage.evaluate(`window.measureHues = ${measureHues}`);
   const frame = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   /**
    * Whether the page's rows the box reaches past (its first above, its last below) are each one flat colour across
    * the box, so the space beyond can be filled with it.
    */
-  const flatEdges = async (box, docH) => {
+  const flatEdges = async (box, docH, ground) => {
     const rows = [...(box.y < 0 ? [0] : []), ...(box.y + box.h > docH ? [docH - 1] : [])];
     for (const y of rows) {
       const { data } = await cdp.send("Page.captureScreenshot", { format: "png", clip: { x: box.x, y, width: box.w, height: 1, scale: 1 } });
-      const flat = await canvasPage.evaluate(async (png) => {
+      const flat = await canvasPage.evaluate(async ({ png, ground }) => {
         const img = new Image();
         img.src = `data:image/png;base64,${png}`;
         await img.decode();
@@ -217,12 +250,14 @@ async function worker() {
         c.width = img.naturalWidth;
         c.height = img.naturalHeight;
         const g = c.getContext("2d");
+        g.fillStyle = ground;
+        g.fillRect(0, 0, c.width, c.height);
         g.drawImage(img, 0, 0);
         const px = g.getImageData(0, 0, c.width, 1).data;
         // A few levels of noise allowed (anti-aliasing, a faint border fading out); a photo or gradient is far past it.
         for (let i = 4; i < px.length; i += 4) if (Math.abs(px[i] - px[0]) + Math.abs(px[i + 1] - px[1]) + Math.abs(px[i + 2] - px[2]) > 6) return false;
         return true;
-      }, data);
+      }, { png: data, ground });
       if (!flat) return false;
     }
     return true;
@@ -235,7 +270,7 @@ async function worker() {
     // The system colour scheme as well as ?theme=: a demo that reads the scheme or its colours on mount must see it.
     await page.emulateMedia({ colorScheme: theme });
     await metrics(120);
-    const res = await page.goto(`${origin}/preview/${s.slug}/${s.n}?theme=${theme}`, { waitUntil: "networkidle", timeout: 30000 });
+    const res = await page.goto(`${origin}/preview/${s.slug}/${s.n}?theme=${theme}&ground=clear`, { waitUntil: "networkidle", timeout: 30000 });
     if (!res?.ok()) throw new Error(`HTTP ${res?.status()}`);
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(400);
@@ -248,14 +283,16 @@ async function worker() {
     await page.waitForTimeout(250);
     // A demo that threw would be pictured as its error screen, and the picture would replace the live fallback.
     if (errors.length) throw new Error(errors[0]);
-    return { h, windowed };
+    return { h, windowed, ground: await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--background")) };
   };
   for (let s = items.shift(); s; s = items.shift()) {
     // A crashed or closed page fails every later goto at once: start a fresh one.
     if (page.isClosed()) {
       page = await ctx.newPage();
       cdp = await ctx.newCDPSession(page);
+      await clearPage();
     }
+    const say = {};
     let box = null;
     width = frameW(s.slug);
     for (const theme of ["light", "dark"]) {
@@ -276,7 +313,7 @@ async function worker() {
           // Past an edge that is not one colour (a photo, a gradient) the fill would show as a band: keep the box inside
           // the page instead, unless that would cut much off the content's sides (a photo backdrop may lose a sliver; a
           // card ending at the page's edge keeps the fill rather than lose half its width).
-          if ((box.y < 0 || box.y + box.h > docH) && !(await flatEdges(box, docH))) {
+          if ((box.y < 0 || box.y + box.h > docH) && !(await flatEdges(box, docH, loaded.ground))) {
             const inner = insideBox(content, docH);
             if (!content || inner.w >= 0.9 * (content[2] - content[0])) box = inner;
             else console.warn(`thumbs: ${s.slug}: an edge filled past the page is not one colour`);
@@ -292,44 +329,99 @@ async function worker() {
             }
           }
           if (!s.extra) frames[s.slug] = [box.x, box.y, box.w, box.h];
-        } else if ((box.y < 0 || box.y + box.h > docH) && !(await flatEdges(box, docH))) console.warn(`thumbs: ${s.slug} ${theme}: an edge filled past the page is not one colour`);
+        } else if ((box.y < 0 || box.y + box.h > docH) && !(await flatEdges(box, docH, loaded.ground))) console.warn(`thumbs: ${s.slug} ${theme}: an edge filled past the page is not one colour`);
         const top = Math.max(0, box.y);
         const bottom = Math.min(docH, box.y + box.h);
-        const inside = top === box.y && bottom === box.y + box.h;
-        const { data } = await cdp.send("Page.captureScreenshot", {
-          format: inside ? "jpeg" : "png",
-          ...(inside ? { quality: 72 } : {}),
-          clip: { x: box.x, y: top, width: box.w, height: bottom - top, scale: 1 },
-        });
-        let jpeg = data;
-        if (!inside)
-          jpeg = await canvasPage.evaluate(
-            async ({ png, w, h, dy }) => {
-              const img = new Image();
-              img.src = `data:image/png;base64,${png}`;
-              await img.decode();
+        const { data } = await cdp.send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true, clip: { x: box.x, y: top, width: box.w, height: bottom - top, scale: 1 } });
+        const made = await canvasPage.evaluate(
+          async ({ png, w, h, dy, ground, cutShare }) => {
+            const img = new Image();
+            img.src = `data:image/png;base64,${png}`;
+            await img.decode();
+            const ih = Math.round((img.naturalHeight * w) / img.naturalWidth);
+            const canvas = (cw, ch) => {
               const c = document.createElement("canvas");
-              c.width = w;
-              c.height = h;
-              const g = c.getContext("2d");
-              const ih = Math.round((img.naturalHeight * w) / img.naturalWidth);
+              c.width = cw;
+              c.height = ch;
+              const g = c.getContext("2d", { willReadFrequently: true });
+              g.imageSmoothingQuality = "high";
+              return [c, g];
+            };
+            // Above and below the page: the colour of its top-left and bottom-left corners, the page's own background
+            // (the edge rows were checked to be one colour); nothing where that corner is clear.
+            const draw = (paper) => {
+              const [c, g] = canvas(w, h);
+              if (paper) {
+                g.fillStyle = paper;
+                g.fillRect(0, 0, w, h);
+              }
               g.drawImage(img, 0, dy, w, ih);
-              // Above and below the page: the colour of its top-left and bottom-left corners, the page's own background
-              // (the edge rows were checked to be one colour).
-              const fill = (y, top, height) => {
-                const [r, gr, b] = g.getImageData(0, y, 1, 1).data;
+              const fill = (y, from, height) => {
+                const [r, gr, b, a] = g.getImageData(0, y, 1, 1).data;
+                if (a < 250) return;
                 g.fillStyle = `rgb(${r} ${gr} ${b})`;
-                g.fillRect(0, top, w, height);
+                g.fillRect(0, from, w, height);
               };
               if (dy > 0) fill(dy, 0, dy);
               if (dy + ih < h) fill(dy + ih - 1, dy + ih, h - dy - ih);
-              return c.toDataURL("image/jpeg", 0.72).split(",")[1];
-            },
-            { png: data, w: OUT_W, h: OUT_H, dy: Math.round((top - box.y) * dsf) },
-          );
+              return c;
+            };
+            const scaled = (c, cw) => {
+              const [out, g] = canvas(cw, Math.round((c.height * cw) / c.width));
+              g.drawImage(c, 0, 0, out.width, out.height);
+              return out;
+            };
+            const data = (c, type, q) => c.toDataURL(type, q).split(",")[1];
+            const cut = draw(null);
+            const tiny = scaled(cut, 180).getContext("2d").getImageData(0, 0, 180, 112).data;
+            let clear = 0;
+            // How far the drawing reaches sideways, in 180ths.
+            let [left, right] = [180, 0];
+            for (let i = 3; i < tiny.length; i += 4) {
+              const x = ((i - 3) / 4) % 180;
+              if (tiny[i] < 16) clear++;
+              else [left, right] = [Math.min(left, x), Math.max(right, x + 1)];
+            }
+            const isCut = clear / (tiny.length / 4) > cutShare;
+            const whole = draw(ground);
+            const px = scaled(whole, 180).getContext("2d").getImageData(0, 0, 180, 112).data;
+            return {
+              jpeg: data(whole, "image/jpeg", 0.72),
+              small: data(scaled(whole, 720), "image/webp", 0.8),
+              ...(isCut ? { cut: data(cut, "image/webp", 0.8), cutSmall: data(scaled(cut, 720), "image/webp", 0.8) } : {}),
+              drawn: isCut && right > left ? (right - left) / 180 : 1,
+              hues: window.measureHues(px),
+            };
+          },
+          { png: data, w: OUT_W, h: OUT_H, dy: Math.round((top - box.y) * dsf), ground: loaded.ground, cutShare: CUT_SHARE },
+        );
+        if (theme === "light") say.drawn = Math.round(made.drawn * box.w);
+        const jpeg = made.jpeg;
+        say[theme] = [...groundOf(made.hues, Boolean(made.cut)), made.cut ? "c" : "o"];
         fs.mkdirSync(path.dirname(out), { recursive: true });
-        fs.writeFileSync(out, Buffer.from(jpeg, "base64"));
+        const write = (end, b64) => {
+          const buf = Buffer.from(b64, "base64");
+          fs.writeFileSync(out.replace(/\.jpg$/, end), buf);
+          bytes[end] = (bytes[end] ?? 0) + buf.length;
+        };
+        write(".jpg", jpeg);
+        write("-sm.webp", made.small);
+        for (const [end, b64] of [["-cut.webp", made.cut], ["-cut-sm.webp", made.cutSmall]]) {
+          if (b64) write(end, b64);
+          else fs.rmSync(out.replace(/\.jpg$/, end), { force: true });
+        }
         shot++;
+        // How tall the demo is on a stage and on a phone's, so a page can keep its room before it runs.
+        if (writeGrounds && !s.extra && !windowed && theme === "light") {
+          const wideH = Math.ceil(docH);
+          // With a finger for a pointer, as on a phone: the demos' buttons are larger there. The next goto starts afresh.
+          await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true });
+          await cdp.send("Emulation.setDeviceMetricsOverride", { width: PHONE_W, height: 120, deviceScaleFactor: 1, mobile: true });
+          await page.waitForTimeout(250);
+          say.h = [wideH, Math.ceil(await page.evaluate(() => document.documentElement.scrollHeight))];
+          await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: false });
+          [dsf, width] = [OUT_W / box.w, frameW(s.slug)];
+        }
       } catch (e) {
         failed.push(`${s.slug}/${s.n} ${theme}: ${String(e).split("\n")[0]}`);
         if (!page.isClosed() && (errors.includes("page crashed") || /crash|closed/i.test(String(e)))) await page.close().catch(() => {});
@@ -341,6 +433,7 @@ async function worker() {
       }
       if (++done % 100 === 0) console.log(`thumbs: ${done}`);
     }
+    if (writeGrounds && !s.extra && say.light && say.dark) grounds[s.slug] = { l: say.light, d: say.dark, ...(say.h ? { h: say.h } : {}), b: [...frames[s.slug].slice(0, 4), say.drawn ?? box.w], ...(grounds[s.slug]?.m ? { m: 1 } : {}) };
   }
   await ctx.close();
 }
@@ -351,42 +444,9 @@ const seconds = (Date.now() - started) / 1000;
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(framesFile, JSON.stringify(frames));
 
-// The 720px WebP of every picture just taken, scaled in the browser (high-quality smoothing) from the JPEG.
-if (!clipsOnly) {
-  const small = picturesFrom.flatMap((s) => ["light", "dark"].map((t) => `${s.slug}/${s.n}-${t}.jpg`)).filter((rel) => fs.existsSync(path.join(OUT, rel)));
-  const smallStarted = Date.now();
-  let made = 0;
-  let bytes = 0;
-  await Promise.all(
-    Array.from({ length: jobs }, async () => {
-      const page = await browser.newPage();
-      for (let rel = small.shift(); rel; rel = small.shift()) {
-        try {
-          const data = await page.evaluate(async (url) => {
-            const img = new Image();
-            img.src = url;
-            await img.decode();
-            const c = document.createElement("canvas");
-            c.width = 720;
-            c.height = Math.round((img.naturalHeight * 720) / img.naturalWidth);
-            const ctx = c.getContext("2d");
-            ctx.imageSmoothingQuality = "high";
-            ctx.drawImage(img, 0, 0, c.width, c.height);
-            return c.toDataURL("image/webp", 0.8).split(",")[1];
-          }, `data:image/jpeg;base64,${fs.readFileSync(path.join(OUT, rel)).toString("base64")}`);
-          const buf = Buffer.from(data, "base64");
-          fs.writeFileSync(path.join(OUT, rel.replace(/\.jpg$/, "-sm.webp")), buf);
-          bytes += buf.length;
-          made++;
-        } catch (e) {
-          failed.push(`${rel} small: ${String(e).split("\n")[0]}`);
-        }
-      }
-      await page.close();
-    }),
-  );
-  console.log(`thumbs: ${made} small WebP pictures (${(bytes / 1048576).toFixed(1)} MB) in ${((Date.now() - smallStarted) / 1000).toFixed(0)}s`);
-}
+const saveGrounds = () => writeGrounds && fs.writeFileSync(groundsFile, groundsText(grounds));
+saveGrounds();
+if (!clipsOnly) console.log(`thumbs: ${Object.entries(bytes).map(([end, b]) => `${end} ${(b / 1048576).toFixed(1)} MB`).join(", ")}`);
 
 /* ── Clips ── */
 
@@ -399,6 +459,7 @@ const CLIP_W = 720;
 const CLIP_H = CLIP_W / RATIO;
 /** The share of the box's pixels that must change during the recording for it to count as moving. */
 const MOVING = 0.002;
+const BT709 = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"];
 const hasFfmpeg = spawnSync("ffmpeg", ["-version"], { stdio: "ignore" }).status === 0;
 const ffmpeg = (argv) =>
   new Promise((resolve, reject) => {
@@ -447,6 +508,7 @@ if (clips && hasFfmpeg) {
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "su-clips-"));
   async function clipWorker(id) {
     const ctx = await browser.newContext({ viewport: { width: W, height: 120 }, reducedMotion: "no-preference" });
+    await ctx.addInitScript(hideDevBadge);
     let page = await ctx.newPage();
     let cdp = await ctx.newCDPSession(page);
     const canvasPage = await ctx.newPage();
@@ -467,7 +529,16 @@ if (clips && hasFfmpeg) {
             // Laid out as the picture was: in a short viewport first, then at the page's own height.
             await page.emulateMedia({ colorScheme: theme, reducedMotion: "no-preference" });
             await cdp.send("Emulation.setDeviceMetricsOverride", { width, height: 120, deviceScaleFactor: 1, mobile: false });
-            const res = await page.goto(`${origin}/preview/${s.slug}/${s.n}?theme=${theme}`, { waitUntil: "networkidle", timeout: 30000 });
+            // A cut-out item is recorded on its ground.
+            const on = grounds[s.slug]?.[theme[0]];
+            const rgb = on?.[2] === "c" ? await canvasPage.evaluate((colour) => {
+              const g = document.createElement("canvas").getContext("2d");
+              g.fillStyle = colour;
+              g.fillRect(0, 0, 1, 1);
+              return [...g.getImageData(0, 0, 1, 1).data];
+            }, tileGround(on, theme)) : null;
+            await cdp.send("Emulation.setDefaultBackgroundColorOverride", rgb ? { color: { r: rgb[0], g: rgb[1], b: rgb[2], a: 1 } } : {});
+            const res = await page.goto(`${origin}/preview/${s.slug}/${s.n}?theme=${theme}${rgb ? "&ground=clear" : ""}`, { waitUntil: "networkidle", timeout: 30000 });
             if (!res?.ok()) throw new Error(`HTTP ${res?.status()}`);
             await page.evaluate(() => document.fonts.ready);
             await page.waitForTimeout(300);
@@ -520,6 +591,7 @@ if (clips && hasFfmpeg) {
           still++;
           for (const f of clipFiles) fs.rmSync(f, { force: true });
           frames[s.slug] = frames[s.slug].slice(0, 4);
+          delete grounds[s.slug]?.m;
           continue;
         }
         for (const theme of ["light", "dark"]) {
@@ -550,7 +622,8 @@ if (clips && hasFfmpeg) {
             return [rr, gg, bb].map((v) => v.toString(16).padStart(2, "0")).join("");
           }, r.frames[0].data) : null;
           // Scaled to the clip's width, padded to at least its height (a frame a pixel short after rounding too), cropped.
-          const shape = `scale=${CLIP_W}:-2,pad=${CLIP_W}:'max(ih,${CLIP_H})':0:${fill ? r.padTop : 0}:0x${fill ?? "000000"},crop=${CLIP_W}:${CLIP_H}:0:0,setsar=1`;
+          // In the colours browsers expect of a video (bt.709, said so in the file): a ground a shade off would show as a box.
+          const shape = `scale=${CLIP_W}:-2:out_color_matrix=bt709:out_range=tv,pad=${CLIP_W}:'max(ih,${CLIP_H})':0:${fill ? r.padTop : 0}:0x${fill ?? "000000"},crop=${CLIP_W}:${CLIP_H}:0:0,setsar=1`;
           // The loop: the recording from FADE to its end, its last FADE seconds dissolving into its first FADE seconds.
           const graph = [
             `[0:v]fps=${FPS},${shape},format=yuv420p,split[a][b]`,
@@ -563,13 +636,14 @@ if (clips && hasFfmpeg) {
           await ffmpeg([
             "-f", "concat", "-safe", "0", "-i", path.join(dir, "list.txt"),
             "-filter_complex", graph,
-            "-map", "[w]", "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "42", "-deadline", "good", "-cpu-used", "4", "-row-mt", "1", "-g", String(FPS * 4), "-an", `${base}.webm`,
-            "-map", "[m]", "-c:v", "libx264", "-crf", "30", "-preset", "slow", "-profile:v", "main", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-g", String(FPS * 4), "-an", `${base}.mp4`,
+            "-map", "[w]", "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "42", "-deadline", "good", "-cpu-used", "4", "-row-mt", "1", "-g", String(FPS * 4), ...BT709, "-an", `${base}.webm`,
+            "-map", "[m]", "-c:v", "libx264", "-crf", "30", "-preset", "slow", "-profile:v", "main", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-g", String(FPS * 4), ...BT709, "-an", `${base}.mp4`,
           ]);
           clipBytes += fs.statSync(`${base}.webm`).size + fs.statSync(`${base}.mp4`).size;
           fs.rmSync(dir, { recursive: true, force: true });
         }
         frames[s.slug] = [...frames[s.slug].slice(0, 4), 1];
+        if (grounds[s.slug]) grounds[s.slug].m = 1;
         made++;
       } catch (e) {
         failed.push(`${s.slug}/${s.n} clip: ${String(e).split("\n")[0]}`);
@@ -590,6 +664,7 @@ if (clips && hasFfmpeg) {
     console.log(`thumbs: measured ${Object.keys(scores).length}/${clipTotal} items in ${clipSeconds.toFixed(0)}s; moving (>= ${MOVING}): ${Object.values(scores).filter((v) => v >= MOVING).length}; written to scripts/motion-recorded.json`);
   } else {
     fs.writeFileSync(framesFile, JSON.stringify(frames));
+    saveGrounds();
     console.log(
       `thumbs: clips for ${made}/${clipTotal} items (${made * 4} files, ${(clipBytes / 1048576).toFixed(1)} MB, ${made ? (clipBytes / made / 4 / 1024).toFixed(0) : 0} KB per file), ${still} recorded still, in ${clipSeconds.toFixed(0)}s (${clipTotal ? ((clipSeconds * jobs) / clipTotal).toFixed(1) : 0}s per item per job, ${jobs} jobs)`,
     );

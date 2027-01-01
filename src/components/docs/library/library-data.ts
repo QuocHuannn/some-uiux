@@ -1,0 +1,91 @@
+/** The library's data, from the content index. Server code only. */
+import GROUNDS from "@/content/grounds.json";
+import { GROUPS, LATEST_ADDED } from "@/content/index.generated";
+import { MOTION } from "@/content/motion.generated";
+import { visibleNav } from "@/lib/docs";
+import { nameFit, things } from "@/lib/grounds";
+import { TEMPLATES_HREF } from "@/lib/templates";
+import { MOVES, sectionsOf, type LibraryData, type LibraryNav, type LibraryThing, type Part, type Place, type Section } from "./library-types";
+
+const TAG: Record<string, string> = { animated: "a", pointer: "p", scroll: "s", "3d": "3", canvas: "c", webgl: "c" };
+const boxes = GROUNDS as unknown as Record<string, { b?: number[] }>;
+
+const libraryThings = (slugs: string[]): LibraryThing[] =>
+  things(slugs).map((t) => {
+    const moves = [...new Set((MOTION[t.slug] ?? []).map((m) => TAG[m]))].join("");
+    const box = boxes[t.slug]?.b?.slice(0, 4) as LibraryThing["box"];
+    return { ...t, ...(moves ? { moves } : {}), ...(box ? { box } : {}) };
+  });
+
+interface Library {
+  nav: LibraryNav;
+  /** Every category's things. */
+  of: Map<string, LibraryThing[]>;
+  data: LibraryData;
+}
+let cached: Library | undefined;
+
+function library(): Library {
+  if (cached && process.env.NODE_ENV === "production") return cached;
+  const sections = visibleNav().filter((s) => s.id !== "docs");
+  const of = new Map(sections.flatMap((s) => s.categories.map((c) => [c.id, libraryThings(c.pages)] as const)));
+  const lines = new Map(GROUPS.map((g) => [g.slug, g.description]));
+  const place = (id: string, label: string, href: string, line: string, list: LibraryThing[]): Place => ({
+    id,
+    label,
+    href,
+    line,
+    count: list.length,
+    fit: nameFit(`${label} ${list.length.toLocaleString("en")}`),
+    has: [list.filter((t) => t.isNew).length, ...MOVES.map((m) => list.filter((t) => t.moves?.includes(m.tag)).length)],
+  });
+  // A thing can be in two categories; a part and the whole library count it once.
+  const once = (ids: string[]) => [...new Map(ids.flatMap((id) => of.get(id)!.map((t) => [t.slug, t] as const))).values()];
+  const parts: Part[] = sections.map((s) => ({
+    ...place(s.id, s.label, s.id === "templates" ? TEMPLATES_HREF : `/docs/group/${s.id}`, lines.get(s.id) ?? "Whole sites and apps to start from, each with a look of its own.", once(s.categories.map((c) => c.id))),
+    categories: s.categories.map((c) => place(c.id, c.label, c.href, lines.get(c.id) ?? "", of.get(c.id)!)),
+  }));
+  const all = once([...of.keys()]);
+  const at = new Map(all.map((t, i) => [t.slug, i]));
+  cached = {
+    nav: {
+      all: place("", "Everything", "/docs/gallery", "Components, blocks, whole sites and flows. Open one to try it, then take its code.", all),
+      parts,
+      found: nameFit(`Found ${all.length.toLocaleString("en")}`),
+      ...(LATEST_ADDED ? { release: LATEST_ADDED.version } : {}),
+    },
+    of,
+    data: { things: all, items: Object.fromEntries([...of].map(([id, list]) => [id, list.map((t) => at.get(t.slug)!)])) },
+  };
+  return cached;
+}
+
+export const libraryNav = (): LibraryNav => library().nav;
+export const libraryData = (): LibraryData => library().data;
+
+/** A category's page: all its things. A part's page: every category with its first things. Undefined for a docs group. */
+export function groupSections(name: string): Section[] | undefined {
+  const { nav, of } = library();
+  const part = nav.parts.find((p) => p.id === name);
+  if (part) return sectionsOf(part, (id) => of.get(id)!);
+  const things = of.get(name);
+  return things && [{ id: name, label: "", count: things.length, things }];
+}
+
+/** How many of a part's things the page of everything shows. */
+const BEST = 23;
+/** The page of everything: what is new, then each part's best, a category at a time in turn. */
+export function everySection(): Section[] {
+  const { nav, of, data } = library();
+  const fresh = data.things.filter((t) => t.isNew);
+  return [
+    ...(fresh.length ? [{ id: "new", label: `New in ${nav.release}`, href: "/docs/whats-new", count: fresh.length, things: fresh }] : []),
+    ...nav.parts.map((p) => {
+      const rows = p.categories.map((c) => of.get(c.id)!.filter((t) => !t.isNew).sort((a, b) => b.merit - a.merit));
+      const best = new Map<string, LibraryThing>();
+      for (let r = 0; best.size < Math.min(BEST, p.count) && rows.some((row) => row[r]); r++)
+        for (const row of rows) if (row[r] && best.size < BEST) best.set(row[r].slug, row[r]);
+      return { id: p.id, label: p.label, href: p.href, line: p.line, count: p.count, things: [...best.values()] };
+    }),
+  ];
+}

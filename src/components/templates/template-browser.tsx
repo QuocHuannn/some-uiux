@@ -1,22 +1,21 @@
 "use client";
 
-import { Suspense, useDeferredValue, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useDeferredValue, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import { FOCUS, SearchField } from "@/components/docs/gallery-controls";
 import { NextLink } from "@/components/docs/next-link";
+import { Icon } from "@/components/site/icons";
 import { rankEntries, type SearchEntry } from "@/components/site/search-index";
-import { Button, buttonClass } from "@/components/ui/some-uiux/button";
 import { ISSUES_URL } from "@/lib/site";
 import { SIDES } from "@/lib/template-kinds";
 import type { TemplateGroup } from "@/lib/templates";
-import { cn } from "@/lib/utils";
-import { TemplateCard } from "./template-card";
+import { TemplateWall, type TemplateThing } from "./template-wall";
 
-/** Cards a kind shows on /templates before "See all": two rows. */
-const PREVIEW = 4;
+export interface TemplateKindThings extends Omit<TemplateGroup, "items"> {
+  items: TemplateThing[];
+}
 
-const GRID = "grid gap-x-6 gap-y-9 sm:grid-cols-2";
-const href = (id: string) => `/templates/${id}`;
+/** How many of a kind stand on /templates: one row. The others are named under it. */
+const SHOWN = 3;
 
 /** The address bar's `q`, handed over after hydration and on Back and Forward. Its own Suspense keeps the page in the server HTML. */
 function UrlQuery({ onChange }: { onChange: (q: string) => void }) {
@@ -26,88 +25,61 @@ function UrlQuery({ onChange }: { onChange: (q: string) => void }) {
   return null;
 }
 
-/** The kinds of site as links: a list beside the templates from 1024px, one row that scrolls sideways below. */
-function KindNav({ groups, current, total, searching }: { groups: TemplateGroup[]; current?: string; total: number; searching: boolean }) {
-  const row = useRef<HTMLUListElement>(null);
+/** The kinds of site as links: a list beside the templates from 1020px, one row that scrolls sideways below. */
+function KindNav({ groups, current, total, searching }: { groups: TemplateKindThings[]; current?: string; total: number; searching: boolean }) {
+  const row = useRef<HTMLElement>(null);
   // The current kind may sit past the row's right edge: bring it in, moving only the row.
   useEffect(() => {
     const on = row.current?.querySelector<HTMLElement>("[aria-current]");
     if (row.current && on) row.current.scrollLeft = on.offsetLeft - 20;
   }, [current]);
-  const chip = (id: string | undefined, label: string, count: number) => (
+  const kind = (id: string | undefined, label: ReactNode, count: number) => (
     <li key={id ?? "all"} className="flex-none">
-      <NextLink
-        href={id ? href(id) : "/templates"}
-        aria-current={current === id && !searching ? "page" : undefined}
-        className={cn(
-          "inline-flex h-10 items-center gap-1.5 rounded-full border bg-background px-3.5 text-[13.5px] font-medium whitespace-nowrap aria-[current=page]:border-foreground aria-[current=page]:bg-foreground aria-[current=page]:text-background pointer-coarse:h-11",
-          FOCUS,
-        )}
-      >
+      <NextLink href={id ? `/templates/${id}` : "/templates"} aria-current={current === id && !searching ? "page" : undefined} className="tpl-kind">
         {label}
-        <span className="text-[12px] tabular-nums opacity-65">{count}</span>
-      </NextLink>
-    </li>
-  );
-  const line = (id: string | undefined, label: string, count: number) => (
-    <li key={id ?? "all"}>
-      <NextLink
-        href={id ? href(id) : "/templates"}
-        aria-current={current === id && !searching ? "page" : undefined}
-        className={cn(
-          "flex h-8 items-center justify-between gap-3 rounded-lg px-2.5 text-[13.5px] text-muted-foreground transition-colors duration-(--su-dur-fast) hover:bg-muted/70 hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:font-medium aria-[current=page]:text-foreground pointer-coarse:h-11",
-          FOCUS,
-        )}
-      >
-        {label}
-        <span className="text-[12px] tabular-nums">{count}</span>
+        <span>{count}</span>
       </NextLink>
     </li>
   );
   return (
-    <>
-      <nav aria-label="Kinds of site" className="hidden flex-col gap-5 lg:flex">
-        <ul>{line(undefined, "All templates", total)}</ul>
+    <div className="tpl-kinds">
+      <nav ref={row} aria-label="Kinds of site" className="tpl-row">
+        <ul>{kind(undefined, "All templates", total)}</ul>
         {SIDES.map((s) => (
-          <div key={s.id} role="group" aria-labelledby={`kinds-${s.id}`}>
-            <p id={`kinds-${s.id}`} className="mb-1 px-2.5 text-[12px] font-semibold text-foreground">
-              {s.label}
-            </p>
-            <ul className="flex flex-col gap-px">{groups.filter((g) => g.side === s.id).map((g) => line(g.id, g.label, g.items.length))}</ul>
+          <div key={s.id} role="group" aria-labelledby={`kinds-${s.id}`} className="contents lg:block">
+            <h2 id={`kinds-${s.id}`}>{s.label}</h2>
+            <ul>{groups.filter((g) => g.side === s.id).map((g) => kind(g.id, g.label, g.items.length))}</ul>
           </div>
         ))}
       </nav>
-      <nav aria-label="Kinds of site" className="-mx-5 lg:hidden">
-        <ul ref={row} className="relative flex gap-2 overflow-x-auto px-5 py-1 [mask-image:linear-gradient(to_right,transparent,#000_20px,#000_calc(100%-48px),transparent)] [scrollbar-width:none]">
-          {chip(undefined, "All", total)}
-          {groups.map((g) => chip(g.id, g.label, g.items.length))}
-        </ul>
-      </nav>
-    </>
+    </div>
   );
 }
 
 /**
- * The body of /templates and /templates/<kind>: the kinds of site beside large pictures of the templates, and a search
- * over all of them by what they are for (`q` in the address). Without `current` every kind shows its first two rows;
- * with it, all of that kind.
+ * The body of /templates and /templates/<kind>: the title beside a search over all templates by what they are for (`q` in
+ * the address), then the kinds of site beside the sites themselves. Without `current` every kind shows one row and names
+ * the rest; with it, all of that kind.
  */
-export function TemplateBrowser({ groups, current, items }: { groups: TemplateGroup[]; current?: string; /** How many items the whole kit has, for the empty search's way out. */ items: number }) {
+export function TemplateBrowser({ groups, current, items, children }: { groups: TemplateKindThings[]; current?: string; /** How many items the whole kit has, for the empty search's way out. */ items: number; /** The title. */ children: ReactNode }) {
   const [query, setQuery] = useState("");
   const [read, setRead] = useState(false);
   const q = useDeferredValue(query.trim());
   const search = useRef<HTMLInputElement>(null);
   const total = useMemo(() => groups.reduce((n, g) => n + g.items.length, 0), [groups]);
-  const shown = current ? groups.filter((g) => g.id === current) : groups;
+  const at = groups.findIndex((g) => g.id === current);
+  const here = at < 0 ? undefined : groups[at];
+  // A kind's page goes on with the next kind.
+  const rows = here ? [groups[(at + 1) % groups.length]] : groups;
 
   // Ranked as the ⌘K search ranks: the name, then what it is for and its kind, then the description.
   const { entries, bySlug } = useMemo(() => {
     const entries: SearchEntry[] = [];
-    const bySlug = new Map<string, { item: TemplateGroup["items"][number]; kind: string }>();
+    const bySlug = new Map<string, TemplateThing>();
     for (const g of groups)
       for (const i of g.items) {
         entries.push({ slug: i.slug, title: i.title, section: "", category: g.label, description: i.description, keywords: [...i.uses, ...g.words] });
-        bySlug.set(i.slug, { item: i, kind: g.label });
+        bySlug.set(i.slug, i);
       }
     return { entries, bySlug };
   }, [groups]);
@@ -129,8 +101,13 @@ export function TemplateBrowser({ groups, current, items }: { groups: TemplateGr
     return () => window.clearTimeout(t);
   }, [read, query]);
 
+  const clear = () => {
+    setQuery("");
+    search.current?.focus({ preventScroll: true });
+  };
+
   return (
-    <div className="grid gap-x-10 gap-y-5 lg:grid-cols-[212px_minmax(0,1fr)]">
+    <div className="tpl-page">
       <Suspense fallback={null}>
         <UrlQuery
           onChange={(v) => {
@@ -140,85 +117,90 @@ export function TemplateBrowser({ groups, current, items }: { groups: TemplateGr
           }}
         />
       </Suspense>
-      {/* Below lg only the kinds stay: the search slides under the header (and back while it has focus). -m/p from lg:
-          room for the focus rings the scroll box would cut. */}
-      <aside className="z-20 flex min-w-0 flex-col gap-3 max-lg:sticky max-lg:top-2 max-lg:has-[input:focus]:top-16 max-lg:-mx-5 max-lg:bg-background/90 max-lg:px-5 max-lg:py-2 max-lg:backdrop-blur-md lg:sticky lg:top-20 lg:-m-1 lg:max-h-[calc(100dvh-6rem)] lg:gap-5 lg:self-start lg:overflow-y-auto lg:p-1 lg:[scrollbar-width:thin]">
-        <SearchField inputRef={search} value={query} onChange={setQuery} placeholder="Restaurant, shop, CRM…" label="Search the templates" className="pointer-coarse:[&_input]:h-11" />
-        <KindNav groups={groups} current={current} total={total} searching={Boolean(found)} />
-      </aside>
+      <header className="tpl-top">
+        {children}
+        <label className="tpl-find">
+          <Icon name="search" />
+          <span className="sr-only">Search the templates</span>
+          <input
+            ref={search}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== "Escape" || !query) return;
+              e.preventDefault();
+              setQuery("");
+            }}
+            placeholder="Restaurant, shop, CRM…"
+            autoComplete="off"
+            spellCheck={false}
+          />
+          {query && (
+            <button type="button" className="site-ib" aria-label="Clear the search" onClick={clear}>
+              <Icon name="close" />
+            </button>
+          )}
+        </label>
+      </header>
 
-      <div className="flex min-w-0 flex-col gap-14 [html[data-filtered]_&]:invisible">
-        <p role="status" className={cn(found ? "-mb-9 text-[13.5px] text-muted-foreground" : "sr-only")}>
-          {found && (found.length ? `${found.length} of ${total} templates match “${q}”` : `No template matches “${q}”`)}
-        </p>
-        {found ? (
-          found.length ? (
-            <ul aria-label="Matching templates" className={GRID}>
-              {found.map(({ item }) => (
-                <TemplateCard key={item.slug} item={item} heading="h2" />
-              ))}
-            </ul>
-          ) : (
-            <div className="flex flex-col items-start gap-4 rounded-2xl border border-dashed px-6 py-10 sm:px-10">
-              <div className="flex flex-col gap-1">
-                <h2 className="text-[17px] font-semibold tracking-tight">Nothing here for “{q}” yet</h2>
-                <p className="max-w-[56ch] text-[14px] leading-relaxed text-muted-foreground">
-                  Try the kind of business instead of its name, or build it from sections: the gallery holds {items} pieces, from heroes and pricing to booking and checkout.
-                </p>
+      <div className="tpl-grid">
+        <KindNav groups={groups} current={current} total={total} searching={Boolean(found)} />
+
+        <div className="tpl-body [html[data-filtered]_&]:invisible">
+          <div>
+            <p role="status" className={found ? "pb-3 text-[1.0625rem] text-(--site-soft)" : "sr-only"}>
+              {found && (found.length ? `${found.length} of ${total} templates match “${q}”` : `No template matches “${q}”`)}
+            </p>
+            {found && found.length > 0 && <TemplateWall items={found} label="Matching templates" heading="h2" single first />}
+            {found && !found.length && (
+              <div className="flex max-w-[640px] flex-col items-start gap-4 pt-2">
+                <h2 className="site-h2">Nothing here for “{q}” yet</h2>
+                <p className="site-lead">Try the kind of business instead of its name, or build it from sections: the library holds {items.toLocaleString("en-US")} pieces, from heroes and pricing to booking and checkout.</p>
+                <div className="flex flex-wrap gap-2">
+                  <NextLink href={`/docs/gallery?q=${encodeURIComponent(q)}`} className="site-btn" data-fill="">
+                    Search the whole library
+                  </NextLink>
+                  <a href={`${ISSUES_URL}/new?title=${encodeURIComponent(`Template request: ${q}`)}`} target="_blank" rel="noopener noreferrer" className="site-btn">
+                    Ask for this template
+                    <span className="sr-only"> (opens GitHub in a new tab)</span>
+                  </a>
+                  <button type="button" className="site-btn" onClick={clear}>
+                    Clear the search
+                  </button>
+                </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <NextLink href={`/docs/gallery?q=${encodeURIComponent(q)}`} className={buttonClass("primary", "md")}>
-                  Search the whole gallery
-                </NextLink>
-                <a href={`${ISSUES_URL}/new?title=${encodeURIComponent(`Template request: ${q}`)}`} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "md")}>
-                  Ask for this template
-                  <span className="sr-only"> (opens GitHub in a new tab)</span>
-                </a>
-                <Button
-                  variant="ghost"
-                  size="md"
-                  onClick={() => {
-                    setQuery("");
-                    search.current?.focus({ preventScroll: true });
-                  }}
-                >
-                  Clear the search
-                </Button>
-              </div>
-            </div>
-          )
-        ) : current ? (
-          <ul aria-label={shown[0]?.title} className={GRID}>
-            {shown[0]?.items.map((i, k) => (
-              <TemplateCard key={i.slug} item={i} heading="h2" priority={k < 2} wide={shown[0].items.length === 1} />
-            ))}
-          </ul>
-        ) : (
-          shown.map((g, gi) => (
-            <section key={g.id} aria-labelledby={`kind-${g.id}`} className="flex flex-col gap-5">
-              <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-                <div className="min-w-0">
-                  <h2 id={`kind-${g.id}`} className="text-[20px] font-semibold tracking-tight">
+            )}
+            {!found && here && <TemplateWall items={here.items} label={here.title} heading="h2" single first />}
+          </div>
+          {!found &&
+            rows.map((g, gi) => (
+              <section key={g.id} aria-labelledby={`kind-${g.id}`} className={gi === 0 && !here ? "-mt-[clamp(48px,6vw,96px)]" : undefined}>
+                <div className="tpl-head">
+                  <h2 id={`kind-${g.id}`} className="site-h3">
                     {g.label}
                   </h2>
-                  <p className="max-w-[64ch] text-[14px] leading-relaxed text-pretty text-muted-foreground">{g.blurb}</p>
+                  <p className="max-[719px]:hidden">{g.blurb}</p>
+                  {g.items.length > SHOWN && (
+                    <NextLink href={`/templates/${g.id}`} className="site-link">
+                      All {g.items.length}
+                      <span className="sr-only"> in {g.label}</span>
+                    </NextLink>
+                  )}
                 </div>
-                {g.items.length > PREVIEW && (
-                  <NextLink href={href(g.id)} className={cn("inline-flex min-h-8 items-center gap-1 rounded-md text-[13.5px] font-medium underline-offset-4 hover:underline pointer-coarse:min-h-11", FOCUS)}>
-                    See all {g.items.length}
-                    <span className="sr-only"> in {g.label}</span>
-                    <span aria-hidden="true">→</span>
-                  </NextLink>
+                <TemplateWall items={g.items.slice(0, SHOWN)} label={g.label} mirror={gi % 2 === 1} first={gi === 0 && !here} />
+                {g.items.length > SHOWN && (
+                  <ul aria-label={`More in ${g.label}`} className="tpl-rest">
+                    {g.items.slice(SHOWN).map((i) => (
+                      <li key={i.slug}>
+                        <NextLink href={`/docs/${i.slug}`}>{i.title}</NextLink>
+                      </li>
+                    ))}
+                  </ul>
                 )}
-              </div>
-              <ul aria-label={g.label} className={GRID}>
-                {g.items.slice(0, PREVIEW).map((i, k) => (
-                  <TemplateCard key={i.slug} item={i} priority={gi === 0 && k < 2} wide={g.items.length === 1} />
-                ))}
-              </ul>
-            </section>
-          ))
-        )}
+              </section>
+            ))}
+        </div>
       </div>
     </div>
   );

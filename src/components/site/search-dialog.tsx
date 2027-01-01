@@ -1,34 +1,38 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { CommandMenu, type CommandAction, type CommandItem } from "@/components/ui/some-uiux/command-menu/command-menu";
+import { useEffect, useEffectEvent, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { rankItems } from "@/components/ui/some-uiux/command-menu/command-utils";
-import { PicFallback, Thumb } from "@/components/landing/wall/thumb";
 import { useCodeGate } from "@/components/auth/code-gate";
 import { KITS_LIVE } from "@/content/kits.generated";
-import { START_HREF } from "@/lib/kit-paths";
-import { cn } from "@/lib/utils";
-import { writeClipboard } from "@/lib/some-uiux/utils";
 import { copyPending, installCommand, promptPath } from "@/lib/handoff";
+import { hit } from "@/lib/hits";
+import { START_HREF } from "@/lib/kit-paths";
+import { writeClipboard } from "@/lib/some-uiux/utils";
+import { useIsMac } from "./client-hooks";
+import { togglePick, usePicks } from "./picks";
 import { useRecentPages } from "./recent-pages";
-import { matchReason, rankEntries, type MatchReason, type SearchEntry } from "./search-index";
-import type { SiteSearchProps } from "./site-search";
+import { matchReason, rankEntries, type SearchEntry } from "./search-index";
 import { useSearchIndex } from "./search-state";
+import { Sheet } from "./sheet";
+import { SearchField, type SiteSearchProps } from "./site-search";
+import { groundVars, nameVars } from "./thing";
+import { ThingPic } from "./thing-pic";
+import { toast } from "./toast";
 
 /**
- * Pages that are not in the index (the gallery, the release notes, every template at once, and the pages outside
+ * Pages that are not in the index (the whole library, the release notes, every template at once, and the pages outside
  * /docs/), searched and ranked with it and listed first under "Go to" before anything is typed.
  */
 const QUICK: SearchEntry[] = [
   {
     slug: "gallery",
-    title: "Gallery",
+    title: "Everything in the library",
     section: "Go to",
     category: "",
     description: "Every component, block and template with a picture, filtered by section and category.",
-    keywords: ["Browse every item", "Pictures of every page"],
-    uses: 2,
+    keywords: ["Gallery", "Browse every item", "Pictures of every page"],
+    uses: 3,
   },
   {
     slug: "whats-new",
@@ -64,16 +68,6 @@ const QUICK: SearchEntry[] = [
       ]
     : []),
   {
-    slug: "go-saved",
-    href: "/docs/gallery?saved=1",
-    title: "Saved items",
-    section: "Go to",
-    category: "",
-    description: "The items you marked with the heart, kept in this browser.",
-    keywords: ["Favourites", "Bookmarks"],
-    uses: 2,
-  },
-  {
     slug: "go-flows",
     href: "/flows",
     title: "Flows",
@@ -107,6 +101,8 @@ const QUICK: SearchEntry[] = [
 /** Where a result leads: its own address, else its docs page. */
 const pathOf = (e: SearchEntry) => e.href ?? `/docs/${e.slug}`;
 const POPULAR = ["chat composer", "pricing", "data table"];
+/** How many results are drawn at first; the rest follow as the highlight or the scroll nears the end. */
+const SHOWN = 40;
 
 /** A line of text with the matched words marked. */
 function Marked({ text, ranges }: { text: string; ranges: [number, number][] }) {
@@ -115,9 +111,7 @@ function Marked({ text, ranges }: { text: string; ranges: [number, number][] }) 
   for (const [a, b] of ranges) {
     if (a > at) out.push(text.slice(at, a));
     out.push(
-      <mark key={a} className="bg-transparent font-medium text-foreground underline decoration-[color-mix(in_srgb,var(--foreground)_35%,transparent)] underline-offset-[3px]">
-        {text.slice(a, b)}
-      </mark>,
+      <mark key={a}>{text.slice(a, b)}</mark>,
     );
     at = b;
   }
@@ -125,256 +119,260 @@ function Marked({ text, ranges }: { text: string; ranges: [number, number][] }) 
   return <>{out}</>;
 }
 
-/** Under a result: why it matched ("Used for: Set an approval policy"), when its name alone does not say. */
-function Why({ reason }: { reason: MatchReason }) {
-  return (
-    <>
-      <span>{reason.label}: </span>
-      <Marked text={reason.text} ranges={reason.ranges} />
-    </>
-  );
-}
+const Picture = ({ entry, sizes }: { entry: SearchEntry; sizes: string }) => (
+  <span className="site-pic site-g" aria-hidden="true" style={groundVars(entry.ground)}>
+    {entry.picture && entry.ground && <ThingPic thing={{ slug: entry.picture, n: 0, ground: entry.ground }} sizes={sizes} />}
+  </span>
+);
 
-/** A result's mark: a New dot (its name read as text). */
-function Marks({ entry }: { entry: SearchEntry }) {
-  if (!entry.isNew) return null;
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      {entry.isNew && (
-        <span className="inline-flex items-center">
-          <span aria-hidden="true" className="inline-block size-1.5 rounded-full bg-emerald-500" />
-          <span className="sr-only">New</span>
-        </span>
-      )}
-    </span>
-  );
-}
-
-/** The search's preview pane: the highlighted page's picture, name and description. */
-function SearchPreview({ entry, count }: { entry: SearchEntry | undefined; count: number }) {
-  // The picture follows the highlight once it rests for a moment, so arrowing down the list loads only where it stops.
-  const [shown, setShown] = useState(entry?.slug);
-  useEffect(() => {
-    const t = window.setTimeout(() => setShown(entry?.slug), 120);
-    return () => window.clearTimeout(t);
-  }, [entry?.slug]);
-  if (!entry)
-    return (
-      <div className="flex h-full flex-col justify-center gap-2 px-2 text-[12.5px] leading-relaxed text-muted-foreground">
-        <p className="text-[13px] font-medium text-foreground">Search {count ? `${count} pages` : "the docs"}</p>
-        <p>By name, or by what you need: “sign in”, “pricing table”, “dark mode”. ↑ ↓ to preview, ↵ to open.</p>
-      </div>
-    );
-  const page = entry.section !== "Docs" && entry.section !== "Go to" && !entry.group;
-  const where = entry.group ? `${entry.section} category` : [entry.section, entry.category].filter(Boolean).join(" / ");
-  const mosaic = entry.group && entry.pictures && entry.pictures.length > 1 ? entry.pictures : undefined;
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-[10px] border bg-background">
-        {mosaic ? (
-          // A category: its first pages' pictures, two by two, each in its own cell (a hairline apart).
-          <ul aria-hidden="true" className={cn("grid size-full grid-cols-2 gap-px bg-border", mosaic.length === 2 ? "grid-rows-1" : "grid-rows-2")}>
-            {mosaic.map((slug, i) => (
-              <li key={slug} className={cn("relative min-h-0 overflow-hidden bg-background", mosaic.length === 3 && i === 0 && "row-span-2")}>
-                {shown === entry.slug ? (
-                  <Thumb slug={slug} n={0} small fallback={<PicFallback category={entry.title} />} className="absolute inset-0 size-full" />
-                ) : (
-                  <PicFallback category={entry.title} />
-                )}
-              </li>
-            ))}
-          </ul>
-        ) : entry.picture && shown === entry.slug ? (
-          <Thumb key={entry.picture} slug={entry.picture} n={0} small fallback={<PicFallback category={entry.category || entry.title} />} className="size-full" />
-        ) : (
-          <div aria-hidden="true" className="size-full">
-            <PicFallback category={entry.category || entry.title} shape={page && entry.section !== "Templates" ? "block" : "page"} />
-          </div>
-        )}
-      </div>
-      <div className="flex flex-col gap-1">
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] font-semibold text-foreground">
-          {entry.title}
-          {entry.isNew && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-              <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald-500" />
-              New
-            </span>
-          )}
-        </p>
-        <p className="text-[12px] text-muted-foreground">{where}</p>
-      </div>
-      <p className="line-clamp-5 text-[12.5px] leading-relaxed text-muted-foreground">{entry.description}</p>
-    </div>
-  );
+interface Row {
+  entry: SearchEntry;
+  /** The heading it starts. */
+  head?: string;
+  /** Nothing matched by word: its letters did, so it says no reason. */
+  loose?: boolean;
 }
 
 /**
- * The ⌘K / Ctrl+K search over every listed page and category, plus the gallery and the release notes: matched on the
- * name, what the page is used for, its variants and examples and its description, the name first (see rankEntries).
- * Each result says why it matched when its name does not. The index loads the first time the search opens. From
- * 768px a pane previews the highlighted result. `initialQuery`: the search it opens with.
+ * The search over every listed page and category, the whole library and the release notes: matched on the name, what the
+ * page is used for, its variants and examples and its description, the name first (see rankEntries), each result with why
+ * it matched when its name does not say. Names on the left; from 1020px the highlighted thing itself on the right.
+ * Before anything is typed: the pages opened last, then "Go to" and every page by part. The index loads the first time the
+ * search opens. Keys: ↑ ↓ Home End, Enter opens, ⌘Enter in a new tab, ⌘C copies the command, ⌘⇧C the prompt, ⌘S picks it.
  */
-export function SearchDialog({ open, onOpenChange, initialQuery }: SiteSearchProps) {
+export function SearchDialog({ open, onOpenChange, initialQuery = "" }: SiteSearchProps) {
+  const mac = useIsMac();
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (e.key.toLowerCase() !== "k" || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.defaultPrevented) return;
+    e.preventDefault();
+    onOpenChange(!open);
+  });
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => onKey(e);
+    document.addEventListener("keydown", on);
+    return () => document.removeEventListener("keydown", on);
+  }, []);
+  return open ? <SearchSheet initialQuery={initialQuery} mac={mac} onClose={() => onOpenChange(false)} /> : null;
+}
+
+function SearchSheet({ initialQuery, mac, onClose }: { initialQuery: string; mac: boolean; onClose: () => void }) {
   const router = useRouter();
-  const { index, failed } = useSearchIndex(open);
+  const id = useId();
+  const { index, failed } = useSearchIndex(true);
+  const [query, setQuery] = useState(initialQuery);
+  const [at, setAt] = useState(0);
+  const [shown, setShown] = useState(SHOWN);
+  const list = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const picks = usePicks();
+  const { allow } = useCodeGate();
   // The pages opened last lead the list, the one on screen left out: nobody searches for where they are.
   const here = usePathname().replace(/\/+$/, "").split("/").pop();
-  const recents = useRecentPages().filter((s) => s !== here);
-  const { allow: allowCopy } = useCodeGate();
+  const recent = useRecentPages();
 
-  const { all, pageItems, entries } = useMemo(() => {
-    // One array for ranking (its prepared words are cached per array), the quick pages first.
-    const all = index ? [...QUICK, ...index.entries] : QUICK;
-    const entries = new Map(all.map((e) => [e.slug, e]));
-    // Before anything is typed: the quick pages under "Go to", then every page by its section, in sidebar order.
-    const pageItems: CommandItem[] = all
-      .filter((p) => !p.group)
-      .map((p) => ({
-        id: p.slug,
-        label: p.title,
-        group: p.section,
-        meta: p.category || undefined,
-        badge: <Marks entry={p} />,
-        onSelect: () => router.push(pathOf(p)),
-      }));
-    return { all, pageItems, entries };
-  }, [index, router]);
+  // One array for ranking (its prepared words are cached per array), the quick pages first.
+  const all = useMemo(() => (index ? [...QUICK, ...index.entries] : QUICK), [index]);
+  const rows = useMemo<Row[]>(() => {
+    const q = query.trim();
+    if (q) {
+      const ranked = rankEntries(all, q);
+      if (ranked.length) return ranked.map((entry) => ({ entry }));
+      // Nothing by word: a fuzzy match on the names still finds a typo ("pricng").
+      return rankItems(all.filter((e) => !e.group).map((entry) => ({ id: entry.slug, label: entry.title, entry })), q).map(({ item }) => ({ entry: item.entry, loose: true }));
+    }
+    const by = new Map(all.map((e) => [e.slug, e]));
+    const last = recent.filter((s) => s !== here).flatMap((s) => by.get(s) ?? []);
+    const pages = all.filter((e) => !e.group);
+    const groups: [string, SearchEntry[]][] = [["Opened last", last], ...["Go to", ...(index?.groups ?? [])].map((g): [string, SearchEntry[]] => [g, pages.filter((e) => e.section === g)])];
+    return groups.flatMap(([head, entries]) => entries.map((entry, i) => ({ entry, ...(i === 0 ? { head } : {}) })));
+  }, [all, index, query, recent, here]);
 
-  // A ranked result: one flat list, best first; each row says where it lives (so no group headers) and, matched by
-  // word, why it matched.
-  const result = (p: SearchEntry, query: string | null): CommandItem => {
-    const why = query === null ? undefined : matchReason(p, query);
-    return {
-      id: p.slug,
-      label: p.title,
-      meta: p.group ? `${p.section} category` : [p.section, p.category].filter(Boolean).join(" / "),
-      badge: <Marks entry={p} />,
-      description: why ? <Why reason={why} /> : undefined,
-      onSelect: () => router.push(pathOf(p)),
-    };
+  const now = rows[Math.min(at, rows.length - 1)]?.entry;
+  const change = (q: string) => {
+    setQuery(q);
+    setAt(0);
+    setShown(SHOWN);
+    list.current?.scrollTo(0, 0);
+  };
+  const move = (to: number) => {
+    const next = Math.max(0, Math.min(rows.length - 1, to));
+    setAt(next);
+    if (next > shown - 8) setShown(Math.min(rows.length, next + SHOWN));
+    requestAnimationFrame(() => list.current?.querySelector(`[data-i="${next}"]`)?.scrollIntoView({ block: "nearest" }));
+  };
+  const go = (e: SearchEntry, tab = false) => {
+    if (tab) return void window.open(pathOf(e), "_blank", "noopener");
+    onClose();
+    router.push(pathOf(e));
+  };
+  const copyCommand = async (e: SearchEntry) => {
+    try {
+      await writeClipboard(installCommand(e.install!));
+      hit({ type: "item_command", key: e.install! });
+      toast(`Command for ${e.title} copied`);
+    } catch {
+      toast("Could not copy: the browser blocked the clipboard");
+    }
+  };
+  const copyPrompt = async (e: SearchEntry) => {
+    // Copying a prompt needs an account once the gate is on (the sign-in dialog opens over the search).
+    if (!allow({ item: e.slug, kind: "prompt" })) return;
+    const text = fetch(promptPath(e.slug)).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))));
+    try {
+      await copyPending(text, writeClipboard);
+      toast(`Prompt for ${e.title} copied. Paste it to your agent.`);
+    } catch {
+      toast("Could not copy the prompt");
+    }
+  };
+  const pick = (e: SearchEntry) => toast(togglePick(e.slug) ? `${e.title} is in your picks` : `${e.title} is no longer in your picks`);
+  const pickable = now && now.install !== undefined;
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    const mod = mac ? e.metaKey : e.ctrlKey;
+    const key = e.key.toLowerCase();
+    const step = { ArrowDown: at + 1, ArrowUp: at - 1, PageDown: at + 8, PageUp: at - 8 }[e.key];
+    if (step !== undefined) {
+      e.preventDefault();
+      // Past either end the highlight comes round.
+      move(e.key === "ArrowDown" && at === rows.length - 1 ? 0 : e.key === "ArrowUp" && at === 0 ? rows.length - 1 : step);
+    } else if (e.key === "Enter" && now && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      go(now, mod);
+    } else if (mod && key === "c" && pickable) {
+      // With text selected in the field, ⌘C copies that text as usual.
+      if (!e.shiftKey && field.current && field.current.selectionStart !== field.current.selectionEnd) return;
+      e.preventDefault();
+      void (e.shiftKey ? copyPrompt(now) : copyCommand(now));
+    } else if (mod && key === "s" && pickable) {
+      e.preventDefault();
+      pick(now);
+    }
   };
 
-  // ⌘C, ⌘⇧C and ⌘↵ on the highlighted result. The copies start inside the key press, which the clipboard requires.
-  const actions = useMemo<CommandAction[]>(() => {
-    const installable = (item: CommandItem) => Boolean(entries.get(item.id)?.install);
-    return [
-      {
-        id: "install",
-        hotkey: "mod+c",
-        label: "install",
-        when: installable,
-        // With text selected in the field, ⌘C copies that text as usual.
-        yieldToSelection: true,
-        run: async (item) => {
-          const e = entries.get(item.id)!;
-          try {
-            await writeClipboard(installCommand(e.install!));
-            return "Install command copied";
-          } catch {
-            return "Could not copy: the browser blocked the clipboard";
-          }
-        },
-      },
-      {
-        id: "prompt",
-        hotkey: "mod+shift+c",
-        label: "prompt",
-        when: installable,
-        run: async (item) => {
-          const e = entries.get(item.id)!;
-          // Copying the agent prompt needs an account once the gate is on (the sign-in dialog opens over the palette).
-          if (!allowCopy({ item: e.slug, kind: "prompt" })) return "Sign in to copy the prompt";
-          const text = fetch(promptPath(e.slug)).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))));
-          try {
-            await copyPending(text, writeClipboard);
-            return "Agent prompt copied";
-          } catch {
-            return "Could not copy the prompt";
-          }
-        },
-      },
-      {
-        id: "new-tab",
-        hotkey: "mod+enter",
-        label: "new tab",
-        run: (item) => {
-          const e = entries.get(item.id);
-          window.open(e ? pathOf(e) : `/docs/${item.id}`, "_blank", "noopener");
-          return "Opened in a new tab";
-        },
-      },
-    ];
-  }, [entries, allowCopy]);
+  const why = (r: Row): ReactNode => {
+    const e = r.entry;
+    const reason = query.trim() && !r.loose ? matchReason(e, query) : undefined;
+    if (!reason) return e.group ? `${e.count} in ${e.section}` : e.section === "Go to" ? e.description : [e.section, e.category].filter(Boolean).join(" / ");
+    return (
+      <>
+        {reason.label}: <Marked text={reason.text} ranges={reason.ranges} />
+      </>
+    );
+  };
 
-  const items = useMemo<CommandItem[]>(
-    () =>
-      index
-        ? pageItems
-        : [
-            ...pageItems,
-            { id: "loading", label: failed ? "Search could not load. Close and open it to try again." : "Loading pages…", group: "Pages", disabled: true },
-          ],
-    [index, pageItems, failed],
+  const key = (k: string) => (
+    <kbd aria-hidden="true" className="site-kbd">
+      {mac ? "⌘" : "Ctrl "}
+      {k}
+    </kbd>
   );
 
   return (
-    <CommandMenu
-      items={items}
-      groups={["Go to", ...(index?.groups ?? [])]}
-      open={open}
-      onOpenChange={onOpenChange}
-      initialQuery={initialQuery}
-      actions={index ? actions : undefined}
-      placeholder="Search by name or by what you need…"
-      aria-label="Search the docs"
-      recents={recents}
-      onRecentsChange={() => {}}
-      search={(_, query) => {
-        const ranked = rankEntries(all, query);
-        if (ranked.length) return ranked.map((e) => result(e, query));
-        // Nothing by word: a fuzzy match on the names still finds a typo ("pricng"); its letters, not a word, matched.
-        return rankItems(pageItems, query).map((r) => result(entries.get(r.item.id)!, null));
-      }}
-      empty={(query, { setQuery }) =>
-        !index ? (
-          <span role="status">{failed ? "Search could not load. Close and open it to try again." : "Loading pages…"}</span>
-        ) : (
-          <div className="flex flex-col items-center gap-3">
-            <p>No results for “{query}”.</p>
-            <button
-              type="button"
-              onClick={() => {
-                onOpenChange(false);
-                router.push("/docs/gallery");
-              }}
-              className="inline-flex h-8 items-center rounded-[9px] bg-card px-3 text-[13px] font-medium text-foreground shadow-[0_0_0_1px_var(--border)] hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:h-10"
-            >
-              Browse the Gallery <span aria-hidden="true">&nbsp;→</span>
-            </button>
-            <p className="flex flex-wrap items-center justify-center gap-1.5 text-[12.5px]">
-              Try
+    <Sheet label="Search" className="site-seek" onClose={onClose}>
+      <SearchField
+        ref={field}
+        value={query}
+        onChange={change}
+        onClose={onClose}
+        onKeyDown={onKeyDown}
+        role="combobox"
+        aria-expanded="true"
+        aria-autocomplete="list"
+        aria-controls={`${id}-list`}
+        aria-activedescendant={now ? `${id}-${at}` : undefined}
+      />
+      <div className="site-hits">
+        {/* The list itself scrolls: it belongs to the field (aria-controls), whose keys move in it. */}
+        <div
+          ref={list}
+          role="listbox"
+          id={`${id}-list`}
+          aria-label="Results"
+          onScroll={(e) => e.currentTarget.scrollTop + e.currentTarget.clientHeight > e.currentTarget.scrollHeight - 800 && shown < rows.length && setShown((n) => Math.min(rows.length, n + SHOWN))}
+        >
+          {rows.slice(0, shown).map((r, i) => (
+            <div key={`${r.head ?? ""}${r.entry.slug}${i}`} role="presentation">
+              {r.head && <h3 aria-hidden="true">{r.head}</h3>}
+              <div role="option" id={`${id}-${i}`} data-i={i} aria-selected={i === at} className="site-hit" onPointerMove={() => i !== at && setAt(i)} onClick={(e) => go(r.entry, e.metaKey || e.ctrlKey)}>
+                <Picture entry={r.entry} sizes="76px" />
+                <div>
+                  <b className={r.entry.isNew ? "site-new" : undefined}>
+                    {r.entry.title}
+                    {r.entry.isNew && <span className="sr-only"> (new)</span>}
+                  </b>
+                  <p>{why(r)}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        {index && !rows.length && (
+          <div className="flex flex-col items-start gap-3 px-3 py-6">
+            <p className="text-[17px]">Nothing matches “{query.trim()}”. Say what it does, or look through everything.</p>
+            <p className="flex flex-wrap gap-2">
               {POPULAR.map((p) => (
                 <button
                   key={p}
                   type="button"
-                  onClick={() => setQuery(p)}
-                  className="rounded-full bg-muted px-2 py-0.5 text-foreground/85 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-10"
+                  className="site-btn"
+                  onClick={() => {
+                    change(p);
+                    field.current?.focus();
+                  }}
                 >
                   {p}
                 </button>
               ))}
+              <button type="button" className="site-btn" data-fill="" onClick={() => go(QUICK[0])}>
+                Everything in the library
+              </button>
             </p>
           </div>
-        )
-      }
-      footer={
-        <>
-          <span aria-hidden="true" className="inline-block size-1.5 rounded-full bg-emerald-500" />
-          <span>{index?.release ? `New in ${index.release}` : "New"}</span>
-        </>
-      }
-      aside={(item) => <SearchPreview entry={item ? entries.get(item.id) : undefined} count={pageItems.length - QUICK.length} />}
-    />
+        )}
+        {!index && (
+          <p role="status" className="px-3 py-3 text-(--site-soft)">
+            {failed ? "The list of things could not load. Close the search and open it to try again." : "Loading everything…"}
+          </p>
+        )}
+        <p role="status" className="sr-only">
+          {index && query.trim() ? `${rows.length} ${rows.length === 1 ? "result" : "results"}` : ""}
+        </p>
+      </div>
+      {/* A picture of what is highlighted; its actions have keys in the field, so nothing here is in the tab order. */}
+      <aside className="site-peek site-g" style={groundVars(now?.ground)}>
+        <button type="button" tabIndex={-1} aria-hidden="true" className="site-ib self-end" title="Close (Esc)" onClick={onClose}>
+          <svg viewBox="0 0 24 24" className="site-ic">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+        {now && (
+          <>
+            <Picture entry={now} sizes="50vw" />
+            <div aria-hidden="true" className="site-fit">
+              <p className="site-name" style={{ ...nameVars([80, Math.max(4, now.title.length * 0.5)]), ["--site-name-max" as string]: "clamp(2.5rem, 4.8vw, 5rem)" }}>
+                {now.title}
+              </p>
+            </div>
+            <p aria-hidden="true" className="line-clamp-2 max-w-[52ch] text-[17px]">
+              {now.description}
+            </p>
+            {pickable && (
+              <div aria-hidden="true" className="flex flex-wrap gap-2 pt-2">
+                <button type="button" tabIndex={-1} className="site-btn" data-fill="" onClick={() => void copyPrompt(now)}>
+                  Copy prompt {key("⇧C")}
+                </button>
+                <button type="button" tabIndex={-1} className="site-btn" onClick={() => void copyCommand(now)}>
+                  Command {key("C")}
+                </button>
+                <button type="button" tabIndex={-1} className="site-btn" onClick={() => pick(now)}>
+                  {picks.includes(now.slug) ? "Picked" : "Pick it"} {key("S")}
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </aside>
+    </Sheet>
   );
 }

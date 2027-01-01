@@ -1,4 +1,4 @@
-import { KitsLive, ShadcnAdd, SiteFile, SiteUrl } from "@/components/docs/prose-blocks";
+import { KitsLive, Run, ShadcnAdd, SiteFile, SiteUrl, Things } from "@/components/docs/prose-blocks";
 
 export const registryConfig = `{
   "registries": {
@@ -54,15 +54,15 @@ Add `@some-uiux` to `components.json`:
 
 Then set the server up for your client:
 
-```bash
-npx shadcn@latest mcp init --client claude
-```
+<Run command="shadcn@latest mcp init --client claude" />
 
 `--client` also takes `cursor`, `vscode`, `codex` and `opencode`.
 
 The server's tools: `get_project_registries`, `list_items_in_registries`, `search_items_in_registries`, `view_items_in_registries`, `get_item_examples_from_registries`, `get_add_command_for_items` and `get_audit_checklist`. Ask it, for example, "search @some-uiux for an approval component", or "list the registry:item items in @some-uiux" to see the skills.
 
 ## Using an item
+
+<Things slugs={["approval-prompt", "agent-plan", "chat-thread"]} />
 
 After the install, import the component from its folder:
 

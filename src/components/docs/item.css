@@ -1,0 +1,808 @@
+/* An item's page below its stage (item-page.tsx): paperwork on paper, loud only where the thing itself is shown. Tokens and .site-* are the site's (site.css). */
+/* Over the paperwork: the stage holds the bar that stays at the foot of a phone. */
+.ip-top {
+  position: relative;
+  z-index: 1;
+  scroll-margin-top: 100vh;
+}
+.ip,
+.ip-wide {
+  padding: 0 var(--site-gutter);
+}
+.ip {
+  position: relative;
+  padding-top: 40px;
+  font-size: 0.96875rem;
+}
+:is(.ip, .ip-wide) :is(h2, h3, section)[id] {
+  scroll-margin-top: calc(var(--site-head) + 24px);
+}
+.ip-paper {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ip-gap);
+  --ip-gap: 64px;
+}
+.ip-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 20px;
+}
+.ip-paper a:not([class]),
+.ip-goes-too a,
+.ip-goes p a {
+  font-weight: 560;
+  border-radius: 3px;
+  text-decoration: underline 1.5px var(--site-line);
+  text-underline-offset: 4px;
+}
+.ip-paper a:not([class]):hover,
+.ip-goes-too a:hover {
+  text-decoration-color: currentColor;
+}
+.ip code,
+.ip-wide code {
+  font-family: var(--site-mono);
+  overflow-wrap: anywhere;
+}
+/* Code inside a sentence. */
+.ip :is(p, .ip-use li, .ip-handles li, .ip-states span) > code {
+  background: var(--site-wash);
+}
+.ip-quiet {
+  font-weight: 400;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── The index ── */
+nav.ip-index {
+  display: none;
+}
+.ip-index a {
+  display: block;
+  padding: 6px 0;
+  border-radius: 4px;
+  color: var(--site-soft);
+  line-height: 1.35;
+  transition: color 0.15s;
+}
+.ip-index a:hover,
+.ip-index a[data-inside] {
+  color: var(--site-ink);
+}
+.ip-index a[aria-current] {
+  color: var(--site-ink);
+  font-weight: 660;
+}
+.ip-index ul ul {
+  padding: 0 0 6px 14px;
+}
+.ip-find {
+  position: fixed;
+  right: 16px;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  z-index: 24;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--site-r);
+  background: var(--site-ink);
+  color: var(--site-paper);
+}
+.ip-find[data-off] {
+  display: none;
+}
+.ip-sheet {
+  width: min(360px, 88vw);
+  height: 100dvh;
+  margin-left: auto !important;
+  overflow-y: auto;
+}
+.ip-sheet > header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 6px 20px;
+  background: var(--site-ground);
+}
+.ip-sheet h2 {
+  font-size: 1.375rem;
+  font-weight: 640;
+  font-stretch: 88%;
+}
+.ip-sheet .ip-index {
+  padding: 4px 20px 32px;
+}
+.ip-sheet .ip-index a {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  border-top: 1px solid var(--site-line);
+  border-radius: 0;
+  font-size: 1rem;
+  color: var(--site-ink);
+}
+.ip-sheet .ip-index ul ul {
+  padding: 0 0 0 16px;
+}
+@media (min-width: 720px) {
+  .ip {
+    padding-top: 56px;
+  }
+  .ip-paper {
+    --ip-gap: 88px;
+  }
+  .ip-find {
+    right: var(--site-gutter);
+    bottom: 24px;
+  }
+}
+@media (min-width: 1180px) {
+  .ip {
+    display: grid;
+    grid-template-columns: 196px minmax(0, 1fr);
+    column-gap: 56px;
+  }
+  nav.ip-index {
+    display: block;
+    position: sticky;
+    top: calc(var(--site-head) + 20px);
+    align-self: start;
+    max-height: calc(100dvh - var(--site-head) - 40px);
+    margin-top: -6px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .ip-find {
+    display: none;
+  }
+}
+@media (min-width: 1700px) {
+  .ip {
+    grid-template-columns: 260px minmax(0, 1fr);
+    column-gap: 72px;
+  }
+}
+
+/* ── What it is good for ── */
+.ip-about {
+  gap: 28px;
+}
+.ip-lead {
+  max-width: 44em;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+  letter-spacing: -0.006em;
+  text-wrap: pretty;
+}
+.ip-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ip-acts > p {
+  padding: 0 8px;
+  color: var(--site-soft);
+}
+.ip-use {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px 40px;
+}
+:is(.ip-use, .ip-brings, .ip-first, .ip-props-top) h3 {
+  font-size: 1.0625rem;
+  font-weight: 640;
+  letter-spacing: -0.01em;
+}
+.ip-use h3 {
+  margin-bottom: 10px;
+}
+.ip-use li,
+.ip-handles li {
+  padding: 11px 0;
+  border-top: 1px solid var(--site-line);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.ip-lead[data-long] {
+  max-width: 66ch;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+@media (min-width: 720px) {
+  .ip-lead:not([data-long]) {
+    font-size: 1.375rem;
+    line-height: 1.45;
+  }
+  .ip-use {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: none;
+  }
+}
+
+@media (min-width: 720px) {
+  .ip-use > :only-child ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 40px;
+  }
+}
+
+/* ── Examples ── */
+.ip-examples {
+  gap: 16px;
+}
+.ip-examples > h2 {
+  margin-bottom: 4px;
+}
+.ip-ex {
+  min-width: 0;
+  padding: 8px;
+  border-radius: var(--site-r);
+  background: var(--site-ground);
+}
+.ip-ex > figcaption {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-left: 12px;
+}
+.ip-ex > figcaption h3 {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.1875rem;
+  font-weight: 620;
+  font-stretch: 92%;
+  letter-spacing: -0.012em;
+  line-height: 1.25;
+}
+.ip-scene {
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  min-height: 200px;
+  padding: 12px 0;
+}
+/* Laid out at --w and scaled to the room there is, like the stage: sizes come from CSS, so nothing moves when it runs. */
+.ip-box {
+  --w: 358;
+  --h: max(var(--ip-hp), var(--ip-grown));
+  --k: min(1.15, tan(atan2(100cqi, calc(var(--w) * 1px))));
+  position: relative;
+  width: calc(var(--w) * var(--k) * 1px);
+  height: calc(var(--h) * var(--k) * 1px);
+}
+.ip-box > iframe {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: calc(var(--w) * 1px);
+  height: calc(var(--h) * 1px);
+  border: 0;
+  background: transparent;
+  transform: scale(var(--k));
+  transform-origin: 0 0;
+}
+.ip-ex[data-own] .ip-box > iframe {
+  border-radius: 8px;
+}
+.ip-window {
+  --w: 390;
+  --k: tan(atan2(100cqi, calc(var(--w) * 1px)));
+  position: relative;
+  width: 100%;
+  height: 66svh;
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--site-wash);
+}
+.ip-window > iframe {
+  position: absolute;
+  top: 0;
+  left: calc((100cqi - var(--w) * var(--k) * 1px) / 2);
+  width: calc(var(--w) * 1px);
+  height: calc(100% / var(--k));
+  border: 0;
+  transform: scale(var(--k));
+  transform-origin: 0 0;
+}
+@media (max-width: 719.98px) {
+  /* The ground reaches the edges of a phone, and the demo keeps the width it was made for. */
+  .ip-ex {
+    margin: 0 calc(-1 * var(--site-gutter));
+    border-radius: 0;
+  }
+  .ip-scene {
+    padding: 4px 8px;
+  }
+}
+@media (min-width: 720px) {
+  .ip-box:not([data-phone]) {
+    --w: 720;
+    --h: max(var(--ip-h), var(--ip-grown));
+  }
+  /* In a sample page: as wide as a page. */
+  .ip-box[data-wide]:not([data-phone]) {
+    --w: 1152;
+  }
+  .ip-box[data-phone] {
+    --w: 390;
+    --k: 1;
+  }
+  .ip-window {
+    height: min(72svh, 760px);
+  }
+  .ip-window:not([data-phone]) {
+    --w: 1152;
+  }
+  .ip-window[data-phone] {
+    --k: 1;
+  }
+}
+
+/* Code: opened in place. */
+.ip-code-acts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ip-ex .ip-code-acts .site-btn {
+  background: none;
+  padding: 0 12px;
+}
+.ip-ex .ip-code-acts .site-btn:hover {
+  background: var(--site-wash);
+}
+.ip-pre {
+  overflow: auto;
+  overscroll-behavior-x: contain;
+  max-height: min(70svh, 640px);
+  margin-top: 8px;
+  padding: 16px 18px;
+  border-radius: 7px;
+  background: var(--site-paper);
+  font: 400 0.8125rem/1.6 var(--site-mono);
+  tab-size: 2;
+}
+.ip-pre > div {
+  min-height: 1.6em;
+  white-space: pre;
+}
+.ip-pre[data-peek] {
+  overflow: hidden;
+  max-height: none;
+  margin: 0;
+  mask-image: linear-gradient(black 45%, transparent);
+}
+.ip-first {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+}
+.ip-first .ip-code {
+  padding: 8px;
+  border-radius: var(--site-r);
+  background: var(--site-wash);
+}
+.ip-first .ip-code:not([data-open]) .ip-code-acts {
+  margin-top: 8px;
+}
+
+/* ── In your repo ── */
+.ip-say {
+  max-width: 62ch;
+  font-size: 1.0625rem;
+  color: var(--site-soft);
+  text-wrap: pretty;
+}
+.ip-command {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 6px;
+  border-radius: var(--site-r);
+  background: var(--site-wash);
+}
+.ip-choice {
+  grid-column: 1 / -1;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ip-choice button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-weight: 540;
+  color: var(--site-soft);
+}
+.ip-choice button:hover {
+  color: var(--site-ink);
+}
+.ip-choice button[aria-pressed="true"] {
+  color: var(--site-ink);
+  font-weight: 640;
+  text-decoration: underline 2px;
+  text-underline-offset: 7px;
+}
+.ip-choice button:last-child {
+  margin-left: auto;
+}
+.ip-command > code {
+  padding: 8px 12px 12px;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.ip-command p {
+  grid-column: 1 / -1;
+  padding: 0 12px 10px;
+  color: var(--site-soft);
+}
+@media (max-width: 719.98px) {
+  .ip-command .site-btn {
+    grid-column: 1 / -1;
+  }
+}
+.ip-command .site-btn {
+  background: var(--site-ink);
+  color: var(--site-paper);
+}
+.ip-brings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px 56px;
+  margin-top: 28px;
+}
+.ip-brings > div {
+  min-width: 0;
+}
+.ip-brings p {
+  margin-top: 8px;
+  color: var(--site-soft);
+}
+.ip-files {
+  margin-top: 8px;
+}
+.ip-files button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 0;
+  border-top: 1px solid var(--site-line);
+  text-align: left;
+}
+.ip-files button > span:first-child {
+  min-width: 0;
+}
+.ip-files b {
+  display: block;
+  font-weight: 560;
+  overflow-wrap: anywhere;
+}
+.ip-files button:hover b {
+  text-decoration: underline 1.5px;
+  text-underline-offset: 4px;
+}
+.ip-files b + span {
+  display: block;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+.ip-files button > span {
+  color: var(--site-soft);
+  font-variant-numeric: tabular-nums;
+}
+.ip-files b {
+  color: var(--site-ink);
+}
+.ip-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.ip-chips li > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--site-wash);
+  font-size: 0.875rem;
+  font-weight: 540;
+}
+.ip-chips li > code {
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+.ip-paper a:not([class]):is(.ip-chips a) {
+  text-decoration: none;
+}
+.ip-chips a:hover {
+  background: var(--site-line);
+}
+.ip-note {
+  margin-top: 20px;
+  color: var(--site-soft);
+}
+@media (pointer: coarse) {
+  .ip-chips li > * {
+    min-height: 44px;
+  }
+}
+@media (min-width: 900px) {
+  .ip-brings {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .ip-brings > div:nth-child(2):last-child {
+    grid-column: 2 / 4;
+  }
+}
+
+/* ── Props, states, what it handles, notes ── */
+.ip-props + .ip-props {
+  margin-top: 24px;
+}
+.ip-props-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-bottom: 12px;
+}
+.ip-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 340px;
+  min-width: 0;
+  min-height: 44px;
+  padding-left: 12px;
+  border-radius: var(--site-r);
+  background: var(--site-wash);
+  color: var(--site-soft);
+}
+.ip-filter:focus-within {
+  outline: 2.5px solid var(--site-ink);
+  outline-offset: 2px;
+}
+.ip-filter input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  background: none;
+  color: var(--site-ink);
+  outline: none !important;
+}
+.ip-filter input::placeholder {
+  color: var(--site-soft);
+  opacity: 1;
+}
+.ip-filter input::-webkit-search-cancel-button {
+  display: none;
+}
+.ip-filter > span {
+  padding-right: 8px;
+  white-space: nowrap;
+}
+.ip-rows > li,
+.ip-states > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px 40px;
+  padding: 14px 0;
+  border-top: 1px solid var(--site-line);
+  line-height: 1.5;
+}
+.ip-rows > li > code {
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ip-rows p {
+  text-wrap: pretty;
+}
+.ip-rows li > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--site-soft);
+  overflow-wrap: anywhere;
+}
+.ip-rows li > div :is(code, span) {
+  min-width: 0;
+}
+.ip-rows li > div span code {
+  color: var(--site-ink);
+}
+.ip-states b {
+  font-weight: 620;
+}
+.ip-states span + span {
+  color: var(--site-soft);
+}
+.ip-prose {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  max-width: 68ch;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.ip-notes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ip-gap) 56px;
+}
+.ip-help {
+  padding-top: 20px;
+  border-top: 1px solid var(--site-line);
+  color: var(--site-soft);
+}
+.ip-help a {
+  color: var(--site-ink);
+}
+@media (min-width: 720px) {
+  .ip-handles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+  }
+  .ip-states > li {
+    grid-template-columns: minmax(0, 190px) minmax(0, 1fr) minmax(0, 190px);
+  }
+  .ip-rows > li {
+    grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
+  }
+  .ip-rows > li > div {
+    grid-column: 2;
+  }
+}
+@media (min-width: 1020px) {
+  .ip-notes:has(> :nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 64px;
+  }
+}
+@media (min-width: 1380px) {
+  .ip-rows > li {
+    grid-template-columns: minmax(0, 210px) minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .ip-rows > li > div {
+    grid-column: 3;
+    flex-direction: column;
+  }
+}
+
+/* ── What goes with it, and the next one ── */
+.ip-wide {
+  margin-top: var(--site-section);
+}
+.ip-wide > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 24px;
+  margin-bottom: 16px;
+}
+.ip-goes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 6px;
+}
+.ip-goes p {
+  padding: 8px 12px 0;
+  color: var(--site-soft);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+@media (max-width: 719.98px) {
+  .ip-goes > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+.ip-goes-too {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 20px;
+}
+@media (min-width: 720px) {
+  .ip-goes {
+    grid-template-columns: repeat(var(--ip-cols), minmax(0, 1fr));
+    gap: 28px 8px;
+  }
+  /* One thing alone: its reason stands beside it. */
+  .ip-goes > li:only-child {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+  }
+  .ip-goes > li:only-child p {
+    max-width: 24em;
+    font-size: 1.375rem;
+    line-height: 1.4;
+  }
+}
+.ip-next {
+  position: relative;
+  isolation: isolate;
+  margin-top: var(--site-section);
+  background: var(--site-ground);
+}
+.ip-next > a:first-child {
+  display: flex;
+  flex-direction: column;
+  padding: 24px var(--site-gutter) 72px;
+}
+.ip-next > a:first-child:focus-visible {
+  outline-offset: -6px !important;
+}
+.ip-next .site-under {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--site-ground);
+}
+.ip-next-name {
+  display: block;
+  margin-top: 16px;
+}
+.ip-next-name > span:first-child {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 1.0625rem;
+  color: var(--site-soft);
+}
+.ip-next .site-fit,
+.ip-next .site-name {
+  display: block;
+}
+.ip-next .site-name {
+  --site-name-max: clamp(3rem, 6.4vw, 7rem);
+}
+.ip-next > .site-link {
+  position: absolute;
+  left: var(--site-gutter);
+  bottom: 16px;
+  max-width: calc(100% - 2 * var(--site-gutter));
+}
+.site:has(.ip-next) .site-foot {
+  margin-top: 0;
+  border-top: 0;
+}
+@media (min-width: 1020px) {
+  .ip-next > a:first-child {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 40px;
+    padding-block: 40px;
+  }
+  .ip-next .site-pic {
+    order: 2;
+  }
+  .ip-next-name {
+    margin: 0;
+  }
+}

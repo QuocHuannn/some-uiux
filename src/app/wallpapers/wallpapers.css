@@ -1,0 +1,289 @@
+/* The wallpapers page. Looks it shares with the quiet pages are in src/components/docs/docs.css. */
+.site-dither {
+  /* The stage's own light: dots in the ground's colour, a little darker with each step. */
+  --low: color-mix(in oklab, var(--site-ink) 9%, var(--site-ground));
+  --mid: color-mix(in oklab, var(--site-ink) 17%, var(--site-ground));
+  --high: color-mix(in oklab, var(--site-ink) 30%, var(--site-ground));
+}
+.site-dither {
+  position: relative;
+  isolation: isolate;
+  background: var(--site-ground);
+}
+.site-dither-light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  mask-image: linear-gradient(to bottom, transparent 45%, #000 80%);
+}
+@media (min-width: 1020px) {
+  .site-dither-light {
+    mask-image: linear-gradient(to right, transparent 46%, #000 72%);
+  }
+}
+.site-papers {
+  display: grid;
+  gap: 6px;
+}
+.site-papers > li {
+  min-width: 0;
+  border-radius: var(--site-r);
+  background: var(--site-ground);
+  overflow: hidden;
+}
+.site-papers > li > div:first-child {
+  position: relative;
+}
+.site-papers img:first-child {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.site-papers img + img {
+  position: absolute;
+  right: 4%;
+  bottom: -7%;
+  width: 19%;
+  height: auto;
+  border-radius: 9px;
+  box-shadow: 0 0 0 4px var(--site-ground);
+  transition: transform 0.4s var(--site-out);
+}
+.site-papers > li:hover img + img {
+  transform: translateY(-6%);
+}
+.site-papers > li > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 14px 10px 10px 16px;
+}
+.site-papers h3 {
+  font-size: 1.375rem;
+  font-weight: 620;
+  font-stretch: 86%;
+  letter-spacing: -0.018em;
+}
+.site-papers .site-btn {
+  min-height: 40px;
+  padding: 0 12px;
+  gap: 6px;
+}
+.site-papers .site-ib {
+  width: 40px;
+  height: 40px;
+}
+@media (pointer: coarse) {
+  .site-papers :is(.site-btn, .site-ib) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+/* From 720px the picture's phone hangs beside the name, and the buttons take the next line. */
+.site-papers > li > div:last-child > :last-child {
+  width: 100%;
+  margin: 0;
+}
+.site-papers > li > div:last-child > :last-child > .site-ib {
+  margin-left: auto;
+}
+@media (min-width: 720px) {
+  .site-papers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+@media (min-width: 1180px) {
+  .site-papers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1700px) {
+  .site-papers {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-papers img + img {
+    transition: none;
+  }
+}
+/* ── The maker: the picture, what to do with it, and the choices, most telling first ── */
+.site-maker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  scroll-margin-top: calc(var(--site-head) + 12px);
+}
+.site-maker-view {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 440px;
+  border-radius: var(--site-r);
+  background: var(--muted);
+  overflow: hidden;
+}
+.site-maker-do {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  color: var(--site-soft);
+}
+.site-maker-do > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.site-maker-do > :last-child {
+  width: 100%;
+  min-height: 1.5em;
+}
+:is(.site-maker-side, .site-maker-tune) > section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.site-maker-side,
+.site-maker-tune {
+  display: grid;
+  align-content: start;
+  gap: 32px;
+}
+.site-maker h3 {
+  font-size: 1.375rem;
+  font-weight: 620;
+  font-stretch: 86%;
+  letter-spacing: -0.018em;
+  line-height: 1.2;
+}
+.site-maker h3 + span {
+  color: var(--site-soft);
+}
+/* A choice that is a picture: the ring says which one is on. */
+.site-maker-pick {
+  position: relative;
+  display: block;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.site-maker-pick > :last-child {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--site-line);
+}
+.site-maker-pick:hover > :last-child {
+  opacity: 0.86;
+}
+.site-maker-pick:has(:checked) {
+  box-shadow:
+    0 0 0 2px var(--site-paper),
+    0 0 0 4.5px var(--site-ink);
+  z-index: 1;
+}
+.site-maker-pick:has(:focus-visible) {
+  outline: 2.5px solid var(--site-ink);
+  outline-offset: 7px;
+}
+/* The kit's controls in the frame's size. */
+.site-maker [role="radiogroup"] > button {
+  height: 36px;
+  padding: 0 6px;
+  font-size: 0.90625rem;
+}
+.site-maker [role="radiogroup"]:has(> [data-value="dark"]) > button {
+  padding: 0 18px;
+}
+/* Five sizes in a row: the longest name still has air. */
+.site-maker [role="radiogroup"]:has(> [data-value="ultrawide"]) > button {
+  padding: 0;
+  font-size: 0.84375rem;
+}
+.site-maker [role="slider"] {
+  background: var(--site-ink);
+  box-shadow: 0 0 0 3px var(--site-paper);
+}
+.site-maker output {
+  font-size: 0.90625rem;
+}
+.site-maker section > div > div:first-child:has(> output) {
+  font-size: 0.9375rem;
+}
+@media (pointer: coarse) {
+  .site-maker [role="radiogroup"] > button {
+    height: 44px;
+  }
+}
+@media (max-width: 1019.98px) {
+  /* The picture stays in view while the choices below it scroll; an upright one would take the whole screen. */
+  .site-maker-view:not([data-portrait]) {
+    position: sticky;
+    top: var(--site-head);
+    /* Over the kit's switches (10), under the header (30). */
+    z-index: 20;
+    height: min(64vw, 420px);
+    box-shadow: 0 0 0 8px var(--site-paper);
+  }
+}
+@media (max-width: 719.98px) {
+  .site-maker-do > div {
+    width: 100%;
+  }
+  .site-maker-do .site-btn {
+    flex: 1;
+  }
+  .site-maker-do .site-btn[data-fill] {
+    flex-basis: 100%;
+  }
+}
+@media (min-width: 720px) {
+  .site-maker-do > div {
+    margin-left: auto;
+  }
+  .site-maker-side,
+  .site-maker-tune > section {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+  }
+  .site-maker-tune > section > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1020px) {
+  .site-maker {
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 372px;
+    column-gap: 40px;
+  }
+  .site-maker-view {
+    height: min(560px, calc(100svh - 300px));
+    min-height: 400px;
+  }
+  .site-maker-side {
+    grid-area: 1 / 2 / 4 / 3;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* A heading and the line that explains it, side by side. */
+.site-headed {
+  display: grid;
+  gap: 10px 56px;
+  padding-bottom: 28px;
+}
+.site-headed > p {
+  max-width: 40rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--site-soft);
+  text-wrap: pretty;
+}
+@media (min-width: 1020px) {
+  .site-headed {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+  }
+}

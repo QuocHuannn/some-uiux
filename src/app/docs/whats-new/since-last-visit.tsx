@@ -32,7 +32,7 @@ export function SinceLastVisit({ releases, children }: { /** Newest first, with 
         ) : (
           <>
             Since you were here on {day(seen.day)}:{" "}
-            <span className="font-medium text-foreground">
+            <span className="font-[620] text-(--site-ink)">
               {at === 1 ? "one release" : `${at} releases`}
               {added && `, ${added}`}
             </span>

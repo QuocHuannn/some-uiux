@@ -29,7 +29,9 @@ for (const s of slugs) metas.set(s, (await load(`items/${s}/meta.ts`)).default);
 
 /* ── Releases from CHANGELOG.md: "## <version> (<date>) - <title>", an intro paragraph and the pages under "### Added"
    (every backticked slug on a "- **Title**" line). A page counts as added only in the oldest release that names it,
-   and only slugs that are pages count. A style kit is named by its registry item, `kit-<id>`. ── */
+   and only slugs that are pages count. A style kit is named by its registry item, `kit-<id>`.
+   "### The site" says what changed on the site itself: "- **Title** `slug` `slug`", whose slugs are the things in its picture,
+   and under it a sentence or two. The first link in them is where it leads. ── */
 function readReleases() {
   const file = path.join(ROOT, "CHANGELOG.md");
   if (!fs.existsSync(file)) return [];
@@ -39,7 +41,7 @@ function readReleases() {
   for (const line of fs.readFileSync(file, "utf8").split("\n")) {
     const h = line.match(/^## (\S+) \((\d{4}-\d{2}-\d{2})\) - (.+)$/);
     if (h) {
-      rel = { version: h[1], date: h[2], title: h[3].trim(), intro: "", added: [] };
+      rel = { version: h[1], date: h[2], title: h[3].trim(), intro: "", added: [], site: [] };
       releases.push(rel);
       section = "";
       continue;
@@ -52,6 +54,14 @@ function readReleases() {
     }
     if (!section && line.trim() && !rel.intro) rel.intro = line.trim();
     if (section === "Added" && /^- \*\*.+?\*\*/.test(line)) for (const m of line.matchAll(/`([a-z0-9-]+)`/g)) rel.added.push(m[1]);
+    if (section === "The site") {
+      const entry = line.match(/^- \*\*(.+?)\*\*(.*)$/);
+      if (entry) rel.site.push({ title: entry[1], text: "", slugs: [...entry[2].matchAll(/`([a-z0-9-]+)`/g)].map((m) => m[1]) });
+      else if (line.trim() && rel.site.length) {
+        const last = rel.site.at(-1);
+        last.text = `${last.text} ${line.trim()}`.trim();
+      }
+    }
   }
   // Oldest first: a slug belongs to the first release that names it; later mentions are changes.
   const named = new Set();
@@ -60,6 +70,7 @@ function readReleases() {
     fresh.forEach((s) => named.add(s));
     r.kits = fresh.filter((s) => s.startsWith("kit-") && !metas.has(s)).map((s) => s.slice("kit-".length));
     r.added = fresh.filter((s) => metas.has(s));
+    for (const e of r.site) for (const s of e.slugs) if (!metas.has(s)) throw new Error(`CHANGELOG.md ${r.version}, "${e.title}": no item \`${s}\` to show`);
   }
   return releases;
 }
@@ -184,6 +195,8 @@ export interface Release {
   added: string[];
   /** Ids of the style kits added in this release. */
   kits: string[];
+  /** What changed on the site itself: in a few words, with the items whose pictures show it. */
+  site: { title: string; text: string; slugs: string[] }[];
 }
 
 export const PAGES: Record<string, PageEntry> = ${lit(pages)};

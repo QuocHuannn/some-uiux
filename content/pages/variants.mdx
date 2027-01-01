@@ -1,8 +1,10 @@
-import { ProseTable } from "@/components/docs/prose-blocks";
+import { ProseTable, Recolour } from "@/components/docs/prose-blocks";
 
 ## Recolour a region
 
 Core components take their single highlight from `--su-accent` and, on top of it, `--su-accent-foreground`. Neither is set by default: the components fall back to `--primary` and `--primary-foreground`, so nothing changes until you set them. Set them on any element, a card, a section or `:root`, and everything inside follows. Until you do, the `accent` tone of Badge and Tag stays indigo, and Alert’s follows `--primary`.
+
+<Recolour />
 
 ```tsx
 <section className="[--su-accent:oklch(0.54_0.23_292)] [--su-accent-foreground:oklch(0.985_0_0)]">

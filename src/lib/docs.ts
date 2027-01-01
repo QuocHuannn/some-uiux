@@ -80,8 +80,8 @@ export function releaseView(r: Release): ReleaseView {
 /** "12 Dec 2026" for a changelog date, the same on every machine. */
 export const releaseDate = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
 
-/** The category a page sits in (for the breadcrumb). */
-export function categoryOf(slug: string): { id: string; label: string; href: string } | undefined {
-  for (const s of visibleNav()) for (const c of s.categories) if (c.pages.includes(slug)) return { id: c.id, label: c.label, href: c.href };
+/** The category a page sits in, with its pages in order. */
+export function categoryOf(slug: string): { id: string; label: string; href: string; pages: string[] } | undefined {
+  for (const s of visibleNav()) for (const c of s.categories) if (c.pages.includes(slug)) return { id: c.id, label: c.label, href: c.href, pages: c.pages };
   return undefined;
 }

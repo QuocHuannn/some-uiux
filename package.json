@@ -4,8 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "predev": "pnpm gen",
-    "gen": "node scripts/gen-index.mjs && node scripts/gen-css.mjs && node scripts/gen-motion-tags.mjs && node scripts/gen-style-tags.mjs --strict && node scripts/gen-kits.mjs",
+    "predev": "pnpm gen:content && node scripts/gen-grounds.mjs --warn && node scripts/gen-example-boxes.mjs --warn",
+    "gen": "pnpm gen:content && node scripts/gen-grounds.mjs && node scripts/gen-example-boxes.mjs",
+    "gen:content": "node scripts/gen-index.mjs && node scripts/gen-css.mjs && node scripts/gen-motion-tags.mjs && node scripts/gen-style-tags.mjs --strict && node scripts/gen-kits.mjs",
     "prebuild": "pnpm gen && pnpm registry:build",
     "build": "next build",
     "start": "next start",

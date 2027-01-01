@@ -1,28 +1,18 @@
 /**
- * What the site chrome needs from the content index, built on the server: the search index (served
- * as /search-index.json, see src/app/search-index.json/route.ts), the Templates menu and the footer's counts. Client code
+ * What the site's frame needs from the content index, built on the server: the search index (served
+ * as /search-index.json, see src/app/search-index.json/route.ts), and the counts. Client code
  * imports only types from here: this module pulls in the whole content index.
  */
 import { EXAMPLES, LATEST_ADDED, PAGES } from "@/content/index.generated";
 import { loadMeta } from "@/content/loaders.generated";
+import { groundOf } from "@/lib/grounds";
 import { isDoc, visibleNav, visiblePages } from "@/lib/docs";
 import { kindHref, templateGroups } from "@/lib/templates";
 import type { SearchEntry, SearchIndex } from "./search-index";
 
 export type { SearchEntry, SearchIndex } from "./search-index";
 
-/** A link with how many pages it leads to (the Templates menu). */
-export interface NavCount {
-  label: string;
-  href: string;
-  count: number;
-  /** A kind of template: a website or an app (the Templates menu's two columns). */
-  side?: "site" | "app";
-  /** The first few pages (slug, title, whether it has a gallery picture), for the menu's preview pane. */
-  pages?: { slug: string; title: string; picture: boolean }[];
-}
-
-/** How many pages each top-level group lists and how many the newest release added (the header's mobile menu). */
+/** How many pages each top-level group lists and how many the newest release added (the header and the homepage). */
 export interface SiteCounts {
   components: number;
   blocks: number;
@@ -59,7 +49,7 @@ export async function buildSearchIndex(): Promise<SearchIndex> {
       keywords: [...new Set([...uses, ...variants, ...examples].filter((k) => k !== p.title))],
       uses: uses.length,
       ...(p.isNew ? { isNew: true } : {}),
-      ...(hasPicture(p.slug) ? { picture: p.slug } : {}),
+      ...(hasPicture(p.slug) ? { picture: p.slug, ground: groundOf(p.slug) } : {}),
       ...(install ? { install } : {}),
     };
   });
@@ -105,17 +95,6 @@ export async function buildSearchIndex(): Promise<SearchIndex> {
       });
     }
   return { entries, groups: nav.map((s) => s.label), ...(LATEST_ADDED ? { release: LATEST_ADDED.version } : {}) };
-}
-
-/** The kinds of template (/templates/<kind>), with their counts and first four templates for the menu's preview. */
-export function templateNav(): NavCount[] {
-  return templateGroups().map((g) => ({
-    label: g.label,
-    href: kindHref(g.id),
-    count: g.items.length,
-    side: g.side,
-    pages: g.items.slice(0, 4).map((i) => ({ slug: i.slug, title: i.title, picture: hasPicture(i.slug) })),
-  }));
 }
 
 /** How many pages each top-level group lists, and how many the newest release added. */

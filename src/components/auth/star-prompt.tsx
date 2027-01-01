@@ -3,9 +3,11 @@
 import { useEffect, useId, useState } from "react";
 import { Star } from "lucide-react";
 import { buttonClass, Button } from "@/components/ui/some-uiux/button";
+import { SITE_FONT } from "@/components/site/font";
 import { track } from "@/lib/auth/client";
 import { STAR_REPO_URL } from "@/lib/auth/config";
 import { noteStarClicked, noteStarDismissed, noteStarShown, starCount } from "@/lib/auth/star";
+import "@/components/docs/kit.css";
 
 /** The card's entrance: a short rise and fade, opacity only with reduced motion. Fixed, so it never moves the page. */
 const MOTION = `
@@ -52,14 +54,14 @@ export function StarPrompt({ onClose }: { onClose: () => void }) {
         onKeyDown={(e) => {
           if (e.key === "Escape") later();
         }}
-        className="fixed right-4 bottom-4 z-50 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border bg-popover p-4 text-[13.5px] text-popover-foreground shadow-[0_24px_64px_-16px_rgb(0_0_0/0.35)] max-sm:right-2 max-sm:bottom-2 max-sm:w-[calc(100vw-1rem)]"
+        className={`site site-g site-plain site-kit ${SITE_FONT} fixed right-4 bottom-4 z-50 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border bg-popover p-5 text-popover-foreground shadow-[0_24px_64px_-16px_rgb(0_0_0/0.35)] max-sm:right-2 max-sm:bottom-2 max-sm:w-[calc(100vw-1rem)]`}
       >
         <div className="flex gap-3" aria-live="polite">
-          <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-400">
+          <span aria-hidden="true" className="grid size-9 flex-none place-items-center rounded-xl bg-muted">
             <Star className="size-[18px]" fill="currentColor" strokeWidth={1.5} />
           </span>
           <div className="min-w-0">
-            <h2 id={titleId} className="text-[14px] font-semibold tracking-tight">
+            <h2 id={titleId} className="text-[1.0625rem] font-[640] tracking-tight">
               Enjoying some-uiux?
             </h2>
             <p className="mt-0.5 leading-relaxed text-muted-foreground">A star on GitHub helps others find it.</p>

@@ -7,7 +7,7 @@ import { useEffect, useId, useRef } from "react";
  * events as NDJSON, the browser's run store takes them in, and the components draw the store; a decision made in a
  * component goes back as `approval.resolve` to the server, where `waitForDecision` hands it to the SDK.
  *
- * Inline SVG in the page's own colours (tokens, so it follows light and dark). The dashes move along each edge in the
+ * Inline SVG in ink on paper (the frame's tokens, so it follows light and dark). The dashes move along each edge in the
  * direction data flows; they stand still under reduced motion and pause while the diagram is off screen. A wide
  * layout from md, a stacked one below.
  */
@@ -23,6 +23,7 @@ const CSS = `
 @keyframes su-af-dash { to { stroke-dashoffset: -12; } }
 .su-af-flow { stroke-dasharray: 6 6; animation: su-af-dash 0.9s linear infinite; }
 .su-af-back { animation-duration: 1.2s; }
+.su-af-dots { stroke-dasharray: 0.1 5.9; stroke-linecap: round; stroke-width: 3; }
 [data-paused] .su-af-flow { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .su-af-flow { animation: none; } }
 `;
@@ -34,7 +35,7 @@ const DESC =
 function Box({ n, w, h }: { n: Node; w: number; h: number }) {
   return (
     <g>
-      <rect x={n.x} y={n.y} width={w} height={h} rx={12} className="fill-card stroke-border" strokeWidth={1} />
+      <rect x={n.x} y={n.y} width={w} height={h} rx={10} className="fill-background" strokeWidth={1} />
       <text x={n.x + w / 2} y={n.y + h / 2 - 4} textAnchor="middle" className="fill-foreground text-[13px] font-semibold">
         {n.title}
       </text>
@@ -67,23 +68,24 @@ function Label({ x, y, text, anchor = "middle" }: { x: number; y: number; text: 
 
 function Region({ x, y, text }: { x: number; y: number; text: string }) {
   return (
-    <text x={x} y={y} className="fill-muted-foreground text-[10.5px] font-medium tracking-[0.08em] uppercase">
+    <text x={x} y={y} className="fill-muted-foreground text-[12px] font-semibold">
       {text}
     </text>
   );
 }
 
-const FORWARD = "stroke-sky-600 dark:stroke-sky-400";
-const BACK = "stroke-emerald-600 dark:stroke-emerald-400";
+const FORWARD = "stroke-foreground";
+/** The way back is dotted: told apart by its shape, not by a colour. */
+const BACK = "su-af-dots stroke-foreground";
 
 function Markers({ id }: { id: string }) {
   return (
     <defs>
       <marker id={`${id}-f`} viewBox="0 0 10 10" refX={8} refY={5} markerWidth={7} markerHeight={7} orient="auto-start-reverse">
-        <path d="M1 1 9 5 1 9z" className="fill-sky-600 dark:fill-sky-400" />
+        <path d="M1 1 9 5 1 9z" className="fill-foreground" />
       </marker>
       <marker id={`${id}-b`} viewBox="0 0 10 10" refX={8} refY={5} markerWidth={7} markerHeight={7} orient="auto-start-reverse">
-        <path d="M1 1 9 5 1 9z" className="fill-emerald-600 dark:fill-emerald-400" />
+        <path d="M1 1 9 5 1 9z" className="fill-foreground" />
       </marker>
     </defs>
   );
@@ -201,13 +203,12 @@ export function AdapterFlow() {
   }, []);
 
   return (
-    <figure ref={fig} data-paused="" className="my-8 rounded-2xl border bg-card p-4 sm:p-6">
+    <figure ref={fig} data-paused="" className="site-flow site-kit">
       <style>{CSS}</style>
       <Wide id={id} />
       <Tall id={id} />
-      <figcaption className="mt-4 border-t pt-3 text-[13px] leading-relaxed text-muted-foreground">
-        <span className="font-medium text-foreground">Run events</span> stream from your server to the browser;{" "}
-        <span className="font-medium text-emerald-700 dark:text-emerald-300">decisions</span> come back the other way.
+      <figcaption>
+        Run events stream from your server to the browser. Decisions, dotted, come back the other way.
       </figcaption>
     </figure>
   );

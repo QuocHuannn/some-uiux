@@ -46,9 +46,9 @@ export function TypeSizes({ min = 0, max = Infinity }: { min?: number; max?: num
       <tbody>
         {rows.map(([cls, n]) => (
           <tr key={cls}>
-            <td><code className="font-mono text-[12.5px]">{cls}</code></td>
+            <td><code>{cls}</code></td>
             <td className="tabular-nums">{n}</td>
-            <td className="max-w-[28rem] truncate leading-tight" style={{ fontSize: Math.min(px(cls), 40) }}>{SPECIMEN}</td>
+            <td className="max-w-[28rem] truncate font-sans leading-tight" style={{ fontSize: Math.min(px(cls), 40) }}>{SPECIMEN}</td>
           </tr>
         ))}
       </tbody>
@@ -68,7 +68,7 @@ export function TypeNamedSizes() {
       </thead>
       <tbody>
         {rows.map(([cls, n]) => (
-          <tr key={cls}><td><code className="font-mono text-[12.5px]">{cls}</code></td><td>{NAMED[cls]}</td><td className="tabular-nums">{n}</td></tr>
+          <tr key={cls}><td><code>{cls}</code></td><td>{NAMED[cls]}</td><td className="tabular-nums">{n}</td></tr>
         ))}
       </tbody>
     </ProseTable>
@@ -88,10 +88,10 @@ export function TypeWeights() {
       <tbody>
         {rows.map(([cls, n]) => (
           <tr key={cls}>
-            <td><code className="font-mono text-[12.5px]">{cls}</code></td>
+            <td><code>{cls}</code></td>
             <td className="tabular-nums">{WEIGHT[cls]}</td>
             <td className="tabular-nums">{n}</td>
-            <td className="text-[15px]" style={{ fontWeight: WEIGHT[cls] }}>{SPECIMEN}</td>
+            <td className="font-sans text-[15px]" style={{ fontWeight: WEIGHT[cls] }}>{SPECIMEN}</td>
           </tr>
         ))}
       </tbody>
@@ -109,7 +109,7 @@ export function TypeSpacing({ kind, top = 8 }: { kind: "leading" | "tracking"; t
       </thead>
       <tbody>
         {rows.map(([cls, n]) => (
-          <tr key={cls}><td><code className="font-mono text-[12.5px]">{cls}</code></td><td className="tabular-nums">{n}</td></tr>
+          <tr key={cls}><td><code>{cls}</code></td><td className="tabular-nums">{n}</td></tr>
         ))}
       </tbody>
     </ProseTable>

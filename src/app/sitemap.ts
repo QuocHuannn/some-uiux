@@ -14,16 +14,18 @@ export const dynamic = "force-static";
 
 /**
  * When each item last changed, by the changelog: the date of the newest release with a line about it ("- **Slider**
- * `slider` takes …", under Added, Changed or Fixed). An item no line names has no date;
+ * `slider` takes …", under Added, Changed or Fixed; "The site" only borrows items' pictures). An item no line names has no date;
  * neither has a prose page, whose edits the changelog does not record.
  */
 function changedOn(): Map<string, string> {
   const out = new Map<string, string>();
   let date: string | undefined;
+  let site = false;
   for (const line of fs.readFileSync(path.join(process.cwd(), "CHANGELOG.md"), "utf8").split("\n")) {
+    if (line.startsWith("#")) site = line === "### The site";
     if (line.startsWith("## ")) date = line.match(/^## \S+ \((\d{4}-\d{2}-\d{2})\)/)?.[1];
     // Newest release first, so the first date found stands.
-    else if (date && line.startsWith("- ")) for (const [, slug] of line.matchAll(/\*\*[^*]+\*\* `([a-z0-9-]+)`/g)) if (!out.has(slug)) out.set(slug, date);
+    else if (date && !site && line.startsWith("- ")) for (const [, slug] of line.matchAll(/\*\*[^*]+\*\* `([a-z0-9-]+)`/g)) if (!out.has(slug)) out.set(slug, date);
   }
   return out;
 }

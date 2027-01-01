@@ -1,9 +1,8 @@
 import type { MDXComponents } from "mdx/types";
-import Link from "next/link";
 import { isValidElement, type ReactElement } from "react";
+import { NextLink } from "@/components/docs/next-link";
+import { ProseCode } from "@/components/docs/prose-blocks";
 import { slugify } from "@/components/ui/some-uiux/blocks/docs/docs-utils";
-import { CodeBlock } from "@/components/ui/some-uiux/code-block/code-block";
-import { cn } from "@/lib/some-uiux/utils";
 
 const text = (children: unknown): string => (typeof children === "string" ? children : Array.isArray(children) ? children.map(text).join("") : "");
 
@@ -25,43 +24,36 @@ function splitTitle(code: string): { filename?: string; code: string } {
 const FOLD_FROM = 40;
 const FOLD_AT = 28;
 
-/** Element styles for the prose pages (content/pages/*.mdx). */
+/** The elements of the prose pages (content/pages/*.mdx). Their looks are `.site-prose` in src/components/docs/docs.css. */
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
-    h2: ({ children, className, ...p }) => (
-      <h2 id={slugify(text(children))} className={cn("mt-12 scroll-mt-24 text-[22px] font-semibold tracking-[-0.01em] first:mt-2", className)} {...p}>
+    h2: ({ children, ...p }) => (
+      <h2 id={slugify(text(children))} {...p}>
         {children}
       </h2>
     ),
-    h3: ({ children, className, ...p }) => (
-      <h3 id={slugify(text(children))} className={cn("mt-8 scroll-mt-24 text-[17px] font-semibold tracking-tight", className)} {...p}>
+    h3: ({ children, ...p }) => (
+      <h3 id={slugify(text(children))} {...p}>
         {children}
       </h3>
     ),
-    p: ({ className, ...p }) => <p className={cn("my-4 text-[15px] leading-7", className)} {...p} />,
-    ul: ({ className, ...p }) => <ul className={cn("my-4 list-disc pl-5 text-[15px] leading-7 marker:text-muted-foreground", className)} {...p} />,
-    ol: ({ className, ...p }) => <ol className={cn("my-4 list-decimal pl-5 text-[15px] leading-7 marker:text-muted-foreground", className)} {...p} />,
-    a: ({ href = "", className, ...p }) =>
-      href.startsWith("/") ? <Link href={href} className={cn("underline underline-offset-2", className)} {...p} /> : <a href={href} className={cn("underline underline-offset-2", className)} {...p} />,
-    code: ({ className, ...p }) => <code className={cn("rounded bg-muted box-decoration-clone px-1 py-px font-mono text-[0.88em] break-words", className)} {...p} />,
+    a: ({ href = "", ...p }) => (href.startsWith("/") ? <NextLink href={href} {...p} /> : <a href={href} {...p} />),
+    // A short word of code (`--primary`) never breaks at its hyphens; a long path may.
+    code: (p) => <code data-whole={typeof p.children === "string" && p.children.length <= 28 ? "" : undefined} {...p} />,
     // Fenced code: the kit's CodeBlock (colours, Copy, wrap toggle; focusable so a long line scrolls by keyboard).
-    pre: ({ children, className, ...p }) => {
+    pre: ({ children, ...p }) => {
       const inner = isValidElement(children) ? (children as ReactElement<{ className?: string; children?: unknown }>).props : undefined;
       const raw = inner && text(inner.children);
       if (!raw)
         return (
-          <pre tabIndex={0} className={cn("my-5 overflow-x-auto rounded-xl border bg-card p-4 font-mono text-[12.5px] leading-relaxed focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring", className)} {...p}>
+          <pre tabIndex={0} {...p}>
             {children}
           </pre>
         );
       const language = /language-(\S+)/.exec(inner.className ?? "")?.[1];
       const { filename, code } = splitTitle(raw);
       const lines = code.trimEnd().split("\n").length;
-      return (
-        <div className="my-5">
-          <CodeBlock code={code} language={language} filename={filename} collapseAfter={lines > FOLD_FROM ? FOLD_AT : undefined} />
-        </div>
-      );
+      return <ProseCode code={code} language={language} filename={filename} collapseAfter={lines > FOLD_FROM ? FOLD_AT : undefined} />;
     },
     ...components,
   };

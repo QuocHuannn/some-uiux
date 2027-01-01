@@ -9,6 +9,7 @@ import { AUTH_IN_BUILD } from "@/lib/auth/config";
 import { isAdmin, refreshSession, useAuth } from "@/lib/auth/store";
 import { cn } from "@/lib/some-uiux/utils";
 import { useAuthUi } from "./auth-provider";
+import "@/components/docs/kit.css";
 
 /**
  * The header's account control, one 32px square like the icon buttons beside it: the avatar menu (Account, Admin for
@@ -29,7 +30,7 @@ export function AuthUserMenu({ className }: { className?: string }) {
   ];
 
   return (
-    <div className={cn("grid size-8 flex-none place-items-center pointer-coarse:size-11", className)}>
+    <div className={cn("site-kit grid size-8 flex-none place-items-center pointer-coarse:size-11", className)}>
       {signedIn ? (
         <UserMenu
           compact

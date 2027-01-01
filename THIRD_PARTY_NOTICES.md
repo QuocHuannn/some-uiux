@@ -449,3 +449,9 @@ not be used in advertising or otherwise to promote the sale, use or other
 dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 ```
+
+## OFL-1.1
+
+| Project | Copyright | Used in |
+| --- | --- | --- |
+| [github/mona-sans](https://github.com/github/mona-sans) | Copyright 2022 The Mona Sans Project Authors, with Reserved Font Name "Mona" | the docs site's own font, `src/fonts/stage-sans-*.woff2`: subsets, renamed "Stage Sans". No registry item uses it. The licence is in `public/fonts/stage-sans-OFL.txt`. |

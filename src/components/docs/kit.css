@@ -1,0 +1,39 @@
+/* A kit part used as furniture of the page (a code block, a menu, a field) gets the frame's ink and paper. */
+.site-kit {
+  --background: var(--site-ground);
+  --foreground: var(--site-ink);
+  --card: color-mix(in oklab, var(--site-ink) 4%, var(--site-ground));
+  --card-foreground: var(--site-ink);
+  --popover: var(--site-ground);
+  --popover-foreground: var(--site-ink);
+  --muted: color-mix(in oklab, var(--site-ink) 8%, var(--site-ground));
+  --muted-foreground: var(--site-soft);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--site-ink);
+  --accent: var(--muted);
+  --accent-foreground: var(--site-ink);
+  --primary: var(--site-ink);
+  --primary-foreground: var(--site-ground);
+  --border: var(--site-line);
+  --input: color-mix(in oklab, var(--site-ink) 22%, var(--site-ground));
+  --ring: var(--site-ink);
+  --radius: var(--site-r);
+}
+
+/* The sign-in dialog and its like: the kit's Dialog, in the frame's type. */
+.site-ask-in h2 {
+  font-size: 1.75rem;
+  font-weight: 620;
+  font-stretch: 86%;
+  letter-spacing: -0.022em;
+  line-height: 1.12;
+}
+.site-ask-in {
+  border-radius: 16px;
+  font-size: 0.96875rem;
+}
+@media (max-width: 639.98px) {
+  .site-ask-in[data-sheet] {
+    border-radius: 16px 16px 0 0;
+  }
+}

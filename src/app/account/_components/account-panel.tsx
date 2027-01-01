@@ -1,13 +1,15 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
-import { LayoutDashboard, LogOut, PlugZap } from "lucide-react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { LayoutDashboard, LogOut } from "lucide-react";
 import { useAuthUi } from "@/components/auth/auth-provider";
+import { SITE_FONT } from "@/components/site/font";
+import { usePicks } from "@/components/site/picks";
+import { useSite } from "@/components/site/site-shell";
 import { Alert } from "@/components/ui/some-uiux/alert";
 import { Avatar } from "@/components/ui/some-uiux/avatar";
-import { Button, buttonClass } from "@/components/ui/some-uiux/button";
+import { Button } from "@/components/ui/some-uiux/button";
 import { Dialog } from "@/components/ui/some-uiux/dialog";
-import { Empty } from "@/components/ui/some-uiux/empty";
 import { Skeleton } from "@/components/ui/some-uiux/skeleton";
 import { AuthRequestError, deleteAccount, signOut } from "@/lib/auth/client";
 import { isAdmin, refreshSession, useAuth } from "@/lib/auth/store";
@@ -29,6 +31,39 @@ function errorMessage(search: string): string | null {
 
 const noSubscribe = () => () => {};
 
+/** What the account is right now, in words, with what can be done about it; below it the picks, which need no account. */
+function State({ title, children, actions }: { /** Unset while the session is being read: the same card, empty. */ title?: string; children?: ReactNode; actions?: ReactNode }) {
+  const picks = usePicks().length;
+  const { openPicks } = useSite();
+  return (
+    <div className="site-account">
+      <section>
+        {title ? (
+          <>
+            <h2 className="site-h3">{title}</h2>
+            <p>{children}</p>
+            {actions && <div>{actions}</div>}
+          </>
+        ) : (
+          <div role="status" aria-label="Checking your session" className="site-kit mt-0! w-full flex-col">
+            <Skeleton className="h-8 w-56 max-w-full rounded-[7px]" />
+            <Skeleton className="h-5 w-80 max-w-full rounded-[6px]" />
+          </div>
+        )}
+      </section>
+      <section>
+        <h2 className="site-h3">{picks ? `${picks} ${picks === 1 ? "pick" : "picks"}` : "Your picks"}</h2>
+        <p>Things you picked are kept in this browser, with or without an account.</p>
+        <div>
+          <button type="button" className="site-btn" onClick={openPicks}>
+            Open your picks
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 /** The signed-in account (sign out, delete), or a way to sign in. */
 export function AccountPanel() {
   const { status, user, gate } = useAuth();
@@ -42,29 +77,29 @@ export function AccountPanel() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const banner = error && (
-    <Alert tone="danger" title="Couldn't sign you in" onDismiss={() => setDismissed(true)} className="mb-4">
+    <Alert tone="danger" title="Couldn't sign you in" onDismiss={() => setDismissed(true)} className="site-kit mb-6 max-w-[40.5rem]">
       {error}
     </Alert>
   );
 
   if (status === "idle" || status === "loading") {
-    return (
-      <div role="status" aria-label="Checking your session">
-        <Skeleton className="h-[120px] rounded-2xl" />
-      </div>
-    );
+    return <State />;
   }
   if (status === "disabled") {
-    return <Empty bordered icon={<PlugZap aria-hidden="true" />} title="Accounts are off in this build" description="Copying code works without signing in here." />;
+    return <State title="Accounts are off in this build">Copying code works without signing in here.</State>;
   }
   if (status === "unavailable") {
     return (
-      <Empty
-        bordered
+      <State
         title="Can't reach the sign-in service"
-        description="Copying still works while it's down. Try again in a moment."
-        actions={<Button onClick={() => void refreshSession()}>Try again</Button>}
-      />
+        actions={
+          <button type="button" className="site-btn" data-fill="" onClick={() => void refreshSession()}>
+            Try again
+          </button>
+        }
+      >
+        Copying still works while it&apos;s down. Try again in a moment.
+      </State>
     );
   }
   if (status === "signed-out" || !user) {
@@ -72,23 +107,29 @@ export function AccountPanel() {
       <>
         {banner}
         {gate ? (
-          <Empty
-            bordered
+          <State
             title="You're not signed in"
-            description="Sign in to view and copy code on the site. Previews and docs need no account."
-            actions={ui && <Button onClick={() => ui.openSignIn()}>Sign in</Button>}
-          />
-        ) : (
-          <Empty
-            bordered
-            title="Accounts aren't open yet"
-            description="Copying code works without an account for now."
             actions={
-              <a href="/admin" className={buttonClass("secondary", "md")}>
+              ui && (
+                <button type="button" className="site-btn" data-fill="" onClick={() => ui.openSignIn()}>
+                  Sign in
+                </button>
+              )
+            }
+          >
+            Sign in to view and copy code on the site. Previews and docs need no account.
+          </State>
+        ) : (
+          <State
+            title="Accounts aren't open yet"
+            actions={
+              <a href="/admin" className="site-btn">
                 Admin sign-in
               </a>
             }
-          />
+          >
+            Copying code works without an account for now.
+          </State>
         )}
       </>
     );
@@ -98,39 +139,41 @@ export function AccountPanel() {
   return (
     <>
       {banner}
-      <div className="flex flex-col gap-5 rounded-2xl border bg-card p-5 text-card-foreground sm:flex-row sm:items-center">
-        <div className="flex min-w-0 flex-1 items-center gap-3.5">
+      <State
+        title={name}
+        actions={
+          <>
+            {isAdmin(user) && (
+              <a href="/admin" className="site-btn">
+                <LayoutDashboard aria-hidden="true" className="site-ic" />
+                Admin
+              </a>
+            )}
+            <button
+              type="button"
+              className="site-btn"
+              disabled={busy === "out"}
+              onClick={async () => {
+                setBusy("out");
+                await signOut().catch(() => {});
+                await refreshSession();
+                setBusy(null);
+              }}
+            >
+              <LogOut aria-hidden="true" className="site-ic" />
+              Sign out
+            </button>
+            <button type="button" className="site-btn" onClick={() => setConfirm(true)}>
+              Delete account
+            </button>
+          </>
+        }
+      >
+        <span className="flex items-center gap-3">
           <Avatar label={name} src={user.image ?? undefined} size="lg" shape="circle" decorative />
-          <div className="min-w-0">
-            <p className="truncate text-[15px] font-semibold">{name}</p>
-            <p className="truncate text-[13.5px] text-muted-foreground">{user.email}</p>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {isAdmin(user) && (
-            <a href="/admin" className={buttonClass("secondary", "md")}>
-              <LayoutDashboard aria-hidden="true" />
-              Admin
-            </a>
-          )}
-          <Button
-            variant="secondary"
-            icon={<LogOut aria-hidden="true" />}
-            loading={busy === "out"}
-            onClick={async () => {
-              setBusy("out");
-              await signOut().catch(() => {});
-              await refreshSession();
-              setBusy(null);
-            }}
-          >
-            Sign out
-          </Button>
-          <Button variant="destructive" onClick={() => setConfirm(true)}>
-            Delete account
-          </Button>
-        </div>
-      </div>
+          <span className="min-w-0 break-words">{user.email}</span>
+        </span>
+      </State>
       <Dialog
         open={confirm}
         onOpenChange={(open) => {
@@ -138,6 +181,7 @@ export function AccountPanel() {
           if (!open) setDeleteError(null);
         }}
         size="sm"
+        className={`site site-g site-plain site-kit site-ask-in ${SITE_FONT}`}
         title="Delete your account?"
         description="This removes your account, sessions, linked sign-ins and every recorded copy. It can't be undone."
         footer={

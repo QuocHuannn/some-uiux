@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { FOCUS } from "@/components/docs/gallery-controls";
 import { counting, hit } from "@/lib/hits";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +23,7 @@ export function NeedThis({ id, what, label, className }: { /** `kit-<id>` or `ty
         hit({ type: "kit_vote", key: id, detail: what });
         setVoted(true);
       }}
-      className={cn("inline-flex h-7 min-w-[5.75rem] flex-none items-center justify-center rounded-full border bg-background px-3 text-[12.5px] font-medium whitespace-nowrap text-foreground pointer-coarse:h-11", voted ? "text-muted-foreground" : "cursor-pointer hover:bg-muted", FOCUS, className)}
+      className={cn("site-btn min-w-32 flex-none", voted && "cursor-default text-(--site-soft)", className)}
     >
       {/* Not role="status": a button's spoken name leaves such an element out. */}
       <span aria-live="polite">{voted ? "Noted" : "I need this"}</span>

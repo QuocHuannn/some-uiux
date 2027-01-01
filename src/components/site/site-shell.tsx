@@ -1,0 +1,102 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { SITE_FONT } from "./font";
+import { retryable, useLazyPart } from "./lazy-part";
+import { rememberPage } from "./recent-pages";
+import { SearchOpener } from "./search-state";
+import { SiteHeader } from "./site-header";
+import type { SiteNav } from "./site-nav";
+import { SiteSearch } from "./site-search";
+import { Toast, toast } from "./toast";
+import "./site.css";
+
+/** What the early script leaves behind: call it to stop it listening; true when ⌘K was pressed meanwhile. */
+declare global {
+  interface Window {
+    __suEarlySearch?: () => boolean;
+  }
+}
+
+interface SiteActions {
+  /** Opens the search, with a query typed in when given. */
+  openSearch: (query?: string) => void;
+  /** Opens the phone's menu; `tree` at the categories. */
+  openMenu: (at?: { tree?: boolean }) => void;
+  openPicks: () => void;
+}
+const Actions = createContext<SiteActions>({ openSearch: () => {}, openMenu: () => {}, openPicks: () => {} });
+/** The frame's overlays, for a button in a page. */
+export const useSite = () => useContext(Actions);
+
+const loadPicks = retryable(() => import("./picks-sheet").then((m) => m.PicksSheet));
+const loadMenu = retryable(() => import("./menu-sheet").then((m) => m.MenuSheet));
+
+/**
+ * The client half of SiteFrame: header, search, menu, your picks and the message at the foot of the screen, around the
+ * page. The menu, your picks and the search are chunks of their own, fetched when first asked for.
+ */
+export function SiteShell({ nav, children }: { nav?: SiteNav; children: ReactNode }) {
+  const pathname = usePathname();
+  const [search, setSearch] = useState<string | null>(null);
+  const [menu, setMenu] = useState<{ tree: boolean } | null>(null);
+  const [picks, setPicks] = useState(false);
+  const Menu = useLazyPart(loadMenu, menu !== null);
+  const Picks = useLazyPart(loadPicks, picks);
+
+  const actions = useMemo<SiteActions>(
+    () => ({
+      openSearch: (query) => setSearch(query ?? ""),
+      openMenu: (at) => setMenu({ tree: at?.tree ?? false }),
+      openPicks: () => setPicks(true),
+    }),
+    [],
+  );
+  const onSearchChange = useCallback((open: boolean) => setSearch(open ? "" : null), []);
+
+  // A sheet whose code could not be fetched says so, and the next press tries again.
+  const failed = (menu !== null && Menu.failed) || (picks && Picks.failed);
+  useEffect(() => {
+    if (!failed) return;
+    toast("That could not load. Check your connection and try again.");
+    Menu.retry();
+    Picks.retry();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the press is over: nothing stays half open
+    setMenu(null);
+    setPicks(false);
+  }, [failed, Menu, Picks]);
+
+  // SiteSearch is listening by now (a child's effects run first), so it gets an early ⌘K as if it came just now.
+  useEffect(() => {
+    const early = window.__suEarlySearch;
+    delete window.__suEarlySearch;
+    if (early?.()) document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, cancelable: true }));
+  }, []);
+
+  // The item pages opened last, for the search.
+  const slug = pathname.match(/^\/docs\/([^/]+)\/?$/)?.[1];
+  const isItem = Boolean(slug && nav && !nav.docs.some((d) => d.href === `/docs/${slug}`) && slug !== "gallery" && slug !== "whats-new");
+  useEffect(() => {
+    if (isItem && slug) rememberPage(slug);
+  }, [isItem, slug]);
+
+  return (
+    <Actions.Provider value={actions}>
+      <SearchOpener.Provider value={actions.openSearch}>
+        <div className={cn("site site-g site-plain flex min-h-dvh flex-col", SITE_FONT)}>
+          <a href="#main" className="site-skip">
+            Skip to content
+          </a>
+          <SiteHeader nav={nav} onSearch={() => setSearch("")} onMenu={() => setMenu({ tree: false })} onPicks={() => setPicks(true)} />
+          {children}
+          <Toast />
+        </div>
+        {menu && Menu.View && <Menu.View nav={nav} tree={menu.tree} here={pathname} onClose={() => setMenu(null)} />}
+        {picks && Picks.View && <Picks.View onClose={() => setPicks(false)} />}
+        <SiteSearch open={search !== null} onOpenChange={onSearchChange} initialQuery={search ?? ""} />
+      </SearchOpener.Provider>
+    </Actions.Provider>
+  );
+}

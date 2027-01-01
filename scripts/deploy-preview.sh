@@ -42,6 +42,7 @@ if [ "${SKIP_BUILD:-}" != 1 ]; then
   node scripts/gen-css.mjs
   node scripts/gen-motion-tags.mjs
   node scripts/gen-style-tags.mjs
+  node scripts/gen-grounds.mjs
   node scripts/gen-kits.mjs
   rm -rf "$OUT"
   # The pages ask for /thumbs/* with ?v=<this deploy>: Cloudflare keeps those files (and their 404s) for weeks, and
@@ -51,6 +52,8 @@ if [ "${SKIP_BUILD:-}" != 1 ]; then
   # Gallery pictures (about 1,000 JPEGs and their 720px WebPs) and the looping clips of the items that move (WebM +
   # MP4, needs ffmpeg): tiles show them instead of loading every live preview.
   command -v ffmpeg >/dev/null || { echo "ffmpeg is needed for the gallery clips (brew install ffmpeg)" >&2; exit 1; }
+  # Pictures a checkout had for `pnpm dev` (public/thumbs) came along with public/: only this build's are published.
+  rm -rf "$OUT/thumbs"
   node scripts/gen-thumbs.mjs "$OUT" --clips
 fi
 
@@ -70,11 +73,15 @@ node -e '
 const fs = require("fs"), path = require("path");
 const T = path.join(process.argv[1], "thumbs");
 const frames = JSON.parse(fs.readFileSync(path.join(T, "frames.json"), "utf8"));
+const grounds = JSON.parse(fs.readFileSync("content/grounds.json", "utf8"));
 const bad = [];
 let bytes = 0, clips = 0, biggest = 0;
 for (const slug of Object.keys(frames)) {
   const files = fs.existsSync(path.join(T, slug)) ? fs.readdirSync(path.join(T, slug)) : [];
   for (const f of files.filter((f) => /^\d+-(light|dark)\.jpg$/.test(f))) if (!files.includes(f.replace(/\.jpg$/, "-sm.webp"))) bad.push(`${slug}/${f}: no -sm.webp`);
+  // An item its ground lists as cut out needs the cut-out pictures: the tiles ask for nothing else.
+  const first = files.find((f) => /^\d+-light\.jpg$/.test(f))?.split("-")[0];
+  for (const t of ["light", "dark"]) if (grounds[slug]?.[t[0]][2] === "c") for (const end of ["cut", "cut-sm"]) if (!files.includes(`${first}-${t}-${end}.webp`)) bad.push(`${slug}: no ${first}-${t}-${end}.webp (if it fills its page now: node scripts/gen-grounds.mjs --only ${slug})`);
   if (frames[slug][4] !== 1) continue;
   clips++;
   const n = files.find((f) => /^\d+-light\.jpg$/.test(f))?.split("-")[0];
