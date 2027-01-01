@@ -1,0 +1,5 @@
+/* What the site's own pages load (the root layout): only the classes those pages can use. While building,
+   scripts/site-css-loader.mjs follows their imports and swaps the next line for `source(none)` and a list of those files.
+   Without it this is simply the full sheet: slower, never wrong. */
+@import "tailwindcss";
+@import "./globals.css";

@@ -1,0 +1,4 @@
+/* Every class in the repository, for pages that can show any item: the preview and kit frames. It comes after
+   tailwind-site.css and holds all of its rules again in Tailwind's order, so together they act as this one alone. */
+@import "tailwindcss";
+@import "./globals.css";

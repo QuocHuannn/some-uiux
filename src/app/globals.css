@@ -1,4 +1,4 @@
-@import "tailwindcss";
+/* Tokens and base styles, shared by the two stylesheets that load Tailwind: tailwind-site.css and tailwind-full.css. */
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "./some-uiux.generated.css";
