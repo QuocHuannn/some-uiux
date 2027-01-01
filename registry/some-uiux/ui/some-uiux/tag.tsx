@@ -41,7 +41,8 @@ const SIZE: Record<TagSize, string> = {
 };
 /* Pull the right padding in when the last thing is the × button, so it sits in the corner. */
 const SIZE_REMOVABLE: Record<TagSize, string> = { sm: "pr-0.5", md: "pr-1" };
-const AVATAR: Record<TagSize, string> = { sm: "size-4 -ml-1", md: "size-5 -ml-1.5" };
+/* Initials drawn for a 20px avatar are cut at 16px: smaller there. */
+const AVATAR: Record<TagSize, string> = { sm: "size-4 -ml-1 [&>*]:text-[8px]!", md: "size-5 -ml-1.5" };
 const SELECTED = "bg-[color-mix(in_srgb,var(--foreground)_8%,var(--card))] shadow-[0_0_0_1px_color-mix(in_srgb,var(--foreground)_38%,transparent)] text-foreground";
 
 /** Plain text of a React node, for accessible names ("Remove Pricing"). */

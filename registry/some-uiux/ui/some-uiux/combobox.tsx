@@ -563,35 +563,38 @@ export function Combobox(props: ComboboxProps) {
           {o.label}
         </Tag>
       ))}
-      <input
-        ref={inline}
-        id={controlId}
-        role="combobox"
-        {...aria}
-        aria-expanded={open}
-        aria-controls={open ? listId : undefined}
-        aria-autocomplete="list"
-        aria-activedescendant={!asDialog && open && ready && active >= 0 ? optId(active) : undefined}
-        disabled={disabled}
-        value={asDialog ? "" : query}
-        onChange={(e) => {
-          // Typing in dialog presentation opens the dialog with what was typed as the search.
-          if (dialogMode && !open) return openWith("first", e.target.value);
-          setQuery(e.target.value);
-          if (!open) openWith("first");
-        }}
-        onKeyDown={onInlineKey}
-        aria-haspopup={dialogMode ? "dialog" : "listbox"}
-        inputMode={dialogMode ? "none" : undefined}
-        placeholder={chosen.length ? "" : placeholder}
-        autoComplete="off"
-        spellCheck={false}
-        className={cn(
-          "h-6 min-w-[6ch] flex-1 bg-transparent outline-none placeholder:text-muted-foreground",
-          chosen.length || icon ? "px-1" : "px-2",
-        )}
-      />
-      <Chevron />
+      {/* The arrow keeps to the row of the input: alone it would drop to a row of its own. */}
+      <span className="flex min-w-[calc(4ch+1.25rem)] flex-1 items-center gap-1">
+        <input
+          ref={inline}
+          id={controlId}
+          role="combobox"
+          {...aria}
+          aria-expanded={open}
+          aria-controls={open ? listId : undefined}
+          aria-autocomplete="list"
+          aria-activedescendant={!asDialog && open && ready && active >= 0 ? optId(active) : undefined}
+          disabled={disabled}
+          value={asDialog ? "" : query}
+          onChange={(e) => {
+            // Typing in dialog presentation opens the dialog with what was typed as the search.
+            if (dialogMode && !open) return openWith("first", e.target.value);
+            setQuery(e.target.value);
+            if (!open) openWith("first");
+          }}
+          onKeyDown={onInlineKey}
+          aria-haspopup={dialogMode ? "dialog" : "listbox"}
+          inputMode={dialogMode ? "none" : undefined}
+          placeholder={chosen.length ? "" : placeholder}
+          autoComplete="off"
+          spellCheck={false}
+          className={cn(
+            "h-6 min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground",
+            chosen.length || icon ? "px-1" : "px-2",
+          )}
+        />
+        <Chevron />
+      </span>
     </div>
   ) : (
     <button
