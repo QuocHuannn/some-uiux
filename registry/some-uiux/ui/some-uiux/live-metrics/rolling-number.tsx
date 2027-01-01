@@ -63,7 +63,8 @@ export function RollingNumber({ value, format, locale, prefix, suffix, className
   return (
     <span className={cn("inline-flex items-baseline tabular-nums", className)}>
       <span className="sr-only">{`${prefix ?? ""}${text}${suffix ?? ""}`}</span>
-      <span aria-hidden="true" className="inline-flex items-baseline whitespace-pre leading-[1.15]">
+      {/* Digits keep their order under dir="rtl" (a flex row would mirror them). */}
+      <span aria-hidden="true" dir="ltr" className="inline-flex items-baseline whitespace-pre leading-[1.15]">
         {prefix}
         {slots.map((s) => {
           if (s.digit === null) return <span key={s.key} className="leading-[1.15]">{s.char}</span>;

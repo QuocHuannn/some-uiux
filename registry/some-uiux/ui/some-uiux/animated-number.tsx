@@ -130,7 +130,8 @@ export function AnimatedNumber({ value, format, locale, prefix, suffix, classNam
   return (
     <span className={cn("inline-flex items-baseline tabular-nums", className)}>
       <span className="sr-only">{`${prefix ?? ""}${text}${suffix ?? ""}`}</span>
-      <span aria-hidden="true" className="inline-flex items-baseline whitespace-pre leading-[1.15] tabular-nums">
+      {/* Digits keep their order under dir="rtl" (a flex row would mirror them). */}
+      <span aria-hidden="true" dir="ltr" className="inline-flex items-baseline whitespace-pre leading-[1.15] tabular-nums">
         {prefix}
         {slots.map((s) =>
           s.leave ? (

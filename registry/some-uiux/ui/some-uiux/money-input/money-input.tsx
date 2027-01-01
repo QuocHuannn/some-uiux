@@ -511,7 +511,7 @@ export function MoneyInput({
       <div
         ref={controlRef}
         className={cn(
-          "relative flex h-16 min-w-0 items-center gap-2 rounded-[12px] pr-2 pl-4 max-[420px]:h-14 max-[420px]:pl-3.5",
+          "relative flex h-16 min-w-0 items-center gap-2 rounded-[12px] ps-4 pe-2 max-[420px]:h-14 max-[420px]:ps-3.5",
           SURFACE,
           "has-[input:focus-visible]:shadow-[0_0_0_1px_color-mix(in_srgb,var(--ring)_80%,transparent),0_0_0_4px_color-mix(in_srgb,var(--ring)_22%,transparent)]",
           invalid && "shadow-[0_0_0_1px_rgb(239_68_68/0.6),0_0_0_4px_rgb(239_68_68/0.12)] has-[input:focus-visible]:shadow-[0_0_0_1.5px_rgb(239_68_68/0.95),0_0_0_4px_rgb(239_68_68/0.3)]",
@@ -531,7 +531,8 @@ export function MoneyInput({
             input.setSelectionRange(input.value.length, input.value.length);
           }}
         >
-          <div ref={groupRef} className="inline-flex flex-none origin-left items-baseline text-[28px] leading-[1.2] font-medium tracking-[-0.01em] whitespace-nowrap tabular-nums [font-kerning:none] max-[420px]:text-[24px]">
+          {/* An amount reads from the left on right-to-left pages too; it only stands at the other side. */}
+          <div ref={groupRef} dir="ltr" className="inline-flex flex-none origin-left rtl:origin-right items-baseline text-[28px] leading-[1.2] font-medium tracking-[-0.01em] whitespace-nowrap tabular-nums [font-kerning:none] max-[420px]:text-[24px]">
             {info.position === "prefix" && symbol}
             <span className="relative inline-flex">
               <span aria-hidden="true" className={cn("inline-flex", composing !== null && "invisible")}>

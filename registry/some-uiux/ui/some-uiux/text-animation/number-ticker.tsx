@@ -120,7 +120,8 @@ export function NumberTicker({ value, from, format, locale, duration = 900, pref
 
   return (
     <TextShell kind="number-ticker" label={label} live={live} rootRef={root} className={cn("inline-flex tabular-nums", className)}>
-      <span className="inline-flex items-end leading-[1.15]">
+      {/* Digits keep their order under dir="rtl" (a flex row would mirror them). */}
+      <span dir="ltr" className="inline-flex items-end leading-[1.15]">
         {prefix && <span className="whitespace-pre">{prefix}</span>}
         {slots.map((s, i) =>
           s.digit === null ? (
