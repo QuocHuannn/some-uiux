@@ -5,7 +5,7 @@ const meta: ItemMeta = {
   title: "Meeting Summary",
   description: "The notes an assistant leaves after a call: a header with the meeting, its time and who came, then key points, decisions, follow-ups and open questions, written out a few words at a time once the model has read the call. Any line opens the transcript passage behind it, follow-ups tick off with a strike that runs along the text and become tasks in one press, and the set copies as plain text.",
   section: "Blocks",
-  category: "Agents",
+  category: "Workspace",
   usedFor: ["Notes from a call recorder", "Stand-up and planning recaps", "Follow-ups turned into tracker tasks", "Checking a summary against what was actually said"],
   examples: [
     { title: "Meeting Summary", controls: [], registry: ["meeting-summary"] },

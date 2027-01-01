@@ -32,6 +32,8 @@ export async function buildSearchIndex(): Promise<SearchIndex> {
   // the search's list before you type reads like the sidebar.
   const where = new Map<string, { section: string; category: string }>();
   for (const s of nav) for (const c of s.categories) for (const slug of c.pages) if (!where.has(slug)) where.set(slug, { section: s.label, category: c.label });
+  // A template under its kind, as the templates' own page and the menu call it.
+  for (const g of templateGroups()) for (const i of g.items) where.set(i.slug, { section: "Templates", category: g.label });
   const pages = [...where.keys()].map((slug) => PAGES[slug]);
   const metas = await Promise.all(pages.map((p) => loadMeta[p.slug]?.().then((m) => m.default)));
   const entries: SearchEntry[] = pages.map((p, i) => {

@@ -282,13 +282,27 @@
   border-radius: 2px;
 }
 @media (max-width: 719.98px) {
-  .lib-bar > :is(.lib-wide, .lib-view, .lib-clear) {
+  .lib-bar > :is(.lib-wide, .lib-clear),
+  .lib-bar > .lib-view > :not(.lib-switch) {
     display: none;
   }
+  .lib-bar {
+    flex-wrap: nowrap;
+  }
   .lib-bar > .lib-chip {
-    flex: 1;
+    flex: 1 1 auto;
     justify-content: center;
     height: 44px;
+    padding-inline: 8px;
+  }
+  /* The words say it; there is no room for the signs beside all four. */
+  .lib-bar > .lib-chip > .site-ic,
+  .lib-bar .lib-switch .site-ic {
+    display: none;
+  }
+  .lib-bar .lib-switch button {
+    height: 40px;
+    padding-inline: 12px;
   }
 }
 @media (min-width: 720px) {
@@ -330,6 +344,10 @@
 /* While you filter, the foot of the page stays out of the way however little there is. */
 .lib-hang[data-found] {
   min-height: calc(100dvh - 180px);
+}
+/* A live preview is a whole page: nothing of the picture under it may look out at its edges. */
+.lib-hang .site-pic:has(> iframe[data-on]) > :not(iframe) {
+  visibility: hidden;
 }
 .lib-hang[aria-busy="true"] {
   opacity: 0.5;

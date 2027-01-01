@@ -457,6 +457,7 @@
   }
 }
 .site-count {
+  min-width: 1ch;
   font-weight: 640;
   font-variant-numeric: tabular-nums;
 }
@@ -1218,6 +1219,11 @@ html:not(.dark) .site-pic > [data-t="d"] {
   color: var(--site-soft);
   overflow-wrap: anywhere;
 }
+/* A kit's, with a choice over its command. */
+.site-says[data-tall] {
+  height: auto;
+  min-height: 140px;
+}
 /* Whole lines, then "Read all". */
 .site-says-text {
   display: -webkit-box;
@@ -1320,10 +1326,6 @@ html:not(.dark) .site-pic > [data-t="d"] {
   }
 }
 @media (max-width: 719.98px) {
-  /* The docs' "On this page" pill stands above the bar. */
-  .site:has(.site-dock) [data-toc-pill] {
-    bottom: 84px;
-  }
   .site:has(.site-dock) .site-foot {
     padding-bottom: 110px;
   }

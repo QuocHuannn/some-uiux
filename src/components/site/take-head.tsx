@@ -55,8 +55,11 @@ export function Head({ crumbs, prev, next, place, title, name, what }: HeadProps
               </span>
             )}
             {next && (
-              <NextLink href={next.href} aria-label={`Next: ${next.title}`} className="site-btn" data-small="" data-quiet="">
-                Next
+              <NextLink href={next.href} aria-label={`Next: ${next.title}`} className="site-btn max-w-[260px]" data-small="" data-quiet="">
+                {/* Its name where the line surely has room for it. */}
+                <span className="truncate">
+                  Next<span className="hidden min-[1380px]:inline">: {next.title}</span>
+                </span>
                 <Icon name="right" />
               </NextLink>
             )}

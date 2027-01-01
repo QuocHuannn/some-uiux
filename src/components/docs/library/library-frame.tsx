@@ -442,7 +442,6 @@ function Bar({ nav, keep, part, names, count, ...filters }: FilterProps & { nav:
               <Icon name="search" />
               <input type="search" aria-label="Filter by word" placeholder="Name it or say what it does" enterKeyHint="done" autoComplete="off" spellCheck={false} value={state.q} onChange={(e) => narrow({ q: e.target.value })} />
             </label>
-            <ViewSwitch names={names} />
             <Shows {...filters} />
             <h3>Colour</h3>
             <Colours {...filters} className="lib-picks" />

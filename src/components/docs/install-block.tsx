@@ -9,6 +9,7 @@ import type { Brings } from "@/lib/brings";
 import { installCommand } from "@/lib/handoff";
 import { hit } from "@/lib/hits";
 import { writeClipboard } from "@/lib/some-uiux/utils";
+import { CommandText } from "./command-text";
 import { NextLink } from "./next-link";
 import { choosePackageManager, usePackageManager } from "./package-manager";
 
@@ -51,7 +52,9 @@ export function InstallBlock({ title, brings: { name, files, items, packages } }
             Short name
           </button>
         </div>
-        <code>{command}</code>
+        <code>
+          <CommandText text={command} />
+        </code>
         <button type="button" className="site-btn" onClick={() => void copy(command, "Command copied. Run it in your project.", true)}>
           <Icon name="copy" />
           Copy

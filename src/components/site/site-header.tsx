@@ -147,11 +147,10 @@ export function SiteHeader({ nav, here, onSearch, onMenu, onPicks }: { /** Absen
           <button type="button" className="site-ib site-keep" onClick={onPicks} aria-label={picks ? `Saved, ${picks}` : "Saved"} data-tip="What you saved">
             <Icon name="save" />
             <span aria-hidden="true">Saved</span>
-            {picks > 0 && (
-              <span aria-hidden="true" className="site-count">
-                {picks}
-              </span>
-            )}
+            {/* Its place is kept, so the first thing saved moves nothing. */}
+            <span aria-hidden="true" className="site-count">
+              {picks > 0 && picks}
+            </span>
           </button>
           <NextLink data-wide="" href="/docs/installation" className="site-btn">
             Get started

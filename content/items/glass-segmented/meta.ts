@@ -6,7 +6,7 @@ const meta: ItemMeta = {
   description:
     "A segmented control made for photos, maps and charts. The track is glass and the chosen segment sits under a liquid drop: its leading edge races ahead while the trailing edge catches up, so it stretches and thins between segments. Drag the chosen segment and fling it; its speed picks where it lands.",
   section: "Components",
-  category: "Forms",
+  category: "Actions",
   usedFor: ["View modes over a photo or a model output", "Export or unit toggles on a preview: PNG, PDF, CSV", "A range filter on a hero chart", "Layout toggles on a media screen"],
   examples: [
     { title: "Glass Segmented", controls: ["Size", "Small · Medium", "Width", "Fit content · Full width"], registry: ["glass-segmented"] },

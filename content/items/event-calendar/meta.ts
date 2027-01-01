@@ -5,7 +5,7 @@ const meta: ItemMeta = {
   title: "Event Calendar",
   description: "Day, week, month and agenda views for scheduled work. Drag across empty time, or click it, to book a slot with a quick-create card. Drag an event to move it, drag its top or bottom edge to resize it. Everything snaps, nothing animates while the pointer moves, and a change you reject settles back. Keyboard users pick an event up with Space. Below 640px wide it opens on one day with a week strip, and Week reads as a list. Time zones and clock changes are handled with Intl, no date library.",
   section: "Blocks",
-  category: "Agents",
+  category: "Workspace",
   usedFor: [],
   examples: [
     {

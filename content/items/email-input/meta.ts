@@ -5,8 +5,8 @@ const meta: ItemMeta = {
   title: "Email Input",
   description:
     "An email field that reads the address back before you rely on it. A mistyped mailbox domain (gmial.con, outlok.com, yaho.com) gets a one-tap fix with the changed letters marked, a double @ or a stray dot gets its own repair, and while the part after @ is still being typed a short list offers the domains that match. It strips stray spaces, keeps the caret where it was, never rewrites the address by itself and never stops the form from being sent.",
-  section: "Blocks",
-  category: "Safeguards",
+  section: "Components",
+  category: "Forms",
   usedFor: [
     "Sign-up, trial and checkout forms where a bounced confirmation mail loses the person",
     "Invites and shared-with fields, where a typo sends access to a stranger",

@@ -4,16 +4,16 @@ Every release of some-uiux, newest first.
 
 ## 1.15.0 (2027-01-02) - Easier to use
 
-The site again, this time for getting things done. Every page was walked through with the same tasks as before, and what slowed them down is gone. Nothing changes in the items.
+You can now see a part at its real size, copy its command without an account, and go straight from its name to its examples, props and files. Search finds it even with a typing error in it.
 
 ### The site
 
-- **One order on every page** `data-table` `gift-unwrap` `date-picker` `combobox`
-  Name, sentence and the way to take it stand together at the top, and [the demo runs below at its real size](/docs/data-table), with no column cut off.
-- **Pictures you can read** `form-field` `price-estimate` `kpi-drilldown` `dialog`
-  The library is [an even grid](/docs/group/forms). Each picture shows the part that matters, with its name and a sentence under it.
-- **A home page that says what this is** `template-restaurant`
-  One headline that stays, [a live site in a frame](/), and the library sorted by what you need. Nothing changes by itself any more.
+- **See all of it before you take it** `goal-rings` `gift-unwrap` `date-picker` `weather-card`
+  Every demo runs [at its real size](/docs/data-table), with no column cut off. The command and the prompt stand above it, beside the name.
+- **Find a part by its picture** `form-field` `price-estimate` `kpi-drilldown` `dialog`
+  The library is [an even grid](/docs/group/forms): one picture, the name and a sentence for each part.
+- **Try a whole site on the first page** `template-restaurant`
+  Say what you are building and [use that site in its frame](/), then take it home with one command.
 
 ### Changed
 
@@ -26,6 +26,7 @@ The site again, this time for getting things done. Every page was walked through
 
 ### Fixed
 
+- **Data Table**: the checkbox that selects all rows stands in line with the ones below it.
 - **Phone width** on template pages showed a narrow strip instead of the site.
 
 ## 1.14.0 (2027-01-01) - The stage: a new site for the kit

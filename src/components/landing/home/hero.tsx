@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { NextLink } from "@/components/docs/next-link";
 import { HeadGround } from "@/components/site/head-ground";
 import { Icon } from "@/components/site/icons";
 import { groundVars } from "@/components/site/thing";
-import { ThingPic } from "@/components/site/thing-pic";
 import type { HomeSite } from "../data";
 import { centreInRow } from "../row-scroll";
+import { PHONE, stillOf } from "./still";
 import { useDemo } from "./use-demo";
 
 const PANEL = "home-demo";
@@ -18,25 +18,14 @@ const PANEL = "home-demo";
  * the colour of the site that is shown. Nothing changes by itself.
  */
 export function Hero({ sites, templates, children }: { sites: HomeSite[]; templates: number; children: ReactNode }) {
-  const root = useRef<HTMLElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const waker = useRef<HTMLButtonElement>(null);
   const d = useDemo(sites, frame, waker);
   const site = sites[d.at];
 
-  // The header has the colour of what it lies on: the stage's here, paper further down.
-  const [past, setPast] = useState(false);
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setPast(!e.isIntersecting), { rootMargin: "-64px 0px 0px" });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
   return (
-    <section ref={root} className="home-hero site-g" style={groundVars(site.ground)}>
-      {!past && <HeadGround ground={site.ground} />}
+    <section className="home-hero site-g" style={groundVars(site.ground)}>
+      <HeadGround ground={site.ground} over=".home-hero" />
       <div className="home-say">{children}</div>
 
       <div className="home-choose">
@@ -65,13 +54,13 @@ export function Hero({ sites, templates, children }: { sites: HomeSite[]; templa
             <Icon name="right" />
           </NextLink>
         </div>
-        <div className="home-window" data-live={d.ready ? "" : undefined}>
+        <div className="home-window" data-live={d.ready ? "" : undefined} data-used={d.used ? "" : undefined}>
           {d.framed && <iframe key={d.key} ref={frame} src={`/preview/${site.slug}/${site.n}?theme=${d.theme}`} title={`${site.title}, live demo`} inert={!d.woken} onLoad={d.onLoad} />}
           {[d.prev, d.at].map(
             (i) =>
               i !== null && (
                 <span key={sites[i].slug} className="home-poster site-pic" data-in={i === d.at && d.prev !== null ? "" : undefined} data-out={i !== d.at ? "" : undefined}>
-                  <ThingPic thing={sites[i]} sizes="100vw" first={i === 0} />
+                  <Still site={sites[i]} first={i === 0} />
                 </span>
               ),
           )}
@@ -79,18 +68,28 @@ export function Hero({ sites, templates, children }: { sites: HomeSite[]; templa
           {!d.woken && <div aria-hidden="true" className="home-cover" onClick={(e) => d.wake([e.clientX, e.clientY])} />}
         </div>
       </div>
-      {/* A phone has no room for these beside the tabs and in the bar. */}
+      {/* A phone has no room for this beside the tabs. */}
       <div className="home-after">
-        <NextLink href={`/docs/${site.slug}`} className="site-btn">
-          Get this site
-          <Icon name="right" />
-        </NextLink>
         <NextLink href="/templates" className="site-btn">
           All {templates} templates
         </NextLink>
       </div>
     </section>
   );
+}
+
+/** A site's first screen in the window's two layouts; site.css hides the other theme's, which is then never fetched. */
+function Still({ site, first }: { site: HomeSite; first: boolean }) {
+  return (["light", "dark"] as const).map((t) => {
+    const still = stillOf(site, t);
+    return (
+      <picture key={t} data-t={t[0]}>
+        <source media={PHONE} srcSet={still.phone} width={720} height={960} />
+        {/* A static export has no image optimiser; these are pre-sized files. */}
+        <img src={still.wide} alt="" width={1728} height={1080} loading="lazy" fetchPriority={first ? "high" : undefined} decoding="async" />
+      </picture>
+    );
+  });
 }
 
 /** The kinds of site as tabs: one tab stop and the arrow keys. A row to swipe where it does not fit. */

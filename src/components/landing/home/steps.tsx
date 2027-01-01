@@ -1,3 +1,4 @@
+import { CommandText } from "@/components/docs/command-text";
 import { NextLink } from "@/components/docs/next-link";
 import { installCommand } from "@/lib/handoff";
 import type { LandingData } from "../data";
@@ -19,7 +20,9 @@ export function Steps({ example, skills }: { example: NonNullable<LandingData["e
         <li>
           <h3>Copy its prompt or its command</h3>
           <p>The prompt is for your coding agent, the command for your own terminal. This one adds the {part}:</p>
-          <code>{command}</code>
+          <code>
+            <CommandText text={command} />
+          </code>
           <CopyButton text={command} label="Copy command" said="Command copied. Run it in your project." />
         </li>
         <li>

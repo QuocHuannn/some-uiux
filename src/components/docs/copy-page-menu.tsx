@@ -1,6 +1,6 @@
 "use client";
 
-import { useCodeGate, type CopyKind } from "@/components/auth/code-gate";
+import { useCodeGate, type CopyKind, type CopyMeta } from "@/components/auth/code-gate";
 import { CopyPageButton } from "@/components/ui/some-uiux/blocks/docs/docs-page-header";
 import type { MenuItem, MenuSection } from "@/components/ui/some-uiux/menu";
 import { toast } from "@/components/site/toast";
@@ -44,7 +44,10 @@ const CodeGlyph = () => (
  * foot of the screen, which screen readers hear too.
  */
 export function CopyPageMenu({ slug, title, markdown, prompt, sourceUrl }: { slug: string; title: string; markdown: string; prompt?: string; sourceUrl?: string }) {
-  const { allow, locked } = useCodeGate();
+  const gate = useCodeGate();
+  // A docs page is public: its text needs no account. An item's page brings its code.
+  const free = prompt === undefined;
+  const allow = (meta: CopyMeta) => (free && gate.locked) || gate.allow(meta);
   const copy = async (text: string, done: string) => {
     try {
       await writeClipboard(text);
@@ -79,7 +82,12 @@ export function CopyPageMenu({ slug, title, markdown, prompt, sourceUrl }: { slu
   return (
     // The frame's button look (.site-btn) on the kit's split button.
     <CopyPageButton
-      label={locked ? "Sign in for Markdown" : "Copy as Markdown"}
+      label={
+        <>
+          Copy as Markdown
+          {gate.locked && !free && <span className="ml-1.5 font-normal">(free account)</span>}
+        </>
+      }
       className="rounded-[10px] border-0 bg-transparent [&_button]:h-9 [&_button]:w-auto [&_button]:min-w-9 [&_button]:rounded-[10px] [&_button]:border-0 [&_button]:px-3 [&_button]:text-[14.5px] [&_button]:font-[560] [&_button]:text-(--site-soft) pointer-coarse:[&_button]:h-11 pointer-coarse:[&_button]:min-w-11 [&_button:last-child:not(:first-child)]:px-2 [&_button:hover]:bg-(--site-wash) [&_button:hover]:text-(--site-ink)"
       getText={() => {
         // Throwing aborts the copy (CopyPageButton catches it): the sign-in dialog is open instead.

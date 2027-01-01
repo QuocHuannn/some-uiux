@@ -20,7 +20,7 @@ export default function PrivacyPage() {
             Privacy policy
           </h1>
         </div>
-        <p className="mt-4 text-(--site-soft)">Last updated December 25, 2026</p>
+        <p className="mt-4 text-(--site-soft)">Last updated January 2, 2027</p>
       </header>
       <section aria-labelledby="policy" className="site-policy">
         <h2 id="policy" className="sr-only">

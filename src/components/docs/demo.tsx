@@ -39,7 +39,7 @@ export function DemoTools({ title, href, site, demo: { view, change, restart }, 
   return (
     <div className="ip-tools" role="group" aria-label={`Tools for ${title}`}>
       {/* A mouse needs no button: its first press counts. A finger says so first, or it could not scroll past. */}
-      {site && <Tool icon="pointer" label="Use it here" hint="The wheel moves the demo, not this page" on={view.awake} onClick={() => change({ awake: !view.awake })} className="hidden! pointer-coarse:inline-flex!" />}
+      {site && <Tool icon="pointer" label="Scroll inside" hint="The wheel moves the demo, not this page" on={view.awake} onClick={() => change({ awake: !view.awake })} className="hidden! pointer-coarse:inline-flex!" />}
       <Tool icon="phone" label="Phone width" on={view.phone} onClick={() => change({ phone: !view.phone })} className="max-[719px]:hidden!" />
       <Tool icon="sun" label="Other theme" hint="Light or dark, for this demo only" on={view.look !== null} onClick={() => change({ look: view.look ? null : document.documentElement.classList.contains("dark") ? "light" : "dark" })} />
       <Tool icon="again" label="Restart" onClick={restart} />

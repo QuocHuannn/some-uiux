@@ -336,7 +336,7 @@ function SearchSheet({ initialQuery, mac, onClose }: { initialQuery: string; mac
           ))}
         </div>
         {index && !rows.length && (
-          <div className="flex flex-col items-start gap-3 px-3 py-6">
+          <div className="flex flex-col items-start gap-3 px-4 py-6">
             <p className="text-[17px]">Nothing matches “{query.trim()}”. Say what it does, or look through everything.</p>
             <p className="flex flex-wrap gap-2">
               {POPULAR.map((p) => (
@@ -359,7 +359,7 @@ function SearchSheet({ initialQuery, mac, onClose }: { initialQuery: string; mac
           </div>
         )}
         {!index && (
-          <p role="status" className="px-3 py-3 text-(--site-soft)">
+          <p role="status" className="px-4 py-3 text-(--site-soft)">
             {failed ? "The list of things could not load. Close the search and open it to try again." : "Loading everything…"}
           </p>
         )}

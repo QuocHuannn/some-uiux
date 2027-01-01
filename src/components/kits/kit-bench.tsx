@@ -17,6 +17,8 @@ export interface KitBenchProps {
   ground: Ground;
   screens: { id: string; title: string }[];
   modes: KitMode[];
+  /** The theme it was made for. */
+  best: KitMode;
   /** The kit's own colours first; any other with the CSS that replaces them. */
   themes: { id: string; name: string; css: string; colours: Record<KitMode, KitColours>; radius: number }[];
   /** Items that come with the kit without being on its page. */
@@ -48,7 +50,7 @@ function changes(theme: KitBenchProps["themes"][number] | undefined, left: KitBe
  * A kit on its stage: what to copy, the site running, and the choices both follow. The choices are in the address (`mode`,
  * `preset`, `off`), so a shared link opens the same thing; unknown values are ignored.
  */
-export function KitBench({ id, name, tagline, ground, screens, modes, themes, extras, use, type, head, pieces, children }: KitBenchProps) {
+export function KitBench({ id, name, tagline, ground, screens, modes, best, themes, extras, use, type, head, pieces, children }: KitBenchProps) {
   const { query, set, reader } = useUrlQuery();
   const mode = modes.find((m) => m === query.get("mode"));
   const theme = themes.slice(1).find((t) => t.id === query.get("preset"));
@@ -70,6 +72,7 @@ export function KitBench({ id, name, tagline, ground, screens, modes, themes, ex
             screens={screens}
             modes={modes}
             mode={mode}
+            best={best}
             onMode={(m) => set("mode", m)}
             preset={theme?.id}
             colours={colours}

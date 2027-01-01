@@ -83,6 +83,14 @@ const OUT = path.resolve(outFlag ?? path.join(ROOT, "thumbs"));
 const W = 720;
 /** The window of a Templates page: wide enough for its desktop layout, narrow enough to read at a card's size. */
 const TEMPLATE_W = 1152;
+/**
+ * The sites on the homepage (src/components/landing/home/sites.json) get two more pictures, in windows of the size of the demo
+ * there (home.css), so that the live page takes the picture's place unseen: how each file ends, window, pixels across.
+ */
+const HOME_SHOTS = [
+  ["-home.webp", TEMPLATE_W, 720, 1728],
+  ["-phone.webp", 390, 520, 720],
+];
 /** The pictures' shape (16:10) and width in pixels. */
 const RATIO = 1.6;
 const OUT_W = 1080;
@@ -95,29 +103,35 @@ const OUT_H = OUT_W / RATIO;
 const MIN_W_DEFAULT = 360;
 const MIN_W_COMPONENTS = 240;
 /**
- * Things that are nothing but a button until somebody presses it: what to press (a CSS selector, or the words on the
- * control; "hover:" in front only points at it) before the picture, which then frames what opened together with the button.
+ * Things whose first look does not say what they are: a button until somebody presses it, or a loader that has finished.
+ * `press`: a CSS selector, or the words on the control ("hover:" in front only points at it). The picture frames what
+ * opened together with the control, or with the part around it that `keep` names; the rest of the demo is then left out.
+ * `hold`: nothing opens, the demo is stopped that many milliseconds after the press.
  */
+const FIELD = "div:has(label)";
+const ROW = ".flex-wrap";
 const OPENED = {
-  dialog: "Stop all agents",
-  sheet: "Right",
-  drawer: "Model: Atlas 5",
-  popover: "Share",
-  "command-menu": "main button, button",
-  tooltip: "hover:button",
-  "hover-card": "hover:@mira-okafor",
-  toast: "Success",
-  menu: "[aria-label='More actions']",
-  dropdown: "Noor Haddad",
-  "glass-menu": "[aria-haspopup=menu]",
-  "user-menu": "[aria-haspopup=menu]",
-  "date-picker": "[aria-haspopup=dialog]",
-  select: "Choose a mode",
-  combobox: "[role=combobox]",
-  "responsive-dialog": "button",
-  "keyboard-shortcuts": "button",
-  "export-dialog": "button",
-  "confirm-popover": "button",
+  dialog: { press: "Stop all agents" },
+  sheet: { press: "Right", keep: ROW },
+  drawer: { press: "Model: Atlas 5" },
+  popover: { press: "Share" },
+  "command-menu": { press: "main button, button" },
+  tooltip: { press: "hover:[aria-label='Copy run id']", keep: ROW },
+  "hover-card": { press: "hover:@mira-okafor", keep: "p" },
+  toast: { press: "Success" },
+  menu: { press: "[aria-label='More actions']", keep: ".items-center" },
+  dropdown: { press: "Noor Haddad", keep: ROW },
+  "glass-menu": { press: "[aria-haspopup=menu]" },
+  "user-menu": { press: "[aria-haspopup=menu]" },
+  "date-picker": { press: "[aria-haspopup=dialog]", keep: FIELD },
+  select: { press: "#cb-status", keep: FIELD },
+  combobox: { press: "[role=combobox]", keep: FIELD },
+  "responsive-dialog": { press: "button" },
+  "keyboard-shortcuts": { press: "button" },
+  "export-dialog": { press: "button" },
+  "confirm-popover": { press: "button" },
+  skeleton: { press: "Reload", hold: 600 },
+  "dot-matrix-loader": { press: "Install 7.4", hold: 2950 },
 };
 /** What opens, wherever a component puts it. */
 const OPEN = "dialog[open], :popover-open, [role=dialog], [role=alertdialog], [role=menu], [role=listbox], [role=tooltip], [role=alert], [data-toast], [data-side][data-state]";
@@ -129,11 +143,12 @@ const sectionOf = (slug) => {
   return fs.existsSync(meta) ? fs.readFileSync(meta, "utf8").match(/^\s*section: "([^"]*)"/m)?.[1] : undefined;
 };
 const frameW = (slug) => (sectionOf(slug) === "Templates" ? TEMPLATE_W : W);
+const homeSites = new Set(JSON.parse(fs.readFileSync(path.join(REPO, "src/components/landing/home/sites.json"), "utf8")).flatMap((s) => s.slugs));
 const minW = (slug) => (sectionOf(slug) === "Components" ? MIN_W_COMPONENTS : MIN_W_DEFAULT);
 
 const groundsFile = path.join(REPO, "content/grounds.json");
 /** `{ "<slug>": { l: [hue, vividness, "c" | "o"], d: the same in dark, h?: [stage height, on a phone],
- * b: the picture's box and how wide the drawing in it is, m?: 1 (a clip) } }`; "c" cut out, "o" whole. */
+ * b: the picture's box and how wide the drawing in it is, c?: for a picture of an opened thing, the box of what shows before, m?: 1 (a clip) } }`; "c" cut out, "o" whole. */
 const grounds = fs.existsSync(groundsFile) ? JSON.parse(fs.readFileSync(groundsFile, "utf8")) : {};
 /** The width of a phone's stage: 390px less its margins. */
 const PHONE_W = 358;
@@ -309,38 +324,63 @@ async function worker() {
     // A whole-page example (a template) sizes to --su-showcase-h, which the preview sets to the window's height: in the
     // short viewport it is a 120px strip. It gets the frame's 16:10 window instead, the size the gallery's live preview
     // gives it once its box is that window.
-    const press = OPENED[s.slug];
+    const act = OPENED[s.slug];
     const windowed = width > W || (await page.evaluate(() => Boolean(document.querySelector('[class*="--su-showcase-h"]'))));
     const closed = windowed ? width / RATIO : await page.evaluate(() => document.documentElement.scrollHeight);
     // What opens needs a window to open in.
-    const h = press ? Math.max(closed, W / RATIO) : closed;
+    const h = act && !act.hold ? Math.max(closed, W / RATIO) : closed;
     await metrics(h);
     await page.waitForTimeout(250);
     // A demo that threw would be pictured as its error screen, and the picture would replace the live fallback.
     if (errors.length) throw new Error(errors[0]);
     let opened = null;
-    if (press) {
-      const hover = press.startsWith("hover:");
-      const what = hover ? press.slice(6) : press;
+    // What the demo shows before anybody presses: a live preview has to frame that.
+    const before = act && !act.hold ? frameBox(await page.evaluate(measureContent), closed, minW(s.slug)) : null;
+    if (act) {
+      const hover = act.press.startsWith("hover:");
+      const what = hover ? act.press.slice(6) : act.press;
       const target = (/^[A-Z@]/.test(what) ? page.getByText(what).or(page.getByRole("button", { name: what })) : page.locator(what)).filter({ visible: true }).first();
       await page.addStyleTag({ content: "::backdrop { background: transparent !important; backdrop-filter: none !important }" });
-      const from = await target.boundingBox();
       await (hover ? target.hover() : target.click());
-      await page.waitForTimeout(900);
-      opened = await page.evaluate(
-        ([sel, from]) => {
-          const boxes = [...document.querySelectorAll(sel)].map((el) => el.getBoundingClientRect()).filter((q) => q.width > 40 && q.height > 16);
-          if (!boxes.length) return null;
-          const [l, t, r, b] = [Math.min(...boxes.map((q) => q.left)), Math.min(...boxes.map((q) => q.top)), Math.max(...boxes.map((q) => q.right)), Math.max(...boxes.map((q) => q.bottom))];
-          const near = from && from.x < r + 80 && from.x + from.width > l - 80 && from.y < b + 80 && from.y + from.height > t - 80;
-          const all = near ? [Math.min(l, from.x), Math.min(t, from.y), Math.max(r, from.x + from.width), Math.max(b, from.y + from.height)] : [l, t, r, b];
-          return [Math.max(0, all[0]), Math.max(0, all[1]), Math.min(innerWidth, all[2]), Math.min(innerHeight, all[3])];
-        },
-        [OPEN, from],
-      );
-      if (!opened) throw new Error(`nothing opened after "${press}"`);
+      await page.waitForTimeout(act.hold ?? 900);
+      if (act.hold) {
+        // Whatever the demo still had in mind does not happen.
+        await page.evaluate(() => {
+          for (let id = Number(setTimeout(() => {}, 0)); id > 0; id--) clearTimeout(id);
+        });
+      } else {
+        opened = await target.evaluate(
+          (from, [sel, keep]) => {
+            // The whole of it: a list's search field stands beside the list, in the box that floats.
+            const floats = (el) => {
+              for (let up = el.parentElement; up && up !== document.body; up = up.parentElement) if (["fixed", "absolute"].includes(getComputedStyle(up).position)) el = up;
+              return el;
+            };
+            const open = [...document.querySelectorAll(sel)].filter((el) => el.offsetWidth > 40 && el.offsetHeight > 16 && !el.contains(from)).map(floats);
+            if (!open.length) return null;
+            const part = (keep && from.closest(keep)) || from;
+            const shown = [part, ...open];
+            if (keep) for (const el of document.body.querySelectorAll("*")) if (!shown.some((k) => k.contains(el) || el.contains(k))) el.style.setProperty("visibility", "hidden", "important");
+            const sides = (els) => {
+              const q = els.map((el) => el.getBoundingClientRect());
+              return [Math.min(...q.map((x) => x.left)), Math.min(...q.map((x) => x.top)), Math.max(...q.map((x) => x.right)), Math.max(...q.map((x) => x.bottom))];
+            };
+            const [l, t, r, b] = sides(open);
+            const p = part.getBoundingClientRect();
+            const near = p.left < r + 80 && p.right > l - 80 && p.top < b + 80 && p.bottom > t - 80;
+            const all = near ? sides(shown) : [l, t, r, b];
+            return [Math.max(0, all[0]), Math.max(0, all[1]), Math.min(innerWidth, all[2]), Math.min(innerHeight, all[3])];
+          },
+          [OPEN, act.keep],
+        );
+        if (!opened) throw new Error(`nothing opened after "${act.press}"`);
+      }
     }
-    return { h, closed, opened, windowed, ground: await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--background")) };
+    // What a demo says about itself is not part of the thing.
+    await page.evaluate(() => {
+      for (const el of document.querySelectorAll("p, span")) if (!el.children.length && /^demo content$/i.test(el.textContent.trim())) el.style.visibility = "hidden";
+    });
+    return { h, closed, opened, before, windowed, ground: await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--background")) };
   };
   for (let s = items.shift(); s; s = items.shift()) {
     // A crashed or closed page fails every later goto at once: start a fresh one.
@@ -452,6 +492,7 @@ async function worker() {
           },
           { png: data, w: OUT_W, h: OUT_H, dy: Math.round((top - box.y) * dsf), ground: loaded.ground, cutShare: CUT_SHARE },
         );
+        if (loaded.before) say.before = [loaded.before.x, loaded.before.y, loaded.before.w, loaded.before.h];
         if (theme === "light") say.drawn = Math.round(made.drawn * box.w);
         const jpeg = made.jpeg;
         say[theme] = [...groundOf(made.hues, Boolean(made.cut)), made.cut ? "c" : "o"];
@@ -468,11 +509,24 @@ async function worker() {
           else fs.rmSync(out.replace(/\.jpg$/, end), { force: true });
         }
         shot++;
+        if (homeSites.has(s.slug)) {
+          for (const [end, w, h, across] of HOME_SHOTS) {
+            const phone = w < W;
+            await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: phone });
+            await cdp.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: across / w, mobile: phone });
+            await page.goto(`${origin}/preview/${s.slug}/${s.n}?theme=${theme}`, { waitUntil: "networkidle", timeout: 30000 });
+            await page.evaluate(() => document.fonts.ready);
+            await page.waitForTimeout(650);
+            const { data: b64 } = await cdp.send("Page.captureScreenshot", { format: "webp", quality: 78 });
+            write(end, b64);
+          }
+          await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: false });
+        }
         // How tall the demo is on a stage and on a phone's, so a page can keep its room before it runs.
         if (writeGrounds && !s.extra && !windowed && theme === "light") {
           const wideH = Math.ceil(loaded.closed);
           // Its height on a page is the one it has closed.
-          if (loaded.opened) await page.reload({ waitUntil: "networkidle" });
+          if (OPENED[s.slug]) await page.reload({ waitUntil: "networkidle" });
           // With a finger for a pointer, as on a phone: the demos' buttons are larger there. The next goto starts afresh.
           await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true });
           await cdp.send("Emulation.setDeviceMetricsOverride", { width: PHONE_W, height: 120, deviceScaleFactor: 1, mobile: true });
@@ -492,7 +546,7 @@ async function worker() {
       }
       if (++done % 100 === 0) console.log(`thumbs: ${done}`);
     }
-    if (writeGrounds && !s.extra && say.light && say.dark) grounds[s.slug] = { l: OPENED[s.slug] ? sameColour(grounds[s.slug]?.l, say.light) : say.light, d: OPENED[s.slug] ? sameColour(grounds[s.slug]?.d, say.dark) : say.dark, ...(say.h ? { h: say.h } : {}), b: [...frames[s.slug].slice(0, 4), say.drawn ?? box.w], ...(grounds[s.slug]?.m ? { m: 1 } : {}) };
+    if (writeGrounds && !s.extra && say.light && say.dark) grounds[s.slug] = { l: OPENED[s.slug] ? sameColour(grounds[s.slug]?.l, say.light) : say.light, d: OPENED[s.slug] ? sameColour(grounds[s.slug]?.d, say.dark) : say.dark, ...(say.h ? { h: say.h } : {}), b: [...frames[s.slug].slice(0, 4), say.drawn ?? box.w], ...(say.before ? { c: say.before } : {}), ...(grounds[s.slug]?.m ? { m: 1 } : {}) };
   }
   await ctx.close();
 }
@@ -555,7 +609,9 @@ async function movingShare(jpegs) {
 if (clips && !hasFfmpeg) console.warn("thumbs: no ffmpeg on the PATH: clips skipped (tiles keep their pictures)");
 if (clips && hasFfmpeg) {
   const { MOTION } = await import(pathToFileURL(path.join(REPO, "content/motion.generated.ts")).href);
+  // What is pictured after a press has no clip: a recording starts before it, and would show another part of the page.
   const queue = (only ?? Object.keys(MOTION).filter((slug) => MOTION[slug].includes("animated")))
+    .filter((slug) => !OPENED[slug])
     .map((slug) => ({ slug, n: picturesFrom.find((s) => s.slug === slug)?.n ?? items.find((s) => s.slug === slug)?.n }))
     .filter((s) => s.n !== undefined && frames[s.slug]);
   const clipTotal = queue.length;

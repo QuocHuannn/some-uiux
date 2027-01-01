@@ -68,7 +68,7 @@ export function KitPage({ kit }: { kit: Kit }) {
   return (
     <>
       <CountVisit type="kit_view" id={kitItem(kit.id)} />
-      <HeadGround ground={ground} />
+      <HeadGround ground={ground} over=".site-stage" />
       <KitBench
         id={kit.id}
         name={kit.name}
@@ -76,6 +76,7 @@ export function KitPage({ kit }: { kit: Kit }) {
         ground={ground}
         screens={kit.screens.map((s) => ({ id: s.id, title: s.title }))}
         modes={kit.modes}
+        best={kit.bestMode}
         themes={[kit.preset, ...(kit.altPresets ?? [])].map((p) => ({ ...themeOf(kit, p), colours: coloursOf(kit, p), radius: kitView(kit).radius }))}
         extras={extras}
         use={signature && { prompt: kitPrompt(kit), install: kitInstall(kit) }}
@@ -91,7 +92,7 @@ export function KitPage({ kit }: { kit: Kit }) {
           name: nameFit(kit.name),
           what: (
             <>
-              {kit.tagline} Your agent copies its pages, colours and fonts, and you change the words.
+              {kit.tagline} {kit.bestMode === "dark" && "Best in dark. "}Your agent copies its pages, colours and fonts, and you change the words.
               <span className="kit-state">
                 <KitLabel label={labelOf(kit)} />
                 <span>{labelText(kit)}</span>

@@ -25,7 +25,7 @@ export interface ItemStageProps {
   /** The examples, the first is shown at the start. `box` is left out for a whole page (a template). */
   examples: { n: number; title: string; box?: ExampleBox }[];
   /** The still picture's place in a 720px frame, and that frame's height there and on a phone (stageBox of src/lib/grounds.ts). */
-  still: { height: number; phoneHeight: number; picture: [x: number, y: number, width: number, height: number, drawn: number] };
+  still: { height: number; phoneHeight: number; picture: [x: number, y: number, width: number, height: number, drawn: number]; /** It shows what the demo opens, and the demo starts closed: only its room is kept. */ opened: boolean };
   prev?: string;
   next?: string;
 }
@@ -103,23 +103,24 @@ export function ItemStage({ thing, head, take, sections, copy, code, examples, s
             onAwake={() => demo.change({ awake: true })}
             poster={
               <ViewTransition name={transitionName(thing.slug)} share="site-thing" default="none">
-                <span className="ip-poster site-pic" style={n === first.n && demo.view.run === 0 ? undefined : { visibility: "hidden" }}>
+                <span className="ip-poster site-pic" style={n === first.n && demo.view.run === 0 && !still.opened ? undefined : { visibility: "hidden" }}>
                   <ThingPic thing={thing} sizes={shown.box ? "720px" : "100vw"} first />
                 </span>
               </ViewTransition>
             }
           />
         </div>
+      </section>
+      {/* Apart from the demo: on a phone it stands after the card, whose command is free. */}
+      <div className="ip-stage-code">
         {n === first.n ? (
           code
         ) : (
-          <p className="ip-below">
-            <a href={`#example-${n}`} className="site-link">
-              The code of {shown.title} is further down
-            </a>
-          </p>
+          <a href={`#example-${n}`} className="site-link">
+            The code of {shown.title} is further down
+          </a>
         )}
-      </section>
+      </div>
     </>
   );
 }

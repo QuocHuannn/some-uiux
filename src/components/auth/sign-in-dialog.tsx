@@ -112,14 +112,14 @@ export function SignInDialog({ open, onOpenChange, reason = "default" }: { open:
       title={reason === "copy" ? "Sign in free to copy" : reason === "admin" ? "Admin sign-in" : "Sign in to some-uiux"}
       description={
         reason === "copy"
-          ? `The prompt and the code need a free account: ${how}. The command under “Command” needs none.`
+          ? `The prompt and the code need a free account: ${how}. Commands need none.`
           : reason === "admin"
             ? `For the site's admins: ${how}. Email links only go to admin addresses for now.`
             : how
-              ? `Sign in with ${how}.`
+              ? `${how[0].toUpperCase()}${how.slice(1)}.`
               : "Sign-in isn't open yet."
       }
-      className={`site site-g site-plain site-kit site-ask-in ${SITE_FONT}`}
+      className={`site site-g site-plain site-kit site-ask-in ${SITE_FONT} backdrop:backdrop-blur-none`}
       bodyClassName="px-5 pt-2 pb-5"
     >
       {sentTo ? (
@@ -197,10 +197,11 @@ export function SignInDialog({ open, onOpenChange, reason = "default" }: { open:
           )}
           {error && <Alert tone="danger">{error}</Alert>}
           <p className="text-[0.84375rem] leading-relaxed text-muted-foreground">
-            We keep your email, name and what you copy, nothing more.{" "}
+            We keep your sign-in details and what you copy. The whole list is under{" "}
             <a href="/privacy" className="font-medium text-foreground underline decoration-foreground/25 underline-offset-[3px] hover:decoration-foreground">
               Privacy
             </a>
+            .
           </p>
         </div>
       )}

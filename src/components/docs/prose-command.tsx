@@ -1,10 +1,10 @@
 "use client";
 
-import { Fragment } from "react";
 import { PACKAGE_MANAGERS, runWith } from "@/components/ui/some-uiux/blocks/docs/docs-utils";
 import { Icon } from "@/components/site/icons";
 import { toast } from "@/components/site/toast";
 import { writeClipboard } from "@/lib/some-uiux/utils";
+import { CommandText } from "./command-text";
 import { choosePackageManager, usePackageManager } from "./package-manager";
 
 /** A command to run with a package manager's runner (`shadcn@latest add …`), to read and to copy. Free, no account. */
@@ -54,14 +54,8 @@ export function ProseCommand({ command }: { command: string }) {
         </button>
       </div>
       <pre>
-        {/* A flag stays whole at the end of a line (a break after its hyphens reads as another flag); a long address may break. */}
         <code>
-          {line.split(" ").map((word, i) => (
-            <Fragment key={i}>
-              {i > 0 && " "}
-              <span className={word.length < 30 ? "whitespace-nowrap" : undefined}>{word}</span>
-            </Fragment>
-          ))}
+          <CommandText text={line} />
         </code>
       </pre>
     </div>

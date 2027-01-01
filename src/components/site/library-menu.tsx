@@ -18,7 +18,8 @@ export function CategoryList({ parts, here }: { parts: NavPart[]; here?: string 
   return parts.map((p) => (
     <section key={p.label} aria-label={p.label}>
       <h2>
-        <CategoryRow label={p.label} href={p.href} count={p.count} here={here} />
+        {/* No sum: some things stand in two parts, so the sums would not add up to the whole. */}
+        <CategoryRow label={p.label} href={p.href} here={here} />
       </h2>
       <ul>
         {p.categories.map((c) => (
@@ -39,7 +40,8 @@ export function LibraryMenu({ nav, here }: { nav: SiteNav; here: string }) {
         <p className="site-library-all">
           <CategoryRow label="Everything in the library" href="/docs/gallery" count={nav.total} here={here} />
         </p>
-        <CategoryList parts={nav.parts} here={here} />
+        {/* Templates have their own place in the header. */}
+        <CategoryList parts={nav.parts.filter((p) => p.label !== "Templates")} here={here} />
       </nav>
       {nav.release && nav.release.things.length > 0 && (
         <section aria-labelledby="site-fresh" className="site-library-new">

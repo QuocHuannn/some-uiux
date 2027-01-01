@@ -5,7 +5,7 @@ const meta: ItemMeta = {
   title: "Share Bar",
   description: "One bar of thin ticks that splits a total into parts, ranked largest first. Breakdown slides each part into its own row and Collapse plays it back; point at a part and the headline reads its figure.",
   section: "Blocks",
-  category: "Operations",
+  category: "Analytics & Maps",
   usedFor: [
     "Spend by agent",
     "Tokens by model",

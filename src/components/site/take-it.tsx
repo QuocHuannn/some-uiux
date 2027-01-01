@@ -2,6 +2,7 @@
 
 import { useContext, useEffect, useRef, useState } from "react";
 import { useCodeGate, useCommandFirst } from "@/components/auth/code-gate";
+import { CommandText } from "@/components/docs/command-text";
 import { copyPending, installCommand, promptPath } from "@/lib/handoff";
 import { hit } from "@/lib/hits";
 import { writeClipboard } from "@/lib/some-uiux/utils";
@@ -129,7 +130,9 @@ export function TakeIt({ item }: { item: TakeItData }) {
         )}
         {tab === "command" && (
           <>
-            <code>{installCommand(name)}</code>
+            <code>
+              <CommandText text={installCommand(name)} />
+            </code>
             <p className="mt-1">Needs shadcn/ui in the project. Free, no account.</p>
           </>
         )}

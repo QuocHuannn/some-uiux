@@ -135,8 +135,14 @@ html:has(.home-browser[data-on]) {
   padding: 0 12px;
   font-size: 0.875rem;
 }
-.home-bar a.site-btn {
-  display: none;
+/* A phone: the two buttons; the tab above says which site it is. */
+@media (max-width: 719.98px) {
+  .home-bar p {
+    visibility: hidden;
+  }
+  .home-bar .site-btn {
+    padding: 0 10px;
+  }
 }
 .home-after {
   display: flex;
@@ -147,9 +153,12 @@ html:has(.home-browser[data-on]) {
   flex: 1 1 auto;
 }
 
-/* The page in the window is laid out at --w and scaled to the room there is. */
+/* The page in the window is laid out at --w by --h, as its picture was taken (scripts/gen-thumbs.mjs), and scaled to the room
+   there is: templates follow the height of their window, so at any other size the live page would not match the picture.
+   Once somebody uses it, it gets the height of the window, and its end can be reached. */
 .home-window {
   --w: 390;
+  --h: 520;
   --k: tan(atan2(100cqi, calc(var(--w) * 1px)));
   position: relative;
   container-type: inline-size;
@@ -160,11 +169,14 @@ html:has(.home-browser[data-on]) {
   position: absolute;
   inset: 0 auto auto 0;
   width: calc(var(--w) * 1px);
-  height: calc(100% / var(--k));
+  height: calc(var(--h) * 1px);
   border: 0;
   transform: scale(var(--k));
   transform-origin: 0 0;
   opacity: 0;
+}
+.home-window[data-used] > iframe {
+  height: calc(100% / var(--k));
 }
 .home-window[data-live] > iframe {
   opacity: 1;
@@ -177,8 +189,9 @@ html:has(.home-browser[data-on]) {
   background: var(--background);
   pointer-events: none;
 }
-.home-poster img {
-  object-position: left top;
+.home-poster.site-pic img {
+  display: block;
+  height: auto;
 }
 .home-window[data-live] > .home-poster {
   opacity: 0;
@@ -208,14 +221,9 @@ html:has(.home-browser[data-on]) {
   }
   .home-window {
     --w: 1152;
-    height: clamp(360px, calc(100svh - 420px), 760px);
-  }
-  /* Only where the picture and the page have the same layout; a phone's page would show through a wide picture. */
-  .home-window[data-live] > .home-poster {
-    transition: opacity 0.25s;
-  }
-  .home-bar a.site-btn {
-    display: inline-flex;
+    --h: 720;
+    /* Never taller than the page in it. */
+    height: min(clamp(360px, calc(100svh - 420px), 760px), calc((100vw - 2 * var(--site-gutter)) * 0.62));
   }
 }
 @media (min-width: 1020px) {
@@ -276,7 +284,7 @@ html:has(.home-browser[data-on]) {
     min-height: 34px;
   }
   .home-window {
-    height: clamp(380px, calc(100svh - 300px), 760px);
+    height: min(clamp(380px, calc(100svh - 300px), 760px), calc((100vw - 2 * var(--site-gutter)) * 0.62));
   }
 }
 
@@ -302,7 +310,7 @@ html:has(.home-browser[data-on]) {
 /* Its padding keeps a linked section's heading clear of the header. */
 .home-sec {
   position: relative;
-  padding: clamp(64px, 5.6vw, 96px) var(--site-gutter) 0;
+  padding: clamp(56px, 5.6vw, 96px) var(--site-gutter) 0;
 }
 .home-sec h2 {
   font-size: clamp(2rem, 1.5rem + 1.8vw, 3.25rem);
@@ -337,7 +345,7 @@ html:has(.home-browser[data-on]) {
 }
 .home-needs li {
   position: relative;
-  padding: 10px 0 8px;
+  padding: 8px 0 6px;
   border-top: 1px solid var(--site-line);
 }
 .home-need {

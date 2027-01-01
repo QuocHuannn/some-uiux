@@ -2,6 +2,7 @@
  * Everything the homepage shows that comes from the content index, computed at build time, so counts, links and
  * pictures never point at a page the site does not have. Server code only.
  */
+import SITES from "./home/sites.json";
 import fs from "node:fs";
 import path from "node:path";
 import { PAGES } from "@/content/index.generated";
@@ -69,21 +70,11 @@ export interface LandingData {
 const AI_CATEGORIES = ["chat", "agents", "runs-traces", "review", "operations", "gateway-models", "evals-data", "trust-safety", "answer-cards", "coding-agents", "voice", "billing"];
 
 /**
- * The kinds of site over the demo, each one a template (the first of `slugs` the build has). The first is what people see
- * first: strong in light, in dark and on a phone. A kind whose template is not in the build drops out.
+ * The kinds of site over the demo (home/sites.json, which scripts/gen-thumbs.mjs reads too), each one a template: the first
+ * of `slugs` the build has. The first kind is what people see first: strong in light, in dark and on a phone. A kind whose
+ * template is not in the build drops out.
  */
-const SITE_TYPES: { kind: string; many: string; slugs: string[] }[] = [
-  { kind: "Restaurant", many: "restaurants", slugs: ["template-restaurant"] },
-  { kind: "Online store", many: "online stores", slugs: ["template-storefront"] },
-  { kind: "Portfolio", many: "portfolios", slugs: ["template-portfolio"] },
-  { kind: "Dashboard", many: "dashboards", slugs: ["template-trading-desk", "template-finance-overview"] },
-  { kind: "Clinic", many: "clinics", slugs: ["template-clinic-booking"] },
-  { kind: "Landing page", many: "landing pages", slugs: ["template-meeting-notes-landing"] },
-  { kind: "AI app", many: "AI apps", slugs: ["template-agent-ops", "template-agent-home"] },
-  { kind: "Conference", many: "conferences", slugs: ["template-conference"] },
-  { kind: "Magazine", many: "magazines", slugs: ["template-magazine"] },
-  { kind: "Docs site", many: "docs sites", slugs: ["template-docs-site"] },
-];
+const SITE_TYPES: { kind: string; many: string; slugs: string[] }[] = SITES;
 
 /**
  * What people come for, most wanted first: a category, the thing whose picture stands for it (one that reads at the width
@@ -100,7 +91,7 @@ const NEEDS: { id: string; face: string; links: string[] }[] = [
   { id: "account-settings", face: "auth-split", links: ["auth-card", "settings-layout", "invite-members"] },
   { id: "billing", face: "product-configurator", links: ["checkout", "payment-form", "order-summary"] },
   { id: "chat", face: "ai-answer", links: ["chat-composer", "ai-answer", "conversation-list"] },
-  { id: "agents", face: "ai-mascot", links: ["event-calendar", "agent-memory", "context-window"] },
+  { id: "agents", face: "agent-graph", links: ["agent-plan", "agent-memory", "context-window"] },
   { id: "effects", face: "gift-unwrap", links: ["confetti", "marquee", "gift-unwrap", "zipper-reveal"] },
 ];
 

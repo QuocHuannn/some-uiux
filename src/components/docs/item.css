@@ -60,8 +60,8 @@
 }
 
 /* ── The demo ── */
-.ip-stage {
-  padding-bottom: 24px;
+.ip-stage-code {
+  padding: 12px var(--site-gutter) 24px;
 }
 .ip-bar {
   display: flex;
@@ -234,9 +234,6 @@
 .ip-first[data-live] .ip-poster {
   opacity: 0;
 }
-.ip-stage > :is(.ip-code, .ip-below) {
-  padding: 12px var(--site-gutter) 0;
-}
 /* One row only where both surely fit, whatever font the page has so far. */
 @media (min-width: 720px) and (max-width: 1239.98px) {
   .ip-bar > :first-child {
@@ -279,7 +276,10 @@
   }
   .ip-head > .site-take {
     order: 1;
-    margin: 0 var(--site-gutter) 24px;
+    margin: 20px var(--site-gutter) 0;
+  }
+  .ip-stage-code {
+    order: 1;
   }
   .ip-paper {
     order: 2;
@@ -292,7 +292,6 @@
   .ip-stage {
     display: flex;
     flex-direction: column;
-    padding-bottom: 16px;
   }
   .ip-bar {
     display: contents;
@@ -311,9 +310,6 @@
   }
   .ip-bar > .ip-tools > * {
     flex: none;
-  }
-  .ip-stage > :is(.ip-code, .ip-below) {
-    order: 2;
   }
   .ip-window {
     height: 66svh;

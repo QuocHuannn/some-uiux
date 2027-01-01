@@ -79,6 +79,7 @@ export const GROUPS: GroupMeta[] = [
       "download-fold",
       "context-menu",
       "segmented-control",
+      "glass-segmented",
       "engine-telegraph",
       "theme-toggle",
       "icon-morph",
@@ -131,11 +132,6 @@ export const GROUPS: GroupMeta[] = [
       "agent-comment-thread",
       "suggestion-comment",
       "resolve-summary",
-      "meeting-summary",
-      "anchored-comments",
-      "canvas-comments",
-      "event-calendar",
-      "call-overlay",
       "agent-policy",
       "agent-launcher",
       "agent-gallery",
@@ -234,7 +230,8 @@ export const GROUPS: GroupMeta[] = [
       "sundial-number",
       "budget-variance",
       "dither-pie-chart",
-      "stream-funnel"
+      "stream-funnel",
+      "share-bar"
     ]
   },
   {
@@ -738,7 +735,6 @@ export const GROUPS: GroupMeta[] = [
       "delivery-tracker",
       "seat-map",
       "redacted-text",
-      "email-input",
       "email-composer",
       "two-step-button",
       "grace-send",
@@ -964,6 +960,7 @@ export const GROUPS: GroupMeta[] = [
       "icon-morph",
       "toggle-group",
       "input",
+      "email-input",
       "form-field",
       "field-trace",
       "progress-submit",
@@ -1712,6 +1709,7 @@ export const GROUPS: GroupMeta[] = [
       "date-range-picker",
       "file-drop",
       "otp-input",
+      "email-input",
       "password-field",
       "number-field",
       "tags-input",
@@ -1810,8 +1808,7 @@ export const GROUPS: GroupMeta[] = [
       "role-picker",
       "uploader",
       "avatar-upload",
-      "form-builder",
-      "glass-segmented"
+      "form-builder"
     ]
   },
   {
@@ -2133,17 +2130,16 @@ export const GROUPS: GroupMeta[] = [
       "agent-fleet",
       "eval-suite",
       "usage-meter",
-      "share-bar",
       "agent-board",
       "mcp-servers",
       "run-budget-board",
-      "grouped-list",
       "audit-log",
       "integrations-directory",
       "automations",
       "mcp-add-server",
       "agent-office",
-      "office-walkthrough"
+      "office-walkthrough",
+      "request-logs"
     ]
   },
   {
@@ -2233,8 +2229,6 @@ export const GROUPS: GroupMeta[] = [
     title: "Safeguards",
     description: "Catch a mistake before it lands: a typo in an address, a hasty send, a delete nobody meant.",
     items: [
-      "email-input",
-      "email-composer",
       "two-step-button",
       "grace-send",
       "bulk-scope-confirm",
@@ -2346,7 +2340,8 @@ export const GROUPS: GroupMeta[] = [
       "voice-visualizer",
       "aura-orb",
       "voice-bar",
-      "voice-dots"
+      "voice-dots",
+      "call-overlay"
     ]
   },
   {
@@ -2354,8 +2349,8 @@ export const GROUPS: GroupMeta[] = [
     title: "Workspace",
     description: "Where the daily work gets done: boards, tasks, calendars, expenses, posts and a media library.",
     items: [
-      "request-logs",
       "kanban-board",
+      "event-calendar",
       "gantt-timeline",
       "goal-tracker",
       "task-breakdown",
@@ -2376,6 +2371,7 @@ export const GROUPS: GroupMeta[] = [
       "subscriptions",
       "activity-feed",
       "catch-up",
+      "meeting-summary",
       "editorial-desk",
       "content-table",
       "post-editor",
@@ -2386,7 +2382,11 @@ export const GROUPS: GroupMeta[] = [
       "control-panel",
       "issue-composer",
       "floor-plan",
-      "milestone-track"
+      "milestone-track",
+      "anchored-comments",
+      "canvas-comments",
+      "email-composer",
+      "grouped-list"
     ]
   },
   {

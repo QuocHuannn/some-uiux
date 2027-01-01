@@ -4,7 +4,7 @@ import type { KitMode } from "@/content/kits";
 import { kitPath } from "@/lib/kit-paths";
 import { cn } from "@/lib/utils";
 import type { KitView } from "./kit-data";
-import { KitLabel } from "./kit-label";
+import { KitBadge } from "./kit-badge";
 import { KitPicture } from "./kit-picture";
 import "@/components/templates/shelf.css";
 import "./kits.css";
@@ -21,33 +21,41 @@ export const KitDiscs = ({ kit, mode }: { kit: KitView; mode?: KitMode }) =>
 
 /**
  * A style kit on the shelf: the top of its first page, its name, what it is for and one sentence. `mode` is the theme of the
- * picture; without it, the site's. `big`: across its row, for the one kit a page is about. Renders on the server and the client.
+ * picture; without it the site's, but a kit made for the dark shows itself in the dark. `big`: across its row, for the one kit
+ * a page is about. The name is the link and covers the tile; the label lies over it, with its meaning.
  */
 export function KitTile({ kit, mode, heading: Heading = "h2", first = false, big = false }: { kit: KitView; mode?: KitMode; heading?: "h2" | "h3"; first?: boolean; big?: boolean }) {
+  const dark = kit.bestMode === "dark";
+  const shown = mode ?? (dark ? "dark" : undefined);
   return (
     <li className="site-g shelf-tile kit-tile" data-big={big ? "" : undefined} style={groundVars(kit.ground)}>
-      <NextLink href={kitPath(kit.id)}>
+      <div className="kit-face">
         <span className="site-pic">
-          <KitPicture id={kit.id} screen={kit.screen} width={1280} mode={mode} alt="" first={first} />
+          <KitPicture id={kit.id} screen={kit.screen} width={1280} mode={shown} alt="" first={first} />
         </span>
-        <span className="shelf-cap">
-          <span className="kit-line">
-            <Heading>{kit.name}</Heading>
-            <KitLabel label={kit.label} />
+        <div className="shelf-cap">
+          <div className="kit-line">
+            <Heading>
+              <NextLink href={kitPath(kit.id)}>{kit.name}</NextLink>
+            </Heading>
+            <KitBadge label={kit.label} name={kit.name} says={kit.labelSays} />
             <span>{kit.typeLabel}</span>
+          </div>
+          <span className="shelf-say">
+            {kit.tagline}
+            {dark && " Best in dark."}
           </span>
-          <span className="shelf-say">{kit.tagline}</span>
           {big && (
             <span className="kit-more">
-              <KitDiscs kit={kit} mode={mode} />
+              <KitDiscs kit={kit} mode={shown} />
               {/* Looks like a button; the whole tile is the link. */}
-              <span className="site-btn" data-fill="">
+              <span className="site-btn" data-fill="" aria-hidden="true">
                 Open {kit.name}
               </span>
             </span>
           )}
-        </span>
-      </NextLink>
+        </div>
+      </div>
     </li>
   );
 }

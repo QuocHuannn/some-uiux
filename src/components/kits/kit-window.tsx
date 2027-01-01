@@ -16,9 +16,9 @@ const SETTLE = 400;
 /**
  * The first screen of a kit: its head, its screens and colours to choose from, and the chosen one running at its real size in
  * a window as wide as the page. The checked picture stands there until it runs. The first press works inside it; until then the
- * page scrolls past the window, and again once the mouse is elsewhere. A finger has "Use it here" for that. A kit without checked pictures (a draft) has none to show.
+ * page scrolls past the window, and again once the mouse is elsewhere. A finger has "Scroll inside" for that. A kit without checked pictures (a draft) has none to show.
  */
-export function KitWindow({ id, name, head, screens, modes, mode, onMode, preset, colours, pages, pictures }: { id: string; name: string; head: Omit<TakeHeadProps, "examples" | "tools" | "children">; screens: { id: string; title: string }[]; modes: KitMode[]; /** Undefined: the site's theme. */ mode: KitMode | undefined; onMode: (mode: KitMode) => void; preset?: string; /** The choice of its colours, when it has two. */ colours: ReactNode; /** Its page's colour in each theme. */ pages: Record<KitMode, string>; pictures: boolean }) {
+export function KitWindow({ id, name, head, screens, modes, mode: asked, best, onMode, preset, colours, pages, pictures }: { id: string; name: string; head: Omit<TakeHeadProps, "examples" | "tools" | "children">; screens: { id: string; title: string }[]; modes: KitMode[]; /** Undefined: the site's theme, or the dark for a kit made for it. */ mode: KitMode | undefined; best: KitMode; onMode: (mode: KitMode) => void; preset?: string; /** The choice of its colours, when it has two. */ colours: ReactNode; /** Its page's colour in each theme. */ pages: Record<KitMode, string>; pictures: boolean }) {
   const [screen, setScreen] = useState(screens[0].id);
   const [phone, setPhone] = useState(false);
   const theme = useSiteTheme();
@@ -39,6 +39,7 @@ export function KitWindow({ id, name, head, screens, modes, mode, onMode, preset
   }, []);
   useEffect(() => () => window.clearTimeout(settle.current), []);
 
+  const mode = asked ?? (best === "dark" ? best : undefined);
   const shownMode = mode ?? (modes.includes(theme) ? theme : modes[0]);
   const title = screens.find((s) => s.id === screen)!.title;
   const src = kitFramePath(id, screen, shownMode, preset);
@@ -68,7 +69,7 @@ export function KitWindow({ id, name, head, screens, modes, mode, onMode, preset
           {/* A mouse needs no such button: its first press already works inside (the sheet below). */}
           <Tool
             icon="pointer"
-            label="Use it here"
+            label="Scroll inside"
             hint="Scroll and press inside the page"
             on={woken}
             onClick={() => {

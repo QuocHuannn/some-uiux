@@ -5,7 +5,7 @@ const meta: ItemMeta = {
   title: "Call Overlay",
   description: "A call and recording overlay for AI voice apps, built on Live Activity. A pill with the clock, mute and end opens into a card with who is speaking, hold, record and a confirmed end. Controlled: you pass the state and handle the events, and the component never opens a microphone. The live layer adds a level meter, a transcript line and a device menu.",
   section: "Blocks",
-  category: "Agents",
+  category: "Voice",
   variants: [
     {
       title: "Call Overlay",

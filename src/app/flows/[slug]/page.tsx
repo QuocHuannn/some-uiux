@@ -49,7 +49,7 @@ export default async function FlowPage({ params }: PageProps<"/flows/[slug]">) {
 
   return (
     <>
-      <HeadGround ground={flow.ground} live />
+      <HeadGround ground={flow.ground} live over=".site-stage" />
       <FlowWalk
         key={slug}
         flow={flow}

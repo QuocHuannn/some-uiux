@@ -72,6 +72,14 @@ export function LibraryWall({ sections, kits = false }: { sections: Section[]; /
         {what}
       </div>
       {Layer && state.look && !names && <Layer root={box} look={state.look} theme={theme} data={data} />}
+      {list && list.length > 0 && place.id !== "" && state.q.trim() && (found?.counts.get("") ?? 0) > list.length && (
+        <p className="lib-next">
+          <NextLink href={`/docs/gallery${queryOf(state, false)}`}>
+            Show all {found?.counts.get("")} in the whole library
+            <Icon name="right" />
+          </NextLink>
+        </p>
+      )}
       {!narrowed && category && (
         <p className="lib-next">
           Next:{" "}
@@ -215,12 +223,14 @@ function Nothing() {
   const empty = state.saved && !q && !state.isNew && !state.moves.length && !state.hue;
   return (
     <div className="lib-nothing">
-      <h2 className="site-h2">{empty ? "Nothing saved here yet" : "Nothing here matches"}</h2>
+      <h2 className="site-h2">{empty ? "Nothing saved here yet" : q ? `Nothing ${place.id ? `in ${place.label} ` : ""}for “${q}”` : "Nothing here matches"}</h2>
       <p className="site-lead">
         {empty
           ? "Save under a picture keeps a thing in this browser, and your agent gets one prompt for everything you saved."
           : q
-            ? `No name, use or description ${place.id ? `in ${place.label}` : "in the library"} has “${q}”${filters ? " under these filters" : ""}. Try what it does, like “drag” or “compare”.`
+            ? elsewhere > 0 || inPlace.everywhere > 0
+              ? `${filters ? "Not with these filters. " : ""}The rest of the library has it.`
+              : `No name, use or description has it${filters ? " under these filters" : ""}. Try what it does, like “drag” or “compare”.`
             : "No thing fits all of these filters at once. Take one off, or start again."}
       </p>
       {inPlace.words.length > 0 && (
@@ -238,11 +248,11 @@ function Nothing() {
       <p className="flex flex-wrap gap-2">
         {elsewhere > 0 ? (
           <NextLink href={`/docs/gallery${queryOf(state, false)}`} className="site-btn" data-fill="">
-            {elsewhere} in the whole library
+            Show {elsewhere} in the whole library
           </NextLink>
         ) : inPlace.everywhere > 0 && (
           <NextLink href={`/docs/gallery?q=${encodeURIComponent(q)}`} className="site-btn" data-fill="">
-            {inPlace.everywhere} in the whole library
+            Show {inPlace.everywhere} in the whole library
           </NextLink>
         )}
         {q && filters && (

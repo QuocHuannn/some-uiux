@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useCodeGate, useCommandFirst } from "@/components/auth/code-gate";
+import { CommandText } from "@/components/docs/command-text";
 import { NextLink } from "@/components/docs/next-link";
 import { track } from "@/lib/auth/client";
 import { installAllCommand, picksPrompt, type PickedItem } from "@/lib/handoff";
@@ -167,7 +168,7 @@ export function PicksSheet({ onClose }: { onClose: () => void }) {
                   ))}
                 </div>
                 <div id="picks-text" role="tabpanel" aria-labelledby={`picks-${tab}`} className="site-says">
-                  {items.length > 0 && (tab === "prompt" ? <p className="site-says-text">{text.replace(/```\w*\n?/g, "").replace(/\n+/g, " ")}</p> : <code className="site-says-text">{text}</code>)}
+                  {items.length > 0 && (tab === "prompt" ? <p className="site-says-text">{text.replace(/```\w*\n?/g, "").replace(/\n+/g, " ")}</p> : <code className="site-says-text"><CommandText text={text} /></code>)}
                 </div>
                 <button type="button" className="site-btn" data-fill="" disabled={!items.length} onClick={() => void copy()}>
                   {!(locked && tab === "prompt") && <Icon name="copy" />}

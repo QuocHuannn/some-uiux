@@ -1,0 +1,12 @@
+[
+  {"kind": "Restaurant", "many": "restaurants", "slugs": ["template-restaurant"]},
+  {"kind": "Online store", "many": "online stores", "slugs": ["template-storefront"]},
+  {"kind": "Portfolio", "many": "portfolios", "slugs": ["template-portfolio"]},
+  {"kind": "Dashboard", "many": "dashboards", "slugs": ["template-trading-desk", "template-finance-overview"]},
+  {"kind": "Clinic", "many": "clinics", "slugs": ["template-clinic-booking"]},
+  {"kind": "Landing page", "many": "landing pages", "slugs": ["template-meeting-notes-landing"]},
+  {"kind": "AI app", "many": "AI apps", "slugs": ["template-agent-ops", "template-agent-home"]},
+  {"kind": "Conference", "many": "conferences", "slugs": ["template-conference"]},
+  {"kind": "Magazine", "many": "magazines", "slugs": ["template-magazine"]},
+  {"kind": "Docs site", "many": "docs sites", "slugs": ["template-docs-site"]}
+]

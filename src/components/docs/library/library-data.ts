@@ -8,13 +8,14 @@ import { TEMPLATES_HREF } from "@/lib/templates";
 import { HUES, MOVES, sameHue, sectionsOf, type LibraryData, type LibraryNav, type LibraryThing, type Part, type Place, type Section } from "./library-types";
 
 const TAG: Record<string, string> = { animated: "a", pointer: "p", scroll: "s", "3d": "3", canvas: "c", webgl: "c" };
-const boxes = GROUNDS as unknown as Record<string, { b?: number[] }>;
+const boxes = GROUNDS as unknown as Record<string, { b?: number[]; c?: number[] }>;
 
 const libraryThings = (slugs: string[]): LibraryThing[] =>
   things(slugs).map((t) => {
     const moves = [...new Set((MOTION[t.slug] ?? []).map((m) => TAG[m]))].join("");
     const box = boxes[t.slug]?.b?.slice(0, 4) as LibraryThing["box"];
-    return { ...t, ...(moves ? { moves } : {}), ...(box ? { box } : {}) };
+    const closed = boxes[t.slug]?.c as LibraryThing["closed"];
+    return { ...t, ...(moves ? { moves } : {}), ...(box ? { box } : {}), ...(closed ? { closed } : {}) };
   });
 
 const huesOf = (list: LibraryThing[], theme: "light" | "dark") => HUES.map((h) => list.filter((t) => sameHue(t, h.id, theme)).length);

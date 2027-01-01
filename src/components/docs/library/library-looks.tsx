@@ -100,9 +100,9 @@ function repaint(root: HTMLElement, look: string, theme: "light" | "dark", data:
     const t = things.get(tile.dataset.slug!);
     const pic = tile.querySelector<HTMLElement>(".site-pic");
     if (!t || !pic) return;
-    const [bx, by, bw, bh] = t.box ?? [0, 0, 720, 450];
+    const [bx, by, bw, bh] = t.closed ?? t.box ?? [0, 0, 720, 450];
     // The part of the preview that the tile's picture shows.
-    const [cx, cy, cw] = (t.crop ?? [0, 0, 1000]).map((v) => v / 1000);
+    const [cx, cy, cw] = ((!t.closed && t.crop) || [0, 0, 1000]).map((v) => v / 1000);
     const [x, y, w] = [bx + cx * bw, by + cy * bh, cw * bw];
     const frame = document.createElement("iframe");
     frame.src = `/preview/${t.slug}/${t.n}?theme=${theme}`;

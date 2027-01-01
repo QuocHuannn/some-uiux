@@ -5,7 +5,7 @@ const meta: ItemMeta = {
   title: "Canvas Comments",
   description: "Numbered comment pins on a canvas, a mock or an image. Click a pin to open its card beside it, J and K to step through them, and in comment mode a click drops a new pin.",
   section: "Blocks",
-  category: "Agents",
+  category: "Workspace",
   usedFor: [
     "Design review",
     "Screenshot feedback",

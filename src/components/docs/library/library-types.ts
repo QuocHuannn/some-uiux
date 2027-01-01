@@ -8,6 +8,8 @@ export interface LibraryThing extends Thing {
   moves?: string;
   /** What its picture shows of its 720px preview: x, y, width, height. A theme's live preview takes the same place. */
   box?: [number, number, number, number];
+  /** Its picture shows it opened: the box of what its preview shows before anybody presses. */
+  closed?: [number, number, number, number];
 }
 
 /** A place in the library: everything, a part of it or a category. */

@@ -10,14 +10,15 @@ export function PrivacyPolicy() {
   return (
     <>
       <p className={P}>
-        Previews, the docs, the CLI registry and the GitHub repository need no account. An account is only asked for when you copy code on this site, so we can see which parts of the kit people use and keep improving them.
+        Previews, the docs, the CLI registry and the GitHub repository need no account. Nor do the commands. An account is only asked for when you open an item&apos;s code, or copy its prompt, code or Markdown, on this site, so we can see which parts of the kit people use and keep improving them.
       </p>
       <h3 className={H3}>What we keep</h3>
       <ul className={LIST}>
         <li>Your email address, and the name and picture Google or GitHub share when you sign in with them.</li>
-        <li>Which method you signed in with and when, your active sessions, and the provider&apos;s account ID that links them.</li>
+        <li>Which method you signed in with and when, your active sessions, and what Google or GitHub hand over to link the two accounts: your account ID there and the access tokens of that sign-in. We use the tokens for nothing else.</li>
         <li>What you copy: the item or style kit (for example dot-ripple) and the kind of copy (source, prompt, command, Markdown), with the time.</li>
         <li>Whether the GitHub star prompt was shown to you and whether you clicked it.</li>
+        <li>If a maintainer changes or removes an account, a log of that with its email address. This log stays when the account is gone.</li>
       </ul>
       <h3 className={H3}>What we count without a name</h3>
       <ul className={LIST}>
@@ -41,7 +42,7 @@ export function PrivacyPolicy() {
       <ul className={LIST}>
         <li>When you sign in: one first-party session cookie (HttpOnly, Secure, SameSite=Lax), plus a signed copy of the session that expires after five minutes and saves a database read.</li>
         <li>Cloudflare, which delivers this site, may set a security cookie of its own (cf_clearance) to tell people from bots. We do not read it. No other cookies.</li>
-        <li>Your browser&apos;s own storage remembers which pages this tab has already counted, so a reload is not counted twice. That list never leaves your browser.</li>
+        <li>Your browser&apos;s own storage remembers what you saved, the pages you opened last, your theme and package manager, and which pages this tab has already counted, so a reload is not counted twice. None of it leaves your browser.</li>
         <li>The only email we send is the sign-in link you ask for; replies to it reach {SUPPORT_EMAIL}.</li>
       </ul>
       <p className={P}>

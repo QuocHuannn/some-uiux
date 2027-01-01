@@ -5,7 +5,7 @@ const meta: ItemMeta = {
   title: "Request logs",
   description: "The page an API dashboard opens when someone asks what happened to a request. Traffic bars with release marks, a drag to zoom a time range, filter chips with and or logic and a query line, a table that draws only the rows in view, and a sheet with the request and response headers and body, plus a Replay that can be cancelled.",
   section: "Blocks",
-  category: "Workspace",
+  category: "Operations",
   usedFor: [],
   examples: [
     {

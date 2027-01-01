@@ -3,6 +3,7 @@ import { THEME_PRESETS } from "@/components/ui/some-uiux/theme-customizer/theme-
 import type { Ground } from "@/components/site/thing";
 import type { Kit, KitMode } from "@/content/kits";
 import { groundOf } from "@/lib/grounds";
+import { labelText } from "@/lib/kit-markdown";
 import { cardOf, type KitCardData } from "@/lib/kits";
 
 /** A kit's colour tokens in one mode, by name, each as a colour a browser can draw. */
@@ -12,6 +13,8 @@ const SHOWN = ["background", "foreground", "primary", "primary-foreground", "acc
 
 export interface KitView extends KitCardData {
   ground: Ground;
+  /** What its label means, in words. */
+  labelSays: string;
   colours: Record<KitMode, KitColours>;
   /** The corners of its boxes, px. */
   radius: number;
@@ -33,6 +36,7 @@ export function coloursOf(kit: Kit, preset = kit.preset): Record<KitMode, KitCol
 export const kitView = (kit: Kit): KitView => ({
   ...cardOf(kit),
   ground: groundOf(`kit-${kit.id}`),
+  labelSays: labelText(kit),
   colours: coloursOf(kit),
   radius: Math.round(THEME_PRESETS.find((p) => p.id === kit.preset)!.radius * 16),
   bestMode: kit.bestMode,

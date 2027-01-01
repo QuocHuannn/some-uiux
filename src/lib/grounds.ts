@@ -15,6 +15,8 @@ interface Entry extends Ground {
   h?: [number, number];
   /** What its picture shows of the 720px frame: x, y, width, height; and how wide the drawing in it is. */
   b?: [number, number, number, number, number];
+  /** The picture shows it opened: the box of what shows before. */
+  c?: [number, number, number, number];
   /** 1: it has a looping clip. */
   m?: 1;
 }
@@ -31,10 +33,12 @@ export interface StageBox {
   phoneHeight: number;
   /** The picture's place in the 720px frame, and how wide the drawing in it is. */
   picture: [x: number, y: number, width: number, height: number, drawn: number];
+  /** The picture shows it opened (a dialog, a menu), which the demo is not before somebody presses: no still for its stage. */
+  opened: boolean;
 }
 export const stageBox = (slug: string): StageBox => {
   const e = all[slug];
-  return { height: e?.h?.[0] ?? 450, phoneHeight: e?.h?.[1] ?? 450, picture: e?.b ?? [0, 0, 720, 450, 720] };
+  return { height: e?.h?.[0] ?? 450, phoneHeight: e?.h?.[1] ?? 450, picture: e?.b ?? [0, 0, 720, 450, 720], opened: Boolean(e?.c) };
 };
 
 const TIGHT = -0.032;

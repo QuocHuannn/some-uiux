@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useCodeGate, useCommandFirst } from "@/components/auth/code-gate";
+import { CommandText } from "@/components/docs/command-text";
 import { explainFailure, retryable, useLazyPart } from "@/components/site/lazy-part";
 import { Choices } from "@/components/site/take-head";
 import { toast } from "@/components/site/toast";
@@ -76,7 +77,7 @@ export function KitTake({ id, name, use, added }: { id: string; name: string; us
           </button>
         ))}
       </div>
-      <div id="take-text" role="tabpanel" aria-labelledby={`take-${tab}`} className="site-says">
+      <div id="take-text" role="tabpanel" aria-labelledby={`take-${tab}`} className="site-says" data-tall="">
         {tab === "prompt" ? (
           <>
             {/* Always there, so that a change is read out. */}
@@ -101,7 +102,10 @@ export function KitTake({ id, name, use, added }: { id: string; name: string; us
               value={install}
               onChange={setInstall}
             />
-            <code>{use.install[install]}</code>
+            <code>
+              <CommandText text={use.install[install]} />
+            </code>
+            <p className="mt-1">Needs shadcn/ui in the project. Free, no account.</p>
           </>
         )}
       </div>

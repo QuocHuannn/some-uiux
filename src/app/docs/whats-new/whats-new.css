@@ -6,7 +6,7 @@
   background: var(--site-ground);
   scroll-margin-top: var(--site-head);
 }
-/* The title, the pictures, then what the release is about; on a wide screen the pictures stand beside both. */
+/* The title, what the release is about, then its picture; on a wide screen the picture stands beside both. */
 .site-news > * {
   min-width: 0;
 }
@@ -56,12 +56,11 @@
     grid-template-rows: auto 1fr;
     gap: 32px 40px;
   }
-  .site-news-title + :not(.site-news-words) {
+  .site-news-words + * {
     grid-area: 1 / 2 / 3 / 3;
   }
   .site-news-words {
     grid-area: 2 / 1;
-    align-self: end;
   }
   .site-news-star > span:last-child {
     text-align: right;

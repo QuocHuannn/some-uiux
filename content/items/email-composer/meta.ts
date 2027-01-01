@@ -6,7 +6,7 @@ const meta: ItemMeta = {
   description:
     "Write and send an email from your own product: people as chips with suggestions, Cc and Bcc, files that show how far they are, and Send later. Send counts down for a few seconds and can be stopped, asks about a missing attachment or subject, and never loses the draft when something fails.",
   section: "Blocks",
-  category: "Safeguards",
+  category: "Workspace",
   usedFor: ["Writing to a customer, tenant or parent from the page about them", "A small mail client or shared inbox", "Reporting something, with photos"],
   examples: [
     { title: "Email Composer", controls: [], registry: ["email-composer"] },

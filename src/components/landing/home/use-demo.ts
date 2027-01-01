@@ -2,8 +2,8 @@
 
 import { useEffect, useEffectEvent, useRef, useState, type RefObject, type SyntheticEvent } from "react";
 import { useSiteTheme } from "@/components/site/client-hooks";
-import { thumbUrl } from "@/lib/thumbs";
 import type { HomeSite } from "../data";
+import { PHONE, stillOf } from "./still";
 
 /** A picture slower than this does not hold a press on a tab back, ms. */
 const PATIENCE_MS = 400;
@@ -29,6 +29,8 @@ export function useDemo(sites: HomeSite[], frame: RefObject<HTMLIFrameElement | 
   const [framed, setFramed] = useState<string | null>(null);
   const [live, setLive] = useState<string | null>(null);
   const [woken, setWoken] = useState(false);
+  /** The site that has been used: its page fills the window from then on, and no longer has the size of its picture. */
+  const [used, setUsed] = useState<string | null>(null);
   const settle = useRef(0);
   useEffect(() => () => window.clearTimeout(settle.current), []);
   const key = `${at}-${theme}`;
@@ -58,10 +60,9 @@ export function useDemo(sites: HomeSite[], frame: RefObject<HTMLIFrameElement | 
   const pick = async (i: number) => {
     setAsked(i);
     const press = ++presses.current;
-    const { slug, n } = sites[i];
+    const still = stillOf(sites[i], theme);
     const img = new Image();
-    img.sizes = "100vw";
-    img.srcset = `${thumbUrl(`${slug}/${n}-${theme}-sm.webp`)} 720w, ${thumbUrl(`${slug}/${n}-${theme}.jpg`)} 1080w`;
+    img.src = matchMedia(PHONE).matches ? still.phone : still.wide;
     await Promise.race([img.decode().catch(() => {}), new Promise((done) => setTimeout(done, PATIENCE_MS))]);
     if (press !== presses.current) return;
     setAsked(null);
@@ -71,23 +72,23 @@ export function useDemo(sites: HomeSite[], frame: RefObject<HTMLIFrameElement | 
 
   // Asked for, the page gets the focus; Escape, which a page in a frame hands up, gives it back to the button. The press
   // that asked for it, where it was on the page itself, goes on to what lies under it: the first click counts.
-  const point = useRef<[x: number, y: number] | null>(null);
+  const pressed = useRef<[x: number, y: number] | null>(null);
   useEffect(() => {
     const el = frame.current;
-    const at = point.current;
-    point.current = null;
+    const at = pressed.current;
+    pressed.current = null;
     if (!woken || !el) return;
     el.focus({ preventScroll: true });
     if (!at) return;
     const id = window.setTimeout(() => {
-      const box = el.getBoundingClientRect();
-      const scale = box.width / el.offsetWidth;
-      const hit = el.contentDocument?.elementFromPoint((at[0] - box.left) / scale, (at[1] - box.top) / scale)?.closest<HTMLElement>("a, button, input, select, textarea, label, summary, [role], [tabindex]");
+      // Looked up while the page still has the size it was pressed at.
+      const hit = el.contentDocument?.elementFromPoint(...at)?.closest<HTMLElement>("a, button, input, select, textarea, label, summary, [role], [tabindex]");
+      setUsed(key);
       hit?.focus({ preventScroll: true });
       hit?.click();
     });
     return () => window.clearTimeout(id);
-  }, [woken, frame]);
+  }, [woken, frame, key]);
   const sleep = () => {
     setWoken(false);
     waker.current?.focus({ preventScroll: true });
@@ -148,13 +149,21 @@ export function useDemo(sites: HomeSite[], frame: RefObject<HTMLIFrameElement | 
     onLoad: (e: SyntheticEvent<HTMLIFrameElement>) => {
       window.clearTimeout(settle.current);
       // Offline this is the browser's own error page, which cannot be read: the picture stays.
-      if (!e.currentTarget.contentDocument) return;
+      const page = e.currentTarget.contentDocument;
+      if (!page) return;
+      // A scroll bar that takes room would make the page narrower than its picture.
+      page.documentElement.style.scrollbarWidth = "none";
       settle.current = window.setTimeout(() => setLive(key), DRAW_MS);
     },
     woken,
+    used: used === key,
     /** `at`: where on the demo it was pressed, in the window. */
     wake: (at?: [x: number, y: number]) => {
-      point.current = live === key && at ? at : null;
+      const el = frame.current;
+      const box = el?.getBoundingClientRect();
+      const scale = el && box ? box.width / el.offsetWidth : 1;
+      pressed.current = live === key && at && box ? [(at[0] - box.left) / scale, (at[1] - box.top) / scale] : null;
+      if (!pressed.current) setUsed(key);
       setStarted(true);
       setFramed(key);
       setWoken(true);

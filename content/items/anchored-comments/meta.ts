@@ -5,7 +5,7 @@ const meta: ItemMeta = {
   title: "Anchored Comments",
   description: "Comments pinned to text in a document. The text is highlighted, its card sits in the margin level with it, cards never overlap, and a connector joins the selected one to its text. J and K step through them.",
   section: "Blocks",
-  category: "Agents",
+  category: "Workspace",
   usedFor: [
     "Doc review",
     "Spec feedback",

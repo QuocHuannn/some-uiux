@@ -1,8 +1,6 @@
 "use client";
 
 import { LayoutDashboard, UserRound } from "lucide-react";
-import { Button } from "@/components/ui/some-uiux/button";
-import { Tooltip } from "@/components/ui/some-uiux/tooltip";
 import { UserMenu, type UserMenuItem } from "@/components/ui/some-uiux/user-menu";
 import { signOut } from "@/lib/auth/client";
 import { AUTH_IN_BUILD } from "@/lib/auth/config";
@@ -30,7 +28,7 @@ export function AuthUserMenu({ className }: { className?: string }) {
   ];
 
   return (
-    <div className={cn("site-kit grid size-8 flex-none place-items-center pointer-coarse:size-11", className)}>
+    <div className={cn("grid flex-none place-items-center", signedIn && cn("site-kit size-8 pointer-coarse:size-11", className))}>
       {signedIn ? (
         <UserMenu
           compact
@@ -42,9 +40,10 @@ export function AuthUserMenu({ className }: { className?: string }) {
           }}
         />
       ) : offerSignIn ? (
-        <Tooltip content="Sign in">
-          <Button variant="ghost" aria-label="Sign in" data-tip="Sign in" icon={<UserRound aria-hidden="true" />} onClick={() => ui.openSignIn()} className="pointer-coarse:size-11" />
-        </Tooltip>
+        <button type="button" className="site-ib site-keep" aria-label="Sign in" data-tip="Free" onClick={() => ui.openSignIn()}>
+          <UserRound aria-hidden="true" className="site-ic" />
+          <span aria-hidden="true">Sign in</span>
+        </button>
       ) : null}
     </div>
   );

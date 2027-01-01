@@ -5,7 +5,7 @@ const meta: ItemMeta = {
   title: "Grouped List",
   description: "A grouped, collapsible issue list: sticky headers with counts, a ghost add row per group, a selected row, arrow-key focus across groups, and its own windowing so five thousand rows scroll smoothly.",
   section: "Blocks",
-  category: "Operations",
+  category: "Workspace",
   usedFor: [
     "An issue or task list grouped by status",
     "Projects with thousands of rows",

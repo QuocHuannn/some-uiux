@@ -52,7 +52,8 @@ export function LibraryFind({ label }: { label: string }) {
             type("");
           } else if (e.key === "ArrowDown" || (e.key === "Enter" && !e.nativeEvent.isComposing)) {
             e.preventDefault();
-            first()?.focus();
+            // Nothing here: the way to what the whole library has.
+            (first() ?? document.querySelector<HTMLElement>("#things .lib-nothing a"))?.focus();
           }
         }}
       />
