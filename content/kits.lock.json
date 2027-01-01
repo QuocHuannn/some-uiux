@@ -99,7 +99,7 @@
       "footer-status": "b7e924e01dba93630e83b908cd24fb8263f8cd0b439765c2047dc98fde2239f9",
       "hero": "d97aed650cafced411a90af12d1c10e898a1eee169c112da82191397ebc8309b",
       "pricing-plans": "76e894d6bf56879346e676712202df95b6e30bc7544baac86ebc50ddafebd3a8",
-      "sdk-quickstart": "67105d484c9dfee6ff439879438d64763ef8fbc5e847115f4c929f2c8bb84bff",
+      "sdk-quickstart": "d2f275663f6a0615b571ef9bec31c1b8cfc1706fd4467d933d9b7f23b4cc3a34",
       "site-header": "e91720557f5c50abf6a610a76f539d263f3d03bb6e3a6047713f65286f8061ca",
       "split-flap-text": "aba1035f16568301835576c3575e3f798a355b1d0fec2acefbff75805e800d0f",
       "typewriter-terminal": "a4d3aa0e22ff9bf3d885b7c18f4e425d32306556c197eff7434d587838d8545b"
@@ -110,7 +110,7 @@
       "playwright": "1.66.0",
       "chromium": "160.0.8195.19"
     },
-    "fontBytes": 88740
+    "fontBytes": 130140
   },
   "night-glow": {
     "rubric": "v1",
@@ -127,7 +127,7 @@
     "items": {
       "aura-orb": "311445eb3573cef6da2441d684dc8b1819f48925d8432cc59fd075b48e3f0645",
       "aurora-text": "db96acdeb08534fb1053f663043bdea9ba7c9057bb53ab35bafca680b16e9a20",
-      "chat-composer": "55a20a5b6d7ae238668dee3eef3d6e2c943d63b168a28b42b0dfd814ea89c55c",
+      "chat-composer": "caa4b2ae4dd28fe03eef48db665aaed21f9eff77d0098ca8a548505e9ef244e4",
       "cta-section": "e06b83b6b2e644e50471f67d75ec69a799799fc48ac58359e8b46aa7e75dd0b8",
       "feature-split": "c3f403313796ce782bf83ff7c97812bbb3b347d48a9a38a736a4235ca93dbd7e",
       "footer-minimal": "111cda1a31b8d06f3062a71dfda6fe1888360dfada4b69a6ea3d87ee18cb1408",
@@ -143,7 +143,7 @@
       "playwright": "1.66.0",
       "chromium": "160.0.8195.19"
     },
-    "fontBytes": 70580
+    "fontBytes": 111980
   },
   "plain-docs": {
     "rubric": "v1",
