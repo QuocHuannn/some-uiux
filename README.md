@@ -1,10 +1,10 @@
-<a href="https://someuiux.ventrarocket.vn"><img src=".github/assets/readme/hero.svg" width="1200" height="440" alt="some-uiux, your agent's open-source UI kit: an agent plan ticks off its steps, a tool call card reports its results and a chat composer types a prompt, on a warm yellow ground." /></a>
+<a href="https://someuiux.ventrarocket.vn"><img src=".github/assets/readme/hero.svg" width="1200" height="440" alt="some-uiux, a free React UI kit for you and your agent: an agent plan ticks off its steps, a tool call card reports its results and a chat composer types a prompt, on a warm yellow ground." /></a>
 
 <h1 align="center">some-uiux</h1>
 
 <p align="center">
-  <b>Your agent's UI kit.</b><br />
-  Open-source React templates, blocks and components for restaurants, shops, portfolios, dashboards, docs sites and AI apps, copied into your repo with the shadcn CLI by you or your coding agent.
+  <b>A free React UI kit for you and your agent.</b><br />
+  Open-source templates, blocks and components for restaurants, shops, portfolios, dashboards, docs sites and AI apps, copied into your repo with the shadcn CLI by you or your coding agent.
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@
 
 Pick a kind of site on the homepage and you get a real template, the prompt that builds it and the command that installs it:
 
-<a href="https://someuiux.ventrarocket.vn"><img src=".github/assets/homepage.webp" width="1200" alt="The some-uiux homepage in the yellow of the site it shows: the headline Your agent's UI kit for clinics, a prompt with a Copy prompt button, a row of fourteen kinds of site, and the clinic template running below" /></a>
+<a href="https://someuiux.ventrarocket.vn"><img src=".github/assets/homepage.webp" width="1200" alt="The some-uiux homepage: the headline A free React UI kit for you and your agent, buttons to copy a prompt and to browse the library, and ten kinds of site as tabs over a browser frame with the restaurant template running in it" /></a>
 
 Some of the templates, each a working site with its own idea:
 
@@ -84,7 +84,7 @@ And the AI side, live on every page:
 | [Templates](https://someuiux.ventrarocket.vn/templates) | 89 | Everyday websites, landing pages, dashboards and whole apps: admin, AI, mail, commerce, CRM, CMS, docs, learning, projects, agent ops. |
 | [Flows](https://someuiux.ventrarocket.vn/flows) | 15 | Whole user journeys with every state and a phone layout. |
 
-That is 1,102 components, blocks and templates (seven, such as Billing Toggle and a few charts, are listed under both Components and Blocks) plus the 15 flows and eight style kits, served as 1,213 registry entries (shared libraries, styles, fonts and agent skills included). Counts as of v1.14.0; the [library](https://someuiux.ventrarocket.vn/docs/gallery) always has the current ones.
+That is 1,102 components, blocks and templates (seven, such as Billing Toggle and a few charts, are listed under both Components and Blocks) plus the 15 flows and eight style kits, served as 1,213 registry entries (shared libraries, styles, fonts and agent skills included). Counts as of v1.15.0; the [library](https://someuiux.ventrarocket.vn/docs/gallery) always has the current ones.
 
 <details>
 <summary><b>Features in detail</b></summary>

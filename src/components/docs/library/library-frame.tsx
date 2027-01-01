@@ -9,11 +9,10 @@ import { explainFailure, retryable, useLazyPart } from "@/components/site/lazy-p
 import { CategoryRow } from "@/components/site/library-menu";
 import { usePicks } from "@/components/site/picks";
 import { Sheet } from "@/components/site/sheet";
-import { useSite } from "@/components/site/site-shell";
 import { nameVars } from "@/components/site/thing";
 import { toast } from "@/components/site/toast";
-import { cn } from "@/lib/utils";
 import { LibraryIcon } from "./library-icons";
+import { Menu, Options, Swatch } from "./library-menu";
 import { placeAt, results, type Results } from "./library-results";
 import { EMPTY, isNarrowed, libraryState, loadLibrary, queryOf, readQuery, setLibrary, setNames, showNames, useLibraryState, useLoaded, useNames, type Loaded, type LibraryState } from "./library-state";
 import { HUES, MOVES, type LibraryNav, type Part, type Place } from "./library-types";
@@ -34,7 +33,7 @@ interface Library extends Loaded {
 const Context = createContext<Library | null>(null);
 export const useLibrary = () => useContext(Context)!;
 
-const loadLooks = retryable(() => import("./library-looks").then((m) => m.LooksRow));
+const loadLooks = retryable(() => import("./library-looks").then((m) => m.LookOptions));
 const number = (n: number) => n.toLocaleString("en");
 
 /** The address bar's query, handed over on every change: a link with filters, Back, Forward. Its own Suspense boundary keeps the page in the server's HTML. */
@@ -50,12 +49,16 @@ function AddressQuery({ onChange }: { onChange: (search: string) => void }) {
 /**
  * Every page of the library, around its wall: the rail of categories, the name of the place with its count, the filters. It
  * stays while you go from one category to the next. What is narrowed is in the address (`q`, `section`, `cat`, `new`,
- * `motion`, `hue`, `saved`, `open`, `look`, `compare`, `view`); wall or names is remembered in the browser too.
+ * `motion`, `hue`, `saved`, `open`, `look`, `compare`, `view`); grid or list is remembered in the browser too.
  */
 export function LibraryFrame({ nav, children }: { nav: LibraryNav; children: ReactNode }) {
   const pathname = usePathname();
   const now = useLibraryState();
-  const state = useDeferredValue(now);
+  // Typing may wait for the list; what an address asks for may not: Back must find the wall it left before the browser
+  // returns to its place on it.
+  const late = useDeferredValue(now);
+  const [asked, setAsked] = useState<LibraryState>();
+  const state = now === asked ? now : late;
   const { data, entries, failed } = useLoaded();
   const names = useNames();
   const picks = usePicks();
@@ -70,6 +73,7 @@ export function LibraryFrame({ nav, children }: { nav: LibraryNav; children: Rea
     if (written.current === from) return;
     written.current = from;
     setLibrary(readQuery(search, window.location.hash));
+    setAsked(libraryState());
     if (new URLSearchParams(search).get("view") === "names") showNames();
     setReady(true);
   };
@@ -154,35 +158,48 @@ export function LibraryFrame({ nav, children }: { nav: LibraryNav; children: Rea
         <Rail nav={nav} place={place} part={part} counts={narrowed ? found?.counts : undefined} keep={keep} />
         <div className="lib-main">
           <header className="lib-head">
-            <div className="site-fit">
-              <h1 className="site-name" style={nameVars(everywhere && narrowed && found ? nav.found : place.fit)}>
-                {label} <span>{number(count)}</span>
-              </h1>
-            </div>
-            <div className="lib-say">
-              <p className="site-lead">
-                {everywhere && narrowed && found ? (state.q.trim() ? `What the library has for “${state.q.trim()}”, best first.` : "From every part of the library.") : place.line}
-                {part?.id === "templates" && (
+            {/* Beside the rail it is the rail that says where one is. */}
+            {!everywhere && (
+              <nav aria-label="Where this is" className="lib-crumb">
+                <NextLink href="/docs/gallery">Library</NextLink>
+                {part && part.id !== place.id && (
                   <>
-                    {" "}
-                    <NextLink href="/templates" className="lib-inline">
-                      See them by kind of site
-                    </NextLink>
+                    <span aria-hidden="true">/</span>
+                    <NextLink href={part.href}>{part.label}</NextLink>
                   </>
                 )}
-              </p>
-              <Views names={names} look={now.look} />
+              </nav>
+            )}
+            <div className="site-fit">
+              <h1 className="site-name" style={nameVars(everywhere && narrowed && found ? nav.found : narrowed && found ? place.some : place.fit)}>
+                {label} <span>{narrowed && found && !everywhere ? `${number(count)} of ${number(place.count)}` : number(count)}</span>
+              </h1>
             </div>
+            <p className="site-lead">
+              {everywhere && narrowed && found ? (state.q.trim() ? `What the library has for “${state.q.trim()}”, best first.` : "From every part of the library.") : place.line}
+              {narrowed && found && (
+                <>
+                  {" "}
+                  <CopyLink names={names} />
+                </>
+              )}
+              {part?.id === "templates" && (
+                <>
+                  {" "}
+                  <NextLink href="/templates" className="lib-inline">
+                    See them by kind of site
+                  </NextLink>
+                </>
+              )}
+            </p>
           </header>
-          {/* Two or three things need no filters, until you come with one set. */}
-          {(place.count > 6 || isNarrowed(now)) && <Bar place={place} state={now} found={found} picks={picks.length} names={names} narrowed={isNarrowed(now)} />}
+          <Bar nav={nav} keep={keep} place={place} part={part} state={now} found={found} picks={picks.length} names={names} count={count} />
           {children}
           <p role="status" className="sr-only">
             {narrowed && found ? `${number(count)} of ${number(place.count)} ${everywhere ? "things" : `in ${place.label}`}` : ""}
           </p>
         </div>
       </div>
-      <Dock place={place} state={now} found={found} picks={picks.length} names={names} count={count} />
     </Context>
   );
 }
@@ -190,7 +207,7 @@ export function LibraryFrame({ nav, children }: { nav: LibraryNav; children: Rea
 /* ── The rail ── */
 
 /** Every category with its count, in a column that keeps its place and scrolls by itself. Under a filter the counts say what it finds there. */
-function Rail({ nav, place, part, counts, keep }: { nav: LibraryNav; place: Place; part?: Part; counts?: Map<string, number>; keep: string }) {
+function Rail({ nav, place, part, counts, keep, className = "lib-rail" }: { nav: LibraryNav; place: Place; part?: Part; counts?: Map<string, number>; keep: string; className?: string }) {
   const rail = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const box = rail.current;
@@ -205,7 +222,7 @@ function Rail({ nav, place, part, counts, keep }: { nav: LibraryNav; place: Plac
     </div>
   );
   return (
-    <nav ref={rail} aria-label="Categories" className="lib-rail">
+    <nav ref={rail} aria-label="Categories" className={className}>
       <h2>{row(nav.all)}</h2>
       {nav.parts.map((p) => {
         const site = p.id === "templates";
@@ -227,70 +244,35 @@ function Rail({ nav, place, part, counts, keep }: { nav: LibraryNav; place: Plac
   );
 }
 
-/* ── Wall or names, and a theme for the previews ── */
+/* ── The one bar: what to show, and how ── */
 
-function Views({ names, look }: { names: boolean; look: string }) {
-  const [open, setOpen] = useState(false);
-  const shown = !names && (open || look !== "");
-  return (
-    <>
-      <div className="lib-views">
-        {/* Names have no previews to paint. First in the row, so that the switch stays under the pointer. */}
-        {!names && (
-          <button
-            type="button"
-            className="lib-chip"
-            aria-expanded={shown}
-            aria-controls="lib-looks"
-            onClick={() => {
-              setOpen(!shown);
-              if (shown) setLibrary({ look: "" });
-            }}
-            onPointerEnter={() => void loadLooks().catch(() => {})}
-          >
-            <LibraryIcon name="theme" />
-            Try a theme
-          </button>
-        )}
-        <ViewSwitch names={names} />
-      </div>
-      {shown && <Looks id="lib-looks" look={look} />}
-    </>
-  );
+/** A filter somebody set starts at the top of what it finds. */
+function narrow(patch: Partial<LibraryState>) {
+  setLibrary(patch);
+  if (window.scrollY > 0) window.scrollTo(0, 0);
+}
+function clear() {
+  const { q, isNew, moves, hue, saved } = libraryState();
+  narrow({ q: "", isNew: false, moves: [], hue: "", saved: false });
+  toast("Filters cleared", { label: "Undo", act: () => narrow({ q, isNew, moves, hue, saved }) });
 }
 
-function ViewSwitch({ names }: { names: boolean }) {
-  return (
-    <div role="group" aria-label="Show as" className="lib-switch">
-      <button type="button" aria-pressed={!names} onClick={() => setNames(false)}>
-        <LibraryIcon name="wall" />
-        Wall
-      </button>
-      <button type="button" aria-pressed={names} onPointerEnter={() => loadLibrary()} onClick={() => setNames(true)}>
-        <LibraryIcon name="names" />
-        Names
-      </button>
-    </div>
-  );
-}
-
-function Looks({ id, look }: { id?: string; look: string }) {
-  const { View, failed, retry } = useLazyPart(loadLooks, true);
-  const why = failed && explainFailure(failed, "The themes", retry);
-  return (
-    <div id={id} className="lib-looks">
-      {View ? (
-        <View look={look} onChange={(next) => setLibrary({ look: next })} />
-      ) : why ? (
-        <button type="button" className="lib-chip" onClick={why.act}>
-          {failed === "updated" ? "The site was updated. Reload" : "The themes could not load. Try again"}
-        </button>
-      ) : null}
-    </div>
-  );
-}
-
-/* ── Filters ── */
+/** The address of what the filters show. */
+const CopyLink = ({ names }: { names: boolean }) => (
+  <button
+    type="button"
+    className="lib-inline"
+    onClick={() => {
+      const url = window.location.origin + window.location.pathname + queryOf(libraryState(), true, names);
+      void navigator.clipboard?.writeText(url).then(
+        () => toast("Link copied"),
+        () => toast("The browser did not let the link be copied. It is in the address bar."),
+      );
+    }}
+  >
+    Copy a link to this
+  </button>
+);
 
 interface FilterProps {
   place: Place;
@@ -298,134 +280,161 @@ interface FilterProps {
   found?: Results;
   picks: number;
 }
-/** A filter somebody set starts at the top of what it finds. */
-function narrow(patch: Partial<LibraryState>) {
-  setLibrary(patch);
-  if (window.scrollY > 0) window.scrollTo(0, 0);
-}
-const clear = () => narrow({ q: "", isNew: false, moves: [], hue: "", saved: false });
 
-function Filters({ place, state, found, picks }: FilterProps) {
+/** What to show, each with how many there are under the other filters. */
+function Shows({ place, state, found, picks }: FilterProps) {
   const has = found?.has ?? place.has;
-  const theme = useSiteTheme();
-  const hues = found ? [...found.hues] : place.hues[theme];
+  // One that would show nothing stays where it is, pale: nothing moves under the pointer.
   const chip = (on: boolean, label: string, n: number | undefined, set: () => void) => (
-    <button key={label} type="button" className="lib-chip" aria-pressed={on} onClick={set}>
+    <button key={label} type="button" className="lib-chip" aria-pressed={on} disabled={!on && n === 0} onClick={set}>
       {label}
       {n !== undefined && <span>{n}</span>}
     </button>
   );
+  const chips = [
+    (place.has[0] > 0 || state.isNew) && chip(state.isNew, "New", has[0], () => narrow({ isNew: !state.isNew })),
+    ...MOVES.map((m, i) => {
+      const on = state.moves.includes(m.id);
+      // "Drawn on canvas" says how a thing is made: only an older link still asks for it.
+      if (!on && (!place.has[i + 1] || m.id === "canvas")) return false;
+      return chip(on, m.label, has[i + 1], () => narrow({ moves: on ? state.moves.filter((x) => x !== m.id) : [...state.moves, m.id] }));
+    }),
+    (picks > 0 || state.saved) && chip(state.saved, "Saved", found?.picked ?? (place.id ? undefined : picks), () => narrow({ saved: !state.saved })),
+  ].filter(Boolean);
+  if (!chips.length) return null;
   return (
-    <>
-      <div role="group" aria-label="Show only" className="lib-chips">
-        {(has[0] > 0 || state.isNew) && chip(state.isNew, "New", has[0], () => narrow({ isNew: !state.isNew }))}
-        {MOVES.map((m, i) => {
-          const on = state.moves.includes(m.id);
-          // "Drawn on canvas" says how a thing is made: only an older link still asks for it.
-          if (!on && (!has[i + 1] || m.id === "canvas")) return null;
-          return chip(on, m.label, has[i + 1], () => narrow({ moves: on ? state.moves.filter((x) => x !== m.id) : [...state.moves, m.id] }));
-        })}
-        {(picks > 0 || state.saved) && chip(state.saved, "My picks", found?.picked ?? (place.id ? undefined : picks), () => narrow({ saved: !state.saved }))}
-      </div>
-      <div role="group" aria-label="By colour" className="lib-hues">
-        {HUES.map((h) => {
-          const on = state.hue === h.id;
-          const name = h.id[0].toUpperCase() + h.id.slice(1);
-          const none = !on && !hues.includes(h.id);
-          return (
-            <button
-              key={h.id}
-              type="button"
-              aria-pressed={on}
-              aria-label={name}
-              title={none ? `${name}: nothing here` : name}
-              disabled={none}
-              style={{ "--h": h.hue, ...(h.hue < 0 ? { "--c": 0 } : {}) } as React.CSSProperties}
-              onClick={() => narrow({ hue: on ? "" : h.id })}
-            />
-          );
-        })}
-      </div>
-    </>
-  );
-}
-
-/** From a tablet on: the filters in one row, which stays under the header. */
-function Bar({ narrowed, names, ...filters }: FilterProps & { narrowed: boolean; names: boolean }) {
-  const { openMenu } = useSite();
-  const want = () => loadLibrary();
-  return (
-    <div className="lib-bar" role="group" aria-label="Filters" onPointerEnter={want} onFocus={want}>
-      <button type="button" className="lib-chip lib-tree" aria-haspopup="dialog" onClick={() => openMenu({ tree: true })}>
-        <LibraryIcon name="list" />
-        Categories
-      </button>
-      <Filters {...filters} />
-      {narrowed && (
-        <span className="lib-end">
-          <button
-            type="button"
-            className="lib-chip"
-            aria-label="Copy a link to this"
-            title="Copy a link to this"
-            onClick={() => {
-              const url = window.location.origin + window.location.pathname + queryOf(libraryState(), true, names);
-              void navigator.clipboard?.writeText(url).then(
-                () => toast("Link copied"),
-                () => toast("The browser did not let the link be copied. It is in the address bar."),
-              );
-            }}
-          >
-            <LibraryIcon name="link" />
-          </button>
-          <button type="button" className="lib-chip" onClick={clear}>
-            <Icon name="close" />
-            Clear
-          </button>
-        </span>
-      )}
+    <div role="group" aria-label="Show only" className="lib-chips">
+      {chips}
     </div>
   );
 }
 
-/** On a phone: categories and filters at the thumb, over the pictures. */
-function Dock({ names, count, ...filters }: FilterProps & { names: boolean; count: number }) {
-  const { openMenu } = useSite();
-  const [open, setOpen] = useState(false);
-  const { state, place } = filters;
-  const on = (state.q.trim() ? 1 : 0) + (state.isNew ? 1 : 0) + state.moves.length + (state.hue ? 1 : 0) + (state.saved ? 1 : 0) + (state.look ? 1 : 0);
+const capital = (word: string) => word[0].toUpperCase() + word.slice(1);
+
+function Colours({ place, state, found, className }: FilterProps & { className?: string }) {
+  const theme = useSiteTheme();
+  const counts = found?.hues ?? place.hues[theme];
   return (
-    <>
-      <div className="site-dock lib-dock site-g site-plain">
-        <button type="button" className="site-btn" aria-haspopup="dialog" onClick={() => openMenu({ tree: true })}>
-          <LibraryIcon name="list" />
-          Categories
+    <Options
+      label="Colour"
+      className={className}
+      value={state.hue}
+      onChange={(hue) => narrow({ hue })}
+      options={[{ id: "", name: "Any colour" }, ...HUES.map((h, i) => ({ id: h.id, name: capital(h.id), sample: <Swatch hue={h.hue} />, count: counts[i], none: !counts[i] }))]}
+    />
+  );
+}
+
+function ViewSwitch({ names }: { names: boolean }) {
+  return (
+    <div role="group" aria-label="Show as" className="lib-switch">
+      <button type="button" aria-pressed={!names} onClick={() => setNames(false)}>
+        <LibraryIcon name="grid" />
+        Grid
+      </button>
+      <button type="button" aria-pressed={names} onPointerEnter={() => loadLibrary()} onClick={() => { setNames(true); toast("Shown as a list, on your next visit too"); }}>
+        <LibraryIcon name="list" />
+        List
+      </button>
+    </div>
+  );
+}
+
+function Looks({ look, className }: { look: string; className?: string }) {
+  const { View, failed, retry } = useLazyPart(loadLooks, true);
+  const why = failed && explainFailure(failed, "The themes", retry);
+  if (View) return <View look={look} className={className} onChange={(next) => setLibrary({ look: next })} />;
+  return why ? (
+    <button type="button" className="lib-chip" onClick={why.act}>
+      {failed === "updated" ? "The site was updated. Reload" : "The themes could not load. Try again"}
+    </button>
+  ) : null;
+}
+
+/**
+ * The filters and the way to look at the things, in one bar under the header. Beside the rail everything is in it; narrower
+ * it has the categories, and on a phone the filters open in a sheet.
+ */
+function Bar({ nav, keep, part, names, count, ...filters }: FilterProps & { nav: LibraryNav; keep: string; part?: Part; names: boolean; count: number }) {
+  const [sheet, setSheet] = useState(false);
+  const [tree, setTree] = useState(false);
+  const { state, place } = filters;
+  const want = () => loadLibrary();
+  const narrowed = isNarrowed(state);
+  const hue = HUES.find((h) => h.id === state.hue);
+  const on = (state.q.trim() ? 1 : 0) + (state.isNew ? 1 : 0) + state.moves.length + (state.hue ? 1 : 0) + (state.saved ? 1 : 0) + (state.look ? 1 : 0);
+  // Two or three things need no filters, until somebody comes with one set.
+  const few = place.count <= 6 && !narrowed;
+  return (
+    <div className="lib-bar" role="group" aria-label="Filters and view" onPointerEnter={want} onFocus={want}>
+      <button type="button" className="lib-chip lib-tree" aria-haspopup="dialog" onClick={() => setTree(true)}>
+        <LibraryIcon name="tree" />
+        Categories
+      </button>
+      <button
+        type="button"
+        className="lib-chip lib-more-filters"
+        data-on={on ? "" : undefined}
+        aria-haspopup="dialog"
+        onClick={() => {
+          loadLibrary(true);
+          setSheet(true);
+        }}
+      >
+        <LibraryIcon name="filter" />
+        Filters{on > 0 && <b>{on}</b>}
+      </button>
+      {!few && (
+        <div className="lib-wide">
+          <Shows {...filters} />
+          <Menu label="Colour" chosen={hue && capital(hue.id)} sample={hue && <Swatch hue={hue.hue} />}>
+            <Colours {...filters} />
+          </Menu>
+        </div>
+      )}
+      {!few && (
+        // Its room is kept: setting a filter moves nothing.
+        <button type="button" className="lib-chip lib-clear" style={narrowed ? undefined : { visibility: "hidden" }} onClick={clear}>
+          <Icon name="close" />
+          Clear
         </button>
-        <button
-          type="button"
-          className="site-btn"
-          data-fill={on ? "" : undefined}
-          aria-haspopup="dialog"
-          onClick={() => {
-            loadLibrary(true);
-            setOpen(true);
-          }}
-        >
-          <LibraryIcon name="filter" />
-          Filters{on > 0 && ` ${on}`}
-        </button>
+      )}
+      <div className="lib-view">
+        {/* A list has no previews to paint. */}
+        {names ? (
+          <button type="button" className="lib-chip" disabled>
+            Theme
+            <Icon name="down" />
+          </button>
+        ) : (
+          <Menu label="Theme" chosen={state.look ? (state.look === "compare" ? "Light and dark" : capital(state.look.replace(/-/g, " "))) : undefined} onOpen={() => void loadLooks().catch(() => {})}>
+            <Looks look={state.look} />
+          </Menu>
+        )}
+        <ViewSwitch names={names} />
       </div>
-      {open && (
-        <Sheet label="Filters" className="lib-sheet" onClose={() => setOpen(false)}>
+      {tree && (
+        <Sheet label="Categories" className="lib-sheet" onClose={() => setTree(false)}>
+          <header>
+            <h2 className="site-h3">Categories</h2>
+            <button type="button" className="site-ib" aria-label="Close the categories" data-first="" onClick={() => setTree(false)}>
+              <Icon name="close" />
+            </button>
+          </header>
+          <Rail nav={nav} place={place} part={part} keep={keep} className="lib-branches" />
+        </Sheet>
+      )}
+      {sheet && (
+        <Sheet label="Filters" className="lib-sheet" onClose={() => setSheet(false)}>
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              setOpen(false);
+              setSheet(false);
             }}
           >
             <header>
-              <h2 className="site-h3">{place.id ? `In ${place.label}` : "In everything"}</h2>
-              <button type="button" className="site-ib" aria-label="Close the filters" data-first="" onClick={() => setOpen(false)}>
+              <h2 className="site-h3">{place.id ? `Filter ${place.label}` : "Filter everything"}</h2>
+              <button type="button" className="site-ib" aria-label="Close the filters" data-first="" onClick={() => setSheet(false)}>
                 <Icon name="close" />
               </button>
             </header>
@@ -433,20 +442,27 @@ function Dock({ names, count, ...filters }: FilterProps & { names: boolean; coun
               <Icon name="search" />
               <input type="search" aria-label="Filter by word" placeholder="Name it or say what it does" enterKeyHint="done" autoComplete="off" spellCheck={false} value={state.q} onChange={(e) => narrow({ q: e.target.value })} />
             </label>
-            <Filters {...filters} />
             <ViewSwitch names={names} />
-            {!names && <Looks look={state.look} />}
+            <Shows {...filters} />
+            <h3>Colour</h3>
+            <Colours {...filters} className="lib-picks" />
+            {!names && (
+              <>
+                <h3>Theme of the previews</h3>
+                <Looks look={state.look} className="lib-picks" />
+              </>
+            )}
             <footer>
               <button type="button" className="site-btn" disabled={!on} onClick={() => narrow({ ...EMPTY, part: state.part, cat: state.cat, open: state.open })}>
                 Clear
               </button>
-              <button type="submit" className={cn("site-btn flex-1")} data-fill="">
+              <button type="submit" className="site-btn flex-1" data-fill="">
                 Show {number(count)}
               </button>
             </footer>
           </form>
         </Sheet>
       )}
-    </>
+    </div>
   );
 }

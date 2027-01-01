@@ -1,10 +1,9 @@
 import { Tile } from "@/components/site/tile";
-import { everySection, libraryNav } from "./library/library-data";
+import { libraryNav, someOf } from "./library/library-data";
 import { NextLink } from "./next-link";
 
 /** The Introduction's map of the kit: each part of the library with its count, four of its things and its categories. */
 export function CatalogMap() {
-  const shown = new Map(everySection().map((s) => [s.id, s.things.slice(0, 4)]));
   return (
     <div className="my-8 grid gap-12">
       {libraryNav().parts.map((p) => (
@@ -17,8 +16,8 @@ export function CatalogMap() {
           </h3>
           <p className="pt-1 pb-3 text-(--site-soft)">{p.line}</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {shown.get(p.id)?.map((t) => (
-              <Tile key={t.slug} thing={t} style={{ gridArea: "auto" }} />
+            {someOf(p, 4).map((t) => (
+              <Tile key={t.slug} thing={t} />
             ))}
           </div>
           {p.id !== "templates" && (

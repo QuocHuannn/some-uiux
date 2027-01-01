@@ -26,11 +26,11 @@ export function KitCompare({ kits, mode, a, b, onPick }: { kits: KitView[]; mode
     { side: "b", kit: right, other: left },
   ] as const;
   return (
-    <section id="compare" aria-labelledby="compare-title" className="scroll-mt-(--site-head) pt-(--site-section)">
+    <section id="compare" aria-labelledby="compare-title" className="kit-next scroll-mt-(--site-head)">
       <h2 id="compare-title" className="site-h2">
-        Two looks, side by side
+        Compare two
       </h2>
-      <p className="site-lead pt-2 pb-5">Choose two and scroll: both pages move together.</p>
+      <p className="site-lead pb-2">Choose two and scroll: both pages move together.</p>
       <div className="kit-pair">
         {sides.map(({ side, kit, other }) => (
           <div key={side} className="kit-side site-g" style={groundVars(kit.ground)}>

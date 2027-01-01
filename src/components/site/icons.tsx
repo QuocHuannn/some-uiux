@@ -14,8 +14,7 @@ const PATHS = {
   pointer: <path d="m5 4 5.5 15 2.2-6.3L19 10.5Z" />,
   sun: <><circle cx="12" cy="12" r="4" /><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4" /></>,
   moon: <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />,
-  // A sheet with a list on it: your picks.
-  picks: <><rect x="5" y="3.5" width="14" height="17" rx="2.5" /><path d="M9 9h6M9 12.5h6M9 16h3" /></>,
+  save: <path d="M6.5 4h11A1.5 1.5 0 0 1 19 5.5V20l-7-4.6L5 20V5.5A1.5 1.5 0 0 1 6.5 4Z" />,
 } as const;
 export type IconName = keyof typeof PATHS;
 
@@ -25,10 +24,5 @@ export const Icon = ({ name }: { name: IconName }) => (
   </svg>
 );
 
-/** The plus that becomes a tick: site.css shows one of its two paths. */
-export const PickIcon = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" className="site-ic">
-    <path d="M12 5v14M5 12h14" />
-    <path d="m5 12.5 4.5 4.5L19 7.5" />
-  </svg>
-);
+/** The bookmark, full when it is saved (site.css). */
+export const SaveIcon = () => <Icon name="save" />;

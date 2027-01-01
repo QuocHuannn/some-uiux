@@ -2,7 +2,8 @@
 
 import { NextLink } from "@/components/docs/next-link";
 import type { NavPart, SiteNav } from "./site-nav";
-import { Tile } from "./tile";
+import { groundVars } from "./thing";
+import { ThingPic } from "./thing-pic";
 
 /** A category with its count, as the index, the phone's sheet and the library's rail show it. */
 export const CategoryRow = ({ label, href, count, here, rel }: { label: string; href: string; count?: number; here?: string; rel?: string }) => (
@@ -35,18 +36,31 @@ export function LibraryMenu({ nav, here }: { nav: SiteNav; here: string }) {
   return (
     <div className="site-library">
       <nav aria-label="All categories">
+        <p className="site-library-all">
+          <CategoryRow label="Everything in the library" href="/docs/gallery" count={nav.total} here={here} />
+        </p>
         <CategoryList parts={nav.parts} here={here} />
       </nav>
       {nav.release && nav.release.things.length > 0 && (
         <section aria-labelledby="site-fresh" className="site-library-new">
           <h2 id="site-fresh">
-            <CategoryRow label={`New in ${nav.release.version}`} href="/docs/whats-new" count={nav.release.count} />
+            <CategoryRow label={`New in ${nav.release.month}`} href="/docs/whats-new" count={nav.release.count} />
           </h2>
-          <div className="mt-1 grid grid-cols-2 gap-2">
+          <ul>
             {nav.release.things.map((t) => (
-              <Tile key={t.slug} thing={t} style={{ gridArea: "auto" }} />
+              <li key={t.slug}>
+                <NextLink href={`/docs/${t.slug}`}>
+                  <span className="site-pic site-g" style={groundVars(t.ground)}>
+                    <ThingPic thing={t} sizes="96px" />
+                  </span>
+                  <span>
+                    <b>{t.title}</b>
+                    <span>{t.line}</span>
+                  </span>
+                </NextLink>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       )}
     </div>

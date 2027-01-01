@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { NextLink } from "@/components/docs/next-link";
 import { useSiteTheme } from "@/components/site/client-hooks";
 import { Icon } from "@/components/site/icons";
 import { retryable, useLazyPart } from "@/components/site/lazy-part";
 import { Tile } from "@/components/site/tile";
 import { Wall } from "@/components/site/wall";
+import { WallClips } from "@/components/site/wall-clips";
 import { START_HREF } from "@/lib/kit-paths";
 import { useLibrary } from "./library-frame";
 import { tellKeys, walk } from "./library-keys";
@@ -35,7 +36,7 @@ export function LibraryWall({ sections, kits = false }: { sections: Section[]; /
     if (part && place.id === part.id && (byQuery || opened.length)) return sectionsOf(part, of, opened);
     if (!place.id && opened.length) {
       const all = nav.parts.flatMap((p) => p.categories).filter((c) => opened.includes(c.id));
-      return [...all.map((c) => ({ id: c.id, label: c.label, href: c.href, line: c.line, count: c.count, things: of(c.id) })), ...sections];
+      return [...all.map((c) => ({ id: c.id, label: c.label, href: c.href, line: c.line, count: c.count, things: of(c.id) })), ...sections.filter((s) => !opened.includes(s.id))];
     }
     return sections;
   }, [data, sections, state.open, part, place.id, byQuery, nav]);
@@ -50,9 +51,9 @@ export function LibraryWall({ sections, kits = false }: { sections: Section[]; /
     const all = place.id ? (place.id === part?.id ? part.categories.map((c) => c.id) : [place.id]).flatMap((id) => data.items[id]) : data.things.map((_, i) => i);
     const things = narrowed && found ? found.list : [...new Set(all)].map((i) => data.things[i]);
     what = things.length ? <LibraryNames things={things} ranked={state.q.trim() !== ""} /> : <Nothing />;
-  } else if (list) what = list.length ? <Hang key={key} id={key} things={list} ranked={state.q.trim() !== ""} /> : <Nothing />;
-  else if (shown.length === 1 && !shown[0].label) what = <Hang key={place.id} id={place.id} things={shown[0].things} whole />;
-  else what = shown.map((s) => <Stretch key={s.id} section={s} few={place.id !== ""} />);
+  } else if (list) what = list.length ? <Hang key={key} id={key} things={list} clips={!state.look} /> : <Nothing />;
+  else if (shown.length === 1 && !shown[0].label) what = <Hang key={place.id} id={place.id} things={shown[0].things} whole clips={!state.look} />;
+  else what = shown.map((s) => <Stretch key={s.id} section={s} />);
 
   const category = part && place.id !== part.id ? part.categories[part.categories.findIndex((c) => c.id === place.id) + 1] : undefined;
   return (
@@ -93,55 +94,29 @@ export function LibraryWall({ sections, kits = false }: { sections: Section[]; /
   );
 }
 
-/** One heading and its first things. On a phone a category of many shows two pictures, so the page stays short. */
-function Stretch({ section: { id, label, href, line, count, things }, few }: { section: Section; few: boolean }) {
-  const [first, more] = few || things.length < 12 ? [things, []] : [things.slice(0, 9), things.slice(9)];
+/** One heading and its first things, in full rows. */
+function Stretch({ section: { id, label, href, line, count, things, rows } }: { section: Section }) {
+  const { state } = useLibrary();
   return (
-    <section aria-labelledby={id} className="lib-stretch" data-few={few && things.length < count ? "" : undefined}>
+    <section aria-labelledby={id} className="lib-stretch">
       <header>
         <h2 id={id} className="site-h3">
           {href ? <NextLink href={href}>{label}</NextLink> : label} <span>{count}</span>
         </h2>
         {line && <p>{line}</p>}
-        {href && count > things.length && (
-          <NextLink href={href} className="site-link" aria-label={`All ${count} in ${label}`}>
-            All {count}
+        {href && (
+          <NextLink href={href} className="site-link" aria-label={id === "new" ? "All that is new" : `See all ${count} in ${label}`}>
+            See all {count}
           </NextLink>
         )}
       </header>
-      <Pictures things={first} />
-      {more.length > 0 && (
-        <div className="lib-later">
-          <Pictures things={more} />
-        </div>
-      )}
+      <Wall things={things} rows={rows} clips={!state.look} />
     </section>
   );
 }
 
-/** A wall, or, for the few things of a small category, large tiles side by side. `alone`: they are all there is on the page. */
-function Pictures({ things, ranked = false, alone = false }: { things: LibraryThing[]; ranked?: boolean; alone?: boolean }) {
-  const { state } = useLibrary();
-  if (things.length > (alone ? 4 : 3)) return <Wall things={things} wide={5} ranked={ranked} clips={!state.look} />;
-  return (
-    <div className="lib-small" data-n={things.length} style={{ "--n": things.length } as CSSProperties}>
-      {things.map((t) => (
-        <Tile key={t.slug} thing={t} big="2 4 w" style={{ gridArea: "auto" }} />
-      ))}
-    </div>
-  );
-}
-
-/** Things on one piece of wall: every piece ends in a full row, so the seams do not show. */
-const PIECE = 30;
-function pieces(things: LibraryThing[]): LibraryThing[][] {
-  const out: LibraryThing[][] = [];
-  for (let i = 0; i < things.length; i += PIECE) {
-    if (things.length - i < 9 && out.length) out[out.length - 1].push(...things.slice(i));
-    else out.push(things.slice(i, i + PIECE));
-  }
-  return out;
-}
+/** Things that are hung at once: full rows at one to four columns. */
+const PIECE = 24;
 
 /** How many pieces were hung, by place and filters: Back finds the wall as long as it was. */
 const hung = new Map<string, number>();
@@ -150,8 +125,9 @@ const hung = new Map<string, number>();
  * A long wall in pieces. `whole`: all of it is in the page (a category, for search engines and without script), and a phone
  * shows the first piece with a button for more; else the next piece is hung when the end comes near, on a phone when asked.
  */
-function Hang({ id, things, whole = false, ranked = false }: { id: string; things: LibraryThing[]; whole?: boolean; ranked?: boolean }) {
-  const all = useMemo(() => pieces(things), [things]);
+function Hang({ id, things, whole = false, clips }: { id: string; things: LibraryThing[]; whole?: boolean; clips: boolean }) {
+  const all = useMemo(() => Array.from({ length: Math.ceil(things.length / PIECE) }, (_, i) => things.slice(i * PIECE, (i + 1) * PIECE)), [things]);
+  const box = useRef<HTMLDivElement>(null);
   const [n, setN] = useState(1);
   const end = useRef<HTMLDivElement>(null);
   const from = useRef<number>(undefined);
@@ -175,17 +151,27 @@ function Hang({ id, things, whole = false, ranked = false }: { id: string; thing
   // The button is gone or has moved down: the focus goes to the first thing it brought.
   useEffect(() => {
     if (from.current === undefined) return;
-    end.current?.parentElement?.children[from.current]?.querySelector("a")?.focus({ preventScroll: true });
+    box.current?.firstElementChild?.children[from.current]?.querySelector("a")?.focus({ preventScroll: true });
     from.current = undefined;
   }, [n]);
-  const left = all.slice(n).reduce((sum, p) => sum + p.length, 0);
+  const left = things.length - n * PIECE;
+  const wall = (
+    <div ref={box} className="site-wall-box">
+      <div className="site-wall">
+        {all.slice(0, whole ? undefined : n).map((p, i) => (
+          // Not a box of its own: all pieces lie in one grid.
+          <div key={i} className={i >= n ? "lib-later" : "contents"}>
+            {p.map((t) => (
+              <Tile key={t.slug} thing={t} />
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
   return (
     <>
-      {all.slice(0, whole ? undefined : n).map((p, i) => (
-        <div key={i} className={i >= n ? "lib-later" : undefined}>
-          <Pictures things={p} ranked={ranked && i === 0} alone={all.length === 1} />
-        </div>
-      ))}
+      {clips ? <WallClips>{wall}</WallClips> : wall}
       {left > 0 && (
         <>
           <div ref={end} className="lib-end-mark" />
@@ -197,7 +183,7 @@ function Hang({ id, things, whole = false, ranked = false }: { id: string; thing
               more();
             }}
           >
-            Show {Math.min(left, all[n].length)} more of {things.length}
+            Show {Math.min(left, PIECE)} more of {things.length}
           </button>
         </>
       )}
@@ -229,10 +215,10 @@ function Nothing() {
   const empty = state.saved && !q && !state.isNew && !state.moves.length && !state.hue;
   return (
     <div className="lib-nothing">
-      <h2 className="site-h2">{empty ? "No picks here yet" : "Nothing here matches"}</h2>
+      <h2 className="site-h2">{empty ? "Nothing saved here yet" : "Nothing here matches"}</h2>
       <p className="site-lead">
         {empty
-          ? "The plus on a tile adds it to your picks. They stay in this browser, and your agent gets one prompt for all of them."
+          ? "Save under a picture keeps a thing in this browser, and your agent gets one prompt for everything you saved."
           : q
             ? `No name, use or description ${place.id ? `in ${place.label}` : "in the library"} has “${q}”${filters ? " under these filters" : ""}. Try what it does, like “drag” or “compare”.`
             : "No thing fits all of these filters at once. Take one off, or start again."}

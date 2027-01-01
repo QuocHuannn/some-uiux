@@ -1,3 +1,4 @@
+@import "./tile.css";
 /*
  * The site's frame: the stage (design contract: plans/…-site-redesign/design.md).
  *
@@ -144,7 +145,7 @@
   min-width: 0;
 }
 .site-name {
-  font-size: min(var(--site-name-max, clamp(4rem, 9.2vw, 10rem)), calc(100cqi / var(--site-name-w, 7)));
+  font-size: min(var(--site-name-max, clamp(2.5rem, 1.6rem + 3.6vw, 4rem)), calc(100cqi / var(--site-name-w, 7)));
   font-stretch: var(--site-name-s, 84%);
   font-weight: 640;
   letter-spacing: -0.032em;
@@ -215,6 +216,87 @@
 .site-btn[data-fill] .site-kbd {
   background: none;
   color: inherit;
+}
+/* Tools, beside the main things: an icon and a word without a frame, and a surface under the pointer. */
+.site-btn[data-quiet]:not([aria-pressed="true"]) {
+  background: none;
+  color: var(--site-soft);
+}
+.site-btn[data-quiet]:not([aria-pressed="true"]):is(:hover, :focus-visible) {
+  background: var(--site-wash);
+  color: var(--site-ink);
+}
+.site-btn[data-small] {
+  min-height: 36px;
+  padding: 0 12px;
+  gap: 6px;
+  font-weight: 560;
+}
+@media (pointer: coarse) {
+  .site-btn[data-small] {
+    min-height: 44px;
+  }
+}
+.site-save[aria-pressed="true"] .site-ic {
+  fill: currentColor;
+}
+.site-save.site-ib[aria-pressed="true"] {
+  background: none;
+  color: inherit;
+}
+.site-btn[data-small].site-save {
+  min-height: 32px;
+}
+@media (pointer: coarse) {
+  .site-btn[data-small].site-save {
+    min-height: 44px;
+  }
+}
+.site-btn[aria-pressed="true"]:not(.site-save) {
+  background: var(--site-ink);
+  color: var(--site-ground);
+}
+/* What a button does, in words, for a pointer or the keyboard resting on it. Its name is in aria-label or its text. */
+[data-tip] {
+  position: relative;
+}
+[data-tip]::after {
+  content: attr(data-tip) / "";
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  width: max-content;
+  max-width: 240px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: var(--site-ink);
+  color: var(--site-ground);
+  font-size: 0.875rem;
+  font-weight: 540;
+  line-height: 1.35;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.12s 0.35s,
+    visibility 0s 0.47s;
+}
+.site-head [data-tip]::after {
+  top: calc(100% + 4px);
+  bottom: auto;
+}
+@media (hover: hover) {
+  [data-tip]:hover::after {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0.35s;
+  }
+}
+[data-tip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
 }
 .site-btn:disabled {
   opacity: 0.55;
@@ -312,15 +394,12 @@
   color: var(--site-ink);
   background: var(--site-wash);
 }
-.site-nav a[aria-current] {
+.site-nav :is(a, button)[aria-current] {
   color: var(--site-ink);
   font-weight: 640;
 }
-.site-nav a:has(+ .site-caret) {
-  padding-right: 4px;
-}
 .site-caret {
-  padding: 0 7px 0 3px;
+  gap: 5px;
 }
 .site-caret .site-ic {
   width: 14px;
@@ -356,23 +435,30 @@
   padding: 5px 7px;
   border-radius: 6px;
   background: var(--site-wash);
-  font: 500 0.8125rem/1 var(--site-font-latin), system-ui, sans-serif;
+  font: 500 0.875rem/1 var(--site-font-latin), system-ui, sans-serif;
   color: var(--site-soft);
   white-space: nowrap;
 }
+.site-keep {
+  display: inline-flex;
+  justify-content: center;
+  gap: 5px;
+  width: auto;
+  min-width: 44px;
+  padding: 0 10px;
+  font-weight: 560;
+}
+.site-keep > span:not(.site-count) {
+  display: none;
+}
+@media (min-width: 1280px) {
+  .site-keep > span:not(.site-count) {
+    display: inline;
+  }
+}
 .site-count {
-  position: absolute;
-  top: 3px;
-  right: 1px;
-  min-width: 18px;
-  padding: 0 4px;
-  border-radius: 9px;
-  background: var(--site-ink);
-  color: var(--site-ground);
-  font-size: 0.6875rem;
   font-weight: 640;
-  line-height: 18px;
-  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 [data-wide] {
   display: none !important;
@@ -388,7 +474,7 @@
     gap: 10px;
     flex: 1 1 0;
     min-width: 0;
-    max-width: 460px;
+    max-width: 380px;
     margin: 0 auto;
     padding: 0 8px 0 14px;
     background: var(--site-wash);
@@ -471,13 +557,54 @@ dialog.site-sheet::backdrop {
   box-shadow: 0 30px 40px -30px rgb(0 0 0 / 0.35);
   animation: site-in 0.15s var(--site-out);
 }
+.site-library-all {
+  margin-bottom: 10px;
+  font-size: 1.0625rem;
+}
+.site-library-all .site-row {
+  font-weight: 680;
+}
 .site-library ul {
   columns: 4;
   column-gap: 24px;
 }
-/* Every one of them is new: no dot, which cost the longer names their last letters. */
-.site-library-new .site-new::after {
-  display: none;
+.site-library .site-library-new ul {
+  columns: auto;
+}
+.site-library-new li a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 76px;
+  margin: 0 -10px;
+  padding: 8px 10px;
+  border-radius: 7px;
+}
+.site-library-new li a:hover {
+  background: var(--site-wash);
+}
+.site-library-new .site-pic {
+  flex: none;
+  width: 96px;
+  border-radius: 6px;
+  background: var(--site-ground);
+}
+.site-library-new li a > :last-child {
+  min-width: 0;
+}
+.site-library-new b {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.site-library-new b + span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--site-soft);
 }
 @media (max-width: 1279.98px) {
   /* The four columns of names need the width; What's new is a press away in the same header. */
@@ -541,13 +668,12 @@ dialog.site-sheet::backdrop {
   display: flex;
   align-items: baseline;
   gap: 10px;
-  min-height: 52px;
+  min-height: 48px;
   padding: 0 16px;
-  font-size: 2.375rem;
-  font-weight: 640;
-  font-stretch: 84%;
-  letter-spacing: -0.032em;
-  line-height: 52px;
+  font-size: 1.375rem;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+  line-height: 48px;
 }
 .site-menu nav a[data-big] span {
   font-size: 0.90625rem;
@@ -583,7 +709,7 @@ dialog.site-sheet::backdrop {
   }
 }
 
-/* Search: names on the left, the thing itself on its ground on the right. */
+/* Search: a panel with the field on top, the results under it, and beside them the one that is highlighted, when it has a picture. */
 .site-seek {
   width: 100vw;
   height: 100dvh;
@@ -595,39 +721,43 @@ dialog.site-sheet::backdrop {
 .site-ask {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 6px 4px 2px 16px;
-}
-.site-ask > .site-ib,
-.site-hit > .site-pic:empty {
-  display: none;
-}
-@media (max-width: 1019.98px) {
-  .site-ask > .site-ib {
-    display: inline-grid;
-  }
+  gap: 10px;
+  margin: 10px 4px 6px 16px;
 }
 .site-ask > .site-ic {
-  width: 24px;
-  height: 24px;
+  position: absolute;
+  margin-left: 14px;
+  pointer-events: none;
+}
+.site-hit > .site-pic:empty {
+  display: none;
 }
 .site-ask input {
   flex: 1;
   min-width: 0;
-  height: 56px;
+  height: 48px;
+  padding: 0 14px 0 42px;
+  border-radius: var(--site-r);
   background: none;
+  box-shadow: inset 0 0 0 1.5px var(--site-ink);
   outline: none !important;
-  font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.5rem);
-  font-weight: 600;
-  font-stretch: 86%;
-  letter-spacing: -0.022em;
+  font-size: 1.125rem;
+  font-weight: 540;
 }
 .site-ask input::placeholder {
-  color: color-mix(in oklab, var(--site-soft) 78%, var(--site-ground));
+  color: var(--site-soft);
   opacity: 1;
 }
 .site-ask input::-webkit-search-cancel-button {
   display: none;
+}
+.site-tries {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 16px 8px;
+  color: var(--site-soft);
 }
 .site-hits {
   display: flex;
@@ -642,7 +772,7 @@ dialog.site-sheet::backdrop {
 }
 .site-hits h3 {
   padding: 12px 10px 4px;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--site-soft);
 }
 .site-hit {
@@ -676,7 +806,7 @@ dialog.site-sheet::backdrop {
 }
 .site-hit p {
   overflow: hidden;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--site-soft);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -688,49 +818,63 @@ dialog.site-sheet::backdrop {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.site-hits .site-pick {
+.site-hits .site-save {
   position: absolute;
   right: 4px;
   bottom: 8px;
 }
-.site-hit:has(+ .site-pick) {
-  padding-right: 52px;
+.site-hit:has(+ .site-save) {
+  padding-right: 106px;
 }
 .site-peek {
   display: none;
 }
 @media (min-width: 1020px) {
-  .site-seek[open] {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  .site-seek {
+    width: min(1040px, calc(100vw - 64px));
+    height: min(720px, calc(100dvh - 96px));
+    margin: 48px auto auto !important;
+    border-radius: 16px;
+  }
+  .site-seek[open]:has(.site-peek .site-pic:not(:empty)) {
+    grid-template-columns: minmax(0, 1fr) 420px;
   }
   .site-ask {
-    padding: 14px var(--site-gutter) 6px;
+    grid-column: 1 / -1;
+    margin: 12px 8px 8px 16px;
   }
   .site-hits > [role="listbox"] {
-    padding: 2px 14px 24px;
+    padding: 2px 10px 16px;
   }
-  .site-hits .site-pick {
+  .site-hits .site-save {
     display: none;
   }
-  .site-hit:has(+ .site-pick) {
+  .site-hit:has(+ .site-save) {
     padding-right: 10px;
   }
-  .site-peek {
-    grid-area: 1 / 2 / 3 / 3;
+  .site-peek:has(.site-pic:not(:empty)) {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
     min-height: 0;
-    padding: 14px var(--site-gutter) var(--site-gutter);
+    overflow-y: auto;
+    margin: 0 12px 12px 4px;
+    padding: 12px 16px 16px;
+    border-radius: var(--site-r);
     background: var(--site-ground);
     transition: background-color 0.25s var(--site-out);
   }
-  .site-peek > .site-pic {
-    margin: auto 0;
+  .site-peek h3 {
+    margin-top: 8px;
+    font-size: 1.5rem;
+    font-weight: 620;
+    font-stretch: 88%;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
   }
 }
 
-/* Your picks */
+/* The saved list */
 .site-picks {
   width: min(440px, 100vw);
   height: 100dvh;
@@ -746,17 +890,52 @@ dialog.site-sheet::backdrop {
   justify-content: space-between;
   padding: 10px 8px 4px 20px;
 }
-.site-picks > ul {
+.site-saved {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  /* Tiles clip what is in them, so without this a long list presses them flat instead of scrolling. */
-  grid-auto-rows: max-content;
-  align-content: start;
-  gap: 8px;
-  padding: 6px 12px 12px;
+  padding: 4px 20px 12px;
+}
+.site-saved li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--site-line);
+}
+.site-saved li > :first-child {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 76px;
+}
+.site-saved .site-pic {
+  flex: none;
+  width: 96px;
+  border-radius: 7px;
+  background: var(--site-ground);
+}
+.site-saved li > :first-child > :last-child {
+  min-width: 0;
+}
+.site-saved :is(b, b + span) {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.site-saved b {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.site-saved a:hover b {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.site-saved b + span {
+  font-size: 0.875rem;
+  color: var(--site-soft);
 }
 
 /* ── Pictures: cut out of their page, or whole. Both themes are in the HTML; the one not shown is never fetched. ── */
@@ -782,183 +961,6 @@ html:not(.dark) .site-pic > [data-t="d"] {
   display: none;
 }
 
-/* ── The wall ── */
-.site-wall {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-.site-tile {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  border-radius: var(--site-r);
-  background: var(--site-ground);
-  overflow: hidden;
-  isolation: isolate;
-  grid-area: var(--site-at2, auto);
-}
-.site-tile .site-under {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--site-ground);
-}
-.site-tile > a {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  border-radius: inherit;
-}
-.site-tile > a:focus-visible {
-  outline-offset: -4px !important;
-}
-.site-tile .site-pic :is(img, video) {
-  transition: transform 0.5s var(--site-out);
-}
-.site-tile > a:hover .site-pic :is(img, video) {
-  transform: scale(1.035);
-}
-/* A whole picture can be as white as the page: a hairline gives the tile its edge. */
-.site-tile[data-whole]::after {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px var(--site-line);
-  content: "";
-  pointer-events: none;
-}
-.site-cap {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: 44px;
-  padding: 4px 46px 10px 12px;
-}
-.site-cap b {
-  overflow: hidden;
-  font-size: var(--cap, 0.90625rem);
-  font-stretch: var(--cap-w, 100%);
-  font-weight: 600;
-  letter-spacing: -0.008em;
-  line-height: 1.3;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.site-cap span {
-  display: var(--sub, none);
-  overflow: hidden;
-  color: var(--site-soft);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.site-new::after {
-  /* Text, not a box: after a no-break space it never falls alone on a second line. */
-  content: "\a0";
-  padding-right: 7px;
-  background: radial-gradient(circle closest-side, currentColor 92%, transparent) right 54% / 7px 7px no-repeat;
-}
-.site-tile > .site-pick {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-}
-@media (max-width: 1019.98px) {
-  /* A narrow tile gives a long name a second line: the name is how a thing is found again. */
-  .site-cap b {
-    display: -webkit-box;
-    white-space: normal;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-}
-@media (max-width: 719.98px) {
-  .site-tile[data-big~="2"] {
-    --cap: 1.375rem;
-    --cap-w: 86%;
-    --sub: block;
-  }
-  .site-tile[data-big~="2"] .site-cap {
-    padding: 4px 48px 14px 14px;
-  }
-}
-@media (min-width: 720px) {
-  .site-wall {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
-  }
-  .site-tile {
-    grid-area: var(--site-at4, auto);
-  }
-}
-@media (min-width: 720px) and (max-width: 1699.98px) {
-  .site-tile[data-big~="4"] {
-    --cap: 1.625rem;
-    --cap-w: 86%;
-    --sub: block;
-  }
-  .site-tile[data-big~="4"] .site-cap {
-    padding: 6px 56px 18px 20px;
-  }
-}
-@media (min-width: 1700px) {
-  .site-wall {
-    grid-template-columns: repeat(var(--site-cols, 6), minmax(0, 1fr));
-  }
-  .site-tile {
-    grid-area: var(--site-atw, auto);
-  }
-  .site-tile[data-big~="w"] {
-    --cap: 1.625rem;
-    --cap-w: 86%;
-    --sub: block;
-  }
-  .site-tile[data-big~="w"] .site-cap {
-    padding: 6px 56px 18px 20px;
-  }
-}
-/* The plus that becomes a tick. Quiet until the tile is pointed at or focused; always there on a touch screen. */
-.site-pick .site-ic {
-  width: 20px;
-  height: 20px;
-}
-.site-pick path:last-child,
-.site-pick[aria-pressed="true"] path:first-child {
-  display: none;
-}
-.site-pick[aria-pressed="true"] path:last-child {
-  display: inline;
-}
-.site-pick.site-ib[aria-pressed="true"] {
-  background: none;
-  color: inherit;
-}
-.site-pick.site-ib[aria-pressed="true"]::before {
-  content: "";
-  position: absolute;
-  inset: 8px;
-  z-index: -1;
-  border-radius: 7px;
-  background: var(--site-ink);
-}
-.site-pick.site-ib[aria-pressed="true"] .site-ic {
-  color: var(--site-ground);
-}
-.site-pick.site-ib {
-  isolation: isolate;
-}
-@media (hover: hover) {
-  .site-tile > .site-pick[aria-pressed="false"] {
-    opacity: 0;
-  }
-  .site-tile:is(:hover, :focus-within) > .site-pick {
-    opacity: 1;
-  }
-}
-
 /* ── The stage ── */
 .site-stage {
   background: var(--site-ground);
@@ -977,133 +979,165 @@ html:not(.dark) .site-pic > [data-t="d"] {
   z-index: -1;
   background: var(--site-ground);
 }
-.site-show {
-  --site-side: 372px;
+/* ── The head of everything that can be taken (take-head.tsx): the same places on every page ── */
+.site-top {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  padding: 0 var(--site-gutter) var(--site-gutter);
+  padding: 8px var(--site-gutter) var(--site-gutter);
 }
 .site-crumb {
   display: flex;
   align-items: center;
-  gap: 4px;
+  justify-content: space-between;
+  gap: 4px 16px;
   min-height: 44px;
+}
+.site-crumb ol {
+  display: flex;
+  min-width: 0;
+}
+.site-crumb li {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.site-crumb li + li::before {
+  content: "/";
+  padding: 0 8px;
   color: var(--site-soft);
 }
-.site-crumb a:not(.site-ib) {
+.site-crumb li a {
   overflow: hidden;
-  min-width: 0;
+  font-weight: 540;
   white-space: nowrap;
   text-overflow: ellipsis;
-  padding: 4px 2px;
-  border-radius: 4px;
-  font-weight: 540;
-}
-.site-crumb a:not(.site-ib):hover {
-  color: var(--site-ink);
-  text-decoration: underline;
+  text-decoration: underline 1px var(--site-line);
   text-underline-offset: 4px;
 }
-.site-crumb .site-ib {
-  color: var(--site-ink);
+.site-crumb li a:hover {
+  text-decoration-color: currentColor;
+}
+.site-near {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
 }
 @media (pointer: coarse) {
-  .site-crumb a:not(.site-ib) {
-    line-height: 36px;
+  .site-crumb li a {
+    line-height: 44px;
   }
 }
-.site-crumb [data-gap] {
-  flex: 1;
-}
-/* The demo, laid out at --w and scaled to the room there is. Sizes come from CSS alone, so nothing moves when it runs. */
-.site-scene {
-  /* The tallest a demo stands with its controls before it is cut, and the least that is left of it beside large ones.
-     On a phone the bar with "Copy prompt" stands below them. */
-  --cap: max(440px, calc(100svh - 222px));
-  --least: 320px;
-  container-type: inline-size;
-  padding: 12px 0;
-}
-.site-box {
-  --w: var(--site-sw, 358);
-  --h0: max(var(--site-sh-phone, 450), 200);
-  --oy: var(--site-oy-phone, 0);
-  --st: var(--site-st-phone, 0);
-  --h: max(var(--h0), var(--site-grown, 0));
-  /* Always laid out at a phone's width, whatever the phone's: its height is the stored one. */
-  --k: min(1.25, tan(atan2(100cqi, calc(var(--w) * 1px))));
-  --top: max(var(--cap), calc(var(--st) * var(--k) * 1px + var(--least)));
-  position: relative;
-  width: calc(var(--w) * var(--k) * 1px);
-  /* What the demo grows to by itself (an answer that streams in) moves nothing; what the visitor opens does. */
-  height: min(calc(var(--h0) * var(--k) * 1px), var(--top));
-  margin: 0 auto;
-  clip-path: inset(-100vh -100vw 0);
-}
-.site-box[data-used] {
-  height: min(calc(var(--h) * var(--k) * 1px), var(--top));
-}
-.site-box[data-all] {
-  height: calc(var(--h) * var(--k) * 1px);
-}
-.site-box[data-cut]::after {
-  position: absolute;
-  /* Over the demo's last rows, above its controls. */
-  inset: auto 0 calc(var(--st) * var(--k) * 1px);
-  height: 110px;
-  background: linear-gradient(transparent, var(--site-ground) 78%);
-  content: "";
-  pointer-events: none;
-}
-.site-all {
-  position: absolute;
-  z-index: 1;
-  bottom: calc(var(--st) * var(--k) * 1px + 8px);
-  left: 50%;
-  translate: -50% 0;
-}
-.site-box > iframe {
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: calc(var(--w) * 1px);
-  height: calc(var(--h) * 1px);
-  border: 0;
-  background: transparent;
-  transform: scale(var(--k));
-  transform-origin: 0 0;
-  opacity: 0;
-  transition: opacity 0.25s;
-}
-.site-box > .site-poster {
-  position: absolute;
-  /* On a phone the demo is laid out anew: a narrow drawing keeps its size there, a wide one is shown whole. */
-  --p: min(1, var(--w) / var(--site-pd, 720));
-  left: calc(50% + (var(--site-px) - 360) * var(--p) * var(--k) * 1px);
-  top: calc((var(--site-py) * var(--p) + var(--oy)) * var(--k) * 1px);
-  width: calc(var(--site-pw) * var(--p) * var(--k) * 1px);
-  max-width: none;
-  pointer-events: none;
-  transition: opacity 0.25s;
-}
-/* The frame is as tall as the box, so the controls at its foot are in view (&fit=1 in frame.tsx cuts the demo above them). */
-.site-box[data-fit]:not([data-all]) > iframe {
-  height: min(calc(var(--h0) * 1px), calc(var(--top) / var(--k)));
-}
-.site-box[data-fit][data-used]:not([data-all]) > iframe {
-  height: min(calc(var(--h) * 1px), calc(var(--top) / var(--k)));
-}
-:is(.site-box, .site-window)[data-live] > iframe {
-  opacity: 1;
-}
-:is(.site-box, .site-window)[data-live] > .site-poster {
-  opacity: 0;
-}
-.site-wing {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+.site-top-words {
   min-width: 0;
-  padding-top: 16px;
+}
+.site-top-words .site-fit {
+  margin-top: 8px;
+}
+.site-top-words .site-what {
+  margin-top: 10px;
+}
+.site-top-row {
+  display: contents;
+}
+.site-top-examples:not(:empty) {
+  min-width: 0;
+  margin-top: 16px;
+}
+.site-top-tools {
+  order: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.site-top-demo {
+  order: 1;
+  min-width: 0;
+  margin-top: 12px;
+}
+.site-top-take {
+  order: 3;
+  min-width: 0;
+  margin-top: 20px;
+}
+@media (min-width: 720px) {
+  .site-top-row {
+    display: flex;
+    /* The tools go to a line of their own when both do not fit. */
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-top: 20px;
+  }
+  .site-top-row > * {
+    margin: 0 !important;
+  }
+  .site-top-examples {
+    flex: 0 1 auto;
+  }
+  .site-top-tools {
+    flex: none;
+    max-width: 100%;
+    margin-left: auto !important;
+  }
+}
+@media (min-width: 1020px) {
+  .site-top {
+    grid-template-columns: minmax(0, 1fr) 420px;
+    column-gap: 48px;
+  }
+  .site-top > :is(.site-top-row, .site-top-demo) {
+    grid-column: 1 / 3;
+  }
+  .site-top-take {
+    order: 0;
+    align-self: end;
+    margin-top: 4px;
+  }
+  .site-crumb {
+    justify-content: flex-start;
+    gap: 4px 24px;
+  }
+}
+/* One of several to show. */
+.site-choices {
+  display: flex;
+  gap: 6px;
+  margin: 0 calc(-1 * var(--site-gutter));
+  padding: 0 var(--site-gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.site-choices button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--site-r);
+  background: var(--site-wash);
+  font-weight: 560;
+  white-space: nowrap;
+  transition: background-color 0.15s;
+}
+.site-choices button:hover {
+  background: var(--site-line);
+}
+.site-choices button[aria-pressed="true"] {
+  background: var(--site-ink);
+  color: var(--site-ground);
+}
+@media (pointer: coarse) {
+  .site-choices button {
+    min-height: 44px;
+  }
+}
+@media (min-width: 720px) {
+  .site-choices {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+  }
 }
 .site-what {
   max-width: 60ch;
@@ -1112,201 +1146,34 @@ html:not(.dark) .site-pic > [data-t="d"] {
   letter-spacing: -0.005em;
   text-wrap: pretty;
 }
-.site-scenes {
-  display: flex;
-  gap: 2px;
-  margin: 0 calc(-1 * var(--site-gutter));
-  padding: 0 calc(var(--site-gutter) - 2px);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.site-scenes button {
-  flex: none;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: var(--site-r);
-  font-weight: 540;
-  text-align: left;
-  color: var(--site-soft);
-  transition:
-    background-color 0.15s,
-    color 0.15s;
-}
-.site-scenes button:hover {
-  background: var(--site-wash);
-  color: var(--site-ink);
-}
-.site-scenes button[aria-pressed="true"] {
-  background: var(--site-ink);
-  color: var(--site-ground);
-}
-@media (min-width: 720px) {
-  .site-box {
-    --w: var(--site-sw, 720);
-    --k: min(1, tan(atan2(100cqi, calc(var(--w) * 1px))));
-    --h0: max(var(--site-sh, 450), 200);
-    --oy: var(--site-oy, 0);
-    --st: var(--site-st, 0);
-  }
-  .site-box > .site-poster {
-    --p: 1;
-  }
-}
 @media (min-width: 1020px) {
-  .site-show {
-    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) var(--site-side);
-    column-gap: 40px;
-    min-height: calc(100svh - var(--site-head));
-  }
-  .site-scene {
-    display: grid;
-    place-items: center;
-    /* What the header, the crumbs and the name leave of the window. */
-    --room: calc(100svh - var(--site-head) - 92px - clamp(4rem, 9.2vw, 10rem));
-    --cap: max(420px, var(--room));
-  }
-  .site-box {
-    /* As large as the window allows, up to 1.7; a little smaller when that shows all of it, down to 0.85. */
-    --k: min(tan(atan2(100cqi, calc(var(--w) * 1px))), 1.7, max(0.85, tan(atan2(var(--room), calc(var(--h0) * 1px)))));
-  }
-  .site-wing {
-    grid-area: 1 / 2 / 4 / 3;
-    padding-top: 10px;
-  }
-  .site-show > .site-wing {
-    position: sticky;
-    top: var(--site-head);
-    align-self: start;
-    /* One window high: a long list of examples scrolls, so the name and the way to take it stay on the first screen. */
-    height: max(560px, calc(100svh - var(--site-head) - var(--site-gutter)));
-  }
-  .site-show > .site-wing > :not(.site-scenes) {
-    flex: none;
-  }
-  .site-show > .site-wing > .site-scenes {
-    flex: 0 1 auto;
-    min-height: 96px;
-    overflow: hidden auto;
-    scrollbar-width: thin;
-  }
   .site-what {
-    margin-bottom: auto;
     font-size: 1.1875rem;
     line-height: 1.42;
   }
-  .site-show .site-scenes {
-    flex-direction: column;
-    margin: 0 -10px;
-    padding: 0;
-  }
-  .site-show .site-scenes button {
-    padding: 8px 12px;
-  }
-  .site-show .site-scenes button[aria-pressed="true"] {
-    background: var(--site-wash);
-    color: var(--site-ink);
-  }
 }
-@media (min-width: 1700px) {
-  .site-show {
-    --site-side: 420px;
-  }
-}
-/* A whole site on stage: its window is as wide as the page. */
-.site-whole {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  padding: 0 var(--site-gutter) var(--site-gutter);
-}
-.site-whole .site-wing {
-  order: 3;
-}
-.site-whole .site-tools {
-  order: 1;
-  gap: 8px;
-  padding: 8px 0;
-  min-width: 0;
-}
-.site-whole .site-scenes {
-  flex: 1;
-  min-width: 0;
-}
+/* A whole site on show: a window as wide as the page. */
 .site-window {
-  order: 2;
   position: relative;
-  height: 58svh;
+  height: 72svh;
   border-radius: var(--site-r);
   overflow: hidden;
   background: var(--site-wash);
-  container-type: inline-size;
-  --w: 390;
-  --k: tan(atan2(100cqi, 390px));
-}
-.site-window > .site-poster {
-  position: absolute;
-  inset: 0;
-  aspect-ratio: auto;
-  pointer-events: none;
-  transition: opacity 0.25s;
-}
-.site-window > .site-poster img {
-  object-position: top;
 }
 .site-window > iframe {
   position: absolute;
-  top: 0;
-  left: calc((100cqi - var(--w) * var(--k) * 1px) / 2);
-  width: calc(var(--w) * 1px);
-  height: calc(100% / var(--k));
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0 auto;
   border: 0;
-  transform: scale(var(--k));
-  transform-origin: 0 0;
   opacity: 0;
   transition: opacity 0.25s;
 }
-.site-wake {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: grid;
-  place-items: end;
-  padding: 14px;
-  cursor: pointer;
-}
-.site-wake span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: var(--site-r);
-  background: var(--site-ink);
-  color: var(--site-ground);
-  font-weight: 580;
-}
-@media (min-width: 720px) {
-  .site-window {
-    --w: 1152;
-    --k: tan(atan2(100cqi, 1152px));
-  }
-  .site-window[data-phone] {
-    --w: 390;
-    --k: 1;
-  }
+.site-window[data-phone] > iframe {
+  width: 390px;
 }
 @media (min-width: 1020px) {
-  .site-whole {
-    grid-template-columns: minmax(0, 1fr) 400px;
-    column-gap: 40px;
-  }
-  .site-whole .site-wing {
-    grid-area: 1 / 2 / 3 / 3;
-    align-self: end;
-    order: 0;
-  }
-  .site-whole :is(.site-tools, .site-window) {
-    grid-column: 1 / 3;
-  }
   .site-window {
     height: min(calc(100svh - var(--site-head) - 48px), 980px);
   }
@@ -1320,6 +1187,10 @@ html:not(.dark) .site-pic > [data-t="d"] {
 }
 .site-tabs {
   display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--site-wash);
 }
 .site-tabs button {
   flex: 1;
@@ -1333,32 +1204,40 @@ html:not(.dark) .site-pic > [data-t="d"] {
   color: var(--site-ink);
 }
 .site-tabs button[aria-selected="true"] {
-  background: var(--site-wash);
+  background: var(--site-paper);
   color: var(--site-ink);
+  box-shadow: 0 1px 2px var(--site-line);
 }
 .site-says {
-  position: relative;
-  height: 112px;
-  margin: 10px 12px;
+  /* The same height on every tab, so nothing under the card moves. */
+  height: 104px;
+  margin: 10px 12px 8px;
   overflow: hidden;
   font-size: 0.875rem;
   line-height: 1.5;
   color: var(--site-soft);
   overflow-wrap: anywhere;
 }
-.site-says[data-long]::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 40px;
-  background: linear-gradient(transparent, var(--site-paper));
+/* Whole lines, then "Read all". */
+.site-says-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.site-says-text[data-short] {
+  -webkit-line-clamp: 2;
+}
+.site-says > .site-link {
+  min-height: 32px;
+  color: var(--site-ink);
 }
 .site-says > [role="status"] {
   color: var(--site-ink);
   font-weight: 560;
 }
 .site-says code {
-  font: 400 0.8125rem/1.55 var(--site-mono);
+  font: 400 0.875rem/1.5 var(--site-mono);
 }
 .site-says li {
   display: flex;
@@ -1379,7 +1258,7 @@ html:not(.dark) .site-pic > [data-t="d"] {
 .site-take-row > .site-btn[data-fill] {
   flex: 1;
 }
-.site-take-row > .site-pick {
+.site-take-row > .site-save {
   min-height: 48px;
   padding: 0 14px;
   border-radius: 7px;
@@ -1412,7 +1291,7 @@ html:not(.dark) .site-pic > [data-t="d"] {
   min-height: 0;
   overflow: auto;
   padding: 4px 20px 24px;
-  font: 400 0.8125rem/1.6 var(--site-mono);
+  font: 400 0.875rem/1.6 var(--site-mono);
   tab-size: 2;
 }
 .site-dock {
@@ -1427,7 +1306,7 @@ html:not(.dark) .site-pic > [data-t="d"] {
   flex: 1;
   min-height: 48px;
 }
-.site-dock .site-pick {
+.site-dock .site-save {
   flex: none;
   margin-left: 8px;
   padding: 0 14px;
@@ -1561,7 +1440,7 @@ html:not(.dark) .site-pic > [data-t="d"] {
   animation-fill-mode: both;
 }
 /* What stands on the stage besides the picture comes in over the ground, in place. */
-.site-stage > :is(.site-show, .site-whole) {
+.site-stage > .site-top {
   view-transition-name: site-front;
 }
 /* Ground, then what stands on it, then the picture, then the header: a stage that was there before would else paint below the new ground. */
@@ -1591,8 +1470,6 @@ html:not(.dark) .site-pic > [data-t="d"] {
   .site-stage,
   .site-peek,
   .site-toast,
-  .site-tile .site-pic :is(img, video),
-  .site-box > *,
   .site-window > *,
   dialog.site-sheet[open] {
     transition: none !important;
@@ -1609,10 +1486,9 @@ html:not(.dark) .site-pic > [data-t="d"] {
   .site-toast,
   .site-crumb .site-ib,
   .site-tools,
-  .site-wake,
   .site-all,
   .site-take-row,
-  .site-pick {
+  .site-save {
     display: none !important;
   }
 }

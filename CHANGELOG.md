@@ -2,6 +2,32 @@
 
 Every release of some-uiux, newest first.
 
+## 1.15.0 (2027-01-02) - Easier to use
+
+The site again, this time for getting things done. Every page was walked through with the same tasks as before, and what slowed them down is gone. Nothing changes in the items.
+
+### The site
+
+- **One order on every page** `data-table` `gift-unwrap` `date-picker` `combobox`
+  Name, sentence and the way to take it stand together at the top, and [the demo runs below at its real size](/docs/data-table), with no column cut off.
+- **Pictures you can read** `form-field` `price-estimate` `kpi-drilldown` `dialog`
+  The library is [an even grid](/docs/group/forms). Each picture shows the part that matters, with its name and a sentence under it.
+- **A home page that says what this is** `template-restaurant`
+  One headline that stays, [a live site in a frame](/), and the library sorted by what you need. Nothing changes by itself any more.
+
+### Changed
+
+- **No surprises at the copy button**: commands are free and come first when you are signed out. What needs a free account says so before you press it.
+- **Props are one click away**: a row under the name leads to examples, props and files, and stays in sight.
+- **Save and Saved**: plain words again for the list you keep, now with pictures.
+- **Search** forgives typing errors and knows more everyday words: modal finds Dialog.
+- **Get started** has a command of its own for a project you already have.
+- **Live demos** answer the first click.
+
+### Fixed
+
+- **Phone width** on template pages showed a narrow strip instead of the site.
+
 ## 1.14.0 (2027-01-01) - The stage: a new site for the kit
 
 Every thing in the kit now stands on a ground of its own colour, and the site around it has none. No new items; one small fix to `combobox`, at the end of this list.

@@ -17,7 +17,7 @@ const ADD = { npm: "npm install", pnpm: "pnpm add", yarn: "yarn add", bun: "bun 
 type Pm = keyof typeof RUN;
 const PMS = Object.keys(RUN) as Pm[];
 /** How many files the list shows before "All 33 files". */
-const SHOWN = 8;
+const SHOWN = 5;
 const loadCode = retryable(() => import("@/components/site/code-sheet").then((m) => m.CodeSheet));
 
 /** The command for each package manager, and what it puts into the project: files (each opens), kit items, packages. */
@@ -70,12 +70,15 @@ export function InstallBlock({ title, brings: { name, files, items, packages } }
           <ul className="ip-files">
             {(all ? files : files.slice(0, SHOWN)).map((f) => (
               <li key={`${f.dir}/${f.base}`}>
-                <button type="button" aria-haspopup="dialog" aria-label={`Read ${f.base}, ${f.lines} lines`} onClick={() => void view(() => setFile(f.base))}>
+                <button type="button" aria-haspopup="dialog" onClick={() => void view(() => setFile(f.base))}>
                   <span>
                     <b>{f.base}</b>
                     <span>{f.dir}</span>
                   </span>
-                  <span>{f.lines}</span>
+                  <span>
+                    {f.lines}
+                    <span className="sr-only"> lines</span>
+                  </span>
                 </button>
               </li>
             ))}

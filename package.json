@@ -1,6 +1,6 @@
 {
   "name": "some-uiux",
-  "version": "1.14.0",
+  "version": "1.15.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -59,7 +59,7 @@
     "typescript": "^5"
   },
   "packageManager": "pnpm@10.30.2",
-  "description": "some-uiux: the open-source UI kit for AI products, as a shadcn registry plus its docs site.",
+  "description": "some-uiux: a free React UI kit for you and your agent, as a shadcn registry plus its docs site.",
   "license": "MIT",
   "type": "module",
   "engines": {

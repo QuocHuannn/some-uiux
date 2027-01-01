@@ -23,7 +23,7 @@ export function ReleaseBody({ intro, kits, site, things, pages }: ReleaseData) {
       {intro && <p className="max-w-[40.5rem] text-[1.0625rem] leading-[1.6] text-pretty">{intro}</p>}
       {kits.length > 0 && <KitRow kits={kits} />}
       {site.length > 0 && <SiteWall changes={site} />}
-      {things.length > 0 && <Wall things={things} wide={5} />}
+      {things.length > 0 && <Wall things={things} />}
       {pages.length > 0 && (
         <p>
           Also new:{" "}

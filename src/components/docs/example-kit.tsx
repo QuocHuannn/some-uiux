@@ -28,7 +28,13 @@ export function ExamplePanel({ children }: { children: ReactNode }) {
   if (!ctx?.slot) return null;
   // A named size container at the panel's full width (a block in the panel, so containment cannot collapse it):
   // PanelControls stacks against the panel's width, wherever an example nests it (a flex row, a fit-content box).
-  return createPortal(<div className="@container/panel grid gap-3">{children}</div>, ctx.slot);
+  // From 384px of panel the controls stand in its middle, under the demo.
+  return createPortal(
+    <div className="@container/panel">
+      <div className="grid grid-cols-1 gap-3 @sm/panel:justify-items-center">{children}</div>
+    </div>,
+    ctx.slot,
+  );
 }
 
 /**
@@ -37,7 +43,7 @@ export function ExamplePanel({ children }: { children: ReactNode }) {
  * panel's full width.
  */
 export function PanelControls({ children }: { children: ReactNode }) {
-  return <div className="grid grid-cols-1 gap-y-3 @sm/panel:grid-cols-[max-content_minmax(0,1fr)] @sm/panel:items-center @sm/panel:gap-x-3 @sm/panel:gap-y-2">{children}</div>;
+  return <div className="grid grid-cols-1 gap-y-3 @sm/panel:grid-cols-[max-content_minmax(0,max-content)] @sm/panel:items-center @sm/panel:gap-x-3 @sm/panel:gap-y-2">{children}</div>;
 }
 
 /** Width of the fade at a sideways row's clipped end, in px. */

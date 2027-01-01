@@ -44,7 +44,7 @@ const CodeGlyph = () => (
  * foot of the screen, which screen readers hear too.
  */
 export function CopyPageMenu({ slug, title, markdown, prompt, sourceUrl }: { slug: string; title: string; markdown: string; prompt?: string; sourceUrl?: string }) {
-  const { allow } = useCodeGate();
+  const { allow, locked } = useCodeGate();
   const copy = async (text: string, done: string) => {
     try {
       await writeClipboard(text);
@@ -79,7 +79,8 @@ export function CopyPageMenu({ slug, title, markdown, prompt, sourceUrl }: { slu
   return (
     // The frame's button look (.site-btn) on the kit's split button.
     <CopyPageButton
-      className="rounded-[10px] border-0 bg-(--site-wash) [&_button]:h-11 [&_button]:w-auto [&_button]:min-w-11 [&_button]:border-(--site-line) [&_button]:px-4 [&_button]:text-[14.5px] [&_button]:font-[580] [&_button]:text-(--site-ink) [&_button:last-child:not(:first-child)]:px-2 [&_button:hover]:bg-(--site-wash)"
+      label={locked ? "Sign in for Markdown" : "Copy as Markdown"}
+      className="rounded-[10px] border-0 bg-transparent [&_button]:h-9 [&_button]:w-auto [&_button]:min-w-9 [&_button]:rounded-[10px] [&_button]:border-0 [&_button]:px-3 [&_button]:text-[14.5px] [&_button]:font-[560] [&_button]:text-(--site-soft) pointer-coarse:[&_button]:h-11 pointer-coarse:[&_button]:min-w-11 [&_button:last-child:not(:first-child)]:px-2 [&_button:hover]:bg-(--site-wash) [&_button:hover]:text-(--site-ink)"
       getText={() => {
         // Throwing aborts the copy (CopyPageButton catches it): the sign-in dialog is open instead.
         if (!allow({ item: slug, kind: "markdown" })) throw new Error("Sign in to copy");

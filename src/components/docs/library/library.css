@@ -56,23 +56,35 @@
   }
 }
 
-/* ── The name of the place, its sentence, and how to look at it ── */
+/* ── The name of the place and its sentence ── */
 .lib-head {
-  padding-top: 10px;
+  padding: 14px 0 10px;
 }
 .lib-head .site-name {
-  --site-name-max: clamp(3.5rem, 2.2rem + 4.6vw, 6.75rem);
-  padding: 0.06em 0 0.1em;
+  --site-name-max: clamp(2.25rem, 1.7rem + 2vw, 3.25rem);
+  padding: 0.04em 0 0.1em;
 }
 .lib-head .site-name span {
   font-weight: 400;
   font-variant-numeric: tabular-nums;
-  color: color-mix(in oklab, var(--site-soft) 72%, var(--site-ground));
+  color: var(--site-soft);
 }
-.lib-say {
-  display: grid;
-  gap: 10px 32px;
-  padding: 4px 0 6px;
+.lib-crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  color: var(--site-soft);
+}
+.lib-crumb a {
+  padding: 4px 0;
+  border-radius: 4px;
+  text-decoration: underline 1.5px var(--site-line);
+  text-underline-offset: 4px;
+}
+.lib-crumb a:hover {
+  color: var(--site-ink);
+  text-decoration-color: currentColor;
 }
 .lib-inline {
   border-radius: 3px;
@@ -84,43 +96,83 @@
 .lib-inline:hover {
   text-decoration-color: currentColor;
 }
-.lib-views {
-  display: none;
+
+/* ── The bar: everything in it is a surface at rest, so it looks like what can be pressed ── */
+.lib-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  position: sticky;
+  top: var(--site-head);
+  z-index: 20;
+  margin: 0 calc(-1 * var(--site-gutter));
+  padding: 6px var(--site-gutter) 10px;
+  background: var(--site-paper);
 }
 .lib-chip {
   display: inline-flex;
   flex: none;
   align-items: center;
   gap: 7px;
-  height: 44px;
-  padding: 0 13px;
-  border-radius: var(--site-r);
-  font-weight: 540;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: var(--site-wash);
+  font-weight: 560;
   white-space: nowrap;
   transition: background-color 0.15s;
 }
-.lib-chip > span:not(.lib-swatch) {
+.lib-chip .site-ic {
+  width: 16px;
+  height: 16px;
+}
+.lib-chip > span {
   color: var(--site-soft);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 .lib-chip:hover {
-  background: var(--site-wash);
+  background: var(--site-line);
 }
-.lib-chip:is([aria-pressed="true"], [aria-checked="true"]) {
+.lib-chip:is([aria-pressed="true"], [data-on]) {
   background: var(--site-ink);
   color: var(--site-ground);
 }
-.lib-chip:is([aria-pressed="true"], [aria-checked="true"]) > span {
+.lib-chip:is([aria-pressed="true"], [data-on]) > span {
   color: inherit;
 }
-.lib-chip[aria-expanded="true"] {
+.lib-chip:disabled {
+  color: var(--site-soft);
+  opacity: 0.6;
+}
+.lib-chip:disabled:hover {
   background: var(--site-wash);
+}
+.lib-wide,
+.lib-chips,
+.lib-view {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.lib-chips > span:first-child {
+  margin-right: 2px;
+  color: var(--site-soft);
+}
+.lib-view {
+  margin-left: auto;
+}
+.lib-clear {
+  background: none;
+  text-decoration: underline 1.5px var(--site-line);
+  text-underline-offset: 4px;
 }
 .lib-switch {
   display: inline-flex;
   padding: 3px;
-  border-radius: calc(var(--site-r) + 1px);
+  border-radius: 10px;
   background: var(--site-wash);
 }
 .lib-switch button {
@@ -129,133 +181,119 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  height: 38px;
-  padding: 0 13px;
-  border-radius: 8px;
-  font-weight: 540;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 7px;
+  font-weight: 560;
   color: var(--site-soft);
+}
+.lib-switch .site-ic {
+  width: 16px;
+  height: 16px;
 }
 .lib-switch button:hover {
   color: var(--site-ink);
 }
 .lib-switch button[aria-pressed="true"] {
-  background: var(--site-ground);
+  background: var(--site-paper);
+  box-shadow: 0 0 0 1px var(--site-line);
   color: var(--site-ink);
 }
-.lib-looks {
-  grid-column: 1 / -1;
-  min-height: 44px;
-  margin: 0 calc(-1 * var(--site-gutter));
-  padding: 0 var(--site-gutter);
-  overflow-x: auto;
-  scrollbar-width: none;
+.lib-menu {
+  position: relative;
 }
-.lib-say .lib-looks [role="radiogroup"]:has(> :first-child[aria-checked="false"]) {
-  margin-left: -13px;
+.lib-menu > .lib-chip > .site-ic:last-child {
+  margin: 0 -3px 0 -2px;
 }
-.lib-looks [role="radiogroup"] {
+.lib-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 1;
+  width: 250px;
+  max-height: min(460px, calc(100dvh - 240px));
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 12px;
+  background: var(--site-paper);
+  box-shadow:
+    0 0 0 1px var(--site-line),
+    0 24px 48px -20px rgb(0 0 0 / 0.4);
+}
+.lib-view .lib-pop {
+  right: 0;
+  left: auto;
+  width: 280px;
+}
+.lib-options button {
   display: flex;
-  gap: 4px;
-  width: max-content;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 7px;
+  text-align: left;
+}
+:is(.lib-options, .lib-picks) b {
+  font-weight: 540;
+}
+.lib-options button > span {
+  margin-left: auto;
+  color: var(--site-soft);
+  font-variant-numeric: tabular-nums;
+}
+.lib-options button:hover:enabled {
+  background: var(--site-wash);
+}
+.lib-options button[aria-checked="true"] {
+  background: var(--site-ink);
+  color: var(--site-ground);
+}
+.lib-options button[aria-checked="true"] > span {
+  color: inherit;
+}
+:is(.lib-options, .lib-picks) button:disabled {
+  color: var(--site-soft);
+}
+:is(.lib-options, .lib-picks) button:disabled > .lib-swatch {
+  opacity: 0.35;
 }
 .lib-swatch {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: oklch(0.8 var(--c, 0.115) var(--h));
+}
+.lib-sample {
   display: grid;
+  flex: none;
   grid-template-columns: 1fr 1fr;
   gap: 2px;
   width: 26px;
   height: 20px;
-  margin-left: -4px;
   padding: 5px 4px;
   border-radius: 5px;
   box-shadow: 0 0 0 1px var(--site-line);
 }
-.lib-swatch > span {
+.lib-sample > i {
   border-radius: 2px;
 }
-
-/* ── Filters ── */
-.lib-bar {
-  display: none;
-}
-.lib-chips,
-.lib-end {
-  display: flex;
-  flex: none;
-  gap: 2px;
-}
-.lib-hues {
-  display: flex;
-  flex: none;
-}
-.lib-hues button {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 44px;
-  border-radius: 8px;
-}
-.lib-hues button::before {
-  content: "";
-  width: 22px;
-  height: 22px;
-  border-radius: 7px;
-  background: oklch(0.8 var(--c, 0.115) var(--h));
-  transition: transform 0.2s var(--site-out);
-}
-.lib-hues button:hover:enabled::before {
-  transform: scale(1.18);
-}
-.lib-hues button[aria-pressed="true"]::before {
-  box-shadow:
-    0 0 0 2px var(--site-ground),
-    0 0 0 4.5px var(--site-ink);
-}
-.lib-hues button:disabled::before {
-  opacity: 0.25;
+@media (max-width: 719.98px) {
+  .lib-bar > :is(.lib-wide, .lib-view, .lib-clear) {
+    display: none;
+  }
+  .lib-bar > .lib-chip {
+    flex: 1;
+    justify-content: center;
+    height: 44px;
+  }
 }
 @media (min-width: 720px) {
-  .lib-say {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    padding-bottom: 4px;
-  }
-  .lib-views {
-    display: flex;
-    gap: 4px;
-  }
-  .lib-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 2px;
-    position: sticky;
-    top: var(--site-head);
-    z-index: 20;
-    margin: 0 calc(-1 * var(--site-gutter));
-    padding: 4px var(--site-gutter) 8px;
-    background: var(--site-paper);
-  }
-  /* Under 1320px the colours have a row of their own, whatever chips come later (My picks). */
-  .lib-bar > .lib-chips {
-    flex: 1 1 240px;
-    min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .lib-bar > .lib-hues {
-    margin: 0 auto 0 -4px;
-  }
-  .lib-bar::after {
-    content: "";
-    order: 1;
-    flex-basis: 100%;
-  }
-  .lib-bar > :is(.lib-hues, .lib-end) {
-    order: 2;
-  }
-  .lib-tree {
-    background: var(--site-wash);
-    margin-right: 20px;
+  .lib-more-filters {
+    display: none;
   }
 }
 @media (min-width: 1080px) {
@@ -263,24 +301,24 @@
     margin-left: 0;
     padding-left: 0;
   }
-  .lib-bar > .lib-tree {
+  .lib-bar > .lib-tree,
+  .lib-crumb {
     display: none;
-  }
-  .lib-looks {
-    margin-left: 0;
-    padding-left: 0;
-  }
-  /* The first chip's word, not its box, lines up with the heading; a pressed one shows its box. */
-  .lib-bar > .lib-chips:has(> :first-child:not([aria-pressed="true"])) {
-    margin-left: -13px;
   }
 }
-@media (min-width: 1320px) {
-  .lib-bar::after {
-    display: none;
+@media (pointer: coarse) {
+  .lib-crumb a,
+  .lib-inline {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
-  .lib-bar > .lib-hues {
-    margin: 0;
+  .lib-chip,
+  .lib-options button {
+    min-height: 44px;
+  }
+  .lib-switch button {
+    height: 40px;
   }
 }
 
@@ -300,30 +338,42 @@
 .lib-names a {
   scroll-margin: calc(var(--site-head) + 64px) 0 24px;
 }
-/* Pieces of one wall: the seams are the wall's own gaps. */
-.lib-hang > div + div,
-.lib-stretch > div + div {
-  margin-top: 6px;
+/* On a phone the later pieces wait for the button; all of them are in the page. */
+.lib-later {
+  display: contents;
 }
-.lib-small {
-  display: grid;
-  gap: 6px;
+.lib-more {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 24px;
+}
+@media (min-width: 720px) {
+  .lib-more {
+    display: none;
+  }
+}
+@media (max-width: 719.98px) {
+  .lib-later,
+  .lib-end-mark {
+    display: none;
+  }
 }
 .lib-stretch {
-  padding-top: 24px;
+  padding-top: 8px;
 }
 .lib-stretch + .lib-stretch {
-  padding-top: 36px;
+  padding-top: 48px;
 }
 .lib-stretch > header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
+  align-items: center;
   gap: 0 16px;
   padding-bottom: 12px;
 }
 .lib-stretch h2 {
   scroll-margin-top: calc(var(--site-head) + 72px);
+  font-size: 1.625rem;
 }
 .lib-stretch h2 a {
   border-radius: 4px;
@@ -334,7 +384,7 @@
 }
 .lib-stretch h2 span {
   font-weight: 400;
-  color: color-mix(in oklab, var(--site-soft) 82%, var(--site-ground));
+  color: var(--site-soft);
 }
 .lib-stretch > header > p {
   grid-row: 2;
@@ -342,65 +392,14 @@
   color: var(--site-soft);
   text-wrap: pretty;
 }
-.lib-stretch .site-link {
-  min-height: 0;
-}
-@media (min-width: 720px) {
-  .lib-hang > div + div,
-  .lib-stretch > div + div {
-    margin-top: 8px;
-  }
-  .lib-small {
-    grid-template-columns: repeat(max(2, var(--n)), minmax(0, 1fr));
-    gap: 8px;
-  }
-  .lib-small[data-n="3"] .site-tile {
-    --cap: 1.25rem;
-  }
-  .lib-small[data-n="4"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .lib-stretch + .lib-stretch {
-    padding-top: 52px;
-  }
-  .lib-stretch:first-child {
-    padding-top: 12px;
-  }
-  .lib-more,
-  .lib-hang .lib-more {
-    display: none;
-  }
-}
-@media (max-width: 719.98px) {
-  .lib-later,
-  .lib-end-mark {
-    display: none;
-  }
-  .lib-more {
-    width: 100%;
-    margin-top: 12px;
-    min-height: 52px;
-  }
-  /* Choosing among many categories: two pictures each. */
-  [data-few] .site-tile {
-    --cap: 0.90625rem;
-    --sub: none;
-    grid-area: auto;
-  }
-  [data-few] .site-tile .site-cap {
-    padding: 4px 46px 10px 12px;
-  }
-  [data-few] .site-tile:nth-child(n + 3) {
-    display: none;
-  }
-}
+
 .lib-next {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 12px;
   padding-top: 40px;
-  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  font-size: 1.5rem;
   font-weight: 620;
   font-stretch: 86%;
   letter-spacing: -0.022em;
@@ -471,15 +470,6 @@ main:has(> .lib) + .site-foot {
   line-height: 1.25;
   break-inside: avoid;
 }
-.lib-names a::before {
-  content: "";
-  flex: none;
-  width: 11px;
-  height: 11px;
-  border-radius: 3.5px;
-  /* Stronger than its ground: this small, a ground looks grey. */
-  background: oklch(0.8 calc(0.14 * var(--site-v)) var(--site-h));
-}
 .lib-names a:is(:hover, :focus-visible) {
   background: var(--site-ground);
 }
@@ -539,20 +529,8 @@ main:has(> .lib) + .site-foot {
 }
 
 /* ── A theme over the wall ── */
-.lib-hang[data-look]:not([data-look="compare"]) .site-tile {
-  --site-ground: var(--lib-ground);
-  --site-ink: var(--lib-ink);
-  --site-soft: var(--lib-soft);
-  color: var(--site-ink);
-}
-/* Over the preview, or its frame would cover the line. */
-.lib-hang[data-look]:not([data-look="compare"]) .site-tile::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px var(--site-line);
-  pointer-events: none;
+.lib-hang[data-look]:not([data-look="compare"]) .site-pic {
+  background: var(--lib-ground);
 }
 .lib-hang .site-pic > iframe {
   position: absolute;
@@ -569,10 +547,13 @@ main:has(> .lib) + .site-foot {
 .lib-hang .site-pic > iframe[data-on] {
   opacity: 1;
 }
-.lib-hang .site-pic > .lib-other {
+.lib-hang .lib-other {
   position: absolute;
   inset: 0;
   background: #fff;
+}
+.lib-hang .lib-other[data-theme="dark"] {
+  background: #0a0a0a;
 }
 .lib-hang .site-pic > .lib-other[data-theme="dark"] {
   clip-path: inset(0 0 0 var(--cut, 50%));
@@ -588,13 +569,7 @@ main:has(> .lib) + .site-foot {
   background: var(--site-ink);
 }
 
-/* ── On a phone: the dock and the sheet of filters ── */
-.lib-dock {
-  gap: 8px;
-}
-.lib-dock .site-btn:not([data-fill]) {
-  background: color-mix(in oklab, var(--site-ink) 9%, var(--site-paper));
-}
+/* ── On a phone: the sheet of filters ── */
 dialog.lib-sheet {
   width: 100vw;
   height: fit-content;
@@ -615,26 +590,52 @@ dialog.lib-sheet {
   justify-content: space-between;
   margin-right: -12px;
 }
-.lib-sheet .lib-chips {
+.lib-sheet > header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 16px 0;
+  background: var(--site-ground);
+}
+.lib-branches {
+  padding: 4px 16px 32px;
+}
+.lib-branches section {
+  padding-top: 14px;
+}
+.lib-branches .site-row {
+  min-height: 46px;
+  margin: 0;
+  padding: 0 10px;
+  font-size: 1rem;
+}
+.lib-branches h2 .site-row {
+  font-weight: 680;
+}
+.lib-sheet h3 {
+  margin-bottom: -6px;
+  font-weight: 620;
+}
+.lib-picks {
+  display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
-.lib-sheet .lib-chip:not([aria-pressed="true"], [aria-checked="true"]) {
+.lib-picks button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 9px;
   background: var(--site-wash);
 }
-.lib-sheet .lib-hues {
-  justify-content: space-between;
-  margin: 0 -6px;
+.lib-picks button > span {
+  display: none;
 }
-.lib-sheet .lib-hues button {
-  flex: 1;
-}
-.lib-sheet .lib-hues button::before {
-  width: 26px;
-  height: 26px;
-}
-.lib-sheet .lib-switch button {
-  height: 44px;
+.lib-picks button[aria-checked="true"] {
+  background: var(--site-ink);
+  color: var(--site-ground);
 }
 .lib-sheet footer {
   position: sticky;
@@ -672,12 +673,14 @@ dialog.lib-sheet {
 /* An address with filters: nothing of the unfiltered page shows before they are drawn (html[data-filtered], set in src/app/layout.tsx).
    For somebody who reads names the heading stays. */
 html[data-filtered] .lib-hang,
-html[data-filtered=""] :is(.lib-head, .lib-bar) > *,
+html[data-filtered=""] :is(.lib-head > :not(.lib-crumb), .lib-bar > *),
 html[data-filtered] .lib-next {
   visibility: hidden;
 }
 /* On a slow line the place does not stay empty without a word. */
 .lib-main {
+  /* Another wall takes the place of this one: the browser must not follow a tile of the old one. */
+  overflow-anchor: none;
   position: relative;
 }
 html[data-filtered] .lib-main::before {
@@ -696,7 +699,6 @@ html[data-filtered="names"] .lib-main::before {
 }
 @media (prefers-reduced-motion: reduce) {
   .lib-hang .site-pic > iframe,
-  .lib-hues button::before,
   .lib-next .site-ic {
     transition: none;
   }

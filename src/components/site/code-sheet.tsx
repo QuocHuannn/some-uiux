@@ -58,7 +58,7 @@ export function CodeSheet({ name, title, start, onClose }: { name: string; title
         </button>
       </header>
       {files && files.length > 1 && (
-        <div className="site-scenes mx-0! px-2! flex-none" role="group" aria-label="Files">
+        <div className="site-choices mx-0! px-5! pb-2! flex-none" role="group" aria-label="Files">
           {files.map((f, i) => (
             <button key={f.path} type="button" aria-pressed={i === at} onClick={() => setAt(i)}>
               {base(f.path)}

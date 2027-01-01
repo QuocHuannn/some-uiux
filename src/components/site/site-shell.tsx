@@ -38,8 +38,8 @@ const loadPicks = retryable(() => import("./picks-sheet").then((m) => m.PicksShe
 const loadMenu = retryable(() => import("./menu-sheet").then((m) => m.MenuSheet));
 
 /**
- * The client half of SiteFrame: header, search, menu, your picks and the message at the foot of the screen, around the
- * page. The menu, your picks and the search are chunks of their own, fetched when first asked for.
+ * The client half of SiteFrame: header, search, menu, the saved list and the message at the foot of the screen, around the
+ * page. The menu, the saved list and the search are chunks of their own, fetched when first asked for.
  */
 export function SiteShell({ nav, children }: { nav?: SiteNav; children: ReactNode }) {
   const pathname = usePathname();

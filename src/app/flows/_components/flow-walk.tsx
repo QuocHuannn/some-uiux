@@ -1,40 +1,28 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Choices } from "@/components/kits/choices";
+import { Demo, DemoTools, useDemoView } from "@/components/docs/demo";
 import { centreInRow } from "@/components/landing/row-scroll";
-import { useSiteTheme } from "@/components/site/client-hooks";
 import { Icon } from "@/components/site/icons";
+import { TakeHead, type TakeHeadProps } from "@/components/site/take-head";
 import { groundVars } from "@/components/site/thing";
+import type { ExampleBox } from "@/lib/example-boxes";
 import type { FlowEntry } from "../_lib/data";
 import { FLOW_STATE_LABEL } from "../_lib/spec";
 import { ScreenPic } from "./screen-pic";
+import "@/components/docs/item.css";
 import "../flows.css";
 
-type Device = "desktop" | "phone";
-
-/** How long a screen gets to draw itself after it has loaded, before it takes the picture's place, ms. */
-const SETTLE = 350;
-
 /**
- * A flow to walk through: its steps in order, the chosen one running, the one before and the one after beside it. The
- * arrow keys walk too, and `?step=<n>` opens a step. Under the stage every screen stands with what it reads and calls.
+ * A flow to walk through: the steps with Back and Next beside them, and the chosen one running at its real size. The arrow
+ * keys walk too, and `?step=<n>` opens a step. Under it every screen stands with what it reads and calls.
  */
-export function FlowWalk({ flow, head, children }: { flow: FlowEntry; /** Where it is, its name and what it is. */ head: ReactNode; /** How to take it. */ children: ReactNode }) {
-  const { item, steps, ground } = flow;
+export function FlowWalk({ flow, boxes, head, children }: { flow: FlowEntry; /** By step. */ boxes: Record<number, ExampleBox>; head: Pick<TakeHeadProps, "crumbs" | "prev" | "next" | "place" | "name" | "take">; /** The rest of the page. */ children: ReactNode }) {
+  const { item, steps, ground, title } = flow;
   const [n, setN] = useState(0);
-  const [device, setDevice] = useState<Device>("desktop");
-  const [started, setStarted] = useState(false);
-  const [woken, setWoken] = useState(false);
-  const [run, setRun] = useState(0);
-  const [ready, setReady] = useState("");
-  /** There is more of the running screen below the window's edge. */
-  const [more, setMore] = useState(false);
-  const theme = useSiteTheme();
-  const settle = useRef(0);
+  const demo = useDemoView();
   const bar = useRef<HTMLOListElement>(null);
   const stage = useRef<HTMLElement>(null);
-  const frame = useRef<HTMLIFrameElement>(null);
 
   // ?step=<n> opens that step. Read after mount: the page is static, so its HTML is the first step's.
   useEffect(() => {
@@ -42,34 +30,13 @@ export function FlowWalk({ flow, head, children }: { flow: FlowEntry; /** Where 
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is only readable once mounted
     if (Number.isInteger(asked) && asked > 0 && asked < steps.length) setN(asked);
   }, [steps.length]);
-  // Once the page is idle: the screen is a page of its own and must not compete with this one.
-  useEffect(() => {
-    const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 200));
-    const cancel = window.cancelIdleCallback ?? window.clearTimeout;
-    const id = idle(() => setStarted(true), { timeout: 1200 });
-    return () => cancel(id);
-  }, []);
-  useEffect(() => () => window.clearTimeout(settle.current), []);
-  // A tall screen scrolls in its window: while some of it is below the edge, it fades out there. The listeners go with the frame.
-  const watch = (el: HTMLIFrameElement) => {
-    const [screen, doc] = [el.contentWindow, el.contentDocument];
-    if (!screen || !doc) return;
-    const read = () => {
-      const page = doc.scrollingElement;
-      if (page && el === frame.current) setMore(page.scrollHeight - page.scrollTop - page.clientHeight > 24);
-    };
-    screen.addEventListener("scroll", read, { passive: true });
-    screen.addEventListener("resize", read);
-    new ResizeObserver(read).observe(doc.body);
-  };
   // On a phone the steps scroll sideways: bring the chosen one in, with the ones beside it.
   useEffect(() => centreInRow(bar.current, bar.current?.querySelector("[aria-current]")), [n]);
 
   const pick = (to: number) => {
     if (to < 0 || to >= steps.length || to === n) return;
     setN(to);
-    setWoken(false);
-    setMore(false);
+    demo.reset();
     // `null`: with the old state in it the router would not learn the address, and put the old one back at its next update.
     window.history.replaceState(null, "", `${window.location.pathname}?step=${to}`);
   };
@@ -93,125 +60,45 @@ export function FlowWalk({ flow, head, children }: { flow: FlowEntry; /** Where 
   };
 
   const step = steps[n];
-  // `ground=clear`: besides its page colour, which the window has, such a frame cannot take the focus by itself. A screen that
-  // opens with a dialog took it from "Next", and the keyboard with it.
-  const src = `/preview/${item}/${n}?theme=${theme}&ground=clear`;
-  const key = `${src} ${device} ${run}`;
-  const beside = (to: number, side: "left" | "right") =>
-    steps[to] ? (
-      <button type="button" className="flow-beside" data-side={side} onClick={() => pick(to)}>
-        <ScreenPic item={item} n={to} sizes="20vw" />
-        <span>
-          {side === "left" && <Icon name="left" />}
-          <span>
-            <span className="sr-only">{side === "left" ? "Back: " : "Next: "}</span>
-            {steps[to].label}
-          </span>
-          {side === "right" && <Icon name="right" />}
-        </span>
-      </button>
-    ) : (
-      <span className="flow-beside" />
-    );
-
   return (
     <>
-      <section ref={stage} aria-label={flow.title} className="site-stage site-g" style={groundVars(ground)}>
-        <div className="site-whole flow-stage">
-          <div>{head}</div>
-          <div className="site-wing">{children}</div>
-          <ol ref={bar} className="flow-bar" aria-label="Steps" onKeyDown={onBarKey}>
-            {steps.map((s, i) => (
-              <li key={s.id}>
-                <button type="button" aria-current={i === n ? "step" : undefined} onClick={() => pick(i)}>
-                  <i>{i + 1}</i>
-                  <b>{s.label}</b>
-                  <span>{s.hint}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-          <div className="flow-scene">
-            {beside(n - 1, "left")}
-            <div className="site-window flow-window" data-phone={device === "phone" ? "" : undefined} data-live={ready === key ? "" : undefined} data-more={more ? "" : undefined}>
-              {started && (
-                <iframe
-                  key={key}
-                  ref={frame}
-                  src={src}
-                  title={`${step.label}, step ${n + 1} of ${steps.length}, running`}
-                  onLoad={(e) => {
-                    window.clearTimeout(settle.current);
-                    // Offline this is the browser's own error page, which cannot be read: the picture stays.
-                    if (!e.currentTarget.contentDocument) return;
-                    watch(e.currentTarget);
-                    settle.current = window.setTimeout(() => setReady(key), SETTLE);
-                  }}
-                />
-              )}
-              <div className="flow-poster" aria-hidden="true" style={device === "phone" ? { visibility: "hidden" } : undefined}>
-                <ScreenPic key={n} item={item} n={n} sizes="(min-width: 1020px) 50vw, 100vw" first />
-              </div>
-              {!woken && (
-                // Only where a finger scrolls the page: the screen would catch it (flows.css).
-                <button
-                  type="button"
-                  className="site-wake"
-                  onClick={() => {
-                    setWoken(true);
-                    frame.current?.focus();
-                  }}
-                >
-                  <span>
-                    <Icon name="pointer" />
-                    Use it here
-                  </span>
-                </button>
-              )}
-            </div>
-            {beside(n + 1, "right")}
-          </div>
-          <div className="flow-under">
-            <p aria-live="polite">
-              <b>{step.label}.</b> {step.caption}
-            </p>
-            <div>
-              {flow.phone ? (
-                <Choices<Device>
-                  label="Width"
-                  choices={[
-                    { value: "desktop", label: "Desktop" },
-                    { value: "phone", label: "Phone" },
-                  ]}
-                  value={device}
-                  onChange={setDevice}
-                  className="max-[719px]:hidden!"
-                />
-              ) : (
-                <span className="max-[719px]:hidden">Made for a desktop</span>
-              )}
-              <button type="button" className="site-ib" aria-label="Start this step again" title="Start again" onClick={() => setRun((r) => r + 1)}>
-                <Icon name="again" />
-              </button>
-              <a href={`/preview/${item}/${n}`} target="_blank" rel="noopener" className="site-ib" aria-label="Open this step in a new tab" title="Open in a new tab">
-                <Icon name="out" />
-              </a>
+      <section ref={stage} aria-label={title} className="site-stage site-g site-live" style={groundVars(ground)}>
+        <TakeHead
+          {...head}
+          title={title}
+          what={flow.description}
+          examples={
+            <div className="flow-steps">
+              <ol ref={bar} aria-label="Steps" onKeyDown={onBarKey}>
+                {steps.map((s, i) => (
+                  <li key={s.id}>
+                    <button type="button" aria-current={i === n ? "step" : undefined} onClick={() => pick(i)}>
+                      <i>{i + 1}</i>
+                      {s.label}
+                    </button>
+                  </li>
+                ))}
+              </ol>
               {/* Not `disabled`: the button that has the focus would lose it at the first and the last step. */}
-              <button type="button" className="site-btn flow-go" aria-disabled={n === 0} onClick={() => pick(n - 1)}>
-                Back
-              </button>
-              <button type="button" className="site-btn flow-go" data-fill="" aria-disabled={n === steps.length - 1} onClick={() => pick(n + 1)}>
-                {steps[n + 1] ? (
-                  <span>
-                    Next<span className="max-[379px]:hidden">: {steps[n + 1].label}</span>
-                  </span>
-                ) : (
-                  <span>Last step</span>
-                )}
-              </button>
+              <div>
+                <button type="button" className="site-btn" data-small="" aria-disabled={n === 0} onClick={() => pick(n - 1)}>
+                  <Icon name="left" />
+                  Back
+                </button>
+                <button type="button" className="site-btn" data-small="" data-fill="" aria-disabled={n === steps.length - 1} onClick={() => pick(n + 1)}>
+                  Next step
+                  <Icon name="right" />
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
+          }
+          tools={<DemoTools title={`${title}, ${step.label}`} href={`/preview/${item}/${n}`} demo={demo} />}
+        >
+          <p className="flow-says" aria-live="polite">
+            <b>{step.label}.</b> {step.caption}
+          </p>
+          <Demo slug={item} n={n} title={`${step.label}, step ${n + 1} of ${steps.length}`} box={boxes[n] ?? { heights: [600, 600, 600, 600, 600], strips: [0, 0] }} view={demo.view} bare />
+        </TakeHead>
       </section>
 
       <section aria-labelledby="every-screen" className="flow-part">
@@ -222,17 +109,8 @@ export function FlowWalk({ flow, head, children }: { flow: FlowEntry; /** Where 
         <ol className="flow-screens">
           {steps.map((s, i) => (
             <li key={s.id} className="site-g" style={groundVars(ground)}>
-              <button
-                type="button"
-                onClick={() => {
-                  pick(i);
-                  stage.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-                }}
-              >
-                <ScreenPic item={item} n={i} sizes="(min-width: 1020px) 46vw, 96vw" />
-                <span className="sr-only">Run {s.label} on the stage</span>
-              </button>
-              <h3 className="site-h3">
+              <ScreenPic item={item} n={i} sizes="(min-width: 1020px) 30vw, (min-width: 720px) 46vw, 96vw" />
+              <h3>
                 <i>{i + 1}</i>
                 {s.label}
               </h3>
@@ -251,10 +129,22 @@ export function FlowWalk({ flow, head, children }: { flow: FlowEntry; /** Where 
                   <dd>{s.callbacks.length ? <code>{s.callbacks.join(", ")}</code> : "Nothing"}</dd>
                 </div>
               </dl>
+              <button
+                type="button"
+                className="site-btn"
+                onClick={() => {
+                  pick(i);
+                  stage.current?.scrollIntoView({ block: "start" });
+                }}
+              >
+                Live demo
+                <span className="sr-only"> of {s.label}, at the top of the page</span>
+              </button>
             </li>
           ))}
         </ol>
       </section>
+      {children}
     </>
   );
 }

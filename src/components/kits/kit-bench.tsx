@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
+import { Choices, type TakeHeadProps } from "@/components/site/take-head";
 import { groundVars, type Ground } from "@/components/site/thing";
 import type { KitMode } from "@/content/kits";
-import { Choices } from "./choices";
 import type { KitColours } from "./kit-data";
 import { KitSpecimen, type KitType } from "./kit-specimen";
 import { KitTake, type KitUse } from "./kit-take";
@@ -24,8 +24,8 @@ export interface KitBenchProps {
   /** What a visitor can take; none for a draft, which is not published. */
   use?: KitUse;
   type: KitType;
-  /** Where it is, its name and what it is: the top of the stage. */
-  head: ReactNode;
+  /** Where it is and what it is: the top of the stage. */
+  head: Pick<TakeHeadProps, "crumbs" | "prev" | "next" | "place" | "name" | "what">;
   /** What is in it, item by item. */
   pieces: ReactNode;
   /** The rest of the page. */
@@ -50,25 +50,32 @@ function changes(theme: KitBenchProps["themes"][number] | undefined, left: KitBe
  */
 export function KitBench({ id, name, tagline, ground, screens, modes, themes, extras, use, type, head, pieces, children }: KitBenchProps) {
   const { query, set, reader } = useUrlQuery();
-  const [screen, setScreen] = useState(screens[0].id);
   const mode = modes.find((m) => m === query.get("mode"));
   const theme = themes.slice(1).find((t) => t.id === query.get("preset"));
   const off = new Set(query.get("off")?.split(","));
   const left = extras.filter((x) => off.has(x.slug));
   const added = changes(theme, left);
   const colours = themes.length > 1 && (
-    <Choices label="Colours, each checked" choices={themes.map((t) => ({ value: t.id, label: t.name }))} value={theme?.id ?? themes[0].id} onChange={(t) => set("preset", t === themes[0].id ? undefined : t)} />
+    <Choices label="Colours, each checked" items={themes.map((t) => ({ id: t.id, title: t.name }))} value={theme?.id ?? themes[0].id} onChange={(t) => set("preset", t === themes[0].id ? undefined : t)} />
   );
   return (
     <>
       {reader}
       <section aria-label={name} className="site-stage site-g" style={groundVars(ground)}>
-        <div className="site-whole kit-stage">
-          <div>{head}</div>
-          <div className="site-wing">
-            {use ? <KitTake id={id} use={use} added={added} /> : <p className="site-what">This kit is a draft. It can be installed once it has passed its check.</p>}
-          </div>
-          <KitWindow id={id} name={name} screens={screens} screen={screen} onScreen={setScreen} modes={modes} mode={mode} onMode={(m) => set("mode", m)} preset={theme?.id} colours={colours} pictures={Boolean(use)} />
+        <div className="kit-stage">
+          <KitWindow
+            id={id}
+            name={name}
+            head={{ ...head, title: name, take: use ? <KitTake id={id} name={name} use={use} added={added} /> : <p className="site-what">This kit is a draft. It can be installed once it has passed its check.</p> }}
+            screens={screens}
+            modes={modes}
+            mode={mode}
+            onMode={(m) => set("mode", m)}
+            preset={theme?.id}
+            colours={colours}
+            pages={{ light: (theme ?? themes[0]).colours.light.background, dark: (theme ?? themes[0]).colours.dark.background }}
+            pictures={Boolean(use)}
+          />
         </div>
       </section>
       <div className="kit-page kit-rest">

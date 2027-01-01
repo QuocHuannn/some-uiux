@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { Icon } from "@/components/site/icons";
+import { Head } from "@/components/site/take-head";
 import { nameVars } from "@/components/site/thing";
 import type { PageEntry } from "@/content/index.generated";
 import { categoryOf, getPage, isDoc, neighbours, pageOrder } from "@/lib/docs";
@@ -22,41 +22,15 @@ export function ProsePage({ page, Content }: { page: PageEntry; Content: Compone
     <DocsFrame>
       <div className="site-doc">
         <header>
-          <nav aria-label="Where this is" className="site-crumb">
-            {/* On a phone the line above already says Docs. */}
-            <NextLink href="/docs/group/docs" className="max-[719px]:hidden">
-              Docs
-            </NextLink>
-            {category && (
-              <>
-                <span aria-hidden="true" className="max-[719px]:hidden">
-                  /
-                </span>
-                <NextLink href={category.href}>{category.label}</NextLink>
-              </>
-            )}
-            <span className="ml-auto flex items-center min-[720px]:ml-1">
-              {prev && (
-                <NextLink href={`/docs/${prev.slug}`} rel="prev" className="site-ib" aria-label={`Previous: ${prev.title}`} title={prev.title}>
-                  <Icon name="left" />
-                </NextLink>
-              )}
-              <span className="whitespace-nowrap">
-                {docs.indexOf(page.slug) + 1} of {docs.length}
-              </span>
-              {next && (
-                <NextLink href={`/docs/${next.slug}`} rel="next" className="site-ib" aria-label={`Next: ${next.title}`} title={next.title}>
-                  <Icon name="right" />
-                </NextLink>
-              )}
-            </span>
-          </nav>
-          <div className="site-fit pt-3 pb-5">
-            <h1 className="site-name" style={nameVars(nameFit(page.title))}>
-              {page.title}
-            </h1>
-          </div>
-          <p className="site-lead">{lead(page.description)}</p>
+          <Head
+            crumbs={[{ label: "Docs", href: "/docs/group/docs" }, ...(category ? [{ label: category.label, href: category.href }] : [])]}
+            prev={prev && { href: `/docs/${prev.slug}`, title: prev.title }}
+            next={next && { href: `/docs/${next.slug}`, title: next.title }}
+            place={[docs.indexOf(page.slug) + 1, docs.length]}
+            title={page.title}
+            name={nameFit(page.title)}
+            what={lead(page.description)}
+          />
           <div className="site-doc-copy site-kit">
             <CopyPage slug={page.slug} sourceUrl={`${REPO_URL}/blob/main/content/pages/${page.slug}.mdx`} />
           </div>

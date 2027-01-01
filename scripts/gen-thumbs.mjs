@@ -94,6 +94,35 @@ const OUT_H = OUT_W / RATIO;
  */
 const MIN_W_DEFAULT = 360;
 const MIN_W_COMPONENTS = 240;
+/**
+ * Things that are nothing but a button until somebody presses it: what to press (a CSS selector, or the words on the
+ * control; "hover:" in front only points at it) before the picture, which then frames what opened together with the button.
+ */
+const OPENED = {
+  dialog: "Stop all agents",
+  sheet: "Right",
+  drawer: "Model: Atlas 5",
+  popover: "Share",
+  "command-menu": "main button, button",
+  tooltip: "hover:button",
+  "hover-card": "hover:@mira-okafor",
+  toast: "Success",
+  menu: "[aria-label='More actions']",
+  dropdown: "Noor Haddad",
+  "glass-menu": "[aria-haspopup=menu]",
+  "user-menu": "[aria-haspopup=menu]",
+  "date-picker": "[aria-haspopup=dialog]",
+  select: "Choose a mode",
+  combobox: "[role=combobox]",
+  "responsive-dialog": "button",
+  "keyboard-shortcuts": "button",
+  "export-dialog": "button",
+  "confirm-popover": "button",
+};
+/** What opens, wherever a component puts it. */
+const OPEN = "dialog[open], :popover-open, [role=dialog], [role=alertdialog], [role=menu], [role=listbox], [role=tooltip], [role=alert], [data-toast], [data-side][data-state]";
+/** What makes these special stands at their foot: the picture shows that end. */
+const FROM_FOOT = new Set(["progress-submit"]);
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sectionOf = (slug) => {
   const meta = path.join(REPO, "content/items", slug, "meta.ts");
@@ -108,6 +137,9 @@ const groundsFile = path.join(REPO, "content/grounds.json");
 const grounds = fs.existsSync(groundsFile) ? JSON.parse(fs.readFileSync(groundsFile, "utf8")) : {};
 /** The width of a phone's stage: 390px less its margins. */
 const PHONE_W = 358;
+
+/** An opened thing keeps the colour it has: a red button in a dialog does not make the dialog red. */
+const sameColour = (before, now) => (before ? [before[0], before[1], now[2]] : now);
 
 const { origin, close: closeServer } = from ? { origin: from.replace(/\/$/, ""), close: () => {} } : await serveDir(ROOT);
 
@@ -177,7 +209,7 @@ function measureContent() {
 }
 
 /** The picture's box for a demo `docH` tall whose content is `b`: padded, 16:10, `min` to W wide, inside the frame's width. */
-function frameBox(b, docH, min) {
+function frameBox(b, docH, min, foot) {
   const H = W / RATIO;
   if (!b) return { x: 0, y: 0, w: W, h: H };
   const bw = b[2] - b[0];
@@ -189,7 +221,7 @@ function frameBox(b, docH, min) {
   const x = Math.min(W - w, Math.max(0, Math.round((b[0] + b[2]) / 2 - w / 2)));
   let y;
   // Taller than any box: its top, as the docs card first shows it.
-  if (bh + 2 * pad > h) y = Math.max(0, Math.round(b[1] - pad));
+  if (bh + 2 * pad > h) y = Math.max(0, Math.round(foot ? b[3] + pad - h : b[1] - pad));
   else {
     y = Math.round((b[1] + b[3]) / 2 - h / 2);
     // Inside the page when the page is tall enough; else centred, the page's background continued around it.
@@ -277,13 +309,38 @@ async function worker() {
     // A whole-page example (a template) sizes to --su-showcase-h, which the preview sets to the window's height: in the
     // short viewport it is a 120px strip. It gets the frame's 16:10 window instead, the size the gallery's live preview
     // gives it once its box is that window.
+    const press = OPENED[s.slug];
     const windowed = width > W || (await page.evaluate(() => Boolean(document.querySelector('[class*="--su-showcase-h"]'))));
-    const h = windowed ? width / RATIO : await page.evaluate(() => document.documentElement.scrollHeight);
+    const closed = windowed ? width / RATIO : await page.evaluate(() => document.documentElement.scrollHeight);
+    // What opens needs a window to open in.
+    const h = press ? Math.max(closed, W / RATIO) : closed;
     await metrics(h);
     await page.waitForTimeout(250);
     // A demo that threw would be pictured as its error screen, and the picture would replace the live fallback.
     if (errors.length) throw new Error(errors[0]);
-    return { h, windowed, ground: await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--background")) };
+    let opened = null;
+    if (press) {
+      const hover = press.startsWith("hover:");
+      const what = hover ? press.slice(6) : press;
+      const target = (/^[A-Z@]/.test(what) ? page.getByText(what).or(page.getByRole("button", { name: what })) : page.locator(what)).filter({ visible: true }).first();
+      await page.addStyleTag({ content: "::backdrop { background: transparent !important; backdrop-filter: none !important }" });
+      const from = await target.boundingBox();
+      await (hover ? target.hover() : target.click());
+      await page.waitForTimeout(900);
+      opened = await page.evaluate(
+        ([sel, from]) => {
+          const boxes = [...document.querySelectorAll(sel)].map((el) => el.getBoundingClientRect()).filter((q) => q.width > 40 && q.height > 16);
+          if (!boxes.length) return null;
+          const [l, t, r, b] = [Math.min(...boxes.map((q) => q.left)), Math.min(...boxes.map((q) => q.top)), Math.max(...boxes.map((q) => q.right)), Math.max(...boxes.map((q) => q.bottom))];
+          const near = from && from.x < r + 80 && from.x + from.width > l - 80 && from.y < b + 80 && from.y + from.height > t - 80;
+          const all = near ? [Math.min(l, from.x), Math.min(t, from.y), Math.max(r, from.x + from.width), Math.max(b, from.y + from.height)] : [l, t, r, b];
+          return [Math.max(0, all[0]), Math.max(0, all[1]), Math.min(innerWidth, all[2]), Math.min(innerHeight, all[3])];
+        },
+        [OPEN, from],
+      );
+      if (!opened) throw new Error(`nothing opened after "${press}"`);
+    }
+    return { h, closed, opened, windowed, ground: await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--background")) };
   };
   for (let s = items.shift(); s; s = items.shift()) {
     // A crashed or closed page fails every later goto at once: start a fresh one.
@@ -307,9 +364,9 @@ async function worker() {
         const windowed = loaded.windowed;
         let docH = loaded.h;
         if (!box) {
-          const content = windowed ? null : await page.evaluate(measureContent);
+          const content = windowed ? null : (loaded.opened ?? (await page.evaluate(measureContent)));
           // A whole page: the picture is its window, as a browser would show it.
-          box = windowed ? { x: 0, y: 0, w: width, h: docH } : frameBox(content, docH, minW(s.slug));
+          box = windowed ? { x: 0, y: 0, w: width, h: docH } : frameBox(content, docH, minW(s.slug), FROM_FOOT.has(s.slug));
           // Past an edge that is not one colour (a photo, a gradient) the fill would show as a band: keep the box inside
           // the page instead, unless that would cut much off the content's sides (a photo backdrop may lose a sliver; a
           // card ending at the page's edge keeps the fill rather than lose half its width).
@@ -413,7 +470,9 @@ async function worker() {
         shot++;
         // How tall the demo is on a stage and on a phone's, so a page can keep its room before it runs.
         if (writeGrounds && !s.extra && !windowed && theme === "light") {
-          const wideH = Math.ceil(docH);
+          const wideH = Math.ceil(loaded.closed);
+          // Its height on a page is the one it has closed.
+          if (loaded.opened) await page.reload({ waitUntil: "networkidle" });
           // With a finger for a pointer, as on a phone: the demos' buttons are larger there. The next goto starts afresh.
           await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true });
           await cdp.send("Emulation.setDeviceMetricsOverride", { width: PHONE_W, height: 120, deviceScaleFactor: 1, mobile: true });
@@ -433,7 +492,7 @@ async function worker() {
       }
       if (++done % 100 === 0) console.log(`thumbs: ${done}`);
     }
-    if (writeGrounds && !s.extra && say.light && say.dark) grounds[s.slug] = { l: say.light, d: say.dark, ...(say.h ? { h: say.h } : {}), b: [...frames[s.slug].slice(0, 4), say.drawn ?? box.w], ...(grounds[s.slug]?.m ? { m: 1 } : {}) };
+    if (writeGrounds && !s.extra && say.light && say.dark) grounds[s.slug] = { l: OPENED[s.slug] ? sameColour(grounds[s.slug]?.l, say.light) : say.light, d: OPENED[s.slug] ? sameColour(grounds[s.slug]?.d, say.dark) : say.dark, ...(say.h ? { h: say.h } : {}), b: [...frames[s.slug].slice(0, 4), say.drawn ?? box.w], ...(grounds[s.slug]?.m ? { m: 1 } : {}) };
   }
   await ctx.close();
 }

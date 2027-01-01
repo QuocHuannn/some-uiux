@@ -114,6 +114,18 @@ export function useCodeGate(meta?: CopyMeta): CodeGate {
   return { run, view, allow, locked: !!ui && gate && status === "signed-out", status, signIn };
 }
 
+const AUTH_IN_BUILD = !!process.env.NEXT_PUBLIC_AUTH_URL;
+
+/**
+ * Whether a card opens on its command, which needs no account: signed out with the gate on, and until that is known in a
+ * site built with sign-in (most visitors are signed out). Signed in, or without a gate, the prompt comes first.
+ */
+export function useCommandFirst(): boolean {
+  const { status, gate } = useAuth();
+  const ui = useAuthUi();
+  return !!ui && (status === "idle" || status === "loading" ? AUTH_IN_BUILD : gate && status === "signed-out");
+}
+
 /**
  * Gates clicks inside it (buttons, links, keyboard activation) without touching the wrapped component's code, so it
  * fits copy buttons whose handler lives inside them. Signed out: the click is stopped before it reaches the button (a

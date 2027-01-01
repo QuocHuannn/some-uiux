@@ -6,21 +6,25 @@ export const registryConfig = `{
   }
 }`;
 
-Two commands and one file take you from an empty folder to a wrapped present on your own page. After that, every item goes the same way.
+Two commands bring your first component into your project. After that, every item goes the same way.
 
 <Steps>
 <Step title="Set up shadcn/ui" id="requirements">
 
-Items go into a React 19 project with Tailwind CSS v4 and shadcn/ui, which has a `components.json` in its root. This makes a new Next.js project with all of that:
+Items go into a React 19 project with Tailwind CSS v4 and shadcn/ui, which has a `components.json` in its root. 
+
+**I have a project.** Run this in its root. Is there a `components.json` already? Then you are set up, and can go on to the next step.
+
+<Run command="shadcn@latest init" />
+
+**I start a new one.** This makes a Next.js project with all of that. Then go into it with `cd my-app`.
 
 <Run command="shadcn@latest init --defaults --name my-app" />
-
-In a project you already have, run `npx shadcn@latest init` in its root. Is there a `components.json`? Then you are set up.
 
 </Step>
 <Step title="Add an item" id="add-components">
 
-Run this in the project’s root, so after `cd my-app`:
+Run this in the project’s root:
 
 <ShadcnAdd items={["gift-unwrap"]} />
 

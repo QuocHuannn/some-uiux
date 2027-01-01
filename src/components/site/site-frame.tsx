@@ -6,7 +6,7 @@ import { siteNav } from "./site-nav";
 import { SiteShell } from "./site-shell";
 
 /**
- * The site's frame for a layout: skip link, header, <main id="main">, footer, search, menu and your picks. Everything in
+ * The site's frame for a layout: skip link, header, <main id="main">, footer, search, menu and the saved list. Everything in
  * it has the site's font and tokens; a demo drawn in the page goes into a `.site-demo` box.
  */
 export function SiteFrame({ children, mainClassName }: { children: ReactNode; mainClassName?: string }) {

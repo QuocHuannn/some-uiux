@@ -1,0 +1,236 @@
+/*
+ * The shelf: templates, kits and flows stand on the same grid, all tiles one size and built like the library's (site/tile.css):
+ * the picture on its ground, and under it on the page the name with Save beside it, then what it is.
+ */
+.shelf-page {
+  /* The head stands where the library's does (.lib-head), and is as large. */
+  padding: 14px var(--site-gutter) 0;
+}
+.shelf-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px 40px;
+  padding-bottom: 16px;
+}
+.shelf-head h1 {
+  padding: 0.04em 0 0.1em;
+  font-size: clamp(2.25rem, 1.7rem + 2vw, 3.25rem);
+  font-weight: 640;
+  font-stretch: 84%;
+  letter-spacing: -0.032em;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+.shelf-head p {
+  max-width: 92ch;
+}
+.shelf-link {
+  border-radius: 3px;
+  color: var(--site-ink);
+  font-weight: 560;
+  text-decoration: underline 1.5px;
+  text-underline-offset: 4px;
+}
+.shelf-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+}
+.shelf-side > span {
+  color: var(--site-soft);
+}
+.shelf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px 16px;
+}
+.shelf-tile {
+  position: relative;
+  container-type: inline-size;
+  isolation: isolate;
+}
+.shelf-tile .site-under {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--site-r);
+  background: var(--site-ground);
+}
+.shelf-tile > a:first-child {
+  display: block;
+  border-radius: var(--site-r);
+}
+.shelf-tile .site-pic {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--site-r);
+  background: var(--site-ground);
+}
+/* A whole site stands on its ground with an edge of it all around, or a white one would run into the page. */
+.shelf-tile .site-pic:not([data-crop]) {
+  padding: 8px;
+}
+.shelf-tile .site-pic:not([data-crop]) :is(img, video) {
+  object-position: 50% 0;
+  border-radius: 5px;
+}
+.shelf-tile .site-pic > video {
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+  mask-image: none;
+}
+.shelf-tile .site-pic::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transition: box-shadow 0.15s;
+  content: "";
+  pointer-events: none;
+}
+.shelf-tile > a:hover .site-pic::after {
+  box-shadow: inset 0 0 0 2px var(--site-ink);
+}
+.shelf-cap {
+  display: block;
+  padding: 4px 2px 0;
+}
+.shelf-cap :is(h2, h3) {
+  overflow: hidden;
+  /* The button beside it. */
+  padding-right: var(--shelf-do, 0px);
+  font-size: 1.0625rem;
+  font-weight: 620;
+  letter-spacing: -0.008em;
+  line-height: 40px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tpl-tile {
+  --shelf-do: 100px;
+}
+.shelf-new {
+  margin-left: 8px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--site-ink);
+  color: var(--site-paper);
+  font-size: 0.875rem;
+  letter-spacing: 0;
+}
+.shelf-tile > a:hover :is(h2, h3) {
+  text-decoration: underline 1.5px;
+  text-underline-offset: 4px;
+}
+/* Two lines of room whether it needs them or not: names and pictures stay in line across a row. */
+.shelf-say {
+  display: -webkit-box;
+  height: 2.75em;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.375;
+  color: var(--site-soft);
+  text-wrap: pretty;
+}
+.shelf-save {
+  position: absolute;
+  /* On the line of the name: below the picture, whose height follows the tile's width. */
+  top: calc(100cqi * 9 / 16 + 8px);
+  right: 0;
+  min-height: 32px;
+}
+/* As on the library's tiles (site/tile.css): no frame until it is pointed at, filled once saved. */
+.shelf-tile .site-save.site-btn[data-small] {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  padding-inline: 8px;
+  color: var(--site-soft);
+}
+.shelf-tile .site-save.site-btn[data-small]:is(:hover, :focus-visible) {
+  background: var(--site-wash);
+  color: var(--site-ink);
+}
+.shelf-tile .site-save.site-btn[data-small][aria-pressed="true"] {
+  color: var(--site-ink);
+}
+@media (pointer: coarse) {
+  .shelf-save {
+    top: calc(100cqi * 9 / 16 + 4px);
+    min-height: 40px !important;
+  }
+}
+@media (max-width: 719.98px) {
+  /* A row of one kind: it is swiped, and the next one looks in. */
+  .shelf[data-swipe] {
+    position: relative;
+    grid-auto-flow: column;
+    grid-auto-columns: 86%;
+    grid-template-columns: none;
+    margin: 0 calc(-1 * var(--site-gutter));
+    padding: 0 var(--site-gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 var(--site-gutter);
+    scrollbar-width: none;
+  }
+  .shelf[data-swipe] > li {
+    scroll-snap-align: start;
+  }
+}
+@media (min-width: 720px) {
+  .shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1020px) {
+  .shelf-head:has(.shelf-side) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  .shelf-side {
+    grid-area: 1 / 2 / 3 / 3;
+    padding-top: 0;
+  }
+}
+@media (min-width: 1240px) {
+  .shelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1700px) {
+  .shelf {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* The fourth of a kind fills the second of two columns and the last of four; with three it is named under the row instead. */
+.tpl-rest > [data-fourth] {
+  display: none;
+}
+@media (min-width: 1240px) and (max-width: 1699.98px) {
+  .shelf > [data-fourth] {
+    display: none;
+  }
+  .tpl-rest > [data-fourth] {
+    display: flex;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shelf-tile .site-pic::after {
+    transition: none;
+  }
+}
+
+/* A kit's and a flow's stage holds the bar with Copy for a phone: over the tiles further down the page. */
+.site-stage:has(.site-dock) {
+  z-index: 1;
+}
+/* Where examples and tools do not fit in one row, both start at the left. */
+@media (min-width: 720px) and (max-width: 1019.98px) {
+  .site-stage:has(.kit-stage, .flow-steps) .site-top-tools {
+    margin-left: 0 !important;
+  }
+}

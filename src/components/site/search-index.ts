@@ -104,6 +104,19 @@ const ALSO: Record<string, string[]> = {
   headline: ["heading", "text"],
   title: ["heading", "text"],
 };
+/** The plain part that an everyday word means, by its page: it comes first, before the special ones that hold the word. */
+const PLAIN: Record<string, string> = {
+  modal: "dialog",
+  popup: "popover",
+  datepicker: "date-picker",
+  loading: "spinner",
+  loader: "spinner",
+  textbox: "input",
+  toggle: "switch",
+  notification: "toast",
+  table: "data-table",
+  form: "form-field",
+};
 /** Fewer results than this are few enough to look under the other words too. */
 const FEW = 4;
 
@@ -153,17 +166,55 @@ function prepare(entries: SearchEntry[]): Prepared[] {
  * Ranks the index for a query, best first. Every query word has to match somewhere (title, what it is used for, its
  * variants and examples, its category, its description). The title counts most: the exact title, then a title that
  * starts with the query, then the query inside the title, then the query among what the page is used for, then single
- * words; a shorter title wins a tie, then sidebar order. "composer" puts Chat Composer before a page that only mentions
+ * words; a shorter title wins a tie, then sidebar order. An everyday word has its plain part first (PLAIN), and a query that finds nothing is tried again as it was
+ * probably meant. "composer" puts Chat Composer before a page that only mentions
  * a composer, "sign in" puts Auth before Signature Pad. When that finds next to nothing, what ALSO finds follows it.
  */
 export function rankEntries(entries: SearchEntry[], query: string): SearchEntry[] {
-  const q = words(query);
-  const found = rank(entries, q);
+  let q = words(query);
+  let found = rank(entries, q);
+  if (!found.length && !q.some((w) => ALSO[w])) {
+    q = spelled(entries, q);
+    found = rank(entries, q);
+    if (!found.length) found = most(entries, q);
+  }
+  const plain = q.length === 1 && PLAIN[q[0]] ? entries.find((e) => e.slug === PLAIN[q[0]]) : undefined;
+  if (plain) found = [plain, ...found.filter((e) => e !== plain)];
   if (found.length >= FEW || !q.some((w) => ALSO[w])) return found;
   const more = new Set(found);
   // Each other word in turn, in place of the one that was typed.
   for (let i = 0; i < 2; i++) for (const e of rank(entries, q.map((w) => ALSO[w]?.[Math.min(i, ALSO[w].length - 1)] ?? w))) more.add(e);
   return [...more];
+}
+
+/** The query with each word the library does not know as the nearest one it does ("calender", "bord"); without one it is left out. */
+function spelled(entries: SearchEntry[], q: string[]): string[] {
+  const known = new Map<string, number>();
+  for (const p of prepare(entries)) {
+    for (const w of p.title) known.set(w, (known.get(w) ?? 0) + 3);
+    for (const t of p.tags) for (const w of t) known.set(w, (known.get(w) ?? 0) + 1);
+  }
+  const all = [...known.keys()];
+  return q.flatMap((w) => {
+    if (STOP[w] || hits(w, all)) return w;
+    const max = w.length >= 7 ? 2 : w.length >= 4 ? 1 : 0;
+    let best: string | undefined;
+    let cost = max + 1;
+    for (const [k, n] of known) {
+      const d = k[0] === w[0] ? distance(w, k, max) : max + 1;
+      // Of two words equally near, the one that more pages use.
+      if (d < cost || (d === cost && best && n > known.get(best)!)) [best, cost] = [k, d];
+    }
+    return best ?? [];
+  });
+}
+
+/** For words that no page holds together: the pages that hold the most of them, named ones first. */
+function most(entries: SearchEntry[], q: string[]): SearchEntry[] {
+  const held = new Map<SearchEntry, number>();
+  for (const w of q) if (!STOP[w]) for (const e of rank(entries, [w])) held.set(e, (held.get(e) ?? 0) + (hits(w, words(e.title)) ? 1.5 : 1));
+  const top = Math.max(0, ...held.values());
+  return [...held].filter(([, n]) => n > top - 1).sort((a, b) => b[1] - a[1]).map(([e]) => e);
 }
 
 function rank(entries: SearchEntry[], q: string[]): SearchEntry[] {

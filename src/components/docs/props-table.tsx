@@ -25,11 +25,13 @@ function Breakable({ text }: { text: string }) {
 export function PropsTable({ table }: { table: PropTable }) {
   const id = useId();
   const [query, setQuery] = useState("");
+  /** A phone shows the first six until it is asked for the rest (item.css). */
+  const [all, setAll] = useState(table.rows.length <= 7);
   const q = useDeferredValue(query).trim().toLowerCase();
   const rows = q ? table.rows.filter((r) => `${r.name} ${r.type} ${r.description}`.toLowerCase().includes(q)) : table.rows;
   const label = table.title ? `${table.title} props` : "Props";
   return (
-    <div className="ip-props">
+    <div className="ip-props" data-all={all || q ? "" : undefined}>
       {(table.title || table.rows.length > FILTER_FROM) && (
         <div className="ip-props-top">
           {table.title && <h3>{table.title}</h3>}
@@ -89,6 +91,11 @@ export function PropsTable({ table }: { table: PropTable }) {
         ))}
         {rows.length === 0 && <li>No prop matches “{query.trim()}”.</li>}
       </ul>
+      {!all && !q && (
+        <button type="button" className="site-btn" onClick={() => setAll(true)}>
+          All {table.rows.length} props
+        </button>
+      )}
     </div>
   );
 }

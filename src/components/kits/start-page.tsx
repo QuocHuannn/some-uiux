@@ -1,8 +1,6 @@
 import { NextLink } from "@/components/docs/next-link";
-import { nameVars } from "@/components/site/thing";
 import { CountVisit } from "@/components/site/visits";
 import type { SiteType } from "@/content/kits";
-import { nameFit } from "@/lib/grounds";
 import { signedKits, SITE_TYPE_IDS, SITE_TYPES } from "@/lib/kits";
 import { REPO_URL, SITE_URL } from "@/lib/site";
 import { kindHref, TEMPLATES_HREF } from "@/lib/templates";
@@ -21,42 +19,28 @@ export function StartPage({ type }: { type?: SiteType }) {
   const others = type && all.filter((k) => k.siteType !== type).map(kitView);
   const covered = SITE_TYPE_IDS.filter((t) => all.some((k) => k.siteType === t));
   const missing = SITE_TYPE_IDS.filter((t) => !covered.includes(t));
-  // One size for both lines: the longer one sets it.
-  const lines = type ? [SITE_TYPES[type].title] : ["Pick a look.", "Your agent builds the rest."];
+  const head = (
+    <>
+      <h1>{type ? SITE_TYPES[type].title : "Style kits"}</h1>
+      <p className="site-lead">
+        A look for a whole product. A kit adds its pages and sets your project’s colours and fonts, so what you add later matches. For one site only, take a{" "}
+        <NextLink href={TEMPLATES_HREF} className="shelf-link">
+          template
+        </NextLink>
+        .
+      </p>
+    </>
+  );
   return (
-    <div className="kit-page">
+    <div className="shelf-page">
       <CountVisit type="start_view" />
-      <header className="kit-top">
-        <div className="site-fit">
-          <h1 className="site-name" style={nameVars(nameFit(lines.at(-1)!))}>
-            {lines[0]}
-            {lines[1] && (
-              <>
-                {" "}
-                <br />
-                {lines[1]}
-              </>
-            )}
-          </h1>
-        </div>
-        <div className="flex flex-col items-start gap-3">
-          <p className="site-lead">A style kit is one finished site: its pages, items, colours and fonts were chosen together, then checked by eye in light and dark, on a desktop and a phone. Install it and change the words.</p>
-          {type ? (
-            <NextLink href="/start" className="site-link">
-              All style kits
-            </NextLink>
-          ) : (
-            <a href="#compare" className="site-link">
-              Compare two side by side
-            </a>
-          )}
-        </div>
-      </header>
-
       {kits.length > 0 ? (
-        <KitWall kits={kits} types={type ? undefined : covered.map((id) => ({ id, label: SITE_TYPES[id].label }))} others={others} />
+        <KitWall kits={kits} types={type ? undefined : covered.map((id) => ({ id, label: SITE_TYPES[id].label }))} others={others}>
+          {head}
+        </KitWall>
       ) : (
-        <div className="flex max-w-[640px] flex-col items-start gap-4 py-10">
+        <div className="flex max-w-[640px] flex-col items-start gap-4">
+          <header className="shelf-head">{head}</header>
           <h2 className="site-h2">No kit is published here yet</h2>
           <p className="site-lead">Each one has to pass its check first. Until then, the templates are whole sites you can copy today.</p>
           <NextLink href={TEMPLATES_HREF} className="site-btn" data-fill="">

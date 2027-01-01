@@ -102,7 +102,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   column-gap: 48px;
-  --site-name-max: clamp(3.5rem, 7.4vw, 7.5rem);
 }
 .site-doc > header {
   position: relative;
@@ -543,7 +542,7 @@
   color: var(--site-soft);
 }
 .site-onward .site-name {
-  --site-name-max: clamp(2.75rem, 6vw, 6rem);
+  --site-name-max: 2.5rem;
   display: block;
   padding-bottom: 0.12em;
 }
@@ -707,7 +706,6 @@
   gap: 32px;
   padding: 16px var(--site-gutter) 32px;
   background: var(--site-ground);
-  --site-name-max: clamp(3.25rem, 8.4vw, 9rem);
 }
 @media (min-width: 1020px) {
   .site-band {

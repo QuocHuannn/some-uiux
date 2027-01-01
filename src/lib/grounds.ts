@@ -2,6 +2,7 @@
  * An item's own colour, and the room its name needs: read from content/grounds.json (written by scripts/gen-grounds.mjs)
  * and the font's character widths. Server code only: it carries every item. Client parts get a `Thing` as a prop.
  */
+import CROPS from "@/content/crops.json";
 import GROUNDS from "@/content/grounds.json";
 import { EXAMPLES, PAGES } from "@/content/index.generated";
 import { MOTION } from "@/content/motion.generated";
@@ -18,6 +19,7 @@ interface Entry extends Ground {
   m?: 1;
 }
 const all = GROUNDS as unknown as Record<string, Entry>;
+const crops = CROPS as unknown as Record<string, Thing["crop"]>;
 const GREY: GroundSide = [0, 0, "o"];
 
 /** The item's ground in both themes; grey for a page without one (prose, a page without examples). */
@@ -77,6 +79,7 @@ export function thing(slug: string): Thing {
     line: line(p.description),
     n: EXAMPLES[slug]?.[0]?.n ?? 0,
     ground,
+    ...(crops[slug] ? { crop: crops[slug] } : {}),
     ...(clip ? { clip } : {}),
     ...(p.isNew ? { isNew: true } : {}),
     merit: Number(merit.toFixed(2)),

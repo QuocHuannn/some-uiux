@@ -25,7 +25,7 @@ export function MenuSheet({ nav, tree, here, onClose }: { nav?: SiteNav; tree: b
     else categories.current?.scrollIntoView();
   }, [tree]);
   const count: Partial<Record<string, string>> = nav
-    ? { library: nav.total.toLocaleString("en"), templates: String(nav.parts.find((p) => p.label === "Templates")?.count ?? ""), news: nav.release ? `${nav.release.count} in ${nav.release.version}` : undefined }
+    ? { library: nav.total.toLocaleString("en"), templates: String(nav.parts.find((p) => p.label === "Templates")?.count ?? ""), news: nav.release ? `${nav.release.count} in ${nav.release.month}` : undefined }
     : {};
   return (
     <Sheet label="Menu" className="site-menu" onClose={onClose}>

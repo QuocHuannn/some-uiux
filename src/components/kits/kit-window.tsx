@@ -1,39 +1,28 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSiteTheme } from "@/components/site/client-hooks";
-import { Icon } from "@/components/site/icons";
+import { Choices, TakeHead, Tool, type TakeHeadProps } from "@/components/site/take-head";
 import type { KitMode } from "@/content/kits";
+import { clickThrough } from "@/lib/click-through";
 import { hit } from "@/lib/hits";
 import { kitFramePath, kitItem, looksOffUrl } from "@/lib/kit-paths";
-import { Choices } from "./choices";
 import { KitPicture } from "./kit-picture";
 import { KitShare } from "./kit-share";
 
-type Device = "desktop" | "phone";
-
-/** Below this the window is as wide as a phone, and shows the phone's page. */
-const PHONE = "(max-width: 719.98px)";
-function onPhoneChange(changed: () => void) {
-  const phone = matchMedia(PHONE);
-  phone.addEventListener("change", changed);
-  return () => phone.removeEventListener("change", changed);
-}
-
-/** How long the page gets to draw itself after it has loaded, before it takes the picture's place, ms. */
-const SETTLE = 500;
+/** How long the page gets to draw itself once its theme and fonts are there, before it takes the picture's place, ms. */
+const SETTLE = 400;
 
 /**
- * The kit running: any of its screens, as wide as a desktop or a phone, light or dark. The checked picture stands there
- * first, at the same place and size; the page starts once the browser is idle and takes over. "Checked picture" brings the
- * picture back, whole and scrolling. A kit without checked pictures (a draft) is always live.
+ * The first screen of a kit: its head, its screens and colours to choose from, and the chosen one running at its real size in
+ * a window as wide as the page. The checked picture stands there until it runs. The first press works inside it; until then the
+ * page scrolls past the window, and again once the mouse is elsewhere. A finger has "Use it here" for that. A kit without checked pictures (a draft) has none to show.
  */
-export function KitWindow({ id, name, screens, screen, onScreen, modes, mode, onMode, preset, colours, pictures }: { id: string; name: string; screens: { id: string; title: string }[]; screen: string; onScreen: (id: string) => void; modes: KitMode[]; /** Undefined: the site's theme. */ mode: KitMode | undefined; onMode: (mode: KitMode) => void; preset?: string; /** The choice of its colours, when it has two. */ colours: ReactNode; pictures: boolean }) {
-  const [asked, setAsked] = useState<Device>("desktop");
-  const small = useSyncExternalStore(onPhoneChange, () => matchMedia(PHONE).matches, () => false);
+export function KitWindow({ id, name, head, screens, modes, mode, onMode, preset, colours, pages, pictures }: { id: string; name: string; head: Omit<TakeHeadProps, "examples" | "tools" | "children">; screens: { id: string; title: string }[]; modes: KitMode[]; /** Undefined: the site's theme. */ mode: KitMode | undefined; onMode: (mode: KitMode) => void; preset?: string; /** The choice of its colours, when it has two. */ colours: ReactNode; /** Its page's colour in each theme. */ pages: Record<KitMode, string>; pictures: boolean }) {
+  const [screen, setScreen] = useState(screens[0].id);
+  const [phone, setPhone] = useState(false);
   const theme = useSiteTheme();
   const [started, setStarted] = useState(false);
-  const [still, setStill] = useState(false);
   const [woken, setWoken] = useState(false);
   const [run, setRun] = useState(0);
   const [ready, setReady] = useState("");
@@ -50,41 +39,52 @@ export function KitWindow({ id, name, screens, screen, onScreen, modes, mode, on
   }, []);
   useEffect(() => () => window.clearTimeout(settle.current), []);
 
-  const device = small ? "phone" : asked;
   const shownMode = mode ?? (modes.includes(theme) ? theme : modes[0]);
   const title = screens.find((s) => s.id === screen)!.title;
   const src = kitFramePath(id, screen, shownMode, preset);
-  const key = `${src} ${device} ${run}`;
-  const live = !still && (started || woken || !pictures);
+  const key = `${src} ${phone} ${run}`;
+  const live = started || woken || !pictures;
+  // Once the pointer is elsewhere the page scrolls past the window again. Not the window's own "leave": WebKit does not tell it
+  // when the pointer comes out of the frame.
+  useEffect(() => {
+    if (!woken) return;
+    const on = (e: PointerEvent) => e.pointerType === "mouse" && e.target instanceof Element && !e.target.closest(".kit-window, .site-top-tools") && setWoken(false);
+    document.addEventListener("pointermove", on);
+    return () => document.removeEventListener("pointermove", on);
+  }, [woken]);
   return (
-    <>
-      <div className="site-tools kit-tools">
-        <div className="kit-slide">
-          {screens.length > 1 && <Choices label="Screen" choices={screens.map((s) => ({ value: s.id, label: s.title }))} value={screen} onChange={onScreen} />}
-          {modes.length > 1 && <Choices<KitMode> label="Theme" choices={modes.map((m) => ({ value: m, label: m === "dark" ? "Dark" : "Light" }))} value={shownMode} onChange={onMode} />}
-          {colours}
-          {/* Last, so that the row starts the same on a phone, which has no such choice. */}
-          <Choices<Device>
-            label="Width"
-            choices={[
-              { value: "desktop", label: "Desktop" },
-              { value: "phone", label: "Phone" },
-            ]}
-            value={asked}
-            onChange={setAsked}
-            className="max-[719px]:hidden!"
+    <TakeHead
+      {...head}
+      examples={
+        (screens.length > 1 || colours) && (
+          <div className="kit-choices">
+            {screens.length > 1 && <Choices label="Screen" items={screens} value={screen} onChange={setScreen} />}
+            {colours}
+          </div>
+        )
+      }
+      tools={
+        <>
+          {/* A mouse needs no such button: its first press already works inside (the sheet below). */}
+          <Tool
+            icon="pointer"
+            label="Use it here"
+            hint="Scroll and press inside the page"
+            on={woken}
+            onClick={() => {
+              setWoken(!woken);
+              if (!woken) frame.current?.focus();
+            }}
+            className="hidden! pointer-coarse:inline-flex!"
           />
-        </div>
-        <span className="flex flex-none">
-          <button type="button" className="site-ib" aria-label="Start the page again" title="Start again" onClick={() => setRun((r) => r + 1)}>
-            <Icon name="again" />
-          </button>
-          <a href={src} target="_blank" rel="noopener" className="site-ib" aria-label={`Open the page (${title} of ${name}) in a new tab`} title="Open in a new tab">
-            <Icon name="out" />
-          </a>
-        </span>
-      </div>
-      <div className="site-window kit-window" data-phone={device === "phone" && !small ? "" : undefined} data-live={live && ready === key ? "" : undefined} style={{ "--kit-w": 1280 } as CSSProperties}>
+          <Tool icon="phone" label="Phone width" on={phone} onClick={() => setPhone(!phone)} className="max-[719px]:hidden!" />
+          {modes.length > 1 && <Tool icon="sun" label="Other theme" hint="Light or dark, for the kit only" on={shownMode !== theme} onClick={() => onMode(shownMode === "dark" ? "light" : "dark")} />}
+          <Tool icon="again" label="Restart" onClick={() => setRun((r) => r + 1)} />
+          <Tool icon="out" label="Full page" hint="The page alone, in a new tab" href={src} />
+        </>
+      }
+    >
+      <div className="kit-window" data-phone={phone ? "" : undefined} data-live={live && ready === key ? "" : undefined} style={{ background: pages[shownMode] }}>
         {live && (
           <iframe
             key={key}
@@ -95,48 +95,46 @@ export function KitWindow({ id, name, screens, screen, onScreen, modes, mode, on
             onLoad={(e) => {
               window.clearTimeout(settle.current);
               // Offline this is the browser's own error page, which cannot be read: the picture stays.
-              if (!e.currentTarget.contentDocument) return;
-              settle.current = window.setTimeout(() => setReady(key), SETTLE);
+              const page = e.currentTarget.contentDocument;
+              if (!page) return;
+              // KitScope sets the mark; loaded is not drawn yet.
+              const look = () => {
+                const drawn = page.querySelector("[data-su-kit-ready]");
+                settle.current = window.setTimeout(drawn ? () => setReady(key) : look, drawn ? SETTLE : 120);
+              };
+              look();
             }}
           />
         )}
         {pictures && (
-          // As the checked picture it scrolls, so it takes the keyboard's focus.
-          <div key={screen + device} className="kit-poster" data-still={still ? "" : undefined} {...(still ? { tabIndex: 0, role: "region", "aria-label": `Checked picture of ${title}, scrollable` } : { "aria-hidden": true })}>
-            <KitPicture id={id} screen={screen} width={device === "phone" && !small ? 390 : undefined} mode={modes.length > 1 ? mode : modes[0]} preset={preset} alt={still ? `${name}, ${title}: the checked picture of the whole page` : ""} first />
+          <div key={`${screen} ${phone}`} className="kit-poster" aria-hidden="true">
+            <KitPicture id={id} screen={screen} width={phone ? 390 : undefined} mode={modes.length > 1 ? mode : modes[0]} preset={preset} alt="" first />
           </div>
         )}
-        {!woken && !still && (
+        {ready === key && !woken && (
           <button
             type="button"
-            className="site-wake"
-            onClick={() => {
+            tabIndex={-1}
+            aria-hidden="true"
+            className="kit-wake"
+            onClick={(e) => {
+              const inner = frame.current!.getBoundingClientRect();
               setWoken(true);
-              frame.current?.focus();
+              clickThrough(frame.current!, e.clientX - inner.left, e.clientY - inner.top);
             }}
-          >
-            <span>
-              <Icon name="pointer" />
-              Use it here
-            </span>
-          </button>
+          />
         )}
       </div>
       <div className="kit-under">
-        {pictures && (
-          <button type="button" aria-pressed={still} onClick={() => setStill(!still)}>
-            {still ? "Back to the running page" : "Show the checked picture"}
-          </button>
-        )}
         <KitShare id={id} name={name} />
-        <p>
+        <span>
           Does something look off?{" "}
-          <a href={looksOffUrl(name, shownMode, device === "phone" ? 390 : 1280)} onClick={() => hit({ type: "kit_report", key: kitItem(id) })} target="_blank" rel="noopener noreferrer">
+          <a href={looksOffUrl(name, shownMode, phone ? 390 : 1280)} onClick={() => hit({ type: "kit_report", key: kitItem(id) })} target="_blank" rel="noopener noreferrer">
             Tell us
             <span className="sr-only"> (opens GitHub in a new tab)</span>
           </a>
-        </p>
+        </span>
       </div>
-    </>
+    </TakeHead>
   );
 }

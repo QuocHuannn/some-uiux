@@ -15,7 +15,7 @@ export function SignInReturn({ openPicks, openSearch }: { openPicks: () => void;
     const place = takePlace();
     if (!place) return;
     const press = (el: Element | null | undefined) => el instanceof HTMLElement && el.click();
-    if (place.example) press(document.querySelectorAll(".site-stage .site-scenes button")[place.example]);
+    if (place.example) press(document.querySelectorAll('.site-choices[aria-label="Examples"] button')[place.example]);
     if (place.tab) press(document.getElementById(place.tab));
     // After the page has taken the example's height.
     requestAnimationFrame(() => {

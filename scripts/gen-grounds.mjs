@@ -37,6 +37,9 @@ if (opt.only || opt.all) {
   const more = [...(opt.only ? ["--only", opt.only] : []), ...(opt.jobs ? ["--jobs", opt.jobs] : []), ...(opt.clips ? ["--clips"] : [])];
   const run = spawnSync(process.execPath, [path.join(ROOT, "scripts/gen-thumbs.mjs"), ...source, "--out", path.join(ROOT, "public/thumbs"), "--grounds", ...more], { stdio: "inherit", cwd: ROOT });
   if (run.status) process.exit(run.status);
+  // And which part of them a tile shows.
+  const crops = spawnSync(process.execPath, [path.join(ROOT, "scripts/gen-crops.mjs"), ...(opt.only ? ["--only", opt.only] : [])], { stdio: "inherit", cwd: ROOT });
+  if (crops.status) process.exit(crops.status);
 }
 
 const grounds = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : {};

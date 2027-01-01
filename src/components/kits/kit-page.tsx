@@ -3,23 +3,21 @@ import { KIT_FONT_FAMILIES } from "@/app/kits/fonts";
 import { NextLink } from "@/components/docs/next-link";
 import { HeadGround } from "@/components/site/head-ground";
 import { Icon } from "@/components/site/icons";
-import { groundVars, nameVars } from "@/components/site/thing";
-import { ThingLink } from "@/components/site/thing-link";
-import { ThingPic } from "@/components/site/thing-pic";
+import { groundVars } from "@/components/site/thing";
 import { CountVisit } from "@/components/site/visits";
+import { Wall } from "@/components/site/wall";
 import { slugify } from "@/components/ui/some-uiux/blocks/docs/docs-utils";
 import { PAGES } from "@/content/index.generated";
 import { KIT_FONTS, type Kit } from "@/content/kits";
 import { groundOf, nameFit, thing } from "@/lib/grounds";
 import { kitInstall, kitPrompt, labelText } from "@/lib/kit-markdown";
-import { kitItem, kitPath, kitPicturePath, kitPromptPath, kitTypePath, START_HREF } from "@/lib/kit-paths";
+import { kitItem, kitPath, kitPicturePath, kitTypePath, START_HREF } from "@/lib/kit-paths";
 import { FAMILY_NAMES, hasDemoPictures, labelOf, shotsOf, signatureOf, signedKits, signedOn, SITE_TYPES, slotName, themeOf } from "@/lib/kits";
-import { REPO_URL, SITE_URL } from "@/lib/site";
-import { fullRows } from "./full-rows";
+import { REPO_URL } from "@/lib/site";
 import { KitBench } from "./kit-bench";
 import { coloursOf, kitView } from "./kit-data";
 import { KitLabel } from "./kit-label";
-import { KitPicture } from "./kit-picture";
+import { KitTile } from "./kit-tile";
 import type { KitType } from "./kit-specimen";
 import { NeedThis } from "./need-this";
 import "./kits.css";
@@ -62,14 +60,11 @@ export function KitPage({ kit }: { kit: Kit }) {
   const type = SITE_TYPES[kit.siteType];
   const all = signedKits();
   const at = all.indexOf(kit);
-  const others = all.filter((k) => k !== kit);
+  // The next ones first, as Next goes.
+  const others = [...all.slice(at + 1), ...all.slice(0, Math.max(at, 0))].slice(0, 3);
   const extras = kit.screens.flatMap((s) => s.sections.filter((x) => x.optional).map((x) => ({ slug: x.pick, title: title(x.pick), why: x.why })));
   const ground = groundOf(kitItem(kit.id));
-  const step = (to: Kit, name: "left" | "right", word: string) => (
-    <NextLink href={kitPath(to.id)} className="site-ib" aria-label={`${word}: ${to.name}`} title={to.name}>
-      <Icon name={name} />
-    </NextLink>
-  );
+  const [prev, next] = at < 0 ? [] : [all[(at - 1 + all.length) % all.length], all[(at + 1) % all.length]];
   return (
     <>
       <CountVisit type="kit_view" id={kitItem(kit.id)} />
@@ -83,78 +78,42 @@ export function KitPage({ kit }: { kit: Kit }) {
         modes={kit.modes}
         themes={[kit.preset, ...(kit.altPresets ?? [])].map((p) => ({ ...themeOf(kit, p), colours: coloursOf(kit, p), radius: kitView(kit).radius }))}
         extras={extras}
-        use={signature && { prompt: kitPrompt(kit), promptUrl: `${SITE_URL}${kitPromptPath(kit.id)}`, install: kitInstall(kit), demoPictures: hasDemoPictures(kit) }}
+        use={signature && { prompt: kitPrompt(kit), install: kitInstall(kit) }}
         type={typeOf(kit)}
-        head={
-          <>
-            <nav aria-label="Where this is" className="site-crumb">
-              <NextLink href={START_HREF}>Kits</NextLink>
-              <span aria-hidden="true">/</span>
-              <NextLink href={kitTypePath(kit.siteType)}>{type.label}</NextLink>
-              {at >= 0 && (
-                <span className="ml-1 flex items-center max-[719px]:ml-auto">
-                  {step(all[(at - 1 + all.length) % all.length], "left", "Previous")}
-                  <span className="whitespace-nowrap">
-                    {at + 1} of {all.length}
-                  </span>
-                  {step(all[(at + 1) % all.length], "right", "Next")}
-                </span>
-              )}
-            </nav>
-            <div className="site-fit">
-              <h1 className="site-name" style={nameVars(nameFit(kit.name))}>
-                {kit.name}
-              </h1>
-            </div>
-            <p className="site-what mt-4">{kit.tagline} A finished site: your agent copies its pages, colours and fonts, and you change the words.</p>
-            <p className="kit-state">
-              <KitLabel label={labelOf(kit)} />
-              <span>{labelText(kit)}</span>
-            </p>
-          </>
-        }
+        head={{
+          crumbs: [
+            { label: "Kits", href: START_HREF },
+            { label: type.label, href: kitTypePath(kit.siteType) },
+          ],
+          prev: prev && { href: kitPath(prev.id), title: prev.name },
+          next: next && { href: kitPath(next.id), title: next.name },
+          place: next && [at + 1, all.length],
+          name: nameFit(kit.name),
+          what: (
+            <>
+              {kit.tagline} Your agent copies its pages, colours and fonts, and you change the words.
+              <span className="kit-state">
+                <KitLabel label={labelOf(kit)} />
+                <span>{labelText(kit)}</span>
+              </span>
+            </>
+          ),
+        }}
         pieces={
           <Part id="in-the-kit" heading="What is in it">
             <p className="site-lead">
               Each item is here for a reason. {kit.accents.length ? "An accent has a look of its own; a kit has two at most." : "This kit has no accent, on purpose."}
               {hasDemoPictures(kit) && " The photos are samples and are not installed: those places stay empty until you put your own in."}
             </p>
-            {kit.screens.map((s) => {
-              // The accents, and what is on the page, come before the rest when a large place is given out.
-              const merits = s.sections.map((x) => (kit.accents.includes(x.pick) ? 20 : x.optional ? -20 : 0) + thing(x.pick).merit);
-              const rows = fullRows(merits);
-              return (
-                <div key={s.id}>
-                  {kit.screens.length > 1 && <h3 className="site-h3 pt-3 pb-3">{s.title}</h3>}
-                  <ul aria-label={`Items on ${s.title}`} className="site-full kit-pieces" style={rows.style}>
-                    {s.sections.map((x, i) => (
-                      <li key={x.pick} data-big={rows.cells[i].big ? "" : undefined} style={rows.cells[i].style}>
-                        <div className="site-tile site-g" style={groundVars(groundOf(x.pick))} data-whole={groundOf(x.pick)?.l[2] === "o" ? "" : undefined}>
-                          <ThingLink
-                            slug={x.pick}
-                            picture={
-                              <span className="site-pic">
-                                <ThingPic thing={thing(x.pick)} sizes={`(min-width: 1020px) ${rows.cells[i].big || s.sections.length === 2 ? 48 : s.sections.length === 3 ? 32 : 24}vw, (min-width: 720px) 48vw, 38vw`} />
-                              </span>
-                            }
-                          >
-                            <span className="kit-piece">
-                              <b>{title(x.pick)}</b>
-                              <span>
-                                {slotName(x.slot)}
-                                {kit.accents.includes(x.pick) && ", accent"}
-                                {x.optional && ", not on the page"}
-                              </span>
-                              <span>{x.why}</span>
-                            </span>
-                          </ThingLink>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
+            <div className="kit-screens">
+              {kit.screens.map((s) => (
+                <div key={s.id} data-few={s.sections.length < 3 ? "" : undefined}>
+                  {kit.screens.length > 1 && <h3 className="kit-screen">{s.title}</h3>}
+                  {/* The place on the page, then why this item has it. */}
+                  <Wall className="kit-items" things={s.sections.map((x) => ({ ...thing(x.pick), line: `${slotName(x.slot)}${kit.accents.includes(x.pick) ? ", accent" : ""}${x.optional ? ", not on the page" : ""}. ${x.why}` }))} />
                 </div>
-              );
-            })}
+              ))}
+            </div>
           </Part>
         }
       >
@@ -238,31 +197,28 @@ export function KitPage({ kit }: { kit: Kit }) {
         )}
 
         {others.length > 0 && (
-          <Part id="more-kits" heading="Other looks">
-            <ul className="kit-others">
+          <section aria-labelledby="more-kits" className="kit-part">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="more-kits" className="site-h2">
+                Other looks
+              </h2>
+              <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                {next && (
+                  <NextLink href={`${START_HREF}?a=${kit.id}&b=${next.id}#compare`} className="site-link">
+                    Compare with another
+                  </NextLink>
+                )}
+                <NextLink href={START_HREF} className="site-link">
+                  See all {all.length}
+                </NextLink>
+              </span>
+            </div>
+            <ul aria-labelledby="more-kits" className="shelf">
               {others.map((k) => (
-                <li key={k.id} className="site-tile site-g" style={groundVars(groundOf(kitItem(k.id)))}>
-                  <NextLink href={kitPath(k.id)}>
-                    <span className="kit-shot" data-w="1280">
-                      <KitPicture id={k.id} screen={k.screens[0].id} width={1280} alt="" />
-                    </span>
-                    <span className="site-cap">
-                      <b>{k.name}</b>
-                      <span>{SITE_TYPES[k.siteType].label}</span>
-                    </span>
-                  </NextLink>
-                </li>
+                <KitTile key={k.id} kit={kitView(k)} heading="h3" />
               ))}
-              {at >= 0 && (
-                <li className="site-tile site-g kit-versus">
-                  <NextLink href={`${START_HREF}?a=${kit.id}&b=${all[(at + 1) % all.length].id}#compare`}>
-                    Compare {kit.name} with another
-                    <Icon name="right" />
-                  </NextLink>
-                </li>
-              )}
             </ul>
-          </Part>
+          </section>
         )}
       </KitBench>
     </>

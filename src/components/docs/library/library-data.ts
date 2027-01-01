@@ -17,7 +17,7 @@ const libraryThings = (slugs: string[]): LibraryThing[] =>
     return { ...t, ...(moves ? { moves } : {}), ...(box ? { box } : {}) };
   });
 
-const huesOf = (list: LibraryThing[], theme: "light" | "dark") => HUES.filter((h) => list.some((t) => sameHue(t, h.id, theme))).map((h) => h.id);
+const huesOf = (list: LibraryThing[], theme: "light" | "dark") => HUES.map((h) => list.filter((t) => sameHue(t, h.id, theme)).length);
 
 interface Library {
   nav: LibraryNav;
@@ -39,6 +39,7 @@ function library(): Library {
     line,
     count: list.length,
     fit: nameFit(`${label} ${list.length.toLocaleString("en")}`),
+    some: nameFit(`${label} ${list.length.toLocaleString("en")} of ${list.length.toLocaleString("en")}`),
     has: [list.filter((t) => t.isNew).length, ...MOVES.map((m) => list.filter((t) => t.moves?.includes(m.tag)).length)],
     hues: { light: huesOf(list, "light"), dark: huesOf(list, "dark") },
   });
@@ -55,7 +56,7 @@ function library(): Library {
       all: place("", "Everything", "/docs/gallery", "Components, blocks, whole sites and flows. Open one to try it, then take its code.", all),
       parts,
       found: nameFit(`Found ${all.length.toLocaleString("en")}`),
-      ...(LATEST_ADDED ? { release: LATEST_ADDED.version } : {}),
+      ...(LATEST_ADDED ? { month: new Date(`${LATEST_ADDED.date}T00:00:00Z`).toLocaleString("en", { month: "long", timeZone: "UTC" }) } : {}),
     },
     of,
     data: { things: all, items: Object.fromEntries([...of].map(([id, list]) => [id, list.map((t) => at.get(t.slug)!)])) },
@@ -75,20 +76,29 @@ export function groupSections(name: string): Section[] | undefined {
   return things && [{ id: name, label: "", count: things.length, things }];
 }
 
-/** How many of a part's things the page of everything shows. */
-const BEST = 23;
-/** The page of everything: what is new, then each part's best, a category at a time in turn. */
+/** `n` things of a part: the first of every category in turn. */
+export function someOf(p: Part, n: number): LibraryThing[] {
+  const { of } = library();
+  const some = new Map<string, LibraryThing>();
+  for (let r = 0; some.size < Math.min(n, p.count); r++)
+    for (const c of p.categories) {
+      const t = of.get(c.id)![r];
+      if (t && some.size < n) some.set(t.slug, t);
+    }
+  return [...some.values()];
+}
+/**
+ * The page of everything: what is new, then the components a category at a time, and of each bigger part the first thing of
+ * every category in turn. What stands beside each other belongs together.
+ */
 export function everySection(): Section[] {
   const { nav, of, data } = library();
   const fresh = data.things.filter((t) => t.isNew);
   return [
-    ...(fresh.length ? [{ id: "new", label: `New in ${nav.release}`, href: "/docs/whats-new", count: fresh.length, things: fresh }] : []),
-    ...nav.parts.map((p) => {
-      const rows = p.categories.map((c) => of.get(c.id)!.filter((t) => !t.isNew).sort((a, b) => b.merit - a.merit));
-      const best = new Map<string, LibraryThing>();
-      for (let r = 0; best.size < Math.min(BEST, p.count) && rows.some((row) => row[r]); r++)
-        for (const row of rows) if (row[r] && best.size < BEST) best.set(row[r].slug, row[r]);
-      return { id: p.id, label: p.label, href: p.href, line: p.line, count: p.count, things: [...best.values()] };
+    ...(fresh.length ? [{ id: "new", label: `New in ${nav.month}`, href: "/docs/whats-new", count: fresh.length, things: fresh, rows: 1 }] : []),
+    ...nav.parts.flatMap((p): Section[] => {
+      if (p.id === "components") return sectionsOf(p, (id) => of.get(id)!);
+      return [{ id: p.id, label: p.label, href: p.href, line: p.line, count: p.count, things: someOf(p, 10), rows: 2 }];
     }),
   ];
 }

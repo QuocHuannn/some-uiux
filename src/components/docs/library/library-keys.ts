@@ -3,7 +3,7 @@ import { togglePick } from "@/components/site/picks";
 import { toast } from "@/components/site/toast";
 
 /**
- * Keys on a wall or a list of names: an arrow goes to the next thing that way, by where things are on the screen, and P picks
+ * Keys on a wall or a list of names: an arrow goes to the next thing that way, by where things are on the screen, and S saves
  * the thing. Enter opens it, as on any link.
  */
 export function walk(e: KeyboardEvent<HTMLElement>) {
@@ -11,9 +11,9 @@ export function walk(e: KeyboardEvent<HTMLElement>) {
   const from = (e.target as HTMLElement).closest<HTMLElement>("a");
   const host = from?.closest<HTMLElement>("[data-slug]");
   if (!from || !host) return;
-  if (e.key === "p") {
+  if (e.key === "s") {
     const name = host.dataset.name ?? from.querySelector("b")?.firstChild?.textContent ?? "It";
-    toast(togglePick(host.dataset.slug!) ? `${name} is in your picks` : `${name} is no longer in your picks`);
+    toast(togglePick(host.dataset.slug!) ? `${name} is saved` : `${name} is no longer saved`);
     return;
   }
   const way = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key];
@@ -51,5 +51,5 @@ let told = false;
 export function tellKeys(el: Element) {
   if (told || !el.matches("a:focus-visible") || !el.closest("[data-slug]")) return;
   told = true;
-  toast("Arrow keys go from thing to thing, Enter opens, P picks");
+  toast("Arrow keys go from thing to thing, Enter opens, S saves");
 }

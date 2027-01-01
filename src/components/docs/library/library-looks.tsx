@@ -1,61 +1,32 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, type RefObject } from "react";
 import { applyTheme, findPreset, THEME_PRESETS } from "@/components/ui/some-uiux/theme-customizer/theme-presets";
 import { useSiteTheme } from "@/components/site/client-hooks";
 import { thumbUrl } from "@/lib/thumbs";
+import { Options } from "./library-menu";
 import type { LibraryData } from "./library-types";
 
 /* A theme for the wall: its previews run live in the theme's colours. Loaded when somebody asks for a theme. */
 
-/** The themes to choose from, in light or dark as the site is. One Tab stop; arrows choose. */
-export function LooksRow({ look, onChange }: { look: string; onChange: (look: string) => void }) {
+/** The themes to choose from, in light or dark as the site is. */
+export function LookOptions({ look, onChange, className }: { look: string; onChange: (look: string) => void; className?: string }) {
   const theme = useSiteTheme();
   const options = [
     { id: "", name: "Their own colours" },
-    { id: "compare", name: "Light beside dark" },
-    ...THEME_PRESETS.slice(1),
+    { id: "compare", name: "Light and dark, side by side" },
+    ...THEME_PRESETS.slice(1).map((p) => ({
+      id: p.id,
+      name: p.name,
+      sample: (
+        <i aria-hidden="true" className="lib-sample" style={{ background: p[theme].background }}>
+          <i style={{ background: p[theme].primary }} />
+          <i style={{ background: p[theme]["chart-2"] ?? p[theme].accent }} />
+        </i>
+      ),
+    })),
   ];
-  const at = Math.max(0, options.findIndex((o) => o.id === look));
-  const row = useRef<HTMLDivElement>(null);
-  // The chosen one is in sight, without moving the page.
-  useEffect(() => {
-    const strip = row.current?.parentElement;
-    const chip = row.current?.children[at] as HTMLElement | undefined;
-    if (!strip || !chip) return;
-    const [s, c] = [strip.getBoundingClientRect(), chip.getBoundingClientRect()];
-    if (c.left < s.left + 8 || c.right > s.right - 8) strip.scrollLeft += c.left - s.left - (s.width - c.width) / 2;
-  }, [at]);
-  return (
-    <div
-      ref={row}
-      role="radiogroup"
-      aria-label="Theme of the previews"
-      onKeyDown={(e) => {
-        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-        const to = e.key === "Home" ? 0 : e.key === "End" ? options.length - 1 : step && (at + step + options.length) % options.length;
-        if (to === undefined) return;
-        e.preventDefault();
-        onChange(options[to].id);
-        e.currentTarget.querySelectorAll("button")[to].focus();
-      }}
-    >
-      {options.map((o, i) => {
-        const colours = "light" in o ? o[theme] : undefined;
-        return (
-          <button key={o.id} type="button" role="radio" aria-checked={i === at} tabIndex={i === at ? 0 : -1} className="lib-chip" onClick={() => onChange(o.id)}>
-            {colours && (
-              <span aria-hidden="true" className="lib-swatch" style={{ background: colours.background }}>
-                <span style={{ background: colours.primary }} />
-                <span style={{ background: colours["chart-2"] ?? colours.accent }} />
-              </span>
-            )}
-            {o.name}
-          </button>
-        );
-      })}
-    </div>
-  );
+  return <Options label="Theme of the previews" options={options} value={look} onChange={onChange} className={className} />;
 }
 
 /** How many previews run at once, and how many of them may be loading: each is a page of its own. */
@@ -129,14 +100,17 @@ function repaint(root: HTMLElement, look: string, theme: "light" | "dark", data:
     const t = things.get(tile.dataset.slug!);
     const pic = tile.querySelector<HTMLElement>(".site-pic");
     if (!t || !pic) return;
-    const [x, y, w, h] = t.box ?? [0, 0, 720, 450];
+    const [bx, by, bw, bh] = t.box ?? [0, 0, 720, 450];
+    // The part of the preview that the tile's picture shows.
+    const [cx, cy, cw] = (t.crop ?? [0, 0, 1000]).map((v) => v / 1000);
+    const [x, y, w] = [bx + cx * bw, by + cy * bh, cw * bw];
     const frame = document.createElement("iframe");
     frame.src = `/preview/${t.slug}/${t.n}?theme=${theme}`;
     frame.title = `${t.title}, live`;
     frame.tabIndex = -1;
     frame.inert = true;
     frame.setAttribute("aria-hidden", "true");
-    Object.assign(frame.style, { width: `${Math.max(720, w)}px`, height: `${y + h}px`, transform: `scale(${pic.clientWidth / w}) translate(${-x}px, ${-y}px)` });
+    Object.assign(frame.style, { width: `${Math.max(720, bw)}px`, height: `${by + bh}px`, transform: `scale(${pic.clientWidth / w}) translate(${-x}px, ${-y}px)` });
     const mine = { frame, loading: true };
     live.set(tile, mine);
     frame.onload = () => {
@@ -194,12 +168,13 @@ function beside(root: HTMLElement, theme: "light" | "dark"): () => void {
       // Its picture shows example n; the slug and n are in the one that is there.
       const src = pic.querySelector("img")?.getAttribute("src")?.match(/\/thumbs\/(.+?)-(?:light|dark)/)?.[1];
       if (!src) continue;
-      const img = document.createElement("img");
-      Object.assign(img, { src: thumbUrl(`${src}-${other}-sm.webp`), alt: "", className: "lib-other" });
-      img.dataset.theme = other;
+      const half = document.createElement("span");
+      half.className = "lib-other";
+      half.dataset.theme = other;
+      half.append(Object.assign(document.createElement("img"), { src: thumbUrl(`${src}-${other}-sm.webp`), alt: "" }));
       const line = document.createElement("span");
       line.className = "lib-cut";
-      pic.append(img, line);
+      pic.append(half, line);
     }
   });
   const follow = (e: PointerEvent) => {

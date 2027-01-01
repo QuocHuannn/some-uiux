@@ -21,10 +21,12 @@ export interface Place {
   count: number;
   /** Its name with the count, on one line. */
   fit: NameFit;
+  /** The same with "12 of 113" behind it. */
+  some: NameFit;
   /** How many are new, then how many move in each of the MOVES. */
   has: number[];
-  /** The colours there are in it, in light and in dark. */
-  hues: { light: string[]; dark: string[] };
+  /** How many stand on each of the HUES, in light and in dark. */
+  hues: { light: number[]; dark: number[] };
 }
 export interface Part extends Place {
   categories: Place[];
@@ -34,7 +36,8 @@ export interface LibraryNav {
   parts: Part[];
   /** The heading over what a search or filter found in everything. */
   found: NameFit;
-  release?: string;
+  /** When the newest things came: "January". */
+  month?: string;
 }
 
 /** /library.json: every thing once, in sidebar order, and which of them each category lists. */
@@ -52,13 +55,15 @@ export interface Section {
   line?: string;
   count: number;
   things: LibraryThing[];
+  /** It shows this many full rows of them. */
+  rows?: number;
 }
 
 /** The ways to move the library can be filtered by. `id` is its value in the address (?motion=). */
 export const MOVES = [
-  { id: "animated", tag: "a", label: "Moves" },
-  { id: "pointer", tag: "p", label: "Follows the pointer" },
-  { id: "scroll", tag: "s", label: "Scrolls" },
+  { id: "animated", tag: "a", label: "Animated" },
+  { id: "pointer", tag: "p", label: "Follows the mouse" },
+  { id: "scroll", tag: "s", label: "On scroll" },
   { id: "3d", tag: "3", label: "3D" },
   { id: "canvas", tag: "c", label: "Drawn on canvas" },
 ] as const;
@@ -91,6 +96,6 @@ const FEW = 5;
 export const sectionsOf = (part: Part, thingsOf: (id: string) => LibraryThing[], opened: readonly string[] = []): Section[] =>
   part.categories.map((c) => {
     const all = thingsOf(c.id);
-    const whole = opened.includes(c.id) || all.length <= FEW + 1;
-    return { id: c.id, label: c.label, href: c.href, line: c.line, count: all.length, things: whole ? all : all.slice(0, FEW) };
+    const whole = opened.includes(c.id);
+    return { id: c.id, label: c.label, href: c.href, line: c.line, count: all.length, ...(whole ? { things: all } : { things: all.slice(0, FEW), rows: 1 }) };
   });

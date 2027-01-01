@@ -43,7 +43,7 @@ export function AuthUserMenu({ className }: { className?: string }) {
         />
       ) : offerSignIn ? (
         <Tooltip content="Sign in">
-          <Button variant="ghost" aria-label="Sign in" icon={<UserRound aria-hidden="true" />} onClick={() => ui.openSignIn()} className="pointer-coarse:size-11" />
+          <Button variant="ghost" aria-label="Sign in" data-tip="Sign in" icon={<UserRound aria-hidden="true" />} onClick={() => ui.openSignIn()} className="pointer-coarse:size-11" />
         </Tooltip>
       ) : null}
     </div>

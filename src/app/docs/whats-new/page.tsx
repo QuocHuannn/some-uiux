@@ -149,7 +149,7 @@ export default function WhatsNewPage() {
         {kits.length > 0 && <KitRow kits={kits} className="mt-2" />}
         {fresh.length > 1 && (
           <section aria-label={`More new things in ${event.version}`} className="mt-2">
-            <Wall things={fresh.filter((t) => t !== star)} />
+            <Wall things={fresh.filter((t) => t !== star)} rows={2} />
           </section>
         )}
         {site.length > (change ? 1 : 0) && <SiteWall changes={change ? site.slice(1) : site} className="mt-2" />}

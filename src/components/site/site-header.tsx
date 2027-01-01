@@ -43,7 +43,7 @@ export function placeOf(pathname: string, nav: SiteNav | undefined): Place {
 
 /** The theme switch: both icons are in the HTML and the theme shows one, so it is right from the first paint. */
 export const ThemeButton = ({ className = "site-ib" }: { className?: string }) => (
-  <button type="button" aria-label="Switch between light and dark" title="Light or dark" className={className} onClick={() => setSiteTheme(document.documentElement.classList.contains("dark") ? "light" : "dark")}>
+  <button type="button" aria-label="Switch between light and dark" data-tip="Light or dark" className={className} onClick={() => setSiteTheme(document.documentElement.classList.contains("dark") ? "light" : "dark")}>
     <span className="dark:hidden">
       <Icon name="moon" />
     </span>
@@ -54,9 +54,9 @@ export const ThemeButton = ({ className = "site-ib" }: { className?: string }) =
 );
 
 /**
- * The site's one header: logo, the five places, the search, theme, GitHub, account, your picks, Get started; on a phone
- * and a tablet the logo, search, picks and menu. The same places on every page. It takes the colour of the stage under it
- * (HeadGround). Library also opens an index of every category.
+ * The site's one header: logo, the five places, the search, theme, GitHub, account, Saved, Get started; on a phone
+ * and a tablet the logo, search, Saved and menu. The same places on every page. It takes the colour of the stage under it
+ * (HeadGround). Library opens an index of every category.
  */
 export function SiteHeader({ nav, here, onSearch, onMenu, onPicks }: { /** Absent on the root 404 until the search index is there. */ nav?: SiteNav; /** The address, or "" where there is no page. */ here: string; onSearch: () => void; onMenu: () => void; onPicks: () => void }) {
   const pathname = usePathname();
@@ -116,13 +116,16 @@ export function SiteHeader({ nav, here, onSearch, onMenu, onPicks }: { /** Absen
         <nav aria-label="Main" className="site-nav">
           {PLACES.map((p) => (
             <span key={p.id}>
-              <NextLink href={p.href} aria-current={place === p.id ? "page" : undefined}>
-                {p.label}
-              </NextLink>
-              {p.id === "library" && nav && (
-                <button ref={caret} type="button" aria-expanded={open} aria-controls={menuId} aria-label="All categories" className="site-caret" onClick={() => setOpen((o) => !o)}>
+              {p.id === "library" && nav ? (
+                // One target: the index, whose first line leads to everything.
+                <button ref={caret} type="button" aria-expanded={open} aria-controls={menuId} aria-current={place === p.id ? "true" : undefined} className="site-caret" onClick={() => setOpen((o) => !o)}>
+                  {p.label}
                   <Icon name="down" />
                 </button>
+              ) : (
+                <NextLink href={p.href} aria-current={place === p.id ? "page" : undefined}>
+                  {p.label}
+                </NextLink>
               )}
             </span>
           ))}
@@ -131,25 +134,26 @@ export function SiteHeader({ nav, here, onSearch, onMenu, onPicks }: { /** Absen
         <button type="button" onClick={onSearch} className={filters ? "site-find lib-glass" : "site-find"} aria-label={total ? `Search ${total} things` : "Search"} aria-keyshortcuts={mac ? "Meta+K" : "Control+K"}>
           <Icon name="search" />
           <span>{total ? `Search ${total} things` : "Search"}</span>
-          <kbd className="site-kbd">{mac ? "⌘ K" : "Ctrl K"}</kbd>
+          <kbd aria-hidden="true" className="site-kbd">{mac ? "⌘ K" : "Ctrl K"}</kbd>
         </button>
         <div className="site-tools">
           <span data-wide="">
             <ThemeButton />
           </span>
-          <a data-wide="" data-roomy="" href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label="some-uiux on GitHub" title="GitHub" className="site-ib [&_svg]:size-[18px]">
+          <a data-wide="" data-roomy="" href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label="some-uiux on GitHub" data-tip="GitHub" className="site-ib [&_svg]:size-[18px]">
             <GithubIcon />
           </a>
           <AuthUserMenu className="size-11" />
-          <button type="button" className="site-ib" onClick={onPicks} aria-label={picks ? `Your picks, ${picks}` : "Your picks"} title="Your picks">
-            <Icon name="picks" />
+          <button type="button" className="site-ib site-keep" onClick={onPicks} aria-label={picks ? `Saved, ${picks}` : "Saved"} data-tip="What you saved">
+            <Icon name="save" />
+            <span aria-hidden="true">Saved</span>
             {picks > 0 && (
               <span aria-hidden="true" className="site-count">
                 {picks}
               </span>
             )}
           </button>
-          <NextLink data-wide="" href="/docs/installation" className="site-btn" data-fill="">
+          <NextLink data-wide="" href="/docs/installation" className="site-btn">
             Get started
           </NextLink>
           <button data-narrow="" type="button" className="site-ib" aria-label="Menu" aria-haspopup="dialog" onClick={onMenu}>

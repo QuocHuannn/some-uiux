@@ -5,7 +5,6 @@
   padding: 16px var(--site-gutter) var(--site-gutter);
   background: var(--site-ground);
   scroll-margin-top: var(--site-head);
-  --site-name-max: clamp(4rem, 8.4vw, 9rem);
 }
 /* The title, the pictures, then what the release is about; on a wide screen the pictures stand beside both. */
 .site-news > * {

@@ -22,7 +22,7 @@ function Frame({ flush, children }: { flush?: boolean; children: ReactNode }) {
   const asked = params.get("theme");
   // ?stage= (behind / beside / page): the docs card's in-context view, shown full-bleed. Without it the page is unchanged.
   const stage = params.get("stage");
-  // ?controls=1: the item pages' frames. The demo stands in the middle of the frame and the controls an example brings
+  // ?controls=1: the item pages' frames. The demo stands at the top of the frame and the controls an example brings
   // (<ExamplePanel>) are a strip at its foot; without it an example shows no controls in a frame.
   const controls = params.get("controls") === "1";
   // &fit=1: the stage's frame, which may be shorter than the demo. See WithControls.
@@ -61,7 +61,7 @@ function Frame({ flush, children }: { flush?: boolean; children: ReactNode }) {
 }
 
 /**
- * The demo in the middle of its frame, over the strip its own controls stand in. `fit`: in a frame that is too short for both
+ * The demo in its frame, over the strip its own controls stand in. `fit`: in a frame that is too short for both
  * the strip stays whole at the foot and the demo is cut above it; the height told to the parent is that of both, uncut.
  */
 function WithControls({ fit, children }: { fit: boolean; children: ReactNode }) {
@@ -87,9 +87,12 @@ function WithControls({ fit, children }: { fit: boolean; children: ReactNode }) 
     <PanelSlotContext.Provider value={panel}>
       <div ref={room} className={fit ? "flex h-dvh flex-col" : "flex min-h-dvh flex-col"}>
         {/* Hidden, not clipped: what the keyboard reaches below the cut comes into view. */}
-        <div className={cut ? "min-h-0 min-w-0 overflow-hidden" : "my-auto min-w-0"}>
+        {/* Room it does not need is for what opens under it: 48px of it stand above, so it stays where it is when there is more. */}
+        {!cut && <div className="basis-12" />}
+        <div className={cut ? "min-h-0 min-w-0 overflow-hidden" : "min-w-0 flex-none"}>
           <div ref={demo}>{children}</div>
         </div>
+        {!cut && <div className="flex-1" />}
         {asked && <div ref={setSlot} data-controls="" className="mx-4 flex-none border-t border-foreground/12 py-3" />}
       </div>
     </PanelSlotContext.Provider>

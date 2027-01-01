@@ -23,7 +23,7 @@ const questions = (counts: Counts, sites: HomeSite[]): { id: string; question: s
         {sites.map((s, i) => (
           <span key={s.slug}>
             {i > 0 && (i === sites.length - 1 ? " and " : ", ")}
-            <Link href={`/docs/${s.slug}`}>{s.phrase}</Link>
+            <Link href={`/docs/${s.slug}`}>{s.many}</Link>
           </span>
         ))}
         . AI is where it goes deepest: {counts.ai} blocks for chat, agents, tool calls, reviews, voice and evals.

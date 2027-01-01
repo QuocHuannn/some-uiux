@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { NextLink } from "@/components/docs/next-link";
 import { usePicks } from "@/components/site/picks";
-import { groundVars } from "@/components/site/thing";
+import { cropVars, groundVars } from "@/components/site/thing";
 import { ThingPic } from "@/components/site/thing-pic";
 import type { LibraryThing } from "./library-types";
 
@@ -68,7 +68,7 @@ export function LibraryNames({ things, ranked }: { things: LibraryThing[]; ranke
                 <NextLink href={`/docs/${t.slug}`} data-slug={t.slug} data-name={t.title} className="site-g" style={groundVars(t.ground)}>
                   <span>{t.title}</span>
                   {t.isNew && <i>New</i>}
-                  {picks.includes(t.slug) && <i>Picked</i>}
+                  {picks.includes(t.slug) && <i>Saved</i>}
                 </NextLink>
               </li>
             ))}
@@ -76,7 +76,7 @@ export function LibraryNames({ things, ranked }: { things: LibraryThing[]; ranke
         </section>
       ))}
       <div ref={peek} aria-hidden="true" className="lib-peek site-g" data-on={over ? "" : undefined} style={groundVars(over?.ground)}>
-        <span className="site-pic">{over && <ThingPic key={over.slug} thing={over} sizes="340px" first />}</span>
+        <span className="site-pic" data-crop={over?.crop ? "" : undefined} style={cropVars(over?.crop)}>{over && <ThingPic key={over.slug} thing={over} sizes="340px" first />}</span>
         <p>{over?.line}</p>
       </div>
     </div>

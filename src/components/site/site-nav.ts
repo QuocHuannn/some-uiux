@@ -19,8 +19,8 @@ export interface SiteNav {
   docs: { label: string; href: string }[];
   /** Every item once. */
   total: number;
-  /** The newest release: its version, how many things it added, and four of them. */
-  release?: { version: string; count: number; things: Thing[] };
+  /** The newest release that added things: its version, its month in words, how many they are, and four of them. */
+  release?: { version: string; month: string; count: number; things: Thing[] };
   /** Pages under Templates whose address does not say so. */
   templates: string[];
 }
@@ -43,7 +43,7 @@ export function siteNav(): SiteNav {
     parts: [...part("components"), ...part("blocks"), ...(kinds.length ? [{ label: "Templates", href: TEMPLATES_HREF, count: counts.templates, categories: kinds }] : []), ...part("flows")],
     docs: (nav.find((s) => s.id === "docs")?.categories ?? []).flatMap((c) => c.pages.map((slug) => ({ label: PAGES[slug].title, href: `/docs/${slug}` }))),
     total: items.size,
-    ...(LATEST_ADDED ? { release: { version: LATEST_ADDED.version, count: counts.new, things: fresh.slice(0, 4) } } : {}),
+    ...(LATEST_ADDED ? { release: { version: LATEST_ADDED.version, month: new Date(`${LATEST_ADDED.date}T00:00:00Z`).toLocaleString("en", { month: "long", timeZone: "UTC" }), count: counts.new, things: fresh.slice(0, 4) } } : {}),
     templates: [...pagesOf("templates")].filter((slug) => !slug.startsWith("template-")),
   };
   return cached;

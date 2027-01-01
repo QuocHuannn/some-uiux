@@ -1,0 +1,208 @@
+/*
+ * A thing as a tile, the same everywhere: its picture on its ground, and under it on the page its name, two lines on what
+ * it is, and Save. Every tile of a grid has one size, so the eye goes along straight rows. Loaded by site.css.
+ */
+
+/* The part of a picture that matters: cropVars() in thing.ts says which. Its clip and its live preview take the same place. */
+.site-pic[data-crop] :is(img, video) {
+  position: absolute;
+  inset: auto;
+  left: calc(var(--crop-x) / var(--crop-w) * -100%);
+  top: calc(var(--crop-y) / var(--crop-w) * -100%);
+  width: calc(100% / var(--crop-w));
+  max-width: none;
+  height: calc(100% / var(--crop-w));
+}
+
+.site-tile {
+  /* The name's row is as high as Save, so Save never touches the sentence. */
+  --cap-name: 2rem;
+  --cap-line: 1.3125rem;
+  container: tile / inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  isolation: isolate;
+}
+.site-tile .site-pic {
+  border-radius: var(--site-r);
+  background: var(--site-ground);
+}
+/* The edge: faint at rest, so that a white picture ends somewhere; clear under the pointer. */
+.site-tile .site-pic::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--site-ink) 9%, transparent);
+  transition: box-shadow 0.15s;
+  content: "";
+  pointer-events: none;
+}
+.site-tile > a {
+  display: block;
+  border-radius: var(--site-r);
+}
+.site-tile > a:hover .site-pic::after {
+  box-shadow: inset 0 0 0 2px var(--site-ink);
+}
+.site-tile > a:hover .site-cap b {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.site-tile .site-under {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--site-r);
+  background: var(--site-ground);
+}
+.site-cap {
+  display: block;
+  padding: 6px 2px 0;
+}
+.site-cap b {
+  display: block;
+  padding-right: 92px;
+  overflow: hidden;
+  font-size: 1rem;
+  font-weight: 620;
+  letter-spacing: -0.008em;
+  line-height: var(--cap-name);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* Two lines of room whether it needs them or not: names and pictures stay in line across a row. */
+.site-cap > span {
+  display: -webkit-box;
+  height: calc(2 * var(--cap-line));
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: var(--cap-line);
+  color: var(--site-soft);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.site-tile > .site-save {
+  position: absolute;
+  right: 0;
+  bottom: calc(2 * var(--cap-line));
+  height: var(--cap-name);
+  min-height: 0;
+  background: none;
+}
+/* Many on one page: an edge, not a surface, until one is pressed. */
+.site-tile > .site-save:not([aria-pressed="true"], :hover) {
+  box-shadow: inset 0 0 0 1px var(--site-line);
+}
+.site-tile > .site-save:is([aria-pressed="true"], :hover) {
+  background: var(--site-wash);
+}
+@media (pointer: coarse) {
+  .site-tile {
+    --cap-name: 2.75rem;
+  }
+}
+.site-new::after {
+  content: "New";
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--site-ink);
+  color: var(--site-paper);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* ── The grid: as many columns as keep a picture readable, all tiles one size ── */
+.site-wall-box {
+  container-type: inline-size;
+}
+.site-wall {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+  gap: 24px 16px;
+}
+@container (min-width: 540px) {
+  .site-wall {
+    --cols: 2;
+  }
+}
+@container (min-width: 900px) {
+  .site-wall {
+    --cols: 3;
+  }
+}
+@container (min-width: 1290px) {
+  .site-wall {
+    --cols: 4;
+  }
+}
+@container (min-width: 1760px) {
+  .site-wall {
+    --cols: 5;
+  }
+}
+/* `rows`: what would begin a row it cannot fill, or comes after the last row wanted, is not shown. */
+@container (max-width: 539.98px) {
+  .site-tile[data-off~="1"] {
+    display: none;
+  }
+}
+@container (min-width: 540px) and (max-width: 899.98px) {
+  .site-tile[data-off~="2"] {
+    display: none;
+  }
+}
+@container (min-width: 900px) and (max-width: 1289.98px) {
+  .site-tile[data-off~="3"] {
+    display: none;
+  }
+}
+@container (min-width: 1290px) and (max-width: 1759.98px) {
+  .site-tile[data-off~="4"] {
+    display: none;
+  }
+}
+@container (min-width: 1760px) {
+  .site-tile[data-off~="5"] {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-tile .site-pic::after {
+    transition: none;
+  }
+}
+
+/* Beside every name, so it is as quiet as the name is loud: no frame until it is pointed at; filled once saved. */
+.site-tile .site-save.site-btn[data-small] {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  padding-inline: 8px;
+  color: var(--site-soft);
+}
+.site-tile .site-save.site-btn[data-small]:is(:hover, :focus-visible) {
+  background: var(--site-wash);
+  color: var(--site-ink);
+}
+.site-tile .site-save.site-btn[data-small][aria-pressed="true"] {
+  color: var(--site-ink);
+}
+/* As one of four in a column of text there is room for the name and nothing beside it. */
+@container tile (max-width: 239.98px) {
+  .site-tile > .site-save,
+  .site-cap .site-new::after {
+    display: none;
+  }
+  .site-cap b {
+    padding-right: 0;
+  }
+  .site-cap > span {
+    height: calc(3 * var(--cap-line));
+    -webkit-line-clamp: 3;
+  }
+}

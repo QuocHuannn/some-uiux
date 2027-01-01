@@ -1,48 +1,36 @@
 /* /start, /kits/for/<type> and /kits/<id>: style kits on their grounds. Tokens, tiles and the stage: site/site.css. */
 .kit-page {
-  padding: 20px var(--site-gutter) 0;
+  padding: 0 var(--site-gutter);
 }
-.kit-top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  padding-bottom: 20px;
+/* A part of a working page: its heading says what follows and does not shout. */
+:is(.kit-next, .kit-part, .kit-ask) .site-h2 {
+  font-size: clamp(1.75rem, 1.5rem + 0.9vw, 2.25rem);
 }
-.kit-top h1 {
-  --site-name-max: clamp(3rem, 7.2vw, 8rem);
-  padding-bottom: 0.06em;
+.kit-next {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 64px;
 }
-.kit-bar {
+.kit-next > .shelf {
+  padding-top: 6px;
+}
+.kit-line {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding-bottom: 12px;
+  gap: 10px;
 }
-/* A row of choices that scrolls sideways when it does not fit. */
-.kit-slide {
-  position: relative;
-  display: flex;
-  flex: 0 1 auto;
-  gap: 2px;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  /* Room for a focus ring. */
-  margin: -4px;
-  padding: 4px;
-}
-.kit-slide > .site-choices + .site-choices {
-  margin-left: 6px;
-  padding-left: 8px;
-  border-left: 1px solid var(--site-line);
-}
-.kit-bar > .site-choices {
-  flex: none;
+.kit-line > span:last-child {
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--site-soft);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* In the dark every kit's ground is lighter than the kit's own page. By the tile's rule a grey one would have the very grey
    of its page, and melt into it. */
-.dark :is(.kit-tile, .kit-side, .kit-both > div, .kit-shots, .kit-others > li, .site-stage:has(> .kit-stage)),
+.dark :is(.kit-tile, .kit-side, .kit-both > div, .kit-shots, .site-stage:has(> .kit-stage)),
 .dark .site:has(.kit-stage) > .site-head {
   --site-tile-gl: 0.27;
   --site-tile-gd: 0;
@@ -54,23 +42,6 @@ html[data-filtered] .site:has(.kit-wall) > .site-foot {
   visibility: hidden;
 }
 
-/* A kit on its ground: a desktop and a phone, as high as each other. */
-.kit-wall {
-  display: grid;
-  gap: 6px;
-}
-.kit-tile.site-tile {
-  grid-area: auto;
-}
-.kit-tile > a:hover .kit-shot img {
-  object-position: 50% 30%;
-}
-.kit-pics {
-  display: grid;
-  grid-template-columns: minmax(0, 1280fr) minmax(0, 369.6fr);
-  gap: 8px;
-  padding: 8px 8px 0;
-}
 .kit-shot {
   display: block;
   overflow: hidden;
@@ -86,28 +57,6 @@ html[data-filtered] .site:has(.kit-wall) > .site-foot {
   height: 100%;
   object-fit: cover;
   object-position: 50% 0;
-  /* The picture is the whole page: pointing at it scrolls down a little. */
-  transition: object-position 1.6s var(--site-out);
-}
-.kit-cap {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  padding: 16px 16px 4px;
-}
-.kit-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-  padding: 8px 12px 12px 16px;
-  font-size: 0.875rem;
-  line-height: 1.45;
-  color: var(--site-soft);
-}
-.kit-foot .site-btn {
-  color: var(--site-ink);
 }
 .kit-discs {
   display: flex;
@@ -218,7 +167,7 @@ html[data-filtered] .site:has(.kit-wall) > .site-foot {
 .kit-ask {
   display: grid;
   gap: 20px 40px;
-  padding-top: var(--site-section);
+  padding-top: 64px;
 }
 .kit-ask-card {
   display: flex;
@@ -246,74 +195,88 @@ html[data-filtered] .site:has(.kit-wall) > .site-foot {
 }
 
 /* ── One kit ── */
-.kit-stage .site-what {
-  max-width: none;
-  text-wrap: balance;
-}
 .kit-state {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 2px 10px;
-  margin-top: 10px;
+  margin-top: 8px;
   color: var(--site-soft);
+  font-size: 0.9375rem;
 }
 .kit-state > :first-child {
   color: var(--site-ink);
 }
-.kit-note {
-  margin-top: -8px;
-  font-size: 0.8125rem;
-  color: var(--site-soft);
-}
-.kit-note a {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.site-says.kit-says {
-  height: 124px;
-}
-.kit-tools .kit-slide {
-  flex: 1;
-}
-.site-whole .kit-tools {
-  display: flex;
-  align-items: center;
-}
-/* A grey kit on its grey ground still needs an edge. */
-.kit-window.site-window {
+/* The kit running at its real size, in a window as wide as the page. */
+.kit-window {
+  position: relative;
+  height: 72svh;
+  overflow: hidden;
+  border-radius: var(--site-r);
+  /* A grey kit on its grey ground still needs an edge. */
   box-shadow: 0 0 0 1px var(--site-line);
 }
-.kit-window.site-window > iframe {
-  background: var(--site-wash);
+.kit-window > iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0 auto;
+  border: 0;
+  opacity: 0;
+  transition: opacity 0.25s;
 }
+.kit-window[data-phone] > iframe {
+  width: 390px;
+}
+.kit-window[data-live] > iframe {
+  opacity: 1;
+}
+/* Takes the press that wakes the page; nothing is drawn over it. */
+.kit-wake {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+/* The picture as the page will stand: at its own size in the middle. */
 .kit-poster {
   position: absolute;
-  top: 0;
-  left: calc((100cqi - var(--w) * var(--k) * 1px) / 2);
-  width: calc(var(--w) * var(--k) * 1px);
-  height: 100%;
+  inset: 0;
   overflow: hidden;
   pointer-events: none;
   transition: opacity 0.25s;
 }
 .kit-poster img {
+  width: 100%;
+  max-width: 1280px;
   height: auto;
+  margin: 0 auto;
 }
-.kit-poster[data-still] {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  pointer-events: auto;
-}
-.site .kit-poster:focus-visible {
-  outline: 2.5px solid var(--site-ink);
-  outline-offset: -3px;
+.kit-window[data-phone] > .kit-poster img {
+  max-width: 390px;
 }
 .kit-window[data-live] > .kit-poster {
   opacity: 0;
 }
+@media (pointer: coarse) {
+  .kit-stage .site-says .site-link {
+    min-height: 40px;
+  }
+}
+.kit-stage .site-says .site-choices {
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+}
+.kit-stage .site-says .site-choices button {
+  min-height: 36px;
+}
+.kit-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
 .kit-under {
-  order: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -337,8 +300,8 @@ html[data-filtered] .site:has(.kit-wall) > .site-foot {
 .kit-rest {
   display: flex;
   flex-direction: column;
-  gap: var(--site-section);
-  padding-top: var(--site-section);
+  gap: 64px;
+  padding-top: 64px;
 }
 .kit-part {
   display: flex;
@@ -370,7 +333,7 @@ html[data-filtered] .site:has(.kit-wall) > .site-foot {
   font-stretch: normal;
 }
 .kit-aa {
-  font-size: clamp(6rem, 3rem + 11vw, 13rem);
+  font-size: clamp(5rem, 3.5rem + 4vw, 7.5rem);
   font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 0.95;
@@ -399,7 +362,7 @@ html[data-filtered] .site:has(.kit-wall) > .site-foot {
 }
 .kit-sheet li {
   min-width: 0;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.4;
 }
 .kit-sheet li i {
@@ -444,27 +407,15 @@ html[data-filtered] .site:has(.kit-wall) > .site-foot {
   font-weight: 600;
 }
 
-/* What is in it: on a phone the picture stands beside the words. */
-.kit-piece {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  padding: 12px 14px 14px;
-  line-height: 1.4;
-  text-wrap: pretty;
+.kit-screens {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px 16px;
 }
-.kit-piece b {
-  font-size: 1.0625rem;
-  font-weight: 600;
-  letter-spacing: -0.008em;
-}
-.kit-piece > span {
-  color: var(--site-soft);
-}
-.kit-piece > span + span {
-  padding-top: 6px;
-  color: var(--site-ink);
+.kit-screen {
+  padding: 8px 0 12px;
+  font-size: 1.25rem;
+  font-weight: 620;
 }
 .kit-family {
   display: inline-flex;
@@ -477,7 +428,7 @@ html[data-filtered] .site:has(.kit-wall) > .site-foot {
 }
 .kit-two {
   display: grid;
-  gap: var(--site-section) 40px;
+  gap: 64px 40px;
 }
 .kit-check {
   display: grid;
@@ -522,70 +473,37 @@ html[data-filtered] .site:has(.kit-wall) > .site-foot {
   height: clamp(200px, 24vw, 360px);
   margin-bottom: 8px;
 }
-.kit-others {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+.kit-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
 }
-.kit-others .site-tile {
-  grid-area: auto;
-}
-.kit-others .kit-shot {
-  margin: 6px 6px 0;
-}
-.kit-others .site-cap {
-  --sub: block;
-  padding-right: 12px;
-}
-.kit-others .kit-versus {
-  background: var(--site-wash);
-}
-.kit-versus > a {
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px;
-  font-size: clamp(1.0625rem, 0.8rem + 1vw, 1.5rem);
-  font-weight: 600;
-  line-height: 1.25;
-}
-
 @media (max-width: 719.98px) {
-  .kit-bar {
-    flex-direction: column;
-    align-items: stretch;
+  /* A dozen items: on a phone the picture stands beside the words, or the list would be as long as the rest of the page. */
+  .kit-items .site-wall {
+    gap: 14px;
   }
-  .kit-slide {
-    margin: -4px calc(-1 * var(--site-gutter));
-    padding: 4px calc(var(--site-gutter) - 2px);
-  }
-  .kit-bar > .site-choices {
-    margin-left: 0;
-  }
-  .kit-foot > :nth-last-child(2) {
-    flex: 1 0 100%;
-    order: -1;
-  }
-  .kit-foot > .site-btn {
-    margin-left: auto;
-  }
-  .kit-pieces.site-full {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .kit-pieces > li {
-    grid-area: auto;
-  }
-  .kit-pieces .site-tile > a {
+  .kit-items .site-tile > a {
     display: grid;
     grid-template-columns: 40% minmax(0, 1fr);
     align-items: center;
+    gap: 14px;
   }
-  .kit-pieces .kit-piece {
-    padding: 12px 12px 12px 10px;
+  .kit-items .site-tile .site-under,
+  .kit-items .site-save {
+    display: none;
   }
-  .kit-tools .kit-slide {
-    padding-right: 24px;
-    mask-image: linear-gradient(to left, transparent, #000 24px);
+  .kit-items .site-cap {
+    padding: 0;
+  }
+  .kit-items .site-cap b {
+    padding-right: 0;
+  }
+  .kit-items .site-cap > span {
+    height: auto;
+    -webkit-line-clamp: 4;
   }
   .kit-side .site-btn {
     width: 100%;
@@ -594,29 +512,7 @@ html[data-filtered] .site:has(.kit-wall) > .site-foot {
     white-space: normal;
   }
 }
-@media (min-width: 720px) and (max-width: 1119.98px) {
-  .kit-bar > .kit-slide {
-    padding-right: 24px;
-    mask-image: linear-gradient(to left, transparent, #000 24px);
-  }
-}
 @media (min-width: 720px) {
-  .kit-page {
-    padding-top: 24px;
-  }
-  .kit-wall {
-    gap: 8px;
-  }
-  .kit-others {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
-  }
-  .kit-cap {
-    padding: 18px 20px 4px;
-  }
-  .kit-foot {
-    padding: 8px 16px 16px 20px;
-  }
   .kit-facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -629,14 +525,6 @@ html[data-filtered] .site:has(.kit-wall) > .site-foot {
   .kit-extras {
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   }
-  .kit-window.site-window {
-    --w: var(--kit-w);
-    --k: tan(atan2(100cqi, 1280px));
-  }
-  .kit-window.site-window[data-phone] {
-    --w: 390;
-    --k: 1;
-  }
   .kit-sheet {
     padding: 28px;
   }
@@ -645,33 +533,47 @@ html[data-filtered] .site:has(.kit-wall) > .site-foot {
   }
 }
 @media (min-width: 1020px) {
-  .kit-top {
-    grid-template-columns: minmax(0, 1fr) 420px;
-    align-items: end;
-    column-gap: 40px;
-    padding-bottom: 28px;
+  .kit-window {
+    height: min(calc(100svh - var(--site-head) - 80px), 960px);
   }
-  .kit-wall {
+  /* The one kit a page is about: across the row, its words beside it. */
+  .kit-tile[data-big] {
+    grid-column: 1 / -1;
+  }
+  .kit-tile[data-big] > a {
+    display: flex;
+    flex-direction: row;
+  }
+  .kit-tile[data-big] .site-pic {
+    flex: none;
+    width: 62%;
+    margin-bottom: 8px;
+  }
+  .kit-tile[data-big] .shelf-cap {
+    flex: 1;
+    align-self: center;
+    min-width: 0;
+    padding: 12px 20px 12px 32px;
+  }
+  .kit-tile[data-big] .shelf-say {
+    font-size: 1.125rem;
+  }
+  .kit-tile[data-big] .kit-line {
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+  .kit-tile[data-big] .kit-line > span:last-child {
+    flex: 1 0 100%;
+  }
+  .kit-tile[data-big] .kit-line h2 {
+    font-size: 2.75rem;
+  }
+  /* Two screens of one or two items share a row. */
+  .kit-screens {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .kit-tile[data-wide] {
+  .kit-screens > :not([data-few]) {
     grid-column: 1 / -1;
-    display: grid;
-    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 420px;
-  }
-  .kit-tile[data-wide] > a {
-    display: contents;
-  }
-  .kit-tile[data-wide] .kit-pics {
-    grid-row: 1 / 3;
-    padding-bottom: 8px;
-  }
-  .kit-tile[data-wide] .kit-cap {
-    gap: 8px;
-  }
-  .kit-tile[data-wide] .kit-foot {
-    flex-direction: column;
-    align-items: flex-start;
   }
   .kit-facts {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -685,25 +587,15 @@ html[data-filtered] .site:has(.kit-wall) > .site-foot {
   .kit-sheet {
     align-content: space-between;
   }
-  .kit-pieces > [data-big] .kit-piece {
-    padding: 18px 20px 20px;
-  }
-  .kit-pieces > [data-big] b {
-    font-size: 1.625rem;
-  }
   .kit-two:has(> :nth-child(2)) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .kit-check {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
-  .kit-under,
-  .site-whole .kit-tools {
-    grid-column: 1 / 3;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kit-shot img,
+  .kit-window > iframe,
   .kit-poster {
     transition: none;
   }

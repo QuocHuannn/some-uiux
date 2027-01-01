@@ -57,8 +57,12 @@ function read(file) {
 const isFile = (file) => fs.statSync(file, { throwIfNoEntry: false })?.isFile();
 const ENDS = ["", ".ts", ".tsx", ".mts", ".mjs", ".js", ".jsx", ".mdx", ".json", "/index.ts", "/index.tsx"];
 
-/** Every file of the repository the site's pages can run, with the files under src/ they start from. */
-export function siteFiles(root) {
+/**
+ * Every file of the repository the site's pages can run, with the files under src/ they start from. An import that leads
+ * nowhere stops a build. `editing`: in `next dev` it is passed over, because a file is often written just after its import;
+ * the page that imports it says so itself.
+ */
+export function siteFiles(root, { editing = false } = {}) {
   const { paths } = ts.parseConfigFileTextToJson("tsconfig.json", fs.readFileSync(path.join(root, "tsconfig.json"), "utf8")).config.compilerOptions;
   // The longest prefix first, as TypeScript picks them.
   const aliases = Object.entries(paths).map(([from, to]) => [from.replace(/\*$/, ""), to.map((t) => path.join(root, t.replace(/\*$/, "")))]).sort((a, b) => b[0].length - a[0].length);
@@ -67,7 +71,7 @@ export function siteFiles(root) {
     const bases = spec.startsWith(".") ? [path.resolve(path.dirname(from), spec)] : (alias?.[1].map((dir) => path.join(dir, spec.slice(alias[0].length))) ?? []);
     if (!bases.length) return; // a package
     for (const base of bases) for (const end of ENDS) if (isFile(base + end)) return base + end;
-    if (!from.endsWith(".mdx")) throw new Error(`site css: ${path.relative(root, from)} imports "${spec}", which is not there. Run \`pnpm gen\`?`);
+    if (!editing && !from.endsWith(".mdx")) throw new Error(`site css: ${path.relative(root, from)} imports "${spec}", which is not there. Run \`pnpm gen\`?`);
   };
 
   const src = path.join(root, "src");
@@ -87,8 +91,9 @@ export function siteFiles(root) {
 
 export default function siteCssLoader(css) {
   if (!css.includes(TAILWIND)) throw new Error(`site css: ${this.resourcePath} no longer has the line ${TAILWIND}`);
-  const { src, files } = siteFiles(process.cwd());
-  this.addContextDependency(src);
+  // Before anything can fail, so that the next save under src/ tries again.
+  this.addContextDependency(path.join(process.cwd(), "src"));
+  const { src, files } = siteFiles(process.cwd(), { editing: process.env.NODE_ENV === "development" });
   for (const file of files) this.addDependency(file);
   const here = path.dirname(this.resourcePath);
   const line = (file) => `@source "${path.relative(here, file).replaceAll(path.sep, "/")}";`;

@@ -25,13 +25,20 @@ const at = args.indexOf("--only");
 const only = at >= 0 ? args.splice(at, 2)[1]?.split(",") : undefined;
 const base = (args[0] ?? "http://localhost:3000").replace(/\/$/, "");
 
-/** A demo on a stage has taken its picture's place. */
-const live = (page) => page.waitForSelector("main [data-live]", { timeout: 60_000 });
+/** The demo on the page runs: it has taken its picture's place, or its frame has drawn something. */
+const live = async (page) => {
+  await page.waitForFunction(
+    () => document.querySelector("main [data-live]") || [...document.querySelectorAll("main iframe")].some((f) => f.contentDocument?.readyState === "complete" && f.contentDocument.body?.innerText.trim()),
+    undefined,
+    { timeout: 60_000 },
+  );
+  await page.waitForTimeout(800);
+};
 
 /** `width` x `height` is the window; `scale` makes the file's size of it. `still`: no clips, which would be caught halfway. */
 const SHOTS = [
   { id: "home", file: "homepage.webp", url: "/", theme: "light", width: 1440, height: 750, scale: 2400 / 1440, ready: live },
-  { id: "library", file: "gallery.webp", url: "/docs/group/analytics-maps", theme: "light", width: 1440, height: 900, scale: 2400 / 1440, still: true, ready: (page) => page.waitForSelector(".site-wall .site-tile") },
+  { id: "library", file: "gallery.webp", url: "/docs/group/analytics-maps", theme: "light", width: 1440, height: 900, scale: 2400 / 1440, still: true, ready: (page) => page.waitForSelector("main .site-tile") },
   {
     id: "flow",
     file: "flow.webp",
@@ -42,7 +49,7 @@ const SHOTS = [
     scale: 1,
     ready: async (page) => {
       await live(page);
-      await page.getByRole("button", { name: /Approval.*Waits for you/ }).click();
+      await page.getByRole("button", { name: /^\d?\s*Approval/ }).first().click();
       await page.waitForTimeout(1500);
       await live(page);
     },

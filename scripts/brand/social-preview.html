@@ -24,8 +24,9 @@
   .copy { grid-row: 1 / 4; display: flex; flex-direction: column; padding: 40px 0 38px 44px; }
   .brand { display: flex; align-items: center; gap: 16px; font-size: 42px; font-weight: 640; font-stretch: 88%; letter-spacing: -0.02em; line-height: 1; }
   .brand img { width: 60px; height: 60px; }
-  h1 { margin: auto 0; font-size: 152px; font-weight: 660; font-stretch: 80%; letter-spacing: -0.034em; line-height: 0.94; white-space: nowrap; }
-  .address { font-size: 36px; font-weight: 600; font-stretch: 88%; letter-spacing: -0.012em; line-height: 1; }
+  h1 { margin: auto 0; font-size: 126px; font-weight: 660; font-stretch: 80%; letter-spacing: -0.034em; line-height: 0.94; white-space: nowrap; }
+  h1 span { display: block; margin-top: 16px; font-size: 47px; font-weight: 640; letter-spacing: -0.02em; line-height: 1; }
+  .address { color: var(--site-soft); font-size: 32px; font-weight: 560; font-stretch: 88%; letter-spacing: -0.012em; line-height: 1; }
 
   /* A picture is placed by hand: --w is how wide the whole of it is drawn, --x and --y what of it lies at the tile's corner,
      --end where it is cut off below, so that no half line of small text shows. data-smooth: a soft shadow,
@@ -36,7 +37,7 @@
 <body class="site site-g site-plain">
   <div class="copy site-g" style="--site-lh: 89; --site-lv: 1">
     <div class="brand"><img src="../../public/brand/logo.svg" alt="" />some-uiux</div>
-    <h1>Your<br />agent’s<br />UI kit</h1>
+    <h1>A free<br />React<br />UI kit<span>for you and your agent</span></h1>
     <p class="address">someuiux.ventrarocket.vn</p>
   </div>
   <div class="thing site-g" style="grid-row: 1 / 3; --site-lh: 228; --site-lv: 0.87; --w: 748; --x: 8; --y: 0; --end: 86.5%"><img src="assets/cross-stitch.webp" alt="" /></div>

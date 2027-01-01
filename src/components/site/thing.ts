@@ -21,16 +21,21 @@ export interface Thing {
   /** The example its picture shows. */
   n: number;
   ground: Ground;
+  /** The part of its picture a tile shows: x, y and width in thousandths of it (content/crops.json); all of it without. */
+  crop?: [x: number, y: number, width: number];
   /** It has a looping clip of its motion. */
   clip?: boolean;
   isNew?: boolean;
-  /** How much it has to show: the big tiles of a wall are its strongest things. */
+  /** How much it has to show: the strongest things come first where only some are shown. */
   merit: number;
 }
 
 /** The ground as the custom properties the `.site-g` class reads (src/components/site/site.css). */
 export const groundVars = (g: Ground | undefined): CSSProperties =>
   (g ? { "--site-lh": g.l[0], "--site-lv": g.l[1], "--site-dh": g.d[0], "--site-dv": g.d[1] } : {}) as CSSProperties;
+
+/** The crop as the custom properties `.site-pic[data-crop]` reads (src/components/site/tile.css). */
+export const cropVars = (c: Thing["crop"]): CSSProperties | undefined => c && ({ "--crop-x": c[0] / 1000, "--crop-y": c[1] / 1000, "--crop-w": c[2] / 1000 } as CSSProperties);
 
 /** A name's stretch and how wide it is at that stretch, in em: what `.site-name` needs to fit it on one line. */
 export type NameFit = [stretch: number, width: number];

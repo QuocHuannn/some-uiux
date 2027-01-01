@@ -1,565 +1,446 @@
-/* An item's page below its stage (item-page.tsx): paperwork on paper, loud only where the thing itself is shown. Tokens and .site-* are the site's (site.css). */
-/* Over the paperwork: the stage holds the bar that stays at the foot of a phone. */
-.ip-top {
-  position: relative;
-  z-index: 1;
-  scroll-margin-top: 100vh;
-}
-.ip,
-.ip-wide {
-  padding: 0 var(--site-gutter);
-}
+/* An item's page (item-page.tsx): what it is and how to take it, the demo at its real size, then what one looks up. Tokens, the head, the card and .site-* are the site's (site.css). */
 .ip {
+  --ip-row: 48px;
   position: relative;
-  padding-top: 40px;
-  font-size: 0.96875rem;
+  background: var(--site-ground);
 }
-:is(.ip, .ip-wide) :is(h2, h3, section)[id] {
-  scroll-margin-top: calc(var(--site-head) + 24px);
+.ip-anchor {
+  position: absolute;
+  top: 0;
 }
-.ip-paper {
+/* The same places as .site-top of the shared head (site.css), which kits and flows use whole. */
+.ip-head {
+  padding: 8px var(--site-gutter) 16px;
+}
+.ip :is(h2, h3, section, figure)[id] {
+  scroll-margin-top: calc(var(--site-head) + var(--ip-row) + 20px);
+}
+#demo.ip-stage {
+  scroll-margin-top: calc(var(--site-head) + var(--ip-row));
+}
+
+/* ── The sections of the page: one row that stays under the header ── */
+.ip-sections {
+  position: sticky;
+  top: var(--site-head);
+  z-index: 20;
+  display: flex;
+  gap: 4px;
+  height: var(--ip-row);
+  padding: 0 calc(var(--site-gutter) - 10px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--site-ground);
+  box-shadow: inset 0 -1px var(--site-line);
+}
+.ip-sections a {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  font-weight: 560;
+  color: var(--site-soft);
+  white-space: nowrap;
+}
+.ip-sections a:hover {
+  color: var(--site-ink);
+  box-shadow: inset 0 -2px var(--site-line);
+}
+.ip-sections a[aria-current] {
+  color: var(--site-ink);
+  box-shadow: inset 0 -3px;
+}
+.ip-sections a:focus-visible {
+  outline-offset: -4px !important;
+}
+.ip-sections span {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── The demo ── */
+.ip-stage {
+  padding-bottom: 24px;
+}
+.ip-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 24px;
+  padding: 12px var(--site-gutter);
+}
+.ip-bar > :first-child {
+  flex: 1 1 320px;
   min-width: 0;
+}
+.ip-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ip-bar > p {
+  font-weight: 600;
+  line-height: 36px;
+}
+/* As wide as the page, up to where a demo would only be stretched. Its height per width of the window is stored. */
+.ip-box {
+  --h: var(--h0);
+  --s: var(--s0);
+  position: relative;
+  max-width: 1600px;
+  height: min(max(var(--h), var(--grown), 200) * 1px, 1000px);
+  margin: 0 auto;
+  overflow: hidden;
+}
+@media (min-width: 390px) {
+  .ip-box {
+    --h: var(--h1);
+  }
+}
+@media (min-width: 768px) {
+  .ip-box {
+    --h: var(--h2);
+    --s: var(--s1);
+  }
+}
+@media (min-width: 1048px) {
+  .ip-box {
+    --h: var(--h3);
+  }
+}
+@media (min-width: 1440px) {
+  .ip-box {
+    --h: var(--h4);
+  }
+}
+.ip-box[data-phone] {
+  --h: var(--h1);
+  --s: var(--s0);
+  max-width: 390px;
+}
+.ip-demo[data-all] > .ip-box {
+  height: calc(max(var(--h), var(--grown)) * 1px);
+}
+:is(.ip-box, .ip-window) > iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+/* Taller than 1000px: its last rows fade, above its own controls, and the button stands below it. */
+.ip-all {
+  display: none;
+  justify-content: center;
+  padding-top: 12px;
+}
+.ip-demo[data-tall="now"]:not([data-all]) {
+  --cut: 1;
+}
+@media (max-width: 389.98px) {
+  .ip-demo[data-tall~="w0"] {
+    --cut: 1;
+  }
+}
+@media (min-width: 390px) and (max-width: 767.98px) {
+  .ip-demo[data-tall~="w1"] {
+    --cut: 1;
+  }
+}
+@media (min-width: 768px) and (max-width: 1047.98px) {
+  .ip-demo[data-tall~="w2"] {
+    --cut: 1;
+  }
+}
+@media (min-width: 1048px) and (max-width: 1439.98px) {
+  .ip-demo[data-tall~="w3"] {
+    --cut: 1;
+  }
+}
+@media (min-width: 1440px) {
+  .ip-demo[data-tall~="w4"] {
+    --cut: 1;
+  }
+}
+@container style(--cut: 1) {
+  .ip-all {
+    display: flex;
+  }
+  .ip-demo:not([data-all]) > .ip-box::after,
+  .ip-box::after {
+    position: absolute;
+    inset: auto 0 calc(var(--s) * 1px);
+    height: 90px;
+    background: linear-gradient(transparent, var(--site-ground));
+    content: "";
+    pointer-events: none;
+  }
+}
+.ip-demo[data-all] .ip-box::after {
+  content: none;
+}
+/* A whole page, at its real size in a window of its own. */
+.ip-window {
+  position: relative;
+  height: min(calc(100svh - var(--site-head) - var(--ip-row) - 24px), 960px);
+  overflow: hidden;
+  background: var(--site-wash);
+}
+.ip-window[data-phone] {
+  max-width: 390px;
+  height: min(calc(100svh - var(--site-head) - var(--ip-row) - 24px), 844px);
+  margin: 0 auto;
+}
+.ip-wake {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.ip-wake:focus-visible {
+  outline-offset: -4px !important;
+}
+.ip-first .ip-demo[data-own] .ip-box > iframe {
+  border-radius: 8px;
+}
+/* The picture that stands there first, where the demo will draw the same (frame.tsx keeps up to 48px above it). */
+.ip-poster {
+  position: absolute;
+  --p: min(1, 390 / var(--pd));
+  left: calc(50% + (var(--px) - 360) * var(--p) * 1px);
+  top: calc((var(--py) * var(--p) + clamp(0, var(--h) - var(--s) - var(--php), 48)) * 1px);
+  width: calc(var(--pw) * var(--p) * 1px);
+  max-width: none;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .ip-poster {
+    --p: 1;
+    top: calc((var(--py) + clamp(0, var(--h) - var(--s) - var(--ph), 48)) * 1px);
+  }
+}
+.ip-window > .ip-poster {
+  inset: 0;
+  width: 100%;
+  aspect-ratio: auto;
+}
+.ip-window > .ip-poster img {
+  object-position: top;
+}
+.ip-first :is(iframe, .ip-poster) {
+  transition: opacity 0.25s;
+}
+.ip-first:not([data-live]) iframe,
+.ip-first[data-live] .ip-poster {
+  opacity: 0;
+}
+.ip-stage > :is(.ip-code, .ip-below) {
+  padding: 12px var(--site-gutter) 0;
+}
+/* One row only where both surely fit, whatever font the page has so far. */
+@media (min-width: 720px) and (max-width: 1239.98px) {
+  .ip-bar > :first-child {
+    flex-basis: 100%;
+  }
+}
+@media (min-width: 720px) {
+  .ip-stage > .ip-first {
+    padding: 0 var(--site-gutter);
+  }
+  .ip-window {
+    border-radius: var(--site-r);
+  }
+}
+@media (min-width: 1020px) {
+  .ip-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px;
+    gap: 48px;
+    align-items: start;
+  }
+  .ip-head > .site-take {
+    margin-top: 4px;
+  }
+}
+/* A phone: what it is, the sections, the demo, its tools, then the card. */
+@media (max-width: 1019.98px) {
+  .ip {
+    display: flex;
+    flex-direction: column;
+  }
+  .ip > * {
+    flex: none;
+  }
+  .ip-head {
+    display: contents;
+  }
+  .ip-head > :first-child {
+    padding: 8px var(--site-gutter) 12px;
+  }
+  .ip-head > .site-take {
+    order: 1;
+    margin: 0 var(--site-gutter) 24px;
+  }
+  .ip-paper {
+    order: 2;
+  }
+}
+@media (max-width: 719.98px) {
+  .ip {
+    --ip-row: 44px;
+  }
+  .ip-stage {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 16px;
+  }
+  .ip-bar {
+    display: contents;
+  }
+  .ip-bar > :first-child {
+    flex: none;
+    margin: 0;
+    padding: 10px var(--site-gutter);
+  }
+  .ip-bar > .ip-tools {
+    order: 1;
+    flex-wrap: nowrap;
+    padding: 12px var(--site-gutter) 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ip-bar > .ip-tools > * {
+    flex: none;
+  }
+  .ip-stage > :is(.ip-code, .ip-below) {
+    order: 2;
+  }
+  .ip-window {
+    height: 66svh;
+  }
+}
+
+/* ── What one looks up ── */
+.ip-paper {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--ip-gap);
-  --ip-gap: 64px;
+  gap: 56px;
+  padding: 40px var(--site-gutter) 0;
+  background: var(--site-paper);
+  font-size: 1rem;
 }
 .ip-part {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: 20px;
+  gap: 16px;
+  min-width: 0;
 }
-.ip-paper a:not([class]),
-.ip-goes-too a,
-.ip-goes p a {
+.ip-part > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 24px;
+}
+.ip-h2 {
+  font-size: 1.625rem;
+  font-weight: 640;
+  font-stretch: 90%;
+  letter-spacing: -0.018em;
+  line-height: 1.2;
+}
+.ip-h2 > span {
+  font-weight: 400;
+  color: var(--site-soft);
+}
+.ip-paper h3 {
+  font-size: 1.0625rem;
+  font-weight: 640;
+  letter-spacing: -0.008em;
+  line-height: 1.35;
+}
+.ip-paper a:not([class], .site-tile a, .ip-around a, .ip-chips a) {
   font-weight: 560;
   border-radius: 3px;
   text-decoration: underline 1.5px var(--site-line);
   text-underline-offset: 4px;
 }
-.ip-paper a:not([class]):hover,
-.ip-goes-too a:hover {
+.ip-paper a:not([class], .ip-chips a):hover {
   text-decoration-color: currentColor;
 }
-.ip code,
-.ip-wide code {
+.ip-paper code {
   font-family: var(--site-mono);
   overflow-wrap: anywhere;
 }
 /* Code inside a sentence. */
-.ip :is(p, .ip-use li, .ip-handles li, .ip-states span) > code {
+.ip-paper :is(p, .ip-use li, .ip-handles li, .ip-states span) > code {
   background: var(--site-wash);
 }
 .ip-quiet {
   font-weight: 400;
-  opacity: 0.75;
+  opacity: 0.8;
   font-variant-numeric: tabular-nums;
 }
 
-/* ── The index ── */
-nav.ip-index {
-  display: none;
-}
-.ip-index a {
-  display: block;
-  padding: 6px 0;
-  border-radius: 4px;
-  color: var(--site-soft);
-  line-height: 1.35;
-  transition: color 0.15s;
-}
-.ip-index a:hover,
-.ip-index a[data-inside] {
-  color: var(--site-ink);
-}
-.ip-index a[aria-current] {
-  color: var(--site-ink);
-  font-weight: 660;
-}
-.ip-index ul ul {
-  padding: 0 0 6px 14px;
-}
-.ip-find {
-  position: fixed;
-  right: 16px;
-  bottom: calc(84px + env(safe-area-inset-bottom));
-  z-index: 24;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--site-r);
-  background: var(--site-ink);
-  color: var(--site-paper);
-}
-.ip-find[data-off] {
-  display: none;
-}
-.ip-sheet {
-  width: min(360px, 88vw);
-  height: 100dvh;
-  margin-left: auto !important;
-  overflow-y: auto;
-}
-.ip-sheet > header {
-  position: sticky;
-  top: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px 6px 20px;
-  background: var(--site-ground);
-}
-.ip-sheet h2 {
-  font-size: 1.375rem;
-  font-weight: 640;
-  font-stretch: 88%;
-}
-.ip-sheet .ip-index {
-  padding: 4px 20px 32px;
-}
-.ip-sheet .ip-index a {
-  display: flex;
-  align-items: center;
-  min-height: 46px;
-  border-top: 1px solid var(--site-line);
-  border-radius: 0;
-  font-size: 1rem;
-  color: var(--site-ink);
-}
-.ip-sheet .ip-index ul ul {
-  padding: 0 0 0 16px;
-}
-@media (min-width: 720px) {
-  .ip {
-    padding-top: 56px;
-  }
-  .ip-paper {
-    --ip-gap: 88px;
-  }
-  .ip-find {
-    right: var(--site-gutter);
-    bottom: 24px;
-  }
-}
-@media (min-width: 1180px) {
-  .ip {
-    display: grid;
-    grid-template-columns: 196px minmax(0, 1fr);
-    column-gap: 56px;
-  }
-  nav.ip-index {
-    display: block;
-    position: sticky;
-    top: calc(var(--site-head) + 20px);
-    align-self: start;
-    max-height: calc(100dvh - var(--site-head) - 40px);
-    margin-top: -6px;
-    overflow-y: auto;
-    scrollbar-width: none;
-  }
-  .ip-find {
-    display: none;
-  }
-}
-@media (min-width: 1700px) {
-  .ip {
-    grid-template-columns: 260px minmax(0, 1fr);
-    column-gap: 72px;
-  }
-}
-
-/* ── What it is good for ── */
-.ip-about {
-  gap: 28px;
-}
-.ip-lead {
-  max-width: 44em;
-  font-size: 1.1875rem;
-  line-height: 1.5;
-  letter-spacing: -0.006em;
-  text-wrap: pretty;
-}
-.ip-acts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.ip-acts > p {
-  padding: 0 8px;
-  color: var(--site-soft);
-}
-.ip-use {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 28px 40px;
-}
-:is(.ip-use, .ip-brings, .ip-first, .ip-props-top) h3 {
-  font-size: 1.0625rem;
-  font-weight: 640;
-  letter-spacing: -0.01em;
-}
-.ip-use h3 {
-  margin-bottom: 10px;
-}
-.ip-use li,
-.ip-handles li {
-  padding: 11px 0;
-  border-top: 1px solid var(--site-line);
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-.ip-lead[data-long] {
-  max-width: 66ch;
-  font-size: 1.0625rem;
-  line-height: 1.55;
-}
-@media (min-width: 720px) {
-  .ip-lead:not([data-long]) {
-    font-size: 1.375rem;
-    line-height: 1.45;
-  }
-  .ip-use {
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-template-columns: none;
-  }
-}
-
-@media (min-width: 720px) {
-  .ip-use > :only-child ul {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: 40px;
-  }
-}
-
-/* ── Examples ── */
-.ip-examples {
-  gap: 16px;
-}
-.ip-examples > h2 {
-  margin-bottom: 4px;
-}
+/* Examples, each like the first: name, tools, demo, code. */
 .ip-ex {
   min-width: 0;
-  padding: 8px;
+  padding: 0 0 12px;
   border-radius: var(--site-r);
-  background: var(--site-ground);
+  background: var(--site-own);
+  overflow: hidden;
 }
 .ip-ex > figcaption {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  min-height: 44px;
-  padding-left: 12px;
+  gap: 8px 16px;
+  padding: 12px 16px;
 }
 .ip-ex > figcaption h3 {
   flex: 1;
   min-width: 0;
-  font-size: 1.1875rem;
-  font-weight: 620;
-  font-stretch: 92%;
-  letter-spacing: -0.012em;
-  line-height: 1.25;
 }
-.ip-scene {
-  container-type: inline-size;
-  display: grid;
-  place-items: center;
-  min-height: 200px;
-  padding: 12px 0;
+.ip-ex .ip-demo {
+  --site-ground: var(--site-own);
 }
-/* Laid out at --w and scaled to the room there is, like the stage: sizes come from CSS, so nothing moves when it runs. */
-.ip-box {
-  --w: 358;
-  --h: max(var(--ip-hp), var(--ip-grown));
-  --k: min(1.15, tan(atan2(100cqi, calc(var(--w) * 1px))));
-  position: relative;
-  width: calc(var(--w) * var(--k) * 1px);
-  height: calc(var(--h) * var(--k) * 1px);
+.ip-ex[data-open] {
+  overflow: visible;
 }
-.ip-box > iframe {
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: calc(var(--w) * 1px);
-  height: calc(var(--h) * 1px);
-  border: 0;
-  background: transparent;
-  transform: scale(var(--k));
-  transform-origin: 0 0;
+.ip-ex > .ip-code {
+  padding: 8px 16px 0;
 }
-.ip-ex[data-own] .ip-box > iframe {
-  border-radius: 8px;
+.ip-ex .ip-window {
+  border-radius: 0;
 }
-.ip-window {
-  --w: 390;
-  --k: tan(atan2(100cqi, calc(var(--w) * 1px)));
-  position: relative;
-  width: 100%;
-  height: 66svh;
-  border-radius: 7px;
-  overflow: hidden;
-  background: var(--site-wash);
-}
-.ip-window > iframe {
-  position: absolute;
-  top: 0;
-  left: calc((100cqi - var(--w) * var(--k) * 1px) / 2);
-  width: calc(var(--w) * 1px);
-  height: calc(100% / var(--k));
-  border: 0;
-  transform: scale(var(--k));
-  transform-origin: 0 0;
-}
-@media (max-width: 719.98px) {
-  /* The ground reaches the edges of a phone, and the demo keeps the width it was made for. */
-  .ip-ex {
-    margin: 0 calc(-1 * var(--site-gutter));
-    border-radius: 0;
-  }
-  .ip-scene {
-    padding: 4px 8px;
-  }
-}
-@media (min-width: 720px) {
-  .ip-box:not([data-phone]) {
-    --w: 720;
-    --h: max(var(--ip-h), var(--ip-grown));
-  }
-  /* In a sample page: as wide as a page. */
-  .ip-box[data-wide]:not([data-phone]) {
-    --w: 1152;
-  }
-  .ip-box[data-phone] {
-    --w: 390;
-    --k: 1;
-  }
-  .ip-window {
-    height: min(72svh, 760px);
-  }
-  .ip-window:not([data-phone]) {
-    --w: 1152;
-  }
-  .ip-window[data-phone] {
-    --k: 1;
-  }
-}
-
-/* Code: opened in place. */
 .ip-code-acts {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-}
-.ip-ex .ip-code-acts .site-btn {
-  background: none;
-  padding: 0 12px;
-}
-.ip-ex .ip-code-acts .site-btn:hover {
-  background: var(--site-wash);
+  gap: 6px;
 }
 .ip-code-note {
-  max-width: 68ch;
-  padding: 10px 12px 4px;
-  color: var(--site-soft);
-  text-wrap: pretty;
+  max-width: 62ch;
+  margin-top: 12px;
 }
 .ip-pre {
   overflow: auto;
   overscroll-behavior-x: contain;
   max-height: min(70svh, 640px);
-  margin-top: 8px;
+  margin-top: 10px;
   padding: 16px 18px;
-  border-radius: 7px;
+  border-radius: 8px;
   background: var(--site-paper);
-  font: 400 0.8125rem/1.6 var(--site-mono);
+  font: 400 0.875rem/1.6 var(--site-mono);
   tab-size: 2;
 }
 .ip-pre > div {
   min-height: 1.6em;
   white-space: pre;
 }
-.ip-pre[data-peek] {
-  overflow: hidden;
-  max-height: none;
-  margin: 0;
-  mask-image: linear-gradient(black 45%, transparent);
-}
-.ip-first {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  margin-top: 20px;
-}
-.ip-first .ip-code {
-  padding: 8px;
-  border-radius: var(--site-r);
-  background: var(--site-wash);
-}
-.ip-first .ip-code:not([data-open]) .ip-code-acts {
-  margin-top: 8px;
-}
 
-/* ── In your repo ── */
-.ip-say {
-  max-width: 62ch;
-  font-size: 1.0625rem;
-  color: var(--site-soft);
-  text-wrap: pretty;
-}
-.ip-command {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 4px 12px;
-  padding: 6px;
-  border-radius: var(--site-r);
-  background: var(--site-wash);
-}
-.ip-choice {
-  grid-column: 1 / -1;
-  display: flex;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.ip-choice button {
-  flex: none;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: 7px;
-  font-weight: 540;
-  color: var(--site-soft);
-}
-.ip-choice button:hover {
-  color: var(--site-ink);
-}
-.ip-choice button[aria-pressed="true"] {
-  color: var(--site-ink);
-  font-weight: 640;
-  text-decoration: underline 2px;
-  text-underline-offset: 7px;
-}
-.ip-choice button:last-child {
-  margin-left: auto;
-}
-.ip-command > code {
-  padding: 8px 12px 12px;
-  font-size: 0.875rem;
-  line-height: 1.55;
-  overflow-wrap: anywhere;
-}
-.ip-command p {
-  grid-column: 1 / -1;
-  padding: 0 12px 10px;
-  color: var(--site-soft);
-}
-@media (max-width: 719.98px) {
-  .ip-command .site-btn {
-    grid-column: 1 / -1;
-  }
-}
-.ip-command .site-btn {
-  background: var(--site-ink);
-  color: var(--site-paper);
-}
-.ip-brings {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 32px 56px;
-  margin-top: 28px;
-}
-.ip-brings > div {
-  min-width: 0;
-}
-.ip-brings p {
-  margin-top: 8px;
-  color: var(--site-soft);
-}
-.ip-files {
-  margin-top: 8px;
-}
-.ip-files button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  width: 100%;
-  min-height: 52px;
-  padding: 6px 0;
-  border-top: 1px solid var(--site-line);
-  text-align: left;
-}
-.ip-files button > span:first-child {
-  min-width: 0;
-}
-.ip-files b {
-  display: block;
-  font-weight: 560;
-  overflow-wrap: anywhere;
-}
-.ip-files button:hover b {
-  text-decoration: underline 1.5px;
-  text-underline-offset: 4px;
-}
-.ip-files b + span {
-  display: block;
-  font-size: 0.8125rem;
-  overflow-wrap: anywhere;
-}
-.ip-files button > span {
-  color: var(--site-soft);
-  font-variant-numeric: tabular-nums;
-}
-.ip-files b {
-  color: var(--site-ink);
-}
-.ip-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 12px;
-}
-.ip-chips li > * {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 0 12px;
-  border-radius: 8px;
-  background: var(--site-wash);
-  font-size: 0.875rem;
-  font-weight: 540;
-}
-.ip-chips li > code {
-  font-size: 0.8125rem;
-  font-weight: 400;
-}
-.ip-paper a:not([class]):is(.ip-chips a) {
-  text-decoration: none;
-}
-.ip-chips a:hover {
-  background: var(--site-line);
-}
-.ip-note {
-  margin-top: 20px;
-  color: var(--site-soft);
-}
-@media (pointer: coarse) {
-  .ip-chips li > * {
-    min-height: 44px;
-  }
-}
-@media (min-width: 900px) {
-  .ip-brings {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .ip-brings > div:nth-child(2):last-child {
-    grid-column: 2 / 4;
-  }
-}
-
-/* ── Props, states, what it handles, notes ── */
+/* Props */
 .ip-props + .ip-props {
   margin-top: 24px;
 }
@@ -610,14 +491,13 @@ nav.ip-index {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 4px 40px;
-  padding: 14px 0;
+  padding: 13px 0;
   border-top: 1px solid var(--site-line);
   line-height: 1.5;
 }
 .ip-rows > li > code {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 600;
-  overflow-wrap: anywhere;
 }
 .ip-rows p {
   text-wrap: pretty;
@@ -626,7 +506,8 @@ nav.ip-index {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 16px;
-  font-size: 0.8125rem;
+  min-width: 0;
+  font-size: 0.875rem;
   line-height: 1.6;
   color: var(--site-soft);
   overflow-wrap: anywhere;
@@ -637,6 +518,179 @@ nav.ip-index {
 .ip-rows li > div span code {
   color: var(--site-ink);
 }
+.ip .ip-props > .site-btn {
+  display: none;
+}
+
+/* In your repo */
+.ip-command {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px;
+  border-radius: var(--site-r);
+  background: var(--site-wash);
+}
+.ip-choice {
+  grid-column: 1 / -1;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ip-choice button {
+  flex: none;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-weight: 540;
+  color: var(--site-soft);
+}
+.ip-choice button:hover {
+  background: var(--site-wash);
+  color: var(--site-ink);
+}
+.ip-choice button[aria-pressed="true"] {
+  background: var(--site-paper);
+  color: var(--site-ink);
+  font-weight: 620;
+}
+.ip-choice button:last-child {
+  margin-left: auto;
+}
+.ip-command > code {
+  padding: 8px 12px;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.ip-command p {
+  grid-column: 1 / -1;
+  padding: 0 12px 8px;
+  color: var(--site-soft);
+}
+.ip-brings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px 56px;
+  margin-top: 24px;
+}
+.ip-brings > div {
+  min-width: 0;
+}
+.ip-brings p {
+  margin-top: 8px;
+  color: var(--site-soft);
+}
+.ip-files {
+  margin-top: 8px;
+}
+.ip-files button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 0;
+  border-top: 1px solid var(--site-line);
+  text-align: left;
+}
+.ip-files button > span {
+  min-width: 0;
+  color: var(--site-soft);
+  font-variant-numeric: tabular-nums;
+}
+.ip-files b {
+  display: block;
+  font-weight: 560;
+  color: var(--site-ink);
+  text-decoration: underline 1.5px var(--site-line);
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+.ip-files button:hover b {
+  text-decoration-color: currentColor;
+}
+.ip-files b + span {
+  display: block;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.ip-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.ip-chips li > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--site-wash);
+  font-size: 0.9375rem;
+  font-weight: 540;
+}
+.ip-chips li > :is(code, span) {
+  padding-inline: 0 8px;
+  background: none;
+  font-size: 0.875rem;
+}
+.ip-chips a:hover {
+  background: var(--site-line);
+}
+.ip-note {
+  margin-top: 16px;
+  color: var(--site-soft);
+}
+
+/* When to use it, details */
+.ip-say {
+  max-width: 72ch;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.ip-use {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px 48px;
+}
+.ip-use ul {
+  margin-top: 6px;
+  padding-left: 1.1em;
+  list-style: disc;
+}
+.ip-use li {
+  padding: 3px 0;
+  line-height: 1.5;
+}
+.ip-use li::marker {
+  color: var(--site-soft);
+}
+.ip-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+.ip-fold > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.ip-fold > header + * {
+  margin-top: 8px;
+}
+.ip .ip-fold-button {
+  display: none;
+}
+.ip-handles li {
+  padding: 9px 0;
+  border-top: 1px solid var(--site-line);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
 .ip-states b {
   font-weight: 620;
 }
@@ -645,207 +699,202 @@ nav.ip-index {
 }
 .ip-prose {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-  max-width: 68ch;
-  font-size: 1.0625rem;
+  gap: 12px;
+  max-width: 72ch;
   line-height: 1.6;
   text-wrap: pretty;
 }
-.ip-notes {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--ip-gap) 56px;
-}
 .ip-help {
-  padding-top: 20px;
-  border-top: 1px solid var(--site-line);
   color: var(--site-soft);
 }
 .ip-help a {
   color: var(--site-ink);
 }
-@media (min-width: 720px) {
-  .ip-handles {
+
+/* Other things: tiles of one size, and the two next to this one */
+.ip-goes-too {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.ip-around {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.ip-neighbour {
+  border-radius: var(--site-r);
+  background: var(--site-ground);
+  overflow: hidden;
+}
+.ip-neighbour > a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 96px;
+  border-radius: inherit;
+}
+.ip-neighbour > a:focus-visible {
+  outline-offset: -4px !important;
+}
+.ip-neighbour .site-pic {
+  flex: none;
+  width: 148px;
+}
+.ip-neighbour a > span:last-child {
+  min-width: 0;
+  padding-right: 16px;
+}
+.ip-neighbour a > span:last-child > span {
+  display: block;
+  color: var(--site-soft);
+}
+.ip-neighbour b {
+  font-size: 1.1875rem;
+  font-weight: 620;
+  line-height: 1.25;
+}
+.ip-neighbour a:hover b {
+  text-decoration: underline 1.5px;
+  text-underline-offset: 4px;
+}
+
+@media (pointer: coarse) {
+  .ip-choice button,
+  .ip-chips a {
+    min-height: 44px;
+  }
+}
+@media (max-width: 719.98px) {
+  .ip-paper {
+    gap: 44px;
+    padding-top: 28px;
+  }
+  .ip-part {
+    gap: 12px;
+  }
+  .ip-command .site-btn {
+    grid-column: 1 / -1;
+  }
+  /* Closed until asked for: examples, details, the long tail of the props. */
+  @media (scripting: enabled) {
+    .ip .ip-fold-button {
+      display: inline-flex;
+    }
+    .ip-fold:not([data-open]) > :not(header, figcaption) {
+      display: none;
+    }
+    .ip-fold:not([data-open]) > figcaption > .ip-tools {
+      display: none;
+    }
+    .ip-props:not([data-all]) .ip-rows > li:nth-child(n + 7) {
+      display: none;
+    }
+    .ip .ip-props:not([data-all]) > .site-btn {
+      display: flex;
+      width: 100%;
+    }
+  }
+  .ip-ex {
+    margin: 0 calc(-1 * var(--site-gutter));
+    border-radius: 0;
+  }
+  .ip-ex > figcaption {
+    padding: 10px 16px;
+  }
+  .ip-ex:not([data-open]) {
+    padding-bottom: 0;
+  }
+  .ip-ex > figcaption > .ip-tools {
+    flex-basis: 100%;
+  }
+  .ip-part .ip-ex + .ip-ex {
+    margin-top: -4px;
+  }
+  .ip-details {
+    gap: 0;
+  }
+  .ip-details > .ip-fold {
+    padding: 8px 0;
+    border-top: 1px solid var(--site-line);
+  }
+  /* What goes with it, as rows: a small picture, its name and the reason. */
+  .ip-goes .site-wall {
+    gap: 10px;
+  }
+  .ip-goes .site-tile > a {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 40px;
+    grid-template-columns: 124px minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
   }
-  .ip-states > li {
-    grid-template-columns: minmax(0, 190px) minmax(0, 1fr) minmax(0, 190px);
+  .ip-goes .site-cap {
+    padding: 0;
   }
+  .ip-goes .site-cap b {
+    padding: 0;
+  }
+  .ip-goes .site-cap > span {
+    height: auto;
+  }
+  .ip-goes .site-save {
+    display: none;
+  }
+}
+@media (min-width: 720px) {
   .ip-rows > li {
-    grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
   }
   .ip-rows > li > div {
     grid-column: 2;
   }
-}
-@media (min-width: 1020px) {
-  .ip-notes:has(> :nth-child(2)) {
+  .ip-states > li {
+    grid-template-columns: minmax(0, 200px) minmax(0, 1fr) minmax(0, 200px);
+  }
+  .ip-use {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: none;
+  }
+  .ip-use > :only-child ul {
+    columns: 3;
+    column-gap: 48px;
+  }
+  .ip-handles {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 64px;
+    column-gap: 48px;
+  }
+  .ip-around {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+  }
+  .ip-neighbour[data-word="Previous"] {
+    order: -1;
   }
 }
-@media (min-width: 1380px) {
+@media (min-width: 1020px) {
+  .ip-brings {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .ip-brings > div:nth-child(2):last-child {
+    grid-column: 2 / 4;
+  }
   .ip-rows > li {
-    grid-template-columns: minmax(0, 210px) minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 240px) minmax(0, 1.3fr) minmax(0, 1fr);
   }
   .ip-rows > li > div {
     grid-column: 3;
     flex-direction: column;
   }
 }
-
-/* ── What goes with it, and the next one ── */
-.ip-wide {
-  margin-top: var(--site-section);
-}
-.ip-wide > header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 24px;
-  margin-bottom: 16px;
-}
-.ip-goes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px 6px;
-}
-.ip-goes p {
-  padding: 8px 12px 0;
-  color: var(--site-soft);
-  font-size: 0.875rem;
-  line-height: 1.45;
-  text-wrap: pretty;
-}
-@media (max-width: 719.98px) {
-  .ip-goes > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+@media (min-width: 1700px) {
+  .ip-paper > .ip-part > :not(header, .ip-h2, .ip-ex, .site-wall-box) {
+    max-width: 1440px;
   }
 }
-.ip-goes-too {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-  margin-top: 20px;
-}
-@media (min-width: 720px) {
-  .ip-goes {
-    grid-template-columns: repeat(var(--ip-cols), minmax(0, 1fr));
-    gap: 28px 8px;
-  }
-  /* One thing alone: its reason stands beside it. */
-  .ip-goes > li:only-child {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 16px;
-  }
-  .ip-goes > li:only-child p {
-    max-width: 24em;
-    font-size: 1.375rem;
-    line-height: 1.4;
-  }
-}
-.ip-next {
-  position: relative;
-  isolation: isolate;
-  margin-top: var(--site-section);
-  background: var(--site-ground);
-}
-.ip-next > a:first-child {
-  display: flex;
-  flex-direction: column;
-  padding: 24px var(--site-gutter) 72px;
-}
-.ip-next > a:first-child:focus-visible {
-  outline-offset: -6px !important;
-}
-.ip-next .site-under {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--site-ground);
-}
-.ip-next-name {
-  display: block;
-  margin-top: 16px;
-}
-.ip-next-name > span:first-child {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 1.0625rem;
-  color: var(--site-soft);
-}
-.ip-next .site-fit,
-.ip-next .site-name {
-  display: block;
-}
-.ip-next .site-name {
-  --site-name-max: clamp(3rem, 6.4vw, 7rem);
-}
-.ip-next > .site-link {
-  position: absolute;
-  left: var(--site-gutter);
-  bottom: 16px;
-  max-width: calc(100% - 2 * var(--site-gutter));
-}
-.site:has(.ip-next) .site-foot {
-  margin-top: 0;
-  border-top: 0;
-}
-@media (min-width: 1020px) {
-  .ip-next > a:first-child {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 40px;
-    padding-block: 40px;
-  }
-  .ip-next .site-pic {
-    order: 2;
-  }
-  .ip-next-name {
-    margin: 0;
-  }
-}
-
-/* ── On paper: the facts and the code, without what only a screen can use ── */
-@media print {
-  nav.ip-index,
-  .ip-find,
-  .ip-acts,
-  .ip-filter,
-  .ip-choice,
-  .ip-code-acts,
-  .ip-command .site-btn,
-  .ip-ex figcaption > :is(button, a),
-  .ip-wide,
-  .ip-help,
-  .ip-next {
-    display: none !important;
-  }
-  .ip {
-    display: block;
-  }
-  .ip-paper {
-    --ip-gap: 32px;
-  }
-  .ip :is(h2, h3) {
-    break-after: avoid;
-  }
-  .ip :is(.ip-ex, .ip-rows > li, .ip-states > li, .ip-handles > li) {
-    break-inside: avoid;
-  }
-  .ip-pre {
-    max-height: none;
-    overflow: visible;
-  }
-  .ip-pre > div {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+@media (prefers-reduced-motion: reduce) {
+  .ip-first :is(iframe, .ip-poster) {
+    transition: none;
   }
 }

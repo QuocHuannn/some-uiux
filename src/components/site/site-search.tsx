@@ -69,7 +69,7 @@ function SearchWaiting({ query, onQuery, failed, onRetry, onClose }: { query: st
   return (
     <Sheet label="Search" className="site-seek" onClose={onClose}>
       <SearchField ref={input} value={query} onChange={onQuery} onClose={onClose} />
-      <div className="flex flex-col items-start gap-3 px-6 py-4 text-(--site-soft)">
+      <div className="flex flex-col items-start gap-3 px-4 py-2 text-(--site-soft)">
         <p role="status">{why ? why.text : "Loading search…"}</p>
         {why && (
           <button

@@ -55,7 +55,7 @@ export interface Results {
   /** How many of them are picked. */
   picked: number;
   /** The colours there are under the other filters. */
-  hues: Set<string>;
+  hues: number[];
 }
 
 /** One pass over the library for everything the page says about a filter. */
@@ -71,7 +71,7 @@ export function results(data: LibraryData, entries: SearchEntry[] | null, nav: L
   const passing = new Set<number>();
   const list: LibraryThing[] = [];
   const has = [0, ...MOVES.map(() => 0)];
-  const hues = new Set<string>();
+  const hues = HUES.map(() => 0);
   let mineToo = 0;
   for (const t of new Set([...pool, ...rest])) {
     const kept = picked.has(t.slug);
@@ -84,7 +84,7 @@ export function results(data: LibraryData, entries: SearchEntry[] | null, nav: L
     if (s.saved && !kept) continue;
     if (mine && colour && moves && t.isNew) has[0]++;
     if (mine && colour && fresh) MOVES.forEach((m, k) => t.moves?.includes(m.tag) && has[k + 1]++);
-    if (mine && moves && fresh) for (const h of HUES) if (!hues.has(h.id) && sameHue(t, h.id, theme)) hues.add(h.id);
+    if (mine && moves && fresh) HUES.forEach((h, k) => sameHue(t, h.id, theme) && hues[k]++);
     if (!(colour && moves && fresh)) continue;
     passing.add(i);
     if (mine) list.push(t);

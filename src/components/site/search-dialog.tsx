@@ -3,21 +3,21 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { rankItems } from "@/components/ui/some-uiux/command-menu/command-utils";
-import { useCodeGate } from "@/components/auth/code-gate";
+import { useCodeGate, useCommandFirst } from "@/components/auth/code-gate";
 import { KITS_LIVE } from "@/content/kits.generated";
 import { copyPending, installCommand, promptPath } from "@/lib/handoff";
 import { hit } from "@/lib/hits";
 import { START_HREF } from "@/lib/kit-paths";
 import { writeClipboard } from "@/lib/some-uiux/utils";
 import { useIsMac } from "./client-hooks";
-import { PickIcon } from "./icons";
+import { SaveIcon } from "./icons";
 import { togglePick, usePicks } from "./picks";
 import { useRecentPages } from "./recent-pages";
 import { matchReason, rankEntries, type SearchEntry } from "./search-index";
 import { useSearchIndex } from "./search-state";
 import { Sheet } from "./sheet";
 import { SearchField, type SiteSearchProps } from "./site-search";
-import { groundVars, nameVars } from "./thing";
+import { groundVars } from "./thing";
 import { ThingPic } from "./thing-pic";
 import { toast } from "./toast";
 
@@ -63,7 +63,7 @@ const QUICK: SearchEntry[] = [
           section: "Go to",
           category: "",
           description: "Finished pages for one kind of site each, with items, colours and fonts chosen together and checked by eye.",
-          keywords: ["Themes", "Pick a look", "Verified designs"],
+          keywords: ["Themes", "Choose a look", "Verified designs"],
           uses: 3,
         },
       ]
@@ -139,7 +139,7 @@ interface Row {
  * page is used for, its variants and examples and its description, the name first (see rankEntries), each result with why
  * it matched when its name does not say. Names on the left; from 1020px the highlighted thing itself on the right.
  * Before anything is typed: the pages opened last, then "Go to" and every page by part. The index loads the first time the
- * search opens. Keys: ↑ ↓ Home End, Enter opens, ⌘Enter in a new tab, ⌘C copies the command, ⌘⇧C the prompt, ⌘S picks it.
+ * search opens. Keys: ↑ ↓ Home End, Enter opens, ⌘Enter in a new tab, ⌘C copies the command, ⌘⇧C the prompt, ⌘S saves it.
  */
 export function SearchDialog({ open, onOpenChange, initialQuery = "" }: SiteSearchProps) {
   const mac = useIsMac();
@@ -165,8 +165,9 @@ function SearchSheet({ initialQuery, mac, onClose }: { initialQuery: string; mac
   const [shown, setShown] = useState(SHOWN);
   const list = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
-  const picks = usePicks();
+  const saved = usePicks();
   const { allow } = useCodeGate();
+  const commandFirst = useCommandFirst();
   // The pages opened last lead the list, the one on screen left out: nobody searches for where they are.
   const here = usePathname().replace(/\/+$/, "").split("/").pop();
   const recent = useRecentPages();
@@ -226,8 +227,8 @@ function SearchSheet({ initialQuery, mac, onClose }: { initialQuery: string; mac
       toast("Could not copy the prompt");
     }
   };
-  const pick = (e: SearchEntry) => toast(togglePick(e.slug) ? `${e.title} is in your picks` : `${e.title} is no longer in your picks`);
-  const pickable = now && now.install !== undefined;
+  const save = (e: SearchEntry) => toast(togglePick(e.slug) ? `${e.title} is saved` : `${e.title} is no longer saved`);
+  const takeable = now && now.install !== undefined;
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     const mod = mac ? e.metaKey : e.ctrlKey;
@@ -240,14 +241,14 @@ function SearchSheet({ initialQuery, mac, onClose }: { initialQuery: string; mac
     } else if (e.key === "Enter" && now && !e.nativeEvent.isComposing) {
       e.preventDefault();
       go(now, mod);
-    } else if (mod && key === "c" && pickable) {
+    } else if (mod && key === "c" && takeable) {
       // With text selected in the field, ⌘C copies that text as usual.
       if (!e.shiftKey && field.current && field.current.selectionStart !== field.current.selectionEnd) return;
       e.preventDefault();
       void (e.shiftKey ? copyPrompt(now) : copyCommand(now));
-    } else if (mod && key === "s" && pickable) {
+    } else if (mod && key === "s" && takeable) {
       e.preventDefault();
-      pick(now);
+      save(now);
     }
   };
 
@@ -284,6 +285,25 @@ function SearchSheet({ initialQuery, mac, onClose }: { initialQuery: string; mac
         aria-activedescendant={now ? `${id}-${at}` : undefined}
       />
       <div className="site-hits">
+        {index && !query.trim() && (
+          <p className="site-tries">
+            Try
+            {POPULAR.map((p) => (
+              <button
+                key={p}
+                type="button"
+                className="site-btn"
+                data-small=""
+                onClick={() => {
+                  change(p);
+                  field.current?.focus();
+                }}
+              >
+                {p}
+              </button>
+            ))}
+          </p>
+        )}
         {/* The list itself scrolls: it belongs to the field (aria-controls), whose keys move in it. */}
         <div
           ref={list}
@@ -307,8 +327,9 @@ function SearchSheet({ initialQuery, mac, onClose }: { initialQuery: string; mac
               </div>
               {/* On a screen without the large picture beside the list. Out of the way of the list's own semantics: a result has one action there, and its page has the same button. */}
               {r.entry.install && (
-                <button type="button" tabIndex={-1} aria-hidden="true" aria-pressed={picks.includes(r.entry.slug)} className="site-ib site-pick" onClick={() => pick(r.entry)}>
-                  <PickIcon />
+                <button type="button" tabIndex={-1} aria-hidden="true" aria-pressed={saved.includes(r.entry.slug)} className="site-btn site-save" data-small="" onClick={() => save(r.entry)}>
+                  <SaveIcon />
+                  {saved.includes(r.entry.slug) ? "Saved" : "Save"}
                 </button>
               )}
             </div>
@@ -348,32 +369,23 @@ function SearchSheet({ initialQuery, mac, onClose }: { initialQuery: string; mac
       </div>
       {/* A picture of what is highlighted; its actions have keys in the field, so nothing here is in the tab order. */}
       <aside className="site-peek site-g" style={groundVars(now?.ground)}>
-        <button type="button" tabIndex={-1} aria-hidden="true" className="site-ib self-end" title="Close (Esc)" onClick={onClose}>
-          <svg viewBox="0 0 24 24" className="site-ic">
-            <path d="m6 6 12 12M18 6 6 18" />
-          </svg>
-        </button>
         {now && (
           <>
-            <Picture entry={now} sizes="50vw" />
-            <div aria-hidden="true" className="site-fit">
-              <p className="site-name" style={{ ...nameVars([80, Math.max(4, now.title.length * 0.5)]), ["--site-name-max" as string]: "clamp(2.5rem, 4.8vw, 5rem)" }}>
-                {now.title}
-              </p>
-            </div>
-            <p aria-hidden="true" className="line-clamp-2 max-w-[52ch] text-[17px]">
+            <Picture entry={now} sizes="420px" />
+            <h3 aria-hidden="true">{now.title}</h3>
+            <p aria-hidden="true" className="line-clamp-4">
               {now.description}
             </p>
-            {pickable && (
+            {takeable && (
               <div aria-hidden="true" className="flex flex-wrap gap-2 pt-2">
-                <button type="button" tabIndex={-1} className="site-btn" data-fill="" onClick={() => void copyPrompt(now)}>
-                  Copy prompt {key("⇧C")}
-                </button>
-                <button type="button" tabIndex={-1} className="site-btn" onClick={() => void copyCommand(now)}>
-                  Command {key("C")}
-                </button>
-                <button type="button" tabIndex={-1} className="site-btn" onClick={() => pick(now)}>
-                  {picks.includes(now.slug) ? "Picked" : "Pick it"} {key("S")}
+                {/* What needs no account comes first when signed out, and the prompt says that it needs one. */}
+                {(commandFirst ? (["command", "prompt"] as const) : (["prompt", "command"] as const)).map((t, i) => (
+                  <button key={t} type="button" tabIndex={-1} className={i ? "site-btn order-1" : "site-btn"} data-fill={i ? undefined : ""} onClick={() => void (t === "prompt" ? copyPrompt(now) : copyCommand(now))}>
+                    {t === "command" ? (i ? "Command" : "Copy command") : i ? "Prompt, with a free account" : "Copy prompt"} {key(t === "prompt" ? "⇧C" : "C")}
+                  </button>
+                ))}
+                <button type="button" tabIndex={-1} className="site-btn" onClick={() => save(now)}>
+                  {saved.includes(now.slug) ? "Saved" : "Save"} {key("S")}
                 </button>
               </div>
             )}

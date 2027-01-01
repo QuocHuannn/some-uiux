@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { VisitTrail } from "@/components/site/visits";
-import { SITE_NAME, SITE_URL, SOCIAL_IMAGE } from "@/lib/site";
+import { SITE_NAME, SITE_TITLE, SITE_URL, SOCIAL_IMAGE } from "@/lib/site";
 import "./tailwind-site.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${SITE_NAME}: your agent’s UI kit`, template: `%s · ${SITE_NAME}` },
+  title: { default: SITE_TITLE, template: `%s · ${SITE_NAME}` },
   description: "React and Tailwind components, blocks and templates for landing pages, dashboards, stores, docs sites and AI apps, copied into your repo by you or your coding agent with the shadcn CLI.",
   openGraph: { type: "website", siteName: SITE_NAME, url: "/", images: [SOCIAL_IMAGE] },
   twitter: { card: "summary_large_image", images: [SOCIAL_IMAGE.url] },

@@ -1,12 +1,12 @@
 import { NextLink } from "@/components/docs/next-link";
 import { groundVars } from "@/components/site/thing";
 import type { KitMode } from "@/content/kits";
-import { kitItem, kitPath, kitPromptPath } from "@/lib/kit-paths";
+import { kitPath } from "@/lib/kit-paths";
 import { cn } from "@/lib/utils";
-import { KitCopyButton } from "./kit-copy-button";
 import type { KitView } from "./kit-data";
 import { KitLabel } from "./kit-label";
 import { KitPicture } from "./kit-picture";
+import "@/components/templates/shelf.css";
 import "./kits.css";
 
 /** A kit's colours as discs: page, text, button, accent, quiet fill. */
@@ -20,39 +20,34 @@ export const KitDiscs = ({ kit, mode }: { kit: KitView; mode?: KitMode }) =>
   ));
 
 /**
- * A style kit in one look, on its own ground: its checked page on a desktop and a phone, one in each theme, its colours, its
- * fonts and its prompt. `mode` is the theme of the large picture; without it, the site's. `wide`: alone in its row, with the
- * words beside the pictures. Renders on the server and the client.
+ * A style kit on the shelf: the top of its first page, its name, what it is for and one sentence. `mode` is the theme of the
+ * picture; without it, the site's. `big`: across its row, for the one kit a page is about. Renders on the server and the client.
  */
-export function KitTile({ kit, mode, heading: Heading = "h2", first = false, wide = false }: { kit: KitView; mode?: KitMode; heading?: "h2" | "h3"; first?: boolean; wide?: boolean }) {
+export function KitTile({ kit, mode, heading: Heading = "h2", first = false, big = false }: { kit: KitView; mode?: KitMode; heading?: "h2" | "h3"; first?: boolean; big?: boolean }) {
   return (
-    <li className="site-tile site-g kit-tile" data-wide={wide ? "" : undefined} style={groundVars(kit.ground)}>
+    <li className="site-g shelf-tile kit-tile" data-big={big ? "" : undefined} style={groundVars(kit.ground)}>
       <NextLink href={kitPath(kit.id)}>
-        <span className="kit-pics">
-          <span className="kit-shot" data-w="1280">
-            <KitPicture id={kit.id} screen={kit.screen} width={1280} mode={mode} alt="" first={first} />
-          </span>
-          <span className="kit-shot" data-w="390">
-            <KitPicture id={kit.id} screen={kit.screen} width={390} mode={mode} flip alt="" first={first} />
-          </span>
+        <span className="site-pic">
+          <KitPicture id={kit.id} screen={kit.screen} width={1280} mode={mode} alt="" first={first} />
         </span>
-        <span className="kit-cap">
-          <span className="flex flex-wrap items-center gap-x-3">
-            <Heading className="site-h3">{kit.name}</Heading>
+        <span className="shelf-cap">
+          <span className="kit-line">
+            <Heading>{kit.name}</Heading>
             <KitLabel label={kit.label} />
+            <span>{kit.typeLabel}</span>
           </span>
-          <span className="site-lead">{kit.tagline}</span>
+          <span className="shelf-say">{kit.tagline}</span>
+          {big && (
+            <span className="kit-more">
+              <KitDiscs kit={kit} mode={mode} />
+              {/* Looks like a button; the whole tile is the link. */}
+              <span className="site-btn" data-fill="">
+                Open {kit.name}
+              </span>
+            </span>
+          )}
         </span>
       </NextLink>
-      <div className="kit-foot">
-        <KitDiscs kit={kit} mode={mode} />
-        <span className="min-w-0 flex-1">
-          {kit.typeLabel}, {kit.items} items
-          <br />
-          {kit.fonts}
-        </span>
-        <KitCopyButton item={kitItem(kit.id)} kind="kit_prompt" from={kitPromptPath(kit.id)} label="Copy prompt" of={kit.name} />
-      </div>
     </li>
   );
 }

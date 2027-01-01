@@ -23,7 +23,7 @@ const here = () => window.location.pathname + window.location.search;
 
 export function notePlace(copy: boolean) {
   const search = document.querySelector<HTMLInputElement>("dialog.site-seek[open] input");
-  const example = [...document.querySelectorAll(".site-stage .site-scenes button")].findIndex((b) => b.getAttribute("aria-pressed") === "true");
+  const example = [...document.querySelectorAll('.site-choices[aria-label="Examples"] button')].findIndex((b) => b.getAttribute("aria-pressed") === "true");
   const place: Place = {
     path: here(),
     y: window.scrollY,
