@@ -134,7 +134,7 @@ export function KitPage({ kit }: { kit: Kit }) {
                             slug={x.pick}
                             picture={
                               <span className="site-pic">
-                                <ThingPic thing={thing(x.pick)} sizes="(min-width: 1020px) 24vw, (min-width: 720px) 48vw, 34vw" />
+                                <ThingPic thing={thing(x.pick)} sizes={`(min-width: 1020px) ${rows.cells[i].big || s.sections.length === 2 ? 48 : s.sections.length === 3 ? 32 : 24}vw, (min-width: 720px) 48vw, 38vw`} />
                               </span>
                             }
                           >

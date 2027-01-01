@@ -23,9 +23,11 @@
   .site-full > li {
     grid-area: var(--at4);
   }
-  /* The large one is as tall as what stands beside it. */
+  /* The large one is as tall as what stands beside it. Its picture keeps its shape, or its sides would be cut off: the room
+     that is left goes above and below it. */
   .site-full > li[data-big] .site-pic {
-    flex: 1 0 auto;
+    flex: none;
+    margin-block: auto;
   }
   .site-full > li[data-big] :is(.site-cap, .kit-piece) {
     --cap: 1.625rem;
