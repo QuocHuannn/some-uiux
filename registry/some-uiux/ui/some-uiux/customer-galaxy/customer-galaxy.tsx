@@ -11,7 +11,7 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, onPaper } from "@/lib/some-uiux/utils";
 import { STATE_TEXT } from "@/lib/some-uiux/status";
 import { useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { SAMPLE_CUSTOMERS, SAMPLE_GROUPINGS, TREND_LABEL, TRENDS, seeded, type GalaxyCustomer, type GalaxyGrouping, type GalaxyTrend } from "./customer-galaxy-data";
@@ -455,6 +455,18 @@ function CustomerGalaxyView({
     document.addEventListener("visibilitychange", onVis);
     const ro = new ResizeObserver(resize);
     ro.observe(stage);
+    // All of it on paper, and back on screen the view that was there.
+    const seen = () => ({ cam: { ...s.cam }, camTo: { ...s.camTo } });
+    let view = seen();
+    const offPaper = onPaper(
+      (paper) => {
+        if (paper) view = seen();
+        resize();
+        Object.assign(s, paper ? { cam: { ...s.camTo } } : view);
+        draw();
+      },
+      () => cv,
+    );
     resize();
     const mo = new MutationObserver(() => {
       frame = 0;
@@ -465,6 +477,7 @@ function CustomerGalaxyView({
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();
+      offPaper();
       mo.disconnect();
       document.removeEventListener("visibilitychange", onVis);
       s.wake = () => {};

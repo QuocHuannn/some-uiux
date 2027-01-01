@@ -3,6 +3,7 @@
 
 import { useEffect, useRef } from "react";
 import { useLive } from "@/components/ui/some-uiux/illustrations/use-in-view";
+import { onPaper } from "@/lib/some-uiux/utils";
 import { BackgroundFrame } from "./background-frame";
 import { drawScale, fitCanvas } from "./bg-canvas";
 import { densityScale, intensityScale, linkAlpha, linkDistance, makeNodes, nodeCount, speedScale, stepNodes, tokenColor, type BackgroundProps, type FieldNode } from "./bg-utils";
@@ -117,6 +118,7 @@ export function NodeField({ density, speed, color, mask = "radial", focus, inten
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
+    const offPaper = onPaper(fit, () => cv);
     // A zoom change (CSS zoom on an ancestor) keeps the layout size, so no ResizeObserver call; the docs preview fires a window resize.
     window.addEventListener("resize", fit);
     // Theme switches flip a class or data attribute on <html>.
@@ -126,6 +128,7 @@ export function NodeField({ density, speed, color, mask = "radial", focus, inten
     scheme.addEventListener("change", recolor);
     return () => {
       ro.disconnect();
+      offPaper();
       window.removeEventListener("resize", fit);
       mo.disconnect();
       scheme.removeEventListener("change", recolor);

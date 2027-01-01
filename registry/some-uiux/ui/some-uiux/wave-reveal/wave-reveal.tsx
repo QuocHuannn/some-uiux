@@ -551,7 +551,7 @@ export function WaveReveal({ view, children, front = "rise", origin = "press", d
       </div>
 
       {wave && (
-        <div ref={fx} aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 rounded-[inherit]">
+        <div ref={fx} aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 rounded-[inherit] print:hidden">
           <div data-su-wave="blur" className="absolute inset-0 opacity-0" style={{ backdropFilter: `blur(${BLUR}px)`, WebkitBackdropFilter: `blur(${BLUR}px)` }} />
           {/* The colour, rippled by slow noise. Its own layer, so the ripple filter never becomes the backdrop root of the blur. */}
           <div className="absolute" style={{ inset: -PAD, filter: `url(#${filterId}-ripple)` }}>

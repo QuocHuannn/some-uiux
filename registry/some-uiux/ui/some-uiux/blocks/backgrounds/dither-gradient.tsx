@@ -5,6 +5,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useLive } from "@/components/ui/some-uiux/illustrations/use-in-view";
+import { onPaper } from "@/lib/some-uiux/utils";
 import { BackgroundFrame } from "./background-frame";
 import { resolveRgba, watchTheme } from "./bg-canvas";
 import { tokenColor, type BackgroundProps } from "./bg-utils";
@@ -260,11 +261,13 @@ export function DitherGradient({
       wake();
     };
 
-    const ro = new ResizeObserver(() => {
+    const refit = () => {
       fit();
       draw();
-    });
+    };
+    const ro = new ResizeObserver(refit);
     ro.observe(root);
+    const offPaper = onPaper(refit, () => canvas);
     root.addEventListener("pointermove", onPointerMove, { passive: true });
     root.addEventListener("pointerleave", onPointerLeave, { passive: true });
     canvas.addEventListener("webglcontextlost", onLost);
@@ -277,6 +280,7 @@ export function DitherGradient({
       wakeRef.current = () => {};
       if (raf) cancelAnimationFrame(raf);
       ro.disconnect();
+      offPaper();
       root.removeEventListener("pointermove", onPointerMove);
       root.removeEventListener("pointerleave", onPointerLeave);
       canvas.removeEventListener("webglcontextlost", onLost);

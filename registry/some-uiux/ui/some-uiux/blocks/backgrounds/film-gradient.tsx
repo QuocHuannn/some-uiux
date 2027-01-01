@@ -5,6 +5,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useLive } from "@/components/ui/some-uiux/illustrations/use-in-view";
+import { onPaper } from "@/lib/some-uiux/utils";
 import { BackgroundFrame } from "./background-frame";
 import { resolveRgba, watchTheme } from "./bg-canvas";
 import { tokenColor, type BackgroundProps } from "./bg-utils";
@@ -279,11 +280,13 @@ export function FilmGradient({
       wake();
     };
 
-    const ro = new ResizeObserver(() => {
+    const refit = () => {
       fit();
       draw();
-    });
+    };
+    const ro = new ResizeObserver(refit);
     ro.observe(root);
+    const offPaper = onPaper(refit, () => canvas);
     // A still frame is not redrawn on its own, so watch the resolution query for the current ratio (draw refits)
     // and re-arm it after each change.
     let dprQuery: MediaQueryList | null = null;
@@ -309,6 +312,7 @@ export function FilmGradient({
       wakeRef.current = () => {};
       if (raf) cancelAnimationFrame(raf);
       ro.disconnect();
+      offPaper();
       dprQuery?.removeEventListener("change", onDprChange);
       root.removeEventListener("pointermove", onPointerMove);
       root.removeEventListener("pointerleave", onPointerLeave);

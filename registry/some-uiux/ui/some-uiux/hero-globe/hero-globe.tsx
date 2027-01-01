@@ -13,7 +13,7 @@
  * part is a round slider over the sphere: arrows turn and tilt, Home goes back, and its description lists the markers.
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, onPaper } from "@/lib/some-uiux/utils";
 import { useLive } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { fitCanvas, resolveRgba, watchTheme } from "@/components/ui/some-uiux/blocks/backgrounds/bg-canvas";
 import { createGlobeRenderer, longitudeForPhi, phiForLongitude, projectLocation, wrapAngle, type GlobeRenderer, type Rgba } from "./hero-globe-gl";
@@ -251,6 +251,7 @@ export function HeroGlobe({
     kick.current();
     const ro = new ResizeObserver(resize);
     ro.observe(el);
+    const offPaper = onPaper(resize, () => (renderer ? cv : null));
     const unwatch = watchTheme(() => {
       recolor.current();
       kick.current();
@@ -261,6 +262,7 @@ export function HeroGlobe({
       cancelAnimationFrame(raf);
       kick.current = () => {};
       ro.disconnect();
+      offPaper();
       unwatch();
       cv.removeEventListener("webglcontextlost", onLost);
       cv.removeEventListener("webglcontextrestored", onRestored);

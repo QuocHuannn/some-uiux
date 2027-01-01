@@ -2,7 +2,7 @@
 /** @registry name="growth-field" type="block" title="Growth Field" description="A background that grows: a coral-like pattern takes root at the edges of the box, spreads for a few seconds, stops short of your words and rests. The pointer plants more along its path. A real reaction simulated on the GPU, and nothing runs once it is still." */
 
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, onPaper } from "@/lib/some-uiux/utils";
 import { useLive, useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { BackgroundFrame } from "./background-frame";
 import { contentRects, resolveRgba, watchContent, watchTheme, type BgClear } from "./bg-canvas";
@@ -101,7 +101,7 @@ export function GrowthField({
     if (!el || !host) return;
     // Made here, not in JSX: a canvas whose context was given back cannot be used again.
     const cv = document.createElement("canvas");
-    cv.className = "absolute inset-0 size-full opacity-0 transition-opacity duration-700 motion-reduce:transition-none";
+    cv.className = "absolute inset-0 size-full opacity-0 transition-opacity duration-700 motion-reduce:transition-none print:object-cover";
     let sim: GrowthSim | null = createGrowthSim(cv);
     if (!sim) return;
     host.appendChild(cv);
@@ -267,6 +267,11 @@ export function GrowthField({
     };
     const ro = new ResizeObserver(settle);
     ro.observe(el);
+    // What grew is not fitted to the paper, which would cut it for good: its middle is printed.
+    const offPaper = onPaper(
+      () => hidden || paint(),
+      () => (sim ? cv : null),
+    );
     const unwatch = watchContent(el, settle);
     // New words in a box that keeps its size, and fonts that come late.
     const words = new MutationObserver((records) => {
@@ -300,6 +305,7 @@ export function GrowthField({
       cancelAnimationFrame(raf);
       window.clearTimeout(timer);
       ro.disconnect();
+      offPaper();
       unwatch();
       words.disconnect();
       fonts?.removeEventListener("loadingdone", settle);

@@ -73,6 +73,7 @@ const meta: ItemMeta = {
     },
   ],
   handles: [
+    "Prints every row of a grid of up to 500, over as many pages as it takes; of a longer grid, the rows that are on screen.",
     "Edits every cell type in place: typing on a focused cell starts editing with that character (an IME composition, such as Vietnamese Telex or Japanese, is never cut short), Enter or F2 opens the editor, Enter or Tab commits and moves on, Escape restores the value.",
     "Selects like a spreadsheet: click, Shift+click and drag a range, ⌘/Ctrl+click to add cells, ⌘/Ctrl+A for everything, a header press for a whole column (with `enableColumnSelection`), and the checkbox column for rows (Space on it from the keyboard, Shift+click for a run). The range gets a tint and an outline on its outer edges.",
     "Copies the selection as tab-separated text and pastes from any spreadsheet: values are parsed by column type, and a paste longer than the grid asks whether to add the missing rows.",

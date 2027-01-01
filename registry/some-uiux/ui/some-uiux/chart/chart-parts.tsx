@@ -7,7 +7,8 @@
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
-import { cn } from "@/lib/some-uiux/utils";
+import { flushSync } from "react-dom";
+import { atPaper, cn, onPaper } from "@/lib/some-uiux/utils";
 import { createSpring, prefersReducedMotion, type SpringConfig, type SpringHandle } from "@/lib/some-uiux/motion";
 
 /** Chart's tooltip surface: a frosted popover card with tabular figures. */
@@ -50,7 +51,14 @@ export function useWidth<T extends HTMLElement>(): [MeasuredRef<T>, number] {
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(read);
     ro.observe(el);
-    return () => ro.disconnect();
+    const offPaper = onPaper(
+      () => flushSync(read),
+      () => el.querySelectorAll("canvas"),
+    );
+    return () => {
+      ro.disconnect();
+      offPaper();
+    };
   }, [el]);
   return [ref, el ? width : 0];
 }
@@ -91,11 +99,12 @@ export function useSeen(ref: RefObject<Element | null>, amount = 0.3): boolean {
 }
 
 /**
- * Drives `onUpdate` with progress 0 to 1 on a spring (frame-rate independent). Reduced motion lands on 1 at once.
+ * Drives `onUpdate` with progress 0 to 1 on a spring (frame-rate independent). Reduced motion lands on 1 at once, and so does a
+ * change that comes from printing.
  * Returns a stop function; stopping leaves the last frame drawn, so a new morph can start from it.
  */
 export function playSpring(onUpdate: (t: number) => void, config: SpringConfig = MORPH_SPRING): () => void {
-  if (prefersReducedMotion()) {
+  if (prefersReducedMotion() || atPaper()) {
     onUpdate(1);
     return () => {};
   }

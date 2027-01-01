@@ -1,4 +1,5 @@
 /** @registry part-of="shader-canvas" */
+import { onPaper, paperCopy } from "@/lib/some-uiux/utils";
 import { SHADER_VERTEX, cssColor, sizingUniforms, type ShaderPixels } from "./shader-glsl";
 
 /**
@@ -225,6 +226,10 @@ export class ShaderMount {
   private mq: MediaQueryList | null = null;
   private themeMo: MutationObserver | null = null;
   private schemeMq: MediaQueryList | null = null;
+  /** The plain copy that stands in for the canvas while the page is printed. */
+  private paper: ReturnType<typeof paperCopy> | null = null;
+  private offPaper: (() => void) | null = null;
+  private screen: [number, number, number] | null = null;
 
   constructor(host: HTMLElement, options: ShaderMountOptions) {
     this.host = host;
@@ -263,7 +268,7 @@ export class ShaderMount {
 
     const view = host.ownerDocument.defaultView ?? window;
     this.ro = new view.ResizeObserver(([entry]) => {
-      if (!entry) return;
+      if (!entry || this.paper) return;
       const box = entry.borderBoxSize?.[0];
       this.cssW = box ? box.inlineSize : entry.contentRect.width;
       this.cssH = box ? box.blockSize : entry.contentRect.height;
@@ -288,6 +293,7 @@ export class ShaderMount {
       this.mq.addEventListener("change", this.onReduced);
     }
     host.ownerDocument.addEventListener("visibilitychange", this.update);
+    this.offPaper = onPaper(this.onPaper);
     this.watchTheme();
   }
 
@@ -351,6 +357,9 @@ export class ShaderMount {
 
   dispose = (): void => {
     this.disposed = true;
+    this.offPaper?.();
+    this.paper?.remove();
+    this.paper = null;
     this.stopLoop();
     this.ro?.disconnect();
     this.io?.disconnect();
@@ -574,7 +583,7 @@ export class ShaderMount {
   };
 
   private renderIfStill(): void {
-    if (this.raf === null) this.draw(performance.now());
+    if (this.raf === null || this.paper) this.draw(performance.now());
   }
 
   private draw(now: number): void {
@@ -609,6 +618,7 @@ export class ShaderMount {
       this.resized = false;
     }
     gl.drawArrays(gl.TRIANGLES, 0, 6);
+    this.paper?.draw();
     if (!this.drawn) {
       this.drawn = true;
       this.setStatus("ready");
@@ -628,6 +638,28 @@ export class ShaderMount {
   private onReduced = (): void => {
     this.reduced = !!this.mq?.matches;
     this.update();
+  };
+
+  /** To paper and back: the box has another size there, and no frame follows before the page is printed. */
+  private onPaper = (paper: boolean): void => {
+    this.paper?.remove();
+    this.paper = null;
+    if (this.screen) {
+      [this.cssW, this.cssH, this.devW] = this.screen;
+      this.screen = null;
+      this.resize();
+      this.draw(performance.now());
+      return;
+    }
+    const { offsetWidth: w, offsetHeight: h } = this.canvas;
+    if (!paper || !this.drawn || !w || !h) return;
+    this.screen = [this.cssW, this.cssH, this.devW];
+    this.devW *= w / this.cssW;
+    this.cssW = w;
+    this.cssH = h;
+    this.resize();
+    this.draw(performance.now());
+    this.paper = paperCopy(this.canvas);
   };
 
   private onLost = (e: Event): void => {

@@ -8,6 +8,7 @@ import { useLive } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { BackgroundFrame } from "@/components/ui/some-uiux/blocks/backgrounds/background-frame";
 import { contentRects, fitCanvas, resolveRgba, watchContent, watchTheme } from "@/components/ui/some-uiux/blocks/backgrounds/bg-canvas";
 import { densityScale, imageRect, intensityScale, tokenColor, type BackgroundProps } from "@/components/ui/some-uiux/blocks/backgrounds/bg-utils";
+import { onPaper } from "@/lib/some-uiux/utils";
 
 export interface HalftoneBackgroundProps extends Omit<BackgroundProps, "speed"> {
   /**
@@ -357,6 +358,7 @@ export function HalftoneBackground({
 
     const ro = new ResizeObserver(build);
     ro.observe(el);
+    const offPaper = onPaper(build, () => cv);
     // A zoom change (CSS zoom on an ancestor) keeps the layout size, so no ResizeObserver call; the docs preview fires a window resize.
     window.addEventListener("resize", build);
     const unwatch = watchTheme(() => {
@@ -422,6 +424,7 @@ export function HalftoneBackground({
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      offPaper();
       io.disconnect();
       unwatch();
       unwatchContent();

@@ -3,6 +3,7 @@
 
 import { useEffect, useRef } from "react";
 import { useLive } from "@/components/ui/some-uiux/illustrations/use-in-view";
+import { onPaper } from "@/lib/some-uiux/utils";
 import { BackgroundFrame } from "./background-frame";
 import { contentRects, drawScale, fitCanvas, resolveRgba, watchContent, watchTheme, type BgClear } from "./bg-canvas";
 import { cubeLayout, densityScale, holeAt, intensityScale, speedScale, springStep, tokenColor, waveLift, PERSPECTIVE_PITCH, type BackgroundProps, type CubeMode } from "./bg-utils";
@@ -376,12 +377,14 @@ export function CubeField({
     layout();
     const ro = new ResizeObserver(layout);
     ro.observe(el);
+    const offPaper = onPaper(layout, () => cv);
     // A zoom change (CSS zoom on an ancestor) keeps the layout size, so no ResizeObserver call; the docs preview fires a window resize.
     window.addEventListener("resize", layout);
     const unwatchContent = watchContent(el, layout);
     const unwatch = watchTheme(recolor);
     return () => {
       ro.disconnect();
+      offPaper();
       window.removeEventListener("resize", layout);
       unwatchContent();
       unwatch();

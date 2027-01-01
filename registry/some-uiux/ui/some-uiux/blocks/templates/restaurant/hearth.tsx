@@ -10,7 +10,7 @@
  * while the GPU has taken the context away.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, onPaper } from "@/lib/some-uiux/utils";
 import { useLive } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { SAMPLES, createHearth, type HearthRenderer } from "./hearth-shader";
 import { HearthStill } from "./hearth-still";
@@ -122,8 +122,10 @@ export function Hearth({ fire, seatings, value, onValueChange, label, words: w, 
     start();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
+    const offPaper = onPaper(fit, () => (renderer.current ? el : null));
     return () => {
       ro.disconnect();
+      offPaper();
       el.removeEventListener("webglcontextlost", onLost);
       el.removeEventListener("webglcontextrestored", start);
       renderer.current?.dispose();

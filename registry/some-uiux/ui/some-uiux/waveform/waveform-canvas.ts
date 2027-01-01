@@ -4,6 +4,8 @@
    painter that snaps every edge to a device pixel so bars stay crisp on any screen. */
 
 import { useEffect, useState, type RefObject } from "react";
+import { flushSync } from "react-dom";
+import { onPaper } from "@/lib/some-uiux/utils";
 import { clamp01 } from "./waveform-utils";
 
 export interface CanvasBox {
@@ -42,6 +44,10 @@ export function useCanvasBox(ref: RefObject<HTMLElement | null>): CanvasBox | nu
     measure();
     const ro = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
     ro?.observe(el);
+    const offPaper = onPaper(
+      () => flushSync(measure),
+      () => el.querySelectorAll("canvas"),
+    );
     // A window moved to another screen, or browser zoom: the density changes without a resize.
     let mq: MediaQueryList | null = null;
     const watchDpr = () => {
@@ -65,6 +71,7 @@ export function useCanvasBox(ref: RefObject<HTMLElement | null>): CanvasBox | nu
     scheme?.addEventListener("change", onTheme);
     return () => {
       ro?.disconnect();
+      offPaper();
       mo?.disconnect();
       mq?.removeEventListener("change", onDpr);
       scheme?.removeEventListener("change", onTheme);

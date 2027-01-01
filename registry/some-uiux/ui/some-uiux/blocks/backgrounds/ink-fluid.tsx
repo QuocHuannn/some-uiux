@@ -2,7 +2,7 @@
 /** @registry name="ink-fluid" type="block" title="Ink Fluid" description="A live fluid simulation behind your content: the pointer stirs soft ink that curls into wisps, drifts, and fades within a few seconds. Fresh ink carries a tint that greys as it spreads, and a slow stir keeps it breathing when nobody is touching it. WebGL2, a still composed frame under reduced motion, and a plain background where WebGL2 is missing." */
 
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, onPaper } from "@/lib/some-uiux/utils";
 import { useLive, useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { BackgroundFrame } from "./background-frame";
 import { resolveRgba, watchTheme } from "./bg-canvas";
@@ -219,6 +219,8 @@ export function InkFluid({
       resizeTimer = window.setTimeout(fit, 150);
     });
     ro.observe(el);
+    // The ink is not fitted to the paper, which would wash it away: the middle of it is printed.
+    const offPaper = onPaper(draw, () => (lost ? null : cv));
     const unwatch = watchTheme(() => {
       recolor();
       draw();
@@ -261,6 +263,7 @@ export function InkFluid({
       window.clearTimeout(resizeTimer);
       handle.wake = () => {};
       ro.disconnect();
+      offPaper();
       unwatch();
       cv.removeEventListener("webglcontextlost", onLost);
       cv.removeEventListener("webglcontextrestored", onRestored);
@@ -284,7 +287,7 @@ export function InkFluid({
       focus={focus}
       className={cn("touch-pan-y", className)}
       style={style}
-      layer={<canvas ref={canvas} className="absolute inset-0 size-full" />}
+      layer={<canvas ref={canvas} className="absolute inset-0 size-full print:size-full! print:object-cover" />}
     >
       {children}
     </BackgroundFrame>

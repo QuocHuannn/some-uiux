@@ -7,7 +7,7 @@
    track; theme colours; one loop that holds offscreen and in a hidden tab; a still picture per state under reduced motion. */
 
 import { useEffect, useRef, useState, type CSSProperties, type HTMLAttributes } from "react";
-import { cn } from "@/lib/some-uiux/utils";
+import { atPaper, cn, onPaper } from "@/lib/some-uiux/utils";
 import { useInView, usePageVisible, useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { clamp01, hash01, prepareCanvas, resample, resolveColor, speechLevel, useCanvasBox } from "@/components/ui/some-uiux/waveform/waveform";
 import { readBands, readLevel, useAnalyser } from "@/components/ui/some-uiux/live-waveform/audio-input";
@@ -326,10 +326,18 @@ export function VoiceVisualizer({
       else drawAuraFallback(t, dt);
     };
 
+    const offPaper = aura
+      ? onPaper(
+          () => (motion === "still" ? draw(since.current.at, 0) : draw(performance.now(), 0.01)),
+          () => cv,
+        )
+      : undefined;
     if (motion === "still" || !onScreen) {
       draw(motion === "still" ? since.current.at : performance.now(), 0);
-      return;
+      return offPaper;
     }
+    // No frame comes before the page is printed.
+    if (atPaper()) draw(performance.now(), 0.01);
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
@@ -339,7 +347,10 @@ export function VoiceVisualizer({
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      offPaper?.();
+    };
   }, [box, state, variant, motion, onScreen, speaking, n, R, C, color, colorShift, gl, glTick, px, node]);
 
   const word = labels?.[state] ?? AGENT_STATE_LABELS[state];

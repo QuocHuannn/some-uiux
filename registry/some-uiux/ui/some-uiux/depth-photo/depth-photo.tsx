@@ -3,7 +3,7 @@
 /** @registry name="depth-photo" type="ui" title="Depth Photo" description="One ordinary photo that has depth: near things slide past far ones as the pointer moves, as a finger drags, or as the page scrolls. Give it the photo and its depth map. Your own headline can sit between the foreground and the background. Without WebGL2 it is the plain photo." */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, onPaper } from "@/lib/some-uiux/utils";
 import { isSettled, stepSpring, type SpringConfig } from "@/lib/some-uiux/motion";
 import { usePageVisible, useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { ShaderCanvas, type ShaderCanvasHandle, type ShaderFrame, type ShaderPixels, type ShaderStatus } from "@/components/ui/some-uiux/shader-canvas/shader-canvas";
@@ -258,7 +258,11 @@ export function DepthPhoto({
     if (!el || !drawn || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(() => api.current.paint());
     ro.observe(el);
-    return () => ro.disconnect();
+    const offPaper = onPaper(() => api.current.paint());
+    return () => {
+      ro.disconnect();
+      offPaper();
+    };
   }, [drawn]);
 
   // Scroll: how far the photo is from the middle of the screen, read only while it is near.

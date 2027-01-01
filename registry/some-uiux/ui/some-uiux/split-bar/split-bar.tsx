@@ -9,7 +9,8 @@
  */
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { flushSync } from "react-dom";
+import { cn, focusRing, onPaper } from "@/lib/some-uiux/utils";
 import { MOTION, MotionStyle, Odometer, SwapText, createSpring, prefersReducedMotion, useMotionList, type SpringHandle } from "@/lib/some-uiux/motion";
 
 export interface SplitSegment {
@@ -339,7 +340,11 @@ export function SplitBar({
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(apply);
     ro.observe(el);
-    return () => ro.disconnect();
+    const offPaper = onPaper(() => flushSync(apply));
+    return () => {
+      ro.disconnect();
+      offPaper();
+    };
   }, [eng]);
 
   // Retarget the springs after every change of data, visibility, highlight or width. The first pass lands at once.

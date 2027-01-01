@@ -3,6 +3,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLive } from "@/components/ui/some-uiux/illustrations/use-in-view";
+import { onPaper } from "@/lib/some-uiux/utils";
 import { BackgroundFrame } from "./background-frame";
 import { addNoise, auroraAt, auroraColumns, clearKey, cloudAt, colorKey, ditherPitch, frameDue, isRamp, isVideoSrc, makeWaveTerms, packRgba, rampImage, rampLut, videoFps, waveAt, waveColumns, type DitherColor, type DitherMedia, type Lattice, type Rgba } from "./dither-field-utils";
 import { contentRects, fitCanvas, resolveRgba, watchContent, watchTheme, type BgClear } from "./bg-canvas";
@@ -175,9 +176,11 @@ function DitherMedia({ density, mask = "none", focus, paused, src, media, fps, c
     const run = () => redraw.current();
     const ro = new ResizeObserver(run);
     ro.observe(el);
+    const offPaper = onPaper(run, () => canvas.current);
     window.addEventListener("resize", run);
     const stop = () => {
       ro.disconnect();
+      offPaper();
       window.removeEventListener("resize", run);
       source.current = null;
     };
@@ -635,6 +638,7 @@ function DitherShapes({
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
+    const offPaper = onPaper(fit, () => cv);
     // A zoom change (CSS zoom on an ancestor) keeps the layout size, so no ResizeObserver call; the docs preview fires a window resize.
     window.addEventListener("resize", fit);
     // Content that changes size (text wrapping, fonts loading) moves the hole.
@@ -645,6 +649,7 @@ function DitherShapes({
     const unwatch = watchTheme(recolor);
     return () => {
       ro.disconnect();
+      offPaper();
       window.removeEventListener("resize", fit);
       unwatchContent();
       unwatch();

@@ -114,6 +114,17 @@ export class VeilEngine {
     return !!this.view?.ok;
   }
 
+  /** The canvas with the cloth on it, while it can draw. */
+  get canvas() {
+    return this.cloth && this.sheet ? this.view!.canvas : null;
+  }
+
+  /** Lays it out for the box as it is now and draws at once, for a page that is about to be printed. */
+  now() {
+    this.layout();
+    this.draw();
+  }
+
   dress(look: ClothLook) {
     this.look = look;
     this.wake();

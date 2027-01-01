@@ -2,7 +2,8 @@
 /** @registry name="particle-hero" type="ui" title="Particle Hero" description="A canvas hero scene of drifting particles: tokens gather into a line of text and loosen again, or a network of agents with orbiting particles and call streams. The pointer parts the particles and a click sends a pulse." */
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { cn } from "@/lib/some-uiux/utils";
+import { flushSync } from "react-dom";
+import { cn, onPaper } from "@/lib/some-uiux/utils";
 import { useLive } from "@/components/ui/some-uiux/illustrations/use-in-view";
 
 export type ParticleScene = "answer" | "network";
@@ -236,7 +237,7 @@ export function ParticleHero({
   const [inner, setInner] = useState(false);
   const paused = pausedProp ?? inner;
   const { live, reduced } = useLive(root, paused);
-  const [size, setSize] = useState({ w: 0, h: 0 });
+  const [size, setSize] = useState({ w: 0, h: 0, paper: false });
   // Stage: dark, light, or the page theme.
   const pageDark = useSyncExternalStore(
     subscribeTheme,
@@ -261,9 +262,17 @@ export function ParticleHero({
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setSize({ w: Math.round(el.clientWidth), h: Math.round(el.clientHeight) }));
+    const measure = () => setSize({ w: Math.round(el.clientWidth), h: Math.round(el.clientHeight), paper: window.matchMedia("print").matches });
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => ro.disconnect();
+    const offPaper = onPaper(
+      () => flushSync(measure),
+      () => canvas.current,
+    );
+    return () => {
+      ro.disconnect();
+      offPaper();
+    };
   }, []);
 
   const send = useCallback((x: number, y: number) => {
@@ -275,7 +284,7 @@ export function ParticleHero({
   useEffect(() => {
     const cv = canvas.current;
     const host = root.current;
-    const { w: W, h: H } = size;
+    const { w: W, h: H, paper } = size;
     if (!cv || !host || W < 40 || H < 40) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = Math.round(W * dpr);
@@ -492,9 +501,9 @@ export function ParticleHero({
       }
     };
 
-    if (reduced || !live) {
-      // Reduced motion or not live: one still frame (the composed scene); a live=false pause keeps the last time.
-      if (reduced) draw(performance.now(), true);
+    if (reduced || paper || !live) {
+      // Reduced motion, paper or not live: one still frame (the composed scene); a live=false pause keeps the last time.
+      if (reduced || paper) draw(performance.now(), true);
       else draw(performance.now(), false);
       return;
     }

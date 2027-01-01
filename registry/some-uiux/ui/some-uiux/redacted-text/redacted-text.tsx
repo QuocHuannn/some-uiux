@@ -235,7 +235,7 @@ export function RedactedText({
         )}
       >
         {loading && (
-          <span aria-hidden className="pointer-events-none absolute -inset-px rounded-[16px] p-[1.5px] [mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)] animate-[su-fade-in_var(--su-dur-slow)_var(--su-ease-out)_both] motion-reduce:animate-none">
+          <span aria-hidden className="pointer-events-none absolute -inset-px rounded-[16px] p-[1.5px] [mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)] animate-[su-fade-in_var(--su-dur-slow)_var(--su-ease-out)_both] motion-reduce:animate-none print:hidden">
             <span className="block size-full rounded-[16px] bg-[conic-gradient(from_var(--rt-a,0deg),transparent_0_60%,color-mix(in_srgb,var(--su-accent,var(--primary))_80%,transparent)_80%,transparent_100%)] [animation:su-rt-spin_1.6s_linear_infinite] motion-reduce:[animation:none] motion-reduce:bg-[color-mix(in_srgb,var(--su-accent,var(--primary))_60%,transparent)]" />
           </span>
         )}

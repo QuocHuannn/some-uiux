@@ -13,7 +13,7 @@
  */
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { cn } from "@/lib/some-uiux/utils";
+import { atPaper, cn } from "@/lib/some-uiux/utils";
 import { prefersReducedMotion } from "@/lib/some-uiux/motion";
 import { AnimatedNumber } from "../animated-number";
 import { niceTicks } from "../chart/chart-utils";
@@ -359,6 +359,8 @@ export function RealtimeStream({
   }, [last?.t]); // eslint-disable-line react-hooks/exhaustive-deps
   // Any change to what is drawn (size, hold, reading, data, theme) gets a frame.
   useLayoutEffect(() => {
+    // No frame comes before the page is printed.
+    if (atPaper()) drawRef.current(performance.now(), 16);
     kick();
   });
   useEffect(() => {

@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { useLive } from "@/components/ui/some-uiux/illustrations/use-in-view";
+import { onPaper } from "@/lib/some-uiux/utils";
 import { BackgroundFrame } from "./background-frame";
 import { fitCanvas, watchTheme } from "./bg-canvas";
 import type { BgFocus, BgMask } from "./bg-utils";
@@ -336,11 +337,13 @@ export function WaterCaustics({
     // Always draw one composed static frame immediately (also covers paused, speed=0 & reduced motion)
     draw(clockRef.current);
 
-    const ro = new ResizeObserver(() => {
+    const refit = () => {
       resize();
       draw(clockRef.current);
-    });
+    };
+    const ro = new ResizeObserver(refit);
     ro.observe(el);
+    const offPaper = onPaper(refit, () => cv);
 
     const unTheme = watchTheme(() => {
       recolor();
@@ -440,6 +443,7 @@ export function WaterCaustics({
       document.removeEventListener("pointerdown", onPointerDown);
       el.removeEventListener("pointerleave", onPointerLeave);
       ro.disconnect();
+      offPaper();
       unTheme();
     };
   }, [variant, scVal, clVal, dpVal, edge, interactive, spVal, inVal, paused, seed, live, reduced]);

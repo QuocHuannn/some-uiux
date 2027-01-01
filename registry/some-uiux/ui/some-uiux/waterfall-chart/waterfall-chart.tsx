@@ -3,7 +3,8 @@
 /* Adapted from klar-run/klar (MIT, © 2026 The Klar authors) src/components/charts/basic/Waterfall.tsx @dff08d8. */
 
 import { useId, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent } from "react";
-import { cn, focusRing, layoutScale, localRect } from "@/lib/some-uiux/utils";
+import { flushSync } from "react-dom";
+import { cn, focusRing, layoutScale, localRect, onPaper } from "@/lib/some-uiux/utils";
 import { niceTicks } from "@/components/ui/some-uiux/chart/chart-utils";
 
 export interface WaterfallStep {
@@ -126,7 +127,11 @@ export function WaterfallChart({
     setFont(getComputedStyle(el).fontFamily);
     const ro = new ResizeObserver(read);
     ro.observe(el);
-    return () => ro.disconnect();
+    const offPaper = onPaper(() => flushSync(read));
+    return () => {
+      ro.disconnect();
+      offPaper();
+    };
   }, [drawn]);
 
   const measure = (text: string, weight = 400) => (font ? textWidth(text, `${weight} ${FONT}px ${font}`) : null) ?? text.length * FONT * 0.56;

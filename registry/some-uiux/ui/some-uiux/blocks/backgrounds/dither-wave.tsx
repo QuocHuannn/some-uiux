@@ -3,6 +3,7 @@
 
 import { useEffect, useRef } from "react";
 import { useLive } from "@/components/ui/some-uiux/illustrations/use-in-view";
+import { onPaper } from "@/lib/some-uiux/utils";
 import { BackgroundFrame } from "./background-frame";
 import { contentRects, fitCanvas, resolveRgba, watchContent, watchTheme, type BgClear } from "./bg-canvas";
 import { bayerMatrix, holeFieldRects, speedScale, tokenColor, type BackgroundProps } from "./bg-utils";
@@ -208,6 +209,7 @@ export function DitherWave({
     if (drifting) raf = requestAnimationFrame(tick);
     const ro = new ResizeObserver(() => (resize(), draw(performance.now())));
     ro.observe(el);
+    const offPaper = onPaper(() => (resize(), draw(performance.now())), () => cv);
     const unTheme = watchTheme(() => (recolor(), draw(performance.now())));
     // Content that changes size (text wrapping, fonts loading) moves the hole.
     const unContent = clear ? watchContent(el, () => (bakeHole(), draw(performance.now()))) : () => {};
@@ -230,6 +232,7 @@ export function DitherWave({
       document.removeEventListener("pointermove", onMove);
       cancelAnimationFrame(raf);
       ro.disconnect();
+      offPaper();
       unTheme();
       unContent();
       kick.current = () => {};

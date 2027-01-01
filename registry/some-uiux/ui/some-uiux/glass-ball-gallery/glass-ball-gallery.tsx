@@ -10,7 +10,8 @@
  */
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { flushSync } from "react-dom";
+import { cn, focusRing, onPaper } from "@/lib/some-uiux/utils";
 import { SwapText } from "@/lib/some-uiux/motion";
 import { stepSpring, type SpringState } from "@/lib/some-uiux/motion-utils";
 import { useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
@@ -231,10 +232,12 @@ export function GlassBallGallery({
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
+    const offPaper = onPaper(() => flushSync(measure));
     const io = new IntersectionObserver(([e]) => setNear(!!e?.isIntersecting), { rootMargin: "300px" });
     io.observe(el);
     return () => {
       ro.disconnect();
+      offPaper();
       io.disconnect();
     };
   }, [grid, count]);

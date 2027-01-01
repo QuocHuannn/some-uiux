@@ -285,6 +285,8 @@ const GLOW_CSS = `
 .succ-band { position: absolute; left: 50%; top: 50%; width: 240%; aspect-ratio: 1; transform: translate(-50%, -50%); background: conic-gradient(from 0deg, transparent 0deg, transparent 215deg, color-mix(in srgb, var(--succ-c) 14%, transparent) 250deg, color-mix(in srgb, var(--succ-c) 46%, transparent) 295deg, color-mix(in srgb, var(--succ-c) 68%, transparent) 325deg, color-mix(in srgb, var(--succ-c) 38%, transparent) 345deg, transparent 360deg); animation: succ-orbit 2.8s linear infinite; }
 .dark .succ-band, [data-theme="dark"] .succ-band { background: conic-gradient(from 0deg, transparent 0deg, transparent 215deg, color-mix(in srgb, var(--succ-c) 18%, transparent) 250deg, color-mix(in srgb, var(--succ-c) 56%, transparent) 295deg, color-mix(in srgb, var(--succ-c) 82%, transparent) 325deg, color-mix(in srgb, var(--succ-c) 44%, transparent) 345deg, transparent 360deg); }
 .succ-glow:not([data-on]) .succ-band { animation-play-state: paused; }
+/* In a PDF the mask does not hold, and the light would fill the whole field. */
+@media print { .succ-ring { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .succ-band { animation: none !important; transform: translate(-50%, -50%); background: color-mix(in srgb, var(--succ-c) 45%, transparent); }
   .succ-glow { transition: none; }

@@ -3,6 +3,7 @@
 
 import { useEffect, useRef } from "react";
 import { useLive } from "@/components/ui/some-uiux/illustrations/use-in-view";
+import { onPaper } from "@/lib/some-uiux/utils";
 import { BackgroundFrame } from "./background-frame";
 import { fitCanvas, resolveRgba, watchTheme } from "./bg-canvas";
 import { densityScale, intensityScale, makeRain, mulberry32, rainAlpha, rainCount, speedScale, stepRain, tokenColor, type BackgroundProps, type RainStreak } from "./bg-utils";
@@ -179,11 +180,13 @@ export function RainField({
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
+    const offPaper = onPaper(fit, () => cv);
     // A zoom change (CSS zoom on an ancestor) keeps the layout size, so no ResizeObserver call; the docs preview fires a window resize.
     window.addEventListener("resize", fit);
     const unwatch = watchTheme(recolor);
     return () => {
       ro.disconnect();
+      offPaper();
       window.removeEventListener("resize", fit);
       unwatch();
     };

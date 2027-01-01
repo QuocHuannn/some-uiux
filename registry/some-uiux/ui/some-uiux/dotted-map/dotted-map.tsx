@@ -3,7 +3,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { Tooltip } from "@/components/ui/some-uiux/tooltip";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, onPaper } from "@/lib/some-uiux/utils";
 import { DEFAULT_CROP, landDots, mapGeometry, type MapCrop, type MapProjection } from "@/lib/some-uiux/world-land";
 
 export interface DottedMapMarker {
@@ -236,10 +236,12 @@ export function DottedMap({
     draw();
     const ro = new ResizeObserver(draw);
     ro.observe(root);
+    const offPaper = onPaper(draw, () => cv);
     const mo = new MutationObserver(draw);
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme"] });
     return () => {
       ro.disconnect();
+      offPaper();
       mo.disconnect();
     };
   }, [useCanvas, dots, size, shape, dotColor, dotOpacity, geo.width]);

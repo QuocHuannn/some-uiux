@@ -15,7 +15,7 @@
  */
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, onPaper } from "@/lib/some-uiux/utils";
 
 export interface TerminalScreen {
   /** Short name, read out with the position ("2 of 3, Latency"). */
@@ -428,6 +428,15 @@ export function TerminalDisintegrate({ screens, autoPlay = true, sweep = 8000, h
       draw();
     });
     ro.observe(slider);
+    const offPaper = onPaper(
+      () => {
+        const r = slider.getBoundingClientRect();
+        if (!ready || r.width < 1) return;
+        layout(r.width, r.height);
+        draw();
+      },
+      () => canvas,
+    );
     const io = new IntersectionObserver(([e]) => {
       onScreen = !!e?.isIntersecting;
       if (onScreen) kick();
@@ -461,6 +470,7 @@ export function TerminalDisintegrate({ screens, autoPlay = true, sweep = 8000, h
       if (raf) cancelAnimationFrame(raf);
       clearTimeout(fontTimer);
       ro.disconnect();
+      offPaper();
       io.disconnect();
       mo.disconnect();
       document.removeEventListener("visibilitychange", onVis);

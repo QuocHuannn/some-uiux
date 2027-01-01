@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { useLive } from "@/components/ui/some-uiux/illustrations/use-in-view";
+import { onPaper } from "@/lib/some-uiux/utils";
 import { BackgroundFrame } from "./background-frame";
 import { fitCanvas, resolveRgba, watchTheme } from "./bg-canvas";
 import { mulberry32, type BgFocus, type BgMask } from "./bg-utils";
@@ -622,11 +623,13 @@ export function LeafShadow({
     // Render one composed dappled frame immediately (also serves paused, wind=0 & reduced-motion states)
     draw(clockRef.current);
 
-    const ro = new ResizeObserver(() => {
+    const refit = () => {
       resize();
       draw(clockRef.current);
-    });
+    };
+    const ro = new ResizeObserver(refit);
     ro.observe(el);
+    const offPaper = onPaper(refit, () => cv);
 
     const unTheme = watchTheme(() => {
       recolor();
@@ -720,6 +723,7 @@ export function LeafShadow({
       document.removeEventListener("pointerdown", onPointerDown);
       el.removeEventListener("pointerleave", onPointerLeave);
       ro.disconnect();
+      offPaper();
       unTheme();
     };
   }, [variant, edge, wVal, dVal, sVal, angle, interactive, paused, lightColor, shadowColor, seed, live, reduced]);

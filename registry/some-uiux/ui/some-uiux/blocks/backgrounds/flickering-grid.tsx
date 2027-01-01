@@ -3,6 +3,7 @@
 
 import { useEffect, useRef } from "react";
 import { useLive } from "@/components/ui/some-uiux/illustrations/use-in-view";
+import { onPaper } from "@/lib/some-uiux/utils";
 import { BackgroundFrame } from "./background-frame";
 import { fitCanvas, resolveRgba, watchTheme } from "./bg-canvas";
 import { densityScale, flickerBudget, gridDims, intensityScale, speedScale, tokenColor, xorshift32, type BackgroundProps } from "./bg-utils";
@@ -217,12 +218,14 @@ export function FlickeringGrid({
     }
     const ro = new ResizeObserver(fit);
     ro.observe(el);
+    const offPaper = onPaper(fit, () => cv);
     // A zoom change (CSS zoom on an ancestor) keeps the layout size, so no ResizeObserver call; the docs preview fires a window resize.
     window.addEventListener("resize", fit);
     const unwatch = watchTheme(recolor);
     return () => {
       alive = false;
       ro.disconnect();
+      offPaper();
       window.removeEventListener("resize", fit);
       unwatch();
     };

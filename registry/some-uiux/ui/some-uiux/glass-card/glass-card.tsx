@@ -137,10 +137,10 @@ export function GlassCard({ image, imageAlt, title, subtitle, aside, children, o
         </div>
 
         <GlassSurface material="regular" elevation="md" className="absolute inset-x-3 bottom-3 max-h-[calc(100%-24px)] overflow-y-auto overscroll-contain rounded-[20px]">
-          {/* The rim highlight: a gradient under the pointer, masked to the 1px edge. */}
+          {/* The rim highlight: a gradient under the pointer, masked to the 1px edge. Not on paper: a PDF does not hold the mask. */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-px rounded-[21px] p-px [mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)] forced-colors:hidden"
+            className="pointer-events-none absolute -inset-px rounded-[21px] p-px [mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)] forced-colors:hidden print:hidden"
             style={{
               background: "radial-gradient(160px circle at var(--su-gc-gx, 50%) calc(var(--su-gc-gy, 0%) * 3 - 160%), color-mix(in oklab, white 95%, transparent), transparent 70%)",
               opacity: "var(--su-gc-glow, 0)",

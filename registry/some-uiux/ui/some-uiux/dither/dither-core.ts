@@ -6,9 +6,11 @@
  */
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { flushSync } from "react-dom";
 import { bezierOf } from "@/components/ui/some-uiux/chart/chart-utils";
 import { EASE, MOTION } from "@/lib/some-uiux/motion-utils";
 import { prefersReducedMotion } from "@/lib/some-uiux/motion";
+import { onPaper } from "@/lib/some-uiux/utils";
 
 /** The 4x4 Bayer matrix, the same step as Dither field. */
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -34,7 +36,14 @@ export function useBoxSize(ref: RefObject<HTMLElement | null>): { w: number; h: 
     read();
     const ro = new ResizeObserver(read);
     ro.observe(el);
-    return () => ro.disconnect();
+    const offPaper = onPaper(
+      () => flushSync(read),
+      () => el.querySelectorAll("canvas"),
+    );
+    return () => {
+      ro.disconnect();
+      offPaper();
+    };
   }, [ref]);
   return size;
 }

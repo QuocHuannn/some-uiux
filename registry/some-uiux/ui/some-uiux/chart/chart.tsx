@@ -2,7 +2,8 @@
 /** @registry name="chart" type="ui" title="Chart" description="Line, bar (grouped or stacked), area, donut, pie, activity rings and sparkline in plain SVG with no dependency: axes, grid, keyboard tooltip, legend toggles, empty state and a screen-reader data table." */
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { flushSync } from "react-dom";
+import { atPaper, cn, focusRing, onPaper } from "@/lib/some-uiux/utils";
 import { EASE, MOTION, prefersReducedMotion } from "@/lib/some-uiux/motion";
 import {
   areaPath,
@@ -194,17 +195,30 @@ function LineBarChart({ type = "line", data: rawData, x, series, label, stacked 
   useEffect(() => {
     const el = box.current;
     if (!el) return;
+    const fit = (w: number, h: number) => {
+      setWidth(Math.round(w));
+      setBoxH(Math.round(h));
+    };
+    const r = el.getBoundingClientRect();
+    let screen = { width: r.width, height: r.height };
     const ro = new ResizeObserver((entries) => {
       const e = entries[0];
       if (!e) return;
-      setWidth(Math.round(e.contentRect.width));
-      setBoxH(Math.round(e.contentRect.height));
+      screen = e.contentRect;
+      fit(screen.width, screen.height);
     });
     ro.observe(el);
-    const r = el.getBoundingClientRect();
-    setWidth(Math.round(r.width));
-    setBoxH(Math.round(r.height));
-    return () => ro.disconnect();
+    fit(screen.width, screen.height);
+    const offPaper = onPaper((paper) => {
+      // Without the drawing first: in a grid or flex row it holds the box open at its width on screen.
+      if (paper) flushSync(() => fit(0, 0));
+      const now = paper ? { width: el.clientWidth, height: el.clientHeight } : screen;
+      flushSync(() => fit(now.width, now.height));
+    });
+    return () => {
+      ro.disconnect();
+      offPaper();
+    };
   }, []);
 
   const shown = series.filter((s) => !off.has(s.key));
@@ -362,12 +376,21 @@ function LineBarChart({ type = "line", data: rawData, x, series, label, stacked 
   const [fade, setFade] = useState<Map<string, Shape> | null>(null);
   /** A running tween: the old shapes and the old value axis, and the eased progress. */
   const [tween, setTween] = useState<{ from: Map<string, Shape>; lo: number; hi: number; ticks: number[]; t: number } | null>(null);
+  // Printing cuts a running change short, its timers included: what was leaving goes at once.
+  useEffect(
+    () =>
+      onPaper(() => {
+        setLeaving((old) => (old.length ? [] : old));
+        setFade(null);
+      }),
+    [],
+  );
   useLayoutEffect(() => {
     if (!width) return;
     const now = new Map(bars.filter((b) => !b.stub).map((b) => [b.key, b]));
     const prev = seen.current;
     seen.current = { sig, bars: now, shapes: targets, lo, hi, ticks };
-    if (!prev || prev.sig === sig || prefersReducedMotion()) {
+    if (!prev || prev.sig === sig || prefersReducedMotion() || atPaper()) {
       setTween(null);
       return;
     }

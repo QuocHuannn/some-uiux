@@ -4,7 +4,7 @@
    (aria-hidden, no pointer events): say the state in text next to it. */
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties } from "react";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, onPaper } from "@/lib/some-uiux/utils";
 
 export type VoiceDotsState = "idle" | "listening" | "thinking" | "speaking" | "done";
 
@@ -323,6 +323,13 @@ export const VoiceDots = forwardRef<VoiceDotsHandle, VoiceDotsProps>(function Vo
     document.addEventListener("visibilitychange", onVis);
     const ro = new ResizeObserver(() => s.draw());
     ro.observe(host);
+    const offPaper = onPaper(
+      () => {
+        cancelAnimationFrame(raf);
+        frame(performance.now());
+      },
+      () => el,
+    );
 
     // The pointer is read on the nearest [data-voice-dots-host], else the parent.
     const target = (host.closest("[data-voice-dots-host]") as HTMLElement | null) ?? host.parentElement ?? host;
@@ -343,6 +350,7 @@ export const VoiceDots = forwardRef<VoiceDotsHandle, VoiceDotsProps>(function Vo
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();
+      offPaper();
       document.removeEventListener("visibilitychange", onVis);
       target.removeEventListener("pointermove", move);
       target.removeEventListener("pointerleave", leave);

@@ -3,6 +3,7 @@
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useLive, useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
+import { onPaper } from "@/lib/some-uiux/utils";
 import { BackgroundFrame } from "./background-frame";
 import { fitCanvas, resolveRgba, watchTheme } from "./bg-canvas";
 import { densityScale, intensityScale, speedScale, tokenColor, type BackgroundProps } from "./bg-utils";
@@ -340,6 +341,7 @@ export function DotLens({
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
+    const offPaper = onPaper(fit, () => cv);
     const unwatch = watchTheme(() => {
       recolor();
       draw();
@@ -355,6 +357,7 @@ export function DotLens({
       raf = 0;
       wake.current = () => {};
       ro.disconnect();
+      offPaper();
       unwatch();
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerdown", down);

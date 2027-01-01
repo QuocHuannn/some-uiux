@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { createPortal } from "react-dom";
 import type { FilterSpecification, GeoJSONSource, LngLatBoundsLike, Map as MlMap, Marker, Popup, StyleSpecification } from "maplibre-gl";
 import type * as MapLibreNs from "maplibre-gl";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, onPaper } from "@/lib/some-uiux/utils";
 
 type MapLibre = typeof MapLibreNs;
 
@@ -438,6 +438,19 @@ export function MapView({
       mapRef.current = null;
     };
   }, [near]);
+
+  // On paper the map has another size, and is not drawn by itself before the page is printed.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (state !== "ready" || !map) return;
+    return onPaper(
+      () => {
+        map.resize();
+        map.redraw();
+      },
+      () => map.getCanvas(),
+    );
+  }, [state]);
 
   // Theme or style change.
   const currentStyle = styleFor(dark);

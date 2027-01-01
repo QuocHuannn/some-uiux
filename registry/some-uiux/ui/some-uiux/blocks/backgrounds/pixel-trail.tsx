@@ -4,6 +4,7 @@
 
 import { useEffect, useRef } from "react";
 import { useLive } from "@/components/ui/some-uiux/illustrations/use-in-view";
+import { onPaper } from "@/lib/some-uiux/utils";
 import { BackgroundFrame } from "./background-frame";
 import { fitCanvas, resolveRgba, watchTheme } from "./bg-canvas";
 import { densityScale, intensityScale, speedScale, tokenColor, withAlpha, type BackgroundProps } from "./bg-utils";
@@ -167,6 +168,7 @@ export function PixelTrail({
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
+    const offPaper = onPaper(fit, () => cv);
     window.addEventListener("resize", fit);
     const unwatch = watchTheme(recolor);
     el.addEventListener("pointermove", move, { passive: true });
@@ -176,6 +178,7 @@ export function PixelTrail({
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      offPaper();
       window.removeEventListener("resize", fit);
       unwatch();
       el.removeEventListener("pointermove", move);

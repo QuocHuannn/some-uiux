@@ -94,6 +94,10 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) {
   [data-su-sd-dot] { transition-duration: 0ms; }
 }
+/* In a PDF the minus is not cut out of the mask, so it is drawn in the page colour. */
+@media print {
+  [data-su-sd-shape="bar"] [data-su-sd-dot] { -webkit-mask: none; mask: none; background-image: linear-gradient(var(--background, #fff) 0 0); background-position: center; background-size: var(--su-sd-bar) max(1.5px, calc(var(--su-sd-size) * .2)); background-repeat: no-repeat; }
+}
 `;
 
 /** The visible label: the new text rises in while the old one leaves upward, and the slot springs to the new width. */
