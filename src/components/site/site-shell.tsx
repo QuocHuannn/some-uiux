@@ -4,9 +4,10 @@ import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { SITE_FONT } from "./font";
-import { retryable, useLazyPart } from "./lazy-part";
+import { explainFailure, retryable, useLazyPart } from "./lazy-part";
 import { rememberPage } from "./recent-pages";
 import { SearchOpener } from "./search-state";
+import { SignInReturn } from "./sign-in-return";
 import { SiteHeader } from "./site-header";
 import type { SiteNav } from "./site-nav";
 import { SiteSearch } from "./site-search";
@@ -62,10 +63,11 @@ export function SiteShell({ nav, children }: { nav?: SiteNav; children: ReactNod
   const onSearchChange = useCallback((open: boolean) => setSearch(open ? "" : null), []);
 
   // A sheet whose code could not be fetched says so, and the next press tries again.
-  const failed = (menu !== null && Menu.failed) || (picks && Picks.failed);
+  const failed = (menu !== null && Menu.failed) || (picks && Picks.failed) || null;
   useEffect(() => {
     if (!failed) return;
-    toast("That could not load. Check your connection and try again.");
+    const why = explainFailure(failed, "That", () => {});
+    toast(why.text, failed === "updated" ? why : undefined);
     Menu.retry();
     Picks.retry();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the press is over: nothing stays half open
@@ -74,6 +76,18 @@ export function SiteShell({ nav, children }: { nav?: SiteNav; children: ReactNod
   }, [failed, Menu, Picks]);
 
   // SiteSearch is listening by now (a child's effects run first), so it gets an early ⌘K as if it came just now.
+  // How somebody moves about, for the ring around what has the focus (site.css).
+  useEffect(() => {
+    const { dataset } = document.documentElement;
+    const pointer = () => void (dataset.pointer = "");
+    const keyboard = (e: KeyboardEvent) => !["Shift", "Control", "Alt", "Meta"].includes(e.key) && delete dataset.pointer;
+    document.addEventListener("pointerdown", pointer, true);
+    document.addEventListener("keydown", keyboard, true);
+    return () => {
+      document.removeEventListener("pointerdown", pointer, true);
+      document.removeEventListener("keydown", keyboard, true);
+    };
+  }, []);
   useEffect(() => {
     const early = window.__suEarlySearch;
     delete window.__suEarlySearch;
@@ -97,6 +111,7 @@ export function SiteShell({ nav, children }: { nav?: SiteNav; children: ReactNod
           <SiteHeader nav={nav} here={here} onSearch={() => setSearch("")} onMenu={() => setMenu({ tree: false })} onPicks={() => setPicks(true)} />
           {children}
           <Toast />
+          <SignInReturn openPicks={actions.openPicks} openSearch={actions.openSearch} />
         </div>
         {menu && Menu.View && <Menu.View nav={nav} tree={menu.tree} here={here} onClose={() => setMenu(null)} />}
         {picks && Picks.View && <Picks.View onClose={() => setPicks(false)} />}

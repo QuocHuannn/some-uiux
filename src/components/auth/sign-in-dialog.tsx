@@ -10,6 +10,7 @@ import { SITE_FONT } from "@/components/site/font";
 import { SocialButton } from "@/components/ui/some-uiux/social-button/social-button";
 import { Spinner } from "@/components/ui/some-uiux/spinner";
 import { AuthRequestError, sendMagicLink, signInSocial } from "@/lib/auth/client";
+import { notePlace } from "@/lib/auth/return";
 import { loadProviders, useAuth } from "@/lib/auth/store";
 import "@/components/docs/kit.css";
 
@@ -74,6 +75,7 @@ export function SignInDialog({ open, onOpenChange, reason = "default" }: { open:
     setError(null);
     setBusy(provider);
     try {
+      notePlace(reason === "copy");
       await signInSocial(provider);
     } catch (err) {
       setError(explain(err));

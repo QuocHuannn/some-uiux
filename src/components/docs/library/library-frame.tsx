@@ -5,7 +5,7 @@ import { createContext, Suspense, useContext, useDeferredValue, useEffect, useEf
 import { NextLink } from "@/components/docs/next-link";
 import { useSiteTheme } from "@/components/site/client-hooks";
 import { Icon } from "@/components/site/icons";
-import { retryable, useLazyPart } from "@/components/site/lazy-part";
+import { explainFailure, retryable, useLazyPart } from "@/components/site/lazy-part";
 import { CategoryRow } from "@/components/site/library-menu";
 import { usePicks } from "@/components/site/picks";
 import { Sheet } from "@/components/site/sheet";
@@ -111,7 +111,9 @@ export function LibraryFrame({ nav, children }: { nav: LibraryNav; children: Rea
     if (needed) loadLibrary(words);
   }, [needed, words]);
   useEffect(() => {
-    if (failed) toast("The library could not load. Check your connection and try again.");
+    if (!failed) return;
+    const why = explainFailure(failed, "The library", () => {});
+    toast(why.text, failed === "updated" ? why : undefined);
   }, [failed]);
 
   const has = Boolean(data && (!words || entries));
@@ -274,13 +276,14 @@ function ViewSwitch({ names }: { names: boolean }) {
 
 function Looks({ id, look }: { id?: string; look: string }) {
   const { View, failed, retry } = useLazyPart(loadLooks, true);
+  const why = failed && explainFailure(failed, "The themes", retry);
   return (
     <div id={id} className="lib-looks">
       {View ? (
         <View look={look} onChange={(next) => setLibrary({ look: next })} />
-      ) : failed ? (
-        <button type="button" className="lib-chip" onClick={retry}>
-          The themes could not load. Try again
+      ) : why ? (
+        <button type="button" className="lib-chip" onClick={why.act}>
+          {failed === "updated" ? "The site was updated. Reload" : "The themes could not load. Try again"}
         </button>
       ) : null}
     </div>

@@ -12,7 +12,7 @@ import { GithubIcon, Mark } from "./brand";
 import { setSiteTheme, useIsMac } from "./client-hooks";
 import { Icon } from "./icons";
 import { LibraryMenu } from "./library-menu";
-import { usePicks } from "./picks";
+import { usePickCount } from "./pick-count";
 import type { SiteNav } from "./site-nav";
 import { ALL_TEMPLATES_HREF } from "./site-links";
 import { preloadSearch } from "./site-search";
@@ -62,7 +62,7 @@ export function SiteHeader({ nav, here, onSearch, onMenu, onPicks }: { /** Absen
   const pathname = usePathname();
   const place = placeOf(here, nav);
   const mac = useIsMac();
-  const picks = usePicks().length;
+  const picks = usePickCount(nav?.release?.version);
   const [open, setOpen] = useState(false);
   const caret = useRef<HTMLButtonElement>(null);
   const head = useRef<HTMLElement>(null);
@@ -101,7 +101,8 @@ export function SiteHeader({ nav, here, onSearch, onMenu, onPicks }: { /** Absen
   }, [open]);
   const total = nav ? nav.total.toLocaleString("en") : null;
   // On the library's pages the field filters the wall in place; on a phone the glass opens the search as everywhere.
-  const path = pathname.replace(/\/+$/, "");
+  // `here` is empty on a wrong address, which has nothing to filter.
+  const path = here.replace(/\/+$/, "");
   const filters = path === "/docs/gallery" || (path.startsWith("/docs/group/") && place !== "docs");
   const shelf = filters ? nav?.parts.flatMap((p) => [p, ...p.categories]).find((c) => c.href === path || path === `/docs/group/${c.label.toLowerCase()}`)?.label : undefined;
 

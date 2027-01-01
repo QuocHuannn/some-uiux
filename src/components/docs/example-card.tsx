@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useCodeGate } from "@/components/auth/code-gate";
 import { Icon } from "@/components/site/icons";
-import { retryable, useLazyPart } from "@/components/site/lazy-part";
+import { explainFailure, retryable, useLazyPart } from "@/components/site/lazy-part";
 import { toast } from "@/components/site/toast";
 import { writeClipboard } from "@/lib/some-uiux/utils";
 
@@ -20,6 +20,7 @@ export function ExampleCode({ slug, title, code, peek }: { slug: string; title: 
   // Signing out closes it.
   const shown = open && !locked;
   const Code = useLazyPart(loadView, shown);
+  const why = Code.failed && explainFailure(Code.failed, "The code", Code.retry);
   const lines = code.trimEnd().split("\n").length;
   const copy = () =>
     void run(async () => {
@@ -45,11 +46,11 @@ export function ExampleCode({ slug, title, code, peek }: { slug: string; title: 
           </p>
         )}
         {shown && Code.View && <Code.View code={code} label={`The code of ${title}`} />}
-        {shown && Code.failed && (
+        {shown && why && (
           <p role="alert">
-            The code could not load.{" "}
-            <button type="button" className="site-link" onClick={Code.retry}>
-              Try again
+            {why.text}{" "}
+            <button type="button" className="site-link" onClick={why.act}>
+              {why.label}
             </button>
           </p>
         )}

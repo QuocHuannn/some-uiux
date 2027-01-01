@@ -7,11 +7,8 @@
   scroll-margin-top: var(--site-head);
   --site-name-max: clamp(4rem, 8.4vw, 9rem);
 }
-.site-news-words {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 32px;
+/* The title, the pictures, then what the release is about; on a wide screen the pictures stand beside both. */
+.site-news > * {
   min-width: 0;
 }
 .site-news .site-page-lead {
@@ -29,10 +26,6 @@
 }
 .site-news h2 > span {
   color: var(--site-soft);
-}
-.site-news > :last-child {
-  min-width: 0;
-  order: -1;
 }
 .site-news-star {
   position: relative;
@@ -61,10 +54,15 @@
 @media (min-width: 1020px) {
   .site-news {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: 40px;
+    grid-template-rows: auto 1fr;
+    gap: 32px 40px;
   }
-  .site-news > :last-child {
-    order: 0;
+  .site-news-title + :not(.site-news-words) {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .site-news-words {
+    grid-area: 2 / 1;
+    align-self: end;
   }
   .site-news-star > span:last-child {
     text-align: right;

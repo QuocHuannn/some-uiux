@@ -118,6 +118,10 @@
   outline: 2.5px solid var(--site-ink);
   outline-offset: 2px;
 }
+/* After a click or a tap the focus moves by script when a sheet opens or closes, which WebKit counts as the keyboard's. */
+[data-pointer] .site :is(a, button, summary, [tabindex]):focus-visible {
+  outline-color: transparent !important;
+}
 .site-demo :is(a, button, input, summary, [tabindex]):focus-visible {
   outline-color: var(--ring);
 }
@@ -852,13 +856,10 @@ html:not(.dark) .site-pic > [data-t="d"] {
   text-overflow: ellipsis;
 }
 .site-new::after {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin: 0 0 2px 7px;
-  border-radius: 50%;
-  background: currentColor;
+  /* Text, not a box: after a no-break space it never falls alone on a second line. */
+  content: "\a0";
+  padding-right: 7px;
+  background: radial-gradient(circle closest-side, currentColor 92%, transparent) right 54% / 7px 7px no-repeat;
 }
 .site-tile > .site-pick {
   position: absolute;
@@ -1467,6 +1468,20 @@ html:not(.dark) .site-pic > [data-t="d"] {
   transition:
     transform 0.25s var(--site-out),
     opacity 0.15s;
+}
+.site-toast[data-up] {
+  inset: calc(var(--site-head) + 8px) auto auto 50%;
+}
+.site-toast[data-act] {
+  pointer-events: auto;
+}
+.site-toast button {
+  min-height: 44px;
+  margin: -12px -12px -12px 8px;
+  padding: 0 12px;
+  font-weight: 640;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .site-toast[data-on] {
   transform: translate(-50%, 0);

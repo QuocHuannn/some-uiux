@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SITE_FONT } from "@/components/site/font";
-import { retryable, useLazyPart } from "@/components/site/lazy-part";
+import { explainFailure, retryable, useLazyPart, type Failure } from "@/components/site/lazy-part";
 import { Button } from "@/components/ui/some-uiux/button";
 import { starPromptDue } from "@/lib/auth/star";
 import { useAuth } from "@/lib/auth/store";
@@ -104,10 +104,11 @@ function AuthUiRoot({ children }: { children: ReactNode }) {
 const SLOW = 250;
 
 /** In place of the sign-in dialog while its code is slow to come or cannot be fetched, so the button that asked never seems dead. */
-function SignInWaiting({ failed, onRetry, onClose }: { failed: boolean; onRetry: () => void; onClose: () => void }) {
+function SignInWaiting({ failed, onRetry, onClose }: { failed: Failure | null; onRetry: () => void; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [slow, setSlow] = useState(false);
-  const shown = slow || failed;
+  const shown = slow || failed !== null;
+  const why = failed && explainFailure(failed, "The sign-in form", onRetry);
   useEffect(() => {
     const t = window.setTimeout(() => setSlow(true), SLOW);
     return () => window.clearTimeout(t);
@@ -133,15 +134,15 @@ function SignInWaiting({ failed, onRetry, onClose }: { failed: boolean; onRetry:
     >
       <div className="flex flex-col gap-4 p-5">
         <p role="status" className="text-[1rem] leading-relaxed">
-          {failed ? "The sign-in form could not load. Check your connection, then try again." : "Loading the sign-in form…"}
+          {why ? why.text : "Loading the sign-in form…"}
         </p>
         <div className="flex justify-end gap-2">
           <Button variant="ghost" size="md" className="pointer-coarse:h-11" onClick={onClose}>
             Cancel
           </Button>
-          {failed && (
-            <Button size="md" className="pointer-coarse:h-11" onClick={onRetry}>
-              Try again
+          {why && (
+            <Button size="md" className="pointer-coarse:h-11" onClick={why.act}>
+              {why.label}
             </Button>
           )}
         </div>

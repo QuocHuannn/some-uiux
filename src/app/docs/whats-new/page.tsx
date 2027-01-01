@@ -92,8 +92,7 @@ export default function WhatsNewPage() {
     <>
       <section id={anchor(event.version)} aria-labelledby="news-title" className={`site-news site-g ${ground ? "" : "site-plain"}`} style={groundVars(ground)}>
         {ground && <HeadGround ground={ground} />}
-        <div className="site-news-words">
-          <div>
+        <div className="site-news-title">
             <div className="site-fit">
               <h1 id="news-title" className="site-name" style={nameVars(nameFit("What’s new"))}>
                 What’s new
@@ -102,21 +101,6 @@ export default function WhatsNewPage() {
             <p className="site-page-lead mt-4">
               <SinceLastVisit releases={views.map((v) => ({ version: v.version, count: v.count, kits: kitsOf(v).length }))}>Every release of the kit, newest first. New things carry a dot beside their name.</SinceLastVisit>
             </p>
-          </div>
-          <div>
-            <h2>
-              <span>{event.version}</span> {event.title}
-            </h2>
-            <p className="mt-2 text-(--site-soft)">
-              <time dateTime={event.date}>{releaseDate(event.date)}</time> · {counts(event)}
-            </p>
-            {intro && <div className="mt-4 max-w-[60ch] text-[1rem] leading-[1.55]">{intro.length > 260 ? <FoldedText text={intro} lines={3} more="Read it all" /> : intro}</div>}
-            {newest && (
-              <a href={`#${anchor(newest.version)}`} className="site-link mt-2">
-                Since then: {newest.version}, {newest.title}
-              </a>
-            )}
-          </div>
         </div>
         {star && (
           <WallClips>
@@ -145,6 +129,20 @@ export default function WhatsNewPage() {
             </span>
           </NextLink>
         )}
+        <div className="site-news-words">
+          <h2>
+            <span>{event.version}</span> {event.title}
+          </h2>
+          <p className="mt-2 text-(--site-soft)">
+            <time dateTime={event.date}>{releaseDate(event.date)}</time> · {counts(event)}
+          </p>
+          {intro && <div className="mt-4 max-w-[60ch] text-[1rem] leading-[1.55]">{intro.length > 260 ? <FoldedText text={intro} lines={3} more="Read it all" /> : intro}</div>}
+          {newest && (
+            <a href={`#${anchor(newest.version)}`} className="site-link mt-2">
+              Since then: {newest.version}, {newest.title}
+            </a>
+          )}
+        </div>
       </section>
 
       <div className="px-(--site-gutter)">

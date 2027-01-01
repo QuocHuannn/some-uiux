@@ -1,7 +1,7 @@
 "use client";
 
 import { useDeferredValue, useSyncExternalStore } from "react";
-import { retryable, useLazyPart } from "@/components/site/lazy-part";
+import { explainFailure, retryable, useLazyPart } from "@/components/site/lazy-part";
 import { useNear } from "./use-near";
 
 export const ALL_LOOKS = "All at once";
@@ -15,15 +15,15 @@ const subscribe = (cb: () => void) => {
 };
 
 /** The looks' place: an empty panel, and their controls laid out unseen, so it wraps to the same height they do. */
-function Hold({ names, retry }: { names: string[]; /** They could not load: says so, and asks again. */ retry?: () => void }) {
+function Hold({ names, why }: { names: string[]; /** They could not load. */ why?: ReturnType<typeof explainFailure> }) {
   return (
     <div className="home-looks [@media(scripting:none)]:hidden">
       <div className="home-look-panel">
-        {retry && (
+        {why && (
           <div role="alert" className="grid h-full place-content-center justify-items-center gap-4 p-6 text-center">
-            <p className="site-lead">The looks could not load. Check your connection and try again.</p>
-            <button type="button" className="site-btn" data-fill="" onClick={retry}>
-              Try again
+            <p className="site-lead">{why.text}</p>
+            <button type="button" className="site-btn" data-fill="" onClick={why.act}>
+              {why.label}
             </button>
           </div>
         )}
@@ -55,5 +55,5 @@ export function LooksStage({ names }: { names: string[] }) {
   const { View, failed, retry } = useLazyPart(loadLooks, near);
   // Deferred: drawing them all must not hold up a scroll.
   const draw = useDeferredValue(View !== null);
-  return <div ref={ref}>{View && draw ? <View phone={phone} /> : <Hold names={names} retry={failed ? retry : undefined} />}</div>;
+  return <div ref={ref}>{View && draw ? <View phone={phone} /> : <Hold names={names} why={failed ? explainFailure(failed, "The looks", retry) : undefined} />}</div>;
 }

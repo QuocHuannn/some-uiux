@@ -12,7 +12,9 @@ export function SiteFooter() {
           <Mark />
         </NextLink>
         <p className="mt-2 max-w-[30ch]">React components, blocks and whole sites that you or your agent copy into your repo. MIT.</p>
-        <p className="mt-3">© 2026 {SITE_NAME}</p>
+        <p className="mt-3">
+          © {process.env.NEXT_PUBLIC_BUILD_YEAR} {SITE_NAME}
+        </p>
       </div>
       {siteFooterColumns().map((c) => (
         <nav key={c.title} aria-label={c.title}>

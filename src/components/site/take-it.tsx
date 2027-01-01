@@ -7,7 +7,7 @@ import { hit } from "@/lib/hits";
 import { writeClipboard } from "@/lib/some-uiux/utils";
 import type { TakeItData } from "@/lib/take-it";
 import { Icon } from "./icons";
-import { retryable, useLazyPart } from "./lazy-part";
+import { explainFailure, retryable, useLazyPart } from "./lazy-part";
 import { PickButton } from "./pick-button";
 import { StageExample } from "./stage-example";
 import { toast } from "./toast";
@@ -35,6 +35,7 @@ export function TakeIt({ item }: { item: TakeItData }) {
   const [away, setAway] = useState(false);
   const { run, view, locked } = useCodeGate();
   const Code = useLazyPart(loadCode, code);
+  const why = Code.failed && explainFailure(Code.failed, "The code", Code.retry);
   const button = useRef<HTMLButtonElement>(null);
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -134,7 +135,14 @@ export function TakeIt({ item }: { item: TakeItData }) {
         <PickButton slug={slug} title={item.title} label />
       </div>
       {code && Code.View && <Code.View name={name} title={title} onClose={() => setCode(false)} />}
-      {code && Code.failed && <p role="alert">The code could not load. Check your connection and try again.</p>}
+      {code && why && (
+        <p role="alert" className="px-3 pt-3">
+          {why.text}{" "}
+          <button type="button" className="site-link" onClick={why.act}>
+            {why.label}
+          </button>
+        </p>
+      )}
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useCodeGate } from "@/components/auth/code-gate";
 import { Icon } from "@/components/site/icons";
-import { retryable, useLazyPart } from "@/components/site/lazy-part";
+import { explainFailure, retryable, useLazyPart } from "@/components/site/lazy-part";
 import { toast } from "@/components/site/toast";
 import type { Brings } from "@/lib/brings";
 import { installCommand } from "@/lib/handoff";
@@ -28,6 +28,7 @@ export function InstallBlock({ title, brings: { name, files, items, packages } }
   const [file, setFile] = useState<string | null>(null);
   const { view, locked } = useCodeGate();
   const Code = useLazyPart(loadCode, file !== null);
+  const why = Code.failed && explainFailure(Code.failed, "The code", Code.retry);
   const command = installCommand(name).replace(/^npx/, RUN[pm]).replace(/\S+$/, (url) => (named ? `@some-uiux/${name}` : url));
   const copy = (text: string, done: string, count = false) =>
     writeClipboard(text).then(
@@ -118,11 +119,11 @@ export function InstallBlock({ title, brings: { name, files, items, packages } }
       </div>
       {locked && <p className="ip-note">The command is free to copy and run, without an account. Reading or copying the code on this page asks for a free one.</p>}
       {file !== null && Code.View && <Code.View name={name} title={title} start={file} onClose={() => setFile(null)} />}
-      {file !== null && Code.failed && (
+      {file !== null && why && (
         <p role="alert">
-          The code could not load.{" "}
-          <button type="button" className="site-link" onClick={Code.retry}>
-            Try again
+          {why.text}{" "}
+          <button type="button" className="site-link" onClick={why.act}>
+            {why.label}
           </button>
         </p>
       )}

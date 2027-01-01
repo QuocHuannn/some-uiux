@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
           // The code sheet reads these; only a release builds them.
           { source: "/r/:path*", destination: "https://someuiux.ventrarocket.vn/r/:path*" },
         ] }) }),
+  // The footer's year: the build's, not the visitor's clock.
+  env: { NEXT_PUBLIC_BUILD_YEAR: String(new Date().getFullYear()) },
   pageExtensions: ["ts", "tsx", "md", "mdx"],
   turbopack: {
     rules: {

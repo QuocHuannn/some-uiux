@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ComponentProps, type Ref } from "react";
 import { Icon } from "./icons";
-import { retryable, useLazyPart } from "./lazy-part";
+import { explainFailure, retryable, useLazyPart, type Failure } from "./lazy-part";
 import { Sheet } from "./sheet";
 
 export interface SiteSearchProps {
@@ -63,23 +63,24 @@ export function SiteSearch({ open, onOpenChange, initialQuery = "" }: SiteSearch
 }
 
 /** The search while its code loads: the same sheet, with the field ready to type in. */
-function SearchWaiting({ query, onQuery, failed, onRetry, onClose }: { query: string; onQuery: (q: string) => void; failed: boolean; onRetry: () => void; onClose: () => void }) {
+function SearchWaiting({ query, onQuery, failed, onRetry, onClose }: { query: string; onQuery: (q: string) => void; failed: Failure | null; onRetry: () => void; onClose: () => void }) {
   const input = useRef<HTMLInputElement>(null);
+  const why = failed && explainFailure(failed, "Search", onRetry);
   return (
     <Sheet label="Search" className="site-seek" onClose={onClose}>
       <SearchField ref={input} value={query} onChange={onQuery} onClose={onClose} />
       <div className="flex flex-col items-start gap-3 px-6 py-4 text-(--site-soft)">
-        <p role="status">{failed ? "Search could not load. Check your connection, then try again." : "Loading search…"}</p>
-        {failed && (
+        <p role="status">{why ? why.text : "Loading search…"}</p>
+        {why && (
           <button
             type="button"
             className="site-btn"
             onClick={() => {
-              onRetry();
+              why.act();
               input.current?.focus();
             }}
           >
-            Try again
+            {why.label}
           </button>
         )}
       </div>

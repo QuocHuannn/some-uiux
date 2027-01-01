@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { failureOf, retryable, type Failure } from "@/components/site/lazy-part";
 import type { SearchEntry } from "@/components/site/search-index";
 import { HUES, MOVES, type LibraryData, type Move } from "./library-types";
 
@@ -81,9 +82,9 @@ export interface Loaded {
   data: LibraryData | null;
   /** The site search's index, for words. */
   entries: SearchEntry[] | null;
-  failed: boolean;
+  failed: Failure | null;
 }
-const NONE: Loaded = { data: null, entries: null, failed: false };
+const NONE: Loaded = { data: null, entries: null, failed: null };
 let loaded = NONE;
 const got = (patch: Partial<Loaded>) => {
   loaded = { ...loaded, ...patch };
@@ -92,16 +93,17 @@ const got = (patch: Partial<Loaded>) => {
 let asking: Promise<void> | undefined;
 let asked: Promise<void> | undefined;
 /** Fetches what filtering needs, and with `words` what searching needs. Call it again after a failure to try again. */
+const loadSearch = retryable(() => import("@/components/site/search-index"));
 export function loadLibrary(words = false) {
-  const failed = () => got({ failed: true });
-  if (loaded.failed) got({ failed: false });
+  const failed = (e: unknown) => got({ failed: failureOf(e) });
+  if (loaded.failed) got({ failed: null });
   if (!loaded.data)
     asking ??= fetch("/library.json")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((data: LibraryData) => got({ data }), failed)
       .finally(() => (asking = undefined));
   if (words && !loaded.entries)
-    asked ??= import("@/components/site/search-index")
+    asked ??= loadSearch()
       .then((m) => m.loadSearchIndex())
       .then((i) => got({ entries: i.entries }), failed)
       .finally(() => (asked = undefined));
