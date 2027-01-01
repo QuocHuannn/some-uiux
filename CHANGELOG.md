@@ -14,7 +14,6 @@ No new items. What was left over from the walk through 1.15.0.
 
 ### Fixed
 
-- **Data Table**: checkboxes stand in the middle of their row.
 - **Tool Call Card**: the letter of a tool without a logo stands in line with its name. The same letter is fixed in every item that shows a tool.
 
 ## 1.15.0 (2027-01-02) - Easier to use

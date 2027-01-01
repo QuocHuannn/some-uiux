@@ -494,7 +494,7 @@ export function DataTable<T>({
             <tr aria-rowindex={virtual ? 1 : undefined}>
               {selectable && (
                 <th scope="col" className={cn(stickyHead, "border-b pl-4 text-start", HAIR)} style={{ height: 38 }}>
-                  <Checkbox size="sm" className="flex" aria-label={head.checked ? "Clear selection on this page" : `Select all shown ${many}`} checked={head.checked} indeterminate={head.indeterminate} onChange={() => setSelected(toggleShown(selected, shownIds))} />
+                  <Checkbox size="sm" aria-label={head.checked ? "Clear selection on this page" : `Select all shown ${many}`} checked={head.checked} indeterminate={head.indeterminate} onChange={() => setSelected(toggleShown(selected, shownIds))} />
                 </th>
               )}
               {visibleCols.map((c) => {
@@ -597,7 +597,7 @@ export function DataTable<T>({
                         onKeyDownCapture={(e) => (shift.current = e.shiftKey)}
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <Checkbox size="sm" className="flex" aria-label={`Select ${rowLabel(row, rowIndexBase + i + 1)}`} checked={sel} onChange={() => onRowCheck(rid)} />
+                        <Checkbox size="sm" aria-label={`Select ${rowLabel(row, rowIndexBase + i + 1)}`} checked={sel} onChange={() => onRowCheck(rid)} />
                       </td>
                     )}
                     {visibleCols.map((c) => (
