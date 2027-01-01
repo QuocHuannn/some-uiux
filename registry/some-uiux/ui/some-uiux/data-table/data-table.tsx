@@ -493,7 +493,7 @@ export function DataTable<T>({
           <thead>
             <tr aria-rowindex={virtual ? 1 : undefined}>
               {selectable && (
-                <th scope="col" className={cn(stickyHead, "border-b pl-4", HAIR)} style={{ height: 38 }}>
+                <th scope="col" className={cn(stickyHead, "border-b pl-4 text-start", HAIR)} style={{ height: 38 }}>
                   <Checkbox size="sm" aria-label={head.checked ? "Clear selection on this page" : `Select all shown ${many}`} checked={head.checked} indeterminate={head.indeterminate} onChange={() => setSelected(toggleShown(selected, shownIds))} />
                 </th>
               )}
