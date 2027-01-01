@@ -66,6 +66,7 @@ const meta: ItemMeta = {
     }
   ],
   registry: [
+    "floating-dock",
     "media-dock",
     "pip-video-card"
   ],

@@ -81,8 +81,8 @@ const meta: ItemMeta = {
     }
   ],
   registry: [
-    "chart-morph",
-    "chart"
+    "chart",
+    "chart-morph"
   ],
   props: [
     {

@@ -8,6 +8,7 @@ No new items. Small faults that were left in items you may already use, and a pr
 
 ### Fixed
 
+- **Install commands**: the pages of `chart` and `floating-dock` handed out the command of a related item (`chart-morph`, `media-dock`). They now install what the page shows.
 - **On paper**: canvas and WebGL items print as they look on screen, with no blank or black boxes and nothing squeezed or cut at the paper's edge. `data-grid` prints all its rows, up to 500, instead of blank pages. `veil-reveal`, `zipper-reveal` and `spoiler-dust` no longer show on paper what they hide on screen. Charts wider than the paper are fitted to it. Lights that run along a border no longer spill over the text: `shine-border`, `chat-composer`, `assistant-edge-glow`, `redacted-text`, `wave-reveal` and `glass-card`.
 - **Headlines drawn on a canvas** (`light-curtain-text`, `signal-headline`, `waterline-headline`, `prowling-letters`): in Safari, letters no longer overlap when capitals turn one letter into two, as ß into SS. In Firefox they keep their exact size, also in a line with an emoji. Painted letters stand where the text stands, to a fraction of a pixel in nearly every case.
 - **Tight headlines**: `waterline-headline`, `signal-headline` and `light-curtain-text` no longer cut the marks above capitals, as in Ấ and Ễ, or the foot of a g.
