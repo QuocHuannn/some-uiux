@@ -99,6 +99,15 @@ export function FoggedPane({ children, label, cleared: clearedProp, defaultClear
     ro.observe(root);
     // Page zoom changes the pixels, not the size.
     window.addEventListener("resize", refit);
+    // So does a window moved to another screen, and without a resize. The query names one density, so it is made anew each time.
+    let screen: MediaQueryList | null = null;
+    const onScreen = () => {
+      screen?.removeEventListener("change", onScreen);
+      screen = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+      screen.addEventListener("change", onScreen);
+      refit();
+    };
+    onScreen();
     const io = new IntersectionObserver(([e]) => {
       l.seen = !!e?.isIntersecting;
       if (l.seen) wake();
@@ -120,6 +129,7 @@ export function FoggedPane({ children, label, cleared: clearedProp, defaultClear
       io.disconnect();
       mo.disconnect();
       queries.forEach((q) => q.removeEventListener("change", fit));
+      screen?.removeEventListener("change", onScreen);
       window.removeEventListener("resize", refit);
       root.removeEventListener("load", fit, true);
       root.removeEventListener("error", fit, true);

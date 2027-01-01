@@ -110,8 +110,7 @@ export function BookingDesk({ bath, session: s, people, first, details, onDetail
               <FormField label="Your name" error={tried ? wrong.name : undefined} hint="One is enough for all of you.">
                 <Input size="lg" name="guest" aria-required autoComplete="name" value={details.name} onChange={(e) => set({ name: e.target.value })} />
               </FormField>
-              {/* Its hint sits 3px lower than a form field's; here the two stand side by side. */}
-              <EmailInput size="lg" className="[&>div:last-child]:-mt-[3px]" label="Email" aria-required autoComplete="email" value={details.email} onValueChange={(email) => set({ email })} error={tried ? wrong.email : undefined} hint="The booking goes here." />
+              <EmailInput size="lg" label="Email" aria-required autoComplete="email" value={details.email} onValueChange={(email) => set({ email })} error={tried ? wrong.email : undefined} hint="The booking goes here." />
             </div>
             <fieldset className="mt-6 min-w-0">
               <legend className="text-[15px] font-semibold">To borrow</legend>
