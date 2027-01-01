@@ -2,6 +2,20 @@
 
 Every release of some-uiux, newest first.
 
+## 1.13.1 (2027-01-01) - Headlines, planners and paper, put right
+
+No new items. Small faults that were left in items you may already use, and a printer's view of everything that draws on a canvas.
+
+### Fixed
+
+- **On paper**: canvas and WebGL items print as they look on screen, with no blank or black boxes and nothing squeezed or cut at the paper's edge. `data-grid` prints all its rows, up to 500, instead of blank pages. `veil-reveal`, `zipper-reveal` and `spoiler-dust` no longer show on paper what they hide on screen. Charts wider than the paper are fitted to it. Lights that run along a border no longer spill over the text: `shine-border`, `chat-composer`, `assistant-edge-glow`, `redacted-text`, `wave-reveal` and `glass-card`.
+- **Headlines drawn on a canvas** (`light-curtain-text`, `signal-headline`, `waterline-headline`, `prowling-letters`): in Safari, letters no longer overlap when capitals turn one letter into two, as ß into SS. In Firefox they keep their exact size, also in a line with an emoji. Painted letters stand where the text stands, to a fraction of a pixel in nearly every case.
+- **Tight headlines**: `waterline-headline`, `signal-headline` and `light-curtain-text` no longer cut the marks above capitals, as in Ấ and Ễ, or the foot of a g.
+- **Light Curtain Text**: when the new words need more lines, the content below makes room smoothly before the light gets there.
+- **Ring Planner**: the binder grows smoothly when you turn to a longer day, and no page is cut on the way. On right-to-left pages it is bound on the right and turns the other way.
+- **Fogged Pane**: stays sharp when the window moves to a screen of another density.
+- **Email Input**: the hint, the error and the confirmation stand in line with those of Form Field.
+
 ## 1.13.0 (2027-01-01) - A heron behind the headline, and six more things to touch
 
 Seven new items. Each one has a cause for its motion, works by keyboard, keeps still when motion is unwanted, and needs no new package.
