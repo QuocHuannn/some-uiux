@@ -5,6 +5,9 @@ import type { NextConfig } from "next";
 // folder, so it can run while `next dev` uses .next.
 const staticExport = process.env.STATIC_EXPORT === "1";
 
+// The stylesheet of the site's own pages; the preview and kit frames load tailwind-full.css as well.
+const SITE_CSS = /^src\/app\/tailwind-site\.css$/;
+
 const nextConfig: NextConfig = {
   ...(staticExport ? { output: "export" as const, distDir: ".next-export" } : {}),
   // Pictures come from scripts/gen-thumbs.mjs after a build, so a checkout has none: `next dev` shows the ones in
@@ -17,10 +20,11 @@ const nextConfig: NextConfig = {
   pageExtensions: ["ts", "tsx", "md", "mdx"],
   turbopack: {
     rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
+      "*.css": [
+        { condition: { not: { path: SITE_CSS } }, loaders: ["@tailwindcss/turbopack"], as: "*.css" },
+        // Loaders run from the last to the first: the files to read for classes, then Tailwind.
+        { condition: { path: SITE_CSS }, loaders: ["@tailwindcss/turbopack", "./scripts/site-css-loader.mjs"], as: "*.css" },
+      ],
     },
   },
 };

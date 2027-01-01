@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { VisitTrail } from "@/components/site/visits";
 import { SITE_NAME, SITE_URL, SOCIAL_IMAGE } from "@/lib/site";
-import "./globals.css";
+import "./tailwind-site.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
