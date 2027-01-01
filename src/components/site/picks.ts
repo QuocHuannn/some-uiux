@@ -69,3 +69,5 @@ export function togglePick(slug: string): boolean {
   return on;
 }
 export const clearPicks = () => store(EMPTY);
+/** Puts a cleared list back, before whatever was picked since. */
+export const restorePicks = (list: readonly string[]) => store([...new Set([...list, ...snapshot()])]);

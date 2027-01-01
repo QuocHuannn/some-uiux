@@ -40,6 +40,20 @@
   flex: none;
 }
 
+/* In the dark every kit's ground is lighter than the kit's own page. By the tile's rule a grey one would have the very grey
+   of its page, and melt into it. */
+.dark :is(.kit-tile, .kit-side, .kit-both > div, .kit-shots, .kit-others > li, .site-stage:has(> .kit-stage)),
+.dark .site:has(.kit-stage) > .site-head {
+  --site-tile-gl: 0.27;
+  --site-tile-gd: 0;
+}
+
+/* An address with a choice: nothing that the choice moves shows before it is drawn (src/app/layout.tsx sets the mark). */
+html[data-filtered] :is(.kit-wall, .kit-wall ~ *, .kit-ask),
+html[data-filtered] .site:has(.kit-wall) > .site-foot {
+  visibility: hidden;
+}
+
 /* A kit on its ground: a desktop and a phone, as high as each other. */
 .kit-wall {
   display: grid;
@@ -335,6 +349,10 @@
 .kit-part > .site-lead {
   max-width: 78ch;
 }
+/* A legend takes no part in its fieldset's gaps. */
+.kit-part > legend {
+  padding-bottom: 16px;
+}
 
 /* Colours and type, in the kit's own. */
 .kit-sheets {
@@ -572,10 +590,11 @@
   .kit-side .site-btn {
     width: 100%;
     padding: 0 8px;
+    text-align: center;
     white-space: normal;
   }
 }
-@media (min-width: 720px) and (max-width: 1019.98px) {
+@media (min-width: 720px) and (max-width: 1119.98px) {
   .kit-bar > .kit-slide {
     padding-right: 24px;
     mask-image: linear-gradient(to left, transparent, #000 24px);

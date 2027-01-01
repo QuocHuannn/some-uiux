@@ -166,7 +166,17 @@ const meta: ItemMeta = {
     { state: "Reduced motion", moves: "Rows and results appear in place", timing: "0ms" }
   ],
   worksWith: [],
-  notes: [],
+  notes: [
+    {
+      title: "Data from a server",
+      paragraphs: [
+        "The table sorts, searches, filters and pages in the browser, over the `rows` you give it. It has no prop for a total and no callback for a page change, so give it all the rows, or do the parts below yourself.",
+        "To sort on a server, keep `sort` in your own state, fetch again in `onSortChange` and pass the new `rows`, with `loading` while you wait. Give each sortable column `compare: () => 0`: the rows then stay in the order the server sent. Only rows with an empty value in that column still go last.",
+        "Filter chips work the same way with `filters` and `onFiltersChange`; the table also applies them to the rows it gets. The search field reports nothing, so set `search={false}` and put a field of your own in `toolbar`.",
+        "To page on a server, set `pageSize={false}`, pass one page of rows and place [Pagination](/docs/pagination) under the table: it takes `total`, `page` and `onPageChange`."
+      ]
+    }
+  ],
   whenToUse: [],
   whenNotToUse: []
 };

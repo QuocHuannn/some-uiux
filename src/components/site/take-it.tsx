@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { useCodeGate } from "@/components/auth/code-gate";
 import { copyPending, installCommand, promptPath } from "@/lib/handoff";
 import { hit } from "@/lib/hits";
@@ -8,6 +8,8 @@ import { writeClipboard } from "@/lib/some-uiux/utils";
 import type { TakeItData } from "@/lib/take-it";
 import { Icon } from "./icons";
 import { retryable, useLazyPart } from "./lazy-part";
+import { PickButton } from "./pick-button";
+import { StageExample } from "./stage-example";
 import { toast } from "./toast";
 
 const TABS = ["prompt", "command", "code"] as const;
@@ -16,11 +18,17 @@ const loadCode = retryable(() => import("./code-sheet").then((m) => m.CodeSheet)
 
 /**
  * How to take an item: a prompt for a coding agent, the command, or its code. The command is free. Copying the prompt and
- * opening the code ask for the sign-in on the gate's terms (useCodeGate), as everywhere. On a phone "Copy prompt" also
- * stays at the foot of the screen while the card itself is out of view.
+ * opening the code ask for the sign-in on the gate's terms (useCodeGate), as everywhere. Or take it later: "Pick it". On a
+ * phone both also stay at the foot of the screen while the card itself is out of view.
+ *
+ * On a stage it follows the example: one that needs another item of the page (the carousel of Testimonials) changes all
+ * three, and the card says so. A pick is always the page, by its main item.
  */
 export function TakeIt({ item }: { item: TakeItData }) {
-  const { slug, title, name, prompt, files } = item;
+  const { slug } = item;
+  const shown = useContext(StageExample);
+  const other = shown === undefined ? undefined : item.examples[shown];
+  const { title, name, prompt, files } = other ?? item;
   const [tab, setTab] = useState<(typeof TABS)[number]>("prompt");
   const [code, setCode] = useState(false);
   const [done, setDone] = useState(false);
@@ -47,7 +55,7 @@ export function TakeIt({ item }: { item: TakeItData }) {
   const copyPrompt = () =>
     run(
       async () => {
-        const text = fetch(promptPath(slug)).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))));
+        const text = fetch(promptPath(slug, other && shown)).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))));
         await copyPending(text, writeClipboard);
         said(`Prompt for ${title} copied. Paste it to your agent.`);
       },
@@ -91,6 +99,8 @@ export function TakeIt({ item }: { item: TakeItData }) {
         ))}
       </div>
       <div id="take-text" role="tabpanel" aria-labelledby={`take-${tab}`} className="site-says" data-long={tab === "prompt" || (tab === "code" && files.length > 5) ? "" : undefined}>
+        {/* Always there, so that a change is read out. */}
+        <p role="status">{other && `For ${title}`}</p>
         {tab === "prompt" && prompt}
         {tab === "command" && (
           <>
@@ -109,15 +119,19 @@ export function TakeIt({ item }: { item: TakeItData }) {
           </ul>
         )}
       </div>
-      <button ref={button} type="button" className="site-btn" data-fill="" onClick={act}>
-        {tab !== "code" && <Icon name={done ? "check" : "copy"} />}
-        {tab === "code" ? (locked ? "Sign in to read the code" : "Read the code") : `Copy ${tab}`}
-      </button>
+      <div className="site-take-row">
+        <button ref={button} type="button" className="site-btn" data-fill="" onClick={act}>
+          {tab !== "code" && <Icon name={done ? "check" : "copy"} />}
+          {tab === "code" ? (locked ? "Sign in to read the code" : "Read the code") : `Copy ${tab}`}
+        </button>
+        <PickButton slug={slug} title={item.title} label />
+      </div>
       <div className="site-dock site-g site-live" data-off={away ? undefined : ""}>
         <button type="button" className="site-btn" data-fill="" onClick={() => void copyPrompt()}>
           <Icon name={done ? "check" : "copy"} />
           Copy prompt
         </button>
+        <PickButton slug={slug} title={item.title} label />
       </div>
       {code && Code.View && <Code.View name={name} title={title} onClose={() => setCode(false)} />}
       {code && Code.failed && <p role="alert">The code could not load. Check your connection and try again.</p>}

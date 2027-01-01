@@ -42,7 +42,7 @@ An item is a registry entry (what the CLI installs) plus a docs page (what the s
    }
    ```
 
-4. **List it.** Add the slug to its category in `content/groups.ts`. `pnpm gen` (or `pnpm dev`) picks it up in the sidebar, search and gallery. Then add its line to `content/style-tags.ts`, which says how it looks and where it goes on a page: `node scripts/gen-style-tags.mjs --suggest <slug>` prints one to start from. Without that line `pnpm gen` stops.
+4. **List it.** Add the slug to its category in `content/groups.ts`. `pnpm gen` (or `pnpm dev`) picks it up in the library, the menus and the search. Then add its line to `content/style-tags.ts`, which says how it looks and where it goes on a page: `node scripts/gen-style-tags.mjs --suggest <slug>` prints one to start from. Without that line `pnpm gen` stops.
 
 5. **Give it its ground.** Every item stands on a colour measured from its own picture. With `pnpm dev` running: `node scripts/gen-grounds.mjs --only <slug>` takes the picture and writes its line in `content/grounds.json` (commit that line). Without it `pnpm gen` stops. Run it again when the item's look or height changes.
 6. **Give its examples their room.** `node scripts/gen-example-boxes.mjs --only <slug>`, with `pnpm dev` running, measures how tall each example is and writes the line in `content/example-boxes.json` (commit it). Without it `pnpm gen` stops.

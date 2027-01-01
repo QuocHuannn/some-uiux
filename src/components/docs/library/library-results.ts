@@ -1,6 +1,6 @@
 import { rankEntries, type SearchEntry } from "@/components/site/search-index";
 import type { LibraryState } from "./library-state";
-import { HUES, MOVES, type LibraryData, type LibraryNav, type LibraryThing, type Part, type Place } from "./library-types";
+import { HUES, MOVES, sameHue, type LibraryData, type LibraryNav, type LibraryThing, type Part, type Place } from "./library-types";
 
 /** Where an address is in the library: its own path says it, else ?cat= and ?section= of the page of everything. */
 export function placeAt(nav: LibraryNav, pathname: string, s: LibraryState): { place: Place; part?: Part; byPath: boolean } | undefined {
@@ -44,12 +44,6 @@ export function search(q: string, entries: SearchEntry[], by: Map<string, Librar
       .map((x) => x.e),
   );
 }
-
-const sameHue = (t: LibraryThing, hue: string, theme: "light" | "dark") => {
-  const [h, v] = t.ground[theme === "dark" ? "d" : "l"];
-  const want = HUES.find((x) => x.id === hue)!.hue;
-  return want < 0 ? v < 0.12 : v >= 0.2 && Math.abs(((h - want + 540) % 360) - 180) <= 20;
-};
 
 export interface Results {
   /** What is on the wall: everything that passes, in the place the address names. */

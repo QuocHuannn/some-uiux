@@ -87,8 +87,7 @@ export default async function FlowPage({ params }: PageProps<"/flows/[slug]">) {
             Built from
           </h2>
           <p className="site-lead">
-            One command adds {flow.blocks.length} {flow.blocks.length === 1 ? "block" : "blocks"} and one file, <code>flows/{flow.slug}.tsx</code>, with the {flow.steps.length} screens wired to {flow.callbacks} {flow.callbacks === 1 ? "callback" : "callbacks"} of yours. It covers: {flow.states.map((s) => FLOW_STATE_LABEL[s].toLowerCase()).join(", ")}
-            {flow.phone ? ", and a phone." : "."}
+            One command adds {flow.blocks.length} {flow.blocks.length === 1 ? "block" : "blocks"} and one file, <code>flows/{flow.slug}.tsx</code>, with the {flow.steps.length} screens wired to {flow.callbacks} {flow.callbacks === 1 ? "callback" : "callbacks"} of yours. Its states: {flow.states.map((s) => FLOW_STATE_LABEL[s].toLowerCase()).join(", ")}. {flow.phone ? "It has a phone layout." : "It is laid out for a desktop."}
           </p>
           <NextLink href={`/docs/${flow.item}`} className="site-link">
             Read the docs

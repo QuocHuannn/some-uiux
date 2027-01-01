@@ -10,6 +10,7 @@ import { loadMeta } from "@/content/loaders.generated";
 import type { ItemMeta, PropRow } from "@/content/types";
 import registry from "../../registry.json";
 import { getPage, isDoc, visibleNav, visiblePages } from "./docs";
+import { exampleItem } from "./example-item";
 import { installCommand, markdownPath } from "./handoff";
 import { kitLines } from "./kit-markdown";
 import { KITS_LIVE } from "./kits";
@@ -17,6 +18,8 @@ import { SITE_NAME, SITE_URL } from "./site";
 
 interface RegistryItem {
   name: string;
+  title?: string;
+  description?: string;
   registryDependencies?: string[];
   files?: { path: string; target?: string }[];
 }
@@ -481,15 +484,17 @@ const PROMPT_PROPS = 10;
 /**
  * "Copy prompt for your agent": what a coding agent needs to add an item, all from the page's own data: the install
  * command, the imports and the example as the page shows them, the main props and the accessibility notes. Undefined
- * for pages that install nothing (prose and doc pages).
+ * for pages that install nothing (prose and doc pages). `n`: the same for an example that needs another item of the page
+ * (exampleItem), undefined for one that does not.
  */
-export async function agentPrompt(slug: string): Promise<string | undefined> {
+export async function agentPrompt(slug: string, n?: number): Promise<string | undefined> {
   const p = getPage(slug);
   if (!p || isDoc(p) || isProse(slug)) return undefined;
   const m = await metaOf(slug);
-  const name = m?.registry[0];
+  const name = m && (n === undefined ? m.registry[0] : exampleItem(m, n));
   if (!m || !name) return undefined;
-  const first = examplesOf(slug)[0];
+  const variant = n === undefined ? undefined : ITEM_BY_NAME.get(name);
+  const first = n === undefined ? examplesOf(slug)[0] : examplesOf(slug).find((e) => e.n === n);
   const ex = first ? readerExample(slug, first.file, name) : undefined;
   const imports = ex ? kitImports(ex.code, name) : [];
   const rows = m.props
@@ -497,9 +502,9 @@ export async function agentPrompt(slug: string): Promise<string | undefined> {
     .filter((r) => !r.name.startsWith("..."));
   const a11y = a11yNotes(m);
   const out = [
-    `Add the ${m.title} ${m.section === "Templates" ? "template" : m.section === "Blocks" ? "block" : "component"} from some-uiux (a React, Tailwind and shadcn/ui kit) to this project.`,
+    `Add the ${variant?.title ?? m.title} ${m.section === "Templates" ? "template" : m.section === "Blocks" ? "block" : "component"} from some-uiux (a React, Tailwind and shadcn/ui kit) to this project.`,
     "",
-    `What it is: ${absolute(m.description)}`,
+    `What it is: ${absolute(variant?.description ?? m.description)}`,
     `Docs: ${pageUrl(slug)} (as Markdown: ${mdUrl(slug)})`,
     "",
     "1. Install it with the shadcn CLI from the project root (needs shadcn/ui set up, a components.json):",
@@ -512,7 +517,8 @@ export async function agentPrompt(slug: string): Promise<string | undefined> {
   if (ex) {
     const lines = ex.code.split("\n").length;
     out.push(
-      ...(lines <= PROMPT_EXAMPLE_LINES
+      // The Markdown page has the code of its first example only.
+      ...(variant || lines <= PROMPT_EXAMPLE_LINES
         ? [
             `${imports.length ? 3 : 2}. Use it like the docs example (replace the demo data with mine):`,
             "",
@@ -654,7 +660,7 @@ export async function llmsFullTxt(): Promise<string> {
   return out.join("\n").replace(/\n{3,}/g, "\n\n");
 }
 
-/** Slugs that get a Markdown file (every listed page) and those that also get a prompt (pages that install an item). */
+/** Slugs that get a Markdown file (every listed page) and those that also get a prompt (pages that install an item, and their examples that need another one). */
 export async function markdownFiles(): Promise<string[]> {
   const pages = visiblePages();
   const prompts = await Promise.all(
@@ -666,10 +672,12 @@ export async function markdownFiles(): Promise<string[]> {
         : null,
     ),
   );
-  return [
-    ...pages.map((p) => `${p.slug}.md`),
-    ...prompts
-      .filter((s): s is string => s !== null)
-      .map((s) => `${s}.prompt.md`),
-  ];
+  const installs = prompts.filter((s): s is string => s !== null);
+  const variants = await Promise.all(
+    installs.map(async (s) => {
+      const m = await metaOf(s);
+      return examplesOf(s).flatMap((e) => (m && exampleItem(m, e.n) ? [`${s}.${e.n}.prompt.md`] : []));
+    }),
+  );
+  return [...pages.map((p) => `${p.slug}.md`), ...installs.map((s) => `${s}.prompt.md`), ...variants.flat()];
 }

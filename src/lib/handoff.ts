@@ -7,8 +7,8 @@ import { SITE_URL } from "./site";
 
 /** The page as Markdown, a static file in the export (src/app/docs/md/[file]/route.ts). */
 export const markdownPath = (slug: string) => `/docs/md/${slug}.md`;
-/** The agent prompt for an item page, a static file beside its Markdown. */
-export const promptPath = (slug: string) => `/docs/md/${slug}.prompt.md`;
+/** The agent prompt for an item page, a static file beside its Markdown. `n`: for an example that needs another item (example-item.ts). */
+export const promptPath = (slug: string, n?: number) => `/docs/md/${slug}${n === undefined ? "" : `.${n}`}.prompt.md`;
 
 /** The shadcn command that installs a registry item from its public JSON. */
 export const installCommand = (name: string) => `npx shadcn@latest add ${SITE_URL}/r/${name}.json`;

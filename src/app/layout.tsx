@@ -21,10 +21,10 @@ const THEME_JS = `(function(){var d=document.documentElement,m=matchMedia("(pref
 // form would scroll the page to itself and take its keys. focus() waits for a press or a key in the frame, and the page is inert until it has loaded,
 // which is when a browser looks for autofocus. Nothing else about the demo changes.
 const GROUND_JS = `(function(){if(!/^\\/preview\\//.test(location.pathname)||!/[?&]ground=clear(&|$)/.test(location.search))return;document.documentElement.dataset.ground="clear";if(parent===window)return;var u=false,f=HTMLElement.prototype.focus,d=document.documentElement,r=requestAnimationFrame;function on(){u=true}addEventListener("pointerdown",on,true);addEventListener("keydown",on,true);HTMLElement.prototype.focus=function(o){if(u)f.call(this,o)};d.inert=true;addEventListener("load",function(){r(function(){r(function(){d.inert=false})})})})()`;
-// A library or templates address with a search or filters: marks <html data-filtered> so the unfiltered page in the static
+// A library, templates, flows or kits address with a search or filters: marks <html data-filtered> so the unfiltered page in the static
 // HTML never shows first ("names": the library for somebody who reads it as a list of names). The page takes the mark off
 // once it has read them; the timer does when its script never came.
-const FILTERED_JS = `(function(){var p=location.pathname,q=location.search,d=document.documentElement,l=/^\\/docs\\/(gallery|group\\/[^/]+)\\/?$/.test(p),f;if(l){if(/[?&](q|section|cat|new|motion|hue|saved|open)=/.test(q))f="";else try{if(localStorage.getItem("su-library-view")==="names")f="names"}catch(e){}}else if(/^\\/templates(\\/|$)/.test(p)&&/[?&]q=./.test(q))f="";if(f!==undefined){d.dataset.filtered=f;setTimeout(function(){delete d.dataset.filtered},6000)}})()`;
+const FILTERED_JS = `(function(){var p=location.pathname,q=location.search,d=document.documentElement,l=/^\\/docs\\/(gallery|group\\/[^/]+)\\/?$/.test(p),f;if(l){if(/[?&](q|section|cat|new|motion|hue|saved|open)=/.test(q))f="";else if(/[?&]view=names(&|$)/.test(q))f="names";else try{if(localStorage.getItem("su-library-view")==="names")f="names"}catch(e){}}else if(/^\\/templates(\\/|$)/.test(p)&&/[?&]q=./.test(q))f="";else if(/^\\/(flows|start|kits)\\/?$/.test(p)&&/[?&](q|about|has|type)=./.test(q))f="";if(f!==undefined){d.dataset.filtered=f;setTimeout(function(){delete d.dataset.filtered},6000)}})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

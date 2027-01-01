@@ -92,8 +92,10 @@ export function KitWindow({ id, name, screens, screen, onScreen, modes, mode, on
             src={src}
             title={`${name}, ${title}, running`}
             tabIndex={woken ? 0 : -1}
-            onLoad={() => {
+            onLoad={(e) => {
               window.clearTimeout(settle.current);
+              // Offline this is the browser's own error page, which cannot be read: the picture stays.
+              if (!e.currentTarget.contentDocument) return;
               settle.current = window.setTimeout(() => setReady(key), SETTLE);
             }}
           />

@@ -7,6 +7,14 @@ import { HeroStage } from "@/components/docs/hero-stage";
 import { isHeroStage } from "@/components/docs/hero-stage-kinds";
 import "./frame.css";
 
+/**
+ * Tells the page around this frame how tall the demo is. Not with postMessage: called from an observer or a timer, WebKit
+ * names the page itself as its source, and the page listens to its own frame only. `frameElement`: null under another origin.
+ */
+function tellHeight(height: number) {
+  if (window.frameElement) window.parent.dispatchEvent(new MessageEvent("message", { data: { type: "su-frame-height", height }, origin: location.origin, source: window }));
+}
+
 function Frame({ flush, children }: { flush?: boolean; children: ReactNode }) {
   // ?theme= when given (the docs card always passes it). Without it the layout's theme script already chose before
   // paint (the saved site theme, else the system's), so the page opened on its own matches the visitor's setting.
@@ -24,7 +32,9 @@ function Frame({ flush, children }: { flush?: boolean; children: ReactNode }) {
   }, [asked]);
   useEffect(() => {
     const framed = window.parent !== window;
-    const post = () => framed && !fit && parent.postMessage({ type: "su-frame-height", height: document.documentElement.scrollHeight }, location.origin);
+    const post = () => {
+      if (!fit) tellHeight(document.documentElement.scrollHeight);
+    };
     const ro = new ResizeObserver(post);
     ro.observe(document.body);
     post();
@@ -66,7 +76,7 @@ function WithControls({ fit, children }: { fit: boolean; children: ReactNode }) 
     const read = () => {
       const height = inner.offsetHeight + (slot?.offsetHeight ?? 0);
       setCut(height > outer.offsetHeight + 1);
-      if (window.parent !== window) parent.postMessage({ type: "su-frame-height", height }, location.origin);
+      tellHeight(height);
     };
     const ro = new ResizeObserver(read);
     for (const el of [outer, inner, slot]) if (el) ro.observe(el);

@@ -393,6 +393,7 @@
   }
   .site-find:hover {
     background: var(--site-line);
+    color: var(--site-ink);
   }
   .site-find span {
     display: block;
@@ -419,6 +420,17 @@
   [data-narrow] {
     display: none !important;
   }
+}
+
+@media (max-width: 1199.98px) {
+  /* The search needs the room for its words; GitHub is in the footer and the menu too. */
+  [data-roomy] {
+    display: none !important;
+  }
+}
+/* The account's button is the kit's; here it is as dark as its neighbours. */
+.site-tools .site-kit button {
+  color: var(--site-ink);
 }
 
 /* ── Overlays: the Library menu, the phone's sheet, the search, Your picks ── */
@@ -458,6 +470,19 @@ dialog.site-sheet::backdrop {
 .site-library ul {
   columns: 4;
   column-gap: 24px;
+}
+/* Every one of them is new: no dot, which cost the longer names their last letters. */
+.site-library-new .site-new::after {
+  display: none;
+}
+@media (max-width: 1279.98px) {
+  /* The four columns of names need the width; What's new is a press away in the same header. */
+  .site-library {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .site-library-new {
+    display: none;
+  }
 }
 :is(.site-library, .site-tree) h2 .site-row {
   font-size: 1.0625rem;
@@ -659,6 +684,14 @@ dialog.site-sheet::backdrop {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.site-hits .site-pick {
+  position: absolute;
+  right: 4px;
+  bottom: 8px;
+}
+.site-hit:has(+ .site-pick) {
+  padding-right: 52px;
+}
 .site-peek {
   display: none;
 }
@@ -671,6 +704,12 @@ dialog.site-sheet::backdrop {
   }
   .site-hits > [role="listbox"] {
     padding: 2px 14px 24px;
+  }
+  .site-hits .site-pick {
+    display: none;
+  }
+  .site-hit:has(+ .site-pick) {
+    padding-right: 10px;
   }
   .site-peek {
     grid-area: 1 / 2 / 3 / 3;
@@ -708,7 +747,9 @@ dialog.site-sheet::backdrop {
   min-height: 0;
   overflow-y: auto;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  /* Tiles clip what is in them, so without this a long list presses them flat instead of scrolling. */
+  grid-auto-rows: max-content;
   align-content: start;
   gap: 8px;
   padding: 6px 12px 12px;
@@ -823,6 +864,15 @@ html:not(.dark) .site-pic > [data-t="d"] {
   position: absolute;
   right: 0;
   bottom: 0;
+}
+@media (max-width: 1019.98px) {
+  /* A narrow tile gives a long name a second line: the name is how a thing is found again. */
+  .site-cap b {
+    display: -webkit-box;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
 }
 @media (max-width: 719.98px) {
   .site-tile[data-big~="2"] {
@@ -955,6 +1005,11 @@ html:not(.dark) .site-pic > [data-t="d"] {
 }
 .site-crumb .site-ib {
   color: var(--site-ink);
+}
+@media (pointer: coarse) {
+  .site-crumb a:not(.site-ib) {
+    line-height: 36px;
+  }
 }
 .site-crumb [data-gap] {
   flex: 1;
@@ -1297,6 +1352,10 @@ html:not(.dark) .site-pic > [data-t="d"] {
   height: 40px;
   background: linear-gradient(transparent, var(--site-paper));
 }
+.site-says > [role="status"] {
+  color: var(--site-ink);
+  font-weight: 560;
+}
 .site-says code {
   font: 400 0.8125rem/1.55 var(--site-mono);
 }
@@ -1312,7 +1371,20 @@ html:not(.dark) .site-pic > [data-t="d"] {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.site-take > .site-btn {
+.site-take-row {
+  display: flex;
+  gap: 6px;
+}
+.site-take-row > .site-btn[data-fill] {
+  flex: 1;
+}
+.site-take-row > .site-pick {
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 7px;
+}
+.site-take > .site-btn,
+.site-take-row > .site-btn[data-fill] {
   width: 100%;
   min-height: 48px;
   border-radius: 7px;
@@ -1354,6 +1426,11 @@ html:not(.dark) .site-pic > [data-t="d"] {
   flex: 1;
   min-height: 48px;
 }
+.site-dock .site-pick {
+  flex: none;
+  margin-left: 8px;
+  padding: 0 14px;
+}
 .site-dock[data-off] {
   display: none;
 }
@@ -1377,6 +1454,7 @@ html:not(.dark) .site-pic > [data-t="d"] {
   margin: 0;
   border: 0;
   z-index: 70;
+  width: max-content;
   max-width: calc(100vw - 32px);
   padding: 12px 18px;
   border-radius: var(--site-r);
@@ -1504,5 +1582,22 @@ html:not(.dark) .site-pic > [data-t="d"] {
   dialog.site-sheet[open] {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+/* On paper: what the page says, without what only a screen can use. */
+@media print {
+  .site-skip,
+  .site-head,
+  .site-foot,
+  .site-dock,
+  .site-toast,
+  .site-crumb .site-ib,
+  .site-tools,
+  .site-wake,
+  .site-all,
+  .site-take-row,
+  .site-pick {
+    display: none !important;
   }
 }

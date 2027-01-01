@@ -1,5 +1,6 @@
 "use client";
 
+import { useLayoutEffect } from "react";
 import { useSiteTheme } from "@/components/site/client-hooks";
 import type { KitMode } from "@/content/kits";
 import { Choices } from "./choices";
@@ -14,7 +15,11 @@ import { useUrlQuery } from "./use-url-query";
  * the site's theme.
  */
 export function KitWall({ kits, types, others }: { kits: KitView[]; types?: { id: string; label: string }[]; /** Kits for other kinds of site, under the ones asked for. */ others?: KitView[] }) {
-  const { query, set, reader } = useUrlQuery();
+  const { query, set, read, reader } = useUrlQuery();
+  // The layout's script hid the unfiltered kits (html[data-filtered]) until the address is read and drawn.
+  useLayoutEffect(() => {
+    if (read) delete document.documentElement.dataset.filtered;
+  }, [read]);
   const theme = useSiteTheme();
   const mode = (["light", "dark"] as const).find((m) => m === query.get("mode"));
   const type = types?.find((t) => t.id === query.get("type"))?.id ?? "all";

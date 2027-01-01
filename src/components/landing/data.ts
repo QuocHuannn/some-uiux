@@ -125,7 +125,7 @@ const WALL = [
   "seat-map", // Billing
   "branch-graph", // Review
   "marble-tabs", // Navigation
-  "now-playing-mix", // Content
+  "record-player", // Media
   "auth-split", // Account
   "prowling-letters", // Text animation
   "tap-coin", // Actions

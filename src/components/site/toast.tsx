@@ -4,7 +4,12 @@ import { useEffect, useRef } from "react";
 
 /** One short message at the foot of the screen, read out politely: "Command copied". */
 let listener: ((text: string) => void) | null = null;
-export const toast = (text: string) => listener?.(text);
+export const toast = (text: string) => {
+  listener?.(text);
+  // Everything outside an open sheet is inert, this message too: the sheet says it to screen readers itself.
+  const said = [...document.querySelectorAll("dialog[open] > [data-said]")].at(-1);
+  if (said) said.textContent = text;
+};
 
 /** Mounted once by SiteShell. A popover, so it shows over an open sheet too. */
 export function Toast() {

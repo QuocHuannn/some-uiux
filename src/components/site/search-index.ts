@@ -76,6 +76,37 @@ export function words(text: string): string[] {
 /** Whether a query word matches a word of the text: the whole word, or its start once the query word has 3+ letters. */
 const hits = (q: string, ws: string[]) => ws.some((w) => w === q || (q.length > 2 && w.startsWith(q)));
 
+/**
+ * Other words for the same thing, nearest first, for a search that finds next to nothing: people say "navbar" and "popup"
+ * where the library says Site Header and Popover. As `words()` makes them: lowercase, without a plural "s".
+ */
+const ALSO: Record<string, string[]> = {
+  navbar: ["header", "navigation"],
+  topbar: ["header"],
+  hamburger: ["menu", "header"],
+  popup: ["popover", "dialog"],
+  snackbar: ["toast"],
+  textbox: ["input"],
+  dropzone: ["uploader", "upload"],
+  datepicker: ["date"],
+  treeview: ["tree"],
+  searchbar: ["search"],
+  cmdk: ["command"],
+  palette: ["menu"],
+  wysiwyg: ["editor"],
+  rich: ["editor"],
+  switcher: ["toggle"],
+  register: ["auth"],
+  login: ["auth"],
+  animated: ["animation"],
+  animate: ["animation"],
+  moving: ["animation"],
+  headline: ["heading", "text"],
+  title: ["heading", "text"],
+};
+/** Fewer results than this are few enough to look under the other words too. */
+const FEW = 4;
+
 /** Small words that need not match on their own ("sign in", "chat with files"); they still count inside a phrase. */
 const STOP: Record<string, true> = { a: true, an: true, and: true, as: true, at: true, by: true, for: true, in: true, into: true, of: true, on: true, or: true, the: true, to: true, up: true, with: true };
 
@@ -123,10 +154,19 @@ function prepare(entries: SearchEntry[]): Prepared[] {
  * variants and examples, its category, its description). The title counts most: the exact title, then a title that
  * starts with the query, then the query inside the title, then the query among what the page is used for, then single
  * words; a shorter title wins a tie, then sidebar order. "composer" puts Chat Composer before a page that only mentions
- * a composer, "sign in" puts Auth before Signature Pad.
+ * a composer, "sign in" puts Auth before Signature Pad. When that finds next to nothing, what ALSO finds follows it.
  */
 export function rankEntries(entries: SearchEntry[], query: string): SearchEntry[] {
   const q = words(query);
+  const found = rank(entries, q);
+  if (found.length >= FEW || !q.some((w) => ALSO[w])) return found;
+  const more = new Set(found);
+  // Each other word in turn, in place of the one that was typed.
+  for (let i = 0; i < 2; i++) for (const e of rank(entries, q.map((w) => ALSO[w]?.[Math.min(i, ALSO[w].length - 1)] ?? w))) more.add(e);
+  return [...more];
+}
+
+function rank(entries: SearchEntry[], q: string[]): SearchEntry[] {
   if (!q.length) return [];
   const must = q.filter((w) => !STOP[w]);
   const phrase = q.join(" ");

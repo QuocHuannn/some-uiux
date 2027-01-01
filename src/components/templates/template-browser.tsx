@@ -31,7 +31,7 @@ function KindNav({ groups, current, total, searching }: { groups: TemplateKindTh
   // The current kind may sit past the row's right edge: bring it in, moving only the row.
   useEffect(() => {
     const on = row.current?.querySelector<HTMLElement>("[aria-current]");
-    if (row.current && on) row.current.scrollLeft = on.offsetLeft - 20;
+    if (row.current && on) row.current.scrollLeft = on.offsetLeft - (row.current.clientWidth - on.offsetWidth) / 2;
   }, [current]);
   const kind = (id: string | undefined, label: ReactNode, count: number) => (
     <li key={id ?? "all"} className="flex-none">

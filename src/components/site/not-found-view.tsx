@@ -2,7 +2,7 @@
 
 import { NextLink } from "@/components/docs/next-link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { ProwlingLettersHandle } from "@/components/ui/some-uiux/prowling-letters/prowling-letters";
 import { SITE_NAME } from "@/lib/site";
 import { useHydrated } from "./client-hooks";
@@ -102,7 +102,7 @@ export function NotFoundBody() {
   const pathname = usePathname();
   const hydrated = useHydrated();
   const path = hydrated ? pathname : "";
-  const { openSearch } = useSite();
+  const { openSearch, markLost } = useSite();
   const { index, failed } = useSearchIndex(true);
   const matches = useMemo(() => (index && path ? closeMatches(index.entries, path) : []), [index, path]);
   const start = useMemo(() => (index ? START_HERE.map((slug) => index.entries.find((e) => e.slug === slug)).filter((e): e is SearchEntry => Boolean(e)) : []), [index]);
@@ -110,6 +110,9 @@ export function NotFoundBody() {
   const shown = matches.length ? matches : start;
   const words = pathWords(path);
   const fieldId = useId();
+
+  // Before the paint: by its address alone the header would take /docs/anything for a page of the library.
+  useLayoutEffect(() => markLost(pathname), [markLost, pathname]);
 
   // Only the root 404 can set the title through metadata; a docs 404 renders inside the docs layout.
   useEffect(() => {

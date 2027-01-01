@@ -8,7 +8,8 @@ const day = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", 
 
 /**
  * The page's lead: for a returning visitor, what came out since they last read this page; for anyone else, `children`.
- * Both sit in one grid cell, the first kept as an invisible sizer, so the swap after hydration moves nothing.
+ * Both sit in one grid cell, the first kept as an invisible sizer, so the swap after hydration moves nothing: the lines for
+ * a returning visitor are written to be no longer than `children`.
  */
 export function SinceLastVisit({ releases, children }: { /** Newest first, with how many pages and style kits each added. */ releases: { version: string; count: number; kits: number }[]; children: string }) {
   const seen = useSeenBefore();
@@ -28,15 +29,15 @@ export function SinceLastVisit({ releases, children }: { /** Newest first, with 
       </span>
       <span className="col-start-1 row-start-1">
         {at === 0 ? (
-          <>You are up to date: {newest} is still the newest release, and you read about it on {day(seen.day)}.</>
+          <>You are up to date: you read about {newest}, the newest release, on {day(seen.day)}.</>
         ) : (
           <>
-            Since you were here on {day(seen.day)}:{" "}
+            Since {day(seen.day)}:{" "}
             <span className="font-[620] text-(--site-ink)">
               {at === 1 ? "one release" : `${at} releases`}
               {added && `, ${added}`}
             </span>
-            . You last read about {seen.version}.
+            .
           </>
         )}
       </span>

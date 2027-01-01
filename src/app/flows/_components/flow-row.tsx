@@ -15,6 +15,7 @@ export function FlowRow({ flow, heading: Heading = "h2", first = false, classNam
         <Heading className="site-h3">
           <NextLink href={`/flows/${slug}`}>
             {title}
+            {"\u00a0"}
             <Icon name="right" />
           </NextLink>
         </Heading>

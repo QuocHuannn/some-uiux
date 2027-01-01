@@ -23,6 +23,8 @@ export interface Place {
   fit: NameFit;
   /** How many are new, then how many move in each of the MOVES. */
   has: number[];
+  /** The colours there are in it, in light and in dark. */
+  hues: { light: string[]; dark: string[] };
 }
 export interface Part extends Place {
   categories: Place[];
@@ -75,6 +77,13 @@ export const HUES = [
   { id: "pink", hue: 330 },
   { id: "grey", hue: -1 },
 ] as const;
+
+/** Whether a thing stands on that colour in a theme. */
+export const sameHue = (t: Thing, hue: string, theme: "light" | "dark") => {
+  const [h, v] = t.ground[theme === "dark" ? "d" : "l"];
+  const want = HUES.find((x) => x.id === hue)!.hue;
+  return want < 0 ? v < 0.12 : v >= 0.2 && Math.abs(((h - want + 540) % 360) - 180) <= 20;
+};
 
 /** Things a category shows on its part's page. */
 const FEW = 5;

@@ -39,6 +39,11 @@ export function ExampleCode({ slug, title, code, peek }: { slug: string; title: 
         </button>
       </div>
       <div id={id} className="contents">
+        {shown && code.includes('"@/components/docs/') && (
+          <p className="ip-code-note">
+            The frame and controls around this demo come from <code>@/components/docs</code>, which is part of this site and not of the item. Leave that import out and use your own.
+          </p>
+        )}
         {shown && Code.View && <Code.View code={code} label={`The code of ${title}`} />}
         {shown && Code.failed && (
           <p role="alert">

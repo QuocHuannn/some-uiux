@@ -11,7 +11,7 @@ Two commands and one file take you from an empty folder to a wrapped present on 
 <Steps>
 <Step title="Set up shadcn/ui" id="requirements">
 
-Items go into a React project with Tailwind CSS and shadcn/ui, which has a `components.json` in its root. This makes a new Next.js project with all of that:
+Items go into a React 19 project with Tailwind CSS v4 and shadcn/ui, which has a `components.json` in its root. This makes a new Next.js project with all of that:
 
 <Run command="shadcn@latest init --defaults --name my-app" />
 
@@ -36,8 +36,15 @@ import { GiftUnwrap } from "@/components/ui/some-uiux/gift-unwrap/gift-unwrap";
 export default function Page() {
   return (
     <main className="grid min-h-dvh place-items-center p-6">
-      <GiftUnwrap label="A present for you" tag="For you" paper="#3b3a94" ribbon="#dbcbb0">
-        <p className="rounded-xl border bg-card p-8 text-lg">Your first item. The code is yours.</p>
+      <GiftUnwrap
+        label="A present for you"
+        tag="For you"
+        paper="#3b3a94"
+        ribbon="#dbcbb0"
+      >
+        <p className="rounded-xl border bg-card p-8 text-lg">
+          Your first item. The code is yours.
+        </p>
       </GiftUnwrap>
     </main>
   );

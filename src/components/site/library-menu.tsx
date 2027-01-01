@@ -38,7 +38,7 @@ export function LibraryMenu({ nav, here }: { nav: SiteNav; here: string }) {
         <CategoryList parts={nav.parts} here={here} />
       </nav>
       {nav.release && nav.release.things.length > 0 && (
-        <section aria-labelledby="site-fresh">
+        <section aria-labelledby="site-fresh" className="site-library-new">
           <h2 id="site-fresh">
             <CategoryRow label={`New in ${nav.release.version}`} href="/docs/whats-new" count={nav.release.count} />
           </h2>

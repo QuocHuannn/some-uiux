@@ -10,6 +10,7 @@ import { hit } from "@/lib/hits";
 import { START_HREF } from "@/lib/kit-paths";
 import { writeClipboard } from "@/lib/some-uiux/utils";
 import { useIsMac } from "./client-hooks";
+import { PickIcon } from "./icons";
 import { togglePick, usePicks } from "./picks";
 import { useRecentPages } from "./recent-pages";
 import { matchReason, rankEntries, type SearchEntry } from "./search-index";
@@ -292,7 +293,7 @@ function SearchSheet({ initialQuery, mac, onClose }: { initialQuery: string; mac
           onScroll={(e) => e.currentTarget.scrollTop + e.currentTarget.clientHeight > e.currentTarget.scrollHeight - 800 && shown < rows.length && setShown((n) => Math.min(rows.length, n + SHOWN))}
         >
           {rows.slice(0, shown).map((r, i) => (
-            <div key={`${r.head ?? ""}${r.entry.slug}${i}`} role="presentation">
+            <div key={`${r.head ?? ""}${r.entry.slug}${i}`} role="presentation" className="relative">
               {r.head && <h3 aria-hidden="true">{r.head}</h3>}
               <div role="option" id={`${id}-${i}`} data-i={i} aria-selected={i === at} className="site-hit" onPointerMove={() => i !== at && setAt(i)} onClick={(e) => go(r.entry, e.metaKey || e.ctrlKey)}>
                 <Picture entry={r.entry} sizes="76px" />
@@ -304,6 +305,12 @@ function SearchSheet({ initialQuery, mac, onClose }: { initialQuery: string; mac
                   <p>{why(r)}</p>
                 </div>
               </div>
+              {/* On a screen without the large picture beside the list. Out of the way of the list's own semantics: a result has one action there, and its page has the same button. */}
+              {r.entry.install && (
+                <button type="button" tabIndex={-1} aria-hidden="true" aria-pressed={picks.includes(r.entry.slug)} className="site-ib site-pick" onClick={() => pick(r.entry)}>
+                  <PickIcon />
+                </button>
+              )}
             </div>
           ))}
         </div>

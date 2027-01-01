@@ -15,7 +15,7 @@ import { toast } from "@/components/site/toast";
 import { cn } from "@/lib/utils";
 import { LibraryIcon } from "./library-icons";
 import { placeAt, results, type Results } from "./library-results";
-import { EMPTY, isNarrowed, libraryState, loadLibrary, queryOf, readQuery, setLibrary, setNames, useLibraryState, useLoaded, useNames, type Loaded, type LibraryState } from "./library-state";
+import { EMPTY, isNarrowed, libraryState, loadLibrary, queryOf, readQuery, setLibrary, setNames, showNames, useLibraryState, useLoaded, useNames, type Loaded, type LibraryState } from "./library-state";
 import { HUES, MOVES, type LibraryNav, type Part, type Place } from "./library-types";
 import "./library.css";
 
@@ -50,7 +50,7 @@ function AddressQuery({ onChange }: { onChange: (search: string) => void }) {
 /**
  * Every page of the library, around its wall: the rail of categories, the name of the place with its count, the filters. It
  * stays while you go from one category to the next. What is narrowed is in the address (`q`, `section`, `cat`, `new`,
- * `motion`, `hue`, `saved`, `open`, `look`, `compare`); wall or names is remembered in the browser.
+ * `motion`, `hue`, `saved`, `open`, `look`, `compare`, `view`); wall or names is remembered in the browser too.
  */
 export function LibraryFrame({ nav, children }: { nav: LibraryNav; children: ReactNode }) {
   const pathname = usePathname();
@@ -70,6 +70,7 @@ export function LibraryFrame({ nav, children }: { nav: LibraryNav; children: Rea
     if (written.current === from) return;
     written.current = from;
     setLibrary(readQuery(search, window.location.hash));
+    if (new URLSearchParams(search).get("view") === "names") showNames();
     setReady(true);
   };
   useEffect(() => {
@@ -79,7 +80,7 @@ export function LibraryFrame({ nav, children }: { nav: LibraryNav; children: Rea
     const write = () => {
       if (done || window.location.pathname !== at) return;
       done = true;
-      const query = queryOf(now);
+      const query = queryOf(now, true, names);
       written.current = `${at}?${query.slice(1)}`;
       if (query !== window.location.search) window.history.replaceState(null, "", at + query);
     };
@@ -92,7 +93,7 @@ export function LibraryFrame({ nav, children }: { nav: LibraryNav; children: Rea
       window.clearTimeout(t);
       document.removeEventListener("click", onClick, true);
     };
-  }, [now, ready]);
+  }, [now, names, ready]);
   // The library is left: the next visit reads its address anew.
   useEffect(
     () => () => {
@@ -172,7 +173,7 @@ export function LibraryFrame({ nav, children }: { nav: LibraryNav; children: Rea
             </div>
           </header>
           {/* Two or three things need no filters, until you come with one set. */}
-          {(place.count > 6 || isNarrowed(now)) && <Bar place={place} state={now} found={found} picks={picks.length} narrowed={isNarrowed(now)} />}
+          {(place.count > 6 || isNarrowed(now)) && <Bar place={place} state={now} found={found} picks={picks.length} names={names} narrowed={isNarrowed(now)} />}
           {children}
           <p role="status" className="sr-only">
             {narrowed && found ? `${number(count)} of ${number(place.count)} ${everywhere ? "things" : `in ${place.label}`}` : ""}
@@ -303,6 +304,8 @@ const clear = () => narrow({ q: "", isNew: false, moves: [], hue: "", saved: fal
 
 function Filters({ place, state, found, picks }: FilterProps) {
   const has = found?.has ?? place.has;
+  const theme = useSiteTheme();
+  const hues = found ? [...found.hues] : place.hues[theme];
   const chip = (on: boolean, label: string, n: number | undefined, set: () => void) => (
     <button key={label} type="button" className="lib-chip" aria-pressed={on} onClick={set}>
       {label}
@@ -325,14 +328,15 @@ function Filters({ place, state, found, picks }: FilterProps) {
         {HUES.map((h) => {
           const on = state.hue === h.id;
           const name = h.id[0].toUpperCase() + h.id.slice(1);
+          const none = !on && !hues.includes(h.id);
           return (
             <button
               key={h.id}
               type="button"
               aria-pressed={on}
               aria-label={name}
-              title={name}
-              disabled={Boolean(found && !on && !found.hues.has(h.id))}
+              title={none ? `${name}: nothing here` : name}
+              disabled={none}
               style={{ "--h": h.hue, ...(h.hue < 0 ? { "--c": 0 } : {}) } as React.CSSProperties}
               onClick={() => narrow({ hue: on ? "" : h.id })}
             />
@@ -344,7 +348,7 @@ function Filters({ place, state, found, picks }: FilterProps) {
 }
 
 /** From a tablet on: the filters in one row, which stays under the header. */
-function Bar({ narrowed, ...filters }: FilterProps & { narrowed: boolean }) {
+function Bar({ narrowed, names, ...filters }: FilterProps & { narrowed: boolean; names: boolean }) {
   const { openMenu } = useSite();
   const want = () => loadLibrary();
   return (
@@ -362,7 +366,7 @@ function Bar({ narrowed, ...filters }: FilterProps & { narrowed: boolean }) {
             aria-label="Copy a link to this"
             title="Copy a link to this"
             onClick={() => {
-              const url = window.location.origin + window.location.pathname + queryOf(libraryState());
+              const url = window.location.origin + window.location.pathname + queryOf(libraryState(), true, names);
               void navigator.clipboard?.writeText(url).then(
                 () => toast("Link copied"),
                 () => toast("The browser did not let the link be copied. It is in the address bar."),

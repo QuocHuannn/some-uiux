@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { NextLink } from "./next-link";
 
 const TOKEN = /(`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
 
@@ -8,7 +8,8 @@ export function Inline({ text }: { text: string }): ReactNode {
   return text.split(TOKEN).map((part, i) => {
     if (part.startsWith("`") && part.endsWith("`") && part.length > 2)
       return (
-        <code key={i} className="rounded bg-muted box-decoration-clone px-1 py-px font-mono text-[0.88em] break-words">
+        // A short piece of code stays on one line; a long one may break.
+        <code key={i} className={`rounded bg-(--site-wash) box-decoration-clone px-1 py-px font-mono text-[0.88em] ${part.length <= 28 ? "whitespace-nowrap" : "break-words"}`}>
           {part.slice(1, -1)}
         </code>
       );
@@ -16,13 +17,13 @@ export function Inline({ text }: { text: string }): ReactNode {
     if (link) {
       const external = /^https?:/.test(link[2]);
       return external ? (
-        <a key={i} href={link[2]} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">
+        <a key={i} href={link[2]} target="_blank" rel="noopener noreferrer">
           {link[1]}
         </a>
       ) : (
-        <Link key={i} href={link[2]} className="underline underline-offset-2 hover:text-foreground">
+        <NextLink key={i} href={link[2]}>
           {link[1]}
-        </Link>
+        </NextLink>
       );
     }
     return part;

@@ -122,8 +122,10 @@ export function Hero({ sites, skills, templates, lead }: { sites: HomeSite[]; sk
               src={`/preview/${site.slug}/${site.n}?theme=${m.theme}`}
               title={`${site.title}, running`}
               inert={!m.woken}
-              onLoad={() => {
+              onLoad={(e) => {
                 window.clearTimeout(settle.current);
+                // Offline this is the browser's own error page, which cannot be read: the picture stays.
+                if (!e.currentTarget.contentDocument) return;
                 settle.current = window.setTimeout(m.onReady, DRAW_MS);
               }}
             />

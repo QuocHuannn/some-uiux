@@ -26,8 +26,10 @@ interface SiteActions {
   /** Opens the phone's menu; `tree` at the categories. */
   openMenu: (at?: { tree?: boolean }) => void;
   openPicks: () => void;
+  /** Nothing is at this address (the 404 view): the header and the menu mark no place. */
+  markLost: (path: string) => void;
 }
-const Actions = createContext<SiteActions>({ openSearch: () => {}, openMenu: () => {}, openPicks: () => {} });
+const Actions = createContext<SiteActions>({ openSearch: () => {}, openMenu: () => {}, openPicks: () => {}, markLost: () => {} });
 /** The frame's overlays, for a button in a page. */
 export const useSite = () => useContext(Actions);
 
@@ -43,6 +45,8 @@ export function SiteShell({ nav, children }: { nav?: SiteNav; children: ReactNod
   const [search, setSearch] = useState<string | null>(null);
   const [menu, setMenu] = useState<{ tree: boolean } | null>(null);
   const [picks, setPicks] = useState(false);
+  const [lost, setLost] = useState<string | null>(null);
+  const here = lost === pathname ? "" : pathname;
   const Menu = useLazyPart(loadMenu, menu !== null);
   const Picks = useLazyPart(loadPicks, picks);
 
@@ -51,6 +55,7 @@ export function SiteShell({ nav, children }: { nav?: SiteNav; children: ReactNod
       openSearch: (query) => setSearch(query ?? ""),
       openMenu: (at) => setMenu({ tree: at?.tree ?? false }),
       openPicks: () => setPicks(true),
+      markLost: setLost,
     }),
     [],
   );
@@ -89,11 +94,11 @@ export function SiteShell({ nav, children }: { nav?: SiteNav; children: ReactNod
           <a href="#main" className="site-skip">
             Skip to content
           </a>
-          <SiteHeader nav={nav} onSearch={() => setSearch("")} onMenu={() => setMenu({ tree: false })} onPicks={() => setPicks(true)} />
+          <SiteHeader nav={nav} here={here} onSearch={() => setSearch("")} onMenu={() => setMenu({ tree: false })} onPicks={() => setPicks(true)} />
           {children}
           <Toast />
         </div>
-        {menu && Menu.View && <Menu.View nav={nav} tree={menu.tree} here={pathname} onClose={() => setMenu(null)} />}
+        {menu && Menu.View && <Menu.View nav={nav} tree={menu.tree} here={here} onClose={() => setMenu(null)} />}
         {picks && Picks.View && <Picks.View onClose={() => setPicks(false)} />}
         <SiteSearch open={search !== null} onOpenChange={onSearchChange} initialQuery={search ?? ""} />
       </SearchOpener.Provider>

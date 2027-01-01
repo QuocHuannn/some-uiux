@@ -106,7 +106,7 @@ export function KitPage({ kit }: { kit: Kit }) {
                 {kit.name}
               </h1>
             </div>
-            <p className="site-what mt-4">{kit.tagline}</p>
+            <p className="site-what mt-4">{kit.tagline} A finished site: your agent copies its pages, colours and fonts, and you change the words.</p>
             <p className="kit-state">
               <KitLabel label={labelOf(kit)} />
               <span>{labelText(kit)}</span>
@@ -129,7 +129,7 @@ export function KitPage({ kit }: { kit: Kit }) {
                   <ul aria-label={`Items on ${s.title}`} className="site-full kit-pieces" style={rows.style}>
                     {s.sections.map((x, i) => (
                       <li key={x.pick} data-big={rows.cells[i].big ? "" : undefined} style={rows.cells[i].style}>
-                        <div className="site-tile site-g" style={groundVars(groundOf(x.pick))}>
+                        <div className="site-tile site-g" style={groundVars(groundOf(x.pick))} data-whole={groundOf(x.pick)?.l[2] === "o" ? "" : undefined}>
                           <ThingLink
                             slug={x.pick}
                             picture={

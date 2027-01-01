@@ -41,6 +41,8 @@ export function Sheet({ label, className, style, plain = true, onClose, children
       }}
     >
       {children}
+      {/* toast() writes its message here too. */}
+      <p role="status" data-said="" className="sr-only" />
     </dialog>
   );
 }

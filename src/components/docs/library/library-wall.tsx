@@ -210,7 +210,7 @@ const TRY = ["chat", "table", "chart", "form", "pricing", "login", "upload", "ca
 
 /** Nothing found: what was asked, words that do find something here, and the way out. */
 function Nothing() {
-  const { place, state, data, entries, nav } = useLibrary();
+  const { place, state, data, entries, nav, found } = useLibrary();
   const q = state.q.trim();
   const inPlace = useMemo(() => {
     if (!data || !entries || !q) return { words: [], everywhere: 0 };
@@ -222,6 +222,8 @@ function Nothing() {
       everywhere: here ? search(q, entries, by).length : 0,
     };
   }, [data, entries, q, place.id, nav]);
+  // The same filters over everything ("blue" in Forms: none, but 43 elsewhere).
+  const elsewhere = place.id ? (found?.counts.get("") ?? 0) : 0;
   const filters = state.isNew || state.moves.length > 0 || state.hue !== "" || state.saved;
   const noFilters = { isNew: false, moves: [], hue: "", saved: false };
   const empty = state.saved && !q && !state.isNew && !state.moves.length && !state.hue;
@@ -248,7 +250,11 @@ function Nothing() {
         </ul>
       )}
       <p className="flex flex-wrap gap-2">
-        {inPlace.everywhere > 0 && (
+        {elsewhere > 0 ? (
+          <NextLink href={`/docs/gallery${queryOf(state, false)}`} className="site-btn" data-fill="">
+            {elsewhere} in the whole library
+          </NextLink>
+        ) : inPlace.everywhere > 0 && (
           <NextLink href={`/docs/gallery?q=${encodeURIComponent(q)}`} className="site-btn" data-fill="">
             {inPlace.everywhere} in the whole library
           </NextLink>

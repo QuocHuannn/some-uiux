@@ -56,8 +56,8 @@ export function readQuery(search: string, hash = ""): LibraryState {
     look: p.get("compare") === "1" ? "compare" : (p.get("look") ?? ""),
   };
 }
-/** State as a query: "" or "?…". `place`: with the part and category, which a page of their own says by its path. */
-export function queryOf(s: LibraryState, place = true): string {
+/** State as a query: "" or "?…". `place`: with the part and category, which a page of their own says by its path. `names`: read as names. */
+export function queryOf(s: LibraryState, place = true, names = false): string {
   const p = new URLSearchParams();
   if (s.q.trim()) p.set("q", s.q.trim());
   if (place && s.part) p.set("section", s.part);
@@ -69,6 +69,7 @@ export function queryOf(s: LibraryState, place = true): string {
   if (place && s.open.length) p.set("open", s.open.join(","));
   if (s.look === "compare") p.set("compare", "1");
   else if (s.look) p.set("look", s.look);
+  if (names) p.set("view", "names");
   const q = p.toString();
   return q ? `?${q}` : "";
 }
@@ -120,6 +121,12 @@ const readNames = () => {
     }
   return names;
 };
+/** An address that says ?view=names shows them for this visit; what this browser remembers stays. */
+export function showNames() {
+  if (names) return;
+  names = true;
+  tell();
+}
 export function setNames(on: boolean) {
   names = on;
   try {

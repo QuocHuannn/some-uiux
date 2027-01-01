@@ -5,7 +5,7 @@ import { MOTION } from "@/content/motion.generated";
 import { visibleNav } from "@/lib/docs";
 import { nameFit, things } from "@/lib/grounds";
 import { TEMPLATES_HREF } from "@/lib/templates";
-import { MOVES, sectionsOf, type LibraryData, type LibraryNav, type LibraryThing, type Part, type Place, type Section } from "./library-types";
+import { HUES, MOVES, sameHue, sectionsOf, type LibraryData, type LibraryNav, type LibraryThing, type Part, type Place, type Section } from "./library-types";
 
 const TAG: Record<string, string> = { animated: "a", pointer: "p", scroll: "s", "3d": "3", canvas: "c", webgl: "c" };
 const boxes = GROUNDS as unknown as Record<string, { b?: number[] }>;
@@ -16,6 +16,8 @@ const libraryThings = (slugs: string[]): LibraryThing[] =>
     const box = boxes[t.slug]?.b?.slice(0, 4) as LibraryThing["box"];
     return { ...t, ...(moves ? { moves } : {}), ...(box ? { box } : {}) };
   });
+
+const huesOf = (list: LibraryThing[], theme: "light" | "dark") => HUES.filter((h) => list.some((t) => sameHue(t, h.id, theme))).map((h) => h.id);
 
 interface Library {
   nav: LibraryNav;
@@ -38,6 +40,7 @@ function library(): Library {
     count: list.length,
     fit: nameFit(`${label} ${list.length.toLocaleString("en")}`),
     has: [list.filter((t) => t.isNew).length, ...MOVES.map((m) => list.filter((t) => t.moves?.includes(m.tag)).length)],
+    hues: { light: huesOf(list, "light"), dark: huesOf(list, "dark") },
   });
   // A thing can be in two categories; a part and the whole library count it once.
   const once = (ids: string[]) => [...new Map(ids.flatMap((id) => of.get(id)!.map((t) => [t.slug, t] as const))).values()];

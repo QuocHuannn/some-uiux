@@ -1,4 +1,4 @@
-<a href="https://someuiux.ventrarocket.vn"><img src=".github/assets/readme/hero.svg" width="1200" height="440" alt="some-uiux, your agent's open-source UI kit: an agent plan ticks off its steps, a tool call card reports its results and a chat composer types a prompt, over a rippling dot field." /></a>
+<a href="https://someuiux.ventrarocket.vn"><img src=".github/assets/readme/hero.svg" width="1200" height="440" alt="some-uiux, your agent's open-source UI kit: an agent plan ticks off its steps, a tool call card reports its results and a chat composer types a prompt, on a warm yellow ground." /></a>
 
 <h1 align="center">some-uiux</h1>
 
@@ -21,7 +21,7 @@
   <a href="https://github.com/QuocHuannn/some-uiux/actions/workflows/ci.yml"><img src="https://github.com/QuocHuannn/some-uiux/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="License: MIT" /></a>
   <a href="https://github.com/QuocHuannn/some-uiux/releases"><img src="https://img.shields.io/github/v/release/QuocHuannn/some-uiux?color=7c6cff" alt="Latest release" /></a>
-  <a href="https://someuiux.ventrarocket.vn/docs/gallery"><img src="https://img.shields.io/badge/gallery-live%20demos-7c6cff" alt="Live gallery" /></a>
+  <a href="https://someuiux.ventrarocket.vn/docs/gallery"><img src="https://img.shields.io/badge/library-live%20demos-7c6cff" alt="The library, with live demos" /></a>
   <a href="https://ui.shadcn.com/docs/registry"><img src="https://img.shields.io/badge/shadcn-registry-111111?logo=shadcnui&logoColor=white" alt="shadcn registry" /></a>
   <a href="https://github.com/QuocHuannn/some-uiux"><img src="https://img.shields.io/github/stars/QuocHuannn/some-uiux?style=flat&logo=github" alt="GitHub stars" /></a>
 </p>
@@ -40,7 +40,7 @@
 
 Pick a kind of site on the homepage and you get a real template, the prompt that builds it and the command that installs it:
 
-<a href="https://someuiux.ventrarocket.vn"><img src=".github/assets/homepage.webp" width="1200" alt="The some-uiux homepage: the headline Your agent's UI kit for restaurants, a row of site kinds, a prompt with a Copy prompt button, and a window showing the restaurant template that prompt builds" /></a>
+<a href="https://someuiux.ventrarocket.vn"><img src=".github/assets/homepage.webp" width="1200" alt="The some-uiux homepage in the yellow of the site it shows: the headline Your agent's UI kit for clinics, a prompt with a Copy prompt button, a row of fourteen kinds of site, and the clinic template running below" /></a>
 
 Some of the templates, each a working site with its own idea:
 
@@ -62,17 +62,17 @@ Some of the templates, each a working site with its own idea:
 And the AI side, live on every page:
 
 <p align="center">
-  <a href="https://someuiux.ventrarocket.vn/flows/approve-a-tool-call"><img src=".github/assets/flow.webp" width="49%" alt="The Approve a tool call flow: the steps from plan to approval to the run continuing, with the live screen below" /></a>
-  <a href="https://someuiux.ventrarocket.vn/docs/agent-cli"><img src=".github/assets/agent-cli.webp" width="49%" alt="The Agent CLI docs page: a coding agent's terminal session replayed with thinking, tool calls and inline diffs" /></a>
+  <a href="https://someuiux.ventrarocket.vn/flows/approve-a-tool-call"><img src=".github/assets/flow.webp" width="49%" alt="The Approve a tool call flow: its four steps, with Approval chosen, and the live screen below, where a payment waits for Approve or Deny" /></a>
+  <a href="https://someuiux.ventrarocket.vn/docs/agent-cli"><img src=".github/assets/agent-cli.webp" width="49%" alt="The Agent CLI page: a coding agent's terminal session on a dark green ground, with an inline diff and the tests it ran" /></a>
 </p>
 
 <p align="center">
-  <a href="https://someuiux.ventrarocket.vn/flows/approve-a-tool-call">Approve a tool call (flow)</a> · <a href="https://someuiux.ventrarocket.vn/docs/agent-cli">Agent CLI (block)</a> · <a href="https://someuiux.ventrarocket.vn/docs/gallery">Browse the gallery</a>
+  <a href="https://someuiux.ventrarocket.vn/flows/approve-a-tool-call">Approve a tool call (flow)</a> · <a href="https://someuiux.ventrarocket.vn/docs/agent-cli">Agent CLI (block)</a> · <a href="https://someuiux.ventrarocket.vn/docs/gallery">Browse the library</a>
 </p>
 
 ## What's inside
 
-<a href="https://someuiux.ventrarocket.vn/docs/gallery"><img src=".github/assets/gallery.webp" width="1200" alt="The gallery filtered to Agents: context window, context treemap, AI whiteboard, agent comment threads, call overlay, agent policy and more, each pictured in the dark theme" /></a>
+<a href="https://someuiux.ventrarocket.vn/docs/gallery"><img src=".github/assets/gallery.webp" width="1200" alt="The library at Analytics and maps: every category with its count on the left, and a wall of charts, live numbers and maps, each on a ground in its own colour" /></a>
 
 | Section | Items | What you get |
 | --- | ---: | --- |
@@ -84,7 +84,7 @@ And the AI side, live on every page:
 | [Templates](https://someuiux.ventrarocket.vn/templates) | 89 | Everyday websites, landing pages, dashboards and whole apps: admin, AI, mail, commerce, CRM, CMS, docs, learning, projects, agent ops. |
 | [Flows](https://someuiux.ventrarocket.vn/flows) | 15 | Whole user journeys with every state and a phone layout. |
 
-That is 1,102 components, blocks and templates (seven, such as Billing Toggle and a few charts, are listed under both Components and Blocks) plus the 15 flows and eight style kits, served as 1,213 registry entries (shared libraries, styles, fonts and agent skills included). Counts as of v1.13.1; the [gallery](https://someuiux.ventrarocket.vn/docs/gallery) always has the current ones.
+That is 1,102 components, blocks and templates (seven, such as Billing Toggle and a few charts, are listed under both Components and Blocks) plus the 15 flows and eight style kits, served as 1,213 registry entries (shared libraries, styles, fonts and agent skills included). Counts as of v1.13.1; the [library](https://someuiux.ventrarocket.vn/docs/gallery) always has the current ones.
 
 <details>
 <summary><b>Features in detail</b></summary>
@@ -268,7 +268,7 @@ Optional environment variables: `NEXT_PUBLIC_SITE_URL` (the site and registry UR
 | `registry.json` | The registry items (name, files, targets, dependencies) that `pnpm registry:build` publishes. |
 | `content/items/<slug>/` | One docs page per item: `meta.ts` (description, props, when to use) and `examples/<n>-<name>.tsx`. |
 | `content/pages/*.mdx` | Prose pages: getting started, foundations, integrations. |
-| `content/groups.ts`, `content/nav.ts` | Category pages and the sidebar. |
+| `content/groups.ts`, `content/nav.ts` | The library’s categories and their order, in its list and the menus. |
 | `skills/<name>/SKILL.md` | Agent skills, published as registry items by `scripts/gen-skills.mjs`. |
 | `auth/` | The sign-in service behind the website's copy button (a Cloudflare Worker). |
 | `src/app/`, `src/components/` | The docs site (Next.js 16, static export). |

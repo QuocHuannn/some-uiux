@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { useCodeGate } from "@/components/auth/code-gate";
 import { NextLink } from "@/components/docs/next-link";
 import { track } from "@/lib/auth/client";
@@ -8,7 +8,7 @@ import { installAllCommand, picksPrompt, type PickedItem } from "@/lib/handoff";
 import { hit } from "@/lib/hits";
 import { writeClipboard } from "@/lib/some-uiux/utils";
 import { Icon } from "./icons";
-import { clearPicks, togglePick, usePicks } from "./picks";
+import { clearPicks, restorePicks, togglePick, usePicks } from "./picks";
 import type { SearchEntry } from "./search-index";
 import { useSearchIndex } from "./search-state";
 import { Sheet } from "./sheet";
@@ -27,6 +27,10 @@ export function PicksSheet({ onClose }: { onClose: () => void }) {
   const { index, failed } = useSearchIndex(true);
   const [tab, setTab] = useState<"prompt" | "command">("prompt");
   const { allow, status } = useCodeGate();
+  /** What "Clear" took off, until the sheet is closed. */
+  const [cleared, setCleared] = useState<readonly string[]>([]);
+  const list = useRef<HTMLUListElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
   const by = new Map(index?.entries.map((e) => [e.slug, e]));
   // A slug whose page is gone is left out of the hand-over; it can still be taken off the list.
   const entries = picks.flatMap((slug) => by.get(slug) ?? []);
@@ -47,6 +51,9 @@ export function PicksSheet({ onClose }: { onClose: () => void }) {
     }
   };
   const remove = (e: SearchEntry | undefined, slug: string) => {
+    // The button goes with its tile: the focus moves to the next one first, so the keyboard keeps its place.
+    const row = list.current?.children[picks.indexOf(slug)];
+    ((row?.nextElementSibling ?? row?.previousElementSibling)?.querySelector("button") ?? close.current)?.focus();
     togglePick(slug);
     toast(`${e?.title ?? slug} is no longer in your picks`);
   };
@@ -57,35 +64,68 @@ export function PicksSheet({ onClose }: { onClose: () => void }) {
         <h2 className="text-[22px] font-[640] [font-stretch:88%]">Your picks</h2>
         <span className="flex items-center">
           {picks.length > 1 && (
-            <button type="button" className="site-btn bg-transparent! px-3!" onClick={clearPicks}>
+            <button
+              type="button"
+              className="site-btn bg-transparent! px-3!"
+              onClick={() => {
+                setCleared(picks);
+                clearPicks();
+              }}
+            >
               Clear
             </button>
           )}
-          <button type="button" className="site-ib" aria-label="Close your picks" data-first="" onClick={onClose}>
+          <button ref={close} type="button" className="site-ib" aria-label="Close your picks" data-first="" onClick={onClose}>
             <Icon name="close" />
           </button>
         </span>
       </header>
       {picks.length === 0 ? (
         <div className="flex flex-col items-start gap-4 px-5 py-3">
-          <p className="site-lead">Nothing here yet. The plus on a thing adds it, and your agent gets one prompt for all of them. The list stays in this browser.</p>
+          {cleared.length > 0 ? (
+            <>
+              <p className="site-lead">Your list is empty now.</p>
+              {/* It takes the focus from the button that is gone. */}
+              <button
+                type="button"
+                className="site-btn"
+                data-fill=""
+                autoFocus
+                onClick={() => {
+                  close.current?.focus();
+                  restorePicks(cleared);
+                }}
+              >
+                Bring the {cleared.length} back
+              </button>
+            </>
+          ) : (
+            <p className="site-lead">Nothing here yet. The plus on a thing adds it, and your agent gets one prompt for all of them. The list stays in this browser.</p>
+          )}
           <NextLink href="/docs/gallery" className="site-btn">
             Look through the library
           </NextLink>
         </div>
       ) : (
         <>
-          <ul aria-label="Picked things" aria-busy={!index && !failed}>
+          <ul ref={list} aria-label="Picked things" aria-busy={!index && !failed}>
             {picks.map((slug) => {
               const e = by.get(slug);
+              const name = e?.title ?? slug.replace(/^template-/, "").replace(/-/g, " ");
+              const gone = index && !e ? "No longer here" : e && !e.install ? "Nothing to install" : undefined;
+              const face = (
+                <>
+                  <span className="site-pic">{e?.picture && e.ground && <ThingPic thing={{ slug: e.picture, n: 0, ground: e.ground }} sizes="210px" />}</span>
+                  <span className="site-cap" style={gone ? ({ "--sub": "block" } as CSSProperties) : undefined}>
+                    <b>{name}</b>
+                    {gone && <span className="text-[0.8125rem]">{gone}</span>}
+                  </span>
+                </>
+              );
               return (
                 <li key={slug} className="site-tile site-g" style={{ ...groundVars(e?.ground), gridArea: "auto" }}>
-                  <NextLink href={e?.href ?? `/docs/${slug}`}>
-                    <span className="site-pic">{e?.picture && e.ground && <ThingPic thing={{ slug: e.picture, n: 0, ground: e.ground }} sizes="210px" />}</span>
-                    <span className="site-cap">
-                      <b>{e?.title ?? slug.replace(/^template-/, "").replace(/-/g, " ")}</b>
-                    </span>
-                  </NextLink>
+                  {/* A page that is gone has nowhere to lead. */}
+                  {index && !e ? face : <NextLink href={e?.href ?? `/docs/${slug}`}>{face}</NextLink>}
                   <button type="button" className="site-ib absolute! right-0 bottom-0" aria-label={`Take ${e?.title ?? slug} off your picks`} onClick={() => remove(e, slug)}>
                     <Icon name="close" />
                   </button>

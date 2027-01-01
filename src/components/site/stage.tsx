@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { useSiteTheme } from "./client-hooks";
 import { HeadGround } from "./head-ground";
 import { Icon } from "./icons";
+import { StageExample } from "./stage-example";
 import { groundVars, nameVars, type NameFit, type Thing } from "./thing";
 import { groundName, transitionName } from "./thing-link";
 import { ThingPic } from "./thing-pic";
@@ -32,7 +33,7 @@ export interface StageProps {
   place?: [number, number];
   /** One or two sentences on what it is. */
   what: ReactNode;
-  /** Beside the demo: the TakeIt card and the page's own actions. */
+  /** Beside the demo: the TakeIt card and the page's own actions. They can read which example is on stage (StageExample). */
   children: ReactNode;
   /** "site": a whole page on stage, in a window as wide as the page, which takes the pointer once it is asked to. */
   kind?: "thing" | "site";
@@ -156,6 +157,7 @@ export function Stage({ thing, name, box, heights, examples, crumbs, prev, next,
   if ((height === null || measured) && (room as Record<string, unknown>)["--site-sh"] !== (vars as Record<string, unknown>)["--site-sh"]) setRoom(vars);
   const held = height !== null && !measured;
 
+  const taking = <StageExample value={n}>{children}</StageExample>;
   const poster = (
     <ViewTransition name={transitionName(thing.slug)} share="site-thing" default="none">
       <span className="site-poster site-pic" style={n === first && !phone ? undefined : { visibility: "hidden" }}>
@@ -272,7 +274,7 @@ export function Stage({ thing, name, box, heights, examples, crumbs, prev, next,
             {title}
             <p className="site-what mt-2 max-[719px]:hidden">{what}</p>
           </div>
-          <div className="site-wing">{children}</div>
+          <div className="site-wing">{taking}</div>
           <div className="site-tools">
             {scenes || <span className="flex-1" />}
             <span className="flex flex-none">{tools}</span>
@@ -322,7 +324,7 @@ export function Stage({ thing, name, box, heights, examples, crumbs, prev, next,
           <div className="site-wing">
             <p className="site-what">{what}</p>
             {scenes}
-            {children}
+            {taking}
           </div>
         </div>
       )}

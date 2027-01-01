@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Choices } from "@/components/kits/choices";
+import { centreInRow } from "@/components/landing/row-scroll";
 import { useSiteTheme } from "@/components/site/client-hooks";
 import { Icon } from "@/components/site/icons";
 import { groundVars } from "@/components/site/thing";
@@ -27,6 +28,8 @@ export function FlowWalk({ flow, head, children }: { flow: FlowEntry; /** Where 
   const [woken, setWoken] = useState(false);
   const [run, setRun] = useState(0);
   const [ready, setReady] = useState("");
+  /** There is more of the running screen below the window's edge. */
+  const [more, setMore] = useState(false);
   const theme = useSiteTheme();
   const settle = useRef(0);
   const bar = useRef<HTMLOListElement>(null);
@@ -47,16 +50,26 @@ export function FlowWalk({ flow, head, children }: { flow: FlowEntry; /** Where 
     return () => cancel(id);
   }, []);
   useEffect(() => () => window.clearTimeout(settle.current), []);
-  // On a phone the steps scroll sideways: bring the chosen one in, moving only the row.
-  useEffect(() => {
-    const on = bar.current?.querySelector<HTMLElement>("[aria-current]");
-    if (bar.current && on) bar.current.scrollTo({ left: on.offsetLeft - 16, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }, [n]);
+  // A tall screen scrolls in its window: while some of it is below the edge, it fades out there. The listeners go with the frame.
+  const watch = (el: HTMLIFrameElement) => {
+    const [screen, doc] = [el.contentWindow, el.contentDocument];
+    if (!screen || !doc) return;
+    const read = () => {
+      const page = doc.scrollingElement;
+      if (page && el === frame.current) setMore(page.scrollHeight - page.scrollTop - page.clientHeight > 24);
+    };
+    screen.addEventListener("scroll", read, { passive: true });
+    screen.addEventListener("resize", read);
+    new ResizeObserver(read).observe(doc.body);
+  };
+  // On a phone the steps scroll sideways: bring the chosen one in, with the ones beside it.
+  useEffect(() => centreInRow(bar.current, bar.current?.querySelector("[aria-current]")), [n]);
 
   const pick = (to: number) => {
     if (to < 0 || to >= steps.length || to === n) return;
     setN(to);
     setWoken(false);
+    setMore(false);
     // `null`: with the old state in it the router would not learn the address, and put the old one back at its next update.
     window.history.replaceState(null, "", `${window.location.pathname}?step=${to}`);
   };
@@ -80,7 +93,9 @@ export function FlowWalk({ flow, head, children }: { flow: FlowEntry; /** Where 
   };
 
   const step = steps[n];
-  const src = `/preview/${item}/${n}?theme=${theme}`;
+  // `ground=clear`: besides its page colour, which the window has, such a frame cannot take the focus by itself. A screen that
+  // opens with a dialog took it from "Next", and the keyboard with it.
+  const src = `/preview/${item}/${n}?theme=${theme}&ground=clear`;
   const key = `${src} ${device} ${run}`;
   const beside = (to: number, side: "left" | "right") =>
     steps[to] ? (
@@ -118,15 +133,18 @@ export function FlowWalk({ flow, head, children }: { flow: FlowEntry; /** Where 
           </ol>
           <div className="flow-scene">
             {beside(n - 1, "left")}
-            <div className="site-window flow-window" data-phone={device === "phone" ? "" : undefined} data-live={ready === key ? "" : undefined}>
+            <div className="site-window flow-window" data-phone={device === "phone" ? "" : undefined} data-live={ready === key ? "" : undefined} data-more={more ? "" : undefined}>
               {started && (
                 <iframe
                   key={key}
                   ref={frame}
                   src={src}
                   title={`${step.label}, step ${n + 1} of ${steps.length}, running`}
-                  onLoad={() => {
+                  onLoad={(e) => {
                     window.clearTimeout(settle.current);
+                    // Offline this is the browser's own error page, which cannot be read: the picture stays.
+                    if (!e.currentTarget.contentDocument) return;
+                    watch(e.currentTarget);
                     settle.current = window.setTimeout(() => setReady(key), SETTLE);
                   }}
                 />
@@ -178,11 +196,18 @@ export function FlowWalk({ flow, head, children }: { flow: FlowEntry; /** Where 
               <a href={`/preview/${item}/${n}`} target="_blank" rel="noopener" className="site-ib" aria-label="Open this step in a new tab" title="Open in a new tab">
                 <Icon name="out" />
               </a>
-              <button type="button" className="site-btn flow-go" disabled={n === 0} onClick={() => pick(n - 1)}>
+              {/* Not `disabled`: the button that has the focus would lose it at the first and the last step. */}
+              <button type="button" className="site-btn flow-go" aria-disabled={n === 0} onClick={() => pick(n - 1)}>
                 Back
               </button>
-              <button type="button" className="site-btn flow-go" data-fill="" disabled={n === steps.length - 1} onClick={() => pick(n + 1)}>
-                {steps[n + 1] ? `Next: ${steps[n + 1].label}` : "Last step"}
+              <button type="button" className="site-btn flow-go" data-fill="" aria-disabled={n === steps.length - 1} onClick={() => pick(n + 1)}>
+                {steps[n + 1] ? (
+                  <span>
+                    Next<span className="max-[379px]:hidden">: {steps[n + 1].label}</span>
+                  </span>
+                ) : (
+                  <span>Last step</span>
+                )}
               </button>
             </div>
           </div>

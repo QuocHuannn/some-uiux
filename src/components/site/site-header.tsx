@@ -58,9 +58,9 @@ export const ThemeButton = ({ className = "site-ib" }: { className?: string }) =
  * and a tablet the logo, search, picks and menu. The same places on every page. It takes the colour of the stage under it
  * (HeadGround). Library also opens an index of every category.
  */
-export function SiteHeader({ nav, onSearch, onMenu, onPicks }: { /** Absent on the root 404 until the search index is there. */ nav?: SiteNav; onSearch: () => void; onMenu: () => void; onPicks: () => void }) {
+export function SiteHeader({ nav, here, onSearch, onMenu, onPicks }: { /** Absent on the root 404 until the search index is there. */ nav?: SiteNav; /** The address, or "" where there is no page. */ here: string; onSearch: () => void; onMenu: () => void; onPicks: () => void }) {
   const pathname = usePathname();
-  const place = placeOf(pathname, nav);
+  const place = placeOf(here, nav);
   const mac = useIsMac();
   const picks = usePicks().length;
   const [open, setOpen] = useState(false);
@@ -77,9 +77,18 @@ export function SiteHeader({ nav, onSearch, onMenu, onPicks }: { /** Absent on t
     if (!open) return;
     const away = (e: Event) => e.target instanceof Node && !head.current?.contains(e.target) && setOpen(false);
     const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpen(false);
-      caret.current?.focus();
+      const first = head.current?.querySelector<HTMLElement>(".site-library a");
+      if (e.key === "Escape") {
+        setOpen(false);
+        caret.current?.focus();
+      } else if (document.activeElement === caret.current && (e.key === "ArrowDown" || (e.key === "Tab" && !e.shiftKey))) {
+        // The index stands at the end of the header; the keyboard goes into it straight from its button, and back.
+        e.preventDefault();
+        first?.focus();
+      } else if (e.key === "Tab" && e.shiftKey && first && document.activeElement === first) {
+        e.preventDefault();
+        caret.current?.focus();
+      }
     };
     document.addEventListener("pointerdown", away);
     document.addEventListener("focusin", away);
@@ -127,7 +136,7 @@ export function SiteHeader({ nav, onSearch, onMenu, onPicks }: { /** Absent on t
           <span data-wide="">
             <ThemeButton />
           </span>
-          <a data-wide="" href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label="some-uiux on GitHub" title="GitHub" className="site-ib [&_svg]:size-[18px]">
+          <a data-wide="" data-roomy="" href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label="some-uiux on GitHub" title="GitHub" className="site-ib [&_svg]:size-[18px]">
             <GithubIcon />
           </a>
           <AuthUserMenu className="size-11" />

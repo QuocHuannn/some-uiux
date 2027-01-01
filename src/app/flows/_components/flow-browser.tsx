@@ -1,22 +1,43 @@
 "use client";
 
-import { useDeferredValue, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Choices } from "@/components/kits/choices";
+import { useUrlQuery } from "@/components/kits/use-url-query";
 import { Icon } from "@/components/site/icons";
 import type { FlowEntry } from "../_lib/data";
 import { FLOW_DOMAIN_LABEL, FLOW_DOMAINS, FLOW_STATE_LABEL, FLOW_STATES, type FlowDomain, type FlowState } from "../_lib/spec";
 import { FlowRow } from "./flow-row";
 
-/** Every flow with its screens, narrowed by what it is about, by words, by the states it covers and by having a phone layout. */
+/**
+ * Every flow with its screens, narrowed by what it is about, by words, by the states it covers and by having a phone layout.
+ * What was chosen is in the address (`about`, `q`, `has`), so Back from a flow finds the same list.
+ */
 export function FlowBrowser({ flows }: { flows: FlowEntry[] }) {
-  const [domain, setDomain] = useState<FlowDomain | "all">("all");
-  const [query, setQuery] = useState("");
-  const q = useDeferredValue(query.trim().toLowerCase());
-  const [states, setStates] = useState<FlowState[]>([]);
-  const [phone, setPhone] = useState(false);
-  const search = useRef<HTMLInputElement>(null);
+  const { query: address, set, change, read, reader } = useUrlQuery();
   const domains = FLOW_DOMAINS.filter((d) => flows.some((f) => f.domain === d));
   const usedStates = FLOW_STATES.filter((s) => flows.some((f) => f.states.includes(s)));
+  const domain: FlowDomain | "all" = domains.find((d) => d === address.get("about")) ?? "all";
+  const has = address.get("has") ?? "";
+  const states = useMemo(() => has.split(",").filter((s): s is FlowState => FLOW_STATES.includes(s as FlowState)), [has]);
+  const phone = has.split(",").includes("phone");
+  const toggle = (what: FlowState | "phone", on: boolean) => set("has", [...states, ...(phone ? ["phone"] : [])].filter((s) => s !== what).concat(on ? [] : [what]).join(","));
+  /** What is in the box once somebody has typed; before that, what the address says. */
+  const [typed, setTyped] = useState<string | null>(null);
+  const query = typed ?? address.get("q") ?? "";
+  const q = useDeferredValue(query.trim().toLowerCase());
+  const search = useRef<HTMLInputElement>(null);
+  // The layout's script hid the unfiltered flows (html[data-filtered]) until the address is read and drawn.
+  const settled = read && q === query.trim().toLowerCase();
+  useLayoutEffect(() => {
+    if (settled) delete document.documentElement.dataset.filtered;
+  }, [settled]);
+  // Typing settles before the address follows.
+  const write = useEffectEvent((words: string) => set("q", words.trim()));
+  useEffect(() => {
+    if (typed === null) return;
+    const t = window.setTimeout(() => write(typed), 300);
+    return () => window.clearTimeout(t);
+  }, [typed]);
 
   // Everything but the domain: the domains' counts are counted from this.
   const narrowed = useMemo(
@@ -30,22 +51,21 @@ export function FlowBrowser({ flows }: { flows: FlowEntry[] }) {
   const shown = domain === "all" ? narrowed : narrowed.filter((f) => f.domain === domain);
   const filtered = domain !== "all" || q !== "" || states.length > 0 || phone;
   const clear = () => {
-    setDomain("all");
-    setQuery("");
-    setStates([]);
-    setPhone(false);
+    setTyped("");
+    change({ about: undefined, q: undefined, has: undefined });
     search.current?.focus({ preventScroll: true });
   };
 
   return (
     <>
+      {reader}
       <div className="flow-filters">
         <div className="flow-slide">
           <Choices
             label="What the flow is about"
             choices={(["all", ...domains] as const).map((d) => ({ value: d, label: d === "all" ? "All flows" : FLOW_DOMAIN_LABEL[d], count: d === "all" ? narrowed.length : narrowed.filter((f) => f.domain === d).length }))}
             value={domain}
-            onChange={setDomain}
+            onChange={(d) => set("about", d === "all" ? undefined : d)}
           />
         </div>
         <label className="flow-find">
@@ -55,11 +75,11 @@ export function FlowBrowser({ flows }: { flows: FlowEntry[] }) {
             ref={search}
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => setTyped(e.target.value)}
             onKeyDown={(e) => {
               if (e.key !== "Escape" || !query) return;
               e.preventDefault();
-              setQuery("");
+              setTyped("");
             }}
             placeholder="Invite, receipt, approval…"
             autoComplete="off"
@@ -71,12 +91,12 @@ export function FlowBrowser({ flows }: { flows: FlowEntry[] }) {
           {usedStates.map((s) => {
             const on = states.includes(s);
             return (
-              <button key={s} type="button" aria-pressed={on} onClick={() => setStates((x) => (on ? x.filter((y) => y !== s) : [...x, s]))}>
+              <button key={s} type="button" aria-pressed={on} onClick={() => toggle(s, on)}>
                 {FLOW_STATE_LABEL[s]}
               </button>
             );
           })}
-          <button type="button" aria-pressed={phone} onClick={() => setPhone(!phone)}>
+          <button type="button" aria-pressed={phone} onClick={() => toggle("phone", phone)}>
             A phone
           </button>
         </div>

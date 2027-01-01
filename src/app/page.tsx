@@ -49,7 +49,7 @@ export default function Home() {
         templates={counts.templates}
         lead={
           <p className="site-lead">
-            {counts.templates} whole sites and apps, {count(parts)} parts. Your agent copies the source into your repo, and it is yours to change. Free, MIT.
+            {counts.templates} whole sites and apps, {count(parts)} parts. Your agent copies the code into your project, then asks for your words, photos and colours. Free, MIT.
           </p>
         }
       />
@@ -141,7 +141,7 @@ export default function Home() {
           not the UI kit
         </h2>
         <div>
-          <CopyPrompt text={`Build my site with some-uiux. Read ${SITE_URL}/llms.txt, pick a template that fits, and add it with the shadcn CLI.`} />
+          <CopyPrompt text={`Build my site with some-uiux. Read ${SITE_URL}/llms.txt to pick a template that fits, and add it with the shadcn CLI.`} />
           <p className="flex flex-wrap gap-2">
             <NextLink href="/docs/installation" className="site-btn">
               Get started

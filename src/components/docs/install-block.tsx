@@ -10,6 +10,7 @@ import { installCommand } from "@/lib/handoff";
 import { hit } from "@/lib/hits";
 import { writeClipboard } from "@/lib/some-uiux/utils";
 import { NextLink } from "./next-link";
+import { choosePackageManager, usePackageManager } from "./package-manager";
 
 const RUN = { npm: "npx", pnpm: "pnpm dlx", yarn: "yarn dlx", bun: "bunx --bun" };
 const ADD = { npm: "npm install", pnpm: "pnpm add", yarn: "yarn add", bun: "bun add" };
@@ -21,7 +22,7 @@ const loadCode = retryable(() => import("@/components/site/code-sheet").then((m)
 
 /** The command for each package manager, and what it puts into the project: files (each opens), kit items, packages. */
 export function InstallBlock({ title, brings: { name, files, items, packages } }: { title: string; brings: Brings }) {
-  const [pm, setPm] = useState<Pm>("npm");
+  const pm = usePackageManager();
   const [named, setNamed] = useState(false);
   const [all, setAll] = useState(files.length <= SHOWN + 1);
   const [file, setFile] = useState<string | null>(null);
@@ -41,7 +42,7 @@ export function InstallBlock({ title, brings: { name, files, items, packages } }
       <div className="ip-command">
         <div className="ip-choice" role="group" aria-label="Package manager">
           {PMS.map((p) => (
-            <button key={p} type="button" aria-pressed={p === pm} onClick={() => setPm(p)}>
+            <button key={p} type="button" aria-pressed={p === pm} onClick={() => choosePackageManager(p)}>
               {p}
             </button>
           ))}

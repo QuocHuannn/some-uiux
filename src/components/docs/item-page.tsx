@@ -1,7 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { slugify } from "@/components/ui/some-uiux/blocks/docs/docs-utils";
 import { TOKEN_CLASS, tokenize } from "@/components/ui/some-uiux/code-block/code-block-utils";
-import { PickButton } from "@/components/site/pick-button";
 import { Stage } from "@/components/site/stage";
 import { TakeIt } from "@/components/site/take-it";
 import { groundVars, nameVars, type Thing } from "@/components/site/thing";
@@ -220,8 +219,8 @@ export async function ItemPage({ slug }: { slug: string }) {
   return (
     <>
       <CountVisit type="item_view" id={slug} />
-      {/* The first example is the one on stage: old links to it lead there. */}
-      <div id={examples.length > 1 && first ? `example-${first.n}` : undefined} className="ip-top">
+      {/* The first example is the one on stage: old links to it lead there, and links to "examples" when it is the only one. */}
+      <div id={examples.length > 1 ? `example-${first.n}` : place ? undefined : "examples"} className="ip-top">
         <Stage
           // Another item is another stage: nothing of the last one's state stays.
           key={slug}
@@ -247,7 +246,6 @@ export async function ItemPage({ slug }: { slug: string }) {
           <section aria-label="About" id="about" className="ip-part ip-about">
             {more && <p className="ip-lead" data-long={more.length > 320 ? "" : undefined}>{more}</p>}
             <div className="ip-acts">
-              {what && <PickButton slug={slug} title={meta.title} label />}
               <CopyPage slug={slug} sourceUrl={sourceOf(meta.registry[0])} />
               {kits.length > 0 && (
                 <p>
@@ -360,9 +358,9 @@ export async function ItemPage({ slug }: { slug: string }) {
 
       {goes.length > 0 && <Goes id="works-with" title={isTemplate ? "Made with" : "Goes with"} list={goes} more={following.length || related.length ? null : allOf} />}
       {(following.length >= 4 || related.length > 0) && (
-        <section aria-labelledby="more-things" className="ip-wide">
+        <section aria-labelledby={kind ? "more-templates" : "more-things"} className="ip-wide">
           <header>
-            <h2 id="more-things" className="site-h3">
+            <h2 id={kind ? "more-templates" : "more-things"} className="site-h3">
               {kind ? "More templates" : `More in ${where?.label}`}
             </h2>
             {allOf}

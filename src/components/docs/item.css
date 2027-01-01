@@ -360,6 +360,12 @@ nav.ip-index {
 .ip-ex .ip-code-acts .site-btn:hover {
   background: var(--site-wash);
 }
+.ip-code-note {
+  max-width: 68ch;
+  padding: 10px 12px 4px;
+  color: var(--site-soft);
+  text-wrap: pretty;
+}
 .ip-pre {
   overflow: auto;
   overscroll-behavior-x: contain;
@@ -804,5 +810,42 @@ nav.ip-index {
   }
   .ip-next-name {
     margin: 0;
+  }
+}
+
+/* ── On paper: the facts and the code, without what only a screen can use ── */
+@media print {
+  nav.ip-index,
+  .ip-find,
+  .ip-acts,
+  .ip-filter,
+  .ip-choice,
+  .ip-code-acts,
+  .ip-command .site-btn,
+  .ip-ex figcaption > :is(button, a),
+  .ip-wide,
+  .ip-help,
+  .ip-next {
+    display: none !important;
+  }
+  .ip {
+    display: block;
+  }
+  .ip-paper {
+    --ip-gap: 32px;
+  }
+  .ip :is(h2, h3) {
+    break-after: avoid;
+  }
+  .ip :is(.ip-ex, .ip-rows > li, .ip-states > li, .ip-handles > li) {
+    break-inside: avoid;
+  }
+  .ip-pre {
+    max-height: none;
+    overflow: visible;
+  }
+  .ip-pre > div {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 }

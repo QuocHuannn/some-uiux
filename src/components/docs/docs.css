@@ -189,6 +189,13 @@
     clip-path: inset(50%);
   }
 }
+@media (min-width: 720px) {
+  /* One width for every name, so that it keeps still while the reader scrolls. */
+  .site-doc-toc [data-toc-pill] > button {
+    width: 15rem;
+    justify-content: space-between;
+  }
+}
 .site-doc-toc [data-toc-pill] > nav a {
   padding-block: 9px;
   border: 0;
@@ -571,6 +578,12 @@
   line-height: 0.95;
   text-align: center;
 }
+/* One line from the first paint on: the fallback font is a little wider and would take two on a small phone. */
+@media (min-width: 320px) {
+  .site-lost h1 {
+    white-space: nowrap;
+  }
+}
 .site-lost-find {
   display: flex;
   align-items: center;
@@ -663,6 +676,16 @@
 @media (max-width: 719.98px) {
   .site-lost-near .site-pic {
     aspect-ratio: 16 / 8;
+  }
+  /* While the index loads: one under the other, three empty tiles would fold up to the one page that was meant. */
+  .site-lost-near > li:nth-child(n + 2):has(> div) {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  /* "Show 12 more lines" under a long block of code. */
+  .site-prose button[class*="border-t"] {
+    min-height: 44px;
   }
 }
 @media (min-width: 1020px) {
@@ -821,5 +844,37 @@
 @media (min-width: 1020px) {
   .site-account {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+/* ── On paper: the words and the code, all of it, without what only a screen can use ── */
+@media print {
+  .site-docs-tree,
+  .site-docs-fold,
+  .site-doc-toc,
+  .site-doc-copy,
+  .site-doc .site-crumb,
+  .site-onward,
+  .site-cmd > div,
+  .site-prose-code button,
+  .site-rels-rail,
+  .site-lost-find {
+    display: none !important;
+  }
+  .site-docs,
+  .site-doc {
+    display: block;
+  }
+  .site-prose :is(h2, h3) {
+    break-after: avoid;
+  }
+  .site-prose :is(pre, tr, figure, li) {
+    break-inside: avoid;
+  }
+  .site-prose pre,
+  .site-prose pre * {
+    width: auto;
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere;
   }
 }

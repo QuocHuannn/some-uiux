@@ -55,7 +55,7 @@ export function KitTake({ id, use, added }: { id: string; use: KitUse; /** The v
             added ? (
               <p>The whole prompt for this kit, with your changes at the end: {added.split("\n").filter((l) => l.startsWith("- ")).map((l) => l.slice(2).split(/[.,]\s|\s\(/)[0]).join("; ")}.</p>
             ) : (
-              use.prompt.replace(/\s+/g, " ").slice(0, 320)
+              use.prompt.replace(/\s+/g, " ").slice(0, 720)
             )
           ) : (
             <>

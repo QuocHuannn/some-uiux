@@ -44,7 +44,7 @@ export function LiveThing({ thing, box }: { thing: Thing; box: StageBox }) {
         data-live={ready === theme ? "" : undefined}
         style={{ "--site-sh": box.height, "--site-sh-phone": box.phoneHeight, "--site-grown": grown, "--site-px": px, "--site-py": py, "--site-pw": pw, "--site-pd": pd } as CSSProperties}
       >
-        {near && <iframe key={theme} ref={frame} src={`/preview/${thing.slug}/${thing.n}?theme=${theme}&ground=clear`} title={`${thing.title}, running`} onLoad={() => window.setTimeout(() => setReady(theme), 350)} />}
+        {near && <iframe key={theme} ref={frame} src={`/preview/${thing.slug}/${thing.n}?theme=${theme}&ground=clear`} title={`${thing.title}, running`} onLoad={(e) => e.currentTarget.contentDocument && window.setTimeout(() => setReady(theme), 350)} />}
         <span className="site-poster site-pic">
           <ThingPic thing={thing} sizes="(min-width: 1020px) 50vw, 100vw" />
         </span>

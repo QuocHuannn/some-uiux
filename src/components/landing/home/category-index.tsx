@@ -28,7 +28,11 @@ export function CategoryIndex({ parts }: { parts: IndexPart[] }) {
             {p.entries.map((c) => (
               <li key={c.href}>
                 <NextLink href={c.href} className="site-g site-plain" style={c.face && pictures(c.face)}>
-                  {c.label} <i>{c.count}</i>
+                  <span>
+                    {c.label}
+                    {"\u00a0"}
+                    <i>{c.count}</i>
+                  </span>
                 </NextLink>
               </li>
             ))}

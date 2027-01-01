@@ -35,7 +35,7 @@ const meta: ItemMeta = {
         "Top-left Top-right Bottom-left Bottom-right"
       ],
       registry: [
-        "media-dock"
+        "floating-dock"
       ],
     },
     {

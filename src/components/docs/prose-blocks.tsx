@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { Children, type CSSProperties, type ReactNode } from "react";
 import { slugify } from "@/components/ui/some-uiux/blocks/docs/docs-utils";
 import { CodeBlock } from "@/components/ui/some-uiux/code-block/code-block";
 import { KITS_LIVE } from "@/content/kits.generated";
 import { SITE_URL } from "@/lib/site";
+import { NextLink } from "./next-link";
 import { ProseCommand } from "./prose-command";
 
 export { FirstItem, Recolour, Things } from "./prose-things";
@@ -109,7 +109,10 @@ export function Note({ title, tone = "info", children }: { title?: string; tone?
 }
 
 const FIRST_RUN = `const run = useAgentRun();
-run.emit({ type: "actor", actor: { id: "agent", type: "agent", label: "Assistant", root: true } });
+run.emit({
+  type: "actor",
+  actor: { id: "agent", type: "agent", label: "Assistant", root: true },
+});
 
 return <AgentGraph run={run} />;`;
 
@@ -121,19 +124,19 @@ export function StartHere() {
         <p>This puts a wrapped present into your project, as source you own. Every other item installs the same way.</p>
         <ShadcnAdd items={["gift-unwrap"]} />
         <p>
-          No project yet, or no shadcn/ui in it? <Link href="/docs/installation">Installation</Link> starts from an empty folder.
+          No project yet, or no shadcn/ui in it? <NextLink href="/docs/installation">Installation</NextLink> starts from an empty folder.
         </p>
       </Step>
       <Step part title="Match your theme">
         <p>
-          Everything reads your shadcn/ui tokens, in light and dark, so it looks like your site from the start. Set <code>--su-accent</code> to give it a highlight of its own. <Link href="/docs/theming">Theming</Link> lists the tokens.
+          Everything reads your shadcn/ui tokens, in light and dark, so it looks like your site from the start. Set <code>--su-accent</code> to give it a highlight of its own. <NextLink href="/docs/theming">Theming</NextLink> lists the tokens.
         </p>
       </Step>
       <Step part title="Showing an agent at work? Feed it a run">
         <p>The agent views draw a run. You emit events into it, by hand or from your agent SDK’s stream.</p>
         <ProseCode code={FIRST_RUN} language="tsx" />
         <p>
-          <Link href="/docs/run">Run store</Link> lists the events, and <Link href="/docs/adapters">Adapters</Link> has the code for three SDKs.
+          <NextLink href="/docs/run">Run store</NextLink> lists the events, and <NextLink href="/docs/adapters">Adapters</NextLink> has the code for three SDKs.
         </p>
       </Step>
     </Steps>
