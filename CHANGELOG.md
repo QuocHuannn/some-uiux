@@ -2,7 +2,7 @@
 
 Every release of some-uiux, newest first.
 
-## 1.14.0 (2027-01-02) - The stage: a new site for the kit
+## 1.14.0 (2027-01-01) - The stage: a new site for the kit
 
 Every thing in the kit now stands on a ground of its own colour, and the site around it has none. Nothing changes in what you have installed.
 
@@ -16,6 +16,15 @@ Every thing in the kit now stands on a ground of its own colour, and the site ar
   Press the plus on [anything you like](/docs/gallery), then copy one prompt or one command for all of it.
 - **Whole sites, running** `template-sea-bath`
   A template opens [as the whole site](/docs/template-sea-bath), in a window you can use and switch to a phone's width.
+
+### Changed
+
+- **Finding things**: the search knows everyday words such as navbar, snackbar and datepicker. Filters for movement and ten colours, a list of names, and themes to try on the wall. Every category says in a sentence what is in it.
+- **Installing**: the prompt and the command follow the example you look at, for the thirteen pages that show several items.
+- **Saved is now Your picks**: the list you had is still there.
+- **Speed**: pages load a fifth of the styles and up to a third less script than before.
+- **Paper**: documentation pages print whole.
+- **Old addresses** all still work.
 
 ## 1.13.1 (2027-01-01) - Headlines, planners and paper, put right
 
