@@ -14,7 +14,7 @@
  */
 
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, onPaper } from "@/lib/some-uiux/utils";
 import { prefersReducedMotion } from "@/lib/some-uiux/motion";
 
 type Phase = "hidden" | "revealing" | "shown" | "hiding";
@@ -370,6 +370,7 @@ export function SpoilerDust({ children, grain = 1, drift = 1, paused = false, fo
     rebuild();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(rebuild) : null;
     ro?.observe(root);
+    const offPaper = onPaper(rebuild, () => canvasRef.current);
     document.fonts?.ready.then(rebuild).catch(() => {});
     const recolor = () => {
       for (const e of entries.current.values()) e.color = getComputedStyle(e.el).color;
@@ -394,6 +395,7 @@ export function SpoilerDust({ children, grain = 1, drift = 1, paused = false, fo
     document.addEventListener("visibilitychange", onVis);
     return () => {
       ro?.disconnect();
+      offPaper();
       mo.disconnect();
       mq?.removeEventListener("change", recolor);
       io?.disconnect();
@@ -594,7 +596,8 @@ export function SpoilerItem({ children, open: openProp, defaultOpen = false, onO
   if (block)
     return (
       <div ref={elRef as RefObject<HTMLDivElement>} {...common} className={cn("relative block cursor-pointer overflow-hidden text-background outline-none select-none dark:text-foreground", focusRing, className)}>
-        <div aria-hidden={!open} inert={!open} className="size-full">
+        {/* Paper knows no backdrop blur: what is hidden is left out there. */}
+        <div aria-hidden={!open} inert={!open} className={cn("size-full", !open && "print:invisible")}>
           {children}
         </div>
         <div ref={veilRef} aria-hidden className="pointer-events-none absolute inset-0 bg-foreground/25 backdrop-blur-xl transition-colors [[data-su-spoiler]:focus-visible>&]:bg-foreground/40 dark:bg-background/30" />

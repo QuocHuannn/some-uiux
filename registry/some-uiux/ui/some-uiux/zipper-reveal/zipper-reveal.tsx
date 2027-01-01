@@ -2,7 +2,7 @@
 /** @registry name="zipper-reveal" type="ui" title="Zipper Reveal" description="Two halves of real cloth zipped over your content. Pull the slider down and the teeth part one by one while the cloth folds back; at the bottom the halves slide away. A plain button opens and closes it, and until it is open the content cannot be reached or read out." */
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { cn, focusRing, layoutScale } from "@/lib/some-uiux/utils";
+import { cn, focusRing, layoutScale, onPaper } from "@/lib/some-uiux/utils";
 import { CLOTH_CSS, onPixelRatio, type ClothPrint } from "@/lib/some-uiux/cloth";
 import { Button } from "../button";
 import { resolveShaderColor } from "../shader-canvas/shader-mount";
@@ -171,6 +171,17 @@ export function ZipperReveal({ children, label, open: openProp, defaultOpen = fa
     };
     const ro = new ResizeObserver(refit);
     ro.observe(p);
+    const offPaper = [
+      onPaper(
+        () => (refit(), e.now()),
+        () => e.canvas,
+      ),
+      // The teeth lie on the cloth, on a canvas of their own.
+      onPaper(
+        () => {},
+        () => teeth.current,
+      ),
+    ];
     const unwatch = onPixelRatio(refit);
     const io = new IntersectionObserver(([x]) => e.see(!!x?.isIntersecting));
     io.observe(p);
@@ -183,6 +194,7 @@ export function ZipperReveal({ children, label, open: openProp, defaultOpen = fa
     return () => {
       grip.current?.end(true);
       ro.disconnect();
+      offPaper.forEach((off) => off());
       unwatch();
       io.disconnect();
       mo.disconnect();

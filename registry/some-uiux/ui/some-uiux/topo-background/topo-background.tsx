@@ -8,6 +8,7 @@ import { useLive } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { BackgroundFrame } from "@/components/ui/some-uiux/blocks/backgrounds/background-frame";
 import { contentRects, fitCanvas, resolveRgba, watchContent, watchTheme } from "@/components/ui/some-uiux/blocks/backgrounds/bg-canvas";
 import { densityScale, intensityScale, speedScale, tokenColor, type BackgroundProps } from "@/components/ui/some-uiux/blocks/backgrounds/bg-utils";
+import { onPaper } from "@/lib/some-uiux/utils";
 
 export interface TopoBackgroundProps extends BackgroundProps {
   /** Raise a hill under the pointer and send a ripple on click or tap. Default true. */
@@ -425,6 +426,7 @@ export function TopoBackground({
     start();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
+    const offPaper = onPaper(fit, () => cv);
     window.addEventListener("resize", fit);
     const unwatchContent = watchContent(el, () => {
       slots.avoid = contentRects(el, true, undefined, [16, 12]);
@@ -476,6 +478,7 @@ export function TopoBackground({
       cancelAnimationFrame(raf);
       m.start = () => {};
       ro.disconnect();
+      offPaper();
       window.removeEventListener("resize", fit);
       unwatchContent();
       unwatchTheme();

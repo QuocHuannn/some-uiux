@@ -21,6 +21,7 @@ import {
 } from "@tanstack/react-virtual";
 import { cn } from "@/lib/some-uiux/utils";
 import * as React from "react";
+import { flushSync } from "react-dom";
 
 import type { DataGridFeatures } from "./data-grid-features";
 import type { ColumnWindow } from "./data-grid-types";
@@ -51,6 +52,8 @@ const VIEWPORT_OFFSET = 1;
 const COLUMN_OVERSCAN = 2;
 const SERVER_VIEWPORT_WIDTH = 1920;
 const SCROLL_JUMP_EXIT_ROWS_PER_COMMIT = 2;
+/** Up to this many rows, all of them are printed; of a longer grid, the ones on screen. */
+const PAPER_ROWS = 500;
 
 interface DataGridProps<TData extends RowData>
   extends
@@ -436,6 +439,19 @@ function DataGridViewport<TData extends RowData>({
     isScrollJumpingRef.current = isScrollJumping;
   });
 
+  const [isPaper, setIsPaper] = React.useState(false);
+  React.useEffect(() => {
+    // Before the page is laid out for paper: the number of pages follows from the height of the grid.
+    const onBefore = () => flushSync(() => setIsPaper(true));
+    const onAfter = () => flushSync(() => setIsPaper(false));
+    window.addEventListener("beforeprint", onBefore);
+    window.addEventListener("afterprint", onAfter);
+    return () => {
+      window.removeEventListener("beforeprint", onBefore);
+      window.removeEventListener("afterprint", onAfter);
+    };
+  }, []);
+
   const columnWindowKey = isColumnVirtualizationEnabled
     ? getColumnWindowKey({
         virtualizer: columnVirtualizer,
@@ -447,8 +463,8 @@ function DataGridViewport<TData extends RowData>({
     : "";
 
   const columnWindow = React.useMemo(
-    () => parseColumnWindowKey(columnWindowKey),
-    [columnWindowKey],
+    () => (isPaper ? null : parseColumnWindowKey(columnWindowKey)),
+    [columnWindowKey, isPaper],
   );
 
   useIsoLayoutEffect(() => {
@@ -506,7 +522,8 @@ function DataGridViewport<TData extends RowData>({
   const rowContext = React.useMemo(
     () => ({
       stretchColumns,
-      adjustLayout,
+      // A transform would carry a row past the end of the page it is printed on.
+      adjustLayout: adjustLayout || isPaper,
       readOnlyColumnIds,
       rowMapRef,
       headerRowCount,
@@ -517,6 +534,7 @@ function DataGridViewport<TData extends RowData>({
     [
       stretchColumns,
       adjustLayout,
+      isPaper,
       readOnlyColumnIds,
       rowMapRef,
       headerRowCount,
@@ -545,6 +563,9 @@ function DataGridViewport<TData extends RowData>({
     overscan: rowVirtualizer.options.overscan,
     count: rows.length,
   });
+  const drawnRows = isPaper
+    ? getPaperRows(virtualRows, rows.length, rowSize)
+    : virtualRows;
 
   const onDataGridContextMenu = React.useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
@@ -577,7 +598,7 @@ function DataGridViewport<TData extends RowData>({
       data-slot="data-grid"
       tabIndex={0}
       ref={dataGridRef}
-      className="relative isolate grid overflow-auto overscroll-x-contain rounded-xl border bg-background select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="relative isolate grid overflow-auto overscroll-x-contain rounded-xl border bg-background select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring print:max-h-none! print:overflow-visible!"
       style={{
         ...columnSizeVars,
         maxHeight: `${height}px`,
@@ -599,7 +620,9 @@ function DataGridViewport<TData extends RowData>({
         className="relative grid"
         style={{
           ...dataGridBodyProps.style,
-          height: `${rowVirtualizer.getTotalSize()}px`,
+          // A contained box is not split over pages.
+          ...(isPaper && { contain: "none" }),
+          height: `${isPaper ? drawnRows.length * rowSize : rowVirtualizer.getTotalSize()}px`,
         }}
       >
         <div
@@ -616,13 +639,17 @@ function DataGridViewport<TData extends RowData>({
           }
         >
           <DataGridRowContext value={rowContext}>
-            {virtualRows.map((virtualItem) => {
+            {drawnRows.map((virtualItem) => {
               const row = rows[virtualItem.index];
               if (!row) return null;
 
               return (
                 <DataGridRow
-                  key={getRowSlotKey(virtualItem.index, rowSlots)}
+                  key={
+                    virtualItem.lane < 0
+                      ? virtualItem.key
+                      : getRowSlotKey(virtualItem.index, rowSlots)
+                  }
                   row={row}
                   leafColumns={leafColumns}
                   virtualItem={virtualItem}
@@ -652,7 +679,7 @@ function DataGridViewport<TData extends RowData>({
           role="rowgroup"
           data-slot="data-grid-footer"
           ref={footerRef}
-          className="sticky bottom-0 z-30 grid border-t bg-background"
+          className="sticky bottom-0 z-30 grid border-t bg-background print:static"
         >
           <div
             role="row"
@@ -782,6 +809,31 @@ function getRowSlotKey(
   return key === anchorKey ? spareKey : key;
 }
 
+/** The rows to print, one under the other. Rows that are not on screen come as new ones, in lane -1, so the others stay mounted. */
+function getPaperRows(
+  items: VirtualItem[],
+  count: number,
+  rowSize: number,
+): VirtualItem[] {
+  if (count > PAPER_ROWS) {
+    return items.map((item, i) => ({ ...item, start: i * rowSize }));
+  }
+  const mounted = new Map(items.map((item) => [item.index, item]));
+  return Array.from({ length: count }, (_, index) => {
+    const start = index * rowSize;
+    return (
+      mounted.get(index) ?? {
+        key: `paper-${index}`,
+        index,
+        start,
+        end: start + rowSize,
+        size: rowSize,
+        lane: -1,
+      }
+    );
+  });
+}
+
 function getColumnWindowKey(params: {
   virtualizer: Virtualizer<HTMLDivElement, Element>;
   startCount: number;
@@ -880,7 +932,7 @@ function DataGridHeaderImpl<TData extends RowData>({
           role="rowgroup"
           data-slot="data-grid-header"
           ref={headerRef}
-          className="sticky top-0 z-30 grid border-b bg-muted/40 backdrop-blur-[2px] supports-[backdrop-filter]:bg-[color-mix(in_srgb,var(--muted)_55%,var(--background))] data-dragging:cursor-grabbing"
+          className="sticky top-0 z-30 grid border-b bg-muted/40 backdrop-blur-[2px] supports-[backdrop-filter]:bg-[color-mix(in_srgb,var(--muted)_55%,var(--background))] data-dragging:cursor-grabbing print:static"
         >
           <div
             data-slot="data-grid-column-source"

@@ -11,7 +11,7 @@
  * letters whole, without digging, and swaps the text at once. The real text is a visually hidden heading.
  */
 import { useEffect, useRef, type CSSProperties } from "react";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, onPaper } from "@/lib/some-uiux/utils";
 import { prefersReducedMotion } from "@/lib/some-uiux/motion";
 
 export interface SandTextProps {
@@ -540,6 +540,7 @@ export function SandText({ text, grain = 2.5, reach = 18, colors, as: Tag = "h2"
       run();
     });
     ro.observe(box);
+    const offPaper = onPaper(layout, () => view);
     const io = new IntersectionObserver((entries) => {
       visible = entries.some((e) => e.isIntersecting);
       if (visible) {
@@ -593,6 +594,7 @@ export function SandText({ text, grain = 2.5, reach = 18, colors, as: Tag = "h2"
       alive = false;
       probe.remove();
       ro.disconnect();
+      offPaper();
       io.disconnect();
       theme.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);

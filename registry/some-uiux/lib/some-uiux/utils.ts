@@ -116,6 +116,87 @@ export function localRect(el: Element, root: HTMLElement) {
   return { left, top, width, height, right: left + width, bottom: top + height };
 }
 
+interface PaperCopy {
+  /** Copies the picture again. */
+  draw: () => void;
+  /** Takes the copy away and shows the canvas. */
+  remove: () => void;
+}
+const paperCopies = new WeakMap<HTMLCanvasElement, PaperCopy>();
+
+/** A plain copy of a canvas to print in its place, with the canvas hidden. One that has a copy already gets it drawn again. */
+export function paperCopy(canvas: HTMLCanvasElement): PaperCopy {
+  const made = paperCopies.get(canvas);
+  if (made) {
+    made.draw();
+    return made;
+  }
+  const was = canvas.style.display;
+  const take = () => {
+    const copy = canvas.cloneNode() as HTMLCanvasElement;
+    copy.dataset.suPaper = "";
+    copy.getContext("2d")?.drawImage(canvas, 0, 0);
+    return copy;
+  };
+  let copy = take();
+  canvas.after(copy);
+  canvas.style.display = "none";
+  const entry: PaperCopy = {
+    // A new canvas each time: clearing the old one would print as a white box.
+    draw: () => {
+      const next = take();
+      next.style.display = was;
+      copy.replaceWith(next);
+      copy = next;
+    },
+    remove: () => {
+      if (!paperCopies.delete(canvas)) return;
+      copy.remove();
+      canvas.style.display = was;
+    },
+  };
+  paperCopies.set(canvas, entry);
+  return entry;
+}
+
+let turning = false;
+/** True while `onPaper` fits a page to the paper or back to the screen: what changes then lands at once, without a transition. */
+export const atPaper = (): boolean => turning;
+
+/**
+ * Calls `fit` when the page has been laid out on paper, just before it is printed, and again when it is back on screen.
+ * Neither a resize event nor a ResizeObserver tells of it, so without this a canvas prints as it was sized for the
+ * screen. What `fit` does has to be done when it returns: no frame follows, and React state needs `flushSync`.
+ * Pass the canvas or canvases that `fit` draws, and plain copies are printed. Chrome prints a 2D canvas that was just drawn
+ * step by step, where clearing it leaves a white box over what lies behind, and a WebGL canvas as it was before, or blank.
+ */
+export function onPaper(fit: (paper: boolean) => void, canvas?: () => HTMLCanvasElement | Iterable<HTMLCanvasElement> | null | undefined): () => void {
+  const media = window.matchMedia("print");
+  let copies: PaperCopy[] = [];
+  const clear = () => {
+    for (const c of copies) c.remove();
+    copies = [];
+  };
+  const turn = () => {
+    clear();
+    turning = true;
+    try {
+      fit(media.matches);
+    } finally {
+      turning = false;
+    }
+    const drawn = (media.matches && canvas?.()) || [];
+    copies = ("getContext" in drawn ? [drawn] : [...drawn])
+      .filter((c) => c.width && c.height && c.dataset.suPaper === undefined && (c.offsetWidth || paperCopies.has(c)))
+      .map(paperCopy);
+  };
+  media.addEventListener("change", turn);
+  return () => {
+    media.removeEventListener("change", turn);
+    clear();
+  };
+}
+
 /**
  * Put text on the clipboard. Uses the async Clipboard API where the page allows it (HTTPS or localhost), and
  * falls back to a hidden textarea + execCommand("copy") on plain-HTTP pages and older browsers, where

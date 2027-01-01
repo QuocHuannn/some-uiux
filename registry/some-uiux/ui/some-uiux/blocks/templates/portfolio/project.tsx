@@ -7,7 +7,8 @@
  * story, how it was made and three details cut from the same drawing. Smaller and Larger step through the pieces.
  */
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type Ref } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { flushSync } from "react-dom";
+import { cn, focusRing, onPaper } from "@/lib/some-uiux/utils";
 import { buttonClass } from "@/components/ui/some-uiux/button";
 import { CompareSlider } from "@/components/ui/some-uiux/compare-slider/compare-slider";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
@@ -47,7 +48,11 @@ function ActualSize({ work, words: w }: { work: Work; words: PortfolioWords }) {
     read();
     const ro = new ResizeObserver(read);
     ro.observe(el);
-    return () => ro.disconnect();
+    const offPaper = onPaper(() => flushSync(read));
+    return () => {
+      ro.disconnect();
+      offPaper();
+    };
   }, []);
 
   const onKeyDown = (e: KeyboardEvent) => {

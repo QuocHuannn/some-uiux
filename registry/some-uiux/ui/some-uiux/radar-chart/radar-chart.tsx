@@ -3,7 +3,8 @@
 /* Adapted from assistant-ui/assistant-ui (MIT, © 2026 AgentbaseAI Inc.) packages/diagrammatic/src/react/charts/radar.tsx @ec26e44. */
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { cn, focusRing, layoutScale } from "@/lib/some-uiux/utils";
+import { flushSync } from "react-dom";
+import { cn, focusRing, layoutScale, onPaper } from "@/lib/some-uiux/utils";
 import { niceTicks, SERIES_COLORS } from "@/components/ui/some-uiux/chart/chart-utils";
 import { REVEAL_SPRING, playSpring } from "@/components/ui/some-uiux/chart/chart-parts";
 
@@ -125,7 +126,11 @@ export function RadarChart({
     setFont(getComputedStyle(el).fontFamily);
     const ro = new ResizeObserver(read);
     ro.observe(el);
-    return () => ro.disconnect();
+    const offPaper = onPaper(() => flushSync(read));
+    return () => {
+      ro.disconnect();
+      offPaper();
+    };
   }, [drawable]); // The empty state has no figure: measure again when the chart comes back.
 
   const measure = (text: string) => (font ? textWidth(text, `400 ${FONT}px ${font}`) : null) ?? text.length * FONT * 0.56;

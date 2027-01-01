@@ -9,7 +9,8 @@
  */
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { flushSync } from "react-dom";
+import { atPaper, cn, focusRing, onPaper } from "@/lib/some-uiux/utils";
 import { useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { ShaderCanvas, type ShaderCanvasHandle, type ShaderFrame, type ShaderPixels, type ShaderStatus } from "../shader-canvas/shader-canvas";
 import { Drops, find, foldAll, mark, place, type Found, type WaterSearchItem, type Wish } from "./water-drops";
@@ -331,6 +332,7 @@ export function WaterSearch({
       timer = window.setTimeout(measure, 60);
     };
     measure();
+    const offPaper = onPaper(() => flushSync(measure));
     const ro = new ResizeObserver(later);
     ro.observe(el);
     ro.observe(box);
@@ -342,6 +344,7 @@ export function WaterSearch({
       gone = true;
       window.clearTimeout(timer);
       ro.disconnect();
+      offPaper();
       io.disconnect();
       document.fonts?.removeEventListener?.("loadingdone", later);
     };
@@ -363,7 +366,7 @@ export function WaterSearch({
       return { id: item.id, at: word ? { x: word.x, y: word.y } : null, a: clamp(wide / 2 + (main ? 26 : 14) - r * 0.7, 0, Math.max(0, room / 2 - r)), r, s: size / BIG };
     });
     const places = place(wishes, area);
-    drops.aim(places, still);
+    drops.aim(places, still || atPaper());
     const found = new Set(all.map((r) => r.item.id));
     const under = new Set(shown.map((s) => s.item.id));
     // A word that a drop half covers dives under it, and none lie behind a message in the middle.
@@ -380,7 +383,7 @@ export function WaterSearch({
       if (deep) return [0.12, 1];
       return !term ? [0.9, 0] : found.has(w.id) ? [0.95, 0] : [waiting ? 0.4 : all.length ? 0.2 : 0.1, 1];
     });
-    if (still) {
+    if (still || atPaper()) {
       f.moods = f.goals.map((g) => [...g]);
       shader.current?.render();
     }
@@ -606,7 +609,7 @@ export function WaterSearch({
               if (el) labels.current.set(found.item.id, el);
               else labels.current.delete(found.item.id);
             }}
-            className={cn("absolute top-0 left-0 size-0 motion-safe:animate-[su-water-label_240ms_var(--su-ease-out)_backwards]", !drawn && "motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-(--su-ease-out)")}
+            className={cn("absolute top-0 left-0 size-0 motion-safe:animate-[su-water-label_240ms_var(--su-ease-out)_backwards] print:opacity-100!", !drawn && "motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-(--su-ease-out)")}
           >
             <div
               onMouseDown={hold}

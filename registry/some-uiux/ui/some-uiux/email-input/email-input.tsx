@@ -327,10 +327,11 @@ export function EmailInput({
       <span role="status" className="sr-only">
         {spoken || (showFixed && fixed ? fill(say.fixed, { from: fixed.from, to: fixed.to }) : "")}
       </span>
-      <div id={noticeId} className="grid min-h-7 content-start gap-1 text-[12px] leading-snug">
-        {error && <p className="py-1 text-red-600 dark:text-red-400">{error}</p>}
+      {/* A plain line stands where FormField puts its own, so the two line up side by side. */}
+      <div id={noticeId} className="grid min-h-7 content-start gap-1 text-[12px] leading-[18px]">
+        {error && <p className="text-red-600 dark:text-red-400">{error}</p>}
         {warning ? (
-          <div data-su-m="arrive" className={cn("flex min-w-0 items-start gap-2", WARN_INK)}>
+          <div data-su-m="arrive" className={cn("flex min-w-0 items-start gap-2 leading-snug", WARN_INK)}>
             <WarnGlyph />
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
               {problem ? (
@@ -371,12 +372,12 @@ export function EmailInput({
             </div>
           </div>
         ) : showFixed && fixed ? (
-          <p key={fixed.n} data-su-m="arrive" className="flex min-w-0 items-start gap-2 py-1 text-emerald-700 dark:text-emerald-400">
+          <p key={fixed.n} data-su-m="arrive" className="flex min-w-0 items-start gap-2 text-emerald-700 dark:text-emerald-400">
             <Check />
             <span className="min-w-0 [overflow-wrap:anywhere]">{fill(say.fixed, { from: fixed.from, to: fixed.to })}</span>
           </p>
         ) : hint && !error ? (
-          <p className="py-1 text-muted-foreground">{hint}</p>
+          <p className="text-muted-foreground">{hint}</p>
         ) : null}
       </div>
     </div>

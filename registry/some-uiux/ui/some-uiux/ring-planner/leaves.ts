@@ -1,4 +1,6 @@
-/* The leaves that are in the air: how each of them bends over the rings, and how it follows a hand or falls. */
+/* The leaves that are in the air: how each of them bends over the rings, and how it follows a hand or falls.
+   Left and right are meant here as in a book that opens to the left. In one that opens to the right everything is the other
+   way round: only where a leaf is drawn (`side`) and where the hand is taken from know about it. */
 
 import { stepSpring } from "@/lib/some-uiux/motion";
 
@@ -14,6 +16,8 @@ export interface Leaf {
   bendSpeed: number;
   /** Seconds before it starts, when several go one after the other. */
   delay: number;
+  /** It has not been free to rise since it was put there. */
+  lies: boolean;
 }
 export interface LeafParts {
   strips: { root: HTMLElement; front: HTMLElement[]; back: HTMLElement[] }[];
@@ -21,8 +25,12 @@ export interface LeafParts {
 export interface BookSize {
   width: number;
   height: number;
+  /** How tall the binder is going to be. */
+  full: number;
   /** One page is seen: the eye is over it, not over the rings. */
   single: boolean;
+  /** 1, or -1 for a book that is bound on the other side, on pages that run from right to left. */
+  side: 1 | -1;
 }
 
 /* Adapted from kyh/uicapsule (MIT, Copyright (c) 2023 Kaiyu Hsu) references/ring-planner/{leaf-engine,use-leaf-turns}.ts at 00caacd: a leaf
@@ -34,6 +42,9 @@ export const STRIPS = 13;
 /** The part of the paper the rings hold stays flat. */
 export const BOUND = 34;
 export const DEPTH = 3000;
+/** What is empty on a page: along its outer edge, and below its last line. */
+const MARGIN = 20;
+const FOOT = 24;
 const LIGHT_X = -0.35;
 const LIGHT_Z = 0.94;
 
@@ -82,7 +93,7 @@ export interface LeafLayers {
 export function createLeaves(layers: () => LeafLayers, onSettle: (from: string, to: string) => void) {
   const parts = new Map<string, LeafParts>();
   let leaves: Leaf[] = [];
-  let size: BookSize = { width: 400, height: 600, single: false };
+  let size: BookSize = { width: 400, height: 600, full: 0, single: false, side: 1 };
   let edges = stripEdges(size.width);
   let goal = "";
   let ends = ["", ""];
@@ -90,8 +101,11 @@ export function createLeaves(layers: () => LeafLayers, onSettle: (from: string, 
   let [lean, leanGoal] = [0, 0];
   let frame = 0;
   let last = 0;
+  /** Frames that count as short ones: putting a leaf on the page takes long, and it would start with a jump. */
+  let heavy = 0;
 
   const paint = () => {
+    const { side } = size;
     let far = -size.width;
     let farUp = 0;
     let near = size.width;
@@ -112,7 +126,7 @@ export function createLeaves(layers: () => LeafLayers, onSettle: (from: string, 
         const vz = (r.z - p.z + s.z - q.z) / (2 * size.height);
         const x = (p.x + q.x + r.x + s.x) / 4 - (ux * wide + vx * size.height) / 2;
         const z = (p.z + q.z + r.z + s.z) / 4 - (uz * wide + vz * size.height) / 2 + lift;
-        strip.root.style.transform = `matrix3d(${[ux, 0, uz, 0, vx, 1, vz, 0, -uz, 0, ux, 0, x, 0, z, 1].map((v) => v.toFixed(5)).join()})`;
+        strip.root.style.transform = `matrix3d(${[ux, 0, uz * side, 0, vx * side, 1, vz, 0, -uz * side, 0, ux, 0, x * side, 0, z, 1].map((v) => v.toFixed(5)).join()})`;
         const t = (top.turns[i]! + bottom.turns[i]!) / 2;
         const next = ((top.turns[i + 1] ?? t) + (bottom.turns[i + 1] ?? t)) / 2;
         const [from, to] = [i ? (before + t) / 2 : t, (t + next) / 2];
@@ -168,6 +182,7 @@ export function createLeaves(layers: () => LeafLayers, onSettle: (from: string, 
       const inHand = held?.key === leafKey(leaf.a, leaf.b);
       const target = leaf.b <= goal ? 1 : 0;
       const before = leaf.turn;
+      const thrown = leaf.speed;
       if (inHand && held) {
         leaf.turn += (turnFor(leaf, held.arm, held.x) - leaf.turn) * (1 - Math.exp(-dt * 34));
         leaf.speed += ((leaf.turn - before) / dt - leaf.speed) * 0.3;
@@ -185,6 +200,14 @@ export function createLeaves(layers: () => LeafLayers, onSettle: (from: string, 
       // Paper does not go through paper.
       const above = leaves[i - 1];
       if (above && leaf.turn > above.turn) leaf.turn = above.turn;
+      // While the binder grows, a leaf uncovers no more than the margin of the page below: the words there have no paper yet.
+      if (leaf.lies && size.full - size.height > FOOT) {
+        const edge = size.width - MARGIN;
+        const free = leaf.turn;
+        leaf.turn = free < 0.5 ? Math.min(free, turnFor(leaf, size.width, edge)) : Math.max(free, turnFor(leaf, size.width, -edge));
+        // It loses no speed by that: a leaf that was thrown flies on as it was thrown.
+        if (leaf.turn !== free && Math.abs(thrown) > Math.abs(leaf.speed)) leaf.speed = thrown;
+      } else leaf.lies = false;
       const way = inHand && held ? held.way : target ? 1 : -1;
       const progress = way > 0 ? leaf.turn : 1 - leaf.turn;
       // Lifted by its free edge it leads; let go it is held back by the air.
@@ -203,7 +226,8 @@ export function createLeaves(layers: () => LeafLayers, onSettle: (from: string, 
     if (from > 0 || to < leaves.length - 1) onSettle(leaves[from]!.a, leaves[to]!.b);
   };
   const loop = (now: number) => {
-    const dt = clamp((now - last) / 1000, 0.001, 0.08);
+    const dt = clamp((now - last) / 1000, 0.001, heavy ? 1 / 60 : 0.08);
+    if (heavy) heavy--;
     last = now;
     const parts_ = Math.ceil(dt * 120);
     for (let i = 0; i < parts_; i++) step(dt / parts_);
@@ -222,10 +246,12 @@ export function createLeaves(layers: () => LeafLayers, onSettle: (from: string, 
       if (node) parts.set(key, node);
       else parts.delete(key);
     },
-    resize(next: BookSize) {
-      size = next;
-      edges = stripEdges(next.width);
-      if (leaves.length) paint();
+    resize(next: Partial<BookSize>) {
+      const was = size;
+      size = { ...was, ...next };
+      if (size.width !== was.width) edges = stripEdges(size.width);
+      // While the binder grows, the next frame draws the leaves anyway.
+      if (leaves.length && (size.width !== was.width || size.single !== was.single || size.side !== was.side)) paint();
     },
     /** The leaves between these days, in order. All up to `target` are to lie on the left. */
     sync(chain: readonly string[], target: string) {
@@ -238,9 +264,10 @@ export function createLeaves(layers: () => LeafLayers, onSettle: (from: string, 
         const a = chain[i]!;
         const old = known.find((l) => l.a === a && l.b === b);
         if (old) return old;
+        heavy = 2;
         const waits = !ends[1] || a >= ends[1];
         const order = waits ? fresh++ : count - 1 - i;
-        return { a, b, turn: waits ? 0 : 1, speed: 0, bend: 0, bendSpeed: 0, delay: moved ? order * 0.085 : 0 };
+        return { a, b, turn: waits ? 0 : 1, speed: 0, bend: 0, bendSpeed: 0, delay: moved ? order * 0.085 : 0, lies: true };
       });
       ends = [chain[0]!, chain[chain.length - 1]!];
       paint();
@@ -279,15 +306,17 @@ export function createLeaves(layers: () => LeafLayers, onSettle: (from: string, 
     release(velocity: number): string | null {
       const leaf = leaves.find((l) => held?.key === leafKey(l.a, l.b));
       const way = held?.way ?? 1;
+      // A leaf that is still kept down is judged by where the hand has gone.
+      const turn = leaf && held && leaf.lies ? turnFor(leaf, held.arm, held.x) : leaf?.turn;
       held = null;
       leanGoal = 0;
-      if (!leaf) return null;
+      if (!leaf || turn === undefined) return null;
       const thrown = -velocity / size.width;
       leaf.speed = clamp(thrown * 0.6, -4, 4);
       wake();
       // Lifted well off the page is enough when that is where it was going. On one page the hand never sees more than half a turn.
       const enough = size.single ? 0.2 : 0.32;
-      return leaf.turn + clamp(thrown * 0.3, -0.7, 0.7) > (way > 0 ? enough : 1 - enough) ? leaf.b : leaf.a;
+      return turn + clamp(thrown * 0.3, -0.7, 0.7) > (way > 0 ? enough : 1 - enough) ? leaf.b : leaf.a;
     },
     stop() {
       cancelAnimationFrame(frame);

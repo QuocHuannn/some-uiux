@@ -3,7 +3,8 @@
 /* Adapted from assistant-ui/assistant-ui (MIT, © 2026 AgentbaseAI Inc.) packages/diagrammatic/src/react/charts/sankey.tsx @ec26e44, with the column layout and path tracing of klar-run/klar (MIT, © 2026 The Klar authors) src/components/charts/tech/Sankey.tsx @dff08d8. */
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { cn, focusRing, layoutScale } from "@/lib/some-uiux/utils";
+import { flushSync } from "react-dom";
+import { cn, focusRing, layoutScale, onPaper } from "@/lib/some-uiux/utils";
 
 export interface SankeyNode {
   id: string;
@@ -392,7 +393,11 @@ export function SankeyChart({
     setFont(getComputedStyle(el).fontFamily);
     const ro = new ResizeObserver(read);
     ro.observe(el);
-    return () => ro.disconnect();
+    const offPaper = onPaper(() => flushSync(read));
+    return () => {
+      ro.disconnect();
+      offPaper();
+    };
   }, [hasFlow]); // The empty state has no figure: measure again when the chart comes back.
 
   /** Text width in px at the label size, measured with the page font (falls back to an average glyph width before mount). */

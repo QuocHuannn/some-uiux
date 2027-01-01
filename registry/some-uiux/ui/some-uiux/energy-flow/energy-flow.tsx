@@ -115,7 +115,7 @@ export function EnergyFlow({ readings, title = "Energy", meta, selected: selecte
   const time = (min: number, short?: boolean) => {
     // A fixed UTC day: the minutes are already on the home's clock. The end of the day reads 24:00, not 00:00.
     if (hourCycle === 24 && min >= 1440) return "24:00";
-    return new Intl.DateTimeFormat(locale, { hour: "numeric", minute: short && hourCycle === 12 ? undefined : "2-digit", hourCycle: hourCycle === 24 ? "h23" : "h12", timeZone: "UTC" }).format(Date.UTC(2026, 0, 1, 0, min));
+    return new Intl.DateTimeFormat(locale, { hour: hourCycle === 24 ? "2-digit" : "numeric", minute: short && hourCycle === 12 ? undefined : "2-digit", hourCycle: hourCycle === 24 ? "h23" : "h12", timeZone: "UTC" }).format(Date.UTC(2026, 0, 1, 0, min));
   };
 
   // The dots: one loop moves each link's dashes at its own speed and eases towards a new speed, so nothing jumps.

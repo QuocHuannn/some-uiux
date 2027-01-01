@@ -6,7 +6,7 @@ const meta: ItemMeta = {
   description:
     "How safe a web platform feature is to use, for docs: the Baseline tier (widely available, newly available, limited or no data) with since when, on a pill or a card that explains the tier. It can test the reader's own browser and say whether it supports the feature. Data from props; nothing is fetched.",
   section: "Blocks",
-  category: "Docs",
+  category: "Data display",
   usedFor: [
     "Component and API docs that should say which platform features they rely on and how widely those work",
     "A sidebar card on a guide that uses a new CSS or DOM feature, with a live check of the reader's browser",

@@ -1,6 +1,8 @@
 // The drawing of Phase Ledger: where every block of time sits in the day, week and month views, and how the blocks
 // travel from one to the other. No React.
 
+import { onPaper } from "@/lib/some-uiux/utils";
+
 export interface PhaseBlock {
   /** Id of a phase. */
   phase: string;
@@ -296,6 +298,7 @@ export function createLedgerPlot(canvas: HTMLCanvasElement, reduced: () => boole
     if (canvas.clientWidth !== w || canvas.clientHeight !== h) measure();
   });
   ro.observe(canvas);
+  const offPaper = onPaper(measure, () => canvas);
   const retint = () => {
     readColors();
     wake();
@@ -323,6 +326,7 @@ export function createLedgerPlot(canvas: HTMLCanvasElement, reduced: () => boole
     destroy() {
       if (raf) cancelAnimationFrame(raf);
       ro.disconnect();
+      offPaper();
       mo.disconnect();
       scheme.removeEventListener("change", retint);
       probe.remove();

@@ -66,10 +66,6 @@ const meta: ItemMeta = {
       ],
     },
     {
-      title: "Capitals in Safari",
-      paragraphs: ["Where text-transform: uppercase turns one letter into two, as ß into SS, Safari reports the places of the letters wrongly and they overlap. Write such a headline in capitals yourself."],
-    },
-    {
       title: "Next to its neighbours",
       paragraphs: [
         "[AI Mascot](/docs/ai-mascot) is a character that reports a status; this heron reports nothing and belongs to one headline. [Threaded Sentence](/docs/threaded-sentence) explains parts with a drawing below the text, [Signal Headline](/docs/signal-headline) and [Waterline Headline](/docs/waterline-headline) change how the type itself is drawn. Here the letters are things that stand in front of someone.",

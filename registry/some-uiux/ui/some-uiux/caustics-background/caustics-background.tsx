@@ -9,6 +9,7 @@ import { densityScale, intensityScale, speedScale, tokenColor, type BackgroundPr
 import { drawScale, watchContent } from "@/components/ui/some-uiux/blocks/backgrounds/bg-canvas";
 import { useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { ShaderCanvas, type ShaderCanvasHandle } from "@/components/ui/some-uiux/shader-canvas/shader-canvas";
+import { onPaper } from "@/lib/some-uiux/utils";
 
 export interface CausticsBackgroundProps extends Omit<BackgroundProps, "color"> {
   /** The pool floor: a theme token, a CSS variable or any CSS colour. Default a pale mint in light mode, a deep teal in dark. */
@@ -207,21 +208,24 @@ export function CausticsBackground({
     if (!el || !shadows) return;
     const canvas = document.createElement("canvas");
     let raf = 0;
+    const cast = () => {
+      drawMask(canvas, el);
+      shader.current?.setUniforms({ u_mask: canvas });
+    };
     const redraw = () => {
       cancelAnimationFrame(raf);
       // One redraw per frame at most, after layout settles.
-      raf = requestAnimationFrame(() => {
-        drawMask(canvas, el);
-        shader.current?.setUniforms({ u_mask: canvas });
-      });
+      raf = requestAnimationFrame(cast);
     };
     redraw();
     const ro = new ResizeObserver(redraw);
     ro.observe(el);
+    const offPaper = onPaper(cast);
     const unwatch = watchContent(el, redraw);
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      offPaper();
       unwatch();
     };
   }, [shadows, children]);

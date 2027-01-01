@@ -9,7 +9,8 @@
  */
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { flushSync } from "react-dom";
+import { cn, focusRing, onPaper } from "@/lib/some-uiux/utils";
 import { SPRING, createSpring, releaseVelocity, type SpringHandle } from "@/lib/some-uiux/motion";
 
 export interface LensSlide {
@@ -354,8 +355,18 @@ export function LensCarousel({
     const ro = new ResizeObserver(() => setWidth(el.clientWidth));
     ro.observe(el);
     setWidth(el.clientWidth);
-    return () => ro.disconnect();
-  }, []);
+    const offPaper = onPaper(
+      () => {
+        flushSync(() => setWidth(el.clientWidth));
+        draw();
+      },
+      () => (glRef.current?.ready ? canvas.current : null),
+    );
+    return () => {
+      ro.disconnect();
+      offPaper();
+    };
+  }, [draw]);
 
   useLayoutEffect(() => draw());
 

@@ -1,5 +1,7 @@
 // The disk map of Storage Sweep: how many blocks each item gets, and the canvas that draws them. No React.
 
+import { onPaper } from "@/lib/some-uiux/utils";
+
 export interface MapItem {
   id: string;
   size: number;
@@ -235,6 +237,7 @@ export function createSweepMap(canvas: HTMLCanvasElement, reduced: () => boolean
 
   const ro = new ResizeObserver(measure);
   ro.observe(canvas);
+  const offPaper = onPaper(measure, () => canvas);
   const io = new IntersectionObserver((entries) => {
     visible = entries.some((e) => e.isIntersecting);
     if (visible) wake();
@@ -281,6 +284,7 @@ export function createSweepMap(canvas: HTMLCanvasElement, reduced: () => boolean
     destroy() {
       if (raf) cancelAnimationFrame(raf);
       ro.disconnect();
+      offPaper();
       io.disconnect();
       mo.disconnect();
       scheme.removeEventListener("change", retint);

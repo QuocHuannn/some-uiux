@@ -75,6 +75,8 @@ const CSS_TEXT = `
 @media (prefers-reduced-motion: reduce) {
   [data-su-shine] { background: var(--susb-still); animation: none !important; transition: none; opacity: var(--susb-o); }
 }
+/* In a PDF the mask does not hold, and the sheen would fill the whole host. */
+@media print { [data-su-shine] { display: none; } }
 `;
 
 export interface ShineBorderProps {

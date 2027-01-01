@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type Ref } from "react";
 import { cn } from "@/lib/some-uiux/utils";
 import { usePageVisible, useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
-import { HEADLINE, HEADLINE_DRAWN, headlineScale, measureHeadline, watchHeadline } from "@/components/ui/some-uiux/headline-core/headline-canvas";
+import { HEADLINE, HEADLINE_DRAWN, headlineFrame, headlineScale, measureHeadline, watchHeadline } from "@/components/ui/some-uiux/headline-core/headline-canvas";
 import { drawHeronBody, drawHeronHead, drawHeronLegs, type HeronColors } from "./heron-draw";
 import { HeronRig, type RigPointer } from "./heron-rig";
 import { cutHeadline, findPeepholes, type PaperLetter } from "./paper-letters";
@@ -243,12 +243,14 @@ export function ProwlingLetters({ children, as: Tag = "h2", side = "end", word, 
     // Never past the edge of the page or of a box that scrolls or clips: there it would be cut, or make it scroll sideways.
     const room = (space: number) => Math.floor(Math.max(0, Math.min(ROOM * em, space / zoom)));
     const edge = edges(el);
-    const left = room(box.left - edge.left);
-    const right = room(edge.right - box.right);
-    const top = Math.max(0, Math.ceil(TALL * em - (first?.baseline ?? 0)));
-    const cw = w + left + right;
     const last = Math.max(0, ...runs.map((r) => r.baseline));
-    const ch = height + top + Math.max(0, Math.ceil(DEEP * em - (height - last)));
+    const { dx: left, dy: top, width: cw, height: ch } = headlineFrame(el, {
+      left: room(box.left - edge.left),
+      right: room(edge.right - box.right),
+      top: Math.max(0, Math.ceil(TALL * em - (first?.baseline ?? 0))),
+      bottom: Math.max(0, Math.ceil(DEEP * em - (height - last))),
+    });
+    const right = cw - w - left;
     const scale = Math.min(3, (devicePixelRatio || 1) * zoom, Math.sqrt(MAX_PIXELS / (cw * ch)));
     const px = [Math.round(cw * scale), Math.round(ch * scale)] as const;
     if (cv.width !== px[0] || cv.height !== px[1]) [cv.width, cv.height] = px;
@@ -508,7 +510,7 @@ function edges(el: HTMLElement): { left: number; right: number } {
     left = Math.max(left, r.left - p.scrollLeft);
     right = Math.min(right, r.right - p.scrollLeft);
   }
-  return { left, right };
+  return { left: Math.ceil(left - 0.01), right: Math.floor(right + 0.01) };
 }
 
 /** A mouse event in px of the host, and the host's size. */

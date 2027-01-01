@@ -38,7 +38,7 @@ const meta: ItemMeta = {
     "Hurries when the words change again before it is through, then passes once more for the latest ones.",
     "Reads the headline as the browser laid it out, with wrapping, inline tags and their colours, marks above capitals, emoji, letter spacing, zoom and late web fonts.",
     "Hands back to the plain HTML text when it closes, so the resting headline is as sharp as the rest of the page and costs nothing.",
-    "Keeps the old lines in their place until the light has passed them, so they never lie across the text below.",
+    "Makes room before new lines show, and keeps old ones in their place until the light has passed them, so no line ever lies across the text below.",
     "Lights up when a link or button around it, or inside it, gets the keyboard's focus.",
   ],
   states: [
@@ -61,7 +61,7 @@ const meta: ItemMeta = {
       paragraphs: [
         "It is one ordinary heading. The new words are in the page at once, whatever the drawing is doing, and can be selected and read aloud. The component does not announce a change: if people need to hear it, say it in a live region.",
         "The light passes once per change and nothing flashes. Under the light the letters are harder to read for about half a second, so do not change the words on a timer.",
-        "When the new words need more lines, what stands below makes room at once. When they need fewer, it waits until the light has passed and then closes up. Give the headline a minimum height if nothing should move.",
+        "When the new words need more lines, what stands below makes room first and the light waits for it at the first letter. When they need fewer, it closes up once the light has passed. Each takes about a third of a second. Give the headline a minimum height if nothing should move.",
         "Letters that are filled with a gradient through a transparent colour cannot be drawn: they change at once, without light.",
       ],
     },

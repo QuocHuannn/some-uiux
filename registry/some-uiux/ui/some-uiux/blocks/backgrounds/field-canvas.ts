@@ -2,6 +2,7 @@
 /** @registry part-of="backgrounds-core" */
 
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import { onPaper } from "@/lib/some-uiux/utils";
 import { fitCanvas, watchTheme } from "./bg-canvas";
 
 /** What a field background draws: told its size, told when the theme may have changed, asked for a frame at a time. */
@@ -54,10 +55,12 @@ export function useFieldCanvas(
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
+    const offPaper = onPaper(fit, () => cv);
     window.addEventListener("resize", fit);
     const unwatch = watchTheme(recolor);
     return () => {
       ro.disconnect();
+      offPaper();
       window.removeEventListener("resize", fit);
       unwatch();
       scene.current = null;

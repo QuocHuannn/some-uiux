@@ -4,7 +4,7 @@
 // Adapted from kokonut-labs/kokonutui (MIT, © 2025 kokonutUI) components/kokonutui/activity-terrain.tsx @04a93c6.
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { cn } from "@/lib/some-uiux/utils";
+import { cn, onPaper } from "@/lib/some-uiux/utils";
 import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { resolveRgba, watchTheme } from "@/components/ui/some-uiux/blocks/backgrounds/bg-canvas";
 import { tokenColor } from "@/components/ui/some-uiux/blocks/backgrounds/bg-utils";
@@ -476,17 +476,21 @@ export function ActivityTerrain({
     st.wake = wake;
     st.turnIn = turnIn;
 
-    const ro = new ResizeObserver(([entry]) => {
-      if (!entry) return;
-      st.width = entry.contentRect.width;
-      st.height = entry.contentRect.height;
+    const fit = (width: number, height: number) => {
+      st.width = width;
+      st.height = height;
       // Cap the backing store at 2× so a 3× phone does not paint 9× the pixels.
       st.dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(st.width * st.dpr);
       canvas.height = Math.round(st.height * st.dpr);
       draw();
-    });
+    };
+    const ro = new ResizeObserver(([entry]) => entry && fit(entry.contentRect.width, entry.contentRect.height));
     ro.observe(canvas);
+    const offPaper = onPaper(
+      () => fit(canvas.clientWidth, canvas.clientHeight),
+      () => canvas,
+    );
 
     let onScreen = false;
     const update = () => {
@@ -516,6 +520,7 @@ export function ActivityTerrain({
 
     return () => {
       ro.disconnect();
+      offPaper();
       io.disconnect();
       unwatch();
       document.removeEventListener("visibilitychange", update);

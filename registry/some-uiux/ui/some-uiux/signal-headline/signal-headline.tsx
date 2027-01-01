@@ -5,7 +5,7 @@ import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState,
 import { cn } from "@/lib/some-uiux/utils";
 import { usePageVisible, useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { ShaderCanvas, type ShaderCanvasHandle, type ShaderFrame, type ShaderStatus } from "@/components/ui/some-uiux/shader-canvas/shader-canvas";
-import { HEADLINE, HEADLINE_DRAWN, headlineScale, measureHeadline, paintHeadline, watchHeadline } from "@/components/ui/some-uiux/headline-core/headline-canvas";
+import { HEADLINE, HEADLINE_DRAWN, headlineFrame, headlineInk, headlineScale, measureHeadline, paintHeadline, watchHeadline } from "@/components/ui/some-uiux/headline-core/headline-canvas";
 import { SIGNAL_FRAGMENT, WAVES } from "./signal-shader";
 
 export interface SignalHeadlineHandle {
@@ -47,6 +47,12 @@ const DROP_MS = 260;
 const MAX_DPR = 3;
 const MAX_PIXELS = 5_000_000;
 
+/** Where between two px of the screen the corner of `el` is. */
+function spotOf(el: HTMLElement): string {
+  const r = el.getBoundingClientRect();
+  return [r.left, r.top].map((v) => ((((v * devicePixelRatio) % 1) + 1) % 1).toFixed(2)).join();
+}
+
 /**
  * SignalHeadline: the heading is ordinary HTML. While something moves (an arrival, the pointer over it) a canvas draws
  * the letters and the HTML ones are transparent; the moment it is clear again the HTML text takes over and the drawing
@@ -71,11 +77,11 @@ export function SignalHeadline({ children, as: Tag = "h2", duration = 1700, star
   const works = !forced && (!reduced || held !== null);
   // Where nothing can move there is no arrival to wait for.
   const plain = !works || reduced || status === "unsupported" || status === "error";
-  const [side, setSide] = useState(0);
+  const [inset, setInset] = useState("0");
   // The words the drawing is up to: new ones stay hidden until they are painted and arrive.
   const [said, setSaid] = useState(words);
 
-  const sim = useRef({ raf: 0, last: 0, clock: 0, progress: 1, goal: 1, playing: false, drop: false, left: false, pointer: { x: 0, y: 0, k: 0, to: 0, r: 90, at: 0 }, waves: Array.from({ length: WAVES }, () => [0, 0, 0, 0]), next: 0, played: false, size: 80, span: [0, 1] as [number, number], rtl: false, bleed: 0 });
+  const sim = useRef({ raf: 0, last: 0, clock: 0, progress: 1, goal: 1, playing: false, drop: false, left: false, pointer: { x: 0, y: 0, k: 0, to: 0, r: 90, at: 0 }, waves: Array.from({ length: WAVES }, () => [0, 0, 0, 0]), next: 0, played: false, size: 80, span: [0, 1] as [number, number], rtl: false, dx: 0, dy: 0, spot: "", read: () => {} });
   const props = useRef({ duration, onSettled, works, plain, ready: false });
   useEffect(() => {
     props.current = { duration: Math.max(200, Number.isFinite(duration) ? duration : 1700), onSettled, works, plain, ready: !!mask && status === "ready" };
@@ -119,6 +125,8 @@ export function SignalHeadline({ children, as: Tag = "h2", duration = 1700, star
         setPhase(s.progress < 1 ? "live" : "clear");
       }
     };
+    // What stands above may have pushed the headline by part of a px since it was painted.
+    if (root.current && spotOf(root.current) !== s.spot) s.read();
     s.last = performance.now();
     s.raf = requestAnimationFrame(tick);
     setPhase("live");
@@ -182,16 +190,22 @@ export function SignalHeadline({ children, as: Tag = "h2", duration = 1700, star
       s.pointer.r = Math.min(130, Math.max(34, s.size * 0.8));
       // Never past the edge of the page, where it would make a phone scroll sideways.
       const bleed = Math.floor(Math.max(0, Math.min(BLEED, box.left / zoom, (document.documentElement.clientWidth - box.right) / zoom)));
-      s.bleed = bleed;
-      setSide(bleed);
-      paintHeadline(cv, runs, w + bleed * 2, height + BLEED * 2, Math.min(MAX_DPR, (devicePixelRatio || 1) * zoom), bleed, BLEED);
+      const ink = headlineInk(runs);
+      const f = headlineFrame(el, { left: bleed, top: Math.max(BLEED, Math.ceil(2 - ink.top)), right: bleed, bottom: Math.max(BLEED, Math.ceil(ink.bottom - height + 2)) });
+      s.dx = f.dx;
+      s.dy = f.dy;
+      s.spot = spotOf(el);
+      setInset(f.inset);
+      paintHeadline(cv, runs, f.width, f.height, Math.min(MAX_DPR, (devicePixelRatio || 1) * zoom), f.dx, f.dy);
       if (first) setMask(cv);
       else shader.current?.setUniforms({ u_text: cv });
       first = false;
     };
+    s.read = measure;
     const stop = watchHeadline(el, h, measure);
     return () => {
       stop();
+      s.read = () => {};
       cancelAnimationFrame(s.raf);
       s.raf = 0;
       // Leaving half way counts as arrived: coming back shows the clear headline.
@@ -298,10 +312,10 @@ export function SignalHeadline({ children, as: Tag = "h2", duration = 1700, star
       u_size: s.size,
       // The coarsest blocks as a power of two: by default about seven to the height of the text.
       u_levels: Math.round(Math.min(5, Math.max(2, Math.log2(block ?? s.size / 7)))),
-      u_span: [s.span[0] + s.bleed, s.span[1] + s.bleed],
+      u_span: [s.span[0] + s.dx, s.span[1] + s.dx],
       u_side: s.rtl ? 1 : 0,
-      u_pointer: [s.pointer.x + s.bleed, s.pointer.y + BLEED, s.pointer.k, s.pointer.r],
-      u_waves: s.waves.map((w) => [(w[0] ?? 0) + s.bleed, (w[1] ?? 0) + BLEED, w[2] ?? 0, w[3] ?? 0]),
+      u_pointer: [s.pointer.x + s.dx, s.pointer.y + s.dy, s.pointer.k, s.pointer.r],
+      u_waves: s.waves.map((w) => [(w[0] ?? 0) + s.dx, (w[1] ?? 0) + s.dy, w[2] ?? 0, w[3] ?? 0]),
     });
   };
 
@@ -338,7 +352,7 @@ export function SignalHeadline({ children, as: Tag = "h2", duration = 1700, star
   return (
     <div ref={root} data-su-signal="" data-state={drawing ? (phase === "clear" ? "waiting" : phase) : "clear"} onPointerMove={onPointerMove} onPointerLeave={calm} onPointerCancel={calm} onPointerDown={onPointerDown} className={cn("relative isolate", className)} style={style}>
       {uniforms ? (
-        <div aria-hidden="true" className={cn("pointer-events-none absolute -z-10 print:hidden", !drawing && "invisible")} style={{ insetBlock: -BLEED, insetInline: -side }}>
+        <div aria-hidden="true" className={cn("pointer-events-none absolute -z-10 print:hidden", !drawing && "invisible")} style={{ inset }}>
           <ShaderCanvas ref={shader} fragment={SIGNAL_FRAGMENT} uniforms={uniforms} mipmaps={MIPMAPS} maxDpr={MAX_DPR} maxPixelCount={MAX_PIXELS} speed={0} onFrame={onFrame} onStatus={setStatus} className="size-full [&>div]:!transition-none" />
         </div>
       ) : null}

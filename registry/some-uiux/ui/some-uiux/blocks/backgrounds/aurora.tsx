@@ -3,6 +3,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useLive } from "@/components/ui/some-uiux/illustrations/use-in-view";
+import { onPaper } from "@/lib/some-uiux/utils";
 import { BackgroundFrame } from "./background-frame";
 import { fitCanvas, resolveRgba } from "./bg-canvas";
 import { densityScale, intensityScale, speedScale, tokenColor, withAlpha, type BackgroundProps } from "./bg-utils";
@@ -667,11 +668,13 @@ export function Aurora({
     // Draw one rich composed static aurora frame immediately (also serves paused & reduced-motion states).
     draw(clockRef.current);
 
-    const ro = new ResizeObserver(() => {
+    const refit = () => {
       resize();
       draw(clockRef.current);
-    });
+    };
+    const ro = new ResizeObserver(refit);
     ro.observe(el);
+    const offPaper = onPaper(refit, () => cv);
 
     const onPointerMove = (e: PointerEvent) => {
       if (!interactive || !live || reduced || paused) return;
@@ -719,6 +722,7 @@ export function Aurora({
       cv.removeEventListener("webglcontextlost", onContextLost);
       cv.removeEventListener("webglcontextrestored", onContextRestored);
       ro.disconnect();
+      offPaper();
       glr?.destroy();
     };
   }, [variant, palette, colorKey, ridge, stars, interactive, seed, d, s, k, live, reduced, paused]);

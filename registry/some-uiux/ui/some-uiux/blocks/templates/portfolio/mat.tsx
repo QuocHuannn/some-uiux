@@ -8,7 +8,8 @@
  * whichever the zoom has room for, and the heights down the side measure the piece in front.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from "react";
-import { cn } from "@/lib/some-uiux/utils";
+import { flushSync } from "react-dom";
+import { cn, onPaper } from "@/lib/some-uiux/utils";
 import { createSpring, type SpringHandle } from "@/lib/some-uiux/motion";
 import type { Work } from "./portfolio-data";
 
@@ -170,7 +171,14 @@ export function Mat({ works, index, onIndexChange, onOpen, className }: MatProps
     read();
     const ro = new ResizeObserver(read);
     ro.observe(el);
-    return () => ro.disconnect();
+    const offPaper = onPaper(
+      () => flushSync(read),
+      () => el.querySelectorAll("canvas"),
+    );
+    return () => {
+      ro.disconnect();
+      offPaper();
+    };
   }, []);
 
   useLayoutEffect(() => {

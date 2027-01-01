@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { flushSync } from "react-dom";
+import { atPaper, cn, focusRing, onPaper } from "@/lib/some-uiux/utils";
 import { EASE, MOTION, prefersReducedMotion } from "@/lib/some-uiux/motion";
 import { bezierOf, compact, SERIES_COLORS, valueAt, type ChartDatum, type ChartSeries } from "./chart-utils";
 import { AnimatedNumber } from "../animated-number";
@@ -131,15 +132,27 @@ function useBoxSize(box: { current: HTMLDivElement | null }) {
   useEffect(() => {
     const el = box.current;
     if (!el) return;
+    const fit = (w: number, h: number) => setSize({ w: Math.round(w), h: Math.round(h) });
+    const r = el.getBoundingClientRect();
+    let screen = { width: r.width, height: r.height };
     const ro = new ResizeObserver((entries) => {
       const e = entries[0];
-      if (e) setSize({ w: Math.round(e.contentRect.width), h: Math.round(e.contentRect.height) });
+      if (!e) return;
+      screen = e.contentRect;
+      fit(screen.width, screen.height);
     });
     ro.observe(el);
-    const r = el.getBoundingClientRect();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the first size is measured from the DOM after mount
-    setSize({ w: Math.round(r.width), h: Math.round(r.height) });
-    return () => ro.disconnect();
+    fit(screen.width, screen.height);
+    const offPaper = onPaper((paper) => {
+      // Without the drawing first: in a grid or flex row it holds the box open at its width on screen.
+      if (paper) flushSync(() => fit(0, 0));
+      const now = paper ? { width: el.clientWidth, height: el.clientHeight } : screen;
+      flushSync(() => fit(now.width, now.height));
+    });
+    return () => {
+      ro.disconnect();
+      offPaper();
+    };
   }, [box]);
   return size;
 }
@@ -198,7 +211,7 @@ export function RadialChart({ type, data, x, series, label, thickness = 0.32, ce
     if (!width) return;
     const prev = seen.current;
     seen.current = { sig, angles: to, fills };
-    if (!prev || prev.sig === sig || prefersReducedMotion()) {
+    if (!prev || prev.sig === sig || prefersReducedMotion() || atPaper()) {
       setTween(null);
       return;
     }
@@ -515,7 +528,7 @@ export function RingsChart({ data, x, series, label, thickness = 0.62, center, c
     if (!width) return;
     const prev = seen.current;
     seen.current = { sig, prog: to };
-    if (!prev || prev.sig === sig || prefersReducedMotion()) {
+    if (!prev || prev.sig === sig || prefersReducedMotion() || atPaper()) {
       setTween(null);
       return;
     }

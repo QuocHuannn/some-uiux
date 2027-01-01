@@ -9,7 +9,7 @@
  */
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { cn, focusRing } from "@/lib/some-uiux/utils";
+import { cn, focusRing, onPaper } from "@/lib/some-uiux/utils";
 import { createSpring, type SpringHandle } from "@/lib/some-uiux/motion";
 import { ShaderCanvas, type ShaderCanvasHandle, type ShaderStatus } from "../shader-canvas/shader-canvas";
 import { DIAL, makeSheet, REACH, SHADOW_FRAGMENT, TURN, type ShadowSheet } from "./sundial-shadow";
@@ -214,10 +214,12 @@ export function SundialNumber({
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     ro.observe(box);
+    const offPaper = onPaper(measure);
     const io = new IntersectionObserver(([e]) => setNear(!!e?.isIntersecting), { rootMargin: "300px" });
     io.observe(el);
     return () => {
       ro.disconnect();
+      offPaper();
       io.disconnect();
     };
   }, [paint]);

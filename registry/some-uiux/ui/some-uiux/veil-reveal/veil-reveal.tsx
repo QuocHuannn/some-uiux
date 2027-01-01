@@ -2,7 +2,7 @@
 /** @registry name="veil-reveal" type="ui" title="Veil Reveal" description="A loose satin cloth lies over your content, creased and with a hem. It comes up under the pointer, folds as you drag it, and flies off when you pull or tap it; it can be laid back. A plain button does the same, and until the veil is off the content cannot be reached or read out." */
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { cn, focusRing, layoutScale } from "@/lib/some-uiux/utils";
+import { cn, focusRing, layoutScale, onPaper } from "@/lib/some-uiux/utils";
 import { CLOTH_CSS, FOLDS_CSS, onPixelRatio } from "@/lib/some-uiux/cloth";
 import { Button } from "../button";
 import { resolveShaderColor } from "../shader-canvas/shader-mount";
@@ -114,6 +114,10 @@ export function VeilReveal({ children, label, open: openProp, defaultOpen = fals
     };
     const ro = new ResizeObserver(refit);
     ro.observe(p);
+    const offPaper = onPaper(
+      () => (refit(), e.now()),
+      () => e.canvas,
+    );
     window.addEventListener("resize", refit);
     const unwatch = onPixelRatio(refit);
     const io = new IntersectionObserver(([x]) => e.see(!!x?.isIntersecting));
@@ -126,6 +130,7 @@ export function VeilReveal({ children, label, open: openProp, defaultOpen = fals
     return () => {
       grip.current?.end("cancel", 0);
       ro.disconnect();
+      offPaper();
       window.removeEventListener("resize", refit);
       unwatch();
       io.disconnect();

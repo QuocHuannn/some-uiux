@@ -2,11 +2,12 @@
 /** @registry name="waterline-headline" type="ui" title="Waterline Headline" description="A headline standing in water. The surface crosses the letters: above it they are plain, below it they bend, take on the water's colour and are mirrored. It tilts and ripples as the pointer passes, and scrolling can flood or drain it. The headline is real text in any language, and the paragraph below it stays plain and readable." */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { cn } from "@/lib/some-uiux/utils";
 import { stepSpring, type SpringConfig } from "@/lib/some-uiux/motion";
 import { useReducedMotion } from "@/components/ui/some-uiux/illustrations/use-in-view";
 import { cssColor, ShaderCanvas, type ShaderCanvasHandle, type ShaderFrame, type ShaderStatus } from "@/components/ui/some-uiux/shader-canvas/shader-canvas";
-import { HEADLINE, HEADLINE_DRAWN, headlineScale, measureHeadline, paintHeadline, watchHeadline } from "@/components/ui/some-uiux/headline-core/headline-canvas";
+import { HEADLINE, HEADLINE_DRAWN, headlineFrame, headlineInk, headlineScale, measureHeadline, paintHeadline, watchHeadline } from "@/components/ui/some-uiux/headline-core/headline-canvas";
 import { RIPPLES, WATERLINE_FRAGMENT } from "./waterline-shader";
 
 export interface WaterlineHeadlineProps {
@@ -75,10 +76,15 @@ export function WaterlineHeadline({
   const heading = useRef<HTMLHeadingElement>(null);
   const shader = useRef<ShaderCanvasHandle>(null);
   const reduced = useReducedMotion();
-  const [near, setNear] = useState(false);
+  const [near, setNear] = useState<boolean | null>(null);
   const [mask, setMask] = useState<HTMLCanvasElement | null>(null);
   const [status, setStatus] = useState<ShaderStatus>("idle");
   const [forced, setForced] = useState(false);
+  const [inset, setInset] = useState("0");
+  // Whether marks or descenders stand out of the box. Not known before the letters are measured: then nothing is cut.
+  const [over, setOver] = useState(true);
+  // Off screen the box cuts again, or it could make the page a little longer until it is drawn.
+  const open = over && near !== false;
   const tint = Number.isFinite(strength) ? clamp(strength, 0, 1) : 0.4;
   const still = paused || reduced || speed <= 0;
   const share = level !== undefined && Number.isFinite(level) ? clamp(level, 0, 1) : null;
@@ -100,7 +106,7 @@ export function WaterlineHeadline({
     size: 80,
     drawn: 0,
   });
-  const layout = useRef({ top: 0, bottom: 0, cross: 0, height: 0, flood: 0 });
+  const layout = useRef({ top: 0, bottom: 0, cross: 0, height: 0, flood: 0, over: [0, 0], corners: [0, 0, 0, 0] });
   const api = useRef({ aim: () => {} });
 
   useEffect(() => {
@@ -160,7 +166,22 @@ export function WaterlineHeadline({
       l.bottom = runs.length ? Math.max(...runs.map((r) => r.baseline + r.style.size * 0.06)) : height / 2;
       l.cross = last ? last.baseline - last.style.size * 0.27 : height / 2;
       w.size = size || 80;
-      paintHeadline(cv, runs, width, height, Math.min(MAX_DPR, (devicePixelRatio || 1) * k));
+      // Under water the letters sway.
+      const sway = size * 0.07 + 1;
+      const ink = headlineInk(runs);
+      const over = [sway - ink.top, ink.bottom + sway - height].map((v) => (v > 0.5 ? Math.ceil(v) : 0));
+      const out = over.some(Boolean);
+      const own = headlineFrame(el);
+      const f = out ? headlineFrame(el, { top: over[0] || undefined, bottom: over[1] || undefined }) : own;
+      l.over = [f.dy - own.dy, f.height - own.height - f.dy + own.dy];
+      const cs = getComputedStyle(el);
+      l.corners = [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius].map((c) => Math.min(c.includes("%") ? (parseFloat(c) / 100) * width : parseFloat(c) || 0, width / 2, height / 2));
+      // At once, or the new letters would be stretched over the old canvas for a frame.
+      flushSync(() => {
+        setInset(f.inset);
+        setOver(out);
+      });
+      paintHeadline(cv, runs, f.width, f.height, Math.min(MAX_DPR, (devicePixelRatio || 1) * k), f.dx, f.dy);
       // A new layout is not a wave: the surface moves with the text at once.
       if (moved || first) w.level = { x: NaN, v: 0 };
       api.current.aim();
@@ -213,6 +234,8 @@ export function WaterlineHeadline({
     const width = f.width / f.pixelRatio;
     f.setUniforms({
       u_size: w.size,
+      u_over: layout.current.over,
+      u_corners: layout.current.corners,
       u_level: Number.isNaN(w.level.x) ? w.goal : w.level.x,
       u_tilt: w.tilt.x / Math.max(1, width),
       u_glint: [w.glint * width, w.shine],
@@ -259,23 +282,28 @@ export function WaterlineHeadline({
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
       onPointerCancel={onPointerLeave}
-      className={cn("relative isolate overflow-hidden", className)}
+      // Open, it keeps the size and the sides of a box that cuts.
+      className={cn("relative isolate", open ? "flow-root min-h-0 min-w-0 overflow-x-clip" : "overflow-hidden", className)}
       style={style}
     >
+      {/* Contained, so that a canvas larger than the box never makes anything scroll. */}
       {uniforms ? (
-        <ShaderCanvas
-          ref={shader}
-          fragment={WATERLINE_FRAGMENT}
-          uniforms={uniforms}
-          speed={speed}
-          paused={paused}
-          frame={2400}
-          maxDpr={MAX_DPR}
-          maxPixelCount={MAX_PIXELS}
-          onFrame={onFrame}
-          onStatus={setStatus}
-          className="pointer-events-none !absolute inset-0 -z-10 print:hidden [&>div]:!duration-200"
-        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 [contain:layout]">
+          <ShaderCanvas
+            ref={shader}
+            fragment={WATERLINE_FRAGMENT}
+            uniforms={uniforms}
+            speed={speed}
+            paused={paused}
+            frame={2400}
+            maxDpr={MAX_DPR}
+            maxPixelCount={MAX_PIXELS}
+            onFrame={onFrame}
+            onStatus={setStatus}
+            className="pointer-events-none !absolute -z-10 print:hidden [&>div]:!duration-200"
+            style={{ inset }}
+          />
+        </div>
       ) : null}
       {flat ? (
         <div
@@ -291,6 +319,7 @@ export function WaterlineHeadline({
           "text-balance text-[clamp(2.75rem,11vw,7rem)] leading-[0.95] font-semibold tracking-[-0.045em] motion-safe:transition-[-webkit-text-fill-color] motion-safe:duration-200",
           HEADLINE,
           drawn && HEADLINE_DRAWN,
+          drawn && open && "overflow-clip print:overflow-visible",
           titleClassName,
         )}
       >
