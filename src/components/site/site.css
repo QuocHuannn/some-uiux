@@ -822,7 +822,9 @@ dialog.site-sheet::backdrop {
 .site-hits .site-save {
   position: absolute;
   right: 4px;
-  bottom: 8px;
+  /* The middle of its row, which is 60px high. */
+  bottom: 30px;
+  translate: 0 50%;
 }
 .site-hit:has(+ .site-save) {
   padding-right: 106px;
@@ -1008,6 +1010,7 @@ html:not(.dark) .site-pic > [data-t="d"] {
   color: var(--site-soft);
 }
 .site-crumb li a {
+  padding-block: 5px;
   overflow: hidden;
   font-weight: 540;
   white-space: nowrap;
@@ -1026,6 +1029,7 @@ html:not(.dark) .site-pic > [data-t="d"] {
 }
 @media (pointer: coarse) {
   .site-crumb li a {
+    padding-block: 0;
     line-height: 44px;
   }
 }

@@ -11,9 +11,9 @@ const subscribeNone = () => () => {};
 export const title = "Event Calendar";
 
 const CALENDARS: CalendarSource[] = [
-  { id: "runs", name: "Scheduled runs", color: "var(--color-indigo-500)" },
-  { id: "tasks", name: "Agent tasks", color: "var(--color-fuchsia-500, #d946ef)" },
   { id: "meetings", name: "Meetings", color: "var(--color-teal-500, #14b8a6)" },
+  { id: "tasks", name: "Agent tasks", color: "var(--color-fuchsia-500, #d946ef)" },
+  { id: "runs", name: "Scheduled runs", color: "var(--color-indigo-500)" },
 ];
 const AGENTS = ["evals-nightly", "triage-bot", "release-notes", "memory-bot", "digest-bot"];
 
@@ -26,7 +26,7 @@ function build(tz: string): CalendarEvent[] {
   const ev = (id: string, day: number, from: string, to: string, e: Partial<CalendarEvent> & { title: string }): CalendarEvent => ({ id, start: at(day, from), end: at(day, to), ...e });
   const run = (status: EventStatus, extra: Partial<CalendarEvent> = {}) => ({ kind: "run", status, ...extra });
   const nightly = (day: number, status: EventStatus): CalendarEvent => ev(`n${day}`, day, "02:00", "03:00", { title: "Nightly evals", calendarId: "runs", agent: "evals-nightly", cron: "0 2 * * *", ...run(status, status === "done" ? { durationMs: 41 * 60_000, cost: 0.84 } : {}) });
-  const triage = (day: number, status: EventStatus): CalendarEvent => ev(`t${day}`, day, "08:30", "09:00", { title: "Triage inbox", calendarId: "tasks", agent: "triage-bot", cron: "30 8 * * 1-5", ...run(status) });
+  const triage = (day: number, status: EventStatus): CalendarEvent => ev(`t${day}`, day, "07:00", "07:30", { title: "Triage inbox", calendarId: "tasks", agent: "triage-bot", cron: "0 7 * * 1-5", ...run(status) });
   return [
     nightly(0, "done"),
     nightly(1, "failed"),
@@ -40,11 +40,13 @@ function build(tz: string): CalendarEvent[] {
     triage(2, "done"),
     triage(3, "scheduled"),
     triage(4, "scheduled"),
+    ...[0, 1, 2, 3, 4].map((day) => ev(`s${day}`, day, "09:00", "09:30", { title: "Stand-up", kind: "meeting", calendarId: "meetings" })),
     ev("m1", 0, "10:00", "11:00", { title: "Weekly sync", kind: "meeting", calendarId: "meetings" }),
     ev("e1", 0, "14:00", "15:30", { title: "Eval suite: support-triage", calendarId: "runs", agent: "evals-nightly", ...run("done", { durationMs: 82 * 60_000, cost: 1.06 }) }),
     ev("m2", 1, "11:00", "11:30", { title: "1:1 with Linh", kind: "meeting", calendarId: "meetings" }),
-    ev("r1", 2, "09:00", "10:30", { title: "Draft release notes", calendarId: "tasks", agent: "release-notes", ...run("running") }),
-    ev("m3", 2, "09:30", "10:30", { title: "Design review", kind: "meeting", calendarId: "meetings" }),
+    ev("m8", 1, "14:00", "15:00", { title: "Budget for next year", kind: "meeting", calendarId: "meetings" }),
+    ev("r1", 2, "10:00", "11:30", { title: "Draft release notes", calendarId: "tasks", agent: "release-notes", ...run("running") }),
+    ev("m3", 2, "10:00", "11:00", { title: "Design review", kind: "meeting", calendarId: "meetings" }),
     ev("r3", 2, "14:00", "14:30", { title: "Triage follow-ups", calendarId: "tasks", agent: "triage-bot", ...run("scheduled") }),
     ev("m4", 3, "11:00", "12:00", { title: "Retro", kind: "meeting", calendarId: "meetings" }),
     ev("r2", 3, "13:00", "14:00", { title: "Summarize merged PRs", calendarId: "tasks", agent: "release-notes", ...run("scheduled") }),
@@ -84,7 +86,7 @@ export default function EventCalendarExample() {
           agents={AGENTS}
           now={now}
           height={560}
-          scrollToHour={1}
+          scrollToHour={8}
           timeZone={tz}
           onEventChange={(event, next) => setEvents((all) => all.map((e) => (e.id === event.id ? { ...e, ...next } : e)))}
           onCreate={(draft) => setEvents((all) => [...all, { id: `new-${all.length}`, ...draft, kind: draft.agent ? "run" : "meeting", status: draft.agent ? "scheduled" : undefined }])}

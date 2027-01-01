@@ -658,7 +658,7 @@
   list-style: disc;
 }
 .ip-use li {
-  padding: 3px 0;
+  padding: 4px 0;
   line-height: 1.5;
 }
 .ip-use li::marker {
@@ -702,6 +702,11 @@
 }
 .ip-help {
   color: var(--site-soft);
+}
+/* Links in text, 32px high for the mouse; the lines stay where they are. */
+.ip-use li a,
+.ip-help a {
+  padding-block: 5px;
 }
 .ip-help a {
   color: var(--site-ink);

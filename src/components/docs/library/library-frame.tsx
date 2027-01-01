@@ -177,12 +177,11 @@ export function LibraryFrame({ nav, children }: { nav: LibraryNav; children: Rea
             </div>
             <p className="site-lead">
               {everywhere && narrowed && found ? (state.q.trim() ? `What the library has for “${state.q.trim()}”, best first.` : "From every part of the library.") : place.line}
-              {narrowed && found && (
-                <>
-                  {" "}
-                  <CopyLink names={names} />
-                </>
-              )}
+              {/* Its room is kept too: a sentence that grows to a second line would push the things down. */}
+              <span className="lib-copy" data-on={narrowed && found ? "" : undefined}>
+                {" "}
+                <CopyLink names={names} />
+              </span>
               {part?.id === "templates" && (
                 <>
                   {" "}
@@ -285,23 +284,24 @@ interface FilterProps {
 function Shows({ place, state, found, picks }: FilterProps) {
   const has = found?.has ?? place.has;
   // One that would show nothing stays where it is, pale: nothing moves under the pointer.
-  const chip = (on: boolean, label: string, n: number | undefined, set: () => void) => (
-    <button key={label} type="button" className="lib-chip" aria-pressed={on} disabled={!on && n === 0} onClick={set}>
+  const chip = (on: boolean, label: string, n: number | undefined, most: number, set: () => void, none = n === 0) => (
+    <button key={label} type="button" className="lib-chip" aria-pressed={on} disabled={!on && none} onClick={set}>
       {label}
-      {n !== undefined && <span>{n}</span>}
+      {/* Room for the largest number it can have, so the next chip stays put. */}
+      {n !== undefined && <span style={{ minWidth: `${String(most).length}ch` }}>{n}</span>}
     </button>
   );
   const chips = [
-    (place.has[0] > 0 || state.isNew) && chip(state.isNew, "New", has[0], () => narrow({ isNew: !state.isNew })),
+    (place.has[0] > 0 || state.isNew) && chip(state.isNew, "New", has[0], place.has[0], () => narrow({ isNew: !state.isNew })),
     ...MOVES.map((m, i) => {
       const on = state.moves.includes(m.id);
       // "Drawn on canvas" says how a thing is made: only an older link still asks for it.
       if (!on && (!place.has[i + 1] || m.id === "canvas")) return false;
-      return chip(on, m.label, has[i + 1], () => narrow({ moves: on ? state.moves.filter((x) => x !== m.id) : [...state.moves, m.id] }));
+      return chip(on, m.label, has[i + 1], place.has[i + 1], () => narrow({ moves: on ? state.moves.filter((x) => x !== m.id) : [...state.moves, m.id] }));
     }),
-    (picks > 0 || state.saved) && chip(state.saved, "Saved", found?.picked ?? (place.id ? undefined : picks), () => narrow({ saved: !state.saved })),
+    // Always there, so the first thing saved moves nothing.
+    chip(state.saved, "Saved", undefined, 0, () => narrow({ saved: !state.saved }), (found?.picked ?? picks) === 0),
   ].filter(Boolean);
-  if (!chips.length) return null;
   return (
     <div role="group" aria-label="Show only" className="lib-chips">
       {chips}

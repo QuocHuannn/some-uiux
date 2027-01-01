@@ -101,7 +101,9 @@ const QUICK: SearchEntry[] = [
 ];
 /** Where a result leads: its own address, else its docs page. */
 const pathOf = (e: SearchEntry) => e.href ?? `/docs/${e.slug}`;
-const POPULAR = ["chat composer", "pricing", "data table"];
+/** What most people come for, by page: the first things to see before anything is typed. */
+const BASICS = ["button", "input", "dialog", "data-table", "date-picker", "chart"];
+const POPULAR = ["chat composer", "pricing", "sign in"];
 /** How many results are drawn at first; the rest follow as the highlight or the scroll nears the end. */
 const SHOWN = 40;
 
@@ -138,7 +140,7 @@ interface Row {
  * The search over every listed page and category, the whole library and the release notes: matched on the name, what the
  * page is used for, its variants and examples and its description, the name first (see rankEntries), each result with why
  * it matched when its name does not say. Names on the left; from 1020px the highlighted thing itself on the right.
- * Before anything is typed: the pages opened last, then "Go to" and every page by part. The index loads the first time the
+ * Before anything is typed: the pages opened last, six components to start with, then "Go to" and every page by part. The index loads the first time the
  * search opens. Keys: ↑ ↓ Home End, Enter opens, ⌘Enter in a new tab, ⌘C copies the command, ⌘⇧C the prompt, ⌘S saves it.
  */
 export function SearchDialog({ open, onOpenChange, initialQuery = "" }: SiteSearchProps) {
@@ -182,12 +184,14 @@ function SearchSheet({ initialQuery, mac, onClose }: { initialQuery: string; mac
       // Nothing by word: a fuzzy match on the names still finds a typo ("pricng").
       return rankItems(all.filter((e) => !e.group).map((entry) => ({ id: entry.slug, label: entry.title, entry })), q).map(({ item }) => ({ entry: item.entry, loose: true }));
     }
+    // They come with the index: until then nothing stands where they will, so nothing jumps.
+    if (!index && !failed) return [];
     const by = new Map(all.map((e) => [e.slug, e]));
     const last = recent.filter((s) => s !== here).flatMap((s) => by.get(s) ?? []);
     const pages = all.filter((e) => !e.group);
-    const groups: [string, SearchEntry[]][] = [["Opened last", last], ...["Go to", ...(index?.groups ?? [])].map((g): [string, SearchEntry[]] => [g, pages.filter((e) => e.section === g)])];
+    const groups: [string, SearchEntry[]][] = [["Opened last", last], ["Start with", BASICS.filter((s) => s !== here && !last.some((e) => e.slug === s)).flatMap((s) => by.get(s) ?? [])], ...["Go to", ...(index?.groups ?? [])].map((g): [string, SearchEntry[]] => [g, pages.filter((e) => e.section === g)])];
     return groups.flatMap(([head, entries]) => entries.map((entry, i) => ({ entry, ...(i === 0 ? { head } : {}) })));
-  }, [all, index, query, recent, here]);
+  }, [all, index, failed, query, recent, here]);
 
   const now = rows[Math.min(at, rows.length - 1)]?.entry;
   const change = (q: string) => {

@@ -15,7 +15,8 @@ const ACCESS = [
 ];
 
 export default function PopoverExample() {
-  const [open, setOpen] = useState(false);
+  // Open from the start, to show what it is.
+  const [open, setOpen] = useState(true);
   const [access, setAccess] = useState("view");
   const current = ACCESS.find((a) => a.id === access) ?? ACCESS[0]!;
   return (

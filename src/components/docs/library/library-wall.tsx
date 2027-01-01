@@ -13,8 +13,8 @@ import { useLibrary } from "./library-frame";
 import { tellKeys, walk } from "./library-keys";
 import { LibraryNames } from "./library-names";
 import { search } from "./library-results";
-import { queryOf, setLibrary } from "./library-state";
-import { sectionsOf, type LibraryThing, type Section } from "./library-types";
+import { queryOf, setLibrary, type LibraryState } from "./library-state";
+import { MOVES, sectionsOf, type LibraryThing, type Section } from "./library-types";
 
 const loadLayer = retryable(() => import("./library-looks").then((m) => m.LookLayer));
 
@@ -51,8 +51,22 @@ export function LibraryWall({ sections, kits = false }: { sections: Section[]; /
     const all = place.id ? (place.id === part?.id ? part.categories.map((c) => c.id) : [place.id]).flatMap((id) => data.items[id]) : data.things.map((_, i) => i);
     const things = narrowed && found ? found.list : [...new Set(all)].map((i) => data.things[i]);
     what = things.length ? <LibraryNames things={things} ranked={state.q.trim() !== ""} /> : <Nothing />;
-  } else if (list) what = list.length ? <Hang key={key} id={key} things={list} clips={!state.look} /> : <Nothing />;
-  else if (shown.length === 1 && !shown[0].label) what = <Hang key={place.id} id={place.id} things={shown[0].things} whole clips={!state.look} />;
+  } else if (list && !list.length) what = <Nothing />;
+  else if (list) {
+    what = <Hang key={key} id={key} things={list} clips={!state.look} />;
+    // The page of everything has a heading over its first row. What was asked for takes its place, so the row stays put.
+    if (!place.id)
+      what = (
+        <section aria-labelledby="asked" className="lib-stretch">
+          <header>
+            <h2 id="asked" className="site-h3">
+              {askedFor(state)}
+            </h2>
+          </header>
+          {what}
+        </section>
+      );
+  } else if (shown.length === 1 && !shown[0].label) what = <Hang key={place.id} id={place.id} things={shown[0].things} whole clips={!state.look} />;
   else what = shown.map((s) => <Stretch key={s.id} section={s} />);
 
   const category = part && place.id !== part.id ? part.categories[part.categories.findIndex((c) => c.id === place.id) + 1] : undefined;
@@ -100,6 +114,12 @@ export function LibraryWall({ sections, kits = false }: { sections: Section[]; /
       )}
     </>
   );
+}
+
+/** The filters in words: "“date”, Animated, Blue". */
+function askedFor({ q, isNew, moves, hue, saved }: LibraryState): string {
+  const words = [q.trim() && `“${q.trim()}”`, isNew && "New", ...MOVES.filter((m) => moves.includes(m.id)).map((m) => m.label), hue && hue[0].toUpperCase() + hue.slice(1), saved && "Saved"];
+  return words.filter(Boolean).join(", ");
 }
 
 /** One heading and its first things, in full rows. */

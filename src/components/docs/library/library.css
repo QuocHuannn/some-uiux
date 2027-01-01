@@ -93,6 +93,9 @@
   text-decoration: underline 1.5px var(--site-line);
   text-underline-offset: 4px;
 }
+.lib-copy:not([data-on]) {
+  visibility: hidden;
+}
 .lib-inline:hover {
   text-decoration-color: currentColor;
 }
@@ -171,7 +174,7 @@
 }
 .lib-switch {
   display: inline-flex;
-  padding: 3px;
+  padding: 2px;
   border-radius: 10px;
   background: var(--site-wash);
 }
@@ -181,9 +184,9 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  height: 30px;
+  height: 32px;
   padding: 0 11px;
-  border-radius: 7px;
+  border-radius: 8px;
   font-weight: 560;
   color: var(--site-soft);
 }
@@ -282,6 +285,9 @@
   border-radius: 2px;
 }
 @media (max-width: 719.98px) {
+  .lib-copy:not([data-on]) {
+    display: none;
+  }
   .lib-bar > :is(.lib-wide, .lib-clear),
   .lib-bar > .lib-view > :not(.lib-switch) {
     display: none;
@@ -317,6 +323,33 @@
   }
   .lib-bar > .lib-tree,
   .lib-crumb {
+    display: none;
+  }
+}
+/* Beside the rail on a small desktop everything still stands in one line. */
+@media (min-width: 1080px) and (max-width: 1399.98px) {
+  .lib-bar {
+    flex-wrap: nowrap;
+  }
+  .lib-bar .lib-chip > span,
+  .lib-switch .site-ic {
+    display: none;
+  }
+  .lib-bar,
+  .lib-bar :is(.lib-wide, .lib-chips, .lib-view) {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .lib-bar .lib-chip {
+    gap: 5px;
+    padding-inline: 10px;
+  }
+}
+@media (min-width: 1080px) and (max-width: 1151.98px) {
+  .lib-bar .lib-chip {
+    padding-inline: 8px;
+  }
+  .lib-clear .site-ic {
     display: none;
   }
 }
@@ -387,6 +420,8 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 0 16px;
+  /* As high with "See all" as without. */
+  grid-template-rows: minmax(44px, auto);
   padding-bottom: 12px;
 }
 .lib-stretch h2 {

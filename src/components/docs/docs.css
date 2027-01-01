@@ -644,7 +644,7 @@
 }
 .site-lost-near .site-cap {
   min-height: 74px;
-  padding: 4px 18px 16px;
+  padding: 6px 2px 0;
 }
 /* A page of words shows its words. */
 .site-lost-text {
@@ -680,6 +680,9 @@
   .site-lost-near[data-n="1"] .site-pic {
     flex: 0 0 52%;
     height: 100%;
+  }
+  .site-lost-near[data-n="1"] .site-cap {
+    padding: 0 0 0 24px;
   }
   .site-lost-near[data-n="1"] .site-cap b {
     font-stretch: 84%;

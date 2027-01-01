@@ -88,7 +88,7 @@ function WithControls({ fit, children }: { fit: boolean; children: ReactNode }) 
       <div ref={room} className={fit ? "flex h-dvh flex-col" : "flex min-h-dvh flex-col"}>
         {/* Hidden, not clipped: what the keyboard reaches below the cut comes into view. */}
         {/* Room it does not need is for what opens under it: 48px of it stand above, so it stays where it is when there is more. */}
-        {!cut && <div className="basis-12" />}
+        {!cut && <div data-spare="" className="basis-12" />}
         <div className={cut ? "min-h-0 min-w-0 overflow-hidden" : "min-w-0 flex-none"}>
           <div ref={demo}>{children}</div>
         </div>

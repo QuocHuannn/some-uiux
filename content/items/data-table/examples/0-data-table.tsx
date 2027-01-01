@@ -66,7 +66,7 @@ const COLUMNS: DataColumn<Run>[] = [
     variant: "select",
     sortable: true,
     cell: (r) => (
-      <span className="inline-flex items-center gap-1.5">
+      <span className="flex items-center gap-1.5">
         <AgentMark agent={r.agent} />
         {r.agent}
       </span>

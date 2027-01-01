@@ -103,10 +103,10 @@ const OUT_H = OUT_W / RATIO;
 const MIN_W_DEFAULT = 360;
 const MIN_W_COMPONENTS = 240;
 /**
- * Things whose first look does not say what they are: a button until somebody presses it, or a loader that has finished.
+ * Things whose first look does not say what they are: a button until somebody presses it.
  * `press`: a CSS selector, or the words on the control ("hover:" in front only points at it). The picture frames what
  * opened together with the control, or with the part around it that `keep` names; the rest of the demo is then left out.
- * `hold`: nothing opens, the demo is stopped that many milliseconds after the press.
+ * An empty `press`: it is open from the start and only needs the room.
  */
 const FIELD = "div:has(label)";
 const ROW = ".flex-wrap";
@@ -114,7 +114,7 @@ const OPENED = {
   dialog: { press: "Stop all agents" },
   sheet: { press: "Right", keep: ROW },
   drawer: { press: "Model: Atlas 5" },
-  popover: { press: "Share" },
+  popover: { press: "" },
   "command-menu": { press: "main button, button" },
   tooltip: { press: "hover:[aria-label='Copy run id']", keep: ROW },
   "hover-card": { press: "hover:@mira-okafor", keep: "p" },
@@ -122,16 +122,13 @@ const OPENED = {
   menu: { press: "[aria-label='More actions']", keep: ".items-center" },
   dropdown: { press: "Noor Haddad", keep: ROW },
   "glass-menu": { press: "[aria-haspopup=menu]" },
-  "user-menu": { press: "[aria-haspopup=menu]" },
-  "date-picker": { press: "[aria-haspopup=dialog]", keep: FIELD },
+  "user-menu": { press: "[aria-haspopup=menu]", keep: "button" },
   select: { press: "#cb-status", keep: FIELD },
   combobox: { press: "[role=combobox]", keep: FIELD },
   "responsive-dialog": { press: "button" },
   "keyboard-shortcuts": { press: "button" },
   "export-dialog": { press: "button" },
-  "confirm-popover": { press: "button" },
-  skeleton: { press: "Reload", hold: 600 },
-  "dot-matrix-loader": { press: "Install 7.4", hold: 2950 },
+  "confirm-popover": { press: "button", keep: "button" },
 };
 /** What opens, wherever a component puts it. */
 const OPEN = "dialog[open], :popover-open, [role=dialog], [role=alertdialog], [role=menu], [role=listbox], [role=tooltip], [role=alert], [data-toast], [data-side][data-state]";
@@ -328,53 +325,46 @@ async function worker() {
     const windowed = width > W || (await page.evaluate(() => Boolean(document.querySelector('[class*="--su-showcase-h"]'))));
     const closed = windowed ? width / RATIO : await page.evaluate(() => document.documentElement.scrollHeight);
     // What opens needs a window to open in.
-    const h = act && !act.hold ? Math.max(closed, W / RATIO) : closed;
+    const h = act ? Math.max(closed, W / RATIO) : closed;
     await metrics(h);
     await page.waitForTimeout(250);
     // A demo that threw would be pictured as its error screen, and the picture would replace the live fallback.
     if (errors.length) throw new Error(errors[0]);
     let opened = null;
     // What the demo shows before anybody presses: a live preview has to frame that.
-    const before = act && !act.hold ? frameBox(await page.evaluate(measureContent), closed, minW(s.slug)) : null;
+    const before = act?.press ? frameBox(await page.evaluate(measureContent), closed, minW(s.slug)) : null;
     if (act) {
       const hover = act.press.startsWith("hover:");
       const what = hover ? act.press.slice(6) : act.press;
-      const target = (/^[A-Z@]/.test(what) ? page.getByText(what).or(page.getByRole("button", { name: what })) : page.locator(what)).filter({ visible: true }).first();
+      const target = (!what ? page.locator("[aria-expanded=true]") : /^[A-Z@]/.test(what) ? page.getByText(what).or(page.getByRole("button", { name: what })) : page.locator(what)).filter({ visible: true }).first();
       await page.addStyleTag({ content: "::backdrop { background: transparent !important; backdrop-filter: none !important }" });
-      await (hover ? target.hover() : target.click());
-      await page.waitForTimeout(act.hold ?? 900);
-      if (act.hold) {
-        // Whatever the demo still had in mind does not happen.
-        await page.evaluate(() => {
-          for (let id = Number(setTimeout(() => {}, 0)); id > 0; id--) clearTimeout(id);
-        });
-      } else {
-        opened = await target.evaluate(
-          (from, [sel, keep]) => {
-            // The whole of it: a list's search field stands beside the list, in the box that floats.
-            const floats = (el) => {
-              for (let up = el.parentElement; up && up !== document.body; up = up.parentElement) if (["fixed", "absolute"].includes(getComputedStyle(up).position)) el = up;
-              return el;
-            };
-            const open = [...document.querySelectorAll(sel)].filter((el) => el.offsetWidth > 40 && el.offsetHeight > 16 && !el.contains(from)).map(floats);
-            if (!open.length) return null;
-            const part = (keep && from.closest(keep)) || from;
-            const shown = [part, ...open];
-            if (keep) for (const el of document.body.querySelectorAll("*")) if (!shown.some((k) => k.contains(el) || el.contains(k))) el.style.setProperty("visibility", "hidden", "important");
-            const sides = (els) => {
-              const q = els.map((el) => el.getBoundingClientRect());
-              return [Math.min(...q.map((x) => x.left)), Math.min(...q.map((x) => x.top)), Math.max(...q.map((x) => x.right)), Math.max(...q.map((x) => x.bottom))];
-            };
-            const [l, t, r, b] = sides(open);
-            const p = part.getBoundingClientRect();
-            const near = p.left < r + 80 && p.right > l - 80 && p.top < b + 80 && p.bottom > t - 80;
-            const all = near ? sides(shown) : [l, t, r, b];
-            return [Math.max(0, all[0]), Math.max(0, all[1]), Math.min(innerWidth, all[2]), Math.min(innerHeight, all[3])];
-          },
-          [OPEN, act.keep],
-        );
-        if (!opened) throw new Error(`nothing opened after "${act.press}"`);
-      }
+      if (what) await (hover ? target.hover() : target.click());
+      await page.waitForTimeout(900);
+      opened = await target.evaluate(
+        (from, [sel, keep]) => {
+          // The whole of it: a list's search field stands beside the list, in the box that floats.
+          const floats = (el) => {
+            for (let up = el.parentElement; up && up !== document.body; up = up.parentElement) if (["fixed", "absolute"].includes(getComputedStyle(up).position)) el = up;
+            return el;
+          };
+          const open = [...document.querySelectorAll(sel)].filter((el) => el.offsetWidth > 40 && el.offsetHeight > 16 && !el.contains(from)).map(floats);
+          if (!open.length) return null;
+          const part = (keep && from.closest(keep)) || from;
+          const shown = [part, ...open];
+          if (keep) for (const el of document.body.querySelectorAll("*")) if (!shown.some((k) => k.contains(el) || el.contains(k))) el.style.setProperty("visibility", "hidden", "important");
+          const sides = (els) => {
+            const q = els.map((el) => el.getBoundingClientRect());
+            return [Math.min(...q.map((x) => x.left)), Math.min(...q.map((x) => x.top)), Math.max(...q.map((x) => x.right)), Math.max(...q.map((x) => x.bottom))];
+          };
+          const [l, t, r, b] = sides(open);
+          const p = part.getBoundingClientRect();
+          const near = p.left < r + 80 && p.right > l - 80 && p.top < b + 80 && p.bottom > t - 80;
+          const all = near ? sides(shown) : [l, t, r, b];
+          return [Math.max(0, all[0]), Math.max(0, all[1]), Math.min(innerWidth, all[2]), Math.min(innerHeight, all[3])];
+        },
+        [OPEN, act.keep],
+      );
+      if (!opened) throw new Error(`nothing opened after "${act.press}"`);
     }
     // What a demo says about itself is not part of the thing.
     await page.evaluate(() => {

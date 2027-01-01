@@ -131,7 +131,7 @@ export function SiteHeader({ nav, here, onSearch, onMenu, onPicks }: { /** Absen
           ))}
         </nav>
         {filters && <LibraryFind label={`Search ${path === "/docs/gallery" && total ? `${total} things` : `in ${shelf ?? "this category"}`}`} />}
-        <button type="button" onClick={onSearch} className={filters ? "site-find lib-glass" : "site-find"} aria-label={total ? `Search ${total} things` : "Search"} aria-keyshortcuts={mac ? "Meta+K" : "Control+K"}>
+        <button type="button" onClick={onSearch} className={filters ? "site-find lib-glass" : "site-find"} aria-label={`Search${total ? ` ${total} things` : ""}, ${mac ? "⌘ K" : "Ctrl K"}`}>
           <Icon name="search" />
           <span>{total ? `Search ${total} things` : "Search"}</span>
           <kbd aria-hidden="true" className="site-kbd">{mac ? "⌘ K" : "Ctrl K"}</kbd>
@@ -144,7 +144,7 @@ export function SiteHeader({ nav, here, onSearch, onMenu, onPicks }: { /** Absen
             <GithubIcon />
           </a>
           <AuthUserMenu className="size-11" />
-          <button type="button" className="site-ib site-keep" onClick={onPicks} aria-label={picks ? `Saved, ${picks}` : "Saved"} data-tip="What you saved">
+          <button type="button" className="site-ib site-keep" aria-haspopup="dialog" onClick={onPicks} aria-label={`Saved, ${picks ? `${picks} ${picks === 1 ? "thing" : "things"}` : "nothing yet"}`} data-tip="What you saved">
             <Icon name="save" />
             <span aria-hidden="true">Saved</span>
             {/* Its place is kept, so the first thing saved moves nothing. */}

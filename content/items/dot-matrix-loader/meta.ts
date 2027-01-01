@@ -9,7 +9,7 @@ const meta: ItemMeta = {
   category: "Feedback",
   usedFor: ["A firmware push, an export or a sync where the size shows up only after a while", "A status mark on a device, a job or a pipeline card", "A loader that has to end in a clear, in-place result"],
   examples: [
-    { title: "Dot Matrix Loader", controls: ["Beehive scale", "Reachable Offline"], registry: ["dot-matrix-loader", "button", "segmented-control"] },
+    { title: "Dot Matrix Loader", controls: ["Devices", "Loading Loaded", "Beehive scale", "Reachable Offline"], registry: ["dot-matrix-loader", "button", "segmented-control"] },
     { title: "Patterns and states", controls: ["Pattern", "Orbit Radar Tide Fireflies Weave Bloom", "Progress", "Unknown 15% 55% 90%", "State", "Loading Success Error"], registry: ["dot-matrix-loader", "segmented-control"] },
   ],
   registry: ["dot-matrix-loader"],

@@ -2,6 +2,21 @@
 
 Every release of some-uiux, newest first.
 
+## 1.15.1 (2027-01-02) - Small things, put straight
+
+No new items. What was left over from the walk through 1.15.0.
+
+### Changed
+
+- **Date Picker** and **Popover** pages open with the calendar and the panel in sight. **Skeleton** and **Dot Matrix Loader** keep loading until you press the switch. **Event Calendar** opens in the morning.
+- **Search** starts with six parts everybody needs, each with its picture.
+- **Library pictures** are no longer cut at the side, and the filter bar stands still when you save something or choose a filter.
+
+### Fixed
+
+- **Data Table**: checkboxes stand in the middle of their row.
+- **Tool Call Card**: the letter of a tool without a logo stands in line with its name. The same letter is fixed in every item that shows a tool.
+
 ## 1.15.0 (2027-01-02) - Easier to use
 
 You can now see a part at its real size, copy its command without an account, and go straight from its name to its examples, props and files. Search finds it even with a typing error in it.

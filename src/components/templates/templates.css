@@ -83,6 +83,8 @@
   min-height: 32px;
 }
 .tpl-rest a {
+  /* As high as its row, for the mouse. */
+  padding-block: 5px;
   border-radius: 3px;
   text-decoration: underline 1.5px var(--site-line);
   text-underline-offset: 4px;

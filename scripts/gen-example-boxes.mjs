@@ -78,7 +78,8 @@ if (opt.only || opt.all || opt.missing) {
     if (!res?.ok()) throw new Error(`HTTP ${res?.status()}`);
     const first = await page.evaluate(async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      const whole = () => document.documentElement.scrollHeight;
+      // The free room above the demo (data-spare in the frame) is not its own.
+      const whole = () => Math.max(innerHeight, document.documentElement.scrollHeight - (document.querySelector("[data-spare]")?.offsetHeight ?? 0));
       await document.fonts.ready;
       const began = performance.now();
       let [tall, last] = [0, began];
@@ -103,7 +104,7 @@ if (opt.only || opt.all || opt.missing) {
       const [height, controls, more] = await page.evaluate(() => {
         // What scrolls sideways: a table or a board that shows only some of its columns.
         const more = [...document.querySelectorAll("body *")].filter((el) => el.clientWidth > innerWidth * 0.4 && el.scrollWidth > el.clientWidth + 8 && /auto|scroll/.test(getComputedStyle(el).overflowX) && !el.closest("[data-controls]")).map((el) => el.scrollWidth - el.clientWidth);
-        return [document.documentElement.scrollHeight, document.querySelector("[data-controls]")?.offsetHeight ?? 0, Math.max(0, ...more, document.documentElement.scrollWidth - innerWidth)];
+        return [Math.max(innerHeight, document.documentElement.scrollHeight - (document.querySelector("[data-spare]")?.offsetHeight ?? 0)), document.querySelector("[data-controls]")?.offsetHeight ?? 0, Math.max(0, ...more, document.documentElement.scrollWidth - innerWidth)];
       });
       // What had grown and is gone again (an answer that starts over) counts at every width.
       heights.push(Math.ceil(i ? height + first[1] : first[0]));

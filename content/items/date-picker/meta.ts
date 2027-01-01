@@ -16,8 +16,8 @@ const meta: ItemMeta = {
     {
       title: "Date Picker",
       controls: [
-        "Variant",
-        "Field Button Inline"
+        "Field",
+        "To type in A button"
       ],
       registry: [
         "date-picker"

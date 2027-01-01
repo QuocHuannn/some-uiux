@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Skeleton, SkeletonGate } from "@/components/ui/some-uiux/skeleton";
-import { Button } from "@/components/ui/some-uiux/button";
+import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
+import { ExamplePanel, PanelControls, PanelRow } from "@/components/docs/example-kit";
 import { cn } from "@/lib/some-uiux/utils";
 
 export const title = "Skeleton";
@@ -85,14 +86,8 @@ function RunCardSkeleton() {
 }
 
 export default function SkeletonExample() {
-  const [loading, setLoading] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const reload = () => {
-    clearTimeout(timer.current);
-    setLoading(true);
-    timer.current = setTimeout(() => setLoading(false), 1600);
-  };
+  // It waits until you say that the data is there.
+  const [loading, setLoading] = useState(true);
   return (
     <div className="flex flex-col items-center gap-5 px-4 pt-[41px] pb-[42px]">
       <div className="w-full max-w-[480px] rounded-2xl border bg-card p-5 shadow-[0_4px_14px_-6px_rgb(0_0_0/0.1)]">
@@ -100,9 +95,22 @@ export default function SkeletonExample() {
           <RunCard />
         </SkeletonGate>
       </div>
-      <Button variant="secondary" size="sm" className="text-muted-foreground dark:bg-background" onClick={reload}>
-        Reload
-      </Button>
+      <ExamplePanel>
+        <PanelControls>
+          <PanelRow label="Data">
+            <SegmentedControl
+              aria-label="Data"
+              size="sm"
+              value={loading ? "loading" : "loaded"}
+              onValueChange={(v) => setLoading(v === "loading")}
+              options={[
+                { value: "loading", label: "Loading" },
+                { value: "loaded", label: "Loaded" },
+              ]}
+            />
+          </PanelRow>
+        </PanelControls>
+      </ExamplePanel>
     </div>
   );
 }

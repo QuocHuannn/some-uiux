@@ -31,11 +31,19 @@ interface Row {
   note: string;
 }
 
-const START: Record<string, Row> = Object.fromEntries(DEVICES.map((d) => [d.id, { state: "success", note: "On 7.3" } satisfies Row]));
+/** Halfway through: one device has not answered yet, two are receiving. It stays like this until you move the switch. */
+const HALFWAY: Record<string, Row> = {
+  kiln: { state: "loading", progress: 0.7, note: "Sending 70%" },
+  gate: { state: "loading", progress: 0.3, note: "Sending 30%" },
+  hive: { state: "loading", note: "Waiting for it to answer" },
+};
+
+const DONE: Row = { state: "success", note: "On 7.4" };
+const NO_ANSWER: Row = { state: "error", note: "No answer, still on 7.3" };
 
 export default function DotMatrixLoaderExample() {
-  const [rows, setRows] = useState(START);
-  const [running, setRunning] = useState(false);
+  const [rows, setRows] = useState(HALFWAY);
+  const [running, setRunning] = useState(true);
   const [hiveOnline, setHiveOnline] = useState(true);
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
@@ -43,10 +51,19 @@ export default function DotMatrixLoaderExample() {
   const patch = (id: string, row: Row) => setRows((r) => ({ ...r, [id]: row }));
   const later = (ms: number, fn: () => void) => void timers.current.push(window.setTimeout(fn, ms));
 
-  const install = () => {
-    if (running) return;
+  const stop = () => {
     timers.current.forEach((t) => window.clearTimeout(t));
     timers.current = [];
+  };
+  const show = (loaded: boolean) => {
+    stop();
+    setRunning(!loaded);
+    setRows(loaded ? Object.fromEntries(DEVICES.map((d) => [d.id, d.id === "hive" && !hiveOnline ? NO_ANSWER : DONE])) : HALFWAY);
+  };
+
+  const install = () => {
+    if (running) return;
+    stop();
     setRunning(true);
     let finished = 0;
     const finish = () => {
@@ -57,7 +74,7 @@ export default function DotMatrixLoaderExample() {
       patch(d.id, { state: "loading", note: "Waiting for it to answer" });
       if (d.id === "hive" && !hiveOnline) {
         later(d.answersAfter + 1800, () => {
-          patch(d.id, { state: "error", note: "No answer, still on 7.3" });
+          patch(d.id, NO_ANSWER);
           finish();
         });
         continue;
@@ -68,7 +85,7 @@ export default function DotMatrixLoaderExample() {
         later(d.answersAfter + k * d.pace, () => patch(d.id, { state: "loading", progress: p, note: `Sending ${Math.round(p * 100)}%` }));
       });
       later(d.answersAfter + steps.length * d.pace + 250, () => {
-        patch(d.id, { state: "success", note: "On 7.4" });
+        patch(d.id, DONE);
         finish();
       });
     }
@@ -86,7 +103,7 @@ export default function DotMatrixLoaderExample() {
               <p className="mt-0.5 text-[13px] text-muted-foreground">Three devices on the home network</p>
             </div>
             <Button size="sm" variant="secondary" loading={running} onClick={install}>
-              {running ? "Installing" : "Install 7.4"}
+              {running ? "Installing" : "Install again"}
             </Button>
           </div>
           <ul className="mt-4 divide-y divide-border border-t border-border">
@@ -124,6 +141,18 @@ export default function DotMatrixLoaderExample() {
       </div>
       <ExamplePanel>
         <PanelControls>
+          <PanelRow label="Devices">
+            <SegmentedControl
+              aria-label="Devices"
+              size="sm"
+              value={running ? "loading" : "loaded"}
+              onValueChange={(v) => show(v === "loaded")}
+              options={[
+                { value: "loading", label: "Loading" },
+                { value: "loaded", label: "Loaded" },
+              ]}
+            />
+          </PanelRow>
           <PanelRow label="Beehive scale">
             <SegmentedControl
               aria-label="Beehive scale"

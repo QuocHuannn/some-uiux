@@ -52,6 +52,9 @@ const SHOTS = [
       await page.getByRole("button", { name: /^\d?\s*Approval/ }).first().click();
       await page.waitForTimeout(1500);
       await live(page);
+      // The pressed step has taken its colours.
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(900);
     },
   },
   {

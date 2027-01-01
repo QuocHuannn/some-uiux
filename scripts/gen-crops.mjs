@@ -31,6 +31,8 @@ const only = opt.only?.split(",");
 /** A window is at least MIN wide (a small control is not blown up past its real size) and aims at no more than READABLE: 13px type is 11px then in a tile of 373px. */
 const MIN = 350;
 const READABLE = 430;
+/** A thing up to this wide is shown over its whole width, however tall it is: a card cut at its side looks broken. */
+const WIDE = 575;
 const PAD = 18;
 /** Where the shape says more than the words: a chart, a section of a page, a drawing, a headline over the whole width. */
 const SHAPES = { "Analytics & Maps": 560, Marketing: 620, Illustrations: 620, "Text Animation": 620, Backgrounds: 720 };
@@ -109,16 +111,19 @@ function windowOf(slug, { box, ink }, [, , w, h], cut) {
     const all = at(0, 0, w, h) || 1;
     const spots = (from, to, size) => (to - from + 2 * PAD <= size + 1 ? [(from + to - size) / 2] : [from - PAD, from - PAD / 3, (from + to - size) / 2, to + PAD - size]);
     let top = -1;
-    for (let k = 0.78; k <= 1.061; k += 0.02) {
-      const W = Math.min(most, aim * k);
+    // Wider than that: a cut between two columns if there is one, else all of it.
+    const [least, widest] = typeof hand === "number" ? [0.78 * aim, 1.061 * aim] : bw <= WIDE ? [Math.max(MIN, bw), Math.max(MIN, bw) * 1.1] : [0.78 * aim, Math.min(most, bw)];
+    for (let size = least; size <= widest + 0.5; size += 8) {
+      const W = Math.min(most, size);
       const H = W * 0.625;
       spots(x0, x1, W).forEach((sx, i, xs) =>
-        spots(y0, y1, H).forEach((sy, j, ys) => {
+        spots(y0, y1, H).filter((_, j, all) => j !== 1 || all.length === 1).forEach((sy, j, ys) => {
           const [x, y] = [inside(sx, W, w, open.l, open.r), inside(sy, H, h, open.t, open.b)];
-          // What a cut edge goes through: best nothing, worst a word.
-          const through = (x + W < x1 - 4 ? at(x + W - 7, y, x + W, y + H) / H : 0) + (x > x0 + 4 ? at(x, y, x + 7, y + H) / H : 0) + (y + H < y1 - 4 ? at(x, y + H - 7, x + W, y + H) / W : 0) + (y > y0 + 4 ? at(x, y, x + W, y + 7) / W : 0);
+          // What a cut edge goes through: best nothing, worst a word. At the foot a thing may go on; not at its top or sides.
+          const side = (x + W < x1 - 4 ? at(x + W - 7, y, x + W, y + H) / H : 0) + (x > x0 + 4 ? at(x, y, x + 7, y + H) / H : 0) + (y > y0 - 4 ? (6 * at(x, y, x + W, y + 9)) / W : 0);
+          const foot = y + H < y1 - 4 ? at(x, y + H - 7, x + W, y + H) / W : 0;
           const from = (xs.length === 1 ? 1 : i < 2 ? 1.3 : i === 2 ? 1.05 : 0.9) * (ys.length === 1 ? 1 : j < 2 ? 1.5 : j === 2 ? 1 : 0.9);
-          const score = ((at(x, y, x + W, y + H) / all) * from * (aim / W) ** 0.7) / (1 + through / 6);
+          const score = ((at(x, y, x + W, y + H) / all) * from * (aim / W) ** (bw <= WIDE ? 0.7 : 1.6)) / (1 + foot / 6 + side * 2);
           if (score > top) [top, best] = [score, [x, y, W]];
         }),
       );
