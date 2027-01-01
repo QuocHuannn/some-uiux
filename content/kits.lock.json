@@ -23,7 +23,7 @@
       "logo-cloud": "a3c5bdc5a2628c23778f26e83f403a4ee460a11ab05752f3bd00c3b95a19a19f",
       "pricing-plans": "eb205f56f51a94f8e689f83c61e11d1fdf0c3560ce7f00396c9da27ca3e5e7ab",
       "site-header": "0059da1ee3ed52370687610cc5ebb01f81597ed9d92622731fa8c14de22849cd",
-      "stats-band": "bb6844d78fd8a4895a323878a18c4260d7e10bb284e4f2c5005b27093bd3d288",
+      "stats-band": "8930822877bcf3793a1723916598c83454aadef578ed4974b62ccbdb60ded81f",
       "testimonials": "a3ee8548882323c393264111ca35b471c83d4789e19ab2dfd8b51cf7f5269bc8"
     },
     "theme": "180e5caa4b458ee2864adc9b3e3bf20f9d8ec6b065bf88eebf49e9c04b80ec6c",
@@ -58,7 +58,7 @@
       "annunciator": "629787791ee203c5d341b455cfaa402135e5013a41b6c4ebdfd6aef1c9ca4cde",
       "app-shell": "59e01af45d0ac91f2b1535da580135263771f8f0f2c62fb92ec0dc0934617d10",
       "badge": "904de9d4ab8a12bb671274772a2b4fe2a1cc104d8b94d6b1c219dd52947ee62f",
-      "chart": "c9f6e06d62578528c458befc6180924540b86dd997597053617a8f1d1a003ef8",
+      "chart": "8ebcfe4d00ee0e983f150fc343dc439d37650e1d2d47d999fbf7e29591d62ed3",
       "command-menu": "f52ace48e4237213d7249fe1e565c9ac0bb0bd6adb808633a4a23484ceac9059",
       "data-table": "0c25835740be020da634a95186efd49152a327c0789d6f40c98976985f3b7696",
       "settings-layout": "35f3271b4349fa01f11a120bc4a01bf10fa2c8f760e40dd02d200e67f8de390b",
@@ -92,7 +92,7 @@
     "items": {
       "code-block": "c2f8c47aa9bc6f53748b27e57fb2687a9a905621dd351db7837b3e11450aaf3f",
       "cta-section": "7c97f21e2024adeb8182094be63c6e09e740c4178c9f2e1f06b7c17af71db9eb",
-      "dither-heatmap": "86df6895c159c9ea457d12f728298dcfffadebf3d5971ca79e59e221995e9011",
+      "dither-heatmap": "85d5531e7011a11f7795f62575e2a2c309aec64d3d543eef91b2775584b33206",
       "dither-wave": "72fec06e72db11f70c697071f3ffa755e4012d84755e1681669ddd56e19d59dc",
       "faq-section": "44a77f054bdc4e2db978bf659c25722866833043cc695e36beb500b2a88b8e1e",
       "feature-grid": "0396dae004e9b72ddd3046dd598560f724724220cb2ea2af577e3221e2751122",
@@ -133,7 +133,7 @@
       "footer-minimal": "ab4b67111055f332141952bad440328b00e9cbdd51a55b14051f023533611ac0",
       "gradient-floor": "d9b2b597137321fd52aebcaab69c768a9739567d5e556f0fac870a2472ee60b5",
       "hero-aurora": "e2ba5d72cfe3526c6902f90849bfd7b2c8cd0977b4686521e78cee33d87280f5",
-      "pricing-card": "02cdf4c3bf252fba77d55716d08ab4c1dbc7974cc43c3afd2db8ca2a1886b378",
+      "pricing-card": "c8d33ca083faf4ba9402c5713c2feb8fcee3608dad78b899b52066dd8364cef4",
       "site-header": "0059da1ee3ed52370687610cc5ebb01f81597ed9d92622731fa8c14de22849cd",
       "testimonials": "a3ee8548882323c393264111ca35b471c83d4789e19ab2dfd8b51cf7f5269bc8"
     },
@@ -170,7 +170,7 @@
       "legal-page": "d81487c2eb8182ac85674f124c0d6dccf89e96494daca0a1d7dcf8051d7a8ede",
       "search-results": "44f35b442970d6a1bc69c447e89bf235496d2742031eb2332efbe01df581a370",
       "site-header": "0059da1ee3ed52370687610cc5ebb01f81597ed9d92622731fa8c14de22849cd",
-      "template-docs-site": "97ecc19a7e21e8d2d659ee977c243ea0298b1f980ca228a0efcc00c016aad3e8",
+      "template-docs-site": "d8850cea29d42f5476015d7468d9c38a82079daa4e21d749c981f68b36bd491a",
       "toc-progress": "d8bf782c0c6bd3a5f789b924f3153f510fe7e6d8f3cea395ac3f066a2daf317f"
     },
     "theme": "50de6f20a8cf0ae728be2c56b5df8ec2925cee3b7d128117cf239104bd391783",
@@ -281,7 +281,7 @@
       "quiz-player": "02739f8e20674bf0e4897f80ab14d2caffa14c9462bd11c3eb5b33d2c362baee",
       "site-header": "0059da1ee3ed52370687610cc5ebb01f81597ed9d92622731fa8c14de22849cd",
       "streak-card": "0dcfdba8e3ff380d45166baef471f2c4eb8bc6a77d8826db5a414bdda18ffbb9",
-      "student-progress": "fc1701e5dc8b56f2d34d6a586e463583efc2c3a0c12c4b7bdf01f7fee1659096",
+      "student-progress": "961e308cada9d3550813adc428258d2b4a1ab0f4200f027ad35982b6f490424b",
       "tap-coin": "028ad3446b511701cf46f1ae0d167321ac3b3b34603dbfe9f671110af5889ce8"
     },
     "theme": "213ab5789be0d02c6e3729ec57e8b5d56b624ce6c029abb5c6cfe8bf8019e8cd",

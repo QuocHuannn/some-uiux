@@ -2,6 +2,31 @@
 
 Every release of some-uiux, newest first.
 
+## 1.13.0 (2027-01-01) - A heron behind the headline, and six more things to touch
+
+Seven new items. Each one has a cause for its motion, works by keyboard, keeps still when motion is unwanted, and needs no new package.
+
+### Added
+
+- **Prowling Letters** `prowling-letters`
+  A headline cut out of paper, with a heron behind it that follows the pointer, looks through the gaps and strikes a letter, which rocks and pushes its neighbours. Any text in your own font, and it stays a real heading.
+- **Gift Unwrap** `gift-unwrap`
+  A wrapped present that holds your content. Pull the ribbon, the bow slips undone, the lid comes off and the content rises out.
+- **Cross Stitch** `cross-stitch`
+  A picture sewn in thread on linen. The pointer is the needle, and it takes your own pattern, a drawing from Pixel Editor, or a name.
+- **Goo Share** `goo-share`
+  Shares of a total as glowing drops that cling together. Pull one free, stretch it like honey, and watch mass run from one to the next when the numbers change.
+- **Light Curtain Text** `light-curtain-text`
+  A headline of fine slats that turn as light passes through them, and close on the new words.
+- **Strike Checkbox** `strike-checkbox`
+  A checkbox ticked by pen. The tick runs on and crosses out the label, along every line.
+- **Pixel Shove** `pixel-shove`
+  A photo you can push about in blocks. They spring home when you let go, or rest in a shoved pose.
+
+### Fixed
+
+- **Right-to-left pages**: `animated-number`, `number-ticker`, `live-metrics` and `money-input` keep their digits in order.
+
 ## 1.12.0 (2027-01-01) - Things that move like things: cloth, water, light and paper
 
 Thirty-five new items and a template, nearly all about motion that means something: a zip that opens your launch, a rubber band that holds a day, a number whose shadow is its forecast. All of them work by keyboard, keep still when motion is unwanted, and need no new package. Six items you may already use move better too.
