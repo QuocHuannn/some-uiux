@@ -17,6 +17,8 @@ const RULES = {
   item_view: { key: SLUG, detail: null },
   /** An item's install command, which is free to copy and so has no copy event. */
   item_command: { key: SLUG, detail: null },
+  /** A prompt copied without an account: an item's, a kit's (`kit-<id>`), or the one that lets the agent choose a kit (`kits`). */
+  item_prompt: { key: SLUG, detail: null },
   kit_view: { key: KIT, detail: HIT_SOURCES },
   start_view: { key: null, detail: HIT_SOURCES },
   /** The first kit a visit opens from the list of kits. */

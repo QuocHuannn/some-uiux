@@ -164,16 +164,28 @@ describe("admin console API", () => {
     await insertEvent("copy_code", a, now - 2 * DAY_MS, "zz-alpha", "file");
     await insertEvent("copy_code", a, now - 10 * DAY_MS, "zz-alpha", "file");
     await insertEvent("copy_code", b, now, "zz-beta", "markdown");
+    // Prompts copied without an account: daily totals, also of an item nobody with an account copied, and not of a kit.
+    const hit = (key: string, ago: number, n: number) =>
+      env.DB.prepare(`INSERT INTO "hits" ("day", "type", "key", "n") VALUES (?1, 'item_prompt', ?2, ?3)`).bind(new Date(now - ago * DAY_MS).toISOString().slice(0, 10), key, n).run();
+    await hit("zz-alpha", 0, 2);
+    await hit("zz-gamma", 1, 4);
+    await hit("zz-gamma", 3, 5);
+    await hit("zz-gamma", 20, 50);
+    await hit("kit-zz", 0, 9);
 
     const r = await json<Items>(await call("/api/admin/items?days=7", { cookie: admin.cookie }));
     expect(r.days).toBe(7);
     const alpha = r.items.find((i) => i.item === "zz-alpha")!;
     const betaAt = r.items.findIndex((i) => i.item === "zz-beta");
-    expect(alpha).toMatchObject({ copies: 3, users: 2, kinds: { source: 2, file: 1 } });
+    expect(alpha).toMatchObject({ copies: 5, users: 2, kinds: { source: 2, file: 1, prompt_anonymous: 2 } });
     expect(alpha.perDay).toHaveLength(7);
-    expect(alpha.perDay[6]).toBe(2);
+    expect(alpha.perDay[6]).toBe(4);
     expect(alpha.perDay[4]).toBe(1);
-    expect(alpha.perDay.reduce((s, n) => s + n, 0)).toBe(3);
+    expect(alpha.perDay.reduce((s, n) => s + n, 0)).toBe(5);
+    const gamma = r.items.find((i) => i.item === "zz-gamma")!;
+    expect(gamma).toMatchObject({ copies: 9, users: 0, kinds: { prompt_anonymous: 9 }, perDay: [0, 0, 0, 5, 0, 4, 0] });
+    expect(gamma.lastCopied).toBe(`${new Date(now - DAY_MS).toISOString().slice(0, 10)}T00:00:00.000Z`);
+    expect(r.items.map((i) => i.item)).not.toContain("kit-zz");
     expect(new Date(alpha.lastCopied).toISOString()).toBe(alpha.lastCopied);
     expect(r.items.indexOf(alpha)).toBeLessThan(betaAt);
     expect(r.items[betaAt]).toMatchObject({ copies: 1, users: 1, kinds: { markdown: 1 } });

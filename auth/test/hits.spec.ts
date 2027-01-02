@@ -188,6 +188,10 @@ describe("the kits report", () => {
       { type: "gate_shown", key: "dot-ripple", detail: "source" },
       { type: "item_view", key: "dot-ripple" },
       { type: "item_command", key: "dot-ripple" },
+      { type: "item_prompt", key: "dot-ripple" },
+      { type: "item_prompt", key: "kit-report" },
+      { type: "item_prompt", key: "kit-report" },
+      { type: "item_command", key: "kit-report" },
       { type: "kit_share", key: "kit-report" },
       { type: "kit_report", key: "kit-report" },
       { type: "kit_vote", key: "kit-report", detail: "sign-in-auth-card" },
@@ -199,15 +203,15 @@ describe("the kits report", () => {
     const after = await read();
     expect(after.since).toBe(today());
     const kit = after.kits.find((k) => k.id === "kit-report")!;
-    expect(kit).toMatchObject({ views: 2, from: { start: 1, docs: 1 }, prompts: 1, commands: 2, people: 1, stopped: 1, shares: 1, reports: 1 });
+    expect(kit).toMatchObject({ views: 2, from: { start: 1, docs: 1 }, prompts: 3, commands: 3, people: 1, stopped: 1, shares: 1, reports: 1 });
     expect(kit.perDay).toEqual([0, 0, 0, 0, 0, 0, 2]);
     expect(after.start.views - before.start.views).toBe(1);
     expect(after.start.picks - before.start.picks).toBe(1);
-    // Two visits; three copies and one stop. For items: one visit; a copy, a stop and a command.
+    // Two visits; three copies, one stop, and three without an account. For items: one visit; a copy, a stop, a command and a prompt.
     expect(after.compare.kits.views - before.compare.kits.views).toBe(2);
-    expect(after.compare.kits.taken - before.compare.kits.taken).toBe(4);
+    expect(after.compare.kits.taken - before.compare.kits.taken).toBe(7);
     expect(after.compare.items.views - before.compare.items.views).toBe(1);
-    expect(after.compare.items.taken - before.compare.items.taken).toBe(3);
+    expect(after.compare.items.taken - before.compare.items.taken).toBe(4);
     expect(after.votes.slice(0, 1)).toEqual([{ what: "type-blog:kit", n: 2 }]);
 
     // A kit is not an item: the Items tab measures the catalogue.

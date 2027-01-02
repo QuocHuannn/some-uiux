@@ -198,7 +198,7 @@ interface KitUsage {
 
 /**
  * How the style kits are used, from the anonymous totals (src/hits.ts) and the copy events: visits and where they came
- * from, copies and the ones that stopped at the sign-in, downloads by tools and agents, and the same rate for single
+ * from, copies with and without an account and the ones that stopped at the sign-in, downloads by tools and agents, and the same rate for single
  * items to compare with. The site does not count its admins' visits, so their copies are left out too. Everything
  * starts on the first counted day (`since`): copies are older than visits.
  */
@@ -212,10 +212,10 @@ adminRoutes.get("/kits", async (c) => {
   const fromIso = `${from}T00:00:00.000Z`;
   const copied = `"type" = 'copy_code' AND "createdAt" >= ?1 AND "userId" NOT IN (SELECT "id" FROM "user" WHERE "role" LIKE '%admin%')`;
   const [hits, items, copies, people, itemCopies, newUsers] = await db.batch([
-    db.prepare(`SELECT "day", "type", "key", "detail", "n" FROM "hits" WHERE "day" >= ?1 AND "type" NOT IN ('item_view', 'item_command') AND ("type" <> 'gate_shown' OR ${IS_KIT(`"key"`)})`).bind(from),
+    db.prepare(`SELECT "day", "type", "key", "detail", "n" FROM "hits" WHERE "day" >= ?1 AND "type" <> 'item_view' AND ("type" NOT IN ('gate_shown', 'item_command', 'item_prompt') OR ${IS_KIT(`"key"`)})`).bind(from),
     db.prepare(
       `SELECT coalesce(sum(CASE WHEN "type" = 'item_view' THEN "n" END), 0) AS views, coalesce(sum(CASE WHEN "type" <> 'item_view' AND NOT ${IS_KIT(`"key"`)} THEN "n" END), 0) AS taken
-       FROM "hits" WHERE "day" >= ?1 AND "type" IN ('item_view', 'item_command', 'gate_shown')`,
+       FROM "hits" WHERE "day" >= ?1 AND "type" IN ('item_view', 'item_command', 'item_prompt', 'gate_shown')`,
     ).bind(from),
     db.prepare(`SELECT "item", "kind", count(*) AS n FROM "events" WHERE ${copied} AND ${IS_KIT(`"item"`)} GROUP BY "item", "kind"`).bind(Date.parse(fromIso)),
     db.prepare(`SELECT "item", count(DISTINCT "userId") AS n FROM "events" WHERE ${copied} AND ${IS_KIT(`"item"`)} GROUP BY "item"`).bind(Date.parse(fromIso)),
@@ -253,6 +253,8 @@ adminRoutes.get("/kits", async (c) => {
         add(k.from, h.detail, h.n);
         if (i !== undefined) k.perDay[i] += h.n;
       } else if (h.type === "gate_shown") k.stopped += h.n;
+      else if (h.type === "item_prompt") k.prompts += h.n;
+      else if (h.type === "item_command") k.commands += h.n;
       else if (h.type === "kit_fetch") add(k.fetches, h.detail, h.n);
       else if (h.type === "kit_share") k.shares += h.n;
       else if (h.type === "kit_report") k.reports += h.n;
@@ -283,13 +285,16 @@ adminRoutes.get("/kits", async (c) => {
   });
 });
 
-/** Per-item copy analytics for the range: every copied item, most copied first, with a per-day series. Kits have their own. */
+/**
+ * Per-item copy analytics for the range: every copied item, most copied first, with a per-day series. Prompts copied without
+ * an account are in `copies` too, as the kind `prompt_anonymous`; `users` only knows people who signed in. Kits have their own.
+ */
 adminRoutes.get("/items", async (c) => {
   const span = rangeDays(c.req.query("days"));
   const days = dayRange(span);
   const sinceMs = Date.parse(`${days[0]}T00:00:00.000Z`);
   const db = c.env.DB;
-  const [items, kinds, perDay] = await db.batch([
+  const [items, kinds, perDay, prompts] = await db.batch([
     db.prepare(
       `SELECT "item", count(*) AS copies, count(DISTINCT "userId") AS users, max("createdAt") AS lastCopied FROM "events"
        WHERE "type" = 'copy_code' AND "item" IS NOT NULL AND NOT ${IS_KIT(`"item"`)} AND "createdAt" >= ?1 GROUP BY "item" ORDER BY copies DESC, "item"`,
@@ -302,6 +307,7 @@ adminRoutes.get("/items", async (c) => {
       `SELECT "item", date("createdAt" / 1000, 'unixepoch') AS day, count(*) AS count FROM "events"
        WHERE "type" = 'copy_code' AND "item" IS NOT NULL AND "createdAt" >= ?1 GROUP BY "item", day`,
     ).bind(sinceMs),
+    db.prepare(`SELECT "key" AS item, "day", "n" AS count FROM "hits" WHERE "type" = 'item_prompt' AND "day" >= ?1 AND NOT ${IS_KIT(`"key"`)}`).bind(days[0]),
   ]);
   const dayIndex = new Map(days.map((d, i) => [d, i]));
   const shaped = new Map(
@@ -326,7 +332,18 @@ adminRoutes.get("/items", async (c) => {
     const i = dayIndex.get(d.day);
     if (it && i !== undefined) it.perDay[i] = d.count;
   }
-  const list = [...shaped.values()];
+  for (const p of prompts.results as { item: string; day: string; count: number }[]) {
+    // A daily total knows its day only.
+    const at = `${p.day}T00:00:00.000Z`;
+    const it = shaped.get(p.item) ?? { item: p.item, copies: 0, users: 0, lastCopied: at, kinds: {}, perDay: new Array<number>(span).fill(0) };
+    shaped.set(p.item, it);
+    it.copies += p.count;
+    it.kinds.prompt_anonymous = (it.kinds.prompt_anonymous ?? 0) + p.count;
+    if (at > it.lastCopied) it.lastCopied = at;
+    const i = dayIndex.get(p.day);
+    if (i !== undefined) it.perDay[i] += p.count;
+  }
+  const list = [...shaped.values()].sort((a, b) => b.copies - a.copies || a.item.localeCompare(b.item));
   return c.json({ days: span, totalCopies: list.reduce((sum, it) => sum + it.copies, 0), items: list });
 });
 
