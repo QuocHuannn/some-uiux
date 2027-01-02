@@ -40,7 +40,8 @@ export function BackOfficeRecords() {
           height={150}
         />
       </section>
-      <DataTable rows={CONSIGNMENTS} columns={COLUMNS} getRowId={(r) => r.id} aria-label="Consignments" noun={["consignment", "consignments"]} selectable search={false} filterBar controls={false} pageSize={10} defaultDensity="compact" className="[&_thead_th:first-child]:text-start max-sm:[&_table]:w-max max-sm:[&_table]:min-w-full" />
+      {/* The same card as the others: corners, border, fill, no shadow. */}
+      <DataTable rows={CONSIGNMENTS} columns={COLUMNS} getRowId={(r) => r.id} aria-label="Consignments" noun={["consignment", "consignments"]} selectable search={false} filterBar controls={false} pageSize={10} defaultDensity="compact" className="rounded-xl [border-color:var(--border)] shadow-none dark:shadow-none dark:[background:var(--card)] dark:[&_thead_th]:[background:var(--card)] [&_thead_th:first-child]:text-start max-sm:[&_table]:w-max max-sm:[&_table]:min-w-full" />
     </BackOfficeFrame>
   );
 }
