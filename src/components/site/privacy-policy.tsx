@@ -23,7 +23,7 @@ export function PrivacyPolicy() {
       <h3 className={H3}>What we count without a name</h3>
       <ul className={LIST}>
         <li>Pages count anonymous visits: which item or style kit, which day, how many, and the kind of page that led there (for example the home page, or another site). No cookie, no account, no IP address is stored.</li>
-        <li>In the same way we count how often an install command is copied, a copy stops at the sign-in, a kit is shared, reported or asked for, a kit&apos;s files are downloaded (by a browser, a tool or an AI agent), and on which kind of page a new account was made. These are daily totals and cannot be traced back to you.</li>
+        <li>In the same way we count how often an install command or a prompt is copied, a copy stops at the sign-in, a kit is shared, reported or asked for, a kit&apos;s files are downloaded (by a browser, a tool or an AI agent), and on which kind of page a new account was made. These are daily totals and cannot be traced back to you.</li>
         <li>If your browser sends the Global Privacy Control signal, none of this is counted.</li>
       </ul>
       <h3 className={H3}>Google sign-in</h3>

@@ -51,7 +51,7 @@ export function AdminOverview({ range, onRangeChange }: { range: Range; onRangeC
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Stat label="New users" value={numberFmt.format(t.newUsers)} note={<Delta current={t.newUsers} previous={p.newUsers} days={days} />} />
         <Stat label="Active users" value={numberFmt.format(t.activeUsers)} note={<Delta current={t.activeUsers} previous={p.activeUsers} days={days} />} />
-        <Stat label="Copies" value={numberFmt.format(t.copies)} note={<Delta current={t.copies} previous={p.copies} days={days} />} />
+        <Stat label="Copies, signed in" value={numberFmt.format(t.copies)} note={<Delta current={t.copies} previous={p.copies} days={days} />} />
         <Stat label="Returning users" value={numberFmt.format(t.returningUsers)} note="active, joined before the range" />
         <Stat label="Star prompt" value={s.shown ? percentFmt.format(s.conversion) : "–"} note={`${s.clicked} clicked of ${s.shown} shown`} />
       </div>

@@ -72,7 +72,8 @@ export interface ItemStat {
   copies: number;
   users: number;
   lastCopied: string;
-  kinds: Partial<Record<CopyKind, number>>;
+  /** `prompt_anonymous`: prompts copied without an account, which `users` cannot know. */
+  kinds: Partial<Record<CopyKind | "prompt_anonymous", number>>;
   /** One count per day, oldest first, `days` long. */
   perDay: number[];
 }
@@ -161,6 +162,7 @@ export const KIND_LABEL: Record<string, string> = {
   example: "Example",
   file: "File",
   prompt: "Agent prompt",
+  prompt_anonymous: "Prompt, no account",
   markdown: "Markdown",
   ai_handoff: "AI handoff",
   kit_prompt: "Kit prompt",

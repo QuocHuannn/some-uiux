@@ -2,6 +2,14 @@
 
 Every release of some-uiux, newest first.
 
+## 1.15.3 (2027-01-02) - Counting prompts
+
+No new items, and nothing you see changes.
+
+### Changed
+
+- **Prompts copied without an account** are counted the way install commands are: a daily total for each item, with no name, cookie or address. A browser that sends Global Privacy Control is not counted. The [privacy page](/privacy) says so.
+
 ## 1.15.2 (2027-01-02) - Prompts for everybody
 
 No new items.

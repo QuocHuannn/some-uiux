@@ -43,7 +43,10 @@ export function PicksSheet({ onClose }: { onClose: () => void }) {
   const copy = async () => {
     if (tab === "prompt") {
       allow({ item: items[0].slug, kind: "prompt" });
-      if (status === "signed-in") for (const i of items.slice(1)) track({ type: "copy_code", item: i.slug, kind: "prompt" });
+      for (const i of items.slice(1)) {
+        if (status === "signed-in") track({ type: "copy_code", item: i.slug, kind: "prompt" });
+        else hit({ type: "item_prompt", key: i.slug });
+      }
     } else for (const i of items) hit({ type: "item_command", key: i.install });
     try {
       await writeClipboard(text);

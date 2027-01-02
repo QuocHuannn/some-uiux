@@ -23,7 +23,8 @@ export interface CodeGate {
    * everyone yet) or unreachable. Signed out, it
    * opens the sign-in dialog instead and returns undefined. Before the session is known it waits for it. Call it
    * straight from the click handler: when the session is known the action runs in the same task, as the clipboard
-   * needs. A signed-in action that succeeds is counted and may bring up the star prompt.
+   * needs. A signed-in action that succeeds is counted and may bring up the star prompt; a prompt copied without an
+   * account is counted without a name.
    */
   run: <T>(action: () => T | Promise<T>, meta?: CopyMeta) => Promise<T | undefined>;
   /**
@@ -50,6 +51,11 @@ function stop(ui: AuthUi, meta: CopyMeta | undefined) {
   ui.openSignIn("copy");
 }
 
+/** A prompt copied without an account: counted without a name, like a command. */
+function countPrompt(meta: CopyMeta | undefined) {
+  if (meta && !needsAccount(meta)) hit({ type: "item_prompt", key: meta.item });
+}
+
 /** The synchronous gate decision shared by the hook and <CodeGate>. */
 function decide(ui: AuthUi | null, meta: CopyMeta | undefined): boolean {
   if (!ui) return true;
@@ -61,7 +67,7 @@ function decide(ui: AuthUi | null, meta: CopyMeta | undefined): boolean {
   if (status === "signed-in") {
     if (meta) track({ type: "copy_code", item: meta.item, kind: meta.kind });
     ui.afterCopy();
-  }
+  } else countPrompt(meta);
   return true;
 }
 
@@ -88,10 +94,11 @@ export function useCodeGate(meta?: CopyMeta): CodeGate {
         return undefined;
       }
       const result = await action();
+      if (state.status === "idle" || state.status === "loading") state = await sessionReady();
       if (state.status === "signed-in") {
         if (m) track({ type: "copy_code", item: m.item, kind: m.kind });
         ui.afterCopy();
-      }
+      } else countPrompt(m);
       return result;
     },
     [ui, item, kind],

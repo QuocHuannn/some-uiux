@@ -11,7 +11,7 @@ import { isAdmin, sessionReady } from "./auth/store";
 export type HitSource = "home" | "start" | "kit" | "news" | "templates" | "docs" | "other" | "direct" | "outside";
 
 export type Hit =
-  | { type: "item_view" | "item_command" | "kit_share" | "kit_report"; key: string }
+  | { type: "item_view" | "item_command" | "item_prompt" | "kit_share" | "kit_report"; key: string }
   | { type: "kit_view"; key: string; detail: HitSource }
   | { type: "start_view"; detail: HitSource }
   | { type: "start_pick" }

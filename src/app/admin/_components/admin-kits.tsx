@@ -134,7 +134,7 @@ export function AdminKits({ range, onRangeChange }: { range: Range; onRangeChang
     { id: "views", header: "Visits", accessor: (k) => k.views, sortable: true, align: "end", searchable: false },
     { id: "prompts", header: "Prompts", label: "Prompts copied", accessor: (k) => k.prompts, sortable: true, align: "end", searchable: false },
     { id: "commands", header: "Commands", label: "Commands copied", accessor: (k) => k.commands, sortable: true, align: "end", searchable: false },
-    { id: "people", header: "People", label: "People who copied", accessor: (k) => k.people, sortable: true, align: "end", searchable: false },
+    { id: "people", header: "People", label: "People with an account who copied", accessor: (k) => k.people, sortable: true, align: "end", searchable: false },
     { id: "stopped", header: "At sign-in", label: "Copies that stopped at the sign-in", accessor: (k) => k.stopped, sortable: true, align: "end", searchable: false },
     { id: "installs", header: "Installs", label: "Install files fetched by a tool or an agent", accessor: installs, sortable: true, align: "end", searchable: false },
     { id: "shares", header: "Shared", accessor: (k) => k.shares, sortable: true, align: "end", searchable: false },
@@ -249,7 +249,7 @@ export function AdminKits({ range, onRangeChange }: { range: Range; onRangeChang
         </Panel>
       </div>
       <p className="text-[13px] leading-relaxed text-muted-foreground">
-        A visit counts once per browser tab. &ldquo;Copied&rdquo; includes copies that stopped at the sign-in and, for items, the free install command.
+        A visit, and a prompt or command copied without an account, count once per browser tab. &ldquo;Copied&rdquo; includes them and the copies that stopped at the sign-in.
         {choose ? ` The prompt that lets the agent choose a kit was copied ${numberFmt.format(choose.prompts)} times and stopped at the sign-in ${numberFmt.format(choose.stopped)} times.` : ""} Reports are kept{" "}
         <a href={`${REPO_URL}/issues?q=label%3Akit-report`} className="font-medium text-foreground underline underline-offset-4 hover:no-underline">
           on GitHub

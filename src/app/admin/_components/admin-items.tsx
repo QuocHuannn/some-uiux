@@ -8,7 +8,7 @@ import { SegmentedControl } from "@/components/ui/some-uiux/segmented-control";
 import { SparkChart } from "@/components/ui/some-uiux/spark-chart/spark-chart";
 import { loadSearchIndex } from "@/components/site/search-index";
 import { CARD, LoadError, LoadingBlocks, RangeControl, Stat } from "./shared";
-import { formatDate, KIND_LABEL, numberFmt, type CopyKind, type ItemsReport, type ItemStat, type Range } from "./types";
+import { formatDate, KIND_LABEL, numberFmt, type ItemsReport, type ItemStat, type Range } from "./types";
 import { useAdminData } from "./use-admin-data";
 
 type Show = "all" | "copied" | "never";
@@ -100,7 +100,7 @@ export function AdminItems({ range, onRangeChange }: { range: Range; onRangeChan
       ),
     },
     { id: "copies", header: "Copies", accessor: (r) => r.stat?.copies ?? 0, sortable: true, align: "end", searchable: false },
-    { id: "users", header: "People", accessor: (r) => r.stat?.users ?? 0, sortable: true, align: "end", searchable: false },
+    { id: "users", header: "People", label: "People with an account", accessor: (r) => r.stat?.users ?? 0, sortable: true, align: "end", searchable: false },
     {
       id: "lastCopied",
       header: "Last copied",
@@ -117,7 +117,7 @@ export function AdminItems({ range, onRangeChange }: { range: Range; onRangeChan
       cell: (r) =>
         r.stat ? (
           <span className="flex flex-wrap gap-1">
-            {(Object.entries(r.stat.kinds) as [CopyKind, number][]).map(([k, n]) => (
+            {Object.entries(r.stat.kinds).map(([k, n]) => (
               <Badge key={k} size="sm">
                 {KIND_LABEL[k] ?? k} {n}
               </Badge>
@@ -166,7 +166,7 @@ export function AdminItems({ range, onRangeChange }: { range: Range; onRangeChan
             </>
           )}
         </section>
-        <Stat label="Copies" value={numberFmt.format(data.totalCopies)} note={`in the last ${days} days`} />
+        <Stat label="Copies" value={numberFmt.format(data.totalCopies)} note={`in the last ${days} days, prompts without an account included`} />
         <Stat label="Items copied" value={numberFmt.format(data.items.length)} note={`distinct, in the last ${days} days`} />
       </div>
       <DataTable
