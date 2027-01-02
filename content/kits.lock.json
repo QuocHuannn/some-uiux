@@ -37,16 +37,16 @@
   "back-office": {
     "rubric": "v1",
     "signedBy": "huan",
-    "signedAt": "2026-12-25",
+    "signedAt": "2027-01-02",
     "shots": {
       "overview/1280-light": "d11e8a00e16e472c65a953f7f6df40b1fa7ac2bd4ebe8d2893fa95edc525bc0e",
       "overview/1280-dark": "1f2104b98b290c046922bfa17b3402741c93d4fcb2b88ff5727b23185819bcd1",
       "overview/390-light": "933e12bcf36e8310ee632e1f2aaf76c24ed8523f0d40c981fde9d19d4b01620c",
       "overview/390-dark": "617b2e10be89d0e640277bd35c0198eff4a68c5335a5cb753af5d2af09aae9eb",
-      "records/1280-light": "34caebca388a92dc5a34d0b2c985e8fade454885dff25d1775e6cb8249cf052b",
-      "records/1280-dark": "aec08ddd7926b50637b547e61d4bd3f3e8a74cf5aad86ddeefd784788b6ba2c5",
-      "records/390-light": "f83f170bb198da777030593d826543a9c1307ccaa4cdbd84953da84483124b20",
-      "records/390-dark": "8d87378a47bfae8c0a7309192cab1b6f4c92de737861e55ede89f402d1ead493",
+      "records/1280-light": "494e27938f3e51244c75bfee22db7e0042f4bcb3319e6c6076b94b25a7d66ea9",
+      "records/1280-dark": "5f82ba249e49f86fa3e84eb4568f93bb8b01e12a317eaa5aa51a495e0fdb6c37",
+      "records/390-light": "60cc7daacaea41a54ee139e7a736aed615a4ed63e6b9ad42c14643fbb1a052b7",
+      "records/390-dark": "d56e451622497ea388a09f1afb52ef3be138ee219878275973f0e2862e145bae",
       "settings/1280-light": "1f149a143f413ef89ebff50226b906774d81492515524393f793f9706a261649",
       "settings/1280-dark": "d5d8f33236e73632dd17ac78e8fb353cb1934bc74f56f16c0e0e768fcee9f145",
       "settings/390-light": "ae5dd0efbd1d86a91ccb7f6fb6abb692de02510c2dd065065aadb592cdd2c566",
@@ -60,16 +60,16 @@
       "badge": "d02c97363e79d642e0118167943c34b25b9bc0f86e74d78434ce367f9ad22833",
       "chart": "81817e22dae27bdc2998aa928cd31c870345fefd6ddac5222403fb1c716af12c",
       "command-menu": "71461f4589b7c8022be6ce8d657df8dcd40f57d83a675d1eeb4f4d2bbed51443",
-      "data-table": "ab79fafbb4ad270679f0fd2880bb880a374e51b2126889ccb5224a83ed33946d",
+      "data-table": "788be9ce4b8657aa72bc0173f954d890b1f255ea8d2e30bee5b2349f5c449f5d",
       "settings-layout": "f7ff65a2058374bc5e5e15ef7bb99499e68a28a60521227647faa063f77b8bb5",
       "toggle-lever": "47c5fbc9c32b7b45af11c257dcd63277f3cde7fff8c99686b95727bbed72d94e",
       "user-menu": "3fe182f0643387955c7b97e027c6c27a8d6eda916b7379f0714bcfd96699f5c2"
     },
     "theme": "6b324c66660e37ce01404ac83b7149c4fa3d38905be5b535e38d302c1fa4eec1",
-    "page": "e7759e4168ac9503728bbd790ad56953b5447df7c33500f54d15dc44a5ebd14a",
+    "page": "37ac0b922d4847de68fce379946f8513233a075bc9aeafaade54b4b031c98e95",
     "browser": {
-      "playwright": "1.66.0",
-      "chromium": "160.0.8195.19"
+      "playwright": "1.66.1",
+      "chromium": "161.0.8219.4"
     },
     "fontBytes": 130140
   },
