@@ -30,8 +30,8 @@
     <text x="464.0" y="320" fill="#59636e" font-size="12" text-anchor="middle">Dec 23</text>
     <text x="664.0" y="320" fill="#59636e" font-size="12" text-anchor="middle">Dec 28</text>
     <text x="864.0" y="320" fill="#59636e" font-size="12" text-anchor="end">Jan 2</text>
-    <path d="M64.0 292.0 H129.9 V272.4 H137.1 V252.8 H141.2 V233.2 H141.4 V213.6 H762.3 V194.0 H864.0 V174.4 H864.0 V174.4 V292.0 H64.0 Z" fill="url(#fill)"/>
-    <path d="M64.0 292.0 H129.9 V272.4 H137.1 V252.8 H141.2 V233.2 H141.4 V213.6 H762.3 V194.0 H864.0 V174.4 H864.0 V174.4" fill="none" stroke="url(#stroke)" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M64.0 292.0 H129.4 V272.4 H136.6 V252.8 H140.7 V233.2 H140.9 V213.6 H757.8 V194.0 H858.8 V174.4 H864.0 V174.4 V292.0 H64.0 Z" fill="url(#fill)"/>
+    <path d="M64.0 292.0 H129.4 V272.4 H136.6 V252.8 H140.7 V233.2 H140.9 V213.6 H757.8 V194.0 H858.8 V174.4 H864.0 V174.4" fill="none" stroke="url(#stroke)" stroke-width="2.5" stroke-linejoin="round"/>
     <circle cx="864.0" cy="174.4" r="9" fill="#7c6cff" fill-opacity=".22"/>
     <circle cx="864.0" cy="174.4" r="4.5" fill="#7c6cff" stroke="#ffffff" stroke-width="2"/>
     
