@@ -109,7 +109,7 @@ export function SignInDialog({ open, onOpenChange, reason = "default" }: { open:
       onOpenChange={close}
       size="sm"
       sheet
-      title={reason === "copy" ? "Sign in free to copy" : reason === "admin" ? "Admin sign-in" : "Sign in to some-uiux"}
+      title={reason === "copy" ? "Sign in free for the code" : reason === "admin" ? "Admin sign-in" : "Sign in to some-uiux"}
       description={
         reason === "copy"
           ? `The code needs a free account: ${how}. Prompts and commands need none.`

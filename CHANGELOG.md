@@ -13,6 +13,7 @@ No new items.
 ### Fixed
 
 - **Data Table**: the checkboxes stand in the middle of their row.
+- **Back Office**: the table on its Consignments page is the same card as the others, with their corners and their fill in dark.
 
 ## 1.15.1 (2027-01-02) - Small things, put straight
 
