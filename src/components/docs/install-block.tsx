@@ -123,7 +123,7 @@ export function InstallBlock({ title, brings: { name, files, items, packages } }
           )}
         </div>
       </div>
-      {locked && <p className="ip-note">The command is free to copy and run, without an account. Reading or copying the code on this page asks for a free one.</p>}
+      {locked && <p className="ip-note">The command and the prompt are free to copy, without an account. Reading or copying the code on this page asks for a free one.</p>}
       {file !== null && Code.View && <Code.View name={name} title={title} start={file} onClose={() => setFile(null)} />}
       {file !== null && why && (
         <p role="alert">

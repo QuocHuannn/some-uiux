@@ -54,7 +54,7 @@ export default function Home() {
               Browse the library
             </NextLink>
           </p>
-          <p className="home-free">Free, MIT. This prompt and all commands need no account; a part’s own prompt and code need a free one.</p>
+          <p className="home-free">Free, MIT. Prompts and commands need no account; reading the code here takes a free one.</p>
         </div>
       </Hero>
 

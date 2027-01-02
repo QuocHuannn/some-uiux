@@ -14,9 +14,12 @@ export interface CopyMeta {
   kind: CopyKind;
 }
 
+/** A prompt is free, like a command: it only tells an agent which command to run. Code, its Markdown included, needs the account. */
+const needsAccount = (meta: CopyMeta | undefined) => meta?.kind !== "prompt" && meta?.kind !== "kit_prompt";
+
 export interface CodeGate {
   /**
-   * Runs a copy when the reader may: signed in, or the gate is off (no sign-in method open to
+   * Runs a copy when the reader may: a prompt always; code when signed in, or when the gate is off (no sign-in method open to
    * everyone yet) or unreachable. Signed out, it
    * opens the sign-in dialog instead and returns undefined. Before the session is known it waits for it. Call it
    * straight from the click handler: when the session is known the action runs in the same task, as the clipboard
@@ -51,7 +54,7 @@ function stop(ui: AuthUi, meta: CopyMeta | undefined) {
 function decide(ui: AuthUi | null, meta: CopyMeta | undefined): boolean {
   if (!ui) return true;
   const { status, gate } = getAuthState();
-  if (status === "signed-out" && gate) {
+  if (status === "signed-out" && gate && needsAccount(meta)) {
     stop(ui, meta);
     return false;
   }
@@ -63,7 +66,7 @@ function decide(ui: AuthUi | null, meta: CopyMeta | undefined): boolean {
 }
 
 /**
- * The sign-in gate for code: copying it and revealing it. `meta` names what is copied (override it per call), so a signed-in copy is
+ * The sign-in gate for code: copying it and revealing it. Prompts pass. `meta` names what is copied (override it per call), so a signed-in copy is
  * counted (POST /api/events) and may bring up the star prompt. Without an <AuthProvider> above, or with
  * NEXT_PUBLIC_AUTH_URL unset, every action runs as if there were no gate.
  */
@@ -76,10 +79,11 @@ export function useCodeGate(meta?: CopyMeta): CodeGate {
   const run = useCallback(
     async <T,>(action: () => T | Promise<T>, override?: CopyMeta): Promise<T | undefined> => {
       if (!ui) return action();
-      let state = getAuthState();
-      if (state.status === "idle" || state.status === "loading") state = await sessionReady();
       const m = override ?? (item && kind ? { item, kind } : undefined);
-      if (state.status === "signed-out" && state.gate) {
+      let state = getAuthState();
+      // What is free does not wait for the session.
+      if (needsAccount(m) && (state.status === "idle" || state.status === "loading")) state = await sessionReady();
+      if (state.status === "signed-out" && state.gate && needsAccount(m)) {
         stop(ui, m);
         return undefined;
       }
@@ -117,8 +121,8 @@ export function useCodeGate(meta?: CopyMeta): CodeGate {
 const AUTH_IN_BUILD = !!process.env.NEXT_PUBLIC_AUTH_URL;
 
 /**
- * Whether a card opens on its command, which needs no account: signed out with the gate on, and until that is known in a
- * site built with sign-in (most visitors are signed out). Signed in, or without a gate, the prompt comes first.
+ * Whether a card opens on its command: signed out with the gate on, and until that is known in a site built with sign-in
+ * (most visitors are signed out). Signed in, or without a gate, the prompt comes first. Both are free.
  */
 export function useCommandFirst(): boolean {
   const { status, gate } = useAuth();

@@ -20,8 +20,7 @@ import { toast } from "./toast";
 const KIND: Record<string, string> = { Components: "component", Blocks: "block", Templates: "template", Flows: "flow" };
 
 /**
- * Everything saved, and one prompt or one command that brings all of it. The command is free; so signed out the
- * sheet opens on it, and the prompt says on its button that it needs the free account. Names and pictures come from the search index, fetched when this opens.
+ * Everything saved, and one prompt or one command that brings all of it, both free. Names and pictures come from the search index, fetched when this opens.
  */
 export function PicksSheet({ onClose }: { onClose: () => void }) {
   const picks = usePicks();
@@ -29,7 +28,7 @@ export function PicksSheet({ onClose }: { onClose: () => void }) {
   const first = useCommandFirst() ? "command" : "prompt";
   const [chosen, setTab] = useState<"prompt" | "command">();
   const tab = chosen ?? first;
-  const { allow, status, locked } = useCodeGate();
+  const { allow, status } = useCodeGate();
   /** What "Clear" took off, until the sheet is closed. */
   const [cleared, setCleared] = useState<readonly string[]>([]);
   const list = useRef<HTMLUListElement>(null);
@@ -43,7 +42,7 @@ export function PicksSheet({ onClose }: { onClose: () => void }) {
 
   const copy = async () => {
     if (tab === "prompt") {
-      if (!allow({ item: items[0].slug, kind: "prompt" })) return;
+      allow({ item: items[0].slug, kind: "prompt" });
       if (status === "signed-in") for (const i of items.slice(1)) track({ type: "copy_code", item: i.slug, kind: "prompt" });
     } else for (const i of items) hit({ type: "item_command", key: i.install });
     try {
@@ -171,8 +170,8 @@ export function PicksSheet({ onClose }: { onClose: () => void }) {
                   {items.length > 0 && (tab === "prompt" ? <p className="site-says-text">{text.replace(/```\w*\n?/g, "").replace(/\n+/g, " ")}</p> : <code className="site-says-text"><CommandText text={text} /></code>)}
                 </div>
                 <button type="button" className="site-btn" data-fill="" disabled={!items.length} onClick={() => void copy()}>
-                  {!(locked && tab === "prompt") && <Icon name="copy" />}
-                  {locked && tab === "prompt" && items.length ? "Sign in free to copy" : items.length ? `Copy one ${tab} for ${things}` : index ? "Nothing here can be installed" : "Loading…"}
+                  <Icon name="copy" />
+                  {items.length ? `Copy one ${tab} for ${things}` : index ? "Nothing here can be installed" : "Loading…"}
                 </button>
               </>
             )}

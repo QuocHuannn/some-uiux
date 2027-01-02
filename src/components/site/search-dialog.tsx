@@ -221,8 +221,7 @@ function SearchSheet({ initialQuery, mac, onClose }: { initialQuery: string; mac
     }
   };
   const copyPrompt = async (e: SearchEntry) => {
-    // Copying a prompt needs an account once the gate is on (the sign-in dialog opens over the search).
-    if (!allow({ item: e.slug, kind: "prompt" })) return;
+    allow({ item: e.slug, kind: "prompt" });
     const text = fetch(promptPath(e.slug)).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))));
     try {
       await copyPending(text, writeClipboard);
@@ -382,10 +381,10 @@ function SearchSheet({ initialQuery, mac, onClose }: { initialQuery: string; mac
             </p>
             {takeable && (
               <div aria-hidden="true" className="flex flex-wrap gap-2 pt-2">
-                {/* What needs no account comes first when signed out, and the prompt says that it needs one. */}
+                {/* In the order of an item's card. */}
                 {(commandFirst ? (["command", "prompt"] as const) : (["prompt", "command"] as const)).map((t, i) => (
                   <button key={t} type="button" tabIndex={-1} className={i ? "site-btn order-1" : "site-btn"} data-fill={i ? undefined : ""} onClick={() => void (t === "prompt" ? copyPrompt(now) : copyCommand(now))}>
-                    {t === "command" ? (i ? "Command" : "Copy command") : i ? "Prompt, with a free account" : "Copy prompt"} {key(t === "prompt" ? "⇧C" : "C")}
+                    {t === "command" ? (i ? "Command" : "Copy command") : i ? "Prompt" : "Copy prompt"} {key(t === "prompt" ? "⇧C" : "C")}
                   </button>
                 ))}
                 <button type="button" tabIndex={-1} className="site-btn" onClick={() => save(now)}>

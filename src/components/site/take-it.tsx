@@ -17,14 +17,12 @@ const TABS = ["prompt", "command", "code"] as const;
 const NAME = { prompt: "Prompt", command: "Command", code: "Code" };
 const loadCode = retryable(() => import("./code-sheet").then((m) => m.CodeSheet));
 const loadPrompt = retryable(() => import("./prompt-sheet").then((m) => m.PromptSheet));
-/** What the prompt and the code say before the press when they need the free account. */
-const SIGN_IN = { prompt: "Sign in free to copy", code: "Sign in free to read" };
 /** How many files the card names before "4 more". */
 const FILES = 2;
 
 /**
- * How to take an item: a prompt for a coding agent, the command, or its code. Or save it for later. The command is free and
- * needs no account, so signed out the card opens on it; the prompt and the code say on their button that they need the free
+ * How to take an item: a prompt for a coding agent, the command, or its code. Or save it for later. The prompt and the
+ * command need no account; signed out the card opens on the command, and the code says on its button that it needs the free
  * account, before the press. Every text on the card is whole lines; "Read all" opens the prompt. On a phone the card's own
  * copy button and "Save" stand at the foot of the screen while the card itself is out of view, never at the same time.
  *
@@ -121,11 +119,9 @@ export function TakeIt({ item }: { item: TakeItData }) {
             <p className="site-says-text" data-short={other ? "" : undefined}>
               {prompt}
             </p>
-            {!locked && (
-              <button type="button" className="site-link" onClick={() => void view(() => setWhole(true))}>
-                Read all
-              </button>
-            )}
+            <button type="button" className="site-link" onClick={() => setWhole(true)}>
+              Read all
+            </button>
           </>
         )}
         {tab === "command" && (
@@ -150,15 +146,15 @@ export function TakeIt({ item }: { item: TakeItData }) {
       </div>
       <div className="site-take-row">
         <button type="button" className="site-btn" data-fill="" onClick={act}>
-          {tab !== "code" && !(locked && tab === "prompt") && <Icon name={done ? "check" : "copy"} />}
-          {locked && tab !== "command" ? SIGN_IN[tab] : tab === "code" ? "Read the code" : `Copy ${tab}`}
+          {tab !== "code" && <Icon name={done ? "check" : "copy"} />}
+          {tab === "code" ? (locked ? "Sign in free to read" : "Read the code") : `Copy ${tab}`}
         </button>
         <SaveButton slug={slug} title={item.title} />
       </div>
       <div className="site-dock site-g site-live" data-off={away ? undefined : ""}>
         <button type="button" className="site-btn" data-fill="" onClick={() => void (bar === "prompt" ? copyPrompt() : copyCommand())}>
-          {!(locked && bar === "prompt") && <Icon name={done ? "check" : "copy"} />}
-          {locked && bar === "prompt" ? SIGN_IN.prompt : `Copy ${bar}`}
+          <Icon name={done ? "check" : "copy"} />
+          Copy {bar}
         </button>
         <SaveButton slug={slug} title={item.title} />
       </div>

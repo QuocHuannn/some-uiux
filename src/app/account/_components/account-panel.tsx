@@ -117,7 +117,7 @@ export function AccountPanel() {
               )
             }
           >
-            Sign in to view and copy code on the site. Previews and docs need no account.
+            Sign in to view and copy code on the site. Previews, docs, prompts and commands need no account.
           </State>
         ) : (
           <State

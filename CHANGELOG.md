@@ -2,6 +2,18 @@
 
 Every release of some-uiux, newest first.
 
+## 1.15.2 (2027-01-02) - Prompts for everybody
+
+No new items.
+
+### Changed
+
+- **Prompts need no account** any more: on an item, a template, a flow, a style kit, in the search and for everything you saved. Commands never did. Reading and copying the code on the site still takes a free account; the same files are open on GitHub.
+
+### Fixed
+
+- **Data Table**: the checkboxes stand in the middle of their row.
+
 ## 1.15.1 (2027-01-02) - Small things, put straight
 
 No new items. What was left over from the walk through 1.15.0.

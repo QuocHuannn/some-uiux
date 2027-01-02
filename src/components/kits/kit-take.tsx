@@ -23,7 +23,7 @@ const loadPrompt = retryable(() => import("@/components/site/prompt-sheet").then
 
 /**
  * How to take a kit: a prompt for a coding agent, or the command, with the kit's colours and fonts or without. The card of an item
- * (components/site/take-it.tsx) with a kit's own words; signed out it opens on the command, which needs no account. On a phone
+ * (components/site/take-it.tsx) with a kit's own words; signed out it opens on the command. On a phone
  * its button stands at the foot while the card is out of view.
  */
 export function KitTake({ id, name, use, added }: { id: string; name: string; use: KitUse; /** The visitor's choices, as a last part of the prompt. */ added: string }) {
@@ -33,7 +33,7 @@ export function KitTake({ id, name, use, added }: { id: string; name: string; us
   const [install, setInstall] = useState<keyof KitUse["install"]>("newProject");
   const [whole, setWhole] = useState(false);
   const [away, setAway] = useState(false);
-  const { run, locked } = useCodeGate({ item: kitItem(id), kind: "kit_prompt" });
+  const { run } = useCodeGate({ item: kitItem(id), kind: "kit_prompt" });
   const Whole = useLazyPart(loadPrompt, whole);
   const why = whole && Whole.failed && explainFailure(Whole.failed, "The prompt", Whole.retry);
   const card = useRef<HTMLDivElement>(null);
@@ -85,11 +85,9 @@ export function KitTake({ id, name, use, added }: { id: string; name: string; us
             <p className="site-says-text" data-short={added ? "" : undefined}>
               {use.prompt.replace(/\s+/g, " ").slice(0, 300)}
             </p>
-            {!locked && (
-              <button type="button" className="site-link" onClick={() => setWhole(true)}>
-                Read all
-              </button>
-            )}
+            <button type="button" className="site-link" onClick={() => setWhole(true)}>
+              Read all
+            </button>
           </>
         ) : (
           <>

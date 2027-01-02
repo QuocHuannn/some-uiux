@@ -10,13 +10,13 @@ export function PrivacyPolicy() {
   return (
     <>
       <p className={P}>
-        Previews, the docs, the CLI registry and the GitHub repository need no account. Nor do the commands. An account is only asked for when you open an item&apos;s code, or copy its prompt, code or Markdown, on this site, so we can see which parts of the kit people use and keep improving them.
+        Previews, the docs, the CLI registry and the GitHub repository need no account. Nor do the commands and the prompts. An account is only asked for when you open an item&apos;s code, or copy its code or Markdown, on this site, so we can see which parts of the kit people use and keep improving them.
       </p>
       <h3 className={H3}>What we keep</h3>
       <ul className={LIST}>
         <li>Your email address, and the name and picture Google or GitHub share when you sign in with them.</li>
         <li>Which method you signed in with and when, your active sessions, and what Google or GitHub hand over to link the two accounts: your account ID there and the access tokens of that sign-in. We use the tokens for nothing else.</li>
-        <li>What you copy: the item or style kit (for example dot-ripple) and the kind of copy (source, prompt, command, Markdown), with the time.</li>
+        <li>What you copy while signed in: the item or style kit (for example dot-ripple) and the kind of copy (source, prompt, command, Markdown), with the time.</li>
         <li>Whether the GitHub star prompt was shown to you and whether you clicked it.</li>
         <li>If a maintainer changes or removes an account, a log of that with its email address. This log stays when the account is gone.</li>
       </ul>

@@ -84,7 +84,7 @@ And the AI side, live on every page:
 | [Templates](https://someuiux.ventrarocket.vn/templates) | 89 | Everyday websites, landing pages, dashboards and whole apps: admin, AI, mail, commerce, CRM, CMS, docs, learning, projects, agent ops. |
 | [Flows](https://someuiux.ventrarocket.vn/flows) | 15 | Whole user journeys with every state and a phone layout. |
 
-That is 1,102 components, blocks and templates (seven, such as Billing Toggle and a few charts, are listed under both Components and Blocks) plus the 15 flows and eight style kits, served as 1,213 registry entries (shared libraries, styles, fonts and agent skills included). Counts as of v1.15.1; the [library](https://someuiux.ventrarocket.vn/docs/gallery) always has the current ones.
+That is 1,102 components, blocks and templates (seven, such as Billing Toggle and a few charts, are listed under both Components and Blocks) plus the 15 flows and eight style kits, served as 1,213 registry entries (shared libraries, styles, fonts and agent skills included). Counts as of v1.15.2; the [library](https://someuiux.ventrarocket.vn/docs/gallery) always has the current ones.
 
 <details>
 <summary><b>Features in detail</b></summary>
@@ -210,7 +210,7 @@ Any React 19 project with Tailwind CSS v4 and shadcn/ui set up: Next.js, Vite, R
 <summary><b>Why does the website ask me to sign in to see or copy code?</b></summary>
 <br />
 
-Signing in (Google, GitHub or email) on the website helps me see who uses the kit and keeps the project going. Live previews and install commands need no account, and neither do the shadcn CLI, the registry and this repository.
+Signing in (Google, GitHub or email) on the website helps me see who uses the kit and keeps the project going. Live previews, prompts and install commands need no account, and neither do the shadcn CLI, the registry and this repository.
 
 </details>
 
